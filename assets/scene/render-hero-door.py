@@ -21,23 +21,24 @@ def metal(name,base,metallic,rough):
  m=bpy.data.materials.new(name);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;p=n.get('Principled BSDF');p.inputs['Base Color'].default_value=(*base,1);p.inputs['Metallic'].default_value=metallic;p.inputs['Roughness'].default_value=rough
  noise=n.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=180;noise.inputs['Detail'].default_value=3
  bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.18;bump.inputs['Distance'].default_value=.0015;l.new(noise.outputs['Fac'],bump.inputs['Height']);l.new(bump.outputs['Normal'],p.inputs['Normal'])
+ ramp=n.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].position=.25;ramp.color_ramp.elements[0].color=(max(.1,rough-.12),)*3+(1,);ramp.color_ramp.elements[1].position=.75;ramp.color_ramp.elements[1].color=(min(.95,rough+.2),)*3+(1,);l.new(noise.outputs['Fac'],ramp.inputs[0]);l.new(ramp.outputs[0],p.inputs['Roughness'])
  return m
 iron=metal('Original forged iron',(.035,.041,.045),.85,.37);brass=metal('Original worn brass',(.22,.12,.035),.8,.3);stone=metal('Original dark plaster',(.025,.03,.035),0,.88)
 def cube(name,loc,scale,mat,bevel=.005):
  bpy.ops.mesh.primitive_cube_add(size=1,location=loc);o=bpy.context.object;o.name=name;o.dimensions=scale;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
  if mat==wood:
   uv=o.data.uv_layers.active
-  # World-space front projection preserves real1.5m texture scale across separate boards.
+  # Map each physical board inside one seamless source strip; avoid modulo wrapping and source plank boundaries.
   for face in o.data.polygons:
    for li in face.loop_indices:
     p=o.matrix_world@o.data.vertices[o.data.loops[li].vertex_index].co
     # Crop a grain strip per board instead of painting source plank seams across joinery.
     if scale[2]>scale[0]:
      across=(p.x-loc[0])/scale[0] if abs(face.normal.y)>.5 else (p.y-loc[1])/scale[1]
-     uv.data[li].uv=(p.z/1.5+loc[0]*.37,.11+across*.055)
+     uv.data[li].uv=(.04+((p.z-loc[2])/scale[2]+.5)*.90,.17+across*.045)
     else:
      across=(p.z-loc[2])/scale[2] if abs(face.normal.y)>.5 else (p.y-loc[1])/scale[1]
-     uv.data[li].uv=(p.x/1.5+.5,.11+across*.055)
+     uv.data[li].uv=(.04+((p.x-loc[0])/scale[0]+.5)*.90,.17+across*.045)
  o.data.materials.append(mat)
  if bevel:
   b=o.modifiers.new('Real edge bevel','BEVEL');b.width=bevel;b.segments=3
@@ -47,7 +48,7 @@ cube('recessed plaster wall',(0,.14,.9),(3,.18,3),stone,.01)
 for i in range(6):
  x=(i-2.5)*.181
  cube('individual door board %02d'%i,(x,-.015,.85),(.175,.075,1.66),wood,.0025)
-for x in [-.62,.62]:cube('heavy timber jamb',(x,-.02,.87),(.13,.15,1.83),wood,.006)
+for x in [-.62,.62]:cube('heavy timber jamb',(x,-.02,.87),(.13,.15,1.70),wood,.006)
 cube('upper lintel',(0,-.02,1.79),(1.38,.15,.14),wood,.007)
 cube('threshold',(0,-.08,.015),(1.4,.27,.07),iron,.006)
 # Detailed hand-authored hinges, visible knuckles and fasteners.
