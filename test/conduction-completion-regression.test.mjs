@@ -90,3 +90,9 @@ test('actual cinematic method passes reasoner JSON into approved producer',async
  assert.equal(calls,2);assert.equal(r.status,'failed');assert.match(r.reason,/fixture reached producer/);
  assert.equal(await readFile(join(root,'BRIEF.md'),'utf8'),'Bounded procedural proof only');
 });
+
+test('owner production quality target cannot be erased by model plan or producer',async t=>{
+ const {root,conductor}=await fixture(t,[{id:'film',type:'produce-film',spec:{qualityTarget:'procedural-proof'}}]);let invoked=false;
+ const r=await conductor.conduct('proof',{workDir:root,filmQualityTarget:'cyberpunk-2077',filmProducer:async()=>{invoked=true;return {ok:true};}});
+ assert.equal(r.status,'failed');assert.match(r.reason,/quality target cyberpunk-2077 is unsupported/);assert.equal(invoked,false);
+});
