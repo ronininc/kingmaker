@@ -20,3 +20,11 @@ test('ties retain cache preference; irrelevant lane avoids probing',()=>{
 test('disabled hunter does not load catalog or ensure weights',async()=>{
  const bad=async()=>{throw new Error('unexpected I/O');};const r=await beforeModelSelection({text:'write',calibration:{},loadLibrary:bad,ensure:bad});assert.equal(r.enabled,false);
 });
+test('verified cached selected GGUF transfers zero remote bytes',async()=>{
+ const {mkdtemp,writeFile,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {createHash}=await import('node:crypto');const {materializeLibraryModel}=await import('../lib/brain-library-fetch.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'weight-cache-'));let requests=0;
+ try{const bytes=Buffer.from('GGUF');const sha256=createHash('sha256').update(bytes).digest('hex');await writeFile(join(dir,'fixture.gguf'),bytes);await writeFile(join(dir,'Modelfile'),'FROM "fixture.gguf"\n');
+ const r=await materializeLibraryModel({tag:'fixture',weights:{gguf:'fixture.gguf',size:4,sha256,parts:[{name:'fixture.gguf',size:4,sha256}]}},{dir,create:false,fetchImpl:async()=>{requests++;throw Error('unexpected network');}});
+ assert.equal(requests,0);assert.equal(r.transport,'cached-file');assert.equal(r.streamedToOllama,false);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
