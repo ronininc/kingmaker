@@ -1,0 +1,7 @@
+# Authoritative 4.5.1 source recovery
+
+Authenticated GitHub inspection identifies release source `ronininc/kingmaker` at commit `b44cea4132ba4a569b724969152134bf80cee470` (main observed during this run). package.json is4.5.1. Its lib/cli.mjs Git blob5785587bf90c937c1c68da28c06ecc6cad87cb7e exactly matches the installed-source baseline9b6be51. Private kingmaker-private main is0.3.0, so it is not substituted for the release line.
+
+Pinned app/Kingmaker.swift blob056c3afab1244b5f9a531a0637cd7c962b7dfede, scripts/build-app.sh ff7b292ddf9d871e79f8fdd81e418eab3031fa15 and app/bundle.json48b57339711ed756b7a9707105d4d6c6ce4bd8f0 were materialized and independently git-hash-object checked under sibling upstream451-reference. Native consumer source is therefore no longer missing. Thin build supports borrowing the installed engine runtime; full standalone packaging is separate.
+
+Installed kingmaker-runtime/solomon-build.json records build649b238a, sourceRef47482a2e, built2026-11-06. Authenticated GitHub resolves that to private ronininc/TSS commit47482a2e59de0bc49a1ad7938a5464710ca401bd (mergePR433). The old ronininc/Solomon repository is archived and empty, not the engine source. Isolated shallow source fetches to sibling engine-source and release-source were started with LFS smudge disabled. Check those actual commits before any build; starting transfer does not itself prove checkout completion. No model weights, keys or signed installed app were modified.
