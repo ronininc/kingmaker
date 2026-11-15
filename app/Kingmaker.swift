@@ -37,6 +37,12 @@ import AVFoundation
 import AVKit
 import CryptoKit
 
+final class CreationVideoController: NSViewController {
+  override func viewDidDisappear() {
+    super.viewDidDisappear()
+    (view as? AVPlayerView)?.player?.pause()
+  }
+}
 // Native creation links never execute arbitrary files or load remote resources.
 struct CreationArtifact {
   let url: URL
@@ -2786,7 +2792,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
           let player = AVPlayer(url: file)
           let view = AVPlayerView(frame: NSRect(x: 0, y: 0, width: 560, height: 340))
           view.player = player; view.controlsStyle = .inline
-          let controller = NSViewController(); controller.view = view
+          let controller = CreationVideoController(); controller.view = view
           let popover = NSPopover(); popover.behavior = .transient; popover.contentViewController = controller
           self.creationPlayer = player; self.creationPopover = popover
           popover.show(relativeTo: self.log.visibleRect, of: self.log, preferredEdge: .maxY)
