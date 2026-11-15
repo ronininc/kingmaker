@@ -1,6 +1,6 @@
 """Existing-source, CPU-only full Kronos tokenizer streaming proof. No model downloads.
 Requires the owner's already installed Kronos source and torch/safetensors environment.
-Not an LLM, forecasting/generation proof, or production streaming runtime.
+Not an LLM, forecasting accuracy, or production streaming runtime proof.
 """
 import os
 os.environ['HF_HUB_OFFLINE']='1';os.environ['TRANSFORMERS_OFFLINE']='1'
