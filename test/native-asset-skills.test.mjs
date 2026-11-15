@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {mkdtemp,rm,readFile,statfs} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {synthesizePBR,synthesizeLathe,synthesizeTexturedLathe,executeNativeAssetSkill} from '../lib/native-asset-skills.mjs';
+import {synthesizePBR,synthesizeLathe,synthesizeTexturedLathe,synthesizeUSDLathe,executeNativeAssetSkill} from '../lib/native-asset-skills.mjs';
 function decodePNG(b){assert.deepEqual([...b.subarray(0,8)],[137,80,78,71,13,10,26,10]);const chunks=[];for(let p=8;p<b.length;){const n=b.readUInt32BE(p),type=b.toString('ascii',p+4,p+8);if(type==='IDAT')chunks.push(b.subarray(p+8,p+8+n));p+=12+n;}return inflateSync(Buffer.concat(chunks));}
 test('native PBR synthesizes five valid deterministic RGB maps',()=>{for(const style of ['stone','brushed-metal','checker']){const a=synthesizePBR({style,size:32,seed:42});const b=synthesizePBR({style,size:32,seed:42});assert.equal(Object.keys(a.files).length,5);for(const [name,bytes] of Object.entries(a.files)){assert.deepEqual(bytes,b.files[name]);assert.equal(decodePNG(bytes).length,32*(32*3+1));}assert.equal(a.material.baseColor.colorSpace,'sRGB');assert.equal(a.material.normal.convention,'OpenGL');}});
 test('parameters change actual material bytes',()=>{assert.notDeepEqual(synthesizePBR({style:'stone',seed:1}).files['base-color.png'],synthesizePBR({style:'stone',seed:2}).files['base-color.png']);});
@@ -16,3 +16,6 @@ test('native execution writes real artifacts and verifies persisted receipts',as
 test('native execution never silently downgrades fidelity',async()=>{await assert.rejects(executeNativeAssetSkill({skill:'pbr-synthesis',parameters:{style:'stone'},qualityTarget:'cyberpunk-2077'}),/no silent downgrade/);await assert.rejects(executeNativeAssetSkill({skill:'external-download'}),/unknown/);});
 
 test('native composition embeds glTF-compatible material maps without URLs',()=>{const r=synthesizeTexturedLathe({mesh:{profile:[[1,0],[.5,1]]},material:{style:'brushed-metal',size:16}}),b=r.files['textured-mesh.glb'],len=b.readUInt32LE(12),doc=JSON.parse(b.subarray(20,20+len).toString());assert.equal(doc.images.length,3);assert.ok(doc.images.every(i=>i.mimeType==='image/png'&&!i.uri));assert.equal(doc.materials[0].pbrMetallicRoughness.metallicRoughnessTexture.index,1);assert.equal(doc.meshes[0].primitives[0].material,0);});
+
+test('native USD writes bounded mesh and preview material without external references',()=>{const r=synthesizeUSDLathe({mesh:{profile:[[.5,0],[.3,1]],segments:8},material:{color:[.1,.2,.3],roughness:.6,metallic:1},metersPerUnit:.01});const s=r.files['scene.usda'].toString();assert.ok(s.startsWith('#usda 1.0'));assert.match(s,/metersPerUnit = 0.01/);assert.match(s,/UsdPreviewSurface/);assert.match(s,/material:binding/);assert.ok(!s.includes('@'));assert.equal(r.vertices,38);});
+test('USD material/unit inputs cannot inject scene text or exceed bounds',()=>{for(const change of [{material:{color:['evil',0,0]}},{metersPerUnit:0},{material:{roughness:2}}])assert.throws(()=>synthesizeUSDLathe({mesh:{profile:[[.5,0],[.3,1]]},...change}));});
