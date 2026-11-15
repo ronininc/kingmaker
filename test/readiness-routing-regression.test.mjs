@@ -16,3 +16,11 @@ test('actual self-readiness requests still use the audit lane',()=>{
  for(const prompt of ['Is Kingmaker ready to make a reel?', 'Check Kingmaker maturity', 'What is missing from Kingmaker?', 'How close is Kingmaker?', 'What are your pass rates?', 'Are you mature enough?'])
   assert.equal(isExplicitReadiness(prompt),true,prompt);
 });
+
+test('engine source overlay preserves production asks as well as shell helper',async()=>{
+ const {isSelfReadinessQuestion,buildSelfReadinessAnswer}=await import('../engine-overlays/server/src/runtime/self-readiness.ts');
+ for(const prompt of ['Please make a Hoid reel explaining Kingmaker and every permission gate.', 'Can you create a Kingmaker video showing missing panels?'])
+   assert.equal(isSelfReadinessQuestion(prompt),false,prompt);
+ assert.equal(isSelfReadinessQuestion('Is Kingmaker ready to make a reel?'),true);
+ assert.match(await buildSelfReadinessAnswer(async()=>{throw new Error('fixture gate unavailable');}),/won.t guess/);
+});
