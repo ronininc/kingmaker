@@ -1,6 +1,6 @@
 # Import an approved CC0 scan
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Smithsonian 3D](https://3d.si.edu/collections/openaccesshighlights) (checked 2026-11-15).
 Licensing gate: Only items explicitly marked CC0 admitted automatically; other rights may remain.

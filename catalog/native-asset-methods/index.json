@@ -1,6 +1,6 @@
 {
   "schema": "kingmaker.methods/1",
-  "status": "staged-not-admitted",
+  "status": "reference-only-not-native-skills",
   "coverage": "Capability-level coverage of named sources; not exhaustive individual assets or all UI operations.",
   "sources": [
     {

@@ -1,6 +1,6 @@
 # Import a license-reviewed downloadable model
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Sketchfab](https://sketchfab.com/developers/download-api/guidelines) (checked 2026-11-15).
 Licensing gate: Per-model license; only CC0/CC-BY admitted by initial validator; account/API terms separate.

@@ -1,6 +1,6 @@
 # Request authorized humanoid auto-rigging
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (checked 2026-11-15).
 Licensing gate: Commercial film/game use supported; do not assume raw-library redistribution or training rights.

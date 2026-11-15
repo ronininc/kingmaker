@@ -1,6 +1,6 @@
 # Review licensed procedural geometry
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Sanctus Lite](https://sanctusnodes.com/documentation/main/en/) (checked 2026-11-15).
 Licensing gate: Exact Lite availability/license not verified. Block until version and asset grant reviewed; do not assume CC0.

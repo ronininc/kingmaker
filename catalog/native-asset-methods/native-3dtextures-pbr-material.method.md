@@ -1,6 +1,6 @@
 # Prepare 3DTextures PBR maps
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [3DTextures.me](https://3dtextures.me/about/) (checked 2026-11-15).
 Licensing gate: Site textures CC0; inspect exact downloaded package.
