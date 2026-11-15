@@ -1,0 +1,45 @@
+{
+  "schema": "kingmaker.methods/1",
+  "status": "staged-native-skills-not-default-admitted",
+  "methods": [
+    {
+      "id": "create-native-pbr-synthesis",
+      "title": "Synthesize original procedural PBR texture maps",
+      "domain": "media",
+      "file": "create-native-pbr-synthesis.method.md",
+      "quality": {
+        "tier": "draft",
+        "score": 0,
+        "basis": "Original built-in procedural implementation; bounded artifact and import tests, no cinematic quality certification."
+      },
+      "nativeExecution": true,
+      "requiredBuiltin": "pbr-synthesis"
+    },
+    {
+      "id": "create-native-lathe-mesh",
+      "title": "Generate original rotational mesh geometry",
+      "domain": "media",
+      "file": "create-native-lathe-mesh.method.md",
+      "quality": {
+        "tier": "draft",
+        "score": 0,
+        "basis": "Original built-in procedural implementation; bounded artifact and import tests, no cinematic quality certification."
+      },
+      "nativeExecution": true,
+      "requiredBuiltin": "lathe-mesh"
+    },
+    {
+      "id": "create-native-textured-lathe",
+      "title": "Compose original textured rotational asset",
+      "domain": "media",
+      "file": "create-native-textured-lathe.method.md",
+      "quality": {
+        "tier": "draft",
+        "score": 0,
+        "basis": "Original built-in procedural implementation; bounded artifact and import tests, no cinematic quality certification."
+      },
+      "nativeExecution": true,
+      "requiredBuiltin": "textured-lathe"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Import approved human base mesh
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Blender Human Base Meshes](https://www.blender.org/download/demo-files/) (checked 2026-11-15).
 Licensing gate: CC0 for identified Human Base Meshes bundle; preserve exact version/license.

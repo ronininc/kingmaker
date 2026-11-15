@@ -1,6 +1,6 @@
 # Reshape approved mesh loops
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [LoopTools](https://extensions.blender.org/add-ons/looptools/) (checked 2026-11-15).
 Licensing gate: Official GPL-compliant extension; pin a compatible release.

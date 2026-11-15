@@ -1,6 +1,6 @@
 # Review shader graph and previews
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Node Wrangler](https://docs.blender.org/manual/en/latest/addons/node/node_wrangler.html) (checked 2026-11-15).
 Licensing gate: Bundled GPL tool; licenses of input textures remain separate.

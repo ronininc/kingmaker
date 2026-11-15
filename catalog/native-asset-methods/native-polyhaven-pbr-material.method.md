@@ -1,6 +1,6 @@
 # Prepare licensed PBR material maps
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Poly Haven](https://polyhaven.com/license) (checked 2026-11-15).
 Licensing gate: Assets CC0; service/API terms separate.

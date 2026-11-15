@@ -1,6 +1,6 @@
 # Bake rig motion to exportable bones
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [Rigify](https://docs.blender.org/manual/en/latest/addons/rigging/rigify/introduction.html) (checked 2026-11-15).
 Licensing gate: Bundled GPL tool; licenses of input character assets remain separate.

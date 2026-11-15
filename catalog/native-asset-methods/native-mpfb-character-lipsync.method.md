@@ -1,6 +1,6 @@
 # Plan character lip synchronization
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [MPFB / MakeHuman](https://static.makehumancommunity.org/mpfb/docs.html) (checked 2026-11-15).
 Licensing gate: MPFB code GPLv3; bundled assets CC0; inspect separately obtained assets.

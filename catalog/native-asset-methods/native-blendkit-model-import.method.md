@@ -1,6 +1,6 @@
 # Import a license-reviewed catalog model
 
-Status: **staged, not admitted; native execution unimplemented**.
+Status: **reference-only capability contract, not a native Kingmaker skill**. Native technique implementations belong in catalog/native-creation-skills; these provider/import workflows remain unimplemented references.
 
 Source: [BlenderKit / Blendkit](https://www.blendkit.com/docs/licenses/) (checked 2026-11-15).
 Licensing gate: Per-asset CC0 or royalty-free; restricted raw redistribution must not be laundered.
