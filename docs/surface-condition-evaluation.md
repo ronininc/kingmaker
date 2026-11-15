@@ -7,3 +7,9 @@ Four unit cases pass, including three previously unused patch aspect ratios, zer
 This establishes consistent channel/geometry effects, NOT measured photorealistic improvement. Edge faceting remains visible and the patch is visually simple. Difference statistics measure change, not quality. No user-facing showcase is appropriate. Only rectangular surface patches tested; curved/complex meshes, artist-approved wear and generalization through a language model are unproven.
 
 Next integration: a model can select reviewed controls through the included schema, then run held-out control-selection tests. Separate surface-condition quality tests must compare plausible contact/edge aging with reference material under different lighting and assess topology artifacts. Do not label the original algorithm itself learned merely because a model calls it.
+
+## Live model-selected controls
+
+Integration assessment used already-installed Granite4.1-3B with strict bounded JSON controls. Three unseen request/size pairs executed the actual native method: fresh protected0/0/0; aged/exposed1/1/1; dirty sheltered0/1/0 for wear/dirt/exposure. All three satisfied predeclared semantic thresholds and each wrote four verified PNG maps. Height limit selected.003m, with zero wear causing zero displacement in intact cases. Raw evidence in sibling surface-selection-proof/results.json. Script scripts/assess-surface-selection.mjs is reproducible against an explicitly selected local model.
+
+This shows model-driven parameter selection of an existing independently authored technique, not learning a new algorithm from a photo. Numeric controls and map bytes do not establish aesthetic improvement. The controlled renders still showed faceting and visually simple treatment; photorealism remains unaccepted. No larger scene/quality claim or user completion.

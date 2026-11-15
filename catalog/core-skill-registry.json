@@ -3634,8 +3634,8 @@
       },
       "sourceIndex": {
         "path": "catalog/native-creation-skills/index.json",
-        "sha256": "bf21a88b9074a3c7110bc07cb6c7d89ba975a504d45dbb5219d1db9691f9af4e",
-        "bytes": 2832
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
       },
       "requiredBuiltin": "pbr-synthesis",
       "nativeExecution": true,
@@ -3657,8 +3657,8 @@
       },
       "sourceIndex": {
         "path": "catalog/native-creation-skills/index.json",
-        "sha256": "bf21a88b9074a3c7110bc07cb6c7d89ba975a504d45dbb5219d1db9691f9af4e",
-        "bytes": 2832
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
       },
       "requiredBuiltin": "lathe-mesh",
       "nativeExecution": true,
@@ -3680,8 +3680,8 @@
       },
       "sourceIndex": {
         "path": "catalog/native-creation-skills/index.json",
-        "sha256": "bf21a88b9074a3c7110bc07cb6c7d89ba975a504d45dbb5219d1db9691f9af4e",
-        "bytes": 2832
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
       },
       "requiredBuiltin": "textured-lathe",
       "nativeExecution": true,
@@ -3703,8 +3703,8 @@
       },
       "sourceIndex": {
         "path": "catalog/native-creation-skills/index.json",
-        "sha256": "bf21a88b9074a3c7110bc07cb6c7d89ba975a504d45dbb5219d1db9691f9af4e",
-        "bytes": 2832
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
       },
       "requiredBuiltin": "usd-lathe",
       "nativeExecution": true,
@@ -3726,8 +3726,8 @@
       },
       "sourceIndex": {
         "path": "catalog/native-creation-skills/index.json",
-        "sha256": "bf21a88b9074a3c7110bc07cb6c7d89ba975a504d45dbb5219d1db9691f9af4e",
-        "bytes": 2832
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
       },
       "requiredBuiltin": "camera-orbit",
       "nativeExecution": true,
@@ -3749,8 +3749,8 @@
       },
       "sourceIndex": {
         "path": "catalog/native-creation-skills/index.json",
-        "sha256": "bf21a88b9074a3c7110bc07cb6c7d89ba975a504d45dbb5219d1db9691f9af4e",
-        "bytes": 2832
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
       },
       "requiredBuiltin": "edit-timeline",
       "nativeExecution": true,
@@ -3760,6 +3760,29 @@
         "tier": "draft",
         "score": 0,
         "basis": "Frame arithmetic and bounded artifact tests only; media render not implemented."
+      }
+    },
+    {
+      "id": "native-candidate:create-native-surface-condition",
+      "kind": "native-candidate",
+      "descriptor": {
+        "path": "catalog/native-creation-skills/create-native-surface-condition.method.md",
+        "sha256": "499e13665c24bf2764394427db9fb4391dfca1364b19d88bb1c0ab8ab78cd14d",
+        "bytes": 2608
+      },
+      "sourceIndex": {
+        "path": "catalog/native-creation-skills/index.json",
+        "sha256": "16d0a4b373f2a259951bd5af15a8169cbe30a2a3a42557ee5de9ffe6a5b558e5",
+        "bytes": 3287
+      },
+      "requiredBuiltin": "surface-condition",
+      "nativeExecution": true,
+      "admission": "not-granted-by-registry",
+      "status": "implementation-present-requires-existing-admission",
+      "quality": {
+        "tier": "draft",
+        "score": 0,
+        "basis": "Bounded shared field and controlled patch tests, not generalized realism."
       }
     },
     {
@@ -4571,8 +4594,8 @@
   "implementationFiles": [
     {
       "path": "lib/native-asset-skills.mjs",
-      "sha256": "ea8d878f82c392efb8068c42c278467d8a070fba4ba3dceb3873df5e3fa5d8ea",
-      "bytes": 12852
+      "sha256": "3029a813dc2ea163acc5a99dc260abbe25825f18281a1fb81412d2dd79f4f416",
+      "bytes": 12994
     },
     {
       "path": "lib/native-camera-skill.mjs",
@@ -4583,6 +4606,11 @@
       "path": "lib/native-timeline-skill.mjs",
       "sha256": "78073dad05b8db6d57420069cda2cf0342a5e83d7382ec72892b0d2230781817",
       "bytes": 2155
+    },
+    {
+      "path": "lib/native-surface-condition.mjs",
+      "sha256": "861ef83f78274b1522ed309a0e5d44b7dab193385b48c9e7ce94b55467534b50",
+      "bytes": 4129
     },
     {
       "path": "lib/core-pack.mjs",
@@ -4598,7 +4626,7 @@
   "counts": {
     "prose-core": 106,
     "nested-prose": 63,
-    "native-candidate": 6,
+    "native-candidate": 7,
     "reference-only": 35
   }
 }
