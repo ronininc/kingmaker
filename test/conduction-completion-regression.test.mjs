@@ -55,3 +55,27 @@ test('execution loop forwards governed reasoner and supports per-run override',a
  const second=await loop.run('proof media',{workDir:root,methodHint:'proof',reasoner:async()=> 'override',capacityOverride:'sequential'});
  assert.equal(second.conduction.outputs.answer,'override');
 });
+
+test('film production requires an explicitly approved producer',async t=>{
+ const {root,conductor}=await fixture(t,[{id:'film',type:'produce-film',spec:{title:'fixture'}}]);
+ const r=await conductor.conduct('proof',{workDir:root});assert.equal(r.status,'incomplete');
+});
+
+test('film seam verifies actual bytes and persisted receipt, not merely ok:true',async t=>{
+ const {createHash}=await import('node:crypto');
+ const {root,conductor}=await fixture(t,[{id:'film',type:'produce-film',spec:{title:'fixture'}}]);
+ const bytes='fixture artifact, not a real video';const file='fixture.mp4';await writeFile(join(root,file),bytes);
+ const record={status:'completed',deliverable:{path:file,sha256:createHash('sha256').update(bytes).digest('hex'),width:16,height:16,frames:2,duration:1}};
+ const recordPath='record.json';await writeFile(join(root,recordPath),JSON.stringify(record));
+ const filmProducer=async({spec,workDir})=>{assert.equal(spec.title,'fixture');assert.ok(workDir.endsWith(root.split('/').at(-1)));return {ok:true,file,recordPath,record};};
+ const good=await conductor.conduct('proof',{workDir:root,filmProducer});assert.equal(good.status,'completed',good.reason);
+ await writeFile(join(root,file),'modified');
+ const changed=await conductor.conduct('proof',{workDir:root,filmProducer});assert.equal(changed.status,'failed');assert.match(changed.reason,/hash mismatch/);
+});
+
+test('film seam rejects missing metrics and escaped output paths',async t=>{
+ const {root,conductor}=await fixture(t,[{id:'film',type:'produce-film',spec:{}}]);
+ const bad=await conductor.conduct('proof',{workDir:root,filmProducer:async()=>({ok:true})});assert.equal(bad.status,'failed');
+ const escaped=await conductor.conduct('proof',{workDir:root,filmProducer:async()=>({ok:true,file:'/outside/film.mp4',recordPath:'record.json',record:{status:'completed',deliverable:{path:'/outside/film.mp4',sha256:'a'.repeat(64),width:16,height:16,frames:1,duration:1}}})});
+ assert.equal(escaped.status,'failed');assert.match(escaped.reason,/escapes the workDir/);
+});
