@@ -13,3 +13,7 @@ Cross-model forge remains a plan generator. Architecture/tokenizer fingerprints 
 ## Owner no-download direction
 
 Default hunter now refuses a selection requiring fetched weights (`weights-not-local-download-disabled`), leaving its preexisting fallback lane unchanged rather than initiating a transfer. CLI's selected-model materializer is explicitly offline: missing/invalid complete GGUF or local Modelfile fails before network access. Tests prove zero fetch calls for missing offline weights. Internal caller opt-in `allowDownload` remains an explicit API choice, not enabled by CLI or any user turn. These changes do not assert partial-weight inference; the range API returns data portions with `streamedToOllama:false`. Existing installed execution is local; making arbitrary model portions executable requires a real supporting inference runtime, not a label change.
+
+### Reversible pause and no hidden fallback
+
+The calibration schema now exposes `weightHunter.retrievalPolicy`: `local-only` (current safe default) or `approved-download` (explicit future owner choice). No existing user calibration file was modified. CLI forwards that policy to both selection and materialization. A missing selected model during the pause produces `WEIGHTS_NOT_LOCAL`, not an automatic unrelated fallback. The execution-loop hook also refuses rather than silently falling back. This is a reversible pause on full-model downloading, not a ban on future verified streaming implementations. Neither option falsely enables streaming inference in Ollama.

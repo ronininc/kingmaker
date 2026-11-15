@@ -36,3 +36,9 @@ test('offline materializer refuses absent weights without network',async()=>{
  const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {materializeLibraryModel}=await import('../lib/brain-library-fetch.mjs');const dir=await mkdtemp(join(tmpdir(),'offline-weights-'));let calls=0;
  try{await assert.rejects(materializeLibraryModel({...library.models[0],weights:{...library.models[0].weights,size:4}},{dir,offline:true,fetchImpl:async()=>{calls++;throw Error('network');}}),/download disabled/);assert.equal(calls,0);}finally{await rm(dir,{recursive:true,force:true});}
 });
+test('pause policy is reversible and blocked hunter carries no fallback model',async()=>{
+ const {normalize}=await import('../lib/calibration.mjs');
+ assert.equal(normalize({}).weightHunter.retrievalPolicy,'local-only');
+ assert.equal(normalize({weightHunter:{retrievalPolicy:'approved-download'}}).weightHunter.retrievalPolicy,'approved-download');
+ const r=await beforeModelSelection({text:'write a story',library,profileModel:'unwanted-fallback',calibration:{weightHunter:{on:true}}});assert.equal(r.blocked,true);assert.equal(r.model,null);
+});
