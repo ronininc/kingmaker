@@ -66,6 +66,19 @@
         "score": 0,
         "basis": "Mathematical projection tests; no renderer parity validation."
       }
+    },
+    {
+      "id": "create-native-edit-timeline",
+      "title": "Construct frame-exact edit decisions",
+      "domain": "media",
+      "file": "create-native-edit-timeline.method.md",
+      "nativeExecution": true,
+      "requiredBuiltin": "edit-timeline",
+      "quality": {
+        "tier": "draft",
+        "score": 0,
+        "basis": "Frame arithmetic and bounded artifact tests only; media render not implemented."
+      }
     }
   ]
 }
