@@ -79,3 +79,14 @@ test('film seam rejects missing metrics and escaped output paths',async t=>{
  const escaped=await conductor.conduct('proof',{workDir:root,filmProducer:async()=>({ok:true,file:'/outside/film.mp4',recordPath:'record.json',record:{status:'completed',deliverable:{path:'/outside/film.mp4',sha256:'a'.repeat(64),width:16,height:16,frames:1,duration:1}}})});
  assert.equal(escaped.status,'failed');assert.match(escaped.reason,/escapes the workDir/);
 });
+
+test('actual cinematic method passes reasoner JSON into approved producer',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'km-film-seam-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ await writeFile(join(root,'intent.txt'),'Hologram desk proof, no claims of final reel');
+ const conductor=createMethodConductor({toolProvider:null});let calls=0;
+ const r=await conductor.conduct('escapement-film-loop',{workDir:root,
+ reasoner:async()=> ++calls===1 ? 'Bounded procedural proof only' : '```json\n{"schema":"kingmaker.film-plan/1","title":"Data plan"}\n```',
+ filmProducer:async({spec})=>{assert.equal(spec.title,'Data plan');return {ok:false,why:'fixture reached producer; no real render'};}});
+ assert.equal(calls,2);assert.equal(r.status,'failed');assert.match(r.reason,/fixture reached producer/);
+ assert.equal(await readFile(join(root,'BRIEF.md'),'utf8'),'Bounded procedural proof only');
+});
