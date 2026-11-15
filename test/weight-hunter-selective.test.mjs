@@ -5,7 +5,7 @@ const model=(tag,score)=>({tag,slug:tag,weights:{sha256:'a'.repeat(64),gguf:'x.g
 const library={models:[model('winner',90),...Array.from({length:100},(_,i)=>model(`other${i}`,30))]};
 test('101 model catalog probes only winning score and ensures only one model',async()=>{
  const candidates=cacheCandidatesForTask({text:'write a story',library});assert.deepEqual(candidates.map(x=>x.tag),['winner']);
- const ensures=[];const r=await beforeModelSelection({text:'write a story',library,calibration:{weightHunter:{on:true}},ensure:async p=>ensures.push(p.tag)});
+ const ensures=[];const r=await beforeModelSelection({text:'write a story',library,calibration:{weightHunter:{on:true}},allowDownload:true,ensure:async p=>ensures.push(p.tag)});
  assert.equal(r.model,'winner');assert.deepEqual(ensures,['winner']);
 });
 test('installed winner needs no cache probes or materialization',async()=>{
@@ -27,4 +27,12 @@ test('verified cached selected GGUF transfers zero remote bytes',async()=>{
  const r=await materializeLibraryModel({tag:'fixture',weights:{gguf:'fixture.gguf',size:4,sha256,parts:[{name:'fixture.gguf',size:4,sha256}]}},{dir,create:false,fetchImpl:async()=>{requests++;throw Error('unexpected network');}});
  assert.equal(requests,0);assert.equal(r.transport,'cached-file');assert.equal(r.streamedToOllama,false);
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('default hunter never ensures missing weights',async()=>{
+ let ensured=0;const r=await beforeModelSelection({text:'write a story',library,calibration:{weightHunter:{on:true}},ensure:async()=>ensured++});assert.equal(ensured,0);assert.equal(r.reason,'weights-not-local-download-disabled');
+});
+test('offline materializer refuses absent weights without network',async()=>{
+ const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');const {materializeLibraryModel}=await import('../lib/brain-library-fetch.mjs');const dir=await mkdtemp(join(tmpdir(),'offline-weights-'));let calls=0;
+ try{await assert.rejects(materializeLibraryModel({...library.models[0],weights:{...library.models[0].weights,size:4}},{dir,offline:true,fetchImpl:async()=>{calls++;throw Error('network');}}),/download disabled/);assert.equal(calls,0);}finally{await rm(dir,{recursive:true,force:true});}
 });
