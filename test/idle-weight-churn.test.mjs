@@ -52,3 +52,22 @@ test('observer errors do not start jobs',async()=>{
  const c=createIdleWeightChurn({observe:async()=>{throw Error('no sensor');},run:()=>assert.fail('must not run')});
  await c.tick();assert.equal(c.status().blocked,'activity-unknown');
 });
+
+test('headroom policy parses strictly, never claims normal pressure',async()=>{
+ const {parseMemoryHeadroom,parseSwapPages,idleChurnBlock}=await import('../lib/idle-weight-churn.mjs');
+ assert.equal(parseMemoryHeadroom('System-wide memory free percentage: 63%'),63);
+ for(const x of ['', 'System-wide memory free percentage: 101%', '63%', 'System-wide memory free percentage: 63%\nSystem-wide memory free percentage: 1%']) assert.equal(parseMemoryHeadroom(x),null);
+ assert.deepEqual(parseSwapPages('Swapins: 23.\nSwapouts: 42.'),[23,42]);assert.equal(parseSwapPages('Swapins: 23.'),null);
+ const s={...healthy(TWO),pressureNormal:undefined,memoryGuardSource:'headroom-and-swap',memoryHeadroomPercent:63,swapStable:true};
+ assert.equal(idleChurnBlock(s),null);
+ for(const patch of [{swapStable:false},{memoryHeadroomPercent:null},{memoryHeadroomPercent:24},{memoryHeadroomPercent:101}])assert.equal(idleChurnBlock({...s,...patch}),'memory-headroom-or-paging');
+});
+test('observer requires two fresh stable swap samples; resets on failed reads and gaps',async()=>{
+ let time=0, count=1, fail=false; const seen=[];
+ const observe=createMacIdleObserver({directory:'.',hostPlatform:()=> 'darwin',now:()=>time,freeMemory:()=>1e9,disk:async()=>({bavail:1e6,bsize:4096}),
+ read:async(file,args)=>{seen.push([file,args]);if(fail)throw Error('denied');return {stdout:file.endsWith('ioreg')?'"HIDIdleTime" = 7200000000000':file.endsWith('pmset')?"Now drawing from 'AC Power'":file.endsWith('memory_pressure')?'System-wide memory free percentage: 63%':`Swapins: ${count}.\nSwapouts: 4.`};}});
+ assert.equal((await observe()).swapStable,false);time=5000;let s=await observe();assert.equal(s.swapStable,true);assert.equal(s.pressureNormal,undefined);
+ count++;time=10000;assert.equal((await observe()).swapStable,false);time=30000;assert.equal((await observe()).swapStable,false);
+ fail=true;time=35000;assert.equal(await observe(),null);fail=false;time=40000;assert.equal((await observe()).swapStable,false);
+ assert.deepEqual(seen.filter(([f])=>f.endsWith('memory_pressure')).map(([,args])=>args),Array(6).fill(['-Q']));
+});
