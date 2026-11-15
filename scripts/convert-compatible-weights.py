@@ -33,8 +33,10 @@ def convert(source, target, expected_sha256, *, dtype='F16', max_bytes=64*1024*1
     if k in out: raise ValueError('duplicate header key')
     out[k]=v
    return out
-  header=json.loads(f.read(n),object_pairs_hook=unique)
-  payload=f.read()
+  header_bytes=f.read(n)
+  header=json.loads(header_bytes,object_pairs_hook=unique)
+  payload=f.read(max_bytes+1)
+  if len(payload)>max_bytes or hashlib.sha256(prefix+header_bytes+payload).hexdigest()!=expected_sha256: raise ValueError("source changed during conversion")
  metadata=header.pop('__metadata__',{})
  if not isinstance(metadata,dict) or any(not isinstance(v,str) for v in metadata.values()): raise ValueError('invalid metadata')
  entries=[]
