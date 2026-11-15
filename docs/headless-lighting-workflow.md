@@ -19,3 +19,7 @@ Seven pure-Python validation tests pass. Blender 4.2.3 LTS actually loaded the e
 - Rendering still consumes CPU/GPU, memory and time. This project-application measurement is not a render benchmark.
 - JSON receipts are inspectable context, not magical unlimited memory or proof of aesthetics.
 - No compositor, HDRI, volumetrics, asset-rig editing, film export or photorealism certification introduced.
+
+## Chat presentation integration checkpoint
+
+The JS native-creation CLI now emits `result.presentation` (also carried by the existing `@@ghost nativeCreation` session event). It contains sequential workflow nodes/edges and local artifact links only after canonical containment and current SHA256 verification. Incomplete nodes remain incomplete. It never executes or opens a link. Native UI embedding and click handling are **not implemented**: the authoritative 4.5.1 Swift consumer source is absent from this candidate, and the available full checkout is older 4.4.2. No signed installed app was changed. This is a real JS producer contract, not a claim of a functioning video player or clickable native chart.
