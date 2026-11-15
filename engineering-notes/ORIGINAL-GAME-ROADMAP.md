@@ -21,3 +21,13 @@ Required decisions: target platform, perspective, scope, player mode, quality, p
 The neo-outlaw bar proof combines original timber saloon geometry and cyber details with an actual source-based learned camera artifact into four real tiny Blender renders. It is a fixed trusted primitive composition harness. It is not a playable game, open world, parkour implementation, general asset-fusion intelligence or AAA-quality demonstration. No protected game assets are used.
 
 Still unimplemented: general reference-game analysis, robust natural-language requirements dialogue, full engine/gameplay generator, persistent background job orchestration, authenticated graphical approval cards, target-device acceptance testing and actual completion notification integration. A session draft does not resolve these gaps.
+
+## Owner quality rejection and measured constraints
+
+Robbie explicitly rejected the primitive bar output as far below his quality bar. It is not an accepted synthesis result or visual benchmark. Stop generating more primitive scenes as substitutes for this requirement.
+
+Code audit: current film plan supports only cube/sphere/cylinder/plane/text, max64objects per shot; no external mesh/PBR/rig import. Builder uses CPU1thread,8samples,24segment curves and uniform materials; no depth-of-field/exposure controls and only linear object motion. Resolution/sample increases alone cannot fix missing geometry, materials, art direction or animation.
+
+Measured local machine: AppleM3,10GPU cores,8GiB unified RAM,1.8GiB free disk. Blender/Godot are installed; Unreal app not observed. This is a resource constraint, not an explanation that the rejected image is acceptable. Blender's official requirements list8GB minimum/32GB recommended: https://www.blender.org/download/requirements/ . Epic's macOS development guide recommends32GB or more: https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine . AppleSilicon Metal support exists in Cycles, but this does not certify performance or fix absent art assets: https://docs.blender.org/manual/en/4.4/render/cycles/gpu_rendering.html .
+
+Next meaningful quality test: one1024px hero doorway detail, properly authored beveled architecture/hardware, rights-cleared wood/metal PBR and controlled neon reflections, inspected against an explicit quality reference. Requires actual quality assets/import workflow or substantial original modeling before rendering. No production assets/HDRI/EXR located in scoped candidate/worktree inventory; that is not a claim that none exist anywhere on the user's Mac. No new downloads/render/build undertaken during this audit.
