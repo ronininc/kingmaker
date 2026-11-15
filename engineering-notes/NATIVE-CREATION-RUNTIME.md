@@ -15,3 +15,21 @@ Six fixtures cover colloquial request preservation, selection boundary, approval
 The35 capability methods in catalog/native-asset-methods are staged supply, not automatically admitted. Their read-json jobFile input requires a caller-prepared reviewed job.json in the run workspace; this runtime does not invent or import that file. They currently expose native adapter requirements, not completed creation. Their preparation helper covers only the supported admission contracts.
 
 Remaining production integration: connect admitted-method registry, actual selected model, owner proposal UI/receipt, asset-job preparation, existing job/progress/cancellation surfaces, native adapters, and acceptance checks in the live engine. No universal CLI interception or bypass of existing money/messages/connector/security gates was introduced. This API is callable source, not a claim that installed Kingmaker now creates arbitrary assets from speech.
+
+## Candidate CLI integration
+
+The actual Kingmaker entry now exposes isolated commands before add-on activation or live state resolution:
+
+```
+node lib/kingmaker.mjs native-create --request 'make a stone vase at 32 pixels' --work-dir /existing/output
+```
+
+First invocation prints a proposal and review hash without writing output. After review, repeat with `--approve HASH`. The review binds request, method digests, quality target and resolved output directory. This explicitly selects the four original native skills; it does not auto-admit provider workflows. No model, daemon, microphone or plugin activation is needed.
+
+```
+node lib/kingmaker.mjs asset-download --manifest /reviewed/asset.json --work-dir /existing/output --max-bytes 1000000
+```
+
+This likewise previews without network; `--approve HASH` binds exact asset metadata, origin, destination, byte budget and download-specific rights statement. The operator must actually review asset-specific rights. Approval is not proof that metadata is true, nor permission to republish. No generic `--yes` or downloaded approval flag is accepted.
+
+These commands are candidate source integration, not installed app updates. Voice currently enters the existing session/brain turn paths; UI belongs to the separate engine source. A proper voice/UI proposal display, owner-authenticated approval and delivery binding are still required before connecting these operations there. The candidate deliberately does not interpret a casual spoken yes, a model output or imported metadata as authority to execute/download.
