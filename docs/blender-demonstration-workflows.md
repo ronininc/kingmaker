@@ -29,3 +29,11 @@ This candidate is additive and not deployed to the installed app. Its own module
 ## Actual local verification on 2026-11-15
 
 The local qwen3:1.7b model returned the expected five validated operations from the original fixture. The subsequent Blender4.2.3 invocation failed with SIGSEGV during Metal backend startup, before Python ran. No editable checkpoint or render was produced by this proof. Retries were paused. The 25 focused module/asset/film tests passed; they are not an end-to-end Blender pass. Existing user projects were not opened or modified.
+
+### Bounded rerun after disk capacity restored
+
+After authorized cache cleanup restored 3.2GiB free, one preparation attempt succeeded, followed by one CPU reopen/transform/render. The original local-Qwen transcript produced a saved editable project (885,764 bytes); reopening preserved its bevel/material and applied the requested Panel transform. The final project was 859,020 bytes; the 256×256 PNG was 52,457 bytes and visually inspected as a plain bevelled blue panel, **not photorealistic asset quality**.
+
+Measured preparation script wall time: 0.00274s, peak process RSS198,180,864 bytes. Reopen/render/save script wall time0.3853s, CPU user0.4347s/system0.0370s, peak RSS355,303,424 bytes; whole subprocess wall time0.851s. CPU mode was explicitly selected, GPU utilization not measured. OS block counters were zero (not evidence of zero I/O); artifact byte counts above record real writes. Earlier native Metal startup crash remains intermittent/unresolved; these two successes do not establish a fix.
+
+Evidence is in the sibling `demo-workflow-proof/prepared-proof.json` and `rendered-proof.json` files. This validates the bounded synthetic-transcript pipeline, not automatic tutorial watching, general workflow learning, or production aesthetic quality.
