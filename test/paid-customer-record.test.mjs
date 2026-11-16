@@ -4,9 +4,11 @@ import {
   PAID_CUSTOMER_RECORD_SCHEMA,
   assertPaidCustomerRecord,
   minimizePaidCustomerRecord,
+  paidCustomerRecordFromArmorEntitlement,
   paidCustomerStorageKey,
   paymentEvidenceDigest,
 } from '../lib/paid-customer-record.mjs';
+import { verifyArmorEntitlement } from '../scripture-armor/entitlement-client.mjs';
 
 const rawEvidence = Buffer.from(JSON.stringify({
   event: 'payment.succeeded',
@@ -62,4 +64,26 @@ test('entitlement evidence uses the same minimized record boundary', () => {
   const record = minimizePaidCustomerRecord({ email: 'member@example.com', proof: proof({ kind: 'entitlement', provider: 'ronin', reference: 'ent_123', status: 'active' }) });
   assert.equal(record.proof.kind, 'entitlement');
   assert.equal(record.proof.status, 'active');
+});
+
+test('actual Armor receipt shape maps only with server-held proof evidence', async () => {
+  const now = 1_800_000_000;
+  const raw = Buffer.from('{"provider":"fixture","payment":"paid"}');
+  const entitlement = await verifyArmorEntitlement({}, {
+    now: () => now,
+    requestCookie: `ronin_armor=${'a'.repeat(64)}`,
+    fetchImpl: async () => Response.json({
+      schema: 'ronin.armor-entitlement/v1', product: 'scripture-armor', entitled: true, verifiedAt: now,
+      term: { startsAt: now - 60, endsAt: now + 3600 }, discordAccess: 'separate_verified_admission_required',
+      name: 'SENTINEL-NAME', customerId: 'SENTINEL-CUSTOMER',
+    }),
+  });
+  assert.throws(() => paidCustomerRecordFromArmorEntitlement({ email: 'member@example.com', entitlement }), /server-side payment proof/);
+  const record = paidCustomerRecordFromArmorEntitlement({
+    email: 'member@example.com', entitlement, proofReference: 'entitlement:fixture-123', proofSha256: paymentEvidenceDigest(raw),
+  });
+  assert.equal(record.email, 'member@example.com');
+  assert.equal(record.proof.reference, 'entitlement:fixture-123');
+  assert.equal(record.proof.sha256, paymentEvidenceDigest(raw));
+  assert.equal(JSON.stringify(record).includes('SENTINEL'), false);
 });
