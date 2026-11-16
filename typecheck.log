@@ -1,0 +1,12 @@
+app/Kingmaker.swift:2570:145: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+2568 |         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { continue }
+2569 |         pending = true
+2570 |         let ask = { DispatchQueue.global().async { if KingmakerBar.automationAllowed(id, ask: true) == false { DispatchQueue.main.async { [weak self] in self?.append(who: "", "Automation for \(name) is off: System Settings → Privacy & Security → Automation → Kingmaker → \(name).") } }; refresh() } }
+     |                   |                                                                                                                             |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+     |                   |                                                                                                                             `- note: explicitly assign the capture list item to silence
+     |                   |- note: 'self' implicitly strongly captured here
+     |                   `- note: add 'self' as a capture list item to silence
+2571 |         if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {
+2572 |           let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false; cfg.hides = true
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
