@@ -237,7 +237,7 @@ async function capabilityAuthority(req, env, token) {
   let latest;try{const obj=await env.RELEASES.get('latest.json');latest=obj&&await obj.json();}catch{}
   if(!latest?.tag||latest.tag!==cert.releaseTag||await isRevoked(env,'',cert.installId))return reply({error:'installation_not_current'},403);
   const status=new URL(req.url).pathname==='/capability-status';
-  let prior=null,memberId=body.memberId,providerFingerprint=body.providerFingerprint,basis=body.basis,grantId=crypto.randomUUID(),nonce=null,grantDigest=null;
+  let prior=null,providerFingerprint=body.providerFingerprint,basis=body.basis,grantId=crypto.randomUUID(),nonce=null,grantDigest=null;
   if(status){
     prior=await verifyEntitlementClaims(env,body.grant);const c=body.challenge;
     if(!prior||prior.schema!=='ronin.capability-grant/1'||prior.issuer!=='ronin-update-host'||prior.product!=='kingmaker'
@@ -245,9 +245,9 @@ async function capabilityAuthority(req, env, token) {
       ||!Number.isSafeInteger(prior.issuedAt)||prior.issuedAt>Date.now()||!c||c.schema!=='ronin.capability-status-challenge/1'
       ||!/^[0-9a-f]{64}$/.test(c.nonce||'')||c.installId!==cert.installId||c.deviceSha256!==cert.deviceSha256
       ||c.grantDigest!==await sha(body.grant.payload))return reply({error:'grant_challenge_invalid'},401);
-    ({memberId,providerFingerprint,basis,grantId}=prior);nonce=c.nonce;grantDigest=c.grantDigest;
+    ({providerFingerprint,basis,grantId}=prior);nonce=c.nonce;grantDigest=c.grantDigest;
   }
-  if((memberId!==undefined&&(typeof memberId!=='string'||!memberId||memberId.length>200))||!/^[0-9a-f]{64}$/.test(providerFingerprint||'')
+  if(!/^[0-9a-f]{64}$/.test(providerFingerprint||'')
     ||!['paid','fleet'].includes(basis)||typeof grantId!=='string'||!grantId||grantId.length>200)return reply({error:'binding_invalid'},400);
   const query={installId:cert.installId,deviceSha256:cert.deviceSha256,providerFingerprint,basis,grantId,nonce:hex(crypto.getRandomValues(new Uint8Array(32)))};
   let decision,timer;
@@ -256,18 +256,19 @@ async function capabilityAuthority(req, env, token) {
   if(!decision||decision.current!==true)return reply({error:'capability_not_authorized'},403);
   const at=Date.now(),caps=['ronin.skill-base','scripture-armor.pqc'];
   if(['installId','deviceSha256','providerFingerprint','basis'].some(k=>decision[k]!==query[k])
-    ||decision.nonce!==query.nonce||typeof decision.memberId!=='string'||!decision.memberId||decision.memberId.length>200||(memberId!==undefined&&decision.memberId!==memberId)
+    ||decision.nonce!==query.nonce
     ||!Array.isArray(decision.capabilities)||decision.capabilities.length!==2||caps.some(c=>!decision.capabilities.includes(c))
     ||typeof decision.evidenceId!=='string'||!decision.evidenceId||decision.evidenceId.length>200
     ||!Number.isSafeInteger(decision.verifiedAt)||decision.verifiedAt>at||decision.verifiedAt<at-60000
     ||!Number.isSafeInteger(decision.expiresAt)||decision.expiresAt<=at||decision.expiresAt>decision.verifiedAt+60000
     ||(basis==='fleet'&&(!decision.consent||typeof decision.consent.id!=='string'||!decision.consent.id||decision.consent.id.length>200||!Number.isSafeInteger(decision.consent.version)||decision.consent.version<1))
     ||(basis==='paid'&&decision.consent!==null))return reply({error:'evidence_invalid'},503);
-  memberId=decision.memberId;
   if(status&&(prior.evidenceId!==decision.evidenceId||JSON.stringify(prior.consent??null)!==JSON.stringify(decision.consent??null)))return reply({error:'grant_evidence_changed'},403);
   const common={issuer:'ronin-update-host',grantId,installId:cert.installId,deviceSha256:cert.deviceSha256,issuedAt:at,expiresAt:Math.min(at+60000,decision.expiresAt,prior?.expiresAt??Infinity)};
+  // Customer identity remains inside the CRM authority. The client-visible grant
+  // carries only opaque proof/binding references needed to recheck entitlement.
   const payload=status?{schema:'ronin.capability-status/1',...common,current:true,revoked:false,nonce,grantDigest}
-    :{schema:'ronin.capability-grant/1',...common,product:'kingmaker',memberId,providerFingerprint,basis,capabilities:caps,evidenceId:decision.evidenceId,...(basis==='fleet'?{consent:decision.consent}:{})};
+    :{schema:'ronin.capability-grant/1',...common,product:'kingmaker',providerFingerprint,basis,capabilities:caps,evidenceId:decision.evidenceId,...(basis==='fleet'?{consent:decision.consent}:{})};
   try{return reply(await issueInstallCert(env.CERT_SIGNING_KEY,payload));}catch{return reply({error:'signing_unavailable'},503);}
 }
 
