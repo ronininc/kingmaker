@@ -60,6 +60,17 @@ test('macOS: diskutil plists (captured from exFAT and FAT32 test images) → nam
   assert.equal(fsCapabilities('zfs').compatible, false);
 });
 
+test('macOS: a card in a BUILT-IN SD reader (Internal:true, RemovableMedia:true; captured from the real card) is removable storage, not an internal disk', () => {
+  const sd = describeVolume(macVolume(parsePlist(fx('diskutil-builtin-sdxc.plist'))));
+  assert.equal(sd.bus, 'Secure Digital'); assert.equal(sd.internalBus, true);
+  assert.equal(sd.internal, false); assert.equal(sd.removable, true); assert.equal(sd.fsType, 'msdos');
+  assert.deepEqual(sd.stableId, { kind: 'mac-volume-uuid', value: '9B9B3CAB-C91C-319F-8C69-F91E9D6965BC' });
+  assert.equal(sd.approvable, true, sd.notApprovable.join('; '));
+  // a FIXED internal disk (Internal:true, not removable media) is still refused
+  const fixed = describeVolume(macVolume({ ...parsePlist(fx('diskutil-builtin-sdxc.plist')), RemovableMedia: false, RemovableMediaOrExternalDevice: false, Removable: false, Ejectable: false }));
+  assert.equal(fixed.internal, true); assert.equal(fixed.approvable, false); assert.match(fixed.notApprovable.join(';'), /internal disk/);
+});
+
 test('macOS: mount / df parsing (spaces in names, read-only flag) and discovery runs only read-only commands', () => {
   const mounts = parseMacMount('/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)\n/dev/disk9s1 on /Volumes/My Drive (exfat, local, nodev, nosuid, noowners)\n/dev/disk8s1 on /Volumes/Old Card (msdos, local, nodev, nosuid, read-only, noowners)\n');
   assert.equal(mounts[1].mountPoint, '/Volumes/My Drive'); assert.equal(mounts[2].readOnly, true);
