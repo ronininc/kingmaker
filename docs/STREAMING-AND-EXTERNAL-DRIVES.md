@@ -73,6 +73,7 @@ A USB stick, external SSD/HDD or SD card can hold the same stores as the interna
 <drive>/Kingmaker/<install id>/models/                          model files             (role models, documented config only)
 <drive>/Kingmaker/<install id>/memory/sqlite/solomon.db          the engine's memory     (role memory: SOLOMON_DATA_DIR)
 <drive>/Kingmaker/<install id>/files/                           your Files folder       (role files: kingmakerHome)
+<drive>/Kingmaker/<install id>/armor-palace/sqlite/solomon.db    the Armor librarian     (role armor-palace: its SOLOMON_DATA_DIR only)
 ```
 
 ### What each role routes (2026-11-16 follow-up)
@@ -85,6 +86,7 @@ A USB stick, external SSD/HDD or SD card can hold the same stores as the interna
 | any method store | iteration (`createLocalBrain({ iterate: true })`): the next version goes to the store the method came from; a built-in method goes to the library cache's target | refused for a read-only drive store (recorded in the run's trace); a missing drive's methods are not offered |
 | `memory` | the engine's whole data folder (`SOLOMON_DATA_DIR`), whose `sqlite/solomon.db` holds the governed memory MemPalace reads and writes, plus the engine's logs, exports and generated media | **the engine does not start** (`kingmaker start` lists "Unavailable: memory — …"). Also refused while the drive has no memory database but this Mac still has one: run `kingmaker storage copy memory` with Kingmaker stopped (verified; this Mac's copy is kept) |
 | `files` | `kingmakerHome` / `homeFolder` / `saveHomeFile` (verified saves), Artifacts listing, the engine's Reports and Field folders | `kingmakerHome`/`homeFolder` throw `STORAGE_UNAVAILABLE`; the engine is still given the drive's path, so its writes fail instead of landing on this Mac; the Desktop tidy-up is skipped. `kingmaker storage copy files` copies this Mac's Files folder (verified; originals kept) |
+| `armor-palace` | the Scripture Armor librarian's data folder (its `SOLOMON_DATA_DIR`) and nothing else: its own governed MemPalace store (`sqlite/solomon.db`, ledger, vector index, logs). Resolved by `armorPalaceLocation({ state, storage })` | **no internal fallback.** Not assigned → `{ where: 'unassigned' }`; missing, not ours, a same-named foreign volume, or its folder missing → `{ where: 'refused' }`; read-only → `{ where: 'read-only' }` (reads only). The librarian does not start a store anywhere else. `kingmaker storage armor-palace` prints where it is. A card approved for `armor-palace` only holds `owner.json` and `armor-palace/` (it is not a method library) |
 
 - **An approved drive wins** over `KINGMAKER_HOME` (files) and over `SOLOMON_DATA_DIR` (memory): the approval is the newer, explicit choice.
 - **What stays on this Mac with the memory role:** the knowledge library (`SOLOMON_INDEX_DIR` / `CORPUS` / `EXTRACTED` are set explicitly), the launcher's keys (`<runtime home>/data/keys`), the worker node state, `~/.solomon-secure` and the vault key.
