@@ -1,0 +1,40 @@
+--- a/scripts/release-preflight.mjs
++++ b/scripts/release-preflight.mjs
+@@ -7,7 +7,7 @@
+ import { createHash } from 'node:crypto';
+ import { REQUIRED_RUNTIMES } from './release-parts.mjs';
+ import { checkPayload, ESSENTIAL } from '../lib/payload.mjs';
+-import { issuanceProblems, manifestProblems, shipProblems, verifyParts, sha256File } from '../lib/release-manifest.mjs';
++import { HARNESS_ONLY, issuanceProblems, manifestProblems, shipProblems, verifyParts, sha256File } from '../lib/release-manifest.mjs';
+ import { readPin, appRequirement } from '../lib/release-identity.mjs';
+ import { verifyManifestBytes } from '../lib/release-signing.mjs';
+ 
+@@ -217,18 +217,22 @@
+           !shipProblems(manifest, {pkgVersion: pkg.version, pin, enroll: hasEnroll ? {url:'https://configured.invalid',code:'present'} : null}).length);
+         const parts = manifest.parts;
+         const launcher = manifest.launcher;
+-        if (packagePolicy && Array.isArray(parts) && parts.every((p) => SAFE_NAME.test(p.name) && regular(join(assets,p.name))) &&
+-            SAFE_NAME.test(launcher.archive) && regular(join(assets,launcher.archive))) {
+-          const lp = join(assets,launcher.archive);
+-          physicalOk = (await verifyParts(manifest, assets)).ok &&
+-            lstatSync(lp).size === launcher.size && await sha256File(lp) === launcher.sha256;
++        const harnessOnly = manifest.distribution === HARNESS_ONLY;
++        if (packagePolicy && Array.isArray(parts) && parts.every((p) => SAFE_NAME.test(p.name) && regular(join(assets,p.name)))) {
++          if (harnessOnly) {
++            physicalOk = launcher === undefined && (await verifyParts(manifest, assets)).ok;
++          } else if (launcher && SAFE_NAME.test(launcher.archive) && regular(join(assets,launcher.archive))) {
++            const lp = join(assets,launcher.archive);
++            physicalOk = (await verifyParts(manifest, assets)).ok &&
++              lstatSync(lp).size === launcher.size && await sha256File(lp) === launcher.sha256;
++          }
+         }
+       }
+     } catch { /* never forward tool logs, untrusted file text, paths, or configuration values */ }
+   }
+   check('offline-signature', signatureOk, 'Exact manifest bytes verify against the embedded public key.', 'Place the paired manifest and detached signature from the approved offline signing lane in staging; no private key is needed here.', { publicKeyPemSha256: pubKeyFingerprint });
+   check('manifest-policy', packagePolicy, 'Signed manifest version, source, architecture, runtime marker, and production ship policy agree.', 'Regenerate the signed manifest from the exact app/source; resolve production provenance/version/Launcher pin/enrollment policy mismatches.');
+-  check('staged-assets', physicalOk, 'Local staged payload parts and Launcher archive match the signed pins.', 'Stage the exact signed release parts and Launcher archive; every size and hash must match.');
++  check('staged-assets', physicalOk, 'Local staged parts and any bundled Launcher archive match the signed pins.', 'Stage the exact signed release parts and the Launcher archive if bundled; every size and hash must match.');
+   return {
+     phase,
+     readyForOwnerBuild: checks.every((c) => c.status === 'pass'),

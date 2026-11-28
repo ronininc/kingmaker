@@ -1,0 +1,188 @@
+{
+  "schema": "kingmaker.release/1",
+  "product": "Kingmaker",
+  "version": "0.2.0",
+  "tag": "v0.2.0",
+  "repo": "ronininc/Kingmaker",
+  "createdAt": "2026-11-25T06:34:57.413Z",
+  "app": {
+    "name": "Kingmaker.app",
+    "bundleId": "com.ronininc.solghost",
+    "version": "0.2.0",
+    "solomonBuild": "fixture",
+    "signing": "ad-hoc",
+    "archive": "Kingmaker-0.2.0.tar.gz",
+    "format": "tar+gzip",
+    "size": 317440,
+    "sha256": "2dbbb50471d1eae41432852612e4ddfb16f4b56694a25c5238b13ea43fc7c438",
+    "unpackedBytes": 417792
+  },
+  "engine": {
+    "name": "engine.sh",
+    "sha256": "0352d3268d27a3ee55e3c0d81fbfd937ce5bbd77c24c20554d48121ea9830c66"
+  },
+  "issuance": {
+    "tree": {
+      "repo": "ronininc/Kingmaker",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "0.2.0"
+    },
+    "installer": {
+      "repo": "ronininc/Kingmaker",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "0.2.0"
+    },
+    "launcher": {
+      "repo": "ronininc/Kingmaker",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "0.1.0"
+    }
+  },
+  "partSize": 100000,
+  "parts": [
+    {
+      "name": "Kingmaker-0.2.0.tar.gz.part01",
+      "size": 100000,
+      "sha256": "f8a732776f364062c79b0058ef1416851dc55c04080f84d7310dd91334373ffa"
+    },
+    {
+      "name": "Kingmaker-0.2.0.tar.gz.part02",
+      "size": 100000,
+      "sha256": "c9cb6d84c4ae162d8f6bf56b8acb3b88746c78476c2c738499d0c4cf6cea916d"
+    },
+    {
+      "name": "Kingmaker-0.2.0.tar.gz.part03",
+      "size": 100000,
+      "sha256": "224908ff1df2468ced431096e8f37c008e0a3c9f5c966812cbccbdf9bc1e905a"
+    },
+    {
+      "name": "Kingmaker-0.2.0.tar.gz.part04",
+      "size": 17440,
+      "sha256": "96cd119a164bc79876c2770ed9f4bd5ee5239b16fa588f11ed3b16121191d075"
+    }
+  ],
+  "requires": {
+    "macos": "14.0",
+    "arch": "arm64"
+  },
+  "ollama": null,
+  "homebrew": null,
+  "tailscale": null,
+  "launcher": {
+    "sourceRepo": "ronininc/Kingmaker",
+    "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "Ronin Launcher.app",
+    "bundleId": "org.ronininc.launcher",
+    "version": "0.1.0",
+    "archive": "Ronin-Launcher-0.1.0-arm64.zip",
+    "format": "zip",
+    "url": null,
+    "size": 5742,
+    "sha256": "73fdb3fc7432613f183aa5ce63e88ca05f685141b38925b58fe54cad9a196fbf",
+    "required": true
+  },
+  "models": [
+    {
+      "name": "huihui_ai/qwen3-abliterated:1.7b",
+      "roles": [
+        "SOLOMON_OLLAMA_MODEL",
+        "SOLOMON_OLLAMA_DECISION_MODEL",
+        "SOLOMON_AGENT_PLANNER_MODEL",
+        "SOLOMON_DRAFT_MODEL"
+      ],
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": null,
+      "pinnedFrom": "this Mac's Ollama"
+    },
+    {
+      "name": "huihui_ai/qwen3-abliterated:0.6b",
+      "roles": [
+        "SOLOMON_OLLAMA_CLASSIFIER_MODEL",
+        "SOLOMON_PINNED_FAST_MODEL"
+      ],
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": null,
+      "pinnedFrom": "this Mac's Ollama"
+    },
+    {
+      "name": "huihui_ai/qwen3.5-abliterated:2b",
+      "roles": [
+        "SOLOMON_BUILD_MODEL",
+        "SOLOMON_VISION_MODEL"
+      ],
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "size": null,
+      "pinnedFrom": "this Mac's Ollama"
+    },
+    {
+      "name": "huihui_ai/qwen2.5-coder-abliterate:1.5b",
+      "roles": [
+        "SOLOMON_LOCAL_CODING_MODEL",
+        "SOLOMON_SNIPPET_MODEL"
+      ],
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "size": null,
+      "pinnedFrom": "this Mac's Ollama"
+    },
+    {
+      "name": "huihui_ai/qwen2.5-coder-abliterate:7b",
+      "roles": [
+        "SOLOMON_LOCAL_CODING_MODEL",
+        "SOLOMON_SNIPPET_MODEL"
+      ],
+      "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "size": null,
+      "pinnedFrom": "this Mac's Ollama"
+    },
+    {
+      "name": "huihui_ai/qwen3-abliterated:8b",
+      "roles": [
+        "SOLOMON_OLLAMA_MODEL",
+        "SOLOMON_OLLAMA_DECISION_MODEL",
+        "SOLOMON_AGENT_PLANNER_MODEL",
+        "SOLOMON_DRAFT_MODEL"
+      ],
+      "digest": null,
+      "size": null,
+      "pinnedFrom": "none (offline)"
+    }
+  ],
+  "brew": [
+    {
+      "formula": "openclaw/tap/peekaboo",
+      "bin": "peekaboo",
+      "label": "Hands of Horus (Peekaboo)",
+      "minMacos": "15.0"
+    },
+    {
+      "formula": "sox",
+      "bin": "sox",
+      "label": "microphone capture (sox)"
+    },
+    {
+      "formula": "python@3.12",
+      "check": "python3.10+",
+      "label": "Python for SearXNG"
+    }
+  ],
+  "searxng": {
+    "script": "Contents/Resources/kingmaker-runtime/scripts/solomon-searxng-native-setup.mjs",
+    "pin": "12f8b6515ca77c3c3bc1498584950ef5daca1433"
+  },
+  "knowledge": {
+    "script": "Contents/Resources/kingmaker-runtime/scripts/solomon-bootstrap-corpus.mjs",
+    "corpora": [
+      {
+        "id": "spec-standards",
+        "field": "software",
+        "sizeMB": 1
+      },
+      {
+        "id": "kaikki-multilingual",
+        "field": "language",
+        "sizeMB": 2
+      }
+    ],
+    "totalMB": 3
+  }
+}

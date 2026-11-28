@@ -1,0 +1,311 @@
+From 8af0839ddd06ae16f441ed51fe763d5d50235ba8 Mon Sep 17 00:00:00 2001
+From: Robert Glover <ronininc2026@gmail.com>
+Date: Tue, 24 Nov 2026 23:55:51 -0700
+Subject: [PATCH] Stream deterministic release parts and separate staged
+ verification scratch
+
+
+diff --git a/lib/deterministic-archive.mjs b/lib/deterministic-archive.mjs
+index f36b91e..a13e8eb 100644
+--- a/lib/deterministic-archive.mjs
++++ b/lib/deterministic-archive.mjs
+@@ -19,6 +19,8 @@ import { createHash } from 'node:crypto';
+ import { spawn, spawnSync } from 'node:child_process';
+ import { createWriteStream } from 'node:fs';
+ import { basename, dirname } from 'node:path';
++import { PassThrough, Transform } from 'node:stream';
++import { pipeline } from 'node:stream/promises';
+ 
+ /** Pure: which tar flavor a `tar --version` banner describes. */
+ export function tarFlavor(versionText) {
+@@ -50,35 +52,71 @@ export function probeTarFlavor({ run = spawnSync } = {}) {
+   return tarFlavor(`${r.stdout ?? ''}\n${r.stderr ?? ''}`);
+ }
+ 
+-/**
+- * createDeterministicArchive({ dir, outFile, level, flavor })
+- *   dir      the directory to archive (its basename becomes the root entry)
+- *   outFile  where the .tar.gz goes
+- * Returns { sha256, size, flavor } of the written archive.
+- */
+-export async function createDeterministicArchive({ dir, outFile, level = 6, flavor } = {}) {
++
++// Apple bsdtar cannot set all mtimes or guarantee traversal order. Python's
++// streaming tar writer sorts directory members, normalizes the header, and
++// preserves file modes and links without building a normalized copy on disk.
++const BSD_TAR_WRITER = `
++import sys, tarfile
++def normalize(info):
++    info.uid = info.gid = info.mtime = 0
++    info.uname = info.gname = ''
++    if not (info.isfile() or info.isdir() or info.issym() or info.islnk()):
++        raise ValueError('unsupported archive file type: ' + info.name)
++    return info
++with tarfile.open(fileobj=sys.stdout.buffer, mode='w|', format=tarfile.GNU_FORMAT) as out:
++    out.add(sys.argv[1], arcname=sys.argv[2], filter=normalize)
++`;
++
++/** Normalized tar.gz byte stream. It ends successfully only after both children
++ *  exit cleanly; an incomplete archive must not be finalized as valid parts. */
++export function streamDeterministicArchive({ dir, level = 6, flavor } = {}) {
++  if (!Number.isInteger(level) || level < 1 || level > 9) throw new Error('invalid gzip level');
+   const fl = flavor ?? probeTarFlavor();
+-  const args = ['-c', ...normalizationArgs(fl), '-C', dirname(dir), basename(dir)];
+-  return await new Promise((resolvePromise, reject) => {
+-    const tar = spawn('tar', args, { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, COPYFILE_DISABLE: '1' } });
+-    const gz = spawn('gzip', ['-n', `-${level}`], { stdio: ['pipe', 'pipe', 'pipe'] });
+-    const out = createWriteStream(outFile);
+-    const hash = createHash('sha256');
+-    let size = 0;
+-    let err = '';
+-    tar.stderr.on('data', (d) => { err += d; });
+-    gz.stderr.on('data', (d) => { err += d; });
+-    tar.once('error', reject); gz.once('error', reject); out.once('error', reject);
+-    tar.stdout.pipe(gz.stdin);
+-    gz.stdout.on('data', (d) => { hash.update(d); size += d.length; });
+-    gz.stdout.pipe(out);
+-    let tarCode = null; let gzCode = null;
+-    const done = () => {
+-      if (tarCode === null || gzCode === null) return;
+-      if (tarCode !== 0 || gzCode !== 0) return reject(new Error(`deterministic archive failed (tar=${tarCode} gzip=${gzCode}): ${err.trim().slice(-200)}`));
+-      out.end(() => resolvePromise({ sha256: hash.digest('hex'), size, flavor: fl }));
+-    };
+-    tar.once('exit', (c) => { tarCode = c; done(); });
+-    gz.once('exit', (c) => { gzCode = c; done(); });
++  const cmd = fl === 'bsd' ? 'python3' : 'tar';
++  const args = fl === 'bsd'
++    ? ['-I', '-c', BSD_TAR_WRITER, dir, basename(dir)]
++    : ['-c', ...normalizationArgs(fl), '-C', dirname(dir), basename(dir)];
++  const env = { ...process.env, COPYFILE_DISABLE: '1', GZIP: '' };
++  const tar = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], env });
++  const gz = spawn('gzip', ['-n', `-${level}`], { stdio: ['pipe', 'pipe', 'pipe'], env });
++  const stream = new PassThrough();
++  let diagnostics = '';
++  for (const child of [tar, gz]) child.stderr.on('data', d => { diagnostics = (diagnostics + d).slice(-800); });
++  const exited = (child, name) => new Promise((resolve, reject) => {
++    child.once('error', reject);
++    child.once('close', (code, signal) => {
++      if (code === 0) resolve();
++      else reject(new Error(`deterministic archive failed (${name}=${code ?? signal}): ${diagnostics.trim()}`));
++    });
++  });
++  const cancel = () => {
++    for (const child of [tar, gz]) if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
++  };
++  stream.once('close', () => { if (!stream.writableFinished) cancel(); });
++  Promise.all([
++    exited(tar, cmd), exited(gz, 'gzip'),
++    pipeline(tar.stdout, gz.stdin),
++    pipeline(gz.stdout, stream, { end: false }),
++  ]).then(() => stream.end(), error => {
++    cancel();
++    stream.destroy(error);
++  });
++  return { stream, flavor: fl };
++}
++
++/** Compatibility wrapper for callers that explicitly need one file. The
++ *  production part writer consumes streamDeterministicArchive directly. */
++export async function createDeterministicArchive({ dir, outFile, level = 6, flavor } = {}) {
++  const archive = streamDeterministicArchive({ dir, level, flavor });
++  const hash = createHash('sha256');
++  let size = 0;
++  const meter = new Transform({
++    transform(chunk, _encoding, done) {
++      hash.update(chunk); size += chunk.length;
++      done(null, chunk);
++    },
+   });
++  await pipeline(archive.stream, meter, createWriteStream(outFile));
++  return { sha256: hash.digest('hex'), size, flavor: archive.flavor };
+ }
+diff --git a/scripts/release-parts.mjs b/scripts/release-parts.mjs
+index 0b42d8b..d903e5e 100644
+--- a/scripts/release-parts.mjs
++++ b/scripts/release-parts.mjs
+@@ -6,7 +6,7 @@
+ //
+ //   node scripts/release-parts.mjs [--app <Kingmaker.app>] [--out <dir>] [--tag v0.2.0]
+ //                                  [--part-size <bytes>] [--level 1-9] [--dry-run] [--offline] [--pins <file>]
+-//                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] (--launcher <ronin-launcher-pin.json> | --harness-only)
++//                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] [--gate-scratch <dir>] (--launcher <ronin-launcher-pin.json> | --harness-only)
+ //                                  [--platforms <platforms.json>] [--tree-repo <owner/name>] [--tree-commit <sha>]
+ //
+ //   --platforms  pins for the NON-mac platforms (lib/release-platforms.mjs): { "linux": {...}, "windows": {...} },
+@@ -34,13 +34,14 @@
+ //                bytes → kingmaker-manifest.json.sig, which the installer verifies against the pinned public key
+ //                (lib/kingmaker-release-public.pem). Without it the release is written unsigned and the output says so.
+ //
++//   --gate-scratch  writable parent for the independent extracted-app signature gate (default: parts directory).
++//                    Useful on an already-approved separate APFS work volume; never skips or substitutes the gate.
+ //   --harness-only  omit the Launcher and its issuance from this explicitly marked manifest.
+ // The manifest it writes is also what scripts/build-installer.sh embeds in Kingmaker Installer.app.
+ 
+ import { createHash } from 'node:crypto';
+ import { spawn, spawnSync } from 'node:child_process';
+-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+-import { tmpdir } from 'node:os';
++import { accessSync, constants, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+ import { basename, dirname, join, resolve } from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ // Ronin's signing check needs its private tooling; without it (the public repo) every app counts as unverified.
+@@ -290,6 +291,16 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+   try { facts = inspectApp(app, { skipCodesign: argv.includes('--skip-codesign'), allowAdhoc: env.KINGMAKER_ALLOW_ADHOC === '1' }); } catch (error) { print(`✗ ${error.message}`); return 1; }
+   const tag = arg(argv, '--tag', `v${facts.version}`);
+   const outDir = resolve(arg(argv, '--out', join(ROOT, 'dist', 'release', tag)));
++  const scratchArg = arg(argv, '--gate-scratch');
++  let gateRoot = outDir;
++  if (argv.includes('--gate-scratch')) {
++    try {
++      if (!scratchArg || scratchArg.startsWith('--')) throw new Error('missing directory');
++      gateRoot = realpathSync(scratchArg);
++      if (!statSync(gateRoot).isDirectory()) throw new Error('not a directory');
++      accessSync(gateRoot, constants.W_OK);
++    } catch (error) { print(`✗ --gate-scratch must be an existing writable directory: ${error.message}`); return 1; }
++  }
+   if (argv.includes('--notarize')) {
+     const n = notarizeApp(app, { env });
+     print(n.ok ? `✓ ${n.line}` : `✗ ${n.line}`);
+@@ -371,22 +382,21 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+   if (issProblems.length) { for (const p of issProblems) print(`✗ Not issuable: ${p}`); print('✗ Record the build provenance (--tree-commit and, when bundled, Launcher pin sourceRepo/sourceCommit) and rebuild.'); return 1; }
+   print(`· issuance: tree ${treeRepo}@${String(treeCommit).slice(0, 12)}; installer matches its tree${launcher ? "; Launcher has separately pinned provenance" : ""}`);
+ 
+-  // The archive, streamed straight into the parts. With --deterministic the archive is first written by
+-  // lib/deterministic-archive.mjs (sorted entries, epoch mtimes, zeroed owners, gzip -n) so the same app
+-  // always produces the same archive sha256; the temp file lives in the system temp and is removed after.
++  // Stream the app into the parts in one pass. Deterministic mode normalizes the
++  // stream itself, so it never writes an additional, full compressed archive.
+   const archive = `Kingmaker-${facts.version}.tar.gz`;
+   if (!dryRun) { mkdirSync(outDir, { recursive: true }); cleanTempParts(outDir); }
+   let archiveSource;
+   let tarExit = Promise.resolve(0);
+   let tarErr = '';
+-  let detTmp = null;
++  let deterministicFlavor = null;
+   let killArchive = () => {};
+   if (argv.includes('--deterministic')) {
+-    const { createDeterministicArchive } = await import('../lib/deterministic-archive.mjs');
+-    detTmp = join(tmpdir(), `kingmaker-deterministic-${process.pid}.tar.gz`);
+-    const det = await createDeterministicArchive({ dir: app, outFile: detTmp, level });
+-    print(`· deterministic archive (${det.flavor} tar, normalized): sha256 ${det.sha256}`);
+-    archiveSource = createReadStream(detTmp);
++    const { streamDeterministicArchive } = await import('../lib/deterministic-archive.mjs');
++    const det = streamDeterministicArchive({ dir: app, level });
++    deterministicFlavor = det.flavor;
++    archiveSource = det.stream;
++    killArchive = () => archiveSource.destroy();
+   } else {
+     const tar = spawn('tar', ['-c', '-z', '--xattrs', '--options', `gzip:compression-level=${level}`, '-f', '-', '-C', dirname(app), basename(app)], { env: { ...env, COPYFILE_DISABLE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+     tar.stderr.on('data', (d) => { tarErr += d; });
+@@ -397,13 +407,12 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+   let split;
+   try { split = await splitStream(archiveSource, { partSize, outDir: dryRun ? null : outDir, archive }); } catch (error) {
+     killArchive();
+-    if (detTmp) rmSync(detTmp, { force: true });
+     if (!dryRun) cleanTempParts(outDir);
+     print(`✗ Splitting the archive failed: ${error.message}`);
+     return 1;
+   }
+   if ((await tarExit) !== 0) { print(`✗ tar failed: ${tarErr.trim().slice(-300)}`); return 1; }
+-  if (detTmp) rmSync(detTmp, { force: true });
++  if (deterministicFlavor) print(`· deterministic archive (${deterministicFlavor} normalization, streamed): sha256 ${split.sha256}`);
+   // The non-mac platform pins (lib/release-platforms.mjs): declared platforms beyond the macOS parts built
+   // here. Only pins are carried — the artifacts are built on their own hosts (xtool for off-Mac Apple-side
+   // builds) and placed at <out>/<platform>/<name> by whoever built them.
+@@ -465,7 +474,15 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+   // tree-identical to the inspected app above, and passing the installer's own signature test. v0.4.2 shipped
+   // an archive whose app failed that test because every check ran on the build tree. A release that fails the
+   // gate does not get a publish command.
+-  const gate = await verifyStagedRelease({ manifest, partsDir: outDir, sourceApp: app, stageDir: join(outDir, '.gate-stage'), signature: argv.includes('--skip-codesign') ? 'skip' : 'require', requireIssuance: true });
++  let gate;
++  // Only a fresh, owned subdirectory can be removed. An operator-provided
++  // parent (or a stale directory from an earlier run) is never a cleanup target.
++  const stageDir = mkdtempSync(join(gateRoot, 'kingmaker-gate-'));
++  try {
++    gate = await verifyStagedRelease({ manifest, partsDir: outDir, sourceApp: app, stageDir, keepStage: true, signature: argv.includes('--skip-codesign') ? 'skip' : 'require', requireIssuance: true });
++  } finally {
++    rmSync(stageDir, { recursive: true, force: true });
++  }
+   if (!gate.ok) { print(`✗ The staged release fails the gate: ${gate.problems.join('; ')}`); return 1; }
+   print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its issuance provenance matches');
+   print('Not published. To publish (the operator\'s call):');
+diff --git a/test/release-low-disk.test.mjs b/test/release-low-disk.test.mjs
+new file mode 100644
+index 0000000..d3e3e0d
+--- /dev/null
++++ b/test/release-low-disk.test.mjs
+@@ -0,0 +1,74 @@
++import assert from 'node:assert/strict';
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import test from 'node:test';
++import { createDeterministicArchive, streamDeterministicArchive } from '../lib/deterministic-archive.mjs';
++import { splitStream, verifyParts } from '../lib/release-manifest.mjs';
++import { main as releaseParts } from '../scripts/release-parts.mjs';
++import { makeFixtureApp } from './fixtures/installer-fixtures.mjs';
++
++function scratch(t) {
++  const root = mkdtempSync(join(tmpdir(), 'kingmaker-stream-proof-'));
++  t.after(() => rmSync(root, { recursive: true, force: true }));
++  return root;
++}
++
++test('direct deterministic stream matches archive bytes and part pins without a full archive file', async (t) => {
++  const root = scratch(t), source = join(root, 'source', 'Kingmaker.app');
++  mkdirSync(join(source, 'Contents'), { recursive: true });
++  writeFileSync(join(source, 'Contents', 'fixture'), 'small fixture only\n');
++  const reference = join(root, 'reference.tar.gz');
++  const expected = await createDeterministicArchive({ dir: source, outFile: reference });
++  const output = join(root, 'parts');
++  mkdirSync(output);
++  const { stream, flavor } = streamDeterministicArchive({ dir: source });
++  const result = await splitStream(stream, { partSize: 23, outDir: output, archive: 'fixture.tar.gz' });
++  assert.equal(flavor, expected.flavor);
++  assert.equal(result.sha256, expected.sha256);
++  assert.equal(result.size, expected.size);
++  assert.ok(result.parts.length > 1);
++  assert.deepEqual(Buffer.concat(result.parts.map(p => readFileSync(p.file))), readFileSync(reference));
++  assert.deepEqual(readdirSync(output).sort(), result.parts.map(p => p.name).sort());
++  assert.deepEqual(readdirSync(root).sort(), ['parts', 'reference.tar.gz', 'source']);
++});
++
++test('a failed archive producer never finalizes incomplete part files', async (t) => {
++  const root = scratch(t);
++  const { stream } = streamDeterministicArchive({ dir: join(root, 'missing', 'Kingmaker.app') });
++  await assert.rejects(splitStream(stream, { partSize: 10, outDir: root, archive: 'fixture.tar.gz' }));
++  assert.ok(readdirSync(root).every(p => p.endsWith('.tmp')));
++});
++
++test('real release-parts CLI path preserves the external gate scratch parent', { skip: process.platform !== 'darwin', timeout: 20000 }, async (t) => {
++  const root = scratch(t), source = makeFixtureApp(join(root, 'build'), { padBytes: 22000 });
++  const out = join(root, 'published-parts-fixture'), stage = join(root, 'other-scratch');
++  mkdirSync(stage);
++  writeFileSync(join(stage, 'owner-sentinel'), 'leave me alone');
++  const output = [];
++  const common = ['--app', source, '--offline', '--harness-only', '--tree-commit', 'a'.repeat(40), '--tree-repo', 'ronininc/kingmaker'];
++  assert.equal(await releaseParts({
++    argv: [...common, '--out', out, '--gate-scratch', stage, '--part-size', '8000',
++      '--deterministic', '--skip-codesign'], // Explicit local fixture use, never a shipping signature.
++    env: { PATH: process.env.PATH },
++    offlineDigests: async () => ({}), out: line => output.push(line),
++  }), 0, output.join('\n'));
++  const manifest = JSON.parse(readFileSync(join(out, 'kingmaker-manifest.json'), 'utf8'));
++  assert.ok(manifest.parts.length > 1);
++  assert.equal((await verifyParts(manifest, out)).ok, true);
++  assert.match(output.join('\n'), /normalized|normalization, streamed/);
++  assert.match(output.join('\n'), /staged gate/);
++  assert.deepEqual(readdirSync(stage), ['owner-sentinel']);
++  assert.equal(readFileSync(join(stage, 'owner-sentinel'), 'utf8'), 'leave me alone');
++  assert.equal(existsSync(join(out,'.gate-stage')), false);
++  assert.equal(readdirSync(out).filter(n => n.includes('.tar.gz') && !n.includes('.part')).length, 0);
++
++  const rejected = [];
++  const badOut = join(root, 'not-created');
++  assert.equal(await releaseParts({
++    argv: [...common, '--out', badOut, '--gate-scratch', join(stage, 'owner-sentinel'), '--skip-codesign'],
++    env: { PATH: process.env.PATH }, offlineDigests: async () => ({}), out: line => rejected.push(line),
++  }), 1);
++  assert.match(rejected.join('\n'), /--gate-scratch must be an existing writable directory/);
++  assert.equal(existsSync(badOut), false);
++});

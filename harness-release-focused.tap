@@ -1,0 +1,35 @@
+✔ first install refuses a release with no detached manifest signature (61.701ms)
+✔ raw installer CLI cannot override the embedded release public key (6.184042ms)
+✔ free release requires archive pin and signature while complete Armor remains valid (1.252584ms)
+✔ free release may omit Armor but partial or explicitly-required Armor is fatal (0.122583ms)
+✔ physical gate hashes every required asset and requires real signature and Armor verifiers (3.852458ms)
+✔ mounted CLI and installer build entrypoints fail closed on unverified release assets (162.412042ms)
+✔ fixture finalizer staples before checking final bytes and exposes missing Armor verifier (0.397458ms)
+  ok - root-form requirement passes (the self-signed phrasing)
+  ok - leaf-form requirement passes
+  ok - wrong signer refused
+  ok - adhoc refused
+  ok - missing probe refuses (fail-closed)
+  ok - strict verify failure refused
+  ok - treeHash is deterministic
+  ok - staged release passes end to end
+  ok - stale payload refused
+  ok - wrong signer refused at the gate
+  ok - corrupted part refused by verifyParts
+release-gate: 11 checks passed
+✔ test/release-gate.test.mjs (114.6905ms)
+✔ release issuance binds a separately maintained Launcher repository and commit (2.237542ms)
+✔ Launcher provenance cannot be omitted or reduced to an archive hash (0.175833ms)
+✔ installer provenance must still match the Kingmaker release tree (0.133375ms)
+✔ launcher issuance cannot disagree with the actual pinned artifact (0.086375ms)
+✔ manifest construction preserves the exact separately pinned Launcher provenance (5.038333ms)
+✔ explicit harness-only release needs no Launcher bytes but keeps the signing lane and release-tree provenance (0.579041ms)
+✔ standalone Kingmaker installs from signed local payload with no Launcher bytes or account (16606.183167ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16690.048833

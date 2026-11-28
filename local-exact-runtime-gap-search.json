@@ -1,0 +1,14 @@
+{
+  "authorizedProjectRootsChecked": 20,
+  "knownPotentialCacheRootsChecked": 22,
+  "pinnedGuardrailsExecutableSha256": "ca624a1749d596cf4494662d6c97fb1ba345df39543852ab45eaedf09854127a",
+  "northstar": [],
+  "guardrails": [
+    {
+      "path": "/Users/robbiebrown/Projects/TSS/desktop/build/guardrails-runtime/solomon-guardrails",
+      "bytes": 73045984,
+      "sha256": "6bf6e873c376d3b651d284a8096283f64794db7b27c50b25c2a0a3d759be14c3"
+    }
+  ],
+  "guardrailsExactMatchExists": false
+}

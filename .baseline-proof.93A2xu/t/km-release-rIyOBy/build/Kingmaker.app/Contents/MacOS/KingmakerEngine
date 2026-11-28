@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "/opt/homebrew/Cellar/node/26.4.0/bin/node" "$@"

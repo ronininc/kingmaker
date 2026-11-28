@@ -1,0 +1,25 @@
+{
+  "scope": "Read-only local integrity/provenance comparison. Browser and voice self-consistency do not prove exact engine build provenance; guardrails config is not a substitute for the paired native runtime. No runtime was run or packaged.",
+  "engineCommit": "4d514a623d51f78b0faed0d0edabd41b5e279cfd",
+  "voice": {
+    "checked": 1960,
+    "mismatches": []
+  },
+  "guardrailsConfig": {
+    "checked": 5,
+    "mismatches": [],
+    "againstPinnedTss": {
+      "checked": 6,
+      "mismatches": []
+    }
+  },
+  "browser": {
+    "expectedVersion": "1.61.1",
+    "localVersion": "1.61.1",
+    "metadataMatches": true,
+    "includedPathsExist": true
+  },
+  "knowledge": {
+    "northstarManifestPresent": false
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "kingmaker.pre-assembly-input-receipt/1",
+  "engineCommit": "4d514a623d51f78b0faed0d0edabd41b5e279cfd",
+  "packageVersion": "4.5.1",
+  "complete": false,
+  "inputRoot": "/Users/robbiebrown/kingmaker-cloud-inputs-2026-11-24",
+  "kinds": {
+    "kingmaker-runtime": {
+      "state": "pending",
+      "recipe": "Exact TSS package:prep; include app/dist/index.html. Historical local stage is not source-bound.",
+      "historicalLocalStamp": {
+        "buildId": "649b238a",
+        "builtAt": "2026-11-06T13:20:01.087Z",
+        "sourceRef": "47482a2e",
+        "version": "1.0.0",
+        "runtimeMode": "packaged"
+      },
+      "historicalArchiveStamp": {
+        "buildId": "28990a9b",
+        "sourceRef": "66f635b",
+        "version": "1.0.0"
+      },
+      "exactCandidateFound": false
+    },
+    "voice-runtime": {
+      "state": "local-immutable-bytes-verified-provenance-pending",
+      "recipe": "Approved TSS scripts/solomon-build-voice-runtime.mjs using its pinned input/cache closure; verify voice runtime checksums.",
+      "localChecksumManifest": {
+        "path": "/Users/robbiebrown/Projects/TSS/desktop/build/voice-runtime/checksums.json",
+        "bytes": 276950,
+        "sha256": "100e9eb7e112fe4049de0e74cc40313b969a089c0dac16a5eb58a5a442f6f725"
+      },
+      "evidence": {
+        "checked": 1960,
+        "mismatches": []
+      }
+    },
+    "guardrails-runtime": {
+      "state": "pending",
+      "recipe": "Rebuild pinned NeMo PyInstaller standalone from approved engine and its pinned Python environment; do not reuse or repin local mismatch.",
+      "expectedHistoricalSha256": "ca624a1749d596cf4494662d6c97fb1ba345df39543852ab45eaedf09854127a",
+      "observedHistoricalSha256": "6bf6e873c376d3b651d284a8096283f64794db7b27c50b25c2a0a3d759be14c3",
+      "verifiedAcquisition": {
+        "file": "nemoguardrails-0.23.0-py3-none-any.whl",
+        "sha256": "91106c9718748fd760e873dd872915c6ed15d15c80300d538c8a1f4024eff92a",
+        "size": 891405
+      },
+      "exactMissing": "guardrails-runtime/solomon-guardrails matching approved manifest on a fresh staged build",
+      "localCandidates": [
+        {
+          "path": "/Users/robbiebrown/Projects/TSS/desktop/build/guardrails-runtime/solomon-guardrails",
+          "bytes": 73045984,
+          "sha256": "6bf6e873c376d3b651d284a8096283f64794db7b27c50b25c2a0a3d759be14c3"
+        }
+      ],
+      "historicalArchiveExecutable": {
+        "size": 73047152,
+        "sha256": "054edb72505db4e7faf039319c8f6c4bd0122929a8fd1752dc62c89234ea5c18"
+      },
+      "byteMatchingCandidateFound": false
+    },
+    "guardrails-config": {
+      "state": "verified-policy-files-only",
+      "recipe": "Stage policy set together with newly rebuilt guardrails runtime using approved TSS scripts/solomon-build-guardrails-runtime.mjs.",
+      "verifiedSourceArchive": {
+        "file": "standalone-4ada7c2-guardrails-config-source.tar",
+        "sha256": "7850ea9fc71b6f7aa14e23fd1923e85eefe9498505aece33554042e0e074fbb1",
+        "size": 30720
+      },
+      "localPolicyManifest": {
+        "path": "/Users/robbiebrown/Projects/TSS/desktop/build/guardrails-config/policy-manifest.json",
+        "bytes": 1843,
+        "sha256": "b3231c1f317662194fd9263c7eb283f94f2c424a394528967d28e09c42e2515d"
+      },
+      "evidence": {
+        "checked": 5,
+        "mismatches": [],
+        "againstPinnedTss": {
+          "checked": 6,
+          "mismatches": []
+        }
+      },
+      "neededForRelease": "Regenerate/verify paired policy manifest with rebuilt Guardrails binary on approved engine."
+    },
+    "agent-runtime": {
+      "state": "verified-reusable-local-inputs",
+      "goose": {
+        "path": "/Users/robbiebrown/Projects/TSS/desktop/build/agent-runtime/goose",
+        "bytes": 262553568,
+        "sha256": "2c9fb3ea21d09eeee2b941b76694b2d3dabc7a7d2cc2c08da922497a24908887"
+      },
+      "gooseEvidence": "arm64; exact bytes match the pinned Goose 1.45.0 archive member",
+      "license": {
+        "path": "/Users/robbiebrown/Projects/TSS/desktop/build/agent-runtime/LICENSE.goose",
+        "bytes": 11341,
+        "sha256": "44459b86c2e96fdbfd8a6b5c33d30d4b04b5293fcb2ec96fe4dcc4e0f90b8962"
+      },
+      "licenseEvidence": "exact bytes match pinned block/goose LICENSE at 20bb609c68f98c856b7fcc473fd1bf140b0406f0"
+    },
+    "knowledge-runtime": {
+      "state": "pending",
+      "recipe": "TSS solomon:bootstrap-northstar-tools on owner host; verify locally staged Python/model/catalog closure.",
+      "exactMissing": "knowledge-runtime/northstar-tools-manifest.json",
+      "existingTree": "/Users/robbiebrown/Projects/TSS/desktop/build/knowledge-runtime",
+      "evidence": "No matching receipt in 20 approved project/worktree roots or in historical app archive inspection."
+    },
+    "playwright-browsers": {
+      "state": "local-version-and-manifest-verified-artifact-provenance-pending",
+      "recipe": "TSS scripts/solomon-stage-browser-runtime.mjs; verify staged arch/browser manifest and hashes.",
+      "localManifest": {
+        "path": "/Users/robbiebrown/Projects/TSS/desktop/build/playwright-browsers/solomon-runtime-manifest.json",
+        "bytes": 493,
+        "sha256": "e7ef87da7ff2c810370f0dd3e07a6424a31b815b525b3fd9cb8128c0060c811e"
+      },
+      "evidence": {
+        "expectedVersion": "1.61.1",
+        "localVersion": "1.61.1",
+        "metadataMatches": true,
+        "includedPathsExist": true
+      }
+    },
+    "chrome-connector": {
+      "state": "verified",
+      "archiveRoot": "chrome-connector",
+      "sourceBlobMatches": 12,
+      "file": "standalone-4ada7c2-chrome-connector.tar",
+      "sha256": "bf48cae55b1d4d81701216881041b26ac2951984b7b627ad45bbb27b0ea6a906",
+      "size": 81920
+    },
+    "sol-ghost": {
+      "state": "verified-approved-base-payload-only",
+      "archiveRoot": "sol-ghost",
+      "payloadRowsVerified": 1936,
+      "file": "standalone-4ada7c2-payload/kingmaker-payload.tar",
+      "sha256": "2cad98ad5cde4300f9e7caf10b22464b75adcb4d5016a8d86e9e2e281c5aeb60",
+      "size": 58779136,
+      "neededForRelease": "Rebuild matching payload from the selected exact release source commit."
+    },
+    "app.asar": {
+      "state": "pending",
+      "recipe": "TSS package:ghost creates this from the approved desktop headless import closure and Electron/asAR tools; do not reuse another installed bundle."
+    }
+  },
+  "nonRuntimeBinaryInventory": "standalone-4ada7c2-runtime-inventory.json",
+  "scope": "Pre-assembly evidence only: verifies found input bytes; not owner kit approval, full runtime plan, complete app, notarization, or production preflight. The existing payload was built from the approved base; regenerate at the exact selected release commit.",
+  "verifiedUtc": "2026-11-25T08:05:11.609741+00:00",
+  "requestedReleaseSourceCommit": "ae55f9ac5dfa2b8fbba2044f6d5150ecd52a5982",
+  "priorReceiptSourceCommit": "4ada7c23ed640da54bacd855284a4b0e0620b29f",
+  "releaseSourceMustMatchFinalReceipts": true,
+  "publicDownloadBaseline": {
+    "version": "0.4.2",
+    "tag": "v0.4.2",
+    "sha256": "3346d3a9a13bf610901135beb56e5a92412c63049fed3c7737f2eb0a3e799e16",
+    "bytes": 2943879,
+    "signature": "adhoc",
+    "stapled": false,
+    "url": "https://kingmaker-updates.robbiebrown2026.workers.dev/download/Kingmaker-Installer.dmg",
+    "verifiedBy": "anonymous download, read-only disk image mount, version, codesign and stapler inspection"
+  },
+  "physicalPreAssemblyInputsReady": [
+    "chrome-connector",
+    "agent-runtime"
+  ],
+  "productionWrites": false
+}
