@@ -1,0 +1,41 @@
+{
+  "inspected": {
+    "guardrails-runtime/solomon-guardrails": {
+      "size": 73047152,
+      "sha256": "054edb72505db4e7faf039319c8f6c4bd0122929a8fd1752dc62c89234ea5c18"
+    },
+    "guardrails-runtime/runtime-manifest.json": {
+      "runtime": "nemo-guardrails-standalone",
+      "nemoVersion": "0.23.0",
+      "upstreamSha": "1f8835a7269a76e3b2c54fe31b8ec985fe5ea453",
+      "executableSha256": "ca624a1749d596cf4494662d6c97fb1ba345df39543852ab45eaedf09854127a",
+      "policyVersion": "solomon-guardrails-policy-v1"
+    },
+    "kingmaker-runtime/solomon-build.json": {
+      "buildId": "28990a9b",
+      "sourceRef": "66f635b",
+      "version": "1.0.0"
+    },
+    "agent-runtime/goose": {
+      "size": 261047424,
+      "sha256": "56b95549f2da59447c40e2f101f3c9a7720cb7be3aad263a3cd3d613b0f18fb4"
+    },
+    "voice-runtime/manifest.json": {
+      "schemaVersion": "solomon-voice-runtime-v1",
+      "detectorVersion": "1.13.4",
+      "builtOn": "macos-arm64"
+    },
+    "playwright-browsers/solomon-runtime-manifest.json": {
+      "schemaVersion": "solomon-playwright-runtime-v1",
+      "playwrightVersion": "1.61.1"
+    },
+    "guardrails-config/policy-manifest.json": {
+      "policyVersion": "solomon-guardrails-policy-v1",
+      "schemaVersion": "1.0",
+      "upstreamSha": "1f8835a7269a76e3b2c54fe31b8ec985fe5ea453"
+    }
+  },
+  "notSeen": [
+    "knowledge-runtime/northstar-tools-manifest.json"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "kingmaker.partial-runtime-evidence/1",
+  "sourceCommit": "4ada7c23ed640da54bacd855284a4b0e0620b29f",
+  "engineCommit": "4d514a623d51f78b0faed0d0edabd41b5e279cfd",
+  "packageVersion": "4.5.1",
+  "complete": false,
+  "inputRoot": "/Users/robbiebrown/kingmaker-cloud-inputs-2026-11-24",
+  "kinds": {
+    "kingmaker-runtime": {
+      "state": "pending",
+      "recipe": "Exact TSS package:prep; include app/dist/index.html. Historical local stage is not source-bound."
+    },
+    "voice-runtime": {
+      "state": "pending",
+      "recipe": "Approved TSS scripts/solomon-build-voice-runtime.mjs using its pinned input/cache closure; verify voice runtime checksums."
+    },
+    "guardrails-runtime": {
+      "state": "pending",
+      "recipe": "Rebuild pinned NeMo PyInstaller standalone from approved engine and its pinned Python environment; do not reuse or repin local mismatch.",
+      "expectedHistoricalSha256": "ca624a1749d596cf4494662d6c97fb1ba345df39543852ab45eaedf09854127a",
+      "observedHistoricalSha256": "6bf6e873c376d3b651d284a8096283f64794db7b27c50b25c2a0a3d759be14c3",
+      "verifiedAcquisition": {
+        "file": "nemoguardrails-0.23.0-py3-none-any.whl",
+        "sha256": "91106c9718748fd760e873dd872915c6ed15d15c80300d538c8a1f4024eff92a",
+        "size": 891405
+      }
+    },
+    "guardrails-config": {
+      "state": "pending",
+      "recipe": "Stage policy set together with newly rebuilt guardrails runtime using approved TSS scripts/solomon-build-guardrails-runtime.mjs.",
+      "verifiedSourceArchive": {
+        "file": "standalone-4ada7c2-guardrails-config-source.tar",
+        "sha256": "7850ea9fc71b6f7aa14e23fd1923e85eefe9498505aece33554042e0e074fbb1",
+        "size": 30720
+      }
+    },
+    "agent-runtime": {
+      "state": "pending",
+      "recipe": "Use pinned Goose archive with TSS solomon:bootstrap-northstar-tools; source acquisition is verified, not final closure.",
+      "verifiedAcquisition": {
+        "file": "standalone-4ada7c2-goose-1.45.0.tar.bz2",
+        "sha256": "3a1b41197ff670c36b0b6285f41ccd949966ee037933f38c5e11c9356799ce58",
+        "size": 77050338
+      }
+    },
+    "knowledge-runtime": {
+      "state": "pending",
+      "recipe": "TSS solomon:bootstrap-northstar-tools on owner host; verify locally staged Python/model/catalog closure."
+    },
+    "playwright-browsers": {
+      "state": "pending",
+      "recipe": "TSS scripts/solomon-stage-browser-runtime.mjs; verify staged arch/browser manifest and hashes."
+    },
+    "chrome-connector": {
+      "state": "verified",
+      "archiveRoot": "chrome-connector",
+      "sourceBlobMatches": 12,
+      "file": "standalone-4ada7c2-chrome-connector.tar",
+      "sha256": "bf48cae55b1d4d81701216881041b26ac2951984b7b627ad45bbb27b0ea6a906",
+      "size": 81920
+    },
+    "sol-ghost": {
+      "state": "verified",
+      "archiveRoot": "sol-ghost",
+      "payloadRowsVerified": 1936,
+      "file": "standalone-4ada7c2-payload/kingmaker-payload.tar",
+      "sha256": "2cad98ad5cde4300f9e7caf10b22464b75adcb4d5016a8d86e9e2e281c5aeb60",
+      "size": 58779136
+    },
+    "app.asar": {
+      "state": "pending",
+      "recipe": "TSS package:ghost creates this from the approved desktop headless import closure and Electron/asAR tools; do not reuse another installed bundle."
+    }
+  },
+  "nonRuntimeBinaryInventory": "standalone-4ada7c2-runtime-inventory.json",
+  "scope": "Read-only verification; pending rows are not accepted inputs. Do not supply this as a complete release preflight runtime plan."
+}

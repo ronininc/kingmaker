@@ -1,0 +1,487 @@
+diff --git a/installer/KingmakerInstaller.swift b/installer/KingmakerInstaller.swift
+index e1f8aba..37f6522 100644
+--- a/installer/KingmakerInstaller.swift
++++ b/installer/KingmakerInstaller.swift
+@@ -175,6 +175,7 @@ final class Installer: ObservableObject {
+   @Published var hasManifest = true
+   @Published var termsAccepted = false
+   @Published var showingTerms = false
++  @Published var offersLauncher = false
+   @Published var installLauncher = false   // independent by default; the checkbox is the only normal opt-in
+   @Published var customizing = false   // the Customize popover
+   /// What still stands between the person and the button (nil = it can be pressed).
+@@ -196,7 +197,18 @@ final class Installer: ObservableObject {
+ 
+   /// What is installed already: an installed Kingmaker keeps its cemented word, so the field is locked to it.
+   func inspect() {
+-    hasManifest = Bundle.main.url(forResource: "kingmaker-manifest", withExtension: "json") != nil
++    let manifestURL = Bundle.main.url(forResource: "kingmaker-manifest", withExtension: "json")
++    hasManifest = manifestURL != nil
++    if let manifestURL, let data = try? Data(contentsOf: manifestURL),
++       let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
++       manifest["distribution"] as? String != "harness-only",
++       let launcher = manifest["launcher"] as? [String: Any],
++       let archive = launcher["archive"] as? String, !archive.isEmpty {
++      offersLauncher = true
++    } else {
++      offersLauncher = false
++      installLauncher = false
++    }
+     guard let engine else { return }
+     let p = Process()
+     p.executableURL = URL(fileURLWithPath: "/bin/bash")
+@@ -232,7 +244,7 @@ final class Installer: ObservableObject {
+     p.executableURL = URL(fileURLWithPath: "/bin/bash")
+     // Keep the existing engine and all verification gates. Do not download or place
+     // Launcher unless the person explicitly adds it to this install.
+-    let launcherChoice = installLauncher ? [] : ["--without-launcher"]
++    let launcherChoice = offersLauncher && installLauncher ? [] : ["--without-launcher"]
+     p.arguments = [engine.path, "--wake-word", word] + terms + launcherChoice + Installer.devArgs
+     let out = Pipe()
+     p.standardOutput = out
+@@ -449,11 +461,13 @@ struct InstallerView: View {
+           }
+           .padding(.top, 8)
+         }
+-        Toggle(isOn: $installer.installLauncher) {
+-          Text(L.t("Also install Ronin Launcher (optional)")).font(Machine.mono(11)).foregroundColor(Machine.ink)
++        if installer.offersLauncher {
++          Toggle(isOn: $installer.installLauncher) {
++            Text(L.t("Also install Ronin Launcher (optional)")).font(Machine.mono(11)).foregroundColor(Machine.ink)
++          }
++          .toggleStyle(.checkbox)
++          .padding(.top, 8)
+         }
+-        .toggleStyle(.checkbox)
+-        .padding(.top, 8)
+         Button(action: { installer.start() }) {
+           Caps(text: L.t({ if case .failed = installer.phase { return "Try again" } else { return installer.cementedWord == nil ? "Download & Install" : "Download & Update" } }()), size: 13, color: .black)
+             .frame(maxWidth: .infinity).padding(.vertical, 13)
+diff --git a/installer/engine.sh b/installer/engine.sh
+index 9cc5c96..ce18979 100644
+--- a/installer/engine.sh
++++ b/installer/engine.sh
+@@ -609,6 +609,10 @@ fail_at unpack
+ # Same source as the parts, sha256 and size checked, its signature checked, staged beside Kingmaker.app. Never opened.
+ LAUNCHER_STAGED=""
+ L_ARCHIVE="$(mf launcher.archive)"
++if [ "$(mf distribution)" = "harness-only" ]; then
++  [ -z "$L_ARCHIVE" ] || fail "A harness-only release cannot carry a Ronin Launcher."
++  WITHOUT_LAUNCHER=1
++fi
+ # UNDOCKED (owner's choice: --without-launcher or KINGMAKER_WITHOUT_LAUNCHER=1). Kingmaker is free and runs on its own;
+ # the launcher docks to it, never the other way round. Undocked skips the launcher entirely — nothing is fetched,
+ # nothing in Applications is touched. It is never a fallback: a launcher that fails its checks below still fails
+diff --git a/lib/release-manifest.mjs b/lib/release-manifest.mjs
+index 04be28b..00d0faf 100644
+--- a/lib/release-manifest.mjs
++++ b/lib/release-manifest.mjs
+@@ -97,6 +97,17 @@ export function sha256File(file) {
+ const HEX64 = /^[0-9a-f]{64}$/;
+ 
+ /** Pure: the manifest's own shape. → [] when it is sound, else the problems in words. */
++export const HARNESS_ONLY = 'harness-only';
++
++function distributionProblems(m) {
++  if (m?.distribution === undefined) return [];
++  if (m.distribution !== HARNESS_ONLY) return ['distribution is not supported'];
++  const out = [];
++  if (m.launcher !== undefined) out.push('harness-only must not carry a Launcher pin');
++  if (m.issuance?.launcher !== undefined) out.push('harness-only must not claim Launcher issuance');
++  return out;
++}
++
+ export function manifestProblems(m) {
+   const out = [];
+   if (m?.schema !== MANIFEST_SCHEMA) out.push(`schema is ${m?.schema ?? 'missing'}, not ${MANIFEST_SCHEMA}`);
+@@ -127,10 +138,11 @@ export function manifestProblems(m) {
+     const pin = m?.[key];
+     if (pin && (!/^https:\/\//.test(String(pin.url ?? '')) || !HEX64.test(String(pin.sha256 ?? '')))) out.push(`${key} must have an https url and a sha256`);
+   }
++  out.push(...distributionProblems(m));
+   out.push(...launcherProblems(m?.launcher, { required: false }));
+   // Issuance provenance, when recorded, must be internally sound: both
+   // artifacts built from the release's own tree (issuanceProblems, above).
+-  out.push(...issuanceProblems(m));
++  out.push(...issuanceProblems(m, { required: m?.distribution === HARNESS_ONLY }));
+   // The per-platform declaration (lib/release-platforms.mjs): optional — a
+   // pre-platforms manifest still reads — but when present it must be sound,
+   // and its macos artifact set must BE the parts: two lists of the shipped
+@@ -256,14 +268,14 @@ export function issuanceProblems(m, { required = false } = {}) {
+   };
+   shape('tree', iss.tree);
+   shape('installer', iss.installer);
+-  shape('launcher', iss.launcher);
++  if (m.distribution !== HARNESS_ONLY) shape('launcher', iss.launcher);
+   if (out.length) return out;
+   if (iss.installer.repo !== iss.tree.repo || iss.installer.commit !== iss.tree.commit) {
+     out.push(`issuance: the installer was built from ${iss.installer.repo}@${String(iss.installer.commit).slice(0, 12)}, not the release tree ${iss.tree.repo}@${String(iss.tree.commit).slice(0, 12)} — an installer from another tree carries another line's trust pin (2026-10-21 acceptance lesson)`);
+   }
+   // Launcher is independently maintained; bind to its recorded artifact source,
+   // never pretend it was built from the Kingmaker repository.
+-  if (m.launcher && (iss.launcher.repo !== m.launcher.sourceRepo || iss.launcher.commit !== m.launcher.sourceCommit || String(iss.launcher.version) !== String(m.launcher.version))) {
++  if (m.distribution !== HARNESS_ONLY && m.launcher && (iss.launcher.repo !== m.launcher.sourceRepo || iss.launcher.commit !== m.launcher.sourceCommit || String(iss.launcher.version) !== String(m.launcher.version))) {
+     out.push('issuance: launcher provenance does not match the pinned launcher artifact source/version');
+   }
+   if (String(iss.installer.version) !== String(m.version)) out.push(`issuance: the installer is version ${iss.installer.version}, not the release version ${m.version} — it was stamped from a different release's manifest`);
+@@ -272,8 +284,13 @@ export function issuanceProblems(m, { required = false } = {}) {
+ }
+ 
+ /** Pure: the manifest object. */
+-export function buildManifest({ version, tag, repo = DEFAULT_REPO, createdAt = new Date().toISOString(), app, archive, parts, partSize, ollama = null, homebrew = null, tailscale = null, models = [], brew = [], knowledge = null, searxng = null, requires = {}, launcher = null, engineSha256 = null, platforms = null, issuance = null }) {
+-  const missing = launcherProblems(launcher, { required: true });
++export function buildManifest({ version, tag, repo = DEFAULT_REPO, createdAt = new Date().toISOString(), app, archive, parts, partSize, ollama = null, homebrew = null, tailscale = null, models = [], brew = [], knowledge = null, searxng = null, requires = {}, launcher = null, engineSha256 = null, platforms = null, issuance = null, distribution = undefined }) {
++  const harnessOnly = distribution === HARNESS_ONLY;
++  const missing = [
++    ...distributionProblems({ distribution, ...(launcher !== null ? { launcher } : {}), issuance }),
++    ...launcherProblems(launcher, { required: !harnessOnly }),
++    ...(harnessOnly ? issuanceProblems({ version, distribution, issuance }, { required: true }) : []),
++  ];
+   if (missing.length) throw new Error(`the manifest would be unsound: ${missing.join('; ')}`);
+   // The macos platform entry is never taken from the caller: it IS the parts
+   // built here (macosEntryFromManifest over a shim of this very manifest),
+@@ -282,6 +299,7 @@ export function buildManifest({ version, tag, repo = DEFAULT_REPO, createdAt = n
+   const manifest = {
+     schema: MANIFEST_SCHEMA,
+     product: 'Kingmaker',
++    ...(harnessOnly ? { distribution } : {}),
+     version,
+     tag,
+     repo,
+@@ -306,7 +324,7 @@ export function buildManifest({ version, tag, repo = DEFAULT_REPO, createdAt = n
+     // Tailscale by the installer, never redistributed. Null when a release doesn't carry it (phone stays home-Wi-Fi only).
+     tailscale,
+     // The Ronin Launcher, installed beside Kingmaker.app (required).
+-    launcher: { sourceRepo: launcher.sourceRepo, sourceCommit: launcher.sourceCommit, name: launcher.name, bundleId: launcher.bundleId, version: launcher.version, archive: launcher.archive, format: 'zip', url: launcher.url ?? null, size: launcher.size, sha256: launcher.sha256, required: true, ...(launcher.issued ? { issued: launcher.issued } : {}) },
++    ...(harnessOnly ? {} : { launcher: { sourceRepo: launcher.sourceRepo, sourceCommit: launcher.sourceCommit, name: launcher.name, bundleId: launcher.bundleId, version: launcher.version, archive: launcher.archive, format: 'zip', url: launcher.url ?? null, size: launcher.size, sha256: launcher.sha256, required: true, ...(launcher.issued ? { issued: launcher.issued } : {}) } }),
+     // The known-models list: every model the installer pulls (the starter set, identical on every
+     // Mac) with its registry pin. No capability-pack table rides here since the metered-doctrine
+     // rework (2026-11-14): models above the starter floor are picked per task and metered in from
+@@ -352,7 +370,9 @@ export function shipProblems(manifest, { pkgVersion, enroll = null, minMacos = M
+   // pin: the Kingmaker Release certificate (lib/release-identity.mjs readPin). Without it every update makes owners
+   // grant their permissions again. (undefined: not checked, for callers that don't know it.)
+   if (pin === null) out.push('no Kingmaker Release certificate is pinned (node scripts/kingmaker-release-identity.mjs create): without one, every update would make owners grant their permissions again');
+-  for (const p of launcherProblems(m.launcher, { required: true })) out.push(`its Ronin Launcher pin is not sound: ${p}`);
++  out.push(...distributionProblems(m));
++  if (m.distribution === HARNESS_ONLY) out.push(...issuanceProblems(m, { required: true }));
++  for (const p of launcherProblems(m.launcher, { required: m.distribution !== HARNESS_ONLY })) out.push(`its Ronin Launcher pin is not sound: ${p}`);
+   if (!m.requires?.macos || macosBelow(m.requires.macos, minMacos)) out.push(`it declares macOS ${m.requires?.macos ?? '(none)'}, below Kingmaker's floor of ${minMacos}: a Mac on that would install, then fail`);
+   for (const b of m.brew ?? []) if (/peekaboo/.test(b.formula ?? '') && !b.minMacos) out.push(`${b.formula} has no minMacos, so on macOS ${minMacos.split('.')[0]} its brew install fails the whole install`);
+   if (pkgVersion && m.version !== pkgVersion) out.push(`it is Kingmaker ${m.version ?? '(no version)'}, but this checkout is ${pkgVersion}: rebuild it from the current app`);
+diff --git a/scripts/build-installer.sh b/scripts/build-installer.sh
+index aab6ff0..2b723e8 100644
+--- a/scripts/build-installer.sh
++++ b/scripts/build-installer.sh
+@@ -7,7 +7,7 @@
+ #   options: --out <dir> (default dist) · --no-dmg · --draft
+ #
+ # A DMG is what owners download, so it is built only when it can ship (lib/release-manifest.mjs shipProblems): a
+-# manifest of this checkout's version, with the starter model set and the Ronin Launcher, the right macOS floor, and the update
++# manifest of this checkout's version, with the starter model set and either a pinned Ronin Launcher or an explicit harness-only distribution, the right macOS floor, and the update
+ # enrollment (KINGMAKER_ENROLL_URL + KINGMAKER_ENROLL_CODE). Otherwise it stops and says why. --draft builds it anyway,
+ # named …-DRAFT.dmg, for a look on this Mac; --no-dmg builds only the app.
+ #
+diff --git a/scripts/release-parts.mjs b/scripts/release-parts.mjs
+index 93777f7..0b42d8b 100644
+--- a/scripts/release-parts.mjs
++++ b/scripts/release-parts.mjs
+@@ -6,7 +6,7 @@
+ //
+ //   node scripts/release-parts.mjs [--app <Kingmaker.app>] [--out <dir>] [--tag v0.2.0]
+ //                                  [--part-size <bytes>] [--level 1-9] [--dry-run] [--offline] [--pins <file>]
+-//                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] --launcher <ronin-launcher-pin.json>
++//                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] (--launcher <ronin-launcher-pin.json> | --harness-only)
+ //                                  [--platforms <platforms.json>] [--tree-repo <owner/name>] [--tree-commit <sha>]
+ //
+ //   --platforms  pins for the NON-mac platforms (lib/release-platforms.mjs): { "linux": {...}, "windows": {...} },
+@@ -26,7 +26,7 @@
+ //   --out        default: dist/release/<tag>
+ //   --dry-run    stream the archive through the hashes without writing a single part (no disk), print the manifest
+ //   --offline    no network: model digests from this Mac's Ollama, Ollama/Homebrew pins from --pins (else none)
+-//   --launcher   the Ronin Launcher pin (ronin-launcher: app/scripts/package-for-kingmaker.sh); required. Its zip must sit
++//   --launcher   the Ronin Launcher pin (ronin-launcher: app/scripts/package-for-kingmaker.sh). Its zip must sit
+ //                beside the pin; it's checked against the pin and copied into the release folder
+ //   --notarize   notarize + staple the app first (needs a Developer ID signature and KINGMAKER_NOTARY_PROFILE, a
+ //                `xcrun notarytool store-credentials` profile); refuses otherwise rather than pretend
+@@ -34,6 +34,7 @@
+ //                bytes → kingmaker-manifest.json.sig, which the installer verifies against the pinned public key
+ //                (lib/kingmaker-release-public.pem). Without it the release is written unsigned and the output says so.
+ //
++//   --harness-only  omit the Launcher and its issuance from this explicitly marked manifest.
+ // The manifest it writes is also what scripts/build-installer.sh embeds in Kingmaker Installer.app.
+ 
+ import { createHash } from 'node:crypto';
+@@ -44,7 +45,7 @@ import { basename, dirname, join, resolve } from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+ // Ronin's signing check needs its private tooling; without it (the public repo) every app counts as unverified.
+ const { verifyKingmakerSignature } = await import('./kingmaker-mac-signing.mjs').catch(() => ({ verifyKingmakerSignature: () => ({ ok: false, adhoc: false }) }));
+-import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts } from '../lib/release-manifest.mjs';
++import { buildManifest, cleanTempParts, DEFAULT_REPO, HARNESS_ONLY, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts } from '../lib/release-manifest.mjs';
+ import { verifyStagedRelease } from './release-gate.mjs';
+ import { signManifestBytes, verifyManifestBytes, pubkeyFingerprint } from '../lib/release-signing.mjs';
+ import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
+@@ -275,6 +276,10 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
+ export async function main({ argv = process.argv.slice(2), env = process.env, out: print = console.log, offlineDigests = localOllamaDigests, fetcher = fetchOk } = {}) {
+   const dryRun = argv.includes('--dry-run');
+   const offline = argv.includes('--offline');
++  const pinFile = arg(argv, '--launcher');
++  const harnessOnly = argv.includes('--harness-only');
++  const distribution = harnessOnly ? HARNESS_ONLY : undefined;
++  if (Boolean(pinFile) === harnessOnly) { print('✗ Select exactly one of --launcher <ronin-launcher-pin.json> or --harness-only.'); return 1; }
+   const engineSrc = env.KINGMAKER_ENGINE_SRC ? resolve(env.KINGMAKER_ENGINE_SRC) : null; // the engine's source checkout
+   if (!engineSrc && !arg(argv, '--app', null)) { print('✗ Give --app <Kingmaker.app>, or set KINGMAKER_ENGINE_SRC to the engine source checkout that builds it.'); return 1; }
+   const app = resolve(arg(argv, '--app', engineSrc && join(engineSrc, 'desktop', 'dist-ghost', 'Kingmaker.app')));
+@@ -325,29 +330,47 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+   const searxng = searxngPlan(app);
+   print(`· knowledge library: ${knowledge ? `${knowledge.corpora.length} confirmed corpora, ${(knowledge.totalMB / 1024).toFixed(1)} GB` : 'no bootstrap script in this app'}`);
+ 
+-  // THE RONIN LAUNCHER (required): its pin, and its zip checked against it and carried in the same release.
+-  const pinFile = arg(argv, '--launcher');
+-  if (!pinFile) { print('✗ --launcher <ronin-launcher-pin.json> is required: the Ronin Launcher installs with Kingmaker.'); return 1; }
+-  let launcher;
+-  try {
+-    launcher = JSON.parse(readFileSync(pinFile, 'utf8'));
+-    const zip = join(dirname(resolve(pinFile)), String(launcher.archive));
+-    const bytes = readFileSync(zip), got = createHash('sha256').update(bytes).digest('hex');
+-    if (got !== launcher.sha256 || bytes.length !== launcher.size) throw new Error(`${launcher.archive} is ${bytes.length} bytes, sha256 ${got.slice(0, 12)}…, not the pin's`);
+-    if (!dryRun) { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, launcher.archive), bytes); }
+-    print(`· Ronin Launcher ${launcher.version}: ${launcher.archive} ${(launcher.size / 1e6).toFixed(1)} MB, sha256 ${launcher.sha256.slice(0, 12)}…`);
+-  } catch (error) { print(`✗ The Ronin Launcher pin doesn't check out: ${error.message}`); return 1; }
+-  // The issued-build list rides in the signed manifest once it lists this release's launcher. Until that entry is
+-  // added (scripts/launcher-ledger.mjs add), the release is built exactly as before and says what is missing.
+-  {
+-    const ledger = readLedger();
+-    const bad = ledgerProblems(ledger);
+-    if (bad.length) { print(`✗ lib/launcher-issued.json is not sound: ${bad.join('; ')}`); return 1; }
+-    const own = ledger.entries.find((e) => e.archiveSha256 === launcher.sha256);
+-    if (own && !own.revoked) launcher.issued = ledger.entries;
+-    else print(`! Ronin Launcher ${launcher.version} is ${own ? 'REVOKED on' : 'not on'} the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version ${launcher.version}`);
++  // A bundled release continues requiring the pinned Launcher. Omission is an explicit signed lane.
++  let launcher = null;
++  if (!harnessOnly) {
++    try {
++      launcher = JSON.parse(readFileSync(pinFile, 'utf8'));
++      const zip = join(dirname(resolve(pinFile)), String(launcher.archive));
++      const bytes = readFileSync(zip), got = createHash('sha256').update(bytes).digest('hex');
++      if (got !== launcher.sha256 || bytes.length !== launcher.size) throw new Error(`${launcher.archive} is ${bytes.length} bytes, sha256 ${got.slice(0, 12)}…, not the pin's`);
++      if (!dryRun) { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, launcher.archive), bytes); }
++      print(`· Ronin Launcher ${launcher.version}: ${launcher.archive} ${(launcher.size / 1e6).toFixed(1)} MB, sha256 ${launcher.sha256.slice(0, 12)}…`);
++    } catch (error) { print(`✗ The Ronin Launcher pin doesn't check out: ${error.message}`); return 1; }
++    // The issued-build list rides in the signed manifest once it lists this release's launcher. Until that entry is
++    // added (scripts/launcher-ledger.mjs add), the release is built exactly as before and says what is missing.
++    {
++      const ledger = readLedger();
++      const bad = ledgerProblems(ledger);
++      if (bad.length) { print(`✗ lib/launcher-issued.json is not sound: ${bad.join('; ')}`); return 1; }
++      const own = ledger.entries.find((e) => e.archiveSha256 === launcher.sha256);
++      if (own && !own.revoked) launcher.issued = ledger.entries;
++      else print(`! Ronin Launcher ${launcher.version} is ${own ? 'REVOKED on' : 'not on'} the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version ${launcher.version}`);
++    }
++  } else {
++    print('· Harness-only release: no Launcher pin or archive will be issued.');
+   }
+ 
++  // ISSUANCE PROVENANCE (the 2026-10-21 acceptance lesson): the tree this release is built from, the tree
++  // the installer sources in it come from (this tree — installer/engine.sh is hashed below from it), and,
++  // when bundled, the separate tree recorded on the Launcher pin. Check before streaming the app parts:
++  // a release whose artifacts come from another tree is not issuable, and this is where that is decided —
++  // not by an owner whose installer refuses a signature at acceptance time.
++  const treeRepo = arg(argv, '--tree-repo', env.KINGMAKER_TREE_REPO || 'ronininc/kingmaker-private');
++  const treeCommit = arg(argv, '--tree-commit', env.KINGMAKER_TREE_COMMIT || null);
++  const issuance = {
++    tree: { repo: treeRepo, commit: treeCommit, version: facts.version },
++    installer: { repo: treeRepo, commit: treeCommit, version: facts.version },
++    ...(harnessOnly ? {} : { launcher: { repo: launcher.sourceRepo ?? launcher.source?.repo ?? null, commit: launcher.sourceCommit ?? launcher.source?.commit ?? null, version: launcher.version } }),
++  };
++  const issProblems = issuanceProblems({ version: facts.version, distribution, launcher, issuance }, { required: true });
++  if (issProblems.length) { for (const p of issProblems) print(`✗ Not issuable: ${p}`); print('✗ Record the build provenance (--tree-commit and, when bundled, Launcher pin sourceRepo/sourceCommit) and rebuild.'); return 1; }
++  print(`· issuance: tree ${treeRepo}@${String(treeCommit).slice(0, 12)}; installer matches its tree${launcher ? "; Launcher has separately pinned provenance" : ""}`);
++
+   // The archive, streamed straight into the parts. With --deterministic the archive is first written by
+   // lib/deterministic-archive.mjs (sorted entries, epoch mtimes, zeroed owners, gzip -n) so the same app
+   // always produces the same archive sha256; the temp file lives in the system temp and is removed after.
+@@ -391,22 +414,6 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+     for (const [name, entry] of Object.entries(platforms)) print(`· platform ${name}: ${entry?.status ?? '?'}`);
+   }
+ 
+-  // ISSUANCE PROVENANCE (the 2026-10-21 acceptance lesson): the tree this release is built from, the tree
+-  // the installer sources in it come from (this tree — installer/engine.sh is hashed below from it), and the
+-  // tree the launcher artifact was built from (recorded on its pin). Checked BEFORE anything is written:
+-  // a release whose artifacts come from another tree is not issuable, and this is where that is decided —
+-  // not by an owner whose installer refuses a signature at acceptance time.
+-  const treeRepo = arg(argv, '--tree-repo', env.KINGMAKER_TREE_REPO || 'ronininc/kingmaker-private');
+-  const treeCommit = arg(argv, '--tree-commit', env.KINGMAKER_TREE_COMMIT || null);
+-  const issuance = {
+-    tree: { repo: treeRepo, commit: treeCommit, version: facts.version },
+-    installer: { repo: treeRepo, commit: treeCommit, version: facts.version },
+-    launcher: { repo: launcher.sourceRepo ?? launcher.source?.repo ?? null, commit: launcher.sourceCommit ?? launcher.source?.commit ?? null, version: launcher.version },
+-  };
+-  const issProblems = issuanceProblems({ version: facts.version, issuance });
+-  if (issProblems.length) { for (const p of issProblems) print(`✗ Not issuable: ${p}`); print('✗ Record the build provenance (tree --tree-commit; launcher pin sourceRepo/sourceCommit from a launcher built from this tree) and rebuild. Nothing was written.'); return 1; }
+-  print(`· issuance: tree ${treeRepo}@${String(treeCommit).slice(0, 12)}; installer + launcher built from the same tree`);
+-
+   // Pin the install/update engine's sha256 in the (signed) manifest, so the installed app can authenticate the engine
+   // it downloads before running it. This is the SAME engine.sh publish-update.sh ships; it verifies the match.
+   const engineSha256 = createHash('sha256').update(readFileSync(join(ROOT, 'installer', 'engine.sh'))).digest('hex');
+@@ -414,7 +421,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+     version: facts.version, tag, repo: arg(argv, '--repo', DEFAULT_REPO),
+     app: facts, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
+     ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, launcher, engineSha256,
+-    platforms, issuance,
++    platforms, issuance, distribution,
+   });
+   for (const p of split.parts) print(`· ${p.name}  ${(p.size / 1e9).toFixed(3)} GB  sha256 ${p.sha256}`);
+   print(`· whole archive ${archive}: ${(split.size / 1e9).toFixed(3)} GB, sha256 ${split.sha256}`);
+@@ -450,7 +457,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+     print('! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.');
+   }
+ 
+-  writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, { name: launcher.archive, sha256: launcher.sha256 }, { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
++  writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, ...(launcher ? [{ name: launcher.archive, sha256: launcher.sha256 }] : []), { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
+   const check = await verifyParts(manifest, outDir);
+   if (!check.ok) { print(`✗ The parts just written do not verify: ${check.problems.join('; ')}`); return 1; }
+   print(`✓ ${split.parts.length} part(s) + ${MANIFEST_FILE} + SHA256SUMS in ${outDir}, re-read and verified.`);
+@@ -460,10 +467,10 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
+   // gate does not get a publish command.
+   const gate = await verifyStagedRelease({ manifest, partsDir: outDir, sourceApp: app, stageDir: join(outDir, '.gate-stage'), signature: argv.includes('--skip-codesign') ? 'skip' : 'require', requireIssuance: true });
+   if (!gate.ok) { print(`✗ The staged release fails the gate: ${gate.problems.join('; ')}`); return 1; }
+-  print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its installer + launcher were built from this release\'s tree (issuance)');
++  print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its issuance provenance matches');
+   print('Not published. To publish (the operator\'s call):');
+   const sigAsset = keyPath ? ` ${JSON.stringify(join(outDir, sigName))}` : '';
+-  print(`  gh release create ${tag} --repo ${manifest.repo} --draft --title "Kingmaker ${facts.version}" ${split.parts.map((p) => JSON.stringify(join(outDir, p.name))).join(' ')} ${JSON.stringify(join(outDir, launcher.archive))} ${JSON.stringify(join(outDir, MANIFEST_FILE))}${sigAsset} ${JSON.stringify(join(outDir, 'SHA256SUMS'))} "<Kingmaker Installer DMG>"`);
++  print(`  gh release create ${tag} --repo ${manifest.repo} --draft --title "Kingmaker ${facts.version}" ${split.parts.map((p) => JSON.stringify(join(outDir, p.name))).join(' ')} ${launcher ? JSON.stringify(join(outDir, launcher.archive)) + " " : ""}${JSON.stringify(join(outDir, MANIFEST_FILE))}${sigAsset} ${JSON.stringify(join(outDir, 'SHA256SUMS'))} "<Kingmaker Installer DMG>"`);
+   print(`Then build the installer around this manifest: scripts/build-installer.sh --manifest ${join(outDir, MANIFEST_FILE)}`);
+   return 0;
+ }
+diff --git a/test/release-issuance.test.mjs b/test/release-issuance.test.mjs
+index 6b48713..bf197e9 100644
+--- a/test/release-issuance.test.mjs
++++ b/test/release-issuance.test.mjs
+@@ -1,7 +1,7 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { buildManifest, issuanceProblems, launcherProblems } from '../lib/release-manifest.mjs';
++import { buildManifest, issuanceProblems, launcherProblems, manifestProblems, shipProblems } from '../lib/release-manifest.mjs';
+ 
+ const sha = 'a'.repeat(40);
+ const otherSha = 'b'.repeat(40);
+@@ -66,3 +66,29 @@ test('manifest construction preserves the exact separately pinned Launcher prove
+   m.launcher.sourceCommit = sha;
+   assert.match(issuanceProblems(m, { required: true }).join(' '), /does not match/);
+ });
++
++
++test('explicit harness-only release needs no Launcher bytes but keeps the signing lane and release-tree provenance', () => {
++  const version = '4.4.2', pin = 'd'.repeat(64);
++  const tree = { repo: 'ronininc/Kingmaker', commit: sha, version };
++  const args = {
++    version, tag: 'v4.4.2', distribution: 'harness-only',
++    app: { bundleId: 'com.ronininc.solghost' },
++    archive: { name: 'Kingmaker-4.4.2.tar.gz', size: 1, sha256: pin },
++    parts: [{ name: 'Kingmaker-4.4.2.tar.gz.part01', size: 1, sha256: pin }],
++    partSize: 1, issuance: { tree, installer: {...tree} },
++  };
++  const m = buildManifest(args);
++  assert.equal('launcher' in m, false);
++  assert.equal('launcher' in m.issuance, false);
++  assert.deepEqual(manifestProblems(m), []);
++  const options = { pkgVersion: version, enroll: { url: 'https://example.test/enroll', code: 'fixture' } };
++  assert.deepEqual(shipProblems(m, options), []);
++  assert.match(shipProblems(m, {...options, pin: null, enroll: null}).join(' '), /no Kingmaker Release certificate.*no update enrollment/);
++  assert.match(shipProblems({...m, distribution: undefined}, options).join(' '), /Launcher pin is not sound/);
++  assert.match(manifestProblems({...m, issuance: undefined}).join(' '), /no issuance provenance/);
++  assert.throws(() => buildManifest({...args, distribution: 'not-a-lane'}), /distribution is not supported/);
++  assert.throws(() => buildManifest({...args, launcher}), /harness-only must not carry a Launcher pin/);
++  assert.throws(() => buildManifest({...args, issuance: {...args.issuance, launcher: {...tree}}}), /harness-only must not claim Launcher issuance/);
++  assert.throws(() => buildManifest({...args, issuance: {...args.issuance, installer: {...tree, commit: otherSha}}}), /installer was built from/);
++});
+diff --git a/test/standalone-installer.test.mjs b/test/standalone-installer.test.mjs
+index d3cae6a..0bc7bf1 100644
+--- a/test/standalone-installer.test.mjs
++++ b/test/standalone-installer.test.mjs
+@@ -5,11 +5,12 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
+ import { tmpdir } from 'node:os';
+ import { dirname, join } from 'node:path';
+ import test from 'node:test';
++import { main as releaseParts } from '../scripts/release-parts.mjs';
+ import { signManifestBytes } from '../lib/release-signing.mjs';
+ import { fakeTools, makeFixtureApp } from './fixtures/installer-fixtures.mjs';
+ 
+ const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+-test('standalone Kingmaker installs from signed local payload with no Launcher bytes or account', {skip: process.platform !== 'darwin', timeout: 60_000}, (t) => {
++test('standalone Kingmaker installs from signed local payload with no Launcher bytes or account', {skip: process.platform !== 'darwin', timeout: 60_000}, async (t) => {
+   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'km-standalone-local-')));
+   t.after(() => rmSync(dir, {recursive: true, force: true}));
+   const resources = join(dir,'resources'), payload = join(dir,'payload'), home = join(dir,'home');
+@@ -24,21 +25,26 @@ test('standalone Kingmaker installs from signed local payload with no Launcher b
+   const bytes = readFileSync(file);
+   const launcher = {archive:'Ronin-Launcher-0.1.0-arm64.zip', size:23, sha256:'a'.repeat(64), required:true};
+   assert.equal(existsSync(join(payload,launcher.archive)), false, 'no optional Launcher asset is available');
+-  const manifest = Buffer.from(JSON.stringify({
++  const manifestObj = {
+     schema:'kingmaker.release/1', tag:'v0.2.0', version:'0.2.0', repo:'ronininc/kingmaker',
+     app:{bundleId:'com.ronininc.solghost', format:'tar+gzip', size:bytes.length, sha256:sha(bytes)},
+     parts:[{name,size:bytes.length,sha256:sha(bytes)}], launcher,
+     searxng:{script:'Contents/Resources/kingmaker-runtime/scripts/solomon-searxng-native-setup.mjs'},
+     knowledge:{script:'Contents/Resources/kingmaker-runtime/scripts/solomon-bootstrap-corpus.mjs', totalMB:3, corpora:[]}
+-  }));
++  };
+   const {publicKey,privateKey} = generateKeyPairSync('rsa',{modulusLength:2048});
+   // Ephemeral fixture key lives only in a temporary resource bundle. The unmodified
+   // engine still runs its real detached-signature, content hash and codesign gates.
+   cpSync(new URL('../installer/engine.sh', import.meta.url), join(resources,'engine.sh'));
+   writeFileSync(join(resources,'kingmaker-release-public.pem'), publicKey.export({format:'pem',type:'spki'}));
+-  writeFileSync(join(resources,'kingmaker-manifest.json'),manifest);
++  const manifestFile = join(resources,'kingmaker-manifest.json');
+   const sigFile = join(resources,'kingmaker-manifest.json.sig');
+-  writeFileSync(sigFile,signManifestBytes(manifest,privateKey));
++  const setManifest = (obj) => {
++    const manifest = Buffer.from(JSON.stringify(obj));
++    writeFileSync(manifestFile,manifest);
++    writeFileSync(sigFile,signManifestBytes(manifest,privateKey));
++  };
++  setManifest(manifestObj);
+   const run = (prefix, flags = ['--without-launcher']) => execFileSync('/bin/bash', [
+     join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload,...flags
+   ],{env, encoding:'utf8',stdio:['ignore','pipe','pipe']});
+@@ -58,6 +64,38 @@ test('standalone Kingmaker installs from signed local payload with no Launcher b
+   assert.equal(readFileSync(join(existing,'marker'),'utf8'),'previous independent Launcher');
+   assert.throws(() => run(join(dir,'explicit-opt-in'),[]), (error) => /The Ronin Launcher failed to download/.test(error.stdout));
+   assert.equal(existsSync(join(dir,'explicit-opt-in','Applications','Kingmaker.app')),false);
++  const output = [];
++  const tree = 'a'.repeat(40);
++  assert.equal(await releaseParts({
++    argv: ['--app', app, '--out', join(dir,'release'), '--offline', '--dry-run',
++      '--tree-repo', 'ronininc/kingmaker', '--tree-commit', tree, '--harness-only'],
++    env: {...env, KINGMAKER_ALLOW_ADHOC: '1'},
++    offlineDigests: async () => ({}),
++    out: line => output.push(line),
++  }), 0, output.join('\n'));
++  const release = JSON.parse(output.at(-1));
++  assert.equal(release.distribution, 'harness-only');
++  assert.deepEqual(release.issuance, {tree:{repo:'ronininc/kingmaker',commit:tree,version:'0.2.0'},installer:{repo:'ronininc/kingmaker',commit:tree,version:'0.2.0'}});
++  assert.equal('launcher' in release, false);
++  assert.equal(existsSync(join(dir,'release')), false);
++  // The signed fixture uses its original archive bytes and digest, not the dry-run stream.
++  const standalone = {...manifestObj, distribution: release.distribution, issuance: release.issuance};
++  delete standalone.launcher;
++  setManifest(standalone);
++  const withoutOptInFlag = join(dir,'signed-harness-only');
++  const standaloneLog = run(withoutOptInFlag,[]);
++  assert.match(standaloneLog,/Release signature verified/);
++  assert.match(standaloneLog,/Installing Kingmaker undocked/);
++  assert.ok(existsSync(join(withoutOptInFlag,'Applications','Kingmaker.app')));
++  assert.equal(existsSync(join(withoutOptInFlag,'Applications','Ronin Launcher.app')),false);
++  setManifest({...standalone, launcher});
++  assert.throws(() => run(join(dir,'contradictory'),[]), (error) => /A harness-only release cannot carry a Ronin Launcher/.test(error.stdout));
++  assert.equal(existsSync(join(dir,'contradictory','Applications','Kingmaker.app')),false);
++  setManifest(standalone);
++  writeFileSync(manifestFile,JSON.stringify({...standalone, distribution: 'tampered'}));
++  assert.throws(() => run(join(dir,'tampered')), (error) => /signature/i.test(error.stdout));
++  assert.equal(existsSync(join(dir,'tampered','Applications','Kingmaker.app')),false);
++  setManifest(standalone);
+   rmSync(sigFile);
+   assert.throws(() => run(join(dir,'unsigned')), (error) => /This release is not signed/.test(error.stdout));
+   assert.equal(existsSync(join(dir,'unsigned','Applications','Kingmaker.app')),false);

@@ -1,0 +1,13 @@
+{
+  "sourceRepo": "ronininc/Kingmaker",
+  "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "name": "Ronin Launcher.app",
+  "bundleId": "org.ronininc.launcher",
+  "version": "0.1.0",
+  "archive": "Ronin-Launcher-0.1.0-arm64.zip",
+  "format": "zip",
+  "url": null,
+  "size": 5742,
+  "sha256": "41f1f79293662edacd1897d13e50062f77c53e5f13566ccf8ac999776ff50916",
+  "required": true
+}

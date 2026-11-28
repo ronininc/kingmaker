@@ -1,0 +1,592 @@
+✖ release parts: the archive splits into parts no bigger than asked, every sha256 pinned, re-read and verified (499.570125ms)
+✖ manifest rules: 1.9 GB per part at most, the parts must add up, digests are sha256; a tampered part is caught (476.58775ms)
+✔ release pins: the abliterated models plus both coders, flat — no memory fields size a model to a Mac; registry URLs (1.006625ms)
+✔ the starter set is flat: the installer pulls the planned models, nothing pack-shaped rides along (0.127291ms)
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (483.959625ms)
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (484.709917ms)
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press (503.067375ms)
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (479.297042ms)
+✖ all or nothing: a failure before the commit (knowledge, models, unpack) leaves nothing in place (467.569875ms)
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (483.390625ms)
+✖ the engine applies the same wake word rule as the install screen (504.14675ms)
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (546.127375ms)
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (484.579458ms)
+✖ an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment (574.921208ms)
+✖ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (561.603666ms)
+✖ with the tools live (fakes): missing models are pulled and must match their pinned digest; a missing formula is brewed (488.79625ms)
+✖ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (503.919292ms)
+✖ the Ronin Launcher installs beside Kingmaker (required): placed after verify; a tampered zip installs nothing; a release without its pin is refused (499.031625ms)
+✖ Kingmaker installs undocked when the owner asks; a Mac App Store launcher already here is left alone (563.144792ms)
+✔ the installer shows the community download count from ronininc.org, and nothing when it cannot reach it (0.818417ms)
+✔ Tailscale is pinned from its own stable index, its package hashed and checked against the sha256 it publishes (0.833875ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 4
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8674.087
+
+✖ failing tests:
+
+test at test/installer.test.mjs:35:1
+✖ release parts: the archive splits into parts no bigger than asked, every sha256 pinned, re-read and verified (499.570125ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-l3g0gq/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 5c5de4c01522…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 b9ef6144aa51257581dafe322feff6463230279a4b502c497e86c261d5357dee
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 e70bb0665e216dcf7c06a7b43f2fac36ef8e25e794ee84f843d63622934cfb8f
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 6bf59b93c19587b103f3ac2f5068547f48b8802e6a16e25c925b9a059008001d
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 0e6d34bbbe70cfb0ef1a375b1b987f0526b31cadc04b2ff10df9119bd7430331
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 693f9814f6f9ff00e127a364ea34d539824da20f8388868ecc772f2055d6e872
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-l3g0gq/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:36:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/installer.test.mjs:55:1
+✖ manifest rules: 1.9 GB per part at most, the parts must add up, digests are sha256; a tampered part is caught (476.58775ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-ZIEDqL/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 5c5de4c01522…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 fc4ba99d834908c75c84b41139228a34af71e572c65b1cad99bca3bccaad0d16
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 22e293ad7921c1ace01dd8416b0dd6ed353c40bc79016a36c65740849c903d9b
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 5feb207e942cb88fdc54cc878735955bfc4ff13d57dd0be8d73de960bf6da83c
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 53e4f366dfcde67be85eab55ef1da7b70c52f79001da0e16d0efd43033616392
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 5da99488d021835fd8e17980375f5f7d40c770bb3231d838a1ef97650c2e7631
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-ZIEDqL/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:57:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:96:1
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (483.959625ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-UscXlK/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 73fdb3fc7432…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 f8a732776f364062c79b0058ef1416851dc55c04080f84d7310dd91334373ffa
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 c9cb6d84c4ae162d8f6bf56b8acb3b88746c78476c2c738499d0c4cf6cea916d
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 224908ff1df2468ced431096e8f37c008e0a3c9f5c966812cbccbdf9bc1e905a
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 96cd119a164bc79876c2770ed9f4bd5ee5239b16fa588f11ed3b16121191d075
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 2dbbb50471d1eae41432852612e4ddfb16f4b56694a25c5238b13ea43fc7c438
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-UscXlK/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:97:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:133:1
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (484.709917ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-rIyOBy/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 73fdb3fc7432…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 cfce1648e4f7b87022e5708914dc2bd3576b946bc979e664d68c71713bc54ccd
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 dee92dfbdac036f6e20b34713de49106ed842dd12de4f250056346b7a4d0a419
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 a0767336bfa964ac048affb7e8d6e0b12f2c4d46dedd11d24341842e61b547fd
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 9698a9a4041d5192e862b303d0722fb6b3f395396d16a4a6356a0e1c9c59c2b0
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 206280c6771cd962723476330418166a33b34eb0e6499957769e5efac61bf6f2
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-rIyOBy/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:134:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:152:1
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press (503.067375ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-dm4Y6N/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 b25b49ffaa15…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 46d6c5b76317d94e3c7e8c626ccf6336a71a0d2fc94782bf9fb5f383e2029ede
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 005ca4b9460188f88c6d9b852099ecc8a27d75492e931d8f68741b81af217660
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 d60fef628ab0f5f09085826ae51b26a10bd37cd57f3d22dfc246fb00d418458e
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 dc993416ed274339b4845a81ebe483f4db234486ff3f684a0f0c3ec9ad75de32
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 87abf770c4d79f1da9ba60d5ef0dc296d11d4faa70b97d8afc74998e8c727bb5
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-dm4Y6N/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:153:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:177:1
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (479.297042ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-4AILG8/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 6550ede60801…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 a83061f863a07670828fa404d6d088806ceea8a7f73a1f32321ea01f7884d210
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 5850555822c050a3667b9fae87a6a3c384ac2fb24c1f88be02602841b78bfb46
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 7bb0d584dda117074018ab359bd1882779ab1fe4f880b4d3c8b9bdab00537237
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 604ed90f7c3bd999e4721a3594957d6979da57acf92f460c0a977f38f8d7d924
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 0b28e2971c2ab68c5b2f76b3434ec7db4b0d5888fc100e41dff85cf7ca87e82e
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-4AILG8/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:178:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:208:1
+✖ all or nothing: a failure before the commit (knowledge, models, unpack) leaves nothing in place (467.569875ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-AeBQSs/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 6550ede60801…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 8aef6aa2a409f28e70b2d17cca7875993917c73ac5f70a90ca1f22a615f8f329
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 b45a0421194d5152d5d7a56e6b65ec81661707d8960307b2136b1cb05d110e14
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 e1d167550111bbc89e07e4f17eae4e59b43bded2271f8c4a83acdfdf848fa749
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 b5dd6da6a3bcd0126bcdc72199de9458c7201a66f89a4bdcc2ec750609f5e6ce
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 70ce408c73e33e92fefc5724c8c109f4e15e224051d5b6df3e8026938aec99e2
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-AeBQSs/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:209:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:223:1
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (483.390625ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-uxeHD3/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 2172818d2cee…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 62b366fea069670ab78dec69c9987cbb31a1935cde150db615180e9b563f5609
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 afc8e626145f8d0a9a82ade33abdd3fb3a5395099ce46a21f9f371be108474cc
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 6da9c45505875f8332633ad1835ada165af723d098937c24fac37fe8f76ead32
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 0510cede309bc0cf02b550b387a19c3dc6b9d103704cc55a7b08bb57a1c51c9b
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 f228ba7d2ad949235d5a34958c6a7eb497d97675e52fda8e5718bde7b7589e0b
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-uxeHD3/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:224:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:245:1
+✖ the engine applies the same wake word rule as the install screen (504.14675ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-uB6tYL/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 2172818d2cee…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 3125e8458a8927b8d3cb3fb81f25c4e43009110a9ebb0da136c24045dd3aa03a
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 4b3b4b2597c3d56d5f0b18772694356f5d1fdfdc42ba5ff22b36112a11e7fd1b
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 8e3bb960cac068eb67480c65c6273e8b147fe2f672f0d6d8e2c2503381161565
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 0e148e1a638fe539e2c80f93b144278bb1d3f18bd191110c2eed7877531aff87
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 52cf65ccc0b59b7dd055dcaa5bc6d748cef8c3070fbb4073e38216587f0ca0fa
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-uB6tYL/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:246:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:256:1
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (546.127375ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-SCHkZ7/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 b139ddd38c03…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 9703ccd4b2f56ce7c1fc9ea4b38c91c34e3c47c9a0684ab33f039e505eb9bc14
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 81b67e5cec2a174f2008ce342586e707c2ef45ca5d5467bcbe0b8e5ff9ce4c8c
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 e04aa28bd77fbf3d6755fd5f2b7e84a4400c2cf7e70839f88bcb3a2f35a4d29b
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 4947c42fb245b4898479bc4618a3bfb76c3ec09edb597bc4d52a6a4aa53a82c3
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 b5fc46eb849d850cbc1d0d196da476445039aebf7e09b32e9381e8b415f7f541
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-SCHkZ7/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:257:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:276:1
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (484.579458ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-okEuI7/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 b139ddd38c03…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 c3c890ad12dba2653a73fa8197fb04e68566162f74578b1738c5104dbef51443
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 4b91e207f0172966ada6a5a2554187e486db9ed071b7338efd8d4ccc258e3222
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 d7c4f7e3224d5749dbe6123e8bf6028aa363258573a04907f07ca7173bd5845a
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 b6949f4ac4b524d0fc172c5995fcda83cd74ab558275906b681e9ef7ef93121c
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 e8a48314c6fd3e398b9b96f61b8a979b89d9fa21a55cba58e2d16c846091828d
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-okEuI7/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:277:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:292:1
+✖ an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment (574.921208ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-J5ZI44/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 300c018252fb…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 c8a42f9a9aaf02d8e5cf4ceea784a350726e4d810286c40c0bd5c65d19e63869
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 566507821f4e7a62f72f587559c4364527f027613ffdd37dee04f5ead174a07e
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 26afb72544b884058df063a6157ac97ed22c49e49995e1fbebfa5151619e79cb
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 32255541b4353b76da648b64fd575dcb5185f04cd752ea8ec8a6b9adb78154ee
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 9fca7f85ad441d4febf70655eff1d5aac9c427668cf5c129d3dece32ba36b799
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-J5ZI44/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:293:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:313:1
+✖ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (561.603666ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-7UadTz/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 08cbdd55cf06…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 50fa35ae134cc67f85ea785ed71753c27ea17c8a776210c1fb622be872a94b04
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 e506cb52269fa9e0d4badc8e331f0ff904f2860d44a99009c26458cb879c199c
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 292a16ae799411dd5dbf3ea6f447164055489ddfb58868e83a05449466e41855
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 ef977214337427058c36b906b4075adbf1b918a522a82d4d33b0e300d084a476
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 4c99c5d186457c53e70f638010639881dd4f8bddf3d8835b9361af3503916471
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-7UadTz/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:314:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:342:1
+✖ with the tools live (fakes): missing models are pulled and must match their pinned digest; a missing formula is brewed (488.79625ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-ONlw6l/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 08cbdd55cf06…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 f123b186fe51a08adbdd34279eeb98a9c981e3e2ac209638f7e363342ac9c6b0
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 000828af417518471a9e0a9194d4f3aa4586327f3c896073fbcc0e0fcfec759e
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 727b7a23272caf33051433230b834d6616b84c62d063c78661e1e49686208ab2
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 56226fa837441f20f8c49b6bbe3e717da0c0bb4362dc27ebe9d12ade8ab21869
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 fa2cb1e1792af6be63e25bcef158f0eb7d1b94ec7652712eb1b0a8d331054711
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-ONlw6l/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:343:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:396:1
+✖ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (503.919292ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-nZwi27/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 41f1f7929366…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 e2c66c2946f7ada058e358f618750cbc07d8069b6dcd9e2f4f2341e7d045e635
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 2ca78ff5cb49d060caf25ce8831f313464a821d5f2f3475193601beaeb1803c1
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 061649c70c2af03336c5ed5829ad8cffcd85dde464f0855a8fef5e30fd5ce1b4
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 65a4f0be98af8c8de5b59447b78eb7b9bd14c042c1da7be73df76df9e6794230
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 1f5d502638aa58ad9da2ca3d63a43eb5a01d95f46f7b8a83e18ad919c5c25624
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-nZwi27/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:405:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:423:1
+✖ the Ronin Launcher installs beside Kingmaker (required): placed after verify; a tampered zip installs nothing; a release without its pin is refused (499.031625ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-yns5bY/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 41f1f7929366…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 d877f8b24907b1ca3a631d5439ebb96bfa8d80152aef863c2ff3ebdcb75bad72
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 b38bbe7c176a4ca3ecc6a5acb86e2212a399635f7fffa70d2de2238bc84bcb05
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 9d623add031bdf741dfde073642d36b686c5bd4db352135505ddeb9da0df4a16
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 9e57ad553f72df016b9e637db67087baea93dcfbf5d98620c364fb3f7e645476
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 dc64d51cdbca1bb55ace53255e93e94eb60fc87514eb7386a40758189dc7534d
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-yns5bY/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:424:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at test/installer.test.mjs:448:1
+✖ Kingmaker installs undocked when the owner asks; a Mac App Store launcher already here is left alone (563.144792ms)
+  Error: release-parts exited 1:
+  Kingmaker 0.2.0 (engine build fixture, signed: ad-hoc, 0.00 GB unpacked)
+  · writing parts of at most 0.00 GB into /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-Ftmiwd/release
+  · model huihui_ai/qwen3-abliterated:1.7b: aaaaaaaaaaaa…
+  · model huihui_ai/qwen3-abliterated:0.6b: bbbbbbbbbbbb…
+  · model huihui_ai/qwen3.5-abliterated:2b: cccccccccccc…
+  · model huihui_ai/qwen2.5-coder-abliterate:1.5b: dddddddddddd…
+  · model huihui_ai/qwen2.5-coder-abliterate:7b: eeeeeeeeeeee…
+  · model huihui_ai/qwen3-abliterated:8b: NOT pinned
+  · Ollama: not pinned (an installer can only use an Ollama that is already there)
+  · Homebrew: not pinned
+  · Tailscale: not pinned (Kingmaker Phone stays home-Wi-Fi only)
+  · knowledge library: 2 confirmed corpora, 0.0 GB
+  · Ronin Launcher 0.1.0: Ronin-Launcher-0.1.0-arm64.zip 0.0 MB, sha256 d3934f6f6e73…
+  ! Ronin Launcher 0.1.0 is not on the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version 0.1.0
+  · issuance: tree ronininc/Kingmaker@aaaaaaaaaaaa; installer + launcher built from the same tree
+  · Kingmaker-0.2.0.tar.gz.part01  0.000 GB  sha256 b9950684bdf470ea1841488e81ee25d3d91d5c0bd4bf89e296040c3fd163a8e7
+  · Kingmaker-0.2.0.tar.gz.part02  0.000 GB  sha256 b661ddc28cdaac50be65ba2430645494a182597f5b5f3eb99485080a9945db00
+  · Kingmaker-0.2.0.tar.gz.part03  0.000 GB  sha256 341f1dd44b0da5fbbfa0efd1a864cb95e71ca37f4f3de59129058a5b38aa04ac
+  · Kingmaker-0.2.0.tar.gz.part04  0.000 GB  sha256 f1d44df67ab2325773042948a884281eb787ea7b1e02b0d4be635c664763d83f
+  · whole archive Kingmaker-0.2.0.tar.gz: 0.000 GB, sha256 a3c52a0bcb6d47d9efdccb9b0a767c86d5cc66f16ee66189a13b1861232a98b8
+  ! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.
+  ✓ 4 part(s) + kingmaker-manifest.json + SHA256SUMS in /Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/t/km-release-Ftmiwd/release, re-read and verified.
+  ✗ The staged release fails the gate: codesign --verify --deep --strict failed on the staged app; the staged app is ad-hoc signed (Signature=adhoc); the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature); the staged app lacks hardened runtime
+      at buildFixtureRelease (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/fixtures/installer-fixtures.mjs:150:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async release (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:21:41)
+      at async TestContext.<anonymous> (file:///Users/robbiebrown/kingmaker-harness-release.jGA3S4/.baseline-proof.93A2xu/test/installer.test.mjs:449:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
