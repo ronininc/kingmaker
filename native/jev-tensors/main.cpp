@@ -60,7 +60,7 @@ static void place_tensor(ggml_tensor * tensor, void * userdata) {
     std::cerr << "JEV_SLOT " << name << ' ' << slot.size << '\n';
 }
 
-static int run(const char * header, const char * slots, int max_tokens, int context, int threads) {
+static int run(const char * header, const char * slots, int max_tokens, int context, int threads, const std::string & style) {
     WorkingSet set;
     std::ifstream table(slots);
     std::string row;
@@ -100,8 +100,21 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
     if (!ctx) return 5;
     const auto * vocab = llama_model_get_vocab(model);
     std::string prompt((std::istreambuf_iterator<char>(std::cin)), {});
+    if (style != "raw") {
+        for (const auto marker : {"<|", "<turn|>", "<think>", "</think>"}) {
+            if (prompt.find(marker) != std::string::npos) return 9;
+        }
+        if (style == "gemma") {
+            prompt = "<|turn>user\n" + prompt + "<turn|>\n<|turn>model\n";
+        } else if (style == "chatml" || style == "qwen-no-think") {
+            prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
+            if (style == "qwen-no-think") prompt += "<think>\n\n</think>\n\n";
+        } else {
+            return 9;
+        }
+    }
     std::vector<llama_token> tokens(context);
-    int n = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), true, false);
+    int n = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), true, style != "raw");
     if (n < 1 || n + max_tokens > context) return 6;
     auto * sampler = llama_sampler_init_greedy();
     if (llama_decode(ctx, llama_batch_get_one(tokens.data(), n)) != 0) return 7;
@@ -129,7 +142,7 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 6) return 2;
-    try { return run(argv[1], argv[2], std::stoi(argv[3]), std::stoi(argv[4]), std::stoi(argv[5])); }
+    if (argc != 7) return 2;
+    try { return run(argv[1], argv[2], std::stoi(argv[3]), std::stoi(argv[4]), std::stoi(argv[5]), argv[6]); }
     catch (const std::exception & error) { std::cerr << error.what() << '\n'; return 2; }
 }
