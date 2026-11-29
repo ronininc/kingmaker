@@ -71,7 +71,7 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
             || !std::getline(columns, offset, '\t') || !std::getline(columns, size)) return 2;
         if (!set.slots.emplace(name, Slot{path, std::stoull(offset), std::stoull(size)}).second) return 2;
     }
-    if (set.slots.empty() || max_tokens < 1 || max_tokens > 256 || context < 128 || context > 2048 || threads < 1 || threads > 8) return 2;
+    if (set.slots.empty() || max_tokens < 1 || max_tokens > 768 || context < 128 || context > 2048 || threads < 1 || threads > 8) return 2;
     std::ifstream metadata_file(header, std::ios::binary);
     const std::vector<char> metadata_bytes((std::istreambuf_iterator<char>(metadata_file)), {});
     auto * metadata = gguf_init_from_buffer(metadata_bytes.data(), metadata_bytes.size(), {true, nullptr});
