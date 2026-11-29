@@ -120,6 +120,9 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
         }
         if (style == "gemma") {
             prompt = "<|turn>user\n" + prompt + "<turn|>\n<|turn>model\n";
+        } else if (style == "granite") {
+            prompt = "<|start_of_role|>user<|end_of_role|>" + prompt +
+                "<|end_of_text|>\n<|start_of_role|>assistant<|end_of_role|>";
         } else if (style == "chatml" || style == "qwen-no-think" || style == "qwen-think") {
             prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
             if (style == "qwen-no-think") prompt += "<think>\n\n</think>\n\n";
