@@ -1437,6 +1437,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     return customizeTabs
   }
+  func setBehaviorFile(_ path: String, sha256: String?) { behavior.setLoadedFile(path, sha256: sha256) }
   private func openCustomize(tab: Int) {
     let tabs = ensureCustomizePanel()
     let mac = NSScrollView(); mac.documentView = macSettingsView(); mac.hasVerticalScroller = true; mac.drawsBackground = false
@@ -1451,6 +1452,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     calStatus.stringValue = ""; onCommand("calibration")   // the Functions tab fills itself when the engine answers
     tabs.selectTabViewItem(at: tab)
+    if tab == 2 { onCommand("instructions reload") }
     if barIsLarge { showSheet("customize", tabs); return }
     guard let p = customizePanel else { return }
     if p.contentView !== tabs { p.contentView = tabs }
@@ -2068,6 +2070,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     case "/behave", "/behavior", "/instructions", "/guardrails": openCustomize(tab: 2); return
     default: break
     }
+    if let first = text.split(whereSeparator: { $0.isWhitespace }).first,
+       ["/muse", "/claude", "/codex", "/grok"].contains(first.lowercased()) {
+      sendTurn(["text": text, "model": "kingmaker", "programs": [String](), "speak": speakPref], shown: text, queue: queue)
+      return
+    }
     // "/recall what did Ana say": a CRM skill first word (when the owner turned them on and no program has that name) goes
     // to the engine as that skill; the rest of the words are its instruction.
     if crmSkillsOn, let first = text.split(separator: " ", maxSplits: 1).first.map(String.init), first.hasPrefix("/"),
@@ -2522,7 +2529,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     return [
       ("Microphone", "hear you", mic == .authorized ? true : mic == .notDetermined ? nil : false, "Privacy_Microphone"),
       ("Accessibility", "click and type in apps", AXIsProcessTrusted(), "Privacy_Accessibility"),
-      ("Screen Recording", "see the screen when asked", CGPreflightScreenCaptureAccess(), "Privacy_ScreenCapture"),
+      ("Screen Recording", "see the screen when asked (relaunch after allowing)", CGPreflightScreenCaptureAccess(), "Privacy_ScreenCapture"),
       ("Contacts", "find who to text", contacts == .authorized ? true : contacts == .notDetermined ? nil : false, "Privacy_Contacts"),
       ("Automation", "drive Messages, Chrome, FaceTime", auto.isEmpty ? nil : auto.allSatisfy { $0 }, "Privacy_Automation"),
       ("App Management", "update itself", nil, "Privacy_AppBundles"),
@@ -4184,19 +4191,6 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
       self?.sendInteractionOwner()
     }
-    // Auto-update on events, never a timer: once at launch and again whenever the Mac wakes from sleep.
-    checkForUpdate(reason: "launch")
-    NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-      self?.checkForUpdate(reason: "wake")
-    }
-  }
-
-  /// Asks the running Kingmaker to check for a newer published build. It never installs from here: a newer build is
-  /// asked about aloud the next time Kingmaker is woken, and installs only on a spoken yes.
-  private func checkForUpdate(reason: String) {
-    guard let pipe = stdinPipe, proc?.isRunning == true else { return }
-    log("update check (\(reason))")
-    pipe.fileHandleForWriting.write("update-check\n".data(using: .utf8)!)
   }
 
   /// SOL_GHOST_GLOW_DEMO=1: every state in order, as the CLI would drive them, then quit. Prints each state, what the
@@ -4381,6 +4375,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     var env = ProcessInfo.processInfo.environment
     env["ELECTRON_RUN_AS_NODE"] = "1"
     env["KINGMAKER_HEADLESS_HOST_MODE"] = headlessHostMode ? "1" : "0"
+    env["SOLOMON_KINGMAKER_SCREEN_CAPTURE_GRANTED"] = CGPreflightScreenCaptureAccess() ? "1" : "0"
     if let profile = activeProfile {
       env["SOL_GHOST_HOME"] = profile.state
       env["SOL_GHOST_RUNTIME_HOME"] = profile.runtime_home
@@ -4479,6 +4474,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if let skills = obj["crmSkills"] as? [[String: Any]] { bar.setCrmSkills(skills, from: obj["crmSkillsFrom"] as? String, problem: obj["crmSkillsProblem"] as? String) }
         if obj.keys.contains("partial") { bar.partial(obj["partial"] as? String) }   // live dictation while fn is held
         if let list = obj["connectors"] as? [[String: Any]] { bar.setConnectors(list, result: obj["connectorResult"] as? [String: Any]) }
+        if let info = obj["behaviorFile"] as? [String: Any], let path = info["path"] as? String { bar.setBehaviorFile(path, sha256: info["sha256"] as? String) }
         if let screen = obj["screen"] as? [String: Any] { bar.showScreen(screen) }
         if let tour = obj["tour"] as? [String: Any] { bar.startTour(tour) }
         if let m = obj["muted"] as? Bool { bar.setMuted(m) }
@@ -4985,6 +4981,7 @@ final class BehaviorEditor: NSObject, NSTextViewDelegate {
     "Українська", "Türkçe", "العربية", "עברית", "हिन्दी", "বাংলা", "中文", "日本語", "한국어", "Tiếng Việt", "ไทย", "Bahasa Indonesia", "Filipino", "Kiswahili"]
   private let guardText = NSTextView(), howText = NSTextView()
   private let guardCount = NSTextField(labelWithString: ""), howCount = NSTextField(labelWithString: ""), status = NSTextField(labelWithString: "")
+  private let loadedFile = NSTextField(wrappingLabelWithString: "Waiting for the engine to report the behavior file.")
   private var onSaved: () -> Void = {}
   private var dirty = false
 
@@ -5032,7 +5029,10 @@ final class BehaviorEditor: NSObject, NSTextViewDelegate {
     let save = NSButton(title: UI.t("Save"), target: self, action: #selector(saveNow)); save.bezelStyle = .rounded; save.keyEquivalent = "s"; save.keyEquivalentModifierMask = .command
     status.font = .systemFont(ofSize: 11.5); status.textColor = .secondaryLabelColor
     for c in [guardCount, howCount] { c.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .regular); c.textColor = .tertiaryLabelColor }
-    let stack = TopDownStack(views: [title, intro, langRow,
+    loadedFile.preferredMaxLayoutWidth = 540
+    loadedFile.isSelectable = true
+    let reload = NSButton(title: "Reload behavior file", target: self, action: #selector(reloadBehavior))
+    let stack = TopDownStack(views: [title, intro, loadedFile, reload, langRow,
       label(UI.t("Guardrails")), note("Hard rules it always keeps, whatever a turn asks. e.g. “Never send an email without showing me first.” or code: if client.vip { ask_me_first() }"), guardEd, guardCount,
       label(UI.t("How it should think and work")), note("How to reason, what to prioritise, your voice, your processes, what it should become for you. Use # headings for long ones."), howEd, howCount,
       NSStackView(views: [save, status])])
@@ -5045,6 +5045,10 @@ final class BehaviorEditor: NSObject, NSTextViewDelegate {
     stack.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor).isActive = true
     return scroll
   }
+  func setLoadedFile(_ path: String, sha256: String?) {
+    loadedFile.stringValue = sha256.map { "Loaded behavior file\n\(path)\nSHA-256 \($0)" } ?? "No readable behavior file at \(path)"
+  }
+  @objc private func reloadBehavior() { onSaved() }
   private func counts() {
     let f = NumberFormatter(); f.numberStyle = .decimal
     let n = { (t: NSTextView) in f.string(from: NSNumber(value: (t.string as NSString).length)) ?? "0" }

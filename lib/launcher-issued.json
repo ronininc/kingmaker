@@ -24,6 +24,22 @@
       "archiveSha256": "e5a52436439f08f3c248ce008d182dfc421a3120ba168d14486ea5ff2d4831d3",
       "bundleSha256": "612c5e0ebd00f6c75eca895868029a91f92849873149d9c54aa38a6b5f907c2a",
       "note": "Kingmaker 4.5.3 candidate: Launcher 0.3.19 rebuilt from ronininc/ronin-launcher 6ff698ecb55efb8e8f337839103fea67bb3ae874 (integrity quarantine), Developer ID signed W9DZM3W6QC, not notarized; publication pending owner permission"
+    },
+    {
+      "version": "0.3.19",
+      "channel": "direct",
+      "issuedAt": "2026-11-28T22:00:15.050Z",
+      "archiveSha256": "d7795d1a3ce7c7c71e6c3d92fb2089298030a439bc971a8e6462a58d76465581",
+      "bundleSha256": "9531ac785abc22873d5289410c87c85bf01efc82241baea49da7e07905b9d94c",
+      "note": "Kingmaker 4.5.3 release: Launcher 0.3.19 re-issued 2026-11-28 — same build (ronininc/ronin-launcher 6ff698ecb55e), Developer ID signed W9DZM3W6QC, now notarized + stapled (repairs the not-notarized 2026-11-16 issuance, which stays listed above)"
+    },
+    {
+      "version": "0.3.20",
+      "channel": "direct",
+      "issuedAt": "2026-11-29T12:07:07.808Z",
+      "archiveSha256": "e58a05019137c13a07ff46a8e1ea7eb7bf3c7ea0232ee3698030761aec63318c",
+      "bundleSha256": "ddcbb1795608e522b3f7e8e3721ed86357585717438d821733d665d6c804e120",
+      "note": "Kingmaker 4.5.3 repair release: Launcher 0.3.20 — the Kingmaker signature pin also accepts the Developer ID leaf 7C46AC00FB169434B0C74C10AFBA16D43FFC4716 alongside the Kingmaker Release leaf, so the Developer ID signed, notarized + stapled Kingmaker build passes the Launcher integrity gate; the Kingmaker app in this release is itself Developer ID signed and notarized in-pipeline; built from ronininc/ronin-launcher 1c251c13b4b5, Developer ID signed W9DZM3W6QC, notarized + stapled"
     }
   ]
 }

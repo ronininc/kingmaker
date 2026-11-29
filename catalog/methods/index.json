@@ -1,6 +1,39 @@
 {
   "methods": [
     {
+      "declaration": {
+        "schema": "ronin.skill-declaration/1",
+        "id": "self-contained-reasoning",
+        "version": "1.0",
+        "sha256": "a4cb87253076e14c511a82362d4179b3792e1f5f703d475b3bbc77d663a1bf8c",
+        "sourceRepo": "ronininc/kingmaker",
+        "sourceCommit": "b44cea4132ba4a569b724969152134bf80cee470",
+        "license": "PolyForm-Noncommercial-1.0.0",
+        "requests": {
+          "en": [
+            "Solve this self-contained reasoning problem using the facts I supplied",
+            "Compare the totals using only the numbers in my prompt"
+          ]
+        },
+        "requires": {
+          "weightsClass": "local-reasoning",
+          "softwareLevel": "kingmaker-method-conductor-1",
+          "dependencies": []
+        },
+        "permissions": {
+          "read": [
+            "request/input"
+          ],
+          "write": [
+            "answer/output"
+          ],
+          "touch": [
+            "local/reasoner"
+          ]
+        }
+      },
+      "sha256": "a4cb87253076e14c511a82362d4179b3792e1f5f703d475b3bbc77d663a1bf8c",
+      "size": 1615,
       "domain": "puzzle",
       "file": "self-contained-reasoning.method.md",
       "id": "self-contained-reasoning",
