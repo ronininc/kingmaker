@@ -727,11 +727,23 @@ else
   OLLAMA="$O_DIR/Ollama.app/Contents/Resources/ollama"
   note "Installed Ollama $(mf ollama.version) in $O_DIR."
 fi
+# Prefix proofs can supply their own disposable Ollama endpoint. A live install on
+# the 8 GB class starts the same managed card server that the app will later use.
+if [ "$TOOLS_LIVE" = 1 ] && [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -le 8589934592 ] \
+    && { [ -z "$PREFIX" ] || [ -z "${KINGMAKER_OLLAMA_URL:-}" ]; }; then
+  CARD_ENTRY="$STAGED_APP/Contents/Resources/sol-ghost/lib/kingmaker.mjs"
+  [ -f "$STAGED_APP/Contents/Resources/sol-ghost/lib/model-storage.mjs" ] \
+    || fail "This Kingmaker release has no model-card support for this Mac. Use a release with the 8 GB card layout."
+  OLLAMA_URL="$(ELECTRON_RUN_AS_NODE=1 SOL_GHOST_HOME="$DATA" KINGMAKER_OLLAMA_BIN="$OLLAMA" \
+    "$NODE_BIN" "$CARD_ENTRY" models card-ollama 2>&1)" || fail "$OLLAMA_URL"
+fi
 if ! ollama_up "$TAGS"; then
-  if [ "$TOOLS_LIVE" = 1 ] && [ -n "$OLLAMA" ]; then
+  if [ "$TOOLS_LIVE" = 1 ] && [ -n "$OLLAMA" ] && [ -z "${CARD_ENTRY:-}" ]; then
     nohup "$OLLAMA" serve >> "$CACHE/ollama-serve.log" 2>&1 &
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ollama_up "$TAGS" && break; sleep 1; done
     ollama_up "$TAGS" || fail "Ollama did not start (see $CACHE/ollama-serve.log)."
+  elif [ -n "${CARD_ENTRY:-}" ]; then
+    fail "Kingmaker's model-card Ollama stopped. Insert the card and retry."
   else
     : > "$TAGS"; note "Ollama is not answering, so the models can only be listed."
   fi
