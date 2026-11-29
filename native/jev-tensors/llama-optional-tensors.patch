@@ -1,0 +1,13 @@
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -1288,6 +1288,10 @@
+         }
+         ggml_type type = GGML_TYPE_F32;
+         const int64_t tid = gguf_find_tensor(metadata, tn.str().c_str());
++        if (tid == -1 && set_tensor_data_ud != nullptr && (flags & TENSOR_NOT_REQUIRED)) {
++            // A user tensor store declares the tensors it actually owns.
++            return nullptr;
++        }
+         if (tid != -1) {
+             type = gguf_get_tensor_type(metadata, tid);
+         }
