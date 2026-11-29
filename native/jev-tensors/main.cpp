@@ -1,0 +1,130 @@
+#include <llama.h>
+#include <gguf.h>
+#include <ggml-backend.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <sstream>
+#include <stdexcept>
+#include <vector>
+
+struct Slot {
+    std::string path;
+    size_t offset;
+    size_t size;
+};
+
+struct WorkingSet {
+    std::map<std::string, Slot> slots;
+    std::vector<std::pair<void *, size_t>> mappings;
+    bool failed = false;
+};
+
+static void place_tensor(ggml_tensor * tensor, void * userdata) {
+    auto & set = *static_cast<WorkingSet *>(userdata);
+    const std::string name = ggml_get_name(tensor);
+    const auto it = set.slots.find(name);
+    if (it == set.slots.end() || it->second.size != ggml_nbytes(tensor)) {
+        std::cerr << "Rejected tensor slot: " << name << '\n';
+        set.failed = true;
+        return;
+    }
+    const auto & slot = it->second;
+    const size_t page = getpagesize();
+    const size_t start = slot.offset / page * page;
+    const size_t padding = slot.offset - start;
+    const size_t length = padding + slot.size;
+    const int file = open(slot.path.c_str(), O_RDONLY | O_NOFOLLOW);
+    struct stat info {};
+    if (file < 0 || fstat(file, &info) != 0 || !S_ISREG(info.st_mode)
+        || slot.offset > static_cast<size_t>(info.st_size)
+        || slot.size > static_cast<size_t>(info.st_size) - slot.offset) {
+        if (file >= 0) close(file);
+        std::cerr << "Invalid tier extent for tensor " << name << '\n';
+        set.failed = true;
+        return;
+    }
+    void * mapping = mmap(nullptr, length, PROT_READ, MAP_PRIVATE, file, start);
+    close(file);
+    if (mapping == MAP_FAILED) {
+        set.failed = true;
+        return;
+    }
+    set.mappings.emplace_back(mapping, length);
+    tensor->data = static_cast<char *>(mapping) + padding;
+    std::cerr << "JEV_SLOT " << name << ' ' << slot.size << '\n';
+}
+
+static int run(const char * header, const char * slots, int max_tokens) {
+    WorkingSet set;
+    std::ifstream table(slots);
+    std::string row;
+    while (std::getline(table, row)) {
+        std::istringstream columns(row);
+        std::string name, path, offset, size;
+        if (!std::getline(columns, name, '\t') || !std::getline(columns, path, '\t')
+            || !std::getline(columns, offset, '\t') || !std::getline(columns, size)) return 2;
+        if (!set.slots.emplace(name, Slot{path, std::stoull(offset), std::stoull(size)}).second) return 2;
+    }
+    if (set.slots.empty() || max_tokens < 1 || max_tokens > 64) return 2;
+    std::ifstream metadata_file(header, std::ios::binary);
+    const std::vector<char> metadata_bytes((std::istreambuf_iterator<char>(metadata_file)), {});
+    auto * metadata = gguf_init_from_buffer(metadata_bytes.data(), metadata_bytes.size(), {true, nullptr});
+    if (!metadata) return 3;
+    ggml_backend_load_all();
+    llama_backend_init();
+    auto model_params = llama_model_default_params();
+    ggml_backend_dev_t devices[] = {nullptr};
+    model_params.devices = devices;
+    model_params.n_gpu_layers = 0;
+    model_params.use_extra_bufts = false;
+    auto * model = llama_model_init_from_user(metadata, place_tensor, &set, model_params);
+    if (!model || set.failed) return 4;
+
+    auto params = llama_context_default_params();
+    params.n_ctx = 512;
+    params.n_batch = 512;
+    params.n_ubatch = 128;
+    params.n_threads = 2;
+    params.n_threads_batch = 2;
+    params.offload_kqv = false;
+    params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    params.type_k = GGML_TYPE_Q8_0;
+    params.type_v = GGML_TYPE_Q8_0;
+    auto * ctx = llama_init_from_model(model, params);
+    if (!ctx) return 5;
+    const auto * vocab = llama_model_get_vocab(model);
+    std::string prompt((std::istreambuf_iterator<char>(std::cin)), {});
+    std::vector<llama_token> tokens(512);
+    int n = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), true, false);
+    if (n < 1 || n + max_tokens > 512) return 6;
+    auto * sampler = llama_sampler_init_greedy();
+    if (llama_decode(ctx, llama_batch_get_one(tokens.data(), n)) != 0) return 7;
+    for (int i = 0; i < max_tokens; ++i) {
+        auto token = llama_sampler_sample(sampler, ctx, -1);
+        if (llama_vocab_is_eog(vocab, token)) break;
+        char piece[1024];
+        int length = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
+        if (length < 0) return 8;
+        std::cout.write(piece, length);
+        std::cout.flush();
+        if (i + 1 < max_tokens && llama_decode(ctx, llama_batch_get_one(&token, 1)) != 0) return 7;
+    }
+    llama_sampler_free(sampler);
+    llama_free(ctx);
+    llama_model_free(model);
+    gguf_free(metadata);
+    for (const auto & mapping : set.mappings) munmap(mapping.first, mapping.second);
+    llama_backend_free();
+    return 0;
+}
+
+int main(int argc, char ** argv) {
+    if (argc != 4) return 2;
+    try { return run(argv[1], argv[2], std::stoi(argv[3])); }
+    catch (const std::exception & error) { std::cerr << error.what() << '\n'; return 2; }
+}
