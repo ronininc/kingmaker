@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { KINGMAKER_BUNDLE_ID, readPin, appRequirement } from '../lib/release-identity.mjs';
+import { KINGMAKER_BUNDLE_ID, readPin, appRequirementAny, pinSha1s } from '../lib/release-identity.mjs';
 import { verifyKingmakerSignature } from '../scripts/kingmaker-mac-signing.mjs';
 
 const pin = readPin();
@@ -26,7 +26,7 @@ function fixture({ strict = 0, requirement = 0, selectedPin = pin, details = `Id
 test('actual pinned requirement succeeds even when diagnostic requirement text has no leaf', () => {
   const {result,calls} = fixture({text:'diagnostic only'});
   assert.equal(result.ok,true); assert.equal(result.leaf,null);
-  assert.ok(calls.some(([cmd,args])=>cmd==='codesign' && args.includes(`-R=${appRequirement(pin.sha1)}`)));
+  assert.ok(calls.some(([cmd,args])=>cmd==='codesign' && args.includes(`-R=${appRequirementAny(pinSha1s(pin))}`)));
 });
 test('forged diagnostic text cannot substitute for actual pinned certificate verification', () => {
   assert.equal(fixture({requirement:1}).result.ok,false);
