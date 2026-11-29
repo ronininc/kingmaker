@@ -73,7 +73,7 @@ test('an approved ordinary turn creates one verified artifact without replacing 
   const desk = createDeskOfDevice({ paths: { runtimeHome, state: runtimeHome }, say, voiceAuthority: 'verified' });
   const request = 'Save "Synthetic café {{inputs.filename}}" as notes.txt';
   assert.equal(await offerTextExport(request, { desk, say, runtimeHome, onArtifact: (result) => delivered.push(result) }), true);
-  await desk.answer('yes', { spoken: true, attested: true });
+  await desk.answer('yes', { spoken: true, attested: true, ownerVoice: true });
 
   const [result] = delivered;
   assert.equal(result?.status, 'completed');
