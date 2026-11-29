@@ -76,6 +76,20 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
     const std::vector<char> metadata_bytes((std::istreambuf_iterator<char>(metadata_file)), {});
     auto * metadata = gguf_init_from_buffer(metadata_bytes.data(), metadata_bytes.size(), {true, nullptr});
     if (!metadata) return 3;
+    // The pinned converter pads the absent fourth multimodal RoPE dimension with zero.
+    const char * rope_key = "qwen35.rope.dimension_sections";
+    const auto rope_id = gguf_find_key(metadata, rope_key);
+    if (rope_id >= 0 && gguf_get_kv_type(metadata, rope_id) == GGUF_TYPE_ARRAY
+        && gguf_get_arr_n(metadata, rope_id) == 3) {
+        const auto type = gguf_get_arr_type(metadata, rope_id);
+        if (type == GGUF_TYPE_INT32 || type == GGUF_TYPE_UINT32) {
+            uint32_t sections[4] {};
+            const auto * source = static_cast<const uint32_t *>(gguf_get_arr_data(metadata, rope_id));
+            for (size_t i = 0; i < 3; ++i) sections[i] = source[i];
+            gguf_set_arr_data(metadata, rope_key, type, sections, 4);
+            std::cerr << "JEV_TRANSLATION qwen35.rope.dimension_sections append-zero\n";
+        }
+    }
     ggml_backend_load_all();
     llama_backend_init();
     auto model_params = llama_model_default_params();
