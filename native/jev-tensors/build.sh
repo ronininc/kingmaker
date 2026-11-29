@@ -9,6 +9,7 @@ revision=b29c606e28a01b1bc8c1351026a0fa6e616bf6c4
 mkdir -p -- "$output_dir"
 output_dir="$(cd -- "$output_dir" && pwd)"
 git -C "$source_dir" apply "$here/llama-optional-tensors.patch"
+git -C "$source_dir" apply "$here/llama-qwen35-layout.patch"
 cmake -S "$source_dir" -B "$output_dir/cmake" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DLLAMA_USE_SYSTEM_GGML=ON \
   -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
