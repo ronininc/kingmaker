@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { prepareSkillContribution, SKILL_PACKAGE_SCHEMA, verifySkillPackage } from '../lib/skill-distill.mjs';
-import { scanSourceText } from '../scripture-armor/scan.mjs';
+import { connectArmor } from '../lib/armor-connection.mjs';
+const scanSourceText = (...args) => connectArmor().modules['scan.mjs'].scanSourceText(...args);
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const armor = (bytes) => scanSourceText(bytes.toString('utf8'), 'skill-package.json', hash(bytes));
