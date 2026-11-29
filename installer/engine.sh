@@ -728,8 +728,8 @@ else
   note "Installed Ollama $(mf ollama.version) in $O_DIR."
 fi
 # Prefix proofs can supply their own disposable Ollama endpoint. A live install on
-# the 8 GB class starts the same managed card server that the app will later use.
-if [ "$TOOLS_LIVE" = 1 ] && [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -le 8589934592 ] \
+# a configured 8 GB card starts the same managed server that the app will later use.
+if [ "$TOOLS_LIVE" = 1 ] && [ -n "${KINGMAKER_MODEL_CARD:-}" ] && [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -le 8589934592 ] \
     && { [ -z "$PREFIX" ] || [ -z "${KINGMAKER_OLLAMA_URL:-}" ]; }; then
   CARD_ENTRY="$STAGED_APP/Contents/Resources/sol-ghost/lib/kingmaker.mjs"
   [ -f "$STAGED_APP/Contents/Resources/sol-ghost/lib/model-storage.mjs" ] \
