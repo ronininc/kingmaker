@@ -144,3 +144,10 @@ test('parseMethodFile itself is unchanged: a block-less file still throws the na
   assert.throws(() => parseMethodFile(CRM_ONE), /carries no ```kingmaker-method block/);
   assert.equal(parseMethodFile(ALPHA).id, 'alpha');
 });
+
+test('literal fenced pseudocode in a JSON preamble does not close the method block', () => {
+  const preamble = '```\nfunction conversion(n)\n```';
+  const method = { id: 'conversion', version: '1.0', steps: [{ id: 'solve', type: 'reason', preamble }] };
+  const markdown = ['```kingmaker-method', JSON.stringify(method, null, 2), '```'].join('\n');
+  assert.equal(parseMethodFile(markdown).steps[0].preamble, preamble);
+});
