@@ -33,7 +33,7 @@ import { createReadStream, existsSync, lstatSync, mkdirSync, readFileSync, readd
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { issuanceProblems, readManifest, verifyParts } from '../lib/release-manifest.mjs';
-import { leafFromRequirement, readPin, appRequirement } from '../lib/release-identity.mjs';
+import { leafFromRequirement, readPins, appRequirement } from '../lib/release-identity.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -89,16 +89,18 @@ export function treeDiff(a, b) {
 /** Pure: decide from a codesign probe whether an app passes the installer's
  *  signature test. probe includes strictOk, requirementText, detailsText,
  *  pinVerified and verifiedPin (the exact certificate evaluated by codesign).
- *  pin = the pinned leaf SHA-1 (uppercase hex) or null. */
+ *  pin = the pinned leaf SHA-1 (uppercase hex), the list of accepted leaf SHA-1s
+ *  (dual-accept: the primary pin plus its alsoAccepted entries), or null. */
 export function decideSignature(probe, pin) {
   const problems = [];
-  if (!pin) problems.push('no Kingmaker Release certificate is pinned (lib/release-identity.json)');
+  const pins = (Array.isArray(pin) ? pin : [pin]).map((s) => String(s ?? '').toUpperCase()).filter(Boolean);
+  if (!pins.length) problems.push('no Kingmaker Release certificate is pinned (lib/release-identity.json)');
   if (!probe) return { ok: false, leaf: null, pinMatches: false, adhoc: false, problems: [...problems, 'no codesign probe (not run on macOS)'] };
   if (!probe.strictOk) problems.push('codesign --verify --deep --strict failed on the staged app');
   const adhoc = /Signature=adhoc/.test(String(probe.detailsText ?? ''));
   if (adhoc) problems.push('the staged app is ad-hoc signed (Signature=adhoc)');
   const leaf = leafFromRequirement(probe.requirementText ?? '');
-  const pinMatches = Boolean(pin && probe.pinVerified === true && probe.verifiedPin === String(pin).toUpperCase());
+  const pinMatches = Boolean(pins.length && probe.pinVerified === true && pins.includes(probe.verifiedPin));
   if (!pinMatches) problems.push('the staged app does not satisfy the pinned Kingmaker Release certificate requirement (not the pinned signature)');
   const details = String(probe.detailsText ?? '');
   if (!/^Identifier=com\.ronininc\.solghost$/m.test(details)) problems.push('the staged app has the wrong bundle identifier');
@@ -109,18 +111,19 @@ export function decideSignature(probe, pin) {
 /** Build the probe on macOS with the same codesign calls the installer makes.
  *  Off macOS (or if codesign is absent) returns null — the decision then
  *  refuses on the missing probe rather than waving the release through. */
-export function codesignProbe(app, { run = spawnSync, pin = readPin()?.sha1, platform = process.platform } = {}) {
+export function codesignProbe(app, { run = spawnSync, pin = readPins().map((p) => p.sha1), platform = process.platform } = {}) {
   if (platform !== 'darwin') return null;
   const strict = run('codesign', ['--verify', '--deep', '--strict', app], { encoding: 'utf8' });
   const req = run('codesign', ['-d', '-r-', app], { encoding: 'utf8' });
   const details = run('codesign', ['-dv', '--verbose=2', app], { encoding: 'utf8' });
   let pinVerified = false;
   let verifiedPin = null;
-  try {
-    const requirement = appRequirement(pin);
-    verifiedPin = String(pin).toUpperCase();
-    pinVerified = run('codesign', ['--verify', '--strict', `-R=${requirement}`, app], { encoding: 'utf8' }).status === 0;
-  } catch { /* no usable pin: fail closed */ }
+  const pins = (Array.isArray(pin) ? pin : [pin]).map((s) => String(s ?? '').toUpperCase()).filter((s) => /^[0-9A-F]{40}$/.test(s));
+  for (const candidate of pins) {
+    try {
+      if (run('codesign', ['--verify', '--strict', `-R=${appRequirement(candidate)}`, app], { encoding: 'utf8' }).status === 0) { pinVerified = true; verifiedPin = candidate; break; }
+    } catch { /* no usable pin: fail closed */ }
+  }
   return {
     pinVerified, verifiedPin,
     strictOk: strict.status === 0,
@@ -172,7 +175,7 @@ export async function extractParts({ manifest, partsDir, stageDir }) {
  *   partsDir   directory holding the written parts + manifest file
  *   sourceApp  the Kingmaker.app that was inspected and signed (build tree)
  *   stageDir   scratch dir to extract into (removed unless keepStage)
- *   pin        pinned leaf SHA-1 (defaults to readPin())
+ *   pin        accepted leaf SHA-1s (defaults to readPins(): the primary pin plus alsoAccepted)
  *   probe      codesign probe for the STAGED app (defaults to codesignProbe
  *              on macOS; injectable for tests)
  */
@@ -217,7 +220,7 @@ export async function verifyStagedRelease({ manifest, partsDir, sourceApp, stage
     if (signature === 'skip') {
       checks.signature = { skipped: true, note: 'signature check waived by the operator (--skip-codesign); recorded, never silent' };
     } else {
-      const thePin = pin ?? readPin()?.sha1 ?? null;
+      const thePin = pin ?? readPins().map((p) => p.sha1);
       const theProbe = probe !== undefined ? probe : codesignProbe(stagedApp, { pin: thePin });
       const sig = decideSignature(theProbe, thePin);
       checks.signature = sig;

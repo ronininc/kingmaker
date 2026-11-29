@@ -39,7 +39,7 @@ test('the pin is the public fingerprint only; none yet reads as none, and builds
   writeFileSync(f, JSON.stringify({ name: 'Kingmaker Release', sha1: SHA1.toLowerCase() })); assert.equal(readPin(f).sha1, SHA1);
   const shipped = readFileSync(new URL('../lib/release-identity.json', import.meta.url), 'utf8');
   assert.doesNotMatch(shipped, /-----BEGIN/, 'the shipped file never holds a key or certificate body');
-  for (const k of Object.keys(JSON.parse(shipped))) assert.ok(['_comment', 'name', 'sha1', 'sha256', 'notAfter', 'createdAt'].includes(k), `only public facts: ${k}`);
+  for (const k of Object.keys(JSON.parse(shipped))) assert.ok(['_comment', 'name', 'sha1', 'sha256', 'notAfter', 'createdAt', 'alsoAccepted'].includes(k), `only public facts: ${k}`);
   const listed = `  1) ${SHA1} "Kingmaker Release" (CSSMERR_TP_NOT_TRUSTED)\n  1 identities found`;
   if (resolveKingmakerSigning) {
     const plan = resolveKingmakerSigning({ env: {}, identitiesText: listed, pin: { name: 'Kingmaker Release', sha1: SHA1 } });

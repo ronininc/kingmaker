@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readPin, leafFromRequirement, KINGMAKER_BUNDLE_ID, appRequirement } from '../lib/release-identity.mjs';
+import { readPin, leafFromRequirement, KINGMAKER_BUNDLE_ID, appRequirementAny, pinSha1s } from '../lib/release-identity.mjs';
 
 function run(cmd, args) {
   const r = spawnSync(cmd, args, { encoding: 'utf8' });
@@ -39,8 +39,9 @@ export function verifyKingmakerSignature(appPath, { runImpl = run, pin = readPin
   // A designated-requirement string is diagnostic, not proof of the signing certificate.
   // Ask codesign to evaluate the pinned requirement against the actual signature.
   let pinMatches = false;
-  if (pinned) {
-    try { pinMatches = runImpl('codesign', ['--verify', '--strict', `-R=${appRequirement(pinned)}`, appPath]).code === 0; }
+  const accepted = pinSha1s(pin);
+  if (accepted.length) {
+    try { pinMatches = runImpl('codesign', ['--verify', '--strict', `-R=${appRequirementAny(accepted)}`, appPath]).code === 0; }
     catch { pinMatches = false; }
   }
   const ok = strict.code === 0 && !adhoc && hardened && identifier === KINGMAKER_BUNDLE_ID && pinMatches;
