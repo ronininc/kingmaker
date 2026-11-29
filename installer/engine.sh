@@ -92,6 +92,44 @@ mfn() { local v; v="$(mf "$1")" || { echo 0; return; }; case "$v" in ''|*[!0-9]*
 fsize() { stat -f %z "$1" 2>/dev/null || echo 0; }
 sha256() { shasum -a 256 "$1" 2>/dev/null | awk '{print $1}'; }
 
+# ── the signing pin ─────────────────────────────────────────────────────────────────────────────────────────────
+# The certificates a Kingmaker may be signed by (lib/release-identity.mjs): the pin this installer carries
+# (release-identity.json beside engine.sh — its primary sha1 plus any alsoAccepted entries; dual-accept since
+# the Developer ID repair release, owner's ruling 2026-11-28: the Kingmaker Release certificate and the
+# Developer ID certificate are both Ronin Inc.'s) and, on an update, the leaf of the Kingmaker already on this
+# Mac (KINGMAKER_EXPECT_LEAF, handed down by lib/update.mjs — never taken from the download). Prints the
+# codesign requirement naming the bundle and ANY of those leaves; with exactly one leaf it prints the
+# historical single-leaf form. Prints nothing when no sound pin exists (callers then skip, or refuse).
+KM_PINS=""
+_pin_add() {
+  local u
+  case "$1" in *[!0-9A-Fa-f]*|"") return 0 ;; *) [ ${#1} -eq 40 ] || return 0 ;; esac
+  u="$(printf '%s' "$1" | tr 'a-f' 'A-F')"
+  case " $KM_PINS " in *" $u "*) return 0 ;; esac
+  KM_PINS="${KM_PINS:+$KM_PINS }$u"
+}
+pin_requirement() {
+  local p i extra req n
+  KM_PINS=""
+  _pin_add "${KINGMAKER_EXPECT_LEAF:-}"
+  _pin_add "$(plutil -extract sha1 raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
+  i=0
+  while :; do
+    extra="$(plutil -extract "alsoAccepted.$i.sha1" raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
+    [ -n "$extra" ] || break
+    _pin_add "$extra"
+    i=$((i + 1))
+  done
+  [ -n "$KM_PINS" ] || return 0
+  req=""; n=0
+  for p in $KM_PINS; do
+    n=$((n + 1))
+    if [ -z "$req" ]; then req="certificate leaf = H\"$p\""; else req="$req or certificate leaf = H\"$p\""; fi
+  done
+  [ "$n" -gt 1 ] && req="($req)"
+  printf 'identifier "com.ronininc.solghost" and %s' "$req"
+}
+
 # ── where things go ──────────────────────────────────────────────────────────────────────────────────────────────
 REAL_HOME="$HOME"
 if [ -n "$PREFIX" ]; then
@@ -566,17 +604,15 @@ xattr -dr com.apple.quarantine "$STAGED_APP" 2>/dev/null
 GOT_ID="$(plutil -extract CFBundleIdentifier raw -o - "$STAGED_APP/Contents/Info.plist" 2>/dev/null)"
 [ "$GOT_ID" = "$BUNDLE_ID" ] || fail "The unpacked app's bundle id is $GOT_ID, not $BUNDLE_ID."
 codesign --verify --deep --strict "$STAGED_APP" >>"$LOG" 2>&1 || fail "The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict)."
-# The pinned Kingmaker Release certificate (lib/release-identity.mjs): only an app signed by exactly it is installed.
-# An update brings the pin from the Kingmaker already on this Mac (KINGMAKER_EXPECT_LEAF), never from the download; a
-# first install from the one this installer carries. A copy signed by anyone else never lands, and never inherits the
-# owner's permissions.
-PIN="${KINGMAKER_EXPECT_LEAF:-}"
-[ -n "$PIN" ] || PIN="$(plutil -extract sha1 raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
-case "$PIN" in *[!0-9A-Fa-f]*|"") PIN="" ;; *) [ ${#PIN} -eq 40 ] || PIN="" ;; esac
-if [ -n "$PIN" ]; then
-  /usr/bin/codesign --verify --deep --strict -R="identifier \"com.ronininc.solghost\" and certificate leaf = H\"$PIN\"" "$STAGED_APP" >>"$LOG" 2>&1 \
-    || fail "This Kingmaker.app is not signed by Ronin Inc.'s Kingmaker Release certificate, so it was not installed. Download Kingmaker again from ronininc.org."
-  note "Kingmaker.app is signed by the Kingmaker Release certificate."
+# The pinned signing certificates (lib/release-identity.mjs, pin_requirement above): only an app signed by
+# one of them is installed. An update brings the pin from the Kingmaker already on this Mac
+# (KINGMAKER_EXPECT_LEAF), never from the download; a first install from the ones this installer carries.
+# A copy signed by anyone else never lands, and never inherits the owner's permissions.
+PIN_REQ="$(pin_requirement)"
+if [ -n "$PIN_REQ" ]; then
+  /usr/bin/codesign --verify --deep --strict -R="$PIN_REQ" "$STAGED_APP" >>"$LOG" 2>&1 \
+    || fail "This Kingmaker.app is not signed by a pinned Ronin Inc. signing certificate, so it was not installed. Download Kingmaker again from ronininc.org."
+  note "Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."
 fi
 NODE_BIN="$STAGED_APP/Contents/MacOS/KingmakerEngine"; [ -x "$NODE_BIN" ] || NODE_BIN="$STAGED_APP/Contents/MacOS/Solomon"   # before 0.3.0
 progress 1 "code signature valid"
@@ -858,7 +894,12 @@ if [ "$GUARD_INSTALLED_UPDATE" = 1 ]; then
   expected_real="$(cd "${KINGMAKER_UPDATE_EXPECTED_APP:-}" 2>/dev/null && pwd -P)" || fail "Update unconfirmed: approved app path is unavailable."
   [ -n "${KINGMAKER_UPDATE_EXPECTED_APP:-}" ] && [ "$target_real" = "$expected_real" ] || fail "Update unconfirmed: installed app path changed."
   [ -n "${KINGMAKER_EXPECT_LEAF:-}" ] || fail "Update unconfirmed: missing installed signature pin."
-  /usr/bin/codesign --verify --deep --strict -R="identifier \"com.ronininc.solghost\" and certificate leaf = H\"$KINGMAKER_EXPECT_LEAF\"" "$TARGET_APP" >>"$LOG" 2>&1 || fail "Update unconfirmed: installed bundle seal changed."
+  # The installed app must still be signed by a pinned certificate: the leaf the update brought from it
+  # (KINGMAKER_EXPECT_LEAF) or any pin this installer carries — after the Developer ID repair an installed
+  # Kingmaker may carry either certificate. The receipt and file hashes below bind its exact bytes.
+  GUARD_REQ="$(pin_requirement)"
+  [ -n "$GUARD_REQ" ] || fail "Update unconfirmed: missing installed signature pin."
+  /usr/bin/codesign --verify --deep --strict -R="$GUARD_REQ" "$TARGET_APP" >>"$LOG" 2>&1 || fail "Update unconfirmed: installed bundle seal changed."
   [ -f "$DATA/installed-release.json" ] && [ "$(sha256 "$DATA/installed-release.json")" = "${KINGMAKER_UPDATE_EXPECTED_RECEIPT:-}" ] || fail "Update unconfirmed: installed receipt changed."
   expected="${KINGMAKER_UPDATE_EXPECTED_FILES:-}"
   set -f
