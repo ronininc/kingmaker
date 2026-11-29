@@ -71,7 +71,7 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
             || !std::getline(columns, offset, '\t') || !std::getline(columns, size)) return 2;
         if (!set.slots.emplace(name, Slot{path, std::stoull(offset), std::stoull(size)}).second) return 2;
     }
-    if (set.slots.empty() || max_tokens < 1 || max_tokens > 64 || context < 128 || context > 2048 || threads < 1 || threads > 8) return 2;
+    if (set.slots.empty() || max_tokens < 1 || max_tokens > 256 || context < 128 || context > 2048 || threads < 1 || threads > 8) return 2;
     std::ifstream metadata_file(header, std::ios::binary);
     const std::vector<char> metadata_bytes((std::istreambuf_iterator<char>(metadata_file)), {});
     auto * metadata = gguf_init_from_buffer(metadata_bytes.data(), metadata_bytes.size(), {true, nullptr});
@@ -120,9 +120,10 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
         }
         if (style == "gemma") {
             prompt = "<|turn>user\n" + prompt + "<turn|>\n<|turn>model\n";
-        } else if (style == "chatml" || style == "qwen-no-think") {
+        } else if (style == "chatml" || style == "qwen-no-think" || style == "qwen-think") {
             prompt = "<|im_start|>user\n" + prompt + "<|im_end|>\n<|im_start|>assistant\n";
             if (style == "qwen-no-think") prompt += "<think>\n\n</think>\n\n";
+            if (style == "qwen-think") prompt += "<think>\n";
         } else {
             return 9;
         }
@@ -137,7 +138,7 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
         auto token = llama_sampler_sample(sampler, ctx, -1);
         if (llama_vocab_is_eog(vocab, token)) break;
         char piece[1024];
-        int length = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, false);
+        int length = llama_token_to_piece(vocab, token, piece, sizeof(piece), 0, style == "qwen-think");
         if (length < 0) return 8;
         std::cout.write(piece, length);
         std::cout.flush();
