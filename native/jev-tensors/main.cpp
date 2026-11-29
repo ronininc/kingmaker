@@ -1,4 +1,5 @@
 #include <llama.h>
+#include <chrono>
 #include <gguf.h>
 #include <ggml-backend.h>
 #include <sys/mman.h>
@@ -59,7 +60,7 @@ static void place_tensor(ggml_tensor * tensor, void * userdata) {
     std::cerr << "JEV_SLOT " << name << ' ' << slot.size << '\n';
 }
 
-static int run(const char * header, const char * slots, int max_tokens) {
+static int run(const char * header, const char * slots, int max_tokens, int context, int threads) {
     WorkingSet set;
     std::ifstream table(slots);
     std::string row;
@@ -70,7 +71,7 @@ static int run(const char * header, const char * slots, int max_tokens) {
             || !std::getline(columns, offset, '\t') || !std::getline(columns, size)) return 2;
         if (!set.slots.emplace(name, Slot{path, std::stoull(offset), std::stoull(size)}).second) return 2;
     }
-    if (set.slots.empty() || max_tokens < 1 || max_tokens > 64) return 2;
+    if (set.slots.empty() || max_tokens < 1 || max_tokens > 64 || context < 128 || context > 2048 || threads < 1 || threads > 8) return 2;
     std::ifstream metadata_file(header, std::ios::binary);
     const std::vector<char> metadata_bytes((std::istreambuf_iterator<char>(metadata_file)), {});
     auto * metadata = gguf_init_from_buffer(metadata_bytes.data(), metadata_bytes.size(), {true, nullptr});
@@ -86,11 +87,11 @@ static int run(const char * header, const char * slots, int max_tokens) {
     if (!model || set.failed) return 4;
 
     auto params = llama_context_default_params();
-    params.n_ctx = 512;
-    params.n_batch = 512;
+    params.n_ctx = context;
+    params.n_batch = context;
     params.n_ubatch = 128;
-    params.n_threads = 2;
-    params.n_threads_batch = 2;
+    params.n_threads = threads;
+    params.n_threads_batch = threads;
     params.offload_kqv = false;
     params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
     params.type_k = GGML_TYPE_Q8_0;
@@ -99,11 +100,12 @@ static int run(const char * header, const char * slots, int max_tokens) {
     if (!ctx) return 5;
     const auto * vocab = llama_model_get_vocab(model);
     std::string prompt((std::istreambuf_iterator<char>(std::cin)), {});
-    std::vector<llama_token> tokens(512);
+    std::vector<llama_token> tokens(context);
     int n = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), true, false);
-    if (n < 1 || n + max_tokens > 512) return 6;
+    if (n < 1 || n + max_tokens > context) return 6;
     auto * sampler = llama_sampler_init_greedy();
     if (llama_decode(ctx, llama_batch_get_one(tokens.data(), n)) != 0) return 7;
+    const auto decode_started = std::chrono::steady_clock::now();
     for (int i = 0; i < max_tokens; ++i) {
         auto token = llama_sampler_sample(sampler, ctx, -1);
         if (llama_vocab_is_eog(vocab, token)) break;
@@ -112,6 +114,9 @@ static int run(const char * header, const char * slots, int max_tokens) {
         if (length < 0) return 8;
         std::cout.write(piece, length);
         std::cout.flush();
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - decode_started).count();
+        std::cerr << "JEV_TOKEN " << i + 1 << ' ' << ms << '\n';
         if (i + 1 < max_tokens && llama_decode(ctx, llama_batch_get_one(&token, 1)) != 0) return 7;
     }
     llama_sampler_free(sampler);
@@ -124,7 +129,7 @@ static int run(const char * header, const char * slots, int max_tokens) {
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 4) return 2;
-    try { return run(argv[1], argv[2], std::stoi(argv[3])); }
+    if (argc != 6) return 2;
+    try { return run(argv[1], argv[2], std::stoi(argv[3]), std::stoi(argv[4]), std::stoi(argv[5])); }
     catch (const std::exception & error) { std::cerr << error.what() << '\n'; return 2; }
 }

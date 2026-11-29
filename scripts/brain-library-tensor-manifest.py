@@ -33,13 +33,14 @@ def require(condition, message):
 
 
 class Parts:
-    def __init__(self, stack, directory, parts):
+    def __init__(self, stack, directory, parts, checkpoint_file=None):
         self.parts = parts
         self.files = []
         self.starts = []
         self.fingerprints = []
         self.size = 0
         seen = set()
+        self.joined = stack.enter_context(checkpoint_file.open("rb")) if checkpoint_file else None
         for part in parts:
             name, size, digest = (part[key] for key in ("name", "size", "sha256"))
             require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name)
@@ -47,13 +48,15 @@ class Parts:
                     and HASH.fullmatch(digest), "Invalid published part descriptor")
             seen.add(name)
             path = directory / name
-            handle = stack.enter_context(path.open("rb"))
+            handle = self.joined or stack.enter_context(path.open("rb"))
             fingerprint = self.fingerprint(handle)
-            require(fingerprint[2] == size, f"Part size mismatch: {name}")
+            require(self.joined or fingerprint[2] == size, f"Part size mismatch: {name}")
             self.files.append(handle)
             self.fingerprints.append(fingerprint)
             self.starts.append(self.size)
             self.size += size
+        if self.joined:
+            require(self.fingerprint(self.joined)[2] == self.size, "Checkpoint size mismatch")
 
     @staticmethod
     def fingerprint(handle):
@@ -77,7 +80,7 @@ class Parts:
     def chunks(self, offset, length):
         for index, start, count in self.spans(offset, length):
             handle = self.files[index]
-            handle.seek(start)
+            handle.seek(start + (self.starts[index] if self.joined else 0))
             while count:
                 data = handle.read(min(CHUNK, count))
                 require(bool(data), "Unexpected end of published part")
@@ -225,14 +228,14 @@ def geometry(architecture, general, fields):
     return {"architecture": architecture, "kv": normalized, "general": general, "declared": fields}
 
 
-def checkpoint(directory, release_path, release_pin, repo, quant, output):
+def checkpoint(directory, release_path, release_pin, repo, quant, output, checkpoint_file=None):
     release_bytes = release_path.read_bytes()
     require(hashlib.sha256(release_bytes).hexdigest() == release_pin, "Release metadata pin mismatch")
     release = json.loads(release_bytes)
     require(HASH.fullmatch(release["sha256"]), "Missing checkpoint digest")
     require(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo), "Invalid repository identity")
     with ExitStack() as stack:
-        parts = Parts(stack, directory, release["parts"])
+        parts = Parts(stack, directory, release["parts"], checkpoint_file)
         require(parts.size == release["size"], "Published part sizes differ from checkpoint size")
         version, data, metadata, kv_count, general, architecture, descriptors = parse(parts)
         arch = general.get("general.architecture")
