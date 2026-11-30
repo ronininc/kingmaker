@@ -75,7 +75,41 @@
         "score": 68,
         "tier": "community"
       },
-      "title": "OpenCAD Part Spec (parametric part -> OpenSCAD source)"
+      "title": "OpenCAD Part Spec (parametric part -> OpenSCAD source)",
+      "sha256": "5adc737fef9afb276becdc241468544d562bf8b16f693a1cf35b8e0009848755",
+      "size": 5200,
+      "declaration": {
+        "schema": "ronin.skill-declaration/1",
+        "id": "opencad-part-spec",
+        "version": "1.0",
+        "sha256": "5adc737fef9afb276becdc241468544d562bf8b16f693a1cf35b8e0009848755",
+        "sourceRepo": "ronininc/kingmaker",
+        "sourceCommit": "b44cea4132ba4a569b724969152134bf80cee470",
+        "license": "PolyForm-Noncommercial-1.0.0",
+        "requests": {
+          "en": [
+            "Write OpenSCAD source and a dimensioned specification for a parametric part"
+          ]
+        },
+        "requires": {
+          "weightsClass": "none",
+          "softwareLevel": "kingmaker-method-conductor-1",
+          "dependencies": []
+        },
+        "permissions": {
+          "read": [
+            "request/input",
+            "workspace/contents"
+          ],
+          "write": [
+            "workspace/openscad-source",
+            "workspace/cad-spec"
+          ],
+          "touch": [
+            "local/tool-discovery"
+          ]
+        }
+      }
     },
     {
       "domain": "framework",
@@ -97,7 +131,41 @@
         "score": 40,
         "tier": "draft"
       },
-      "title": "Blender still render (scene script + job record)"
+      "title": "Blender still render (scene script + job record)",
+      "sha256": "3a27f437cc6000099a4c68983650d4a9fa059b1d4864adf65c41bdb63e77872d",
+      "size": 6446,
+      "declaration": {
+        "schema": "ronin.skill-declaration/1",
+        "id": "blender-still-render",
+        "version": "1.0",
+        "sha256": "3a27f437cc6000099a4c68983650d4a9fa059b1d4864adf65c41bdb63e77872d",
+        "sourceRepo": "ronininc/kingmaker",
+        "sourceCommit": "b44cea4132ba4a569b724969152134bf80cee470",
+        "license": "PolyForm-Noncommercial-1.0.0",
+        "requests": {
+          "en": [
+            "Write a Blender scene script and a job record for a still render"
+          ]
+        },
+        "requires": {
+          "weightsClass": "none",
+          "softwareLevel": "kingmaker-method-conductor-1",
+          "dependencies": []
+        },
+        "permissions": {
+          "read": [
+            "request/input",
+            "workspace/contents"
+          ],
+          "write": [
+            "workspace/blender-scene",
+            "workspace/job-record"
+          ],
+          "touch": [
+            "local/tool-discovery"
+          ]
+        }
+      }
     },
     {
       "domain": "code",

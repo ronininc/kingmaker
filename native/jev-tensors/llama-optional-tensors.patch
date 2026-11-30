@@ -1,6 +1,12 @@
 --- a/src/llama-model-loader.cpp
 +++ b/src/llama-model-loader.cpp
-@@ -1288,6 +1288,10 @@
+@@ -1283,11 +1283,15 @@
+     };
+ 
+     if (files.empty()) {
+-        if (flags & TENSOR_SKIP_IF_VIRTUAL) {
++        if (flags & (TENSOR_SKIP_IF_VIRTUAL | TENSOR_SKIP)) {
+             return nullptr;
          }
          ggml_type type = GGML_TYPE_F32;
          const int64_t tid = gguf_find_tensor(metadata, tn.str().c_str());
@@ -11,3 +17,15 @@
          if (tid != -1) {
              type = gguf_get_tensor_type(metadata, tid);
          }
+@@ -1319,7 +1323,10 @@
+         ggml_set_name(&t_meta, tn.str().c_str());
+ 
+         ggml_backend_buffer_type_t buft = buft_for_tensor(&t_meta);
+-        GGML_ASSERT(buft != nullptr);
++        // The shared selector returns null for deliberately skipped slots.
++        if (buft == nullptr) {
++            return nullptr;
++        }
+         ggml_context * ctx = ctx_for_buft(buft);
+         ggml_tensor * ret = ggml_dup_tensor(ctx, &t_meta);
+         ggml_set_name(ret, tn.str().c_str());

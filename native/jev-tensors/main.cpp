@@ -60,7 +60,7 @@ static void place_tensor(ggml_tensor * tensor, void * userdata) {
     std::cerr << "JEV_SLOT " << name << ' ' << slot.size << '\n';
 }
 
-static int run(const char * header, const char * slots, int max_tokens, int context, int threads, const std::string & style) {
+static int run(const char * header, const char * slots, int max_tokens, int context, int threads, const std::string & style, const std::string & policy) {
     WorkingSet set;
     std::ifstream table(slots);
     std::string row;
@@ -134,7 +134,23 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
     std::vector<llama_token> tokens(context);
     int n = llama_tokenize(vocab, prompt.data(), prompt.size(), tokens.data(), tokens.size(), true, style != "raw");
     if (n < 1 || n + max_tokens > context) return 6;
-    auto * sampler = llama_sampler_init_greedy();
+    auto * sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
+    if (!policy.empty()) {
+        const char * grammar = policy == "balanced-row/1" ? R"(root ::= "[" integer "," integer "," remainder "]"
+integer ::= "0" | "-"? [1-9] [0-9]*
+remainder ::= "-1" | "0" | "1"
+)" : R"gbnf(root ::= plan | question
+plan ::= "{\"goal\":" text ",\"audience\":" text ",\"purpose\":" text ",\"files\":[" file ("," file){0,5} "]}"
+question ::= "{\"question\":" text "}"
+text ::= "\"" [^"\\\x00-\x1f]+ "\""
+file ::= "\"" [a-zA-Z0-9] [a-zA-Z0-9_.-]* ".json\""
+)gbnf";
+        auto * constraint = llama_sampler_init_grammar(vocab, grammar, "root");
+        if (!constraint) return 10;
+        llama_sampler_chain_add(sampler, constraint);
+        std::cerr << "JEV_GRAMMAR " << policy << '\n';
+    }
+    llama_sampler_chain_add(sampler, llama_sampler_init_greedy());
     if (llama_decode(ctx, llama_batch_get_one(tokens.data(), n)) != 0) return 7;
     const auto decode_started = std::chrono::steady_clock::now();
     for (int i = 0; i < max_tokens; ++i) {
@@ -160,7 +176,9 @@ static int run(const char * header, const char * slots, int max_tokens, int cont
 }
 
 int main(int argc, char ** argv) {
-    if (argc != 7) return 2;
-    try { return run(argv[1], argv[2], std::stoi(argv[3]), std::stoi(argv[4]), std::stoi(argv[5]), argv[6]); }
+    if (argc != 7 && argc != 8) return 2;
+    const std::string policy = argc == 8 ? argv[7] : "";
+    if (argc == 8 && policy != "balanced-row/1" && policy != "evidence-plan/1") return 2;
+    try { return run(argv[1], argv[2], std::stoi(argv[3]), std::stoi(argv[4]), std::stoi(argv[5]), argv[6], policy); }
     catch (const std::exception & error) { std::cerr << error.what() << '\n'; return 2; }
 }

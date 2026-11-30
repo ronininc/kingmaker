@@ -41,7 +41,6 @@ if [ -n "${KINGMAKER_PATH:-}" ]; then export PATH="$KINGMAKER_PATH"; else export
 
 GUARD_INSTALLED_UPDATE=0
 WAKE=""; TERMS=""; MANIFEST="$HERE/kingmaker-manifest.json"; SOURCE=""; BASE_URL=""; PREFIX=""; WITH_TOOLS=0; NO_LAUNCH=0; INSPECT=0
-WITHOUT_LAUNCHER="${KINGMAKER_WITHOUT_LAUNCHER:-0}"
 # The pinned release-signing public key (build-installer.sh ships it beside engine.sh) and whether an unsigned release
 # is refused on first install and updates alike. --require-signed remains a compatible no-op.
 RELEASE_PUBKEY="$HERE/kingmaker-release-public.pem"; REQUIRE_SIGNED="${KINGMAKER_REQUIRE_SIGNED:-0}"
@@ -56,7 +55,6 @@ while [ $# -gt 0 ]; do
     --prefix) PREFIX="${2:-}"; shift 2 ;;
     --with-tools) WITH_TOOLS=1; shift ;;
     --no-launch) NO_LAUNCH=1; shift ;;
-    --without-launcher) WITHOUT_LAUNCHER=1; shift ;; # install Kingmaker undocked: the Ronin Launcher is neither fetched nor placed
     --inspect) INSPECT=1; shift ;;
     --terms-accepted) TERMS="${2:-}"; shift 2 ;; # sha256 of the TERMS.md the install screen showed (the terms hook)
     *) echo "engine.sh: unknown argument $1" >&2; exit 2 ;;
@@ -478,7 +476,7 @@ github_fetch() {
 
 # fetch <dest> <sha256> <size> <url|file> <auth 0|1> <bytes already counted> <bytes in this phase>
 # Resumable and verified: a cut-off transfer is resumed from where it stopped (curl -C -, a Range request), up to 4
-# times; a complete file whose sha256 is wrong is thrown away and fetched again once. The file lands at <dest> only
+# times. A complete file whose SHA-256 is wrong is refused. The file lands at <dest> only
 # when its size and sha256 match; a half-done <dest>.partial is kept for the next press of the button.
 # A failed fetch also reports WHY, so callers can name the real cause instead of blaming the sha256 for a download
 # that never arrived: FETCH_KIND is sha|http|conn|short|range, FETCH_HTTP the last HTTP status curl saw (""
@@ -486,12 +484,16 @@ github_fetch() {
 FETCH_KIND=""; FETCH_HTTP=""; FETCH_CAUSE=""
 host_of() { case "$1" in *://*) local h="${1#*://}"; printf '%s' "${h%%/*}" ;; /*) printf 'the local source folder' ;; *) printf '%s' "$1" ;; esac }
 fetch() {
-  local dest="$1" sha="$2" size="$3" src="$4" auth="$5" before="$6" total="$7" part rc have bad=0 short=0
+  local dest="$1" sha="$2" size="$3" src="$4" auth="$5" before="$6" total="$7" part rc have short=0
   FETCH_KIND=""; FETCH_HTTP=""; FETCH_CAUSE=""
-  if [ -f "$dest" ] && [ "$(cat "$dest.ok" 2>/dev/null)" = "$sha" ] && [ "$(fsize "$dest")" = "$size" ]; then return 0; fi
+  if [ -f "$dest" ] && [ "$(cat "$dest.ok" 2>/dev/null)" = "$sha" ]; then
+    if [ "$(fsize "$dest")" = "$size" ] && [ "$(sha256 "$dest")" = "$sha" ]; then return 0; fi
+    FETCH_KIND="sha"; FETCH_CAUSE="the cached file no longer matches its signed pin"
+    return 1
+  fi
   rm -f "$dest" "$dest.ok"
   part="$dest.partial"
-  while [ "$bad" -lt 2 ] && [ "$short" -lt 4 ]; do
+  while [ "$short" -lt 4 ]; do
     have="$(fsize "$part")"; [ "$have" -gt "$size" ] && { rm -f "$part"; have=0; }
     if [ "$have" -lt "$size" ]; then
       rm -f "$part.httpcode"
@@ -513,9 +515,9 @@ fetch() {
     have="$(fsize "$part")"
     if [ "$have" = "$size" ]; then
       [ "$(sha256 "$part")" = "$sha" ] && { rm -f "$part.httpcode"; mv "$part" "$dest" && echo "$sha" > "$dest.ok" && return 0; }
-      echo "sha256 mismatch for $(basename "$dest"); fetching it again" >> "$LOG"
       FETCH_KIND="sha"; FETCH_CAUSE="it downloaded in full from $(host_of "$src") but the sha256 did not match"
-      rm -f "$part"; bad=$((bad + 1))
+      echo "sha256 mismatch for $(basename "$dest"); external injection refused" >> "$LOG"
+      return 1
     else
       echo "transfer of $(basename "$dest") stopped at $have of $size bytes; resuming" >> "$LOG"
       case "$FETCH_HTTP" in
@@ -544,7 +546,9 @@ while [ "$i" -lt "$PART_COUNT" ]; do
   PHASE_LABEL="Downloading Kingmaker (part $((i + 1)) of $PART_COUNT)"
   if ! fetch "$CACHE/parts/$name" "$sha" "$size" "$src" "$auth" "$DONE_BYTES" "$ARCHIVE_SIZE"; then
     first_kind="$FETCH_KIND"; first_cause="$FETCH_CAUSE"
-    if [ "$primary" = "update" ]; then
+    if [ "$first_kind" = "sha" ]; then
+      fail "External injection refused for $name: $first_cause."
+    elif [ "$primary" = "update" ]; then
       # The update host could not serve this part (a stale update key, or a release the host does not carry):
       # fall back to the GitHub release before declaring the part failed. The update key is left exactly as it
       # was — the failover is noted in the log and on screen, never silent, and nothing on this Mac is rewritten.
@@ -554,10 +558,9 @@ while [ "$i" -lt "$PART_COUNT" ]; do
         note "GitHub served $name after the update host failed ($first_cause). The update key on this Mac may be stale; it was not changed."
         echo "failover: GitHub served $name after the update host failed ($first_cause)" >> "$LOG"
       else
+        [ "$FETCH_KIND" != "sha" ] || fail "External injection refused for $name: $FETCH_CAUSE."
         fail "Part $name failed to download ($first_cause); the GitHub fallback also failed ($FETCH_CAUSE). The verified parts are kept: press Download & Install again to resume."
       fi
-    elif [ "$first_kind" = "sha" ]; then
-      fail "Part $name downloaded in full, twice, but did not match its sha256. The verified parts are kept: press Download & Install again to resume."
     elif [ "$primary" = "github" ] && [ -z "$TOKEN" ] && [ "$FETCH_HTTP" = "404" ]; then
       fail "Could not download $name (404): the release is not public, or it is private and this Mac needs a GitHub sign-in (gh auth login)."
     else
@@ -619,62 +622,50 @@ progress 1 "code signature valid"
 note "Kingmaker.app unpacked into staging and verified (bundle id $GOT_ID, signature valid)."
 fail_at unpack
 
-# The Ronin Launcher: required with every release that pins it (an older release without a pin installs without it).
-# Same source as the parts, sha256 and size checked, its signature checked, staged beside Kingmaker.app. Never opened.
+# Stage the pinned Launcher before committing either application.
 LAUNCHER_STAGED=""
 L_ARCHIVE="$(mf launcher.archive)"
-# UNDOCKED (owner's choice: --without-launcher or KINGMAKER_WITHOUT_LAUNCHER=1). Kingmaker is free and runs on its own;
-# the launcher docks to it, never the other way round. Undocked skips the launcher entirely — nothing is fetched,
-# nothing in Applications is touched. It is never a fallback: a launcher that fails its checks below still fails
-# the install, because a release carrying a launcher that is not the pinned one is a release not to trust.
-# The choice is written down so a later "kingmaker update" keeps it (lib/update.mjs reads this file and passes
-# --without-launcher). An install that takes the launcher clears it.
-LAUNCHER_CHOICE="$DATA/launcher-choice"
-if [ "$WITHOUT_LAUNCHER" = 1 ]; then
-  note "Installing Kingmaker undocked: the Ronin Launcher is not part of this install. It can be added later."
-  mkdir -p "$DATA" 2>/dev/null || true
-  printf 'without\n' > "$LAUNCHER_CHOICE" 2>/dev/null || true
-elif [ -n "$L_ARCHIVE" ]; then
-  rm -f "$LAUNCHER_CHOICE" 2>/dev/null || true
-  case "$L_ARCHIVE" in *.zip) ;; *) fail "The release's Ronin Launcher pin is not a zip." ;; esac
-  case "$L_ARCHIVE" in */*|.*) fail "The release manifest has a bad Ronin Launcher name." ;; esac
-  L_SHA="$(mf launcher.sha256)"; L_SIZE="$(mfn launcher.size)"; L_URL="$(mf launcher.url)"; auth=0; lprimary="github"
-  if [ -n "$SOURCE" ]; then src="$(cd "$SOURCE" && pwd -P)/$L_ARCHIVE"; lprimary="folder"
-  elif [ -n "$L_URL" ] && [ "$L_URL" != "null" ]; then src="$L_URL"; lprimary="url"
-  elif [ -n "$BASE_URL" ]; then src="${BASE_URL%/}/$L_ARCHIVE"; [ -n "$AUTH_HEADER" ] && auth=1; lprimary="update"
-  elif [ -n "$TOKEN" ]; then id="$(asset_id "$L_ARCHIVE")" || fail "Release $TAG has no asset $L_ARCHIVE."; src="$GITHUB_API/repos/$REPO/releases/assets/$id"; auth=1
-  else src="https://github.com/$REPO/releases/download/$TAG/$L_ARCHIVE"; fi
-  phase 55 0 "Getting the Ronin Launcher"   # a small zip: the bar holds where it is
-  if ! fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$src" "$auth" 0 "$L_SIZE"; then
-    l_kind="$FETCH_KIND"; l_cause="$FETCH_CAUSE"
-    if [ "$lprimary" = "update" ]; then
-      # Same ladder, same fallback as the parts: the update host could not serve the Launcher, so GitHub does.
-      note "The update host could not serve the Ronin Launcher ($l_cause); trying the GitHub release."
-      echo "update host failed for $L_ARCHIVE ($l_cause); falling back to GitHub" >> "$LOG"
-      if github_fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$L_ARCHIVE" 0 "$L_SIZE"; then
-        note "GitHub served the Ronin Launcher after the update host failed ($l_cause). The update key on this Mac may be stale; it was not changed."
-        echo "failover: GitHub served $L_ARCHIVE after the update host failed ($l_cause)" >> "$LOG"
-      else
-        fail "The Ronin Launcher failed to download ($l_cause); the GitHub fallback also failed ($FETCH_CAUSE). It's a required part of Kingmaker; press Download & Install again."
-      fi
-    elif [ "$l_kind" = "sha" ]; then
-      fail "The Ronin Launcher downloaded in full, twice, but did not match its sha256. It's a required part of Kingmaker; press Download & Install again."
+[ -n "$L_ARCHIVE" ] && [ "$L_ARCHIVE" != "null" ] || fail "This release must pin a Ronin Launcher archive."
+case "$L_ARCHIVE" in *.zip) ;; *) fail "The release's Ronin Launcher pin is not a zip." ;; esac
+case "$L_ARCHIVE" in */*|.*) fail "The release manifest has a bad Ronin Launcher name." ;; esac
+L_SHA="$(mf launcher.sha256)"; L_SIZE="$(mfn launcher.size)"; L_BUNDLE="$(mf launcher.bundleId)"
+[[ "$L_SHA" =~ ^[a-f0-9]{64}$ ]] && [ "$L_SIZE" -gt 0 ] && [ -n "$L_BUNDLE" ] && [ "$L_BUNDLE" != "null" ] \
+  || fail "The release's Ronin Launcher pin is incomplete."
+L_URL="$(mf launcher.url)"; auth=0; lprimary="github"
+if [ -n "$SOURCE" ]; then src="$(cd "$SOURCE" && pwd -P)/$L_ARCHIVE"; lprimary="folder"
+elif [ -n "$L_URL" ] && [ "$L_URL" != "null" ]; then src="$L_URL"; lprimary="url"
+elif [ -n "$BASE_URL" ]; then src="${BASE_URL%/}/$L_ARCHIVE"; [ -n "$AUTH_HEADER" ] && auth=1; lprimary="update"
+elif [ -n "$TOKEN" ]; then id="$(asset_id "$L_ARCHIVE")" || fail "Release $TAG has no asset $L_ARCHIVE."; src="$GITHUB_API/repos/$REPO/releases/assets/$id"; auth=1
+else src="https://github.com/$REPO/releases/download/$TAG/$L_ARCHIVE"; fi
+phase 55 0 "Getting the Ronin Launcher"   # a small zip: the bar holds where it is
+if ! fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$src" "$auth" 0 "$L_SIZE"; then
+  l_kind="$FETCH_KIND"; l_cause="$FETCH_CAUSE"
+  if [ "$l_kind" = "sha" ]; then
+    fail "External injection refused for Ronin Launcher: $l_cause."
+  elif [ "$lprimary" = "update" ]; then
+    # Same ladder, same fallback as the parts: the update host could not serve the Launcher, so GitHub does.
+    note "The update host could not serve the Ronin Launcher ($l_cause); trying the GitHub release."
+    echo "update host failed for $L_ARCHIVE ($l_cause); falling back to GitHub" >> "$LOG"
+    if github_fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$L_ARCHIVE" 0 "$L_SIZE"; then
+      note "GitHub served the Ronin Launcher after the update host failed ($l_cause). The update key on this Mac may be stale; it was not changed."
+      echo "failover: GitHub served $L_ARCHIVE after the update host failed ($l_cause)" >> "$LOG"
     else
-      fail "The Ronin Launcher failed to download ($l_cause). It's a required part of Kingmaker; press Download & Install again."
+      [ "$FETCH_KIND" != "sha" ] || fail "External injection refused for Ronin Launcher: $FETCH_CAUSE."
+      fail "The Ronin Launcher failed to download ($l_cause); the GitHub fallback also failed ($FETCH_CAUSE). It's a required part of Kingmaker; press Download & Install again."
     fi
+  else
+    fail "The Ronin Launcher failed to download ($l_cause). It's a required part of Kingmaker; press Download & Install again."
   fi
-  rm -rf "$STAGE/launcher"; mkdir -p "$STAGE/launcher"
-  ditto -x -k "$CACHE/Ronin-Launcher.zip" "$STAGE/launcher" 2>>"$LOG" || fail "Unpacking the Ronin Launcher failed."
-  LAUNCHER_STAGED="$STAGE/launcher/Ronin Launcher.app"
-  [ -d "$LAUNCHER_STAGED" ] || fail "The Ronin Launcher zip does not contain Ronin Launcher.app."
-  L_ID="$(plutil -extract CFBundleIdentifier raw -o - "$LAUNCHER_STAGED/Contents/Info.plist" 2>/dev/null)"
-  [ "$L_ID" = "$(mf launcher.bundleId)" ] || fail "The Ronin Launcher's bundle id is $L_ID, not $(mf launcher.bundleId)."
-  xattr -dr com.apple.quarantine "$LAUNCHER_STAGED" 2>/dev/null
-  codesign --verify --deep --strict "$LAUNCHER_STAGED" >>"$LOG" 2>&1 || fail "Ronin Launcher.app fails its code signature check."
-  note "Ronin Launcher $(mf launcher.version) verified and staged."
-else
-  note "This release predates the Ronin Launcher; installing Kingmaker without it."
 fi
+rm -rf "$STAGE/launcher"; mkdir -p "$STAGE/launcher"
+ditto -x -k "$CACHE/Ronin-Launcher.zip" "$STAGE/launcher" 2>>"$LOG" || fail "Unpacking the Ronin Launcher failed."
+LAUNCHER_STAGED="$STAGE/launcher/Ronin Launcher.app"
+[ -d "$LAUNCHER_STAGED" ] || fail "The Ronin Launcher zip does not contain Ronin Launcher.app."
+L_ID="$(plutil -extract CFBundleIdentifier raw -o - "$LAUNCHER_STAGED/Contents/Info.plist" 2>/dev/null)"
+[ "$L_ID" = "$L_BUNDLE" ] || fail "The Ronin Launcher's bundle id is $L_ID, not $L_BUNDLE."
+xattr -dr com.apple.quarantine "$LAUNCHER_STAGED" 2>/dev/null
+codesign --verify --deep --strict "$LAUNCHER_STAGED" >>"$LOG" 2>&1 || fail "Ronin Launcher.app fails its code signature check."
+note "Ronin Launcher $(mf launcher.version) verified and staged."
 fail_at launcher
 
 # ── 3 prerequisites: Command Line Tools + Homebrew ───────────────────────────────────────────────────────────────
@@ -1020,6 +1011,9 @@ fi
 # ── 7 launch ─────────────────────────────────────────────────────────────────────────────────────────────────────
 LAUNCHED=false
 if [ -z "$PREFIX" ] && [ "$NO_LAUNCH" = 0 ]; then
+  phase 99 0 "Preparing Screen Recording permissions"
+  codesign --verify --deep --strict "$TARGET_APP" >>"$LOG" 2>&1 || fail "Kingmaker's installed signature failed before permission setup."
+  "$TARGET_APP/Contents/MacOS/Kingmaker" --prepare-screen-recording >>"$LOG" 2>&1 || fail "Kingmaker could not open its permission setup."
   open "$TARGET_APP" >>"$LOG" 2>&1 && LAUNCHED=true
 fi
 phase 100 0 "Kingmaker is installed"
