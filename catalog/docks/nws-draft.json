@@ -1,0 +1,399 @@
+{
+  "schema": "kingmaker.acquisition-source-receipt/1",
+  "sourceKind": "connector",
+  "sourceName": "nws-openapi.json",
+  "checker": "Prove each declared action against the live service with scoped local credential lending.",
+  "checkerStatus": "not-run",
+  "status": "unverified-draft",
+  "sourceSha256": "ae478b69cdac6449e3b834dca636300f830dde552ac6abc180b1d5e82e2f1d35",
+  "declaration": {
+    "schema": "kingmaker.connector-review-draft/1",
+    "actions": [
+      {
+        "method": "GET",
+        "path": "/alerts",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/active",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/active/count",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/active/zone/{zoneId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/active/area/{area}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/active/region/{region}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/types",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/alerts/{id}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/cwsus/{cwsuId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/cwsus/{cwsuId}/cwas",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/cwsus/{cwsuId}/cwas/{date}/{sequence}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/sigmets",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/sigmets/{atsu}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/sigmets/{atsu}/{date}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/aviation/sigmets/{atsu}/{date}/{time}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/glossary",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/gridpoints/{wfo}/{x},{y}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/gridpoints/{wfo}/{x},{y}/forecast",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/gridpoints/{wfo}/{x},{y}/forecast/hourly",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/gridpoints/{wfo}/{x},{y}/stations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/icons/{set}/{timeOfDay}/{first}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/icons/{set}/{timeOfDay}/{first}/{second}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/icons",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/thumbnails/satellite/{area}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations/{stationId}/observations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations/{stationId}/observations/latest",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations/{stationId}/observations/{time}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations/{stationId}/tafs",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations/{stationId}/tafs/{date}/{time}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/stations/{stationId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/briefing",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/briefing/download/latest",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/briefing/download/{briefingId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/headlines/{headlineId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/headlines",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/weatherstories",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/offices/{officeId}/weatherstories/download/{imageId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/points/{latitude},{longitude}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/points/{latitude},{longitude}/radio",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/points/{latitude},{longitude}/stations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/servers",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/servers/{id}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/spgds",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/stations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/stations/{stationId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/stations/{stationId}/alarms",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/queues/{host}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radar/profilers/{stationId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radio",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radio/{callSign}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/radio/{callSign}/broadcast",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/locations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/types",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/{productId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/types/{typeId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/types/{typeId}/locations",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/locations/{locationId}/types",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/types/{typeId}/locations/{locationId}",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/products/types/{typeId}/locations/{locationId}/latest",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/zones",
+        "status": "draft",
+        "liveCalls": 0
+      },
+      {
+        "method": "GET",
+        "path": "/zones/{type}",
+        "status": "draft",
+        "liveCalls": 0
+      }
+    ]
+  },
+  "reason": "Read-only actions were drafted from the document. Live service calls and intake approval are still required."
+}

@@ -20,6 +20,21 @@ const bad = resolve(app) === resolve(payload) || !isAbsolute(app) || !isAbsolute
 if (bad) { console.error('candidate app/payload output must be new, absolute, separate destinations'); process.exit(2); }
 CHECK
 fi
+# Do not silently reset the baseline when a build changes output locations.
+previous_inventory="${KINGMAKER_PREVIOUS_CAPABILITY_INVENTORY:-}"
+if [ -z "$previous_inventory" ]; then
+  if [ "${KINGMAKER_ALLOW_INITIAL_CAPABILITY_INVENTORY:-}" = 1 ]; then previous_inventory=--initial
+  else echo "Set KINGMAKER_PREVIOUS_CAPABILITY_INVENTORY to the previous candidate inventory, or opt in to an initial baseline." >&2; exit 2
+  fi
+elif [ ! -f "$previous_inventory" ]; then echo "Previous candidate capability inventory is missing." >&2; exit 2
+fi
+# Keep a snapshot before the default in-place build clears its own old bundle.
+if [ "$previous_inventory" != --initial ]; then
+  inventory_snapshot="$(mktemp)"
+  trap 'rm -f "$inventory_snapshot"' EXIT
+  cp "$previous_inventory" "$inventory_snapshot"
+  previous_inventory="$inventory_snapshot"
+fi
 version="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$here/package.json" | head -1)"
 if [ -z "${KINGMAKER_APP_OUT:-}${KINGMAKER_PAYLOAD_OUT:-}" ]; then rm -rf "$app"; fi
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/sol-ghost"
@@ -37,6 +52,8 @@ rm -rf "$app/Contents/Resources/sol-ghost"
 tar -xf "$payload/kingmaker-payload.tar" -C "$app/Contents/Resources"
 sed -e "s/@VERSION@/$version/g" -e "s/@SOLOMON_BUILD@/borrowed (installed Kingmaker.app)/g" "$here/app/Info.plist" > "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
+node "$here/scripts/candidate-capability-inventory.mjs" "$app" "$previous_inventory" "${KINGMAKER_CAPABILITY_REMOVALS:-}"
+
 [ -f "$here/scripts/kingmaker-mac-signing.mjs" ] || { echo "Signing Kingmaker.app needs Ronin's own signing tooling, which is not in the public repo: use the released app." >&2; exit 2; }
 sign_identity="$(node "$here/scripts/kingmaker-mac-signing.mjs" --identity)"
 codesign --force --options runtime --timestamp=none --sign "$sign_identity" "$app"

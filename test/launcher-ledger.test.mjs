@@ -187,15 +187,9 @@ test('`kingmaker launcher` reports docking and never needs a launcher to run', (
   assert.deepEqual([JSON.parse(unlisted.out).verdict, JSON.parse(unlisted.out).docked], ['unknown', false]);
 });
 
-test('an install made without the launcher stays that way across an update', async () => {
-  const { launcherChoiceArgs, LAUNCHER_CHOICE_FILE } = await import('../lib/update.mjs');
-  const d = tmp();
-  assert.deepEqual(launcherChoiceArgs(d), [], 'no recorded choice: the update installs as the release says');
-  writeFileSync(join(d, LAUNCHER_CHOICE_FILE), 'without\n');
-  assert.deepEqual(launcherChoiceArgs(d), ['--without-launcher']);
-  writeFileSync(join(d, LAUNCHER_CHOICE_FILE), 'something else');
-  assert.deepEqual(launcherChoiceArgs(d), []);
+test('the successor install and update paths no longer pass an undocked option', () => {
   const engine = readFileSync(new URL('../installer/engine.sh', import.meta.url), 'utf8');
-  assert.match(engine, /LAUNCHER_CHOICE="\$DATA\/launcher-choice"/, 'the installer writes the same file the update reads');
-  assert.match(engine, /printf 'without\\n' > "\$LAUNCHER_CHOICE"/);
+  const update = readFileSync(new URL('../lib/update.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(engine, /--without-launcher/);
+  assert.doesNotMatch(update, /launcherChoiceArgs|--without-launcher/);
 });

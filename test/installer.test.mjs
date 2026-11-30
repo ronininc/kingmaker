@@ -447,7 +447,7 @@ test('the Ronin Launcher installs beside Kingmaker (required): placed after veri
   try {
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w2.prefix, '--base-url', bad.url, '--manifest', r.manifestFile], w2.env);
     assert.equal(run.code, 1);
-    assert.match(run.failed.message, /Ronin Launcher failed to download .*sha256 did not match/);
+    assert.match(run.failed.message, /External injection refused for Ronin Launcher:.*sha256 did not match/);
     assert.equal(existsSync(appIn(w2)), false, 'no Kingmaker.app either: it is a required part');
     assert.equal(existsSync(join(w2.prefix, 'Applications', 'Ronin Launcher.app')), false);
   } finally { await bad.close(); }
@@ -456,29 +456,13 @@ test('the Ronin Launcher installs beside Kingmaker (required): placed after veri
   assert.throws(() => buildManifest({ ...withoutPin, app: { bundleId: r.manifest.app.bundleId }, archive: { name: r.manifest.app.archive, size: r.manifest.app.size, sha256: r.manifest.app.sha256 } }), /Ronin Launcher is a required part/);
 });
 
-test('Kingmaker installs undocked when the owner asks; a Mac App Store launcher already here is left alone', opts, async () => {
+test('the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher', opts, async () => {
   const r = await release();
-  // Undocked: nothing about the launcher is fetched — not even from a server whose launcher zip is corrupt — and
-  // nothing is placed. Kingmaker itself installs whole.
-  const bad = await serveRelease(r.out, { corrupt: { [r.manifest.launcher.archive]: true } });
-  const w = world();
-  try {
-    const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', bad.url, '--manifest', r.manifestFile, '--without-launcher'], w.env);
-    assert.equal(run.code, 0, run.out);
-    assert.ok(existsSync(appIn(w)), 'Kingmaker.app is installed');
-    assert.equal(existsSync(join(w.prefix, 'Applications', 'Ronin Launcher.app')), false, 'no launcher was placed');
-    assert.match(run.out, /Installing Kingmaker undocked/);
-    assert.equal(readFileSync(join(dataIn(w), 'launcher-choice'), 'utf8').trim(), 'without', 'the choice is written down for later updates');
-  } finally { await bad.close(); }
-  // The environment switch is the same choice.
   const ok = await serveRelease(r.out);
-  const w2 = world();
-  try {
-    const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w2.prefix, '--base-url', ok.url, '--manifest', r.manifestFile], { ...w2.env, KINGMAKER_WITHOUT_LAUNCHER: '1' });
-    assert.equal(run.code, 0, run.out);
-    assert.equal(existsSync(join(w2.prefix, 'Applications', 'Ronin Launcher.app')), false);
-  } finally { /* ok is reused below */ }
-  // A Mac App Store copy already in Applications: the release's launcher is still verified, but not placed over it.
+  const w = world();
+  const refused = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', ok.url, '--manifest', r.manifestFile, '--without-launcher'], w.env);
+  assert.equal(refused.code, 2);
+  assert.equal(existsSync(appIn(w)), false);
   const w3 = world();
   try {
     const mas = join(w3.prefix, 'Applications', 'Ronin Launcher.app');

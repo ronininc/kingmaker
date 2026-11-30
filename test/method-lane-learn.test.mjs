@@ -21,7 +21,7 @@ function scripted({ roles = { 0: 'setup', 1: 'observe', 2: 'act', 3: 'verify' },
   const calls = [];
   const complete = async (system, user) => {
     calls.push(system.slice(0, 40));
-    const pick = (re) => { const m = /Options: (.*?)\. Reply/s.exec(user); const opts = m ? m[1].split(/; (?=\d+: )/).map((o) => o.replace(/^\d+: /, '')) : []; const i = opts.findIndex((o) => re.test(o)); return JSON.stringify({ option: Math.max(0, i), why: 'from the facts' }); };
+    const pick = (re, fallback = 0) => { const m = /Options: (.*?)\. Reply/s.exec(user); const opts = m ? m[1].split(/; (?=\d+: )/).map((o) => o.replace(/^\d+: /, '')) : []; const i = opts.findIndex((o) => re.test(o)); return JSON.stringify({ option: i < 0 ? fallback : i, why: 'from the facts' }); };
     if (/label commands/.test(system)) return JSON.stringify({ roles });
     if (/extract task facts/.test(system)) return JSON.stringify({ decisions: [{ name: 'HELM', min: -1, max: 1 }, { name: 'SHEET', min: 0, max: 1 }], observedFields: ['heading'], objective: { field: 'terminal', equals: true }, terminalField: 'terminal', limits: 'none', rules: [{ rule: 'Reach the goal.', source: 'README.md' }] });
     if (/instructions for a decision-maker/.test(system)) return JSON.stringify({ guidance: 'Read the views, then decide.', views: [] });
@@ -30,7 +30,7 @@ function scripted({ roles = { 0: 'setup', 1: 'observe', 2: 'act', 3: 'verify' },
     if (/describe a vehicle state/.test(system)) return JSON.stringify({ views: [] });
     if (/name an activity/.test(system)) return JSON.stringify({ word: 'sailing' });
     if (/answer one question/.test(system) && /keep the side you are on|change sides at every|keep turning the same way|back into the best band/.test(user)) {
-      if (!conflictRight) return pick(/anyway|every observation|follow the zone rule|turn away from the side/);
+      if (!conflictRight) return pick(/anyway|every observation|follow the zone rule|turn away from the side/, -1);
       const ev = [...user.matchAll(/⟨([^⟩]+)⟩ → mean progress (-?[\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
       if (ev.length) { const best = ev.sort((a, b) => b[1] - a[1])[0][0]; return pick(new RegExp(best.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, 30))); }
       return pick(/keep the side you are on|DIFFERENT sides|keep turning the same way|back into the best band/);
