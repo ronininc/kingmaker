@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -39,7 +40,7 @@ if (existsSync(decoder) || existsSync(decoderPin)) {
     id: 'acquisition.leashed-video-decode', kind: 'behavior',
     present: existsSync(decoder) && existsSync(decoderPin) &&
       getHash(readFileSync(decoder)) === readFileSync(decoderPin, 'utf8').trim() &&
-      cli.includes('intakeDemonstration({ reference, runtimeHome: paths.runtimeHome, resources: paths.resources })') &&
+      cli.includes('intakeDemonstration({ reference, runtimeHome: paths.runtimeHome, resources: paths.resources, resolverLauncher })') &&
       existsSync(join(resources, 'sol-ghost', 'lib', 'video-frame-decode.mjs')),
   });
 }
@@ -50,6 +51,52 @@ if (existsSync(resolverPin) || existsSync(resolver)) {
   capabilities.push({ id: 'acquisition.named-source-resolver', kind: 'behavior',
     present: existsSync(resolver) && admission.verdict === 'pass' &&
       admission.sha256 === getHash(readFileSync(resolver)) });
+}
+const headscaleDir = join(resources, 'sol-ghost', 'vendor', 'headscale');
+if (existsSync(headscaleDir)) {
+  const pin = JSON.parse(readFileSync(join(headscaleDir, 'pin.json'), 'utf8'));
+  const entry = pin.platforms['darwin-arm64'];
+  const admission = JSON.parse(readFileSync(join(headscaleDir, 'admission.json'), 'utf8'));
+  const scan = readFileSync(join(headscaleDir, 'armor-receipt.json'));
+  capabilities.push({
+    id: 'transport.headscale-darwin-arm64', kind: 'asset',
+    name: 'Headscale', version: pin.version, sha256: entry.sha256,
+    present: entry.file === 'headscale-darwin-arm64' &&
+      getHash(readFileSync(join(headscaleDir, entry.file))) === entry.sha256 &&
+      admission.sha256 === entry.sha256 && admission.scan.sha256 === getHash(scan) &&
+      JSON.parse(scan).target_sha256 === entry.sha256,
+  });
+}
+const attribution = join(resources, 'bin', 'kingmaker-resolver-owner');
+if (existsSync(attribution)) {
+  const signature = spawnSync('/usr/bin/codesign', ['--verify', '--strict',
+    '-R=identifier "org.ronininc.kingmaker.resolver-owner" and certificate leaf = H"7C46AC00FB169434B0C74C10AFBA16D43FFC4716"', attribution]);
+  capabilities.push({ id: 'resolver.window-socket-attribution', kind: 'asset',
+    present: signature.status === 0, sha256: getHash(readFileSync(attribution)) });
+}
+const aeadDir = join(resources, 'sol-ghost', 'vendor', 'armor-crypto');
+if (existsSync(aeadDir)) {
+  const pin = JSON.parse(readFileSync(join(aeadDir, 'pin.json'), 'utf8'));
+  const admission = JSON.parse(readFileSync(join(aeadDir, 'admission.json'), 'utf8'));
+  const receipt = readFileSync(join(aeadDir, 'armor-receipt.json'));
+  const binary = join(aeadDir, 'kingmaker-armor-aead');
+  const signature = spawnSync('/usr/bin/codesign', ['--verify', '--strict',
+    '-R=identifier "org.ronininc.kingmaker.armor-aead" and certificate leaf = H"7C46AC00FB169434B0C74C10AFBA16D43FFC4716"', binary]);
+  capabilities.push({ id: 'crypto.armor-chacha20-poly1305-worker', kind: 'asset',
+    sha256: pin.sha256, present: signature.status === 0 &&
+      admission.decision === 'admitted' && admission.sha256 === pin.sha256 &&
+      getHash(readFileSync(binary)) === pin.sha256 && getHash(receipt) === admission.scanSha256 &&
+      JSON.parse(receipt).target_sha256 === pin.sha256 });
+}
+const mediaPolicy = join(resources, 'sol-ghost', 'lib', 'sentinel-media-policy.mjs');
+if (existsSync(mediaPolicy)) {
+  const directory = join(resources, 'sol-ghost', 'lib');
+  const admission = JSON.parse(readFileSync(join(directory, 'sentinel-media-policy-admission.json'), 'utf8'));
+  const scan = readFileSync(join(directory, 'sentinel-media-policy-armor.json'));
+  capabilities.push({ id: 'resolver.sentinel-mp4-av1-structure', kind: 'behavior',
+    present: admission.sha256 === getHash(readFileSync(mediaPolicy)) &&
+      admission.scanSha256 === getHash(scan) && JSON.parse(scan).verdict === 'pass' &&
+      JSON.parse(scan).target_sha256 === admission.sha256 });
 }
 const previous = previousPath === '--initial' ? null : JSON.parse(readFileSync(previousPath, 'utf8'));
 if (previous && (previous.schema !== 'kingmaker.candidate-capabilities/1' || !Array.isArray(previous.capabilities))) {
