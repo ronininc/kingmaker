@@ -36,7 +36,7 @@ process.stdout.write(JSON.stringify({ event: 'daemon-ready', pid: process.pid, a
 
 while (!stopping) {
   for (const name of await readdir(inbox)) {
-    if (!/^[a-f0-9-]{36}\.(?:js|mp4)$/.test(name)) continue;
+    if (!/^[a-f0-9-]{36}\.(?:js|html|mp4)$/.test(name)) continue;
     const media = name.endsWith('.mp4');
     if (media && !inspectMp4Av1) continue;
     const pending = join(inbox, name);
@@ -62,7 +62,8 @@ while (!stopping) {
           events.push({ event: 'flow-allowed', sha256: inspected.sha256 });
         }
       } else {
-        const allowed = await inspectMeshSource({ payload, scanner, quarantine, maxBytes, record: event => events.push(event) });
+        const allowed = await inspectMeshSource({ payload, scanner, quarantine, maxBytes,
+          contentKind: name.endsWith('.html') ? 'html' : 'source', record: event => events.push(event) });
         if (allowed) await rename(staged, join(receipts, name));
       }
     } catch (error) {
