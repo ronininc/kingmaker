@@ -98,6 +98,21 @@ if (existsSync(mediaPolicy)) {
       admission.scanSha256 === getHash(scan) && JSON.parse(scan).verdict === 'pass' &&
       JSON.parse(scan).target_sha256 === admission.sha256 });
 }
+const nwsRegistration = join(resources, 'sol-ghost', 'catalog', 'docks', 'nws-release-registration.json');
+const nwsDock = join(resources, 'sol-ghost', 'lib', 'nws-dock.mjs');
+if (existsSync(nwsRegistration) || (existsSync(nwsDock) && readFileSync(nwsDock, 'utf8').includes('readReleaseRegistration'))) {
+  const registration = existsSync(nwsRegistration) ? readFileSync(nwsRegistration) : null;
+  const dock = existsSync(nwsDock) ? readFileSync(nwsDock, 'utf8') : '';
+  const parsed = registration ? JSON.parse(registration) : null;
+  const verified = new Set(parsed?.verification?.actions?.filter(action => action.state === 'verified')
+    .map(action => action.action) ?? []);
+  capabilities.push({
+    id: 'weather.nws-release-registration', kind: 'behavior', verifiedActions: verified.size,
+    present: Boolean(registration && dock.includes(getHash(registration)) &&
+      parsed?.schema === 'kingmaker.nws-local-share/1' && parsed?.declaration?.id === 'nws' &&
+      verified.size > 0 && dock.includes('readReleaseRegistration')),
+  });
+}
 const previous = previousPath === '--initial' ? null : JSON.parse(readFileSync(previousPath, 'utf8'));
 if (previous && (previous.schema !== 'kingmaker.candidate-capabilities/1' || !Array.isArray(previous.capabilities))) {
   throw Error('Previous candidate inventory is invalid');
