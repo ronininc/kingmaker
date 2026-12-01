@@ -140,8 +140,19 @@ echo "built $image ($(du -h "$image" | cut -f1))"
 case "$identity" in
   "Developer ID Application:"*)
     if [ -n "${KINGMAKER_NOTARY_PROFILE:-}" ]; then
-      xcrun notarytool submit "$image" --keychain-profile "$KINGMAKER_NOTARY_PROFILE" --wait
+      receipt="$image.notary.json"
+      xcrun notarytool submit "$image" --keychain-profile "$KINGMAKER_NOTARY_PROFILE" \
+        --wait --output-format json > "$receipt"
+      node --input-type=module - "$receipt" <<'JS'
+import { readFileSync } from 'node:fs';
+const verdict = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+if (verdict.status !== 'Accepted') {
+  console.error('Installer notarization refused: ' + (verdict.status ?? 'missing') + ' (' + (verdict.id ?? 'unknown') + ')');
+  process.exitCode = 1;
+}
+JS
       xcrun stapler staple "$image"
+      xcrun stapler validate "$image"
       echo "notarized and stapled $image"
     else
       echo "NOT notarized: set KINGMAKER_NOTARY_PROFILE (xcrun notarytool store-credentials) to notarize this Developer ID build."
