@@ -40,7 +40,8 @@ if (existsSync(decoder) || existsSync(decoderPin)) {
     id: 'acquisition.leashed-video-decode', kind: 'behavior',
     present: existsSync(decoder) && existsSync(decoderPin) &&
       getHash(readFileSync(decoder)) === readFileSync(decoderPin, 'utf8').trim() &&
-      cli.includes('intakeDemonstration({ reference, runtimeHome: paths.runtimeHome, resources: paths.resources, resolverLauncher })') &&
+      cli.includes('intakeDemonstration({ reference, runtimeHome: paths.runtimeHome,') &&
+      cli.includes('state: paths.state, resources: paths.resources, resolverLauncher })') &&
       existsSync(join(resources, 'sol-ghost', 'lib', 'video-frame-decode.mjs')),
   });
 }
