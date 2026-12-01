@@ -280,7 +280,11 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
   if (staple.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun stapler staple' };
   const validation = run('xcrun', ['stapler', 'validate', app], { stdio: 'inherit' });
   if (validation.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun stapler validate' };
-  return { ok: true, line: `Notarized and stapled ${basename(app)}.` };
+  return {
+    ok: true,
+    line: `Notarized, stapled and validated ${basename(app)} (submission ${verdict.id ?? 'unknown'}).`,
+    receipt: { submissionId: verdict.id ?? null, appleStatus: verdict.status, ticketValidated: true },
+  };
 }
 
 export async function main({ argv = process.argv.slice(2), env = process.env, out: print = console.log, offlineDigests = localOllamaDigests, fetcher = fetchOk, stagedVerifier = verifyStagedRelease } = {}) {
