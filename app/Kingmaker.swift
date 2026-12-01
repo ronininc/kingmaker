@@ -26,6 +26,7 @@
 // click-through, never focused, gone after a few seconds or when it sleeps; nothing is recorded.
 
 import AppKit
+import Security
 import ApplicationServices
 import ImageIO
 import QuartzCore
@@ -5224,6 +5225,28 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     if previous != next { glow?.show(GlowLook.forState(next)) }
   }
 
+  private func signedLauncherForEngine() -> URL? {
+    let launcherName = "Ronin Launcher.app"
+    let candidates = [
+      Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(launcherName),
+      URL(fileURLWithPath: "/Applications").appendingPathComponent(launcherName)
+    ]
+    var requirement: SecRequirement?
+    let pin = #"identifier "org.ronininc.launcher" and certificate leaf = H"7C46AC00FB169434B0C74C10AFBA16D43FFC4716""#
+    guard SecRequirementCreateWithString(pin as CFString, [], &requirement) == errSecSuccess,
+          let requirement else { return nil }
+    for app in candidates {
+      let executable = app.appendingPathComponent("Contents/MacOS/ronin-launcher")
+      var code: SecStaticCode?
+      if SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess,
+         let code, SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate), requirement) == errSecSuccess,
+         FileManager.default.isExecutableFile(atPath: executable.path) {
+        return executable
+      }
+    }
+    return nil
+  }
+
   private func launch() {
     appliedPrefs = false // a fresh engine gets the owner's off/mute again
     let (binary, bundled) = runtimeBinary
@@ -5242,7 +5265,18 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     p.executableURL = URL(fileURLWithPath: binary)
     // Customize → Voice: auto (text only on an 8 GB Mac, voice above), voice or text. The engine decides (lib/ring.mjs).
     let voiceMode = UserDefaults.standard.string(forKey: "km.voiceMode") ?? "auto"
-    p.arguments = [cli, "start", "--agent", "--voice-mode", ["auto", "voice", "text"].contains(voiceMode) ? voiceMode : "auto"] + extra
+    let engineArguments = ["--voice-mode", ["auto", "voice", "text"].contains(voiceMode) ? voiceMode : "auto"] + extra
+    if bundled && FileManager.default.fileExists(atPath: resources.appendingPathComponent("sol-ghost/lib/resolver-window-driver.mjs").path) {
+      guard let launcher = signedLauncherForEngine() else {
+        transportDidStop("The signed Ronin Launcher is unavailable.")
+        log("The signed Ronin Launcher is required for this engine.")
+        transition(to: "down"); render(); return
+      }
+      p.executableURL = launcher
+      p.arguments = ["--start-kingmaker-engine", Bundle.main.bundleURL.path] + engineArguments
+    } else {
+      p.arguments = [cli, "start", "--agent"] + engineArguments
+    }
     var env = ProcessInfo.processInfo.environment
     env["ELECTRON_RUN_AS_NODE"] = "1"
     env["KINGMAKER_HEADLESS_HOST_MODE"] = headlessHostMode ? "1" : "0"
