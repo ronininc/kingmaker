@@ -265,10 +265,21 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
   const details = run('codesign', ['-dv', '--verbose=2', app], { encoding: 'utf8' }).stderr ?? '';
   if (!/^Authority=Developer ID Application:/m.test(details)) return { ok: false, line: `Not notarized: ${basename(app)} is not signed with a Developer ID Application identity (${/^Authority=(.+)$/m.exec(details)?.[1] ?? 'ad-hoc'}). Re-sign it (the engine build's signer, with SOLOMON_SIGNING_IDENTITY) first.` };
   const zip = `${app}.notarize.zip`;
-  for (const [cmd, args] of [['ditto', ['-c', '-k', '--keepParent', app, zip]], ['xcrun', ['notarytool', 'submit', zip, '--keychain-profile', profile, '--wait']], ['xcrun', ['stapler', 'staple', app]]]) {
-    const r = run(cmd, args, { stdio: 'inherit' });
-    if (r.status !== 0) return { ok: false, line: `Notarization failed at: ${cmd} ${args.slice(0, 2).join(' ')}` };
+  const archive = run('ditto', ['-c', '-k', '--keepParent', app, zip], { stdio: 'inherit' });
+  if (archive.status !== 0) return { ok: false, line: 'Notarization failed at: ditto -c -k' };
+  const submission = run('xcrun', ['notarytool', 'submit', zip, '--keychain-profile', profile,
+    '--wait', '--output-format', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  if (submission.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun notarytool submit' };
+  let verdict;
+  try { verdict = JSON.parse(submission.stdout); }
+  catch { return { ok: false, line: 'Notarization refused: Apple returned no readable verdict.' }; }
+  if (verdict?.status !== 'Accepted') {
+    return { ok: false, line: `Notarization refused: Apple status ${verdict?.status ?? 'missing'} (submission ${verdict?.id ?? 'unknown'}).` };
   }
+  const staple = run('xcrun', ['stapler', 'staple', app], { stdio: 'inherit' });
+  if (staple.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun stapler staple' };
+  const validation = run('xcrun', ['stapler', 'validate', app], { stdio: 'inherit' });
+  if (validation.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun stapler validate' };
   return { ok: true, line: `Notarized and stapled ${basename(app)}.` };
 }
 
