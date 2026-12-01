@@ -1,12 +1,13 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <inttypes.h>
 #include <stdlib.h>
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/mem.h>
 #include <libswscale/swscale.h>
 
-enum { WIDTH = 320, HEIGHT = 180, FRAME_LIMIT = 5, SAMPLE_SECONDS = 15 };
+enum { WIDTH = 320, HEIGHT = 180, FRAME_LIMIT = 5, SEEK_PACKET_LIMIT = 12000 };
 
 static int read_input(void *context, uint8_t *bytes, int size) {
     FILE *input = context;
@@ -36,7 +37,7 @@ static int refuse_external_io(AVFormatContext *ctx, AVIOContext **io, const char
     return AVERROR(EPERM);
 }
 
-static int emit(FILE *output, AVFrame *frame, struct SwsContext **scale, AVFrame *rgb) {
+static int emit(FILE *output, AVFrame *frame, struct SwsContext **scale, AVFrame *rgb, int64_t timestamp_ms, int64_t duration_ms) {
     if (frame->width < 1 || frame->height < 1 || frame->width > 4096 || frame->height > 4096)
         return -1;
     *scale = sws_getCachedContext(*scale, frame->width, frame->height, frame->format,
@@ -44,10 +45,42 @@ static int emit(FILE *output, AVFrame *frame, struct SwsContext **scale, AVFrame
     if (!*scale || sws_scale(*scale, (const uint8_t *const *)frame->data, frame->linesize,
                              0, frame->height, rgb->data, rgb->linesize) != HEIGHT)
         return -1;
-    if (fputs("P6\n320 180\n255\n", output) < 0) return -1;
+    if (fprintf(output, "P6\n# km-time-ms=%" PRId64 "/%" PRId64 "\n320 180\n255\n",
+                timestamp_ms, duration_ms) < 0) return -1;
     for (int y = 0; y < HEIGHT; y++)
         if (fwrite(rgb->data[0] + y * rgb->linesize[0], 1, WIDTH * 3, output) != WIDTH * 3)
             return -1;
+    return 0;
+}
+
+/* Seek backwards to a keyframe, then decode up to the first presentation
+ * frame at or beyond the target. A failed or excessively costly seek
+ * yields no sample. No packet from another stream enters the video codec. */
+static int sample_at(AVFormatContext *format, AVCodecContext *codec, AVPacket *packet,
+                     AVFrame *frame, int index, int64_t target, int seek) {
+    if (seek) {
+        if (av_seek_frame(format, index, target, AVSEEK_FLAG_BACKWARD) < 0) return 0;
+        avcodec_flush_buffers(codec);
+    }
+    for (int packets = 0; packets < SEEK_PACKET_LIMIT; packets++) {
+        int read_status = av_read_frame(format, packet);
+        if (read_status < 0 && read_status != AVERROR_EOF) return -1;
+        if (read_status >= 0 && packet->stream_index != index) {
+            av_packet_unref(packet);
+            continue;
+        }
+        int sent = avcodec_send_packet(codec, read_status == AVERROR_EOF ? NULL : packet);
+        av_packet_unref(packet);
+        if (sent < 0) return -1;
+        int received;
+        while ((received = avcodec_receive_frame(codec, frame)) >= 0) {
+            if (frame->best_effort_timestamp != AV_NOPTS_VALUE && frame->best_effort_timestamp >= target)
+                return 1;
+            av_frame_unref(frame);
+        }
+        if (read_status == AVERROR_EOF || received == AVERROR_EOF) return 0;
+        if (received != AVERROR(EAGAIN)) return -1;
+    }
     return 0;
 }
 
@@ -89,31 +122,39 @@ int main(int argc, char **argv) {
     rgb->height = HEIGHT;
     if (av_frame_get_buffer(rgb, 32) < 0 || !(output = fopen(argv[2], "wb"))) goto done;
 
-    int64_t sample = video->start_time == AV_NOPTS_VALUE ? 0 : video->start_time;
-    const int64_t spacing = av_rescale_q(SAMPLE_SECONDS, (AVRational){1, 1}, video->time_base);
-    if (spacing < 1 || spacing > INT64_MAX / FRAME_LIMIT || sample > INT64_MAX - spacing * (int64_t)FRAME_LIMIT) goto done;
-    int read_status;
-    while (frames < FRAME_LIMIT) {
-        read_status = av_read_frame(format, packet);
-        if (read_status < 0 && read_status != AVERROR_EOF) goto done;
-        if (read_status >= 0 && packet->stream_index != index) {
-            av_packet_unref(packet);
+    static const int coverage_percent[FRAME_LIMIT] = {0, 25, 50, 75, 95};
+    const int64_t start = video->start_time == AV_NOPTS_VALUE ? 0 : video->start_time;
+    const int64_t duration = video->duration > 0 ? video->duration :
+        av_rescale_q(format->duration, AV_TIME_BASE_Q, video->time_base);
+    if (duration < 1 || start > INT64_MAX - duration || video->time_base.num <= 0 || video->time_base.den <= 0)
+        goto done;
+    const int64_t duration_ms = av_rescale_q(duration, video->time_base, (AVRational){1, 1000});
+    if (duration_ms < 1 || duration_ms > INT64_C(900000)) goto done;
+    int64_t previous_ms = -1;
+
+    for (int i = 0; i < FRAME_LIMIT; i++) {
+        int64_t elapsed = av_rescale(duration, coverage_percent[i], 100);
+        if (video->avg_frame_rate.num > 0 && video->avg_frame_rate.den > 0) {
+            int64_t spacing = av_rescale_q(1, av_inv_q(video->avg_frame_rate), video->time_base);
+            if (spacing > 0 && spacing <= duration && elapsed > duration - spacing)
+                elapsed = duration - spacing;
+        }
+        const int64_t target = start + elapsed;
+        int sampled = sample_at(format, codec, packet, frame, index, target, i != 0);
+        if (sampled < 0) goto done;
+        if (!sampled) continue;
+        const int64_t timestamp = frame->best_effort_timestamp;
+        if (timestamp < start || timestamp > start + duration) {
+            av_frame_unref(frame);
             continue;
         }
-        int sent = avcodec_send_packet(codec, read_status == AVERROR_EOF ? NULL : packet);
-        av_packet_unref(packet);
-        if (sent < 0) goto done;
-        int received;
-        while (frames < FRAME_LIMIT && (received = avcodec_receive_frame(codec, frame)) >= 0) {
-            if (frame->best_effort_timestamp != AV_NOPTS_VALUE && frame->best_effort_timestamp >= sample) {
-                if (emit(output, frame, &scale, rgb) < 0) goto done;
-                sample += spacing;
-                frames++;
-            }
-            av_frame_unref(frame);
+        const int64_t timestamp_ms = av_rescale_q(timestamp - start, video->time_base, (AVRational){1, 1000});
+        if (timestamp_ms > previous_ms) {
+            if (emit(output, frame, &scale, rgb, timestamp_ms, duration_ms) < 0) goto done;
+            previous_ms = timestamp_ms;
+            frames++;
         }
-        if (frames == FRAME_LIMIT || read_status == AVERROR_EOF) break;
-        if (received != AVERROR(EAGAIN)) goto done;
+        av_frame_unref(frame);
     }
     if (frames && fflush(output) == 0) result = 0;
 done:
