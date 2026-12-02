@@ -1,0 +1,39 @@
+--- a/src/atoms/mod.rs
++++ b/src/atoms/mod.rs
+@@ -140,6 +140,7 @@
+     AudioSampleEntryU8,
+     AuthorTag,
+     AvcConfiguration,
++    Av1Configuration,
+     BitRate,
+     ChunkOffset,
+     ChunkOffset64,
+@@ -282,6 +283,7 @@
+             b"alaw" => AtomType::AudioSampleEntryALaw,
+             b"av01" => AtomType::VisualSampleEntryAv1,
+             b"avc1" => AtomType::VisualSampleEntryAvc1,
++            b"av1C" => AtomType::Av1Configuration,
+             b"avcC" => AtomType::AvcConfiguration,
+             b"btrt" => AtomType::BitRate,
+             b"ec-3" => AtomType::AudioSampleEntryEc3,
+--- a/src/atoms/stsd.rs
++++ b/src/atoms/stsd.rs
+@@ -551,6 +551,18 @@
+                     let atom = it.read_atom::<EsdsAtom>()?;
+                     atom.fill_video_sample_entry(&mut entry)?;
+                 }
++                AtomType::Av1Configuration => {
++                    use symphonia_core::codecs::video::well_known::{CODEC_ID_AV1, extra_data::VIDEO_EXTRA_DATA_ID_AV1_DECODER_CONFIG};
++                    let Some(size @ 4..=1024) = entry_header.data_size() else {
++                        return decode_error("isomp4 (av1C): invalid configuration size");
++                    };
++                    let data = it.read_boxed_slice_exact(size as usize)?;
++                    if data[0] != 0x81 || entry.codec_id != Default::default() {
++                        return decode_error("isomp4 (av1C): invalid or duplicate configuration");
++                    }
++                    entry.codec_id = CODEC_ID_AV1;
++                    entry.extra_data.push(VideoExtraData { id: VIDEO_EXTRA_DATA_ID_AV1_DECODER_CONFIG, data });
++                }
+                 AtomType::AvcConfiguration => {
+                     let atom = it.read_atom::<AvcCAtom>()?;
+                     atom.fill_video_sample_entry(&mut entry);
