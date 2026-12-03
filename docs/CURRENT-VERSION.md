@@ -1,22 +1,11 @@
-# Which Kingmaker version is current
+# Kingmaker version status
 
-Use the published tag and its signed manifest, not historical notes or a working branch's version.
-
-| Location | Version | Evidence |
+| Surface | Version | Status |
 |---|---|---|
-| Published GitHub release | **4.5.2** | [Release](https://github.com/ronininc/kingmaker/releases/tag/v4.5.2), published/latest, seven verified assets |
-| Released source | **4.5.2** | tag `v4.5.2` points to `4a453cc8d798a5adfcd50bcfbbbe2b40ddfe6429`; installer provenance matches |
-| Included Ronin Launcher | **0.3.18** | independent source `ronininc/ronin-launcher@f6aeb090b90e9a8cb9cfdff53a89dff627813b1d`, signed archive and bundle identities in the issued ledger |
-| Owner's installed application at verification | **4.5.1** | inspected plist; the release workflow did not replace the owner's installed app |
+| Published release | **4.5.3** | Latest published macOS release, available from [GitHub](https://github.com/ronininc/kingmaker/releases/tag/v4.5.3) |
+| Current build line | **4.6.0** | Unpublished development source on `recovery/kingmaker-4.6.0-rebuild` |
+| Owner-installed application | **4.5.3** | Installed production release |
 
-**Known Launcher-first blocker:** Launcher 0.3.18 rejects the complete Kingmaker product through its generic connector scanner. Use the tested standalone installer while the authenticated-product placement correction is pending. The isolated installation proof below is for that standalone installer, not Launcher-first installation.
+Download links and signed release hashes refer to 4.5.3. The 4.6.0 build line has no published download here.
 
-4.5.2 targets Apple Silicon macOS 14.0 or newer. App and installer plist templates obtain the product version from `package.json`; the engine repository has its own versioning.
-
-The signed archive passed full staged extraction, tree comparison and certificate verification, followed by an isolated installation and engine health check. Public installer, Launcher, manifest, signature and checksum downloads were verified against their expected bytes; both large parts are publicly accessible and GitHub's stored digests match the signed manifest. See [release verification](releases/4.5.2-verification.md).
-
-Model weights and knowledge corpora are **not automatically downloaded** by the installer. Existing data is inventoried; unavailable inference/data is stated explicitly. Clean machines need explicitly configured inference for model-dependent work. This is not a claim that arbitrary-model streaming has been proven.
-
-The installer and Launcher are Developer ID signed; Kingmaker retains its established pinned release certificate. None is notarized, and fresh Macs may present Gatekeeper restrictions. First-run ownership and permission setup remain required.
-
-Existing 4.5.1 release assets were preserved. Linux/Windows artifacts were not relabeled as 4.5.2; current portable installer source remains incomplete. Generated private engine imports and signing secrets must never be committed to this public repository.
+For earlier release evidence, see [4.5.2 verification](releases/4.5.2-verification.md).
