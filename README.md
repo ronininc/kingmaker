@@ -6,7 +6,9 @@
 
 Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
 
-**Current release: [4.5.3](https://github.com/ronininc/Kingmaker/releases/tag/v4.5.3).** One download: everything, or nothing.
+**Last published release: [4.5.3](https://github.com/ronininc/kingmaker/releases/tag/v4.5.3).**
+
+**Current build line: 4.6.0 (unpublished).**
 
 ## The system, in its own terms
 
