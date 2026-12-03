@@ -67,7 +67,7 @@ while (!stopping) {
         if (allowed) await rename(staged, join(receipts, name));
       }
     } catch (error) {
-      events.push({ event: 'flow-held', reason: error.code ?? 'MESH_SCAN_FAILED' });
+      events.push({ event: 'flow-held', reason: error.code ?? error.message ?? 'MESH_SCAN_FAILED' });
     }
     const receipt = { detector: 'mesh-sentinel-daemon', pid: process.pid, events };
     const output = join(receipts, name + '.json');
