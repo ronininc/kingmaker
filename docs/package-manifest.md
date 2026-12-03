@@ -1,8 +1,8 @@
 # Kingmaker — Free Installable Package Manifest
 
 ## Package
-**Kingmaker** — Free uncensored local AI agent for Mac.
-License: Free for individual developers. Not for corporations.
+**Kingmaker** — Free local agent harness for your own machine: it routes and governs AI models (including uncensored local ones) and is not itself an AI. Published build: macOS; Windows and Linux governed-runtime candidates (docs/PLATFORM-SUPPORT.md).
+License: Free for noncommercial use under the PolyForm Noncommercial License 1.0.0; commercial use needs a written licence from Ronin Inc.
 Distribution: Ronin Inc launcher via ronininc.org/kingmaker/
 
 ## Cohorts (included components)
