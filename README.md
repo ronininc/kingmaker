@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
+
 🤫 source-available: open to everyone, not for commercial use 🤫
 
 # Kingmaker
