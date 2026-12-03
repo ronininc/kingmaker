@@ -4,17 +4,17 @@
 >
 > **Measured on 2026-10-09** against Kingmaker `main` @ `c2bfa4a`.
 
-Kingmaker is a headless Mac agent. It runs its engine's server with no window, plus a menu-bar app and a CLI.
+Kingmaker is a headless agent. On macOS it runs its engine's server with no window, plus a menu-bar app and a CLI. The platform-by-platform position and its evidence live in [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md); the detail in this document is the macOS build's, measured 2026-10-09.
 
 ## 1. Platform support at a glance
 
 | Platform | Kingmaker |
 |---|---|
-| macOS, Apple silicon | **Supported**. This is the only target |
+| macOS, Apple silicon | **Supported** — the current published native build |
 | macOS, Intel | **Not supported**. The installer refuses anything that isn't arm64 |
-| Linux x64 | Unsupported as a product. The CLI and server run (§3) but can't control apps |
+| Linux x64 | Governed runtime installer candidate (Node.js 22+); native UI, voice and credential-store parity unverified — see [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
 | Linux arm64 | Unsupported |
-| Windows x64 | **Unsupported** (the launcher is `sh`; the installer and app are macOS-only) |
+| Windows x64 | Governed runtime installer candidate (Node.js 22+); native UI, voice and credential-store parity unverified — see [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
 
 ## 2. macOS
 
