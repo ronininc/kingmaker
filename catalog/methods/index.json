@@ -199,6 +199,17 @@
         "basis": "Version 3 uses a bounded declarative scene graph and an explicitly injected Blender/FFmpeg producer. Technical media verification is not aesthetic or full-capability acceptance; see film-production tests and review."
       },
       "title": "Procedural cinematic proof cut with verified media output"
+    },
+    {
+      "domain": "modeling",
+      "file": "blender-smooth-uv-sphere.method.md",
+      "id": "blender-smooth-uv-sphere",
+      "quality": {
+        "tier": "draft",
+        "score": 40,
+        "basis": "Local tutorial replication method with a saved-scene verifier."
+      },
+      "title": "Smooth a Blender UV sphere"
     }
   ],
   "qualityTiers": [
