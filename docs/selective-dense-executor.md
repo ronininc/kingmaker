@@ -12,11 +12,16 @@ Actual local file fixture results:
 - Six multiply-accumulate operations per forward.
 - Additional input fixtures match the full-weight arithmetic baseline exactly.
 
-The tests run actual positional file reads and actual numeric computation, not mocked inference. Corrupted weights, unknown heads, and incompatible shapes fail. Combined executor and selective-reader suite:6passed,0failed.
+The tests run actual positional file reads and actual numeric computation, not mocked inference. Corrupted weights, unknown heads, incompatible shapes, incomplete SafeTensors pins and incorrect container lengths fail. Combined focused suite: 8 passed, 0 failed. The machine-readable result is `selective-dense-test-report.xml`.
 
-Limits: a tiny synthetic feed-forward reference executor, not an LLM, OpenJEV, GGUF loader, general transformer or proof of production-quality reasoning. It does not establish remote streaming or cross-model compatibility. Provider-wide readiness remains false; only this explicitly supported executor reports scoped inference readiness. Real model integration needs an appropriate architecture adapter, published tensor manifests, and live indexed selection. Repeated calls reread needed layers; no persistent tensor caching is claimed.
+An additional lightweight fixture uses the standard SafeTensors container layout. The adapter reads and bounds the 8-byte length plus JSON header, validates shapes and contiguous data offsets, and combines that layout with externally pinned per-tensor hashes. The dense executor then reads 36 of the 48 tensor-data bytes and skips the unused 12-byte head. Header reads are reported separately from weight reads. SafeTensors headers are layout metadata, not authentication, so hashes are never derived from untrusted header content.
+
+Limits: a tiny synthetic feed-forward reference executor, not an LLM, OpenJEV, GGUF loader, general transformer or proof of production-quality reasoning. SafeTensors compatibility is a strict non-empty, contiguous container/layout subset, not arbitrary architecture compatibility. It does not establish remote streaming or cross-model compatibility. Selective execution verifies every fetched tensor but deliberately does not fetch and rehash the complete checkpoint during a forward. Provider-wide readiness remains false; only this explicitly supported executor reports scoped inference readiness. Real model integration needs an appropriate architecture adapter, independently published tensor hashes/manifests, and live indexed selection. Repeated calls reread needed layers; no persistent tensor caching is claimed.
 
 Files:
 - `lib/selective-dense-executor.mjs`
 - `test/selective-dense-executor.test.mjs`
+- `lib/safetensors-range-manifest.mjs`
+- `test/safetensors-dense-executor.test.mjs`
+- `selective-dense-test-report.xml`
 - this document

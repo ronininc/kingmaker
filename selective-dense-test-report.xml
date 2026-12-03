@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="standard SafeTensors header drives selective dense execution without reading the unused head" time="0.007240" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/safetensors-dense-executor.test.mjs"/>
+	<testcase name="SafeTensors layout requires complete external tensor pins and exact source length" time="0.000560" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/safetensors-dense-executor.test.mjs"/>
+	<testcase name="actual selective dense inference matches full-weight baseline and never reads unused head" time="0.010218" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/selective-dense-executor.test.mjs"/>
+	<testcase name="unsupported head, corrupt bytes and incompatible model specs fail without pretending output" time="0.000951" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/selective-dense-executor.test.mjs"/>
+	<testcase name="real file reads only selected tensor and declared dependency, not entire checkpoint" time="0.004404" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/selective-tensor-reader.test.mjs"/>
+	<testcase name="remote disabled by default; synthetic range provider validates catalog binding" time="0.000612" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/selective-tensor-reader.test.mjs"/>
+	<testcase name="wrong pin, corrupted bytes, unknown selection and budget fail" time="0.000420" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/selective-tensor-reader.test.mjs"/>
+	<testcase name="provider readiness never conflates reading with inference" time="0.000312" classname="test" file="/Users/robbiebrown/Documents/Codex/2026-11-16/weight-data-executor/test/selective-tensor-reader.test.mjs"/>
+	<!-- tests 8 -->
+	<!-- suites 0 -->
+	<!-- pass 8 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 91.331875 -->
+</testsuites>
