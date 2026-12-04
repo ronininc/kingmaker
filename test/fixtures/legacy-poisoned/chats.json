@@ -1,0 +1,33 @@
+[
+  {
+    "id": "p-new-2",
+    "at": "2025-11-10T15:04:05Z",
+    "project": "Ronin Site",
+    "lines": [
+      [
+        "You",
+        "Check the invoice run"
+      ],
+      [
+        "Kingmaker",
+        "All invoices sent.",
+        "extra"
+      ]
+    ]
+  },
+  {
+    "id": "p-old-1",
+    "title": "Old voice note chat",
+    "at": 1759900000,
+    "lines": [
+      "a bare line from an old build",
+      [
+        "You",
+        42
+      ]
+    ]
+  },
+  {
+    "note": "junk entry with no id and no lines"
+  }
+]
