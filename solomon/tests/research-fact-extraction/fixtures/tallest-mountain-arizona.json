@@ -1,0 +1,36 @@
+{
+ "q": "what is the tallest mountain in Arizona",
+ "grounded": true,
+ "passages": [
+  {
+   "source": "Sugarloaf Mountain (Arizona) - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Sugarloaf_Mountain_(Arizona)",
+   "register": "PLAIN",
+   "text": "Sugarloaf Mountain , of Arizona is the tallest peak in the arid, low elevation Hummingbird Springs Wilderness of northwest Maricopa County , and about 65 miles (105 km) west of Phoenix ."
+  },
+  {
+   "source": "List of tallest mountains in the Solar System - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_tallest_mountains_in_the_Solar_System",
+   "register": "PLAIN",
+   "text": "A 25 km tall mountain-like peak was detected via an occultation on the trans-Neptunian object 307261 Máni , qualifying it as one of the tallest known mountains in the Solar System, though it is unclear whether this feature is a genuine topographic peak or a occulting satellite."
+  },
+  {
+   "source": "List of tallest mountains in the Solar System - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_tallest_mountains_in_the_Solar_System",
+   "register": "PLAIN",
+   "text": "Olympus Mons , the tallest planetary mountain in the Solar System, compared to Mount Everest and Mauna Kea on Earth (heights shown are above datum or sea level , which differ from the base-to-peak heights given in the list)."
+  },
+  {
+   "source": "List of tallest buildings in Arizona - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Arizona",
+   "register": "PLAIN",
+   "text": "It was the first high-rise building to be erected in Phoenix and held the title of tallest building in Arizona for four years until the completion of the Luhrs Building in 1924."
+  },
+  {
+   "source": "List of tallest buildings in Arizona - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Arizona",
+   "register": "PLAIN",
+   "text": "L-shaped building that held the title of tallest building in Arizona for almost five years until the opening of the Westward Ho in January 1929."
+  }
+ ]
+}

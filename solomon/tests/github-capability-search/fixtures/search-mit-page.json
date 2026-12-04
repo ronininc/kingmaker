@@ -1,0 +1,102 @@
+{
+  "total_count": 2,
+  "incomplete_results": false,
+  "items": [
+    {
+      "id": 900001,
+      "node_id": "R_kgDO0001",
+      "name": "whisper-lite",
+      "full_name": "acme/whisper-lite",
+      "private": false,
+      "owner": {
+        "login": "acme",
+        "id": 101,
+        "type": "Organization",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/acme/whisper-lite",
+      "description": "Small offline speech to text engine.",
+      "fork": false,
+      "url": "https://api.github.com/repos/acme/whisper-lite",
+      "created_at": "2023-01-15T10:00:00Z",
+      "updated_at": "2026-09-28T08:00:00Z",
+      "pushed_at": "2026-09-28T08:00:00Z",
+      "homepage": null,
+      "size": 12000,
+      "stargazers_count": 5400,
+      "watchers_count": 5400,
+      "language": "TypeScript",
+      "forks_count": 300,
+      "archived": false,
+      "disabled": false,
+      "open_issues_count": 3,
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTA="
+      },
+      "allow_forking": true,
+      "is_template": false,
+      "topics": [
+        "speech-recognition",
+        "macos",
+        "offline"
+      ],
+      "visibility": "public",
+      "forks": 300,
+      "open_issues": 3,
+      "watchers": 5400,
+      "default_branch": "main",
+      "score": 1.0
+    },
+    {
+      "id": 900011,
+      "node_id": "R_kgDO0011",
+      "name": "neutral-asr",
+      "full_name": "kilo/neutral-asr",
+      "private": false,
+      "owner": {
+        "login": "kilo",
+        "id": 111,
+        "type": "Organization",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/kilo/neutral-asr",
+      "description": "Speech recognition library.",
+      "fork": false,
+      "url": "https://api.github.com/repos/kilo/neutral-asr",
+      "created_at": "2023-01-15T10:00:00Z",
+      "updated_at": "2026-09-10T00:00:00Z",
+      "pushed_at": "2026-09-10T00:00:00Z",
+      "homepage": null,
+      "size": 15000,
+      "stargazers_count": 1500,
+      "watchers_count": 1500,
+      "language": "TypeScript",
+      "forks_count": 40,
+      "archived": false,
+      "disabled": false,
+      "open_issues_count": 3,
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTA="
+      },
+      "allow_forking": true,
+      "is_template": false,
+      "topics": [
+        "speech-recognition"
+      ],
+      "visibility": "public",
+      "forks": 40,
+      "open_issues": 3,
+      "watchers": 1500,
+      "default_branch": "main",
+      "score": 1.0
+    }
+  ]
+}

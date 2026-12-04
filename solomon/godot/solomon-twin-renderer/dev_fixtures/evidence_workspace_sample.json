@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0.0",
+  "requestId": "req-dev-sample-0001",
+  "missionId": "mission-dev-sample",
+  "projectTwinId": "twin-dev-sample",
+  "tenantId": "dev",
+  "twinVersion": 3,
+  "requestedAt": "2026-07-13T00:00:00.000Z",
+  "requestedBy": { "operatorId": "dev-operator", "source": "SYSTEM" },
+  "mode": "HEADLESS_CAPTURE",
+  "authority": "DERIVED_VISUALIZATION",
+  "sceneTemplate": "evidence_workspace_v1",
+  "objects": [
+    {
+      "objectId": "obj-runway",
+      "twinType": "research_paper",
+      "label": "Q3 Runway Analysis (internal memo)",
+      "authority": "DERIVED_VISUALIZATION",
+      "provenanceRef": "twin:twin-dev-sample/obj-runway",
+      "evidencePacketRefs": ["ep-001"],
+      "confidence": 0.82,
+      "conflictState": "mixed",
+      "missingInformation": ["Q4 committed spend not yet reconciled"]
+    },
+    {
+      "objectId": "obj-vendor",
+      "twinType": "spreadsheet",
+      "label": "Vendor Cost Ledger",
+      "authority": "DERIVED_VISUALIZATION",
+      "provenanceRef": "twin:twin-dev-sample/obj-vendor",
+      "evidencePacketRefs": ["ep-001"],
+      "confidence": 0.67,
+      "conflictState": "none"
+    }
+  ],
+  "evidenceAnchors": [
+    {
+      "anchorId": "anc-runway-passage",
+      "sourceObjectId": "obj-runway",
+      "evidencePacketId": "ep-001",
+      "regionType": "PASSAGE",
+      "excerpt": "Net burn increased 14% QoQ, shortening runway to ~9 months at current spend.",
+      "authority": "DERIVED_VISUALIZATION",
+      "confidence": 0.84,
+      "supportOrConflict": "supports",
+      "provenance": "twin:twin-dev-sample/obj-runway#p12",
+      "highlightStyle": "support"
+    },
+    {
+      "anchorId": "anc-vendor-row",
+      "sourceObjectId": "obj-vendor",
+      "evidencePacketId": "ep-001",
+      "regionType": "ROW",
+      "excerpt": "Row 42: Cloud infra $148k/mo — up from $121k, not reflected in the memo forecast.",
+      "authority": "DERIVED_VISUALIZATION",
+      "confidence": 0.59,
+      "supportOrConflict": "conflicts",
+      "provenance": "twin:twin-dev-sample/obj-vendor#r42",
+      "highlightStyle": "conflict"
+    }
+  ],
+  "simulation": null,
+  "capturePlan": { "resolution": { "width": 1280, "height": 800 }, "captures": ["overview", "per_anchor"] },
+  "outputPolicy": { "formats": ["png", "json"], "maxBytes": 16777216 },
+  "governance": { "providerTokenRequired": false, "networkAccess": "DENIED", "dataClassification": "INTERNAL" }
+}

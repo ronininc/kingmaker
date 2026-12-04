@@ -1,0 +1,13 @@
+EXAMPLE DIRECTIVES
+
+1. Build task
+Directive: Implement a deterministic config loader with explicit validation and no silent fallback.
+
+2. Tool evaluation task
+Directive: Evaluate the best single logging stack for this repo, compare 3 options, choose one or none, then implement only if justified.
+
+3. Innovation task
+Directive: Design a cross-system fusion architecture that merges local AI runtime, sensor ingestion, and operator control into one governed subsystem.
+
+4. Refactor task
+Directive: Purge dead paths, collapse duplicate modules, and return only the final controlled architecture changes.

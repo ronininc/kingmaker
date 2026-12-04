@@ -1,0 +1,1399 @@
+{
+ "recordedAt": "2026-10-01T16:32:11.885Z",
+ "note": "Trimmed raw responses from each official catalog (cameras within 20 km of the test points, max 6, plus off-host rows where the catalog has them).",
+ "samples": {
+  "wsdot": {
+   "displayFieldName": "CameraTitl",
+   "fieldAliases": {
+    "CameraID": "CameraID",
+    "CameraTitl": "CameraTitl",
+    "ImageURL": "IMAGEURL",
+    "Latitude": "Latitude",
+    "Longitude": "Longitude",
+    "CompassDir": "CompassDir"
+   },
+   "fields": [
+    {
+     "name": "CameraID",
+     "type": "esriFieldTypeInteger",
+     "alias": "CameraID"
+    },
+    {
+     "name": "CameraTitl",
+     "type": "esriFieldTypeString",
+     "alias": "CameraTitl",
+     "length": 254
+    },
+    {
+     "name": "ImageURL",
+     "type": "esriFieldTypeString",
+     "alias": "IMAGEURL",
+     "length": 254
+    },
+    {
+     "name": "Latitude",
+     "type": "esriFieldTypeDouble",
+     "alias": "Latitude"
+    },
+    {
+     "name": "Longitude",
+     "type": "esriFieldTypeDouble",
+     "alias": "Longitude"
+    },
+    {
+     "name": "CompassDir",
+     "type": "esriFieldTypeString",
+     "alias": "CompassDir",
+     "length": 254
+    }
+   ],
+   "features": [
+    {
+     "attributes": {
+      "CameraID": 1017,
+      "CameraTitl": "I-5 at MP 152.3: S 188th St",
+      "ImageURL": "https://images.wsdot.wa.gov/nw/005vc15230.jpg",
+      "Latitude": 47.432051,
+      "Longitude": -122.270726,
+      "CompassDir": "B"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1018,
+      "CameraTitl": "I-5 at MP 153.1: S 178th St",
+      "ImageURL": "https://images.wsdot.wa.gov/nw/005vc15315.jpg",
+      "Latitude": 47.444037,
+      "Longitude": -122.267614,
+      "CompassDir": "B"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1020,
+      "CameraTitl": "I-5 at MP 155.9: SR 599 Interchange",
+      "ImageURL": "https://images.wsdot.wa.gov/nw/005vc15591.jpg",
+      "Latitude": 47.482621,
+      "Longitude": -122.271968,
+      "CompassDir": "B"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1021,
+      "CameraTitl": "I-5 at MP 156.6: Duwamish River",
+      "ImageURL": "https://images.wsdot.wa.gov/nw/005vc15664.jpg",
+      "Latitude": 47.491771,
+      "Longitude": -122.264904,
+      "CompassDir": "B"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1022,
+      "CameraTitl": "I-5 at MP 158: Boeing Access Rd North",
+      "ImageURL": "https://images.wsdot.wa.gov/nw/005vc15805.jpg",
+      "Latitude": 47.507922,
+      "Longitude": -122.2823,
+      "CompassDir": "B"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1023,
+      "CameraTitl": "I-5 at MP 159.7: S Rose St (Mid-Boeing Field)",
+      "ImageURL": "https://images.wsdot.wa.gov/nw/005vc15970.jpg",
+      "Latitude": 47.530909,
+      "Longitude": -122.293929,
+      "CompassDir": "B"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1001,
+      "CameraTitl": "I-5 at Interstate Bridge SB, north end",
+      "ImageURL": "https://www.tripcheck.com/RoadCams/cams/i5brnbs_pid553.jpg",
+      "Latitude": 45.620483,
+      "Longitude": -122.673999,
+      "CompassDir": "S"
+     }
+    },
+    {
+     "attributes": {
+      "CameraID": 1002,
+      "CameraTitl": "I-5 at Interstate Bridge NB, south end",
+      "ImageURL": "https://www.tripcheck.com/RoadCams/cams/i5brnbn_pid552.jpg",
+      "Latitude": 45.61807,
+      "Longitude": -122.674988,
+      "CompassDir": "N"
+     }
+    }
+   ]
+  },
+  "nycdot": [
+   {
+    "id": "8a6bc417-4877-4ebe-8052-88c1b261baf1",
+    "name": "Central Park West @ 86 St",
+    "latitude": 40.785302,
+    "longitude": -73.969353,
+    "area": "Manhattan",
+    "isOnline": "true",
+    "imageUrl": "https://webcams.nyctmc.org/api/cameras/8a6bc417-4877-4ebe-8052-88c1b261baf1/image"
+   },
+   {
+    "id": "c145d543-b5f5-4dec-9bb8-7866eafdf054",
+    "name": "Exterior St @ 3 Ave",
+    "latitude": 40.809314,
+    "longitude": -73.929538,
+    "area": "Bronx",
+    "isOnline": "true",
+    "imageUrl": "https://webcams.nyctmc.org/api/cameras/c145d543-b5f5-4dec-9bb8-7866eafdf054/image"
+   },
+   {
+    "id": "ec1e7b42-18de-4475-8c89-9e80f21e5b6c",
+    "name": "FDR Drive @ 122 St",
+    "latitude": 40.798685,
+    "longitude": -73.929148,
+    "area": "Manhattan",
+    "isOnline": "true",
+    "imageUrl": "https://webcams.nyctmc.org/api/cameras/ec1e7b42-18de-4475-8c89-9e80f21e5b6c/image"
+   },
+   {
+    "id": "ec9eda79-e250-4e6f-a8f6-e51021fb054f",
+    "name": "Amsterdam Ave @ 60 St",
+    "latitude": 40.771057,
+    "longitude": -73.987139,
+    "area": "Manhattan",
+    "isOnline": "true",
+    "imageUrl": "https://webcams.nyctmc.org/api/cameras/ec9eda79-e250-4e6f-a8f6-e51021fb054f/image"
+   },
+   {
+    "id": "0472fa7a-acd7-4510-a9e7-61307d4057cd",
+    "name": "Bay Pkwy @ 78 St (Kings Hwy)",
+    "latitude": 40.60632,
+    "longitude": -73.989087,
+    "area": "Brooklyn",
+    "isOnline": "true",
+    "imageUrl": "https://webcams.nyctmc.org/api/cameras/0472fa7a-acd7-4510-a9e7-61307d4057cd/image"
+   },
+   {
+    "id": "b221fdc4-ca81-41ae-875e-bf0341377758",
+    "name": "C1-BRE-06_W - WB_at_CBX-Hutch_Int-EX6A",
+    "latitude": 40.829767,
+    "longitude": -73.834824,
+    "area": "Bronx",
+    "isOnline": "true",
+    "imageUrl": "https://webcams.nyctmc.org/api/cameras/b221fdc4-ca81-41ae-875e-bf0341377758/image"
+   }
+  ],
+  "hktd": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<image-list>\n<image>\r\n\t\t<key>H429F</key>\r\n\t\t<region>Hong Kong Island</region>\r\n\t\t<district>Southern</district>\r\n\t\t<description>Aberdeen Praya Road near Fish Market [H429F]</description>\r\n\t\t<easting>833549</easting>\r\n\t\t<northing>812187</northing>\r\n\t\t<latitude>22.24845</latitude>\r\n\t\t<longitude>114.1505</longitude>\r\n\t\t<url>https://tdcctv.data.one.gov.hk/H429F.JPG</url>\r\n\t</image>\n<image>\r\n\t\t<key>H210F</key>\r\n\t\t<region>Hong Kong Island</region>\r\n\t\t<district>Wan Chai</district>\r\n\t\t<description>Aberdeen Tunnel - Wan Chai Side [H210F]</description>\r\n\t\t<easting>836525</easting>\r\n\t\t<northing>815094</northing>\r\n\t\t<latitude>22.2747</latitude>\r\n\t\t<longitude>114.17936</longitude>\r\n\t\t<url>https://tdcctv.data.one.gov.hk/H210F.JPG</url>\r\n\t</image>\n<image>\r\n\t\t<key>H421F</key>\r\n\t\t<region>Hong Kong Island</region>\r\n\t\t<district>Southern</district>\r\n\t\t<description>Aberdeen Tunnel - Aberdeen Side [H421F]</description>\r\n\t\t<easting>836134</easting>\r\n\t\t<northing>812344</northing>\r\n\t\t<latitude>22.24986</latitude>\r\n\t\t<longitude>114.17557</longitude>\r\n\t\t<url>https://tdcctv.data.one.gov.hk/H421F.JPG</url>\r\n\t</image>\n<image>\r\n\t\t<key>H422F2</key>\r\n\t\t<region>Hong Kong Island</region>\r\n\t\t<district>Southern</district>\r\n\t\t<description>Ap Lei Chau Bridge Road near Aberdeen Police Station [H422F2]</description>\r\n\t\t<easting>834595</easting>\r\n\t\t<northing>812166</northing>\r\n\t\t<latitude>22.248255958</latitude>\r\n\t\t<longitude>114.160644465</longitude>\r\n\t\t<url>https://tdcctv.data.one.gov.hk/H422F2.JPG</url>\r\n\t</image>\n<image>\r\n\t\t<key>H904F</key>\r\n\t\t<region>Hong Kong Island</region>\r\n\t\t<district>Wan Chai</district>\r\n\t\t<description>Canal Road Flyover near Gloucester Road [H904F]</description>\r\n\t\t<easting>836731</easting>\r\n\t\t<northing>815614</northing>\r\n\t\t<latitude>22.2793944</latitude>\r\n\t\t<longitude>114.1813669</longitude>\r\n\t\t<url>https://tdcctv.data.one.gov.hk/H904F.JPG</url>\r\n\t</image>\n<image>\r\n\t\t<key>H216F</key>\r\n\t\t<region>Hong Kong Island</region>\r\n\t\t<district>Wan Chai</district>\r\n\t\t<description>Canal Road Flyover near Times Square [H216F]</description>\r\n\t\t<easting>836735</easting>\r\n\t\t<northing>815604</northing>\r\n\t\t<latitude>22.27930409</latitude>\r\n\t\t<longitude>114.1814057</longitude>\r\n\t\t<url>https://tdcctv.data.one.gov.hk/H216F.JPG</url>\r\n\t</image>\n</image-list>\n",
+  "nzta": {
+   "response": {
+    "camera": [
+     {
+      "description": "North along Sth Wstn Mwy from May Rd",
+      "direction": "Northbound",
+      "group": "NA",
+      "highway": "SH20",
+      "id": 653,
+      "imageUrl": "/camera/653.jpg",
+      "journey": {
+       "id": 4,
+       "name": "SH20",
+       "startLatitude": -36.99595784402606,
+       "startLongitude": 174.88630068732328,
+       "endLatitude": -36.936480143186095,
+       "endLongitude": 174.78959769328617,
+       "time": "00:00:00"
+      },
+      "journeyLeg": {
+       "name": "SH1 to SH20A",
+       "totalLength": 11.194701635092756,
+       "sequenceNumber": 0,
+       "time": "00:00:00",
+       "effectiveSpeedLimit": 0,
+       "coverage": 0,
+       "flow": 0,
+       "freeFlowTime": 0
+      },
+      "latitude": -36.90943,
+      "longitude": 174.73442,
+      "name": "SH20 May Rd Overbridge",
+      "offline": false,
+      "region": {
+       "id": 2,
+       "name": "Auckland"
+      },
+      "sortOrder": 20,
+      "thumbUrl": "/camera/thumb/653.jpg",
+      "underMaintenance": false,
+      "viewUrl": "/camera/view/653",
+      "way": {
+       "id": 54,
+       "name": "020"
+      }
+     },
+     {
+      "description": "East along Nth Wstn Mwy from Carrington Rd",
+      "direction": "Eastbound",
+      "group": "NA",
+      "highway": "SH16",
+      "id": 654,
+      "imageUrl": "/camera/654.jpg",
+      "journey": {
+       "id": 1,
+       "name": "SH16",
+       "startLatitude": -36.84781150447695,
+       "startLongitude": 174.783517320098,
+       "endLatitude": -36.54790856400567,
+       "endLongitude": 174.46559843047518,
+       "time": "00:00:00"
+      },
+      "journeyLeg": {
+       "name": "Great North to Rosebank",
+       "totalLength": 8.555,
+       "sequenceNumber": 0,
+       "time": "00:00:00",
+       "effectiveSpeedLimit": 0,
+       "coverage": 0,
+       "flow": 0,
+       "freeFlowTime": 0
+      },
+      "latitude": -36.87173,
+      "longitude": 174.71018,
+      "name": "SH16 Carrington Rd Overbridge",
+      "offline": false,
+      "region": {
+       "id": 2,
+       "name": "Auckland"
+      },
+      "sortOrder": 0,
+      "thumbUrl": "/camera/thumb/654.jpg",
+      "underMaintenance": false,
+      "viewUrl": "/camera/view/654",
+      "way": {
+       "id": 11,
+       "name": "016"
+      }
+     },
+     {
+      "description": "South from Nth Wstn Mwy to Waterview Tunnel\r\n",
+      "direction": "Southbound",
+      "group": "NA",
+      "highway": "SH16",
+      "id": 655,
+      "imageUrl": "/camera/655.jpg",
+      "journey": {
+       "id": 1,
+       "name": "SH16",
+       "startLatitude": -36.84781150447695,
+       "startLongitude": 174.783517320098,
+       "endLatitude": -36.54790856400567,
+       "endLongitude": 174.46559843047518,
+       "time": "00:00:00"
+      },
+      "journeyLeg": {
+       "name": "Rosebank to Great North",
+       "totalLength": 8.558525365948418,
+       "sequenceNumber": 0,
+       "time": "00:00:00",
+       "effectiveSpeedLimit": 0,
+       "coverage": 0,
+       "flow": 0,
+       "freeFlowTime": 0
+      },
+      "latitude": -36.871997,
+      "longitude": 174.704836,
+      "name": "SH16/20 Interchange South",
+      "offline": false,
+      "region": {
+       "id": 2,
+       "name": "Auckland"
+      },
+      "sortOrder": 3,
+      "thumbUrl": "/camera/thumb/655.jpg",
+      "underMaintenance": false,
+      "viewUrl": "/camera/view/655",
+      "way": {
+       "id": 12,
+       "name": "016"
+      }
+     },
+     {
+      "description": "North along Nthn Mwy from McClymonts Rd",
+      "direction": "Northbound",
+      "group": "SH1",
+      "highway": "SH1",
+      "id": 818,
+      "imageUrl": "/camera/818.jpg",
+      "journey": {
+       "id": 3,
+       "name": "SH1",
+       "startLatitude": -36.22293279673548,
+       "startLongitude": 174.48847454570907,
+       "endLatitude": -37.10733394099889,
+       "endLongitude": 174.94604497637926,
+       "time": "00:00:00"
+      },
+      "journeyLeg": {
+       "name": "Oteha to Silverdale",
+       "totalLength": 4.304666510308013,
+       "sequenceNumber": 0,
+       "time": "00:00:00",
+       "effectiveSpeedLimit": 0,
+       "coverage": 0,
+       "flow": 0,
+       "freeFlowTime": 0
+      },
+      "latitude": -36.724252,
+      "longitude": 174.713939,
+      "name": "SH1 McClymonts Rd Overbridge",
+      "offline": false,
+      "region": {
+       "id": 2,
+       "name": "Auckland"
+      },
+      "sortOrder": 0,
+      "thumbUrl": "/camera/thumb/818.jpg",
+      "underMaintenance": false,
+      "viewUrl": "/camera/view/818",
+      "way": {
+       "id": 36,
+       "name": "01N"
+      }
+     },
+     {
+      "description": "North along Nthn Mwy towards Tirohanga Whanui Bridge",
+      "direction": "Northbound",
+      "group": "SH1",
+      "highway": "SH1",
+      "id": 819,
+      "imageUrl": "/camera/819.jpg",
+      "journey": {
+       "id": 3,
+       "name": "SH1",
+       "startLatitude": -36.22293279673548,
+       "startLongitude": 174.48847454570907,
+       "endLatitude": -37.10733394099889,
+       "endLongitude": 174.94604497637926,
+       "time": "00:00:00"
+      },
+      "journeyLeg": {
+       "name": "Oteha to Silverdale",
+       "totalLength": 4.304666510308013,
+       "sequenceNumber": 0,
+       "time": "00:00:00",
+       "effectiveSpeedLimit": 0,
+       "coverage": 0,
+       "flow": 0,
+       "freeFlowTime": 0
+      },
+      "latitude": -36.728623,
+      "longitude": 174.7143,
+      "name": "SH1 Tirohanga Whanui Bridge",
+      "offline": false,
+      "region": {
+       "id": 2,
+       "name": "Auckland"
+      },
+      "sortOrder": 0,
+      "thumbUrl": "/camera/thumb/819.jpg",
+      "underMaintenance": false,
+      "viewUrl": "/camera/view/819",
+      "way": {
+       "id": 36,
+       "name": "01N"
+      }
+     },
+     {
+      "description": "South along Nthn Mwy in Rosedale area",
+      "direction": "Southbound",
+      "group": "SH1",
+      "highway": "SH1",
+      "id": 820,
+      "imageUrl": "/camera/820.jpg",
+      "journey": {
+       "id": 3,
+       "name": "SH1",
+       "startLatitude": -36.22293279673548,
+       "startLongitude": 174.48847454570907,
+       "endLatitude": -37.10733394099889,
+       "endLongitude": 174.94604497637926,
+       "time": "00:00:00"
+      },
+      "journeyLeg": {
+       "name": "Oteha to Silverdale",
+       "totalLength": 4.304666510308013,
+       "sequenceNumber": 0,
+       "time": "00:00:00",
+       "effectiveSpeedLimit": 0,
+       "coverage": 0,
+       "flow": 0,
+       "freeFlowTime": 0
+      },
+      "latitude": -36.743377,
+      "longitude": 174.720401,
+      "name": "SH1 Rosedale",
+      "offline": true,
+      "region": {
+       "id": 2,
+       "name": "Auckland"
+      },
+      "sortOrder": 0,
+      "thumbUrl": "/camera/thumb/820.jpg",
+      "underMaintenance": false,
+      "viewUrl": "/camera/view/820",
+      "way": {
+       "id": 36,
+       "name": "01N"
+      }
+     }
+    ]
+   }
+  },
+  "digitraffic": {
+   "type": "FeatureCollection",
+   "dataUpdatedTime": "2026-10-01T16:01:07Z",
+   "features": [
+    {
+     "type": "Feature",
+     "id": "C01513",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       24.948435,
+       60.244449,
+       0
+      ]
+     },
+     "properties": {
+      "id": "C01513",
+      "name": "st101_Helsinki_Pakila",
+      "collectionStatus": "GATHERING",
+      "dataUpdatedTime": "2026-10-01T15:26:24Z",
+      "presets": [
+       {
+        "id": "C0151301",
+        "inCollection": true
+       },
+       {
+        "id": "C0151302",
+        "inCollection": true
+       },
+       {
+        "id": "C0151303",
+        "inCollection": true
+       },
+       {
+        "id": "C0151309",
+        "inCollection": true
+       }
+      ],
+      "state": null
+     }
+    },
+    {
+     "type": "Feature",
+     "id": "C01521",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       24.809299,
+       60.199721,
+       0
+      ]
+     },
+     "properties": {
+      "id": "C01521",
+      "name": "st101_Turvesuontie",
+      "collectionStatus": "GATHERING",
+      "dataUpdatedTime": "2026-10-01T15:27:28Z",
+      "presets": [
+       {
+        "id": "C0152101",
+        "inCollection": true
+       },
+       {
+        "id": "C0152102",
+        "inCollection": true
+       },
+       {
+        "id": "C0152104",
+        "inCollection": true
+       },
+       {
+        "id": "C0152105",
+        "inCollection": true
+       },
+       {
+        "id": "C0152109",
+        "inCollection": true
+       }
+      ],
+      "state": null
+     }
+    },
+    {
+     "type": "Feature",
+     "id": "C01522",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       24.808657,
+       60.186893,
+       0
+      ]
+     },
+     "properties": {
+      "id": "C01522",
+      "name": "st101_Kalevalantie",
+      "collectionStatus": "GATHERING",
+      "dataUpdatedTime": "2026-10-01T15:27:24Z",
+      "presets": [
+       {
+        "id": "C0152201",
+        "inCollection": true
+       },
+       {
+        "id": "C0152202",
+        "inCollection": true
+       },
+       {
+        "id": "C0152209",
+        "inCollection": true
+       }
+      ],
+      "state": null
+     }
+    },
+    {
+     "type": "Feature",
+     "id": "C01523",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       25.06072,
+       60.247251,
+       0
+      ]
+     },
+     "properties": {
+      "id": "C01523",
+      "name": "vt4_Helsinki_Tattarisuo",
+      "collectionStatus": "GATHERING",
+      "dataUpdatedTime": "2026-10-01T15:26:24Z",
+      "presets": [
+       {
+        "id": "C0152301",
+        "inCollection": true
+       },
+       {
+        "id": "C0152302",
+        "inCollection": true
+       },
+       {
+        "id": "C0152309",
+        "inCollection": true
+       }
+      ],
+      "state": null
+     }
+    },
+    {
+     "type": "Feature",
+     "id": "C01526",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       24.645423,
+       60.220069,
+       0
+      ]
+     },
+     "properties": {
+      "id": "C01526",
+      "name": "vt1_Espoo_Kehä_III",
+      "collectionStatus": "GATHERING",
+      "dataUpdatedTime": "2026-10-01T15:25:40Z",
+      "presets": [
+       {
+        "id": "C0152600",
+        "inCollection": true
+       }
+      ],
+      "state": null
+     }
+    },
+    {
+     "type": "Feature",
+     "id": "C01535",
+     "geometry": {
+      "type": "Point",
+      "coordinates": [
+       24.899751,
+       60.235281,
+       0
+      ]
+     },
+     "properties": {
+      "id": "C01535",
+      "name": "st101_Helsinki_Pirkkola",
+      "collectionStatus": "GATHERING",
+      "dataUpdatedTime": "2026-10-01T15:27:31Z",
+      "presets": [
+       {
+        "id": "C0153501",
+        "inCollection": true
+       },
+       {
+        "id": "C0153502",
+        "inCollection": true
+       },
+       {
+        "id": "C0153503",
+        "inCollection": true
+       },
+       {
+        "id": "C0153504",
+        "inCollection": true
+       },
+       {
+        "id": "C0153509",
+        "inCollection": true
+       }
+      ],
+      "state": null
+     }
+    }
+   ]
+  },
+  "drivebc": [
+   {
+    "id": 92,
+    "name": "Alex Fraser Bridge - S",
+    "caption": "Alex Fraser Bridge, mid-span, looking south.",
+    "links": {
+     "imageDisplay": "/images/92.jpg?t=1790872319",
+     "replayTheDay": "/api/webcams/92/replayTheDay/"
+    },
+    "highway_display": "91",
+    "marked_stale": false,
+    "marked_delayed": false,
+    "credit": "",
+    "local_weather_station_code": "14095",
+    "name_override": "",
+    "caption_override": "",
+    "dbc_mark": "DriveBC.ca",
+    "region": 2,
+    "region_name": "Lower Mainland",
+    "highway": "91",
+    "highway_description": "Alex Fraser Bridge",
+    "highway_group": 16,
+    "highway_cam_order": 7,
+    "location": {
+     "type": "Point",
+     "coordinates": [
+      -122.942054,
+      49.157778
+     ]
+    },
+    "orientation": "S",
+    "elevation": 150,
+    "update_weather_stations": true,
+    "nearby_objs": {
+     "cameras": 3,
+     "weather": 2,
+     "chainUps": 0,
+     "closures": 0,
+     "majorEvents": 0,
+     "minorEvents": 0,
+     "futureEvents": 0,
+     "roadConditions": 0
+    },
+    "is_on": true,
+    "should_appear": true,
+    "is_new": false,
+    "is_on_demand": false,
+    "route_order": 5,
+    "last_update_attempt": "2026-10-01T09:17:09-07:00",
+    "last_update_modified": "2026-10-01T09:17:09-07:00",
+    "update_period_mean": 906,
+    "update_period_stddev": 0,
+    "https_cam": true,
+    "area": 1,
+    "regional_weather_station": 13,
+    "local_weather_station": 478790,
+    "hev_station": null,
+    "group": 91
+   },
+   {
+    "id": 1029,
+    "name": "Ironworkers South eastbound",
+    "caption": "Highway 1 at the south end of Ironworkers Memorial Bridge, looking eastbound toward the Cassiar Tunnel.",
+    "links": {
+     "imageDisplay": "/images/1029.jpg?t=1790872319",
+     "replayTheDay": "/api/webcams/1029/replayTheDay/"
+    },
+    "highway_display": "1",
+    "marked_stale": false,
+    "marked_delayed": false,
+    "credit": "",
+    "local_weather_station_code": null,
+    "name_override": "",
+    "caption_override": "",
+    "dbc_mark": "DriveBC.ca",
+    "region": 2,
+    "region_name": "Lower Mainland",
+    "highway": "1",
+    "highway_description": "Ironworkers Memorial Bridge to Port Mann",
+    "highway_group": 1,
+    "highway_cam_order": 12,
+    "location": {
+     "type": "Point",
+     "coordinates": [
+      -123.0259497,
+      49.2914388
+     ]
+    },
+    "orientation": "SW",
+    "elevation": 50,
+    "update_weather_stations": true,
+    "nearby_objs": {
+     "cameras": 5,
+     "weather": 0,
+     "chainUps": 0,
+     "closures": 0,
+     "majorEvents": 0,
+     "minorEvents": 1,
+     "futureEvents": 2,
+     "roadConditions": 0
+    },
+    "is_on": true,
+    "should_appear": true,
+    "is_new": false,
+    "is_on_demand": false,
+    "route_order": 35,
+    "last_update_attempt": "2026-10-01T09:30:00-07:00",
+    "last_update_modified": "2026-10-01T09:30:00-07:00",
+    "update_period_mean": 900,
+    "update_period_stddev": 0,
+    "https_cam": true,
+    "area": 1,
+    "regional_weather_station": 13,
+    "local_weather_station": null,
+    "hev_station": null,
+    "group": 71
+   },
+   {
+    "id": 768,
+    "name": "Annacis Island - E",
+    "caption": "Hwy 91 on Annacis Island at the Cliveden Ave Overpass, looking east.",
+    "links": {
+     "imageDisplay": "/images/768.jpg?t=1790872319",
+     "replayTheDay": "/api/webcams/768/replayTheDay/"
+    },
+    "highway_display": "91",
+    "marked_stale": false,
+    "marked_delayed": false,
+    "credit": "",
+    "local_weather_station_code": "14098",
+    "name_override": "",
+    "caption_override": "",
+    "dbc_mark": "DriveBC.ca",
+    "region": 2,
+    "region_name": "Lower Mainland",
+    "highway": "91",
+    "highway_description": "Alex Fraser Bridge",
+    "highway_group": 16,
+    "highway_cam_order": 4,
+    "location": {
+     "type": "Point",
+     "coordinates": [
+      -122.951105,
+      49.170976
+     ]
+    },
+    "orientation": "E",
+    "elevation": 10,
+    "update_weather_stations": true,
+    "nearby_objs": {
+     "cameras": 6,
+     "weather": 2,
+     "chainUps": 0,
+     "closures": 0,
+     "majorEvents": 1,
+     "minorEvents": 1,
+     "futureEvents": 0,
+     "roadConditions": 0
+    },
+    "is_on": true,
+    "should_appear": true,
+    "is_new": false,
+    "is_on_demand": false,
+    "route_order": 4,
+    "last_update_attempt": "2026-10-01T09:29:39-07:00",
+    "last_update_modified": "2026-10-01T09:29:39-07:00",
+    "update_period_mean": 900,
+    "update_period_stddev": 0,
+    "https_cam": true,
+    "area": 1,
+    "regional_weather_station": 13,
+    "local_weather_station": 478780,
+    "hev_station": null,
+    "group": 767
+   },
+   {
+    "id": 1006,
+    "name": "Lynn Valley Road - W",
+    "caption": "Highway 1 near the Lynn Valley Road on-ramp, looking west.",
+    "links": {
+     "imageDisplay": "/images/1006.jpg?t=1790872319",
+     "replayTheDay": "/api/webcams/1006/replayTheDay/"
+    },
+    "highway_display": "1",
+    "marked_stale": false,
+    "marked_delayed": false,
+    "credit": "",
+    "local_weather_station_code": null,
+    "name_override": "",
+    "caption_override": "",
+    "dbc_mark": "DriveBC.ca",
+    "region": 2,
+    "region_name": "Lower Mainland",
+    "highway": "1",
+    "highway_description": "Horseshoe Bay to Lynn Valley",
+    "highway_group": 0,
+    "highway_cam_order": 18,
+    "location": {
+     "type": "Point",
+     "coordinates": [
+      -123.05246,
+      49.327706
+     ]
+    },
+    "orientation": "W",
+    "elevation": 128,
+    "update_weather_stations": true,
+    "nearby_objs": {
+     "cameras": 2,
+     "weather": 0,
+     "chainUps": 0,
+     "closures": 0,
+     "majorEvents": 0,
+     "minorEvents": 0,
+     "futureEvents": 2,
+     "roadConditions": 0
+    },
+    "is_on": true,
+    "should_appear": true,
+    "is_new": false,
+    "is_on_demand": false,
+    "route_order": 30,
+    "last_update_attempt": "2026-10-01T09:28:16-07:00",
+    "last_update_modified": "2026-10-01T09:28:16-07:00",
+    "update_period_mean": 607,
+    "update_period_stddev": 0,
+    "https_cam": true,
+    "area": 1,
+    "regional_weather_station": 97,
+    "local_weather_station": null,
+    "hev_station": null,
+    "group": 1006
+   },
+   {
+    "id": 614,
+    "name": "Lonsdale - N",
+    "caption": "Highway 1 (Upper Levels Highway) at Lonsdale Avenue, looking north.",
+    "links": {
+     "imageDisplay": "/images/614.jpg?t=1790872319",
+     "replayTheDay": "/api/webcams/614/replayTheDay/"
+    },
+    "highway_display": "1",
+    "marked_stale": false,
+    "marked_delayed": false,
+    "credit": "",
+    "local_weather_station_code": null,
+    "name_override": "",
+    "caption_override": "",
+    "dbc_mark": "DriveBC.ca",
+    "region": 2,
+    "region_name": "Lower Mainland",
+    "highway": "1",
+    "highway_description": "Horseshoe Bay to Lynn Valley",
+    "highway_group": 0,
+    "highway_cam_order": 14,
+    "location": {
+     "type": "Point",
+     "coordinates": [
+      -123.072056,
+      49.331911
+     ]
+    },
+    "orientation": "N",
+    "elevation": 132,
+    "update_weather_stations": true,
+    "nearby_objs": {
+     "cameras": 2,
+     "weather": 0,
+     "chainUps": 0,
+     "closures": 0,
+     "majorEvents": 0,
+     "minorEvents": 0,
+     "futureEvents": 2,
+     "roadConditions": 0
+    },
+    "is_on": true,
+    "should_appear": true,
+    "is_new": false,
+    "is_on_demand": false,
+    "route_order": 29,
+    "last_update_attempt": "2026-10-01T09:23:56-07:00",
+    "last_update_modified": "2026-10-01T09:23:56-07:00",
+    "update_period_mean": 925,
+    "update_period_stddev": 0,
+    "https_cam": true,
+    "area": 1,
+    "regional_weather_station": 97,
+    "local_weather_station": null,
+    "hev_station": null,
+    "group": 614
+   },
+   {
+    "id": 1007,
+    "name": "Lynn Valley Road - E",
+    "caption": "Highway 1 near the Lynn Valley Road on-ramp, looking east.",
+    "links": {
+     "imageDisplay": "/images/1007.jpg?t=1790872319",
+     "replayTheDay": "/api/webcams/1007/replayTheDay/"
+    },
+    "highway_display": "1",
+    "marked_stale": false,
+    "marked_delayed": false,
+    "credit": "",
+    "local_weather_station_code": null,
+    "name_override": "",
+    "caption_override": "",
+    "dbc_mark": "DriveBC.ca",
+    "region": 2,
+    "region_name": "Lower Mainland",
+    "highway": "1",
+    "highway_description": "Horseshoe Bay to Lynn Valley",
+    "highway_group": 0,
+    "highway_cam_order": 19,
+    "location": {
+     "type": "Point",
+     "coordinates": [
+      -123.05246,
+      49.327706
+     ]
+    },
+    "orientation": "E",
+    "elevation": 128,
+    "update_weather_stations": true,
+    "nearby_objs": {
+     "cameras": 2,
+     "weather": 0,
+     "chainUps": 0,
+     "closures": 0,
+     "majorEvents": 0,
+     "minorEvents": 0,
+     "futureEvents": 2,
+     "roadConditions": 0
+    },
+    "is_on": true,
+    "should_appear": true,
+    "is_new": false,
+    "is_on_demand": false,
+    "route_order": 30,
+    "last_update_attempt": "2026-10-01T09:28:14-07:00",
+    "last_update_modified": "2026-10-01T09:28:14-07:00",
+    "update_period_mean": 608,
+    "update_period_stddev": 0,
+    "https_cam": true,
+    "area": 1,
+    "regional_weather_station": 97,
+    "local_weather_station": null,
+    "hev_station": null,
+    "group": 1006
+   }
+  ],
+  "toronto": {
+   "type": "FeatureCollection",
+   "name": "Traffic Camera List - 4326",
+   "crs": {
+    "type": "name",
+    "properties": {
+     "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+   },
+   "features": [
+    {
+     "type": "Feature",
+     "properties": {
+      "_id": 1,
+      "REC_ID": 8001,
+      "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8001.jpg",
+      "REFURL1": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8001n.jpg",
+      "DIRECTION1": "North",
+      "REFURL2": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8001e.jpg",
+      "DIRECTION2": "East",
+      "MAINROAD": "YORK ST",
+      "CROSSROAD": "BREMNER BLVD / RAPTORS WAY",
+      "OBJECTID": "1",
+      "REFURL3": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8001s.jpg",
+      "DIRECTION3": "South",
+      "REFURL4": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8001w.jpg",
+      "DIRECTION4": "West"
+     },
+     "geometry": {
+      "type": "MultiPoint",
+      "coordinates": [
+       [
+        -79.3813860009273,
+        43.6431200069527
+       ]
+      ]
+     }
+    },
+    {
+     "type": "Feature",
+     "properties": {
+      "_id": 2,
+      "REC_ID": 8002,
+      "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8002.jpg",
+      "REFURL1": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8002n.jpg",
+      "DIRECTION1": "North",
+      "REFURL2": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8002e.jpg",
+      "DIRECTION2": "East",
+      "MAINROAD": "LOWER SIMCOE ST",
+      "CROSSROAD": "BREMNER BLVD",
+      "OBJECTID": "2",
+      "REFURL3": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8002s.jpg",
+      "DIRECTION3": "South",
+      "REFURL4": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8002w.jpg",
+      "DIRECTION4": "West"
+     },
+     "geometry": {
+      "type": "MultiPoint",
+      "coordinates": [
+       [
+        -79.3840680012892,
+        43.6422200016549
+       ]
+      ]
+     }
+    },
+    {
+     "type": "Feature",
+     "properties": {
+      "_id": 3,
+      "REC_ID": 8003,
+      "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8003.jpg",
+      "REFURL1": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8003n.jpg",
+      "DIRECTION1": "North",
+      "REFURL2": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8003e.jpg",
+      "DIRECTION2": "East",
+      "MAINROAD": "JARVIS ST",
+      "CROSSROAD": "FRONT ST E / LOWER JARVIS ST",
+      "OBJECTID": "3",
+      "REFURL3": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8003s.jpg",
+      "DIRECTION3": "South",
+      "REFURL4": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8003w.jpg",
+      "DIRECTION4": "West"
+     },
+     "geometry": {
+      "type": "MultiPoint",
+      "coordinates": [
+       [
+        -79.3712669943727,
+        43.6494610001075
+       ]
+      ]
+     }
+    },
+    {
+     "type": "Feature",
+     "properties": {
+      "_id": 4,
+      "REC_ID": 8004,
+      "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8004.jpg",
+      "REFURL1": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8004n.jpg",
+      "DIRECTION1": "North",
+      "REFURL2": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8004e.jpg",
+      "DIRECTION2": "East",
+      "MAINROAD": "UNIVERSITY AVE",
+      "CROSSROAD": "FRONT ST W / YORK ST",
+      "OBJECTID": "4",
+      "REFURL3": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8004s.jpg",
+      "DIRECTION3": "South",
+      "REFURL4": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8004w.jpg",
+      "DIRECTION4": "West"
+     },
+     "geometry": {
+      "type": "MultiPoint",
+      "coordinates": [
+       [
+        -79.3825739992347,
+        43.6451529957272
+       ]
+      ]
+     }
+    },
+    {
+     "type": "Feature",
+     "properties": {
+      "_id": 5,
+      "REC_ID": 8005,
+      "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8005.jpg",
+      "REFURL1": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8005n.jpg",
+      "DIRECTION1": "North",
+      "REFURL2": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8005e.jpg",
+      "DIRECTION2": "East",
+      "MAINROAD": "FRONT ST W",
+      "CROSSROAD": "SIMCOE ST / LOWER SIMCOE ST",
+      "OBJECTID": "5",
+      "REFURL3": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8005s.jpg",
+      "DIRECTION3": "South",
+      "REFURL4": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8005w.jpg",
+      "DIRECTION4": "West"
+     },
+     "geometry": {
+      "type": "MultiPoint",
+      "coordinates": [
+       [
+        -79.3848610027037,
+        43.6446850095358
+       ]
+      ]
+     }
+    },
+    {
+     "type": "Feature",
+     "properties": {
+      "_id": 6,
+      "REC_ID": 8006,
+      "IMAGEURL": "https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/loc8006.jpg",
+      "REFURL1": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8006n.jpg",
+      "DIRECTION1": "North",
+      "REFURL2": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8006e.jpg",
+      "DIRECTION2": "East",
+      "MAINROAD": "FRONT ST W",
+      "CROSSROAD": "JOHN ST / PRIVATE ACCESS",
+      "OBJECTID": "6",
+      "REFURL3": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8006s.jpg",
+      "DIRECTION3": "South",
+      "REFURL4": "http://opendata.toronto.ca/transportation/tmc/rescucameraimages/ComparisonImages/loc8006w.jpg",
+      "DIRECTION4": "West"
+     },
+     "geometry": {
+      "type": "MultiPoint",
+      "coordinates": [
+       [
+        -79.3888450031211,
+        43.6438570011493
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "datagovsg": {
+   "items": [
+    {
+     "timestamp": "2026-10-02T00:32:10+08:00",
+     "cameras": [
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/9d590509-8d2b-485a-b111-3d43de248568.jpg",
+       "location": {
+        "latitude": 1.447023728,
+        "longitude": 103.7716543
+       },
+       "camera_id": "2701",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "c4802c70634a427d010f8c9aad94fa20"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/70f3ae44-3267-4d1b-9273-ace33d451aaa.jpg",
+       "location": {
+        "latitude": 1.445554109,
+        "longitude": 103.7683397
+       },
+       "camera_id": "2702",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "275eb2afb7d35a2b52bedd764e911f0e"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/3d71ebf1-a836-4c07-bf34-9aac8f2cd45b.jpg",
+       "location": {
+        "latitude": 1.429588536,
+        "longitude": 103.769311
+       },
+       "camera_id": "2704",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "f023bf001d4fb01878ed681ee8c98ddb"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/be6a217c-c1ba-45f0-87ba-40821b6a6e3b.jpg",
+       "location": {
+        "longitude": 103.6350413,
+        "latitude": 1.348697862
+       },
+       "camera_id": "4703",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "ef75dfeb34e6a5f9cba9a6b568b2aa61"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/c13f6788-1f48-4037-851b-3aa405354604.jpg",
+       "location": {
+        "latitude": 1.341244001,
+        "longitude": 103.6439134
+       },
+       "camera_id": "4712",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "c53217ab32c86c15cb00fa607493220c"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/bbd665f5-97de-460a-98eb-8b100a758807.jpg",
+       "location": {
+        "latitude": 1.347645829,
+        "longitude": 103.6366955
+       },
+       "camera_id": "4713",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "e5752542a76b6886cf815c02a7d76e78"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/d1712ca8-5942-43cd-88d6-6d55c9354444.jpg",
+       "location": {
+        "longitude": 103.823611110166,
+        "latitude": 1.25999999687243
+       },
+       "camera_id": "4798",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "5ffc13b9da36a17cb4ba7a326efabb36"
+       }
+      },
+      {
+       "timestamp": "2026-10-02T00:31:10+08:00",
+       "image": "https://images.data.gov.sg/api/traffic-images/2026/10/f08a51cc-43c7-4d53-8f01-dcfc66a9494a.jpg",
+       "location": {
+        "latitude": 1.26027777363278,
+        "longitude": 103.823888890049
+       },
+       "camera_id": "4799",
+       "image_metadata": {
+        "height": 1080,
+        "width": 1920,
+        "md5": "54a757a3b62149f631e5352418cb12b4"
+       }
+      }
+     ]
+    }
+   ],
+   "api_info": {
+    "status": "healthy"
+   }
+  },
+  "vegagerdin": [
+   {
+    "Maelist_nr": 7038,
+    "Myndavel": "Arnarneshæð",
+    "Vegheiti": "Hafnarfjarðarv",
+    "NrVegur": "40",
+    "Skyring": "Arnarneshæð séð að Kópavogi",
+    "Slod": "https://www.vegagerdin.is/vgdata/vefmyndavelar/arnarneshaed_1.jpg",
+    "PntX": 357857,
+    "PntY": 402925.4,
+    "Breidd": 64.099812,
+    "Lengd": -21.916253
+   },
+   {
+    "Maelist_nr": 7038,
+    "Myndavel": "Arnarneshæð",
+    "Vegheiti": "Hafnarfjarðarv",
+    "NrVegur": "40",
+    "Skyring": "Arnarneshæð séð austur",
+    "Slod": "https://www.vegagerdin.is/vgdata/vefmyndavelar/arnarneshaed_2.jpg",
+    "PntX": 357857,
+    "PntY": 402925.4,
+    "Breidd": 64.099812,
+    "Lengd": -21.916253
+   },
+   {
+    "Maelist_nr": 7038,
+    "Myndavel": "Arnarneshæð",
+    "Vegheiti": "Hafnarfjarðarv",
+    "NrVegur": "40",
+    "Skyring": "Arnarneshæð séð að Garðabæ",
+    "Slod": "https://www.vegagerdin.is/vgdata/vefmyndavelar/arnarneshaed_3.jpg",
+    "PntX": 357857,
+    "PntY": 402925.4,
+    "Breidd": 64.099812,
+    "Lengd": -21.916253
+   },
+   {
+    "Maelist_nr": 7038,
+    "Myndavel": "Arnarneshæð",
+    "Vegheiti": "Hafnarfjarðarv",
+    "NrVegur": "40",
+    "Skyring": "Arnarneshæð séð í vestur",
+    "Slod": "https://www.vegagerdin.is/vgdata/vefmyndavelar/arnarneshaed_4.jpg",
+    "PntX": 357857,
+    "PntY": 402925.4,
+    "Breidd": 64.099812,
+    "Lengd": -21.916253
+   },
+   {
+    "Maelist_nr": 7039,
+    "Myndavel": "Bústaðabrú",
+    "Vegheiti": "Hafnarfjarðarv",
+    "NrVegur": "40",
+    "Skyring": "Bústaðabrú séð norður Kringlumýrarbraut",
+    "Slod": "https://www.vegagerdin.is/vgdata/vefmyndavelar/bustadabru_1.jpg",
+    "PntX": 358796.9,
+    "PntY": 405779.2,
+    "Breidd": 64.125771,
+    "Lengd": -21.899681
+   },
+   {
+    "Maelist_nr": 7039,
+    "Myndavel": "Bústaðabrú",
+    "Vegheiti": "Hafnarfjarðarv",
+    "NrVegur": "40",
+    "Skyring": "Bústaðabrú",
+    "Slod": "https://www.vegagerdin.is/vgdata/vefmyndavelar/bustadabru_2.jpg",
+    "PntX": 358796.9,
+    "PntY": 405779.2,
+    "Breidd": 64.125771,
+    "Lengd": -21.899681
+   }
+  ]
+ }
+}

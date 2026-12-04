@@ -1,0 +1,1102 @@
+diff --git a/src/locations.js b/src/locations.js
+index fa6843c..440acd2 100644
+--- a/src/locations.js
++++ b/src/locations.js
+@@ -348,7 +348,6 @@ export const CANCELLED_SEARCH = Object.freeze({ cancelled: true });
+  */
+ export async function searchAndFlyTo(viewer, query, options = {}) {
+   const apiKey = window.__GOOGLE_MAPS_API_KEY__ || import.meta.env.GOOGLE_MAPS_API_KEY;
+-  if (!apiKey) throw new Error('No Google Maps API key available for geocoding');
+ 
+   const beforeFly = typeof options.beforeFly === 'function' ? options.beforeFly : null;
+   const mayFly = () => beforeFly === null || beforeFly() !== false;
+@@ -356,13 +355,19 @@ export async function searchAndFlyTo(viewer, query, options = {}) {
+   // Viewport-biased geocode — the same bias annotationResolver's geocodePlace uses:
+   // "Sixth Street" spoken over Austin must prefer the Sixth Street on screen, not a
+   // same-named road in another city (or the wrong end of town — the W 6th vs E 6th bug).
+-  let url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(query)}&key=${apiKey}`;
+-  const bias = viewportBias(viewer);
+-  if (bias) url += `&bounds=${bias}`;
+-  const response = await fetch(url);
+-  const data = await response.json();
+-
+-  const result = (data.status === 'OK' && data.results?.length) ? data.results[0] : null;
++  let result = null;
++  if (apiKey) {
++    let url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(query)}&key=${apiKey}`;
++    const bias = viewportBias(viewer);
++    if (bias) url += `&bounds=${bias}`;
++    const response = await fetch(url);
++    const data = await response.json();
++    result = (data.status === 'OK' && data.results?.length) ? data.results[0] : null;
++  } else {
++    // SOLOMON KEYLESS MODE: OSM Nominatim, shaped like a Google geocode result so the
++    // framing logic below is unchanged.
++    result = await nominatimGeocode(query);
++  }
+   let lat = result?.geometry.location.lat;
+   let lng = result?.geometry.location.lng;
+   let label = result ? result.formatted_address : null;
+@@ -1013,3 +1018,41 @@ function finitePositive(value) {
+   const number = Number(value);
+   return Number.isFinite(number) && number > 0 ? number : 0;
+ }
++
++
++// ── SOLOMON KEYLESS MODE ────────────────────────────────────────────────────
++// Nominatim (OpenStreetMap) geocoder for installs without a Google key. Usage
++// policy: light, interactive use only (one request per spoken search).
++const NOMINATIM_TYPES = {
++  country: ['country', 'political'],
++  state: ['administrative_area_level_1', 'political'],
++  county: ['administrative_area_level_2', 'political'],
++  city: ['locality', 'political'], town: ['locality', 'political'], village: ['locality', 'political'],
++  municipality: ['locality', 'political'],
++  suburb: ['sublocality', 'political'], neighbourhood: ['neighborhood', 'political'], quarter: ['neighborhood', 'political'],
++  road: ['route'], postcode: ['postal_code'],
++};
++
++export function nominatimToGoogleShape(hit) {
++  if (!hit) return null;
++  const lat = Number(hit.lat), lng = Number(hit.lon);
++  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
++  const [south, north, west, east] = (hit.boundingbox || []).map(Number);
++  const viewport = [south, north, west, east].every(Number.isFinite)
++    ? { northeast: { lat: north, lng: east }, southwest: { lat: south, lng: west } }
++    : null;
++  const types = NOMINATIM_TYPES[hit.addresstype] || NOMINATIM_TYPES[hit.type] || ['point_of_interest', 'establishment'];
++  return { geometry: { location: { lat, lng }, viewport }, formatted_address: hit.display_name || '', types };
++}
++
++async function nominatimGeocode(query) {
++  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`;
++  try {
++    const response = await fetch(url, { headers: { Accept: 'application/json' } });
++    if (!response.ok) return null;
++    const hits = await response.json();
++    return nominatimToGoogleShape(Array.isArray(hits) ? hits[0] : null);
++  } catch {
++    return null;
++  }
++}
+diff --git a/src/main.js b/src/main.js
+index 49d302b..0fc7d23 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -32,6 +32,7 @@ import {
+ } from './renderGovernor.js';
+ import { installScopeMask } from './scopeMask.js';
+ import { initFirstRunExperience } from './firstRunExperience.js';
++import { initSolomonBridge } from './solomon/bridge.js';
+ 
+ initLogoGaze();
+ 
+@@ -81,13 +82,16 @@ async function init() {
+ 
+     // Set Google Maps API key for 3D Tiles
+     const googleApiKey = import.meta.env.GOOGLE_MAPS_API_KEY;
+-    if (!googleApiKey) {
+-      throw new Error('GOOGLE_MAPS_API_KEY not found. Set it as an environment variable.');
++    // SOLOMON KEYLESS MODE: no Google key is not fatal. The OSM map stack + every
++    // keyless live layer still run; place search falls back to OSM Nominatim
++    // (locations.js). Adding GOOGLE_MAPS_API_KEY upgrades to photoreal 3D tiles.
++    if (googleApiKey) {
++      Cesium.GoogleMaps.defaultApiKey = googleApiKey;
++      // Expose API key globally for geocoding in locations.js
++      window.__GOOGLE_MAPS_API_KEY__ = googleApiKey;
++    } else {
++      console.warn('[Init] GOOGLE_MAPS_API_KEY not set — keyless mode (OSM globe, Nominatim search, no photoreal tiles)');
+     }
+-    Cesium.GoogleMaps.defaultApiKey = googleApiKey;
+-
+-    // Expose API key globally for geocoding in locations.js
+-    window.__GOOGLE_MAPS_API_KEY__ = googleApiKey;
+ 
+     // Create the Cesium viewer with minimal chrome
+     const viewer = new Cesium.Viewer('cesiumContainer', {
+@@ -153,9 +157,11 @@ async function init() {
+     viewer.scene.skyAtmosphere.saturationShift = -0.12;
+     viewer.scene.skyAtmosphere.brightnessShift = -0.08;
+ 
+-    loaderStatus.textContent = 'Loading Google 3D Tiles...';
++    loaderStatus.textContent = googleApiKey ? 'Loading Google 3D Tiles...' : 'Keyless mode: OpenStreetMap globe...';
+     let tileset = null;
+-    try {
++    if (!googleApiKey) {
++      viewer.scene.globe.show = true;
++    } else try {
+       // Load Google Photorealistic 3D Tiles
+       tileset = await Cesium.createGooglePhotorealistic3DTileset({
+         onlyUsingWithGoogleGeocoder: true,
+@@ -325,6 +331,8 @@ async function init() {
+       requestRender: governorRequestRender,
+     };
+     window.__godsEyeView.voiceCommands = initGevVoiceCommands({ viewer, styleManager, dataManager, sceneDirector, annotations });
++    // SOLOMON: voice control comes from Solomon's governed runtime (see src/solomon/bridge.js).
++    window.__godsEyeView.solomonBridge = initSolomonBridge({ viewer, styleManager, dataManager, sceneDirector, annotations });
+ 
+   } catch (error) {
+     console.error("God's Eye View initialization failed:", error);
+diff --git a/src/data/manager.js b/src/data/manager.js
+--- a/src/data/manager.js
++++ b/src/data/manager.js
+@@ -1827,4 +1827,5 @@
+     entry.destroying = true;
+     this._invalidateRefresh(layerId, entry, 'layer-destroyed');
++    this._notifyListeners({ type: 'destroy-transition', layerId });
+     // Teardown becomes authoritative before the first await. Advancing the
+     // intent epoch and aborting active work prevents a pending enable/update
+@@ -1860,7 +1861,9 @@
+         console.warn(`[Data] ${layerId} disable error:`, e);
+         entry.destroying = false;
++        entry.lifecycleUncertain = true;
+         entry.visibilityIntentEnabled = entry.enabled;
+         this._settleLifecycle(entry);
+         this._refreshTogglePanel();
++        this._notifyListeners({ type: 'destroy-failed', layerId });
+         return false;
+       }
+@@ -1878,7 +1881,9 @@
+         console.warn(`[Data] ${layerId} destroy error:`, e);
+         entry.destroying = false;
++        entry.lifecycleUncertain = true;
+         entry.visibilityIntentEnabled = entry.enabled;
+         this._settleLifecycle(entry);
+         this._refreshTogglePanel();
++        this._notifyListeners({ type: 'destroy-failed', layerId });
+         return false;
+       }
+@@ -1886,4 +1891,5 @@
+     this.layers.delete(layerId);
+     this._qaLayerIds.delete(layerId);
++    this._notifyListeners({ type: 'destroyed', layerId });
+     return true;
+   }
+diff --git a/src/solomon/bridge.js b/src/solomon/bridge.js
+new file mode 100644
+index 0000000..f7ad95c
+--- /dev/null
++++ b/src/solomon/bridge.js
+@@ -0,0 +1,168 @@
++// SOLOMON BRIDGE — lets Solomon (the operator's governed runtime) drive God's Eye by voice.
++//
++// Solomon embeds this app and posts { type: 'solomon.gev.call', id, tool, args }. Only the Solomon
++// app's own origins are heard, and only the catalogued verbs run — through the SAME action runner the
++// upstream voice used, so behaviour is identical. The OpenAI Realtime transport is not used.
++import { createGevActionRunner, readLayerLifecycleSummary } from '../voice/gevActions.js';
++import { layerFeedState } from '../data/manager.js';
++
++// The Solomon patch revision. Solomon reads it from this file (GODS_EYE_PATCH_VERSION in
++// server/src/runtime/gods-eye-install.ts) and re-applies the patch over an older install. Bump both together.
++export const SOLOMON_PATCH_VERSION = 2;
++
++export const SOLOMON_ORIGINS = new Set([
++  'http://localhost:3001', 'http://127.0.0.1:3001', // Solomon runtime + app
++  'http://localhost:5173', 'http://127.0.0.1:5173', // Solomon app dev server
++]);
++
++// contracts/gods-eye-voice-tool-schema.json in the Solomon repo — keep in sync.
++export const SOLOMON_VERBS = new Set([
++  'adjust_camera_zoom', 'analyst_query', 'annotate_map', 'clear_annotations', 'control_cctv', 'control_cockpit',
++  'control_radio', 'control_scene', 'fly_route', 'fly_to_location', 'frame_overhead', 'get_current_view_state',
++  'get_entity_context', 'move_camera', 'next_iss_pass', 'select_nearest_aircraft', 'set_context_mode', 'set_detection',
++  'set_hud', 'set_layer_visibility', 'set_map_stack', 'set_panel_open', 'set_post_processing', 'set_visual_style',
++  'show_data_layers_menu', 'stop_tracking', 'track_entity', 'zoom_to_globe',
++]);
++
++// Embedded by Solomon → open straight onto the globe (no first-run mission card). Runs at import,
++// before main.js initialises the first-run experience.
++export const EMBEDDED_BY_SOLOMON = (() => {
++  try { return window.parent !== window && SOLOMON_ORIGINS.has(new URL(document.referrer).origin); } catch { return false; }
++})();
++if (EMBEDDED_BY_SOLOMON) {
++  try { window.localStorage.setItem('gev:first-run-mission:v1', 'suppressed'); } catch { /* storage blocked: card stays */ }
++}
++
++// "Scan it" = switch on what is MOVING and WATCHING around the view. Keyless layers only.
++export const SCAN_LAYERS = ['flights', 'cctv', 'traffic', 'earthquakes', 'satellites', 'ais-live-vessels'];
++
++function plain(value) {
++  const seen = new WeakSet();
++  try {
++    return JSON.parse(JSON.stringify(value ?? null, (_k, v) => {
++      if (typeof v === 'object' && v !== null) { if (seen.has(v)) return undefined; seen.add(v); }
++      return typeof v === 'function' ? undefined : v;
++    }));
++  } catch { return String(value); }
++}
++
++export function layerCounts(dataManager, layerIds = null) {
++  const out = [];
++  for (const [id, entry] of dataManager.layers) {
++    if (layerIds && !layerIds.includes(id)) continue;
++    const life = readLayerLifecycleSummary(dataManager, id);
++    if (!life.enabled && life.lifecycleState === 'disabled' && !life.lifecycleUncertain && !layerIds) continue;
++    const stats = typeof dataManager._normalizedStats === 'function' ? dataManager._normalizedStats(entry) : {};
++    const count = Number(stats.count);
++    out.push({ layerId: id, enabled: life.enabled, state: entry.destroying ? 'disabling' : life.lifecycleState,
++      count: Number.isSafeInteger(count) && count >= 0 ? count : 0,
++      uncertain: life.lifecycleUncertain, refreshing: stats.refreshing === true, feedState: layerFeedState(stats) });
++  }
++  return out;
++}
++
++export function initSolomonBridge({ viewer, styleManager, dataManager, sceneDirector = null, annotations = null }) {
++  if (typeof dataManager.subscribe !== 'function') throw new Error('God’s Eye layer change source is unavailable');
++  const runner = createGevActionRunner({ viewer, styleManager, dataManager, sceneDirector, annotations });
++
++  async function handle(tool, args = {}) {
++    if (tool === 'solomon_scan') {
++      const wanted = Array.isArray(args.layers) && args.layers.length ? args.layers : SCAN_LAYERS;
++      const layers = [];
++      for (const layerId of wanted) {
++        if (!dataManager.layers.has(layerId)) { layers.push({ layerId, ok: false, error: 'layer not installed' }); continue; }
++        try {
++          const r = await runner('set_layer_visibility', { layerId, enabled: true });
++          layers.push({ layerId, ok: r?.ok !== false, error: r?.error });
++        } catch (error) {
++          layers.push({ layerId, ok: false, error: String(error?.message || error) });
++        }
++      }
++      return { ok: layers.some((l) => l.ok), action: 'solomon_scan', layers };
++    }
++    if (tool === 'solomon_layer_counts') {
++      return { ok: true, action: 'solomon_layer_counts', layers: layerCounts(dataManager, Array.isArray(args.layers) ? args.layers : null) };
++    }
++    if (!SOLOMON_VERBS.has(tool)) throw new Error(`Solomon bridge: verb not allowed: ${tool}`);
++    return runner(tool, args);
++  }
++
++  // STARTUP SETTLE: God's Eye opens with its own default flight (Austin). A command that lands while
++  // that flight is still settling gets overridden — observed live: "show me London" ended on Austin.
++  // Queue calls until the startup camera flight ends (or 5 s), then announce ready.
++  let settled = false, nonce = '', disposed = false, revision = 0, queued = false;
++  const queue = [];
++  const settle = () => {
++    if (settled || disposed) return;
++    settled = true;
++    clearTimeout(settleTimer);
++    clearTimeout(moveSettleTimer);
++    if (typeof removeMoveEnd === 'function') removeMoveEnd();
++    announceReady();
++    for (const run of queue.splice(0)) run();
++  };
++  let removeMoveEnd = null;
++  let moveSettleTimer = null;
++  try {
++    removeMoveEnd = viewer.camera.moveEnd.addEventListener(() => {
++      if (typeof removeMoveEnd === 'function') removeMoveEnd();
++      moveSettleTimer = setTimeout(settle, 400);
++    });
++  } catch { /* no camera events: fall back to the timer */ }
++  const settleTimer = setTimeout(settle, 5000);
++
++  const onMessage = (event) => {
++    if (disposed || event.source !== window.parent || !SOLOMON_ORIGINS.has(event.origin)) return;
++    const m = event.data;
++    if (m?.type === 'solomon.gev.hello' && typeof m.nonce === 'string' && m.nonce.length > 0 && m.nonce.length <= 200) {
++      nonce = m.nonce; revision = 0;
++      if (settled) announceReady();
++      return;
++    }
++    if (!nonce || m?.nonce !== nonce) return;
++    if (!m || m.type !== 'solomon.gev.call' || typeof m.tool !== 'string') return;
++    const run = () => { if (!disposed && m.nonce === nonce) void respond(event, m); };
++    if (settled) run(); else queue.push(run);
++  };
++  window.addEventListener('message', onMessage);
++
++  async function respond(event, m) {
++    let reply;
++    try {
++      reply = { type: 'solomon.gev.result', id: m.id, ok: true, result: plain(await handle(m.tool, m.args || {})) };
++    } catch (error) {
++      reply = { type: 'solomon.gev.result', id: m.id, ok: false, error: String(error?.message || error) };
++    }
++    if (!disposed && m.nonce === nonce) event.source?.postMessage({ ...reply, nonce: m.nonce }, event.origin);
++  }
++
++  function publishLayers() {
++    if (disposed || !settled || !nonce || document.hidden) return;
++    const origin = (() => { try { return new URL(document.referrer).origin; } catch { return ''; } })();
++    if (window.parent !== window && SOLOMON_ORIGINS.has(origin)) {
++      window.parent.postMessage({ type: 'solomon.gev.layers', nonce, revision: ++revision, layers: layerCounts(dataManager) }, origin);
++    }
++  }
++  const unsubscribeLayers = dataManager.subscribe(() => {
++    if (disposed || queued || !nonce || !settled || document.hidden) return;
++    queued = true;
++    queueMicrotask(() => { queued = false; publishLayers(); });
++  });
++
++  function announceReady() {
++    const parentOrigin = (() => { try { return new URL(document.referrer).origin; } catch { return ''; } })();
++    if (nonce && window.parent !== window && SOLOMON_ORIGINS.has(parentOrigin)) {
++      window.parent.postMessage({ type: 'solomon.gev.ready', nonce, layersVersion: 1, verbs: [...SOLOMON_VERBS, 'solomon_scan', 'solomon_layer_counts'] }, parentOrigin);
++    }
++    publishLayers();
++  }
++  const dispose = () => {
++    disposed = true; unsubscribeLayers(); queue.length = 0; clearTimeout(settleTimer); clearTimeout(moveSettleTimer);
++    if (typeof removeMoveEnd === 'function') removeMoveEnd();
++    window.removeEventListener('message', onMessage);
++    window.removeEventListener('pagehide', dispose);
++  };
++  window.addEventListener('pagehide', dispose);
++  window.__solomonBridge = { handle, dispose };
++  return { handle, dispose };
++}
+diff --git a/src/solomon/cameraRegistry.js b/src/solomon/cameraRegistry.js
+new file mode 100644
+--- /dev/null
++++ b/src/solomon/cameraRegistry.js
+@@ -0,0 +1,370 @@
++// SOLOMON CAMERA REGISTRY — the spatial camera query Solomon's place view asks this backend:
++//
++//   GET /api/cctv/near?lat=&lon=&km=&limit=&wait=   cameras near ONE point, from every provider's FULL catalog
++//   GET /api/cctv/providers                         per-provider state (ok / stale / failed / needs-key / loading)
++//
++// Upstream serves one flat catalog (/api/cctv/sources) because its globe draws every camera it is handed,
++// so each provider pack is cut to the cameras nearest a fixed downtown: Austin 250 around Congress & 6th,
++// TfL 250 around central London, Caltrans 300 around four metro cores out of four districts — 800 in all.
++// Solomon's place view (server/src/runtime/place-intel.ts) asks a different question — "what is near THIS
++// point?" — and was answering it from that cut list, so every camera outside those downtowns was invisible
++// (Fresno, Redding, Bakersfield, outer London: "nearest official camera is N km away"). This answers it
++// from the uncut catalogs; the globe's bounded /sources list is unchanged.
++//
++// Providers: Austin, Caltrans and TfL load through upstream's own loaders in vite.config.js. The ten below
++// them (restored 2026-10-01 — they had lived only as hand edits in an old checkout and were lost in a
++// rebuild) are declared HERE: each one's official government/agency open-data catalog, its parser, and the
++// exact frame-URL prefixes its cameras may use. No aggregator, no scraped page. A provider whose official
++// API needs a developer key reads it from the environment and reports 'needs-key' without one — keys are
++// never written here.
++//
++// EGRESS ALLOWLIST: CCTV_EGRESS_PREFIXES (every catalog URL + frame prefix, exact https hosts) is the only
++// set of origins this registry may reach. A catalog camera whose frame URL is not under its provider's
++// prefixes is dropped at parse time, and the frame proxy refuses a registry camera outside it.
++//
++// Pure: no I/O and no module state. vite.config.js fetches the catalogs and records each provider's state.
++
++/** A loaded provider "covers" a point when one of its own cameras is within this distance. */
++export const COVERAGE_KM = 50;
++
++/**
++ * Every provider this install loads. `bbox` [minLat, maxLat, minLon, maxLon] is used ONLY to say whether a
++ * provider that failed, needs a key, or is still loading would have covered a point — so a missing feed is
++ * named instead of read as "no cameras here". `catalog` + `parse` are present for registry-loaded providers
++ * (the first three keep upstream's loaders); `framePrefixes` pin where their frames may come from.
++ */
++export const CCTV_PROVIDERS = Object.freeze([
++  provider({ id: 'austin', name: 'Austin Transportation & Public Works', region: 'Austin, Texas, USA', license: 'Public city traffic camera frame', bbox: [30.02, 30.58, -98.12, -97.40],
++    catalogUrls: ['https://data.austintexas.gov/api/views/b4k4-adkb/rows.json'], framePrefixes: ['https://cctv.austinmobility.io/image/'] }),
++  provider({ id: 'caltrans', name: 'Caltrans', region: 'California, USA', license: 'Public Caltrans highway camera frame', bbox: [32.5, 42.1, -124.5, -114.1],
++    catalogUrls: ['https://cwwp2.dot.ca.gov/data/'], framePrefixes: ['https://cwwp2.dot.ca.gov/'] }),
++  provider({ id: 'tfl', name: 'Transport for London', region: 'Greater London, UK', license: 'Powered by TfL Open Data', bbox: [51.28, 51.70, -0.52, 0.34],
++    catalogUrls: ['https://api.tfl.gov.uk/Place/Type/JamCam'], framePrefixes: ['https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/'] }),
++  provider({ id: 'wsdot', name: 'WSDOT (Washington State DOT)', region: 'Washington State, USA', license: 'WSDOT traveler camera images (wsdot.wa.gov)', bbox: [45.5, 49.05, -124.85, -116.9],
++    catalog: { url: 'https://www.wsdot.wa.gov/arcgis/rest/services/Production/WSDOTTrafficCameras/MapServer/0/query?where=1%3D1&outFields=CameraID,CameraTitl,ImageURL,Latitude,Longitude,CompassDir&returnGeometry=false&f=json', format: 'json' },
++    framePrefixes: ['https://images.wsdot.wa.gov/'], parse: parseWsdot }),
++  provider({ id: 'nycdot', name: 'NYC DOT', region: 'New York City, USA', license: 'NYC DOT traffic cameras (webcams.nyctmc.org)', bbox: [40.49, 40.92, -74.27, -73.68],
++    catalog: { url: 'https://webcams.nyctmc.org/api/cameras', format: 'json' },
++    framePrefixes: ['https://webcams.nyctmc.org/api/cameras/'], parse: parseNycdot }),
++  provider({ id: 'az511', name: 'AZ511 / Arizona DOT', region: 'Arizona, USA', license: 'Public Arizona DOT traffic camera frame (az511.com)', bbox: [31.3, 37.0, -114.82, -109.04],
++    catalog: { url: 'https://az511.com/api/v2/get/cameras?format=json&key=', format: 'json', keyEnv: 'AZ511_API_KEY', keyHelp: 'a free AZ511 developer key (az511.com/developers)' },
++    framePrefixes: ['https://az511.com/map/Cctv/', 'https://www.az511.com/map/Cctv/'], parse: parseAz511 }),
++  provider({ id: 'hktd', name: 'Hong Kong Transport Department', region: 'Hong Kong', license: 'DATA.GOV.HK — Transport Department traffic snapshots', bbox: [22.15, 22.57, 113.83, 114.44],
++    catalog: { url: 'https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml', format: 'xml' },
++    framePrefixes: ['https://tdcctv.data.one.gov.hk/'], parse: parseHktd }),
++  provider({ id: 'nzta', name: 'NZ Transport Agency Waka Kotahi', region: 'New Zealand', license: 'NZ Transport Agency Waka Kotahi traffic cameras (trafficnz.info)', bbox: [-47.4, -34.3, 166.3, 178.6],
++    catalog: { url: 'https://trafficnz.info/service/traffic/rest/4/cameras/all', format: 'json' },
++    framePrefixes: ['https://trafficnz.info/camera/'], parse: parseNzta }),
++  provider({ id: 'digitraffic', name: 'Fintraffic Digitraffic', region: 'Finland', license: 'Fintraffic / digitraffic.fi, CC BY 4.0', bbox: [59.7, 70.1, 19.0, 31.6],
++    catalog: { url: 'https://tie.digitraffic.fi/api/weathercam/v1/stations', format: 'json', headers: { 'Digitraffic-User': 'Solomon/GodsEye' } },
++    framePrefixes: ['https://weathercam.digitraffic.fi/'], parse: parseDigitraffic }),
++  provider({ id: 'drivebc', name: 'DriveBC (BC Ministry of Transportation)', region: 'British Columbia, Canada', license: 'DriveBC webcams — BC Ministry of Transportation and Transit', bbox: [48.2, 60.0, -139.1, -114.0],
++    catalog: { url: 'https://www.drivebc.ca/api/webcams/', format: 'json' },
++    framePrefixes: ['https://www.drivebc.ca/images/'], parse: parseDrivebc }),
++  provider({ id: 'toronto', name: 'City of Toronto Transportation Services', region: 'Toronto, Canada', license: 'Open Government Licence – Toronto', bbox: [43.58, 43.86, -79.64, -79.11],
++    // The city's CKAN host is slow (20 s measured 2026-10-01): its own, longer catalog timeout.
++    catalog: { url: 'https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/a3309088-5fd4-4d34-8297-77c8301840ac/resource/4a568300-c7f8-496d-b150-dff6f5dc6d4f/download/traffic-camera-list-4326.geojson', format: 'json', timeoutMs: 45_000 },
++    framePrefixes: ['https://opendata.toronto.ca/transportation/tmc/rescucameraimages/CameraImages/'], parse: parseToronto }),
++  provider({ id: 'datagovsg', name: 'Singapore LTA (data.gov.sg)', region: 'Singapore', license: 'Singapore Open Data Licence — LTA traffic images (data.gov.sg)', bbox: [1.15, 1.48, 103.6, 104.1],
++    catalog: { url: 'https://api.data.gov.sg/v1/transport/traffic-images', format: 'json' },
++    // images.data.gov.sg serves real JPEGs as application/octet-stream: the frame proxy checks the bytes.
++    framePrefixes: ['https://images.data.gov.sg/api/traffic-images/'], sniffFrames: true, parse: parseDatagovsg }),
++  provider({ id: 'vegagerdin', name: 'Icelandic Road and Coastal Administration (Vegagerðin)', region: 'Iceland', license: 'Vegagerðin road cameras (vegagerdin.is)', bbox: [63.2, 66.6, -24.6, -13.4],
++    catalog: { url: 'https://gagnaveita.vegagerdin.is/api/vefmyndavelar2014_1', format: 'json' },
++    framePrefixes: ['https://www.vegagerdin.is/vgdata/vefmyndavelar/'], parse: parseVegagerdin }),
++]);
++
++function provider(def) {
++  const catalogUrls = def.catalogUrls ?? (def.catalog ? [def.catalog.url] : []);
++  return Object.freeze({ ...def, bbox: Object.freeze([...def.bbox]), catalogUrls: Object.freeze(catalogUrls), framePrefixes: Object.freeze([...def.framePrefixes]) });
++}
++
++/** The registry's egress allowlist: every catalog URL and frame prefix (https, exact host, path-anchored). */
++export const CCTV_EGRESS_PREFIXES = Object.freeze(CCTV_PROVIDERS.flatMap((p) => [...p.catalogUrls, ...p.framePrefixes]));
++/** The exact hosts in CCTV_EGRESS_PREFIXES. */
++export const CCTV_EGRESS_HOSTS = Object.freeze([...new Set(CCTV_EGRESS_PREFIXES.map((u) => new URL(u).hostname))]);
++
++/** Providers whose catalog this module loads (the rest keep upstream's loaders). */
++export const REGISTRY_LOADED_PROVIDERS = Object.freeze(CCTV_PROVIDERS.filter((p) => p.catalog && typeof p.parse === 'function'));
++
++/** Is `url` a frame this provider may serve — https, under one of its exact prefixes? */
++export function isOfficialFrameUrl(providerDef, url) {
++  return typeof url === 'string' && url.startsWith('https://') && providerDef.framePrefixes.some((prefix) => url.startsWith(prefix));
++}
++
++/** Is `url` inside the registry's egress allowlist at all (any provider)? */
++export function isAllowedCctvUrl(url) {
++  return typeof url === 'string' && url.startsWith('https://') && CCTV_EGRESS_PREFIXES.some((prefix) => url.startsWith(prefix));
++}
++
++/**
++ * How to fetch a registry provider's catalog: { url, format, headers } — or { needsKey } when its official
++ * API needs a developer key that is not set. The key only ever goes into the catalog request URL.
++ */
++export function catalogRequest(providerDef, env = {}) {
++  const c = providerDef.catalog;
++  if (!c) return null;
++  const headers = { Accept: c.format === 'xml' ? 'application/xml, text/xml' : 'application/json', 'User-Agent': 'solomon-gods-eye-cctv/1.0', ...(c.headers || {}) };
++  if (c.keyEnv) {
++    const key = String(env?.[c.keyEnv] ?? '').trim();
++    if (!key) return { needsKey: c.keyEnv, keyHelp: c.keyHelp || 'a developer key' };
++    return { url: `${c.url}${encodeURIComponent(key)}`, format: c.format, headers, redact: key };
++  }
++  return { url: c.url, format: c.format, headers };
++}
++
++/**
++ * Parse one provider's catalog body into normalized cameras. Every camera keeps its provider's license and
++ * a frame URL inside the provider's prefixes; anything else is dropped (and counted).
++ * @returns {{ cameras: object[], dropped: number }}
++ */
++export function parseProviderCatalog(providerDef, body) {
++  const raw = providerDef.parse(body) || [];
++  const cameras = [];
++  const seen = new Set();
++  let dropped = 0;
++  for (const cam of raw) {
++    const lat = num(cam?.lat);
++    const lon = num(cam?.lon);
++    if (!cam?.id || lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180 || !isOfficialFrameUrl(providerDef, cam.url) || seen.has(cam.id)) { dropped += 1; continue; }
++    seen.add(cam.id);
++    cameras.push({
++      id: String(cam.id), name: String(cam.name || cam.id).trim(), city: String(cam.city || providerDef.region), cityId: providerDef.id,
++      provider: providerDef.name, lat, lon,
++      ...(Number.isFinite(cam.headingDeg) ? { headingDeg: cam.headingDeg, headingConfidence: 'high' } : {}),
++      feedType: 'image', url: cam.url, snapshotUrl: cam.url, sourceKind: `${providerDef.id}-open-data`, license: providerDef.license,
++    });
++  }
++  return { cameras, dropped };
++}
++
++// ── Official catalog parsers (shape verified against each live endpoint, 2026-10-01) ─────────────────────
++const COMPASS = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
++const compass = (value) => COMPASS[String(value || '').trim().toUpperCase()];
++const slugId = (prefix, value) => `${prefix}-${String(value).toLowerCase().replace(/[^a-z0-9._:-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100)}`;
++
++/** WSDOT ArcGIS layer (Production/WSDOTTrafficCameras/MapServer/0): features[].attributes. */
++function parseWsdot(body) {
++  return (Array.isArray(body?.features) ? body.features : []).map((f) => {
++    const a = f?.attributes || {};
++    return { id: `wsdot-${a.CameraID}`, name: a.CameraTitl, city: 'Washington', lat: a.Latitude, lon: a.Longitude, headingDeg: compass(a.CompassDir), url: String(a.ImageURL || '').trim() };
++  }).filter((c) => c.id !== 'wsdot-undefined');
++}
++/** NYC DOT TMC (webcams.nyctmc.org/api/cameras): online cameras only. */
++function parseNycdot(body) {
++  return (Array.isArray(body) ? body : []).filter((c) => String(c?.isOnline).toLowerCase() === 'true')
++    .map((c) => ({ id: `nycdot-${c.id}`, name: c.name, city: c.area ? `${c.area}, New York City` : 'New York City', lat: c.latitude, lon: c.longitude, url: c.imageUrl }));
++}
++/** AZ511 developer API (az511.com/api/v2/get/cameras): one camera per ENABLED view. */
++function parseAz511(body) {
++  const out = [];
++  for (const cam of Array.isArray(body) ? body : []) {
++    for (const view of Array.isArray(cam?.Views) ? cam.Views : []) {
++      if (String(view?.Status || '').toLowerCase() !== 'enabled') continue;
++      out.push({ id: `az511-${view.Id}`, name: view.Description || cam.Location, city: 'Arizona', lat: cam.Latitude, lon: cam.Longitude, url: view.Url });
++    }
++  }
++  return out;
++}
++/** Hong Kong TD (DATA.GOV.HK Traffic_Camera_Locations_En.xml): <image> records. */
++function parseHktd(xml) {
++  const tag = (block, name) => {
++    const m = new RegExp(`<${name}>\\s*([\\s\\S]*?)\\s*</${name}>`).exec(block);
++    return m ? m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").trim() : '';
++  };
++  return (String(xml || '').match(/<image>[\s\S]*?<\/image>/g) || []).map((block) => ({
++    id: slugId('hktd', tag(block, 'key')), name: tag(block, 'description'), city: tag(block, 'district') ? `${tag(block, 'district')}, Hong Kong` : 'Hong Kong',
++    lat: tag(block, 'latitude'), lon: tag(block, 'longitude'), url: tag(block, 'url'),
++  })).filter((c) => c.id !== 'hktd-');
++}
++/** NZTA TrafficNZ REST v4 (cameras/all, JSON): skip offline / under-maintenance cameras. */
++function parseNzta(body) {
++  const list = body?.response?.camera;
++  return (Array.isArray(list) ? list : list ? [list] : []).filter((c) => c && c.offline !== true && c.underMaintenance !== true)
++    .map((c) => ({ id: `nzta-${c.id}`, name: c.name || c.description, city: c.region?.name ? `${c.region.name}, New Zealand` : 'New Zealand', lat: c.latitude, lon: c.longitude,
++      url: typeof c.imageUrl === 'string' && c.imageUrl.startsWith('/') ? `https://trafficnz.info${c.imageUrl}` : c.imageUrl }));
++}
++/** Fintraffic Digitraffic weathercams (GeoJSON stations): one camera per preset in collection. */
++function parseDigitraffic(body) {
++  const out = [];
++  for (const f of Array.isArray(body?.features) ? body.features : []) {
++    const p = f?.properties || {};
++    if (p.collectionStatus && p.collectionStatus !== 'GATHERING') continue;
++    const [lon, lat] = Array.isArray(f?.geometry?.coordinates) ? f.geometry.coordinates : [];
++    for (const preset of Array.isArray(p.presets) ? p.presets : []) {
++      if (preset?.inCollection === false || !preset?.id) continue;
++      out.push({ id: `fi-${preset.id}`, name: `${String(p.name || f.id).replace(/_/g, ' ')} (${preset.id})`, city: 'Finland', lat, lon, url: `https://weathercam.digitraffic.fi/${preset.id}.jpg` });
++    }
++  }
++  return out;
++}
++/** DriveBC (www.drivebc.ca/api/webcams/): cameras that are on and meant to appear. */
++function parseDrivebc(body) {
++  return (Array.isArray(body) ? body : []).filter((c) => c && c.is_on !== false && c.should_appear !== false).map((c) => {
++    const [lon, lat] = Array.isArray(c.location?.coordinates) ? c.location.coordinates : [];
++    const path = String(c.links?.imageDisplay || `/images/${c.id}.jpg`).split('?')[0];
++    return { id: `drivebc-${c.id}`, name: c.name || c.caption, city: c.region_name ? `${c.region_name}, British Columbia` : 'British Columbia', lat, lon, url: `https://www.drivebc.ca${path}` };
++  });
++}
++/** City of Toronto open data (traffic-camera-list-4326.geojson). */
++function parseToronto(body) {
++  return (Array.isArray(body?.features) ? body.features : []).map((f) => {
++    const p = f?.properties || {};
++    const g = f?.geometry || {};
++    const point = g.type === 'MultiPoint' ? g.coordinates?.[0] : g.coordinates;
++    const [lon, lat] = Array.isArray(point) ? point : [];
++    return { id: `toronto-${p.REC_ID}`, name: [p.MAINROAD, p.CROSSROAD].filter(Boolean).join(' / ') || `Camera ${p.REC_ID}`, city: 'Toronto', lat, lon, url: String(p.IMAGEURL || '').trim() };
++  }).filter((c) => c.id !== 'toronto-undefined');
++}
++/** Singapore LTA via data.gov.sg (transport/traffic-images): the latest snapshot per camera. */
++function parseDatagovsg(body) {
++  const cams = body?.items?.[0]?.cameras;
++  return (Array.isArray(cams) ? cams : []).map((c) => ({ id: `sg-${c.camera_id}`, name: `LTA traffic camera ${c.camera_id}`, city: 'Singapore', lat: c.location?.latitude, lon: c.location?.longitude, url: c.image }));
++}
++/** Vegagerðin (gagnaveita.vegagerdin.is/api/vefmyndavelar2014_1): one row per camera view. */
++function parseVegagerdin(body) {
++  return (Array.isArray(body) ? body : []).map((c) => {
++    const file = String(c?.Slod || '').split('/').pop()?.replace(/\.[a-z]+$/i, '') || '';
++    return { id: file ? slugId('is', file) : '', name: [c?.Myndavel, c?.Skyring].filter(Boolean).join(' — '), city: c?.Vegheiti ? `${c.Vegheiti}, Iceland` : 'Iceland', lat: c?.Breidd, lon: c?.Lengd, url: String(c?.Slod || '').trim() };
++  });
++}
++
++const EARTH_KM = 6371.0088;
++
++export function haversineKm(aLat, aLon, bLat, bLon) {
++  const rad = Math.PI / 180;
++  const dLat = (bLat - aLat) * rad;
++  const dLon = (bLon - aLon) * rad;
++  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) ** 2;
++  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
++}
++
++/** A number from a query value; null for absent/blank/non-finite (Number('') would be 0 — a real place). */
++function num(value) {
++  if (value === null || value === undefined) return null;
++  if (typeof value === 'string' && value.trim() === '') return null;
++  const n = Number(value);
++  return Number.isFinite(n) ? n : null;
++}
++const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
++const round1 = (n) => Math.round(n * 10) / 10;
++
++/** ?lat&lon&km&limit&wait → a bounded query, or null when the point is not a real coordinate. */
++export function parseNearQuery(params) {
++  const get = (key) => (typeof params?.get === 'function' ? params.get(key) : params?.[key]);
++  const lat = num(get('lat'));
++  const lon = num(get('lon') ?? get('lng'));
++  if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
++  return {
++    lat,
++    lon,
++    km: clamp(num(get('km')) ?? 25, 0.1, 500),
++    limit: Math.floor(clamp(num(get('limit')) ?? 50, 1, 200)),
++    waitMs: Math.floor(clamp(num(get('wait')) ?? 0, 0, 15_000)),
++  };
++}
++
++function inBox(bbox, lat, lon) {
++  return Array.isArray(bbox) && lat >= bbox[0] && lat <= bbox[1] && lon >= bbox[2] && lon <= bbox[3];
++}
++
++/**
++ * Declared providers merged with their recorded state. With a point, each row says whether that provider
++ * covers it: a loaded (ok / stale) provider by its own nearest camera (≤ COVERAGE_KM); one that failed or
++ * has not loaded yet by its declared box, so the place view can say "<provider> camera feed unavailable";
++ * a disabled one never.
++ *
++ * @param {Map<string, {state:string,count?:number,error?:string,fetchedAt?:string|null,fetchMs?:number|null}>} states
++ * @param {{lat:number, lon:number, nearestKmByProvider?: Map<string, number>}|null} [point]
++ */
++export function providerRows(states, point = null) {
++  return CCTV_PROVIDERS.map((provider) => {
++    const s = states?.get?.(provider.id) ?? null;
++    const state = s?.state || 'idle';
++    const row = {
++      id: provider.id,
++      name: provider.name,
++      region: provider.region,
++      state,
++      count: Number(s?.count) || 0,
++      error: String(s?.error || ''),
++      fetchedAt: s?.fetchedAt ?? null,
++      fetchMs: s?.fetchMs ?? null,
++      license: provider.license,
++      official: true,
++    };
++    if (point) {
++      const nearestKm = point.nearestKmByProvider?.get(provider.id);
++      row.coversPoint = state === 'disabled' ? false
++        : state === 'ok' || state === 'stale' ? Number.isFinite(nearestKm) && nearestKm <= COVERAGE_KM
++          : inBox(provider.bbox, point.lat, point.lon);
++    }
++    return row;
++  });
++}
++
++/**
++ * Cameras near a point from the FULL catalog: every camera within `km` (nearest first, up to `limit`),
++ * the nearest camera at ANY distance, and per-provider coverage. No worldwide cap — the catalog is only
++ * ever read here, never shipped whole.
++ *
++ * @param {Array<object>} catalog  normalized sources carrying `providerId`
++ * @param {Map<string, object>} states  provider state recorded by the loaders
++ * @param {{lat:number, lon:number, km:number, limit:number}} query
++ */
++export function camerasNear(catalog, states, query) {
++  const { lat, lon, km, limit } = query;
++  const within = [];
++  const nearestKmByProvider = new Map();
++  let nearest = null;
++  let total = 0;
++  for (const camera of Array.isArray(catalog) ? catalog : []) {
++    const cLat = num(camera?.lat);
++    const cLon = num(camera?.lon);
++    if (cLat === null || cLon === null) continue;
++    total += 1;
++    const distanceKm = haversineKm(lat, lon, cLat, cLon);
++    const providerId = String(camera.providerId || 'configured');
++    const prior = nearestKmByProvider.get(providerId);
++    if (prior === undefined || distanceKm < prior) nearestKmByProvider.set(providerId, distanceKm);
++    if (!nearest || distanceKm < nearest.distanceKm) nearest = { camera, distanceKm, providerId };
++    if (distanceKm <= km) within.push({ camera, distanceKm });
++  }
++  within.sort((a, b) => a.distanceKm - b.distanceKm);
++  const providers = providerRows(states, { lat, lon, nearestKmByProvider });
++  const covering = providers.filter((p) => p.coversPoint);
++  return {
++    ok: true,
++    query: { lat, lon, km, limit },
++    totalWithin: within.length,
++    cameras: within.slice(0, limit).map(({ camera, distanceKm }) => ({
++      id: camera.id,
++      name: camera.name,
++      city: camera.city,
++      provider: camera.provider,
++      providerId: camera.providerId || 'configured',
++      lat: camera.lat,
++      lon: camera.lon,
++      feedType: camera.feedType,
++      sourceKind: camera.sourceKind,
++      license: camera.license,
++      distanceKm: round1(distanceKm),
++    })),
++    nearest: nearest ? {
++      id: nearest.camera.id,
++      name: nearest.camera.name,
++      city: nearest.camera.city,
++      provider: nearest.camera.provider,
++      providerId: nearest.providerId,
++      lat: nearest.camera.lat,
++      lon: nearest.camera.lon,
++      distanceKm: round1(nearest.distanceKm),
++    } : null,
++    coverage: {
++      covered: covering.length > 0,
++      providers: covering.map((p) => ({ id: p.id, name: p.name, state: p.state, count: p.count, error: p.error })),
++    },
++    providers,
++    totalCameras: total,
++  };
++}
+diff --git a/vite.config.js b/vite.config.js
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -61,6 +61,16 @@
+   validTerrainResult,
+ } from './src/data/terrainHeightsProxy.js';
+ import { VOICE_MODELS, isKnownVoiceTier, resolveVoiceModel } from './src/voice/voiceCost.js';
++import {
++  CCTV_PROVIDERS,
++  REGISTRY_LOADED_PROVIDERS,
++  camerasNear,
++  catalogRequest,
++  isAllowedCctvUrl,
++  parseNearQuery,
++  parseProviderCatalog,
++  providerRows,
++} from './src/solomon/cameraRegistry.js';
+ 
+ /** Resolve __dirname for ESM context. */
+ const __dirname = path.dirname(fileURLToPath(import.meta.url));
+@@ -3425,8 +3435,9 @@
+ /** Caltrans CCTV: one JSON feed per district, identical schema statewide. */
+ const CALTRANS_CCTV_URL = (district) =>
+   `https://cwwp2.dot.ca.gov/data/d${district}/cctv/cctvStatusD${String(district).padStart(2, '0')}.json`;
+-/** Districts fetched by default: SF Bay (4), LA (7), San Diego (11), Sacramento (3). */
+-const DEFAULT_CALTRANS_DISTRICTS = '4,7,11,3';
++/** SOLOMON: every district (1..12) — the whole state, not four metros. The globe's /sources list is still
++ * cut to CCTV_CALTRANS_MAX_SOURCES around CALTRANS_ANCHORS; /api/cctv/near reads the uncut catalog. */
++const DEFAULT_CALTRANS_DISTRICTS = '1,2,3,4,5,6,7,8,9,10,11,12';
+ const DEFAULT_CALTRANS_MAX_SOURCES = 300;
+ /** Prioritization anchors: downtown cores of the four default metros. */
+ const CALTRANS_ANCHORS = [
+@@ -3458,6 +3469,101 @@
+ /** @type {Promise<Array<object>>|null} In-flight refresh, shared by concurrent
+  * callers so a post-TTL burst launches ONE refetch, not one per request. */
+ let _cctvSourceInflight = null;
++/** SOLOMON: each provider pack's UNCUT catalog from its last good load (src/solomon/cameraRegistry.js). */
++const _cctvProviderCatalog = new Map();
++/** SOLOMON: each provider pack's load state — ok / stale / failed / needs-key / loading / disabled. */
++const _cctvProviderState = new Map();
++/** SOLOMON: every pack in full + file/env sources, `providerId`-tagged — /api/cctv/near and id lookups. */
++let _cctvFullCatalog = [];
++/** @type {Map<string, object>} SOLOMON: _cctvFullCatalog by camera id. */
++let _cctvFullById = new Map();
++/** SOLOMON: the file/env sources of the latest refresh (they join the full catalog, winning on id). */
++let _cctvConfiguredSources = [];
++/** @type {Promise<unknown>|null} SOLOMON: the registry providers' in-flight load (one run at a time). */
++let _cctvRegistryInflight = null;
++
++/**
++ * SOLOMON: rebuild the uncut catalog from every pack's last good catalog + the file/env sources. Runs as
++ * each pack lands, so a slow agency (Toronto's open-data host can take 20 s) never holds the others back.
++ */
++function rebuildCctvFullCatalog() {
++  const fullById = new Map();
++  const addFull = (items, providerId) => {
++    for (const item of items) {
++      if (!item || typeof item !== 'object') continue;
++      const normalized = normalizeSourceItem(item);
++      if (normalized.id) fullById.set(normalized.id, { ...normalized, providerId });
++    }
++  };
++  for (const [id, cameras] of _cctvProviderCatalog) addFull(cameras, id);
++  addFull(_cctvConfiguredSources, 'configured');
++  if (fullById.size > 0 || _cctvFullCatalog.length === 0) {
++    _cctvFullCatalog = Array.from(fullById.values());
++    _cctvFullById = fullById;
++  }
++}
++
++/**
++ * SOLOMON: record one provider pack's load outcome — its full catalog (before the globe's per-pack cut),
++ * or why it has none. A failed refresh keeps the last good catalog, marked stale, instead of dropping it;
++ * an official API that needs a developer key reports 'needs-key' (never a silent empty layer).
++ */
++function recordCctvProvider(id, startedAt, outcome) {
++  const prev = _cctvProviderState.get(id) || null;
++  const fetchMs = Date.now() - startedAt;
++  if (outcome.disabled || outcome.needsKey) {
++    _cctvProviderCatalog.delete(id);
++    _cctvProviderState.set(id, outcome.needsKey
++      ? { state: 'needs-key', count: 0, error: `needs ${outcome.keyHelp || 'a developer key'} in ${outcome.needsKey}`, fetchedAt: null, fetchMs: null }
++      : { state: 'disabled', count: 0, error: '', fetchedAt: null, fetchMs: null });
++  } else if (Array.isArray(outcome.cameras) && outcome.cameras.length) {
++    _cctvProviderCatalog.set(id, outcome.cameras);
++    _cctvProviderState.set(id, { state: 'ok', count: outcome.cameras.length, error: outcome.error || '', fetchedAt: new Date().toISOString(), fetchMs });
++  } else {
++    const reason = outcome.error || 'no cameras returned';
++    const kept = _cctvProviderCatalog.get(id);
++    _cctvProviderState.set(id, kept?.length
++      ? { state: 'stale', count: kept.length, error: `refresh failed (${reason}); serving the last ${kept.length}`, fetchedAt: prev?.fetchedAt ?? null, fetchMs }
++      : { state: 'failed', count: 0, error: reason, fetchedAt: null, fetchMs });
++  }
++  rebuildCctvFullCatalog();
++}
++
++/**
++ * SOLOMON: load one registry provider (src/solomon/cameraRegistry.js) from its official open-data catalog.
++ * The catalog URL is the provider's declared one (CCTV_EGRESS_PREFIXES); redirects are refused so a
++ * catalog can never pull this server to another host; a developer key, when the API needs one, comes from
++ * the environment and is redacted from every recorded error.
++ */
++async function loadRegistryProvider(providerDef) {
++  const startedAt = Date.now();
++  const request = catalogRequest(providerDef, process.env);
++  if (request?.needsKey) {
++    recordCctvProvider(providerDef.id, startedAt, { needsKey: request.needsKey, keyHelp: request.keyHelp });
++    return;
++  }
++  const redact = (text) => (request?.redact ? String(text).split(request.redact).join('<key>') : String(text));
++  try {
++    if (!request || !isAllowedCctvUrl(request.url)) throw new Error('catalog URL outside the CCTV egress allowlist');
++    const resp = await fetch(request.url, {
++      headers: request.headers,
++      redirect: 'error',
++      signal: AbortSignal.timeout(providerDef.catalog.timeoutMs || CCTV_SOURCE_FETCH_TIMEOUT_MS),
++    });
++    if (!resp.ok) {
++      recordCctvProvider(providerDef.id, startedAt, { error: `HTTP ${resp.status}` });
++      return;
++    }
++    const body = request.format === 'xml' ? await resp.text() : await resp.json();
++    const { cameras, dropped } = parseProviderCatalog(providerDef, body);
++    console.log(`[CCTV] Loaded ${providerDef.name} camera sources: ${cameras.length}${dropped ? ` (${dropped} dropped: no coordinates or a frame outside the agency's hosts)` : ''}`);
++    recordCctvProvider(providerDef.id, startedAt, { cameras, error: cameras.length ? '' : 'catalog parsed to 0 cameras (format changed?)' });
++  } catch (error) {
++    const message = redact(error?.name === 'TimeoutError' ? `timed out after ${providerDef.catalog.timeoutMs || CCTV_SOURCE_FETCH_TIMEOUT_MS} ms` : error?.message || error);
++    console.warn(`[CCTV] ${providerDef.name} catalog failed:`, message);
++    recordCctvProvider(providerDef.id, startedAt, { error: message });
++  }
++}
+ 
+ /**
+  * Coerce a value to a finite number, returning fallback if NaN/Infinity.
+@@ -3816,16 +3922,21 @@
+  */
+ async function loadAustinSourcesFromOpenData() {
+   const endpoint = process.env.CCTV_AUSTIN_ROWS_URL || DEFAULT_AUSTIN_ROWS_URL;
++  const startedAt = Date.now();
+   try {
+     const resp = await fetch(endpoint, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(CCTV_SOURCE_FETCH_TIMEOUT_MS) });
+     if (!resp.ok) {
+       console.warn('[CCTV] Austin source download failed:', resp.status);
++      recordCctvProvider('austin', startedAt, { error: `HTTP ${resp.status}` });
+       return [];
+     }
+     const payload = await resp.json();
+     const columns = Array.isArray(payload?.meta?.view?.columns) ? payload.meta.view.columns : [];
+     const rows = Array.isArray(payload?.data) ? payload.data : [];
+-    if (!columns.length || !rows.length) return [];
++    if (!columns.length || !rows.length) {
++      recordCctvProvider('austin', startedAt, { error: 'empty dataset' });
++      return [];
++    }
+ 
+     const cameras = [];
+     for (const row of rows) {
+@@ -3872,6 +3983,7 @@
+     }
+ 
+     const unique = Array.from(new Map(cameras.map((camera) => [camera.id, camera])).values());
++    recordCctvProvider('austin', startedAt, { cameras: unique });
+     const maxRaw = Number(process.env.CCTV_AUSTIN_MAX_SOURCES || DEFAULT_AUSTIN_MAX_SOURCES);
+     const maxCount = Number.isFinite(maxRaw) ? Math.max(8, Math.min(300, Math.floor(maxRaw))) : DEFAULT_AUSTIN_MAX_SOURCES;
+     const prioritized = prioritizeSources(unique, maxCount, [AUSTIN_DOWNTOWN]);
+@@ -3883,6 +3995,7 @@
+     return prioritized;
+   } catch (error) {
+     console.warn('[CCTV] Austin source download error:', error?.message || error);
++    recordCctvProvider('austin', startedAt, { error: String(error?.message || error) });
+     return [];
+   }
+ }
+@@ -3904,7 +4017,11 @@
+     .split(',')
+     .map((token) => Number(token.trim()))
+     .filter((n) => Number.isInteger(n) && n >= 1 && n <= 12);
+-  if (!districts.length) return [];
++  const startedAt = Date.now();
++  if (!districts.length) {
++    recordCctvProvider('caltrans', startedAt, { disabled: true });
++    return [];
++  }
+ 
+   const settled = await Promise.allSettled(
+     districts.map(async (district) => {
+@@ -3982,6 +4099,10 @@
+     }
+   }
+ 
++  const failedDistricts = settled
++    .filter((result) => result.status !== 'fulfilled')
++    .map((result) => String(result.reason?.message || result.reason));
++  recordCctvProvider('caltrans', startedAt, { cameras, error: failedDistricts.length ? `unavailable: ${failedDistricts.join('; ')}` : '' });
+   const maxRaw = Number(process.env.CCTV_CALTRANS_MAX_SOURCES || DEFAULT_CALTRANS_MAX_SOURCES);
+   const maxCount = Number.isFinite(maxRaw) ? Math.max(8, Math.min(600, Math.floor(maxRaw))) : DEFAULT_CALTRANS_MAX_SOURCES;
+   const prioritized = prioritizeSources(cameras, maxCount, CALTRANS_ANCHORS);
+@@ -4000,16 +4121,21 @@
+  * @returns {Promise<Array<object>>} Normalized camera source objects.
+  */
+ async function loadTflSourcesFromOpenData() {
++  const startedAt = Date.now();
+   try {
+     const appKey = String(process.env.TFL_APP_KEY || '').trim();
+     const url = appKey ? `${TFL_JAMCAM_URL}?app_key=${encodeURIComponent(appKey)}` : TFL_JAMCAM_URL;
+     const resp = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(CCTV_SOURCE_FETCH_TIMEOUT_MS) });
+     if (!resp.ok) {
+       console.warn('[CCTV] TfL JamCam download failed:', resp.status);
++      recordCctvProvider('tfl', startedAt, { error: `HTTP ${resp.status}` });
+       return [];
+     }
+     const places = await resp.json();
+-    if (!Array.isArray(places)) return [];
++    if (!Array.isArray(places)) {
++      recordCctvProvider('tfl', startedAt, { error: 'unexpected response' });
++      return [];
++    }
+ 
+     const cameras = [];
+     for (const place of places) {
+@@ -4054,6 +4180,7 @@
+       });
+     }
+ 
++    recordCctvProvider('tfl', startedAt, { cameras });
+     const maxRaw = Number(process.env.CCTV_TFL_MAX_SOURCES || DEFAULT_TFL_MAX_SOURCES);
+     const maxCount = Number.isFinite(maxRaw) ? Math.max(8, Math.min(600, Math.floor(maxRaw))) : DEFAULT_TFL_MAX_SOURCES;
+     const prioritized = prioritizeSources(cameras, maxCount, [LONDON_CENTER]);
+@@ -4061,6 +4188,7 @@
+     return prioritized;
+   } catch (error) {
+     console.warn('[CCTV] TfL JamCam download error:', error?.message || error);
++    recordCctvProvider('tfl', startedAt, { error: String(error?.message || error) });
+     return [];
+   }
+ }
+@@ -4145,7 +4273,21 @@
+   let fromAustin = [];
+   let fromCaltrans = [];
+   let fromTfl = [];
++  _cctvConfiguredSources = [...fromFile, ...fromEnv];
+   if (needsLiveSources) {
++    // SOLOMON: a provider that has never loaded reports 'loading' (not "no cameras") while this runs.
++    for (const p of CCTV_PROVIDERS) {
++      if (!_cctvProviderState.has(p.id)) _cctvProviderState.set(p.id, { state: 'loading', count: 0, error: '', fetchedAt: null, fetchMs: null });
++    }
++    // SOLOMON: the registry's own providers (WSDOT, NYC DOT, AZ511, HK TD, NZTA, Digitraffic, DriveBC,
++    // Toronto, Singapore LTA, Vegagerðin) load alongside and land one by one — they only feed /near and
++    // frame lookups, so the globe's /sources never waits on them. One run at a time.
++    if (!_cctvRegistryInflight) {
++      _cctvRegistryInflight = Promise.allSettled(REGISTRY_LOADED_PROVIDERS.map((p) => loadRegistryProvider(p)))
++        .finally(() => { _cctvRegistryInflight = null; });
++    }
++    const packStartedAt = Date.now();
++    if (!tflEnabled) recordCctvProvider('tfl', packStartedAt, { disabled: true });
+     const [austinResult, caltransResult, tflResult] = await Promise.allSettled([
+       loadAustinSourcesFromOpenData(),
+       loadCaltransSourcesFromOpenData(),
+@@ -4154,6 +4296,12 @@
+     fromAustin = austinResult.status === 'fulfilled' ? austinResult.value : [];
+     fromCaltrans = caltransResult.status === 'fulfilled' ? caltransResult.value : [];
+     fromTfl = tflResult.status === 'fulfilled' ? tflResult.value : [];
++    // SOLOMON: a loader that threw before recording its outcome is a failed provider, never a silent one.
++    [['austin', austinResult], ['caltrans', caltransResult], ['tfl', tflResult]].forEach(([id, result]) => {
++      if (result.status !== 'fulfilled') recordCctvProvider(id, packStartedAt, { error: String(result.reason?.message || result.reason) });
++    });
++  } else {
++    for (const p of CCTV_PROVIDERS) recordCctvProvider(p.id, Date.now(), { disabled: true });
+   }
+   // Live sources first so file/env overrides win on duplicate IDs (Map last-write).
+   const merged = [...fromAustin, ...fromCaltrans, ...fromTfl, ...fromFile, ...fromEnv];
+@@ -4183,6 +4331,10 @@
+     // which (with single-flight) bounds load on a persistently-down upstream.
+     console.warn(`[CCTV] source refresh returned empty; serving ${_cctvSourceCache.length} stale cameras`);
+   }
++  // SOLOMON: the uncut catalog — every pack in full (a pack whose refresh failed keeps its last good
++  // catalog) + the file/env sources, which win on duplicate ids exactly as they do above.
++  rebuildCctvFullCatalog();
++  console.log(`[CCTV] Spatial registry: ${_cctvFullCatalog.length} cameras (${[..._cctvProviderState].map(([id, s]) => `${id} ${s.state} ${s.count}`).join(', ')})`);
+   _cctvSourceCacheAt = Date.now();
+   return _cctvSourceCache;
+ }
+@@ -4374,6 +4526,7 @@
+ export async function fetchCctvImageFromUpstream(url, {
+   fetchImpl = fetch,
+   timeoutMs = CCTV_FRAME_FETCH_TIMEOUT_MS,
++  sniff = false,
+ } = {}) {
+   if (!url || !/^https?:\/\//i.test(url)) return null;
+   const controller = new AbortController();
+@@ -4385,12 +4538,26 @@
+       headers: { 'User-Agent': 'gods-eye-view-cctv-proxy/1.0' },
+       signal: controller.signal,
+     });
+-    const contentType = upstream.headers.get('content-type') || '';
+-    if (!upstream.ok || !contentType.startsWith('image/')) return null;
++    let contentType = upstream.headers.get('content-type') || '';
++    // SOLOMON: when the agency's own Last-Modified says when the frame was taken, pass it on so the place
++    // view can label an old frame "not current" instead of live.
++    const lastModified = Date.parse(upstream.headers.get('last-modified') || '');
++    const observedAt = Number.isFinite(lastModified) ? new Date(lastModified).toISOString() : null;
++    if (!upstream.ok) return null;
++    if (!contentType.startsWith('image/')) {
++      // SOLOMON: `sniff` (registry providers that serve real JPEG/PNG frames as application/octet-stream,
++      // e.g. data.gov.sg) accepts the body only when its magic bytes ARE an image.
++      if (!sniff || !/^application\/octet-stream\b/i.test(contentType)) return null;
++      const body = Buffer.from(await upstream.arrayBuffer());
++      const magic = body.subarray(0, 4).toString('hex');
++      contentType = magic.startsWith('ffd8ff') ? 'image/jpeg' : magic === '89504e47' ? 'image/png' : '';
++      return contentType ? { ok: true, body, contentType, observedAt } : null;
++    }
+     return {
+       ok: true,
+       body: Buffer.from(await upstream.arrayBuffer()),
+       contentType,
++      observedAt,
+     };
+   } catch {
+     return null;
+@@ -4493,10 +4660,35 @@
+     configureServer(server) {
+       server.middlewares.use('/api/cctv', async (req, res) => {
+         try {
+-          const sources = await getCctvSources();
+-          const sourceById = new Map(sources.map((source) => [source.id, source]));
+           const url = new URL(req.url || '/', 'http://localhost');
+ 
++          // SOLOMON: GET /near (cameras near one point, from every provider's FULL catalog) and GET
++          // /providers (per-provider state) — src/solomon/cameraRegistry.js. `wait` bounds how long a cold
++          // registry may hold the answer; past it, providers still loading are reported as 'loading'.
++          if (url.pathname === '/near' || url.pathname === '/providers') {
++            const query = url.pathname === '/near' ? parseNearQuery(url.searchParams) : null;
++            if (url.pathname === '/near' && !query) {
++              res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
++              res.end(JSON.stringify({ ok: false, error: 'lat and lon are required' }));
++              return;
++            }
++            const refresh = getCctvSources();
++            if (query?.waitMs) await Promise.race([refresh, new Promise((resolve) => { setTimeout(resolve, query.waitMs); })]);
++            else await refresh;
++            const body = query
++              ? camerasNear(_cctvFullCatalog, _cctvProviderState, query)
++              : { ok: true, providers: providerRows(_cctvProviderState), totalCameras: _cctvFullCatalog.length };
++            res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
++            res.end(JSON.stringify(body));
++            return;
++          }
++
++          const sources = await getCctvSources();
++          // SOLOMON: ids resolve against the FULL catalog too, so a camera /near found outside the globe's
++          // capped list still gets its real frame (not the synthetic placeholder).
++          const cappedById = new Map(sources.map((source) => [source.id, source]));
++          const sourceById = { get: (id) => cappedById.get(id) ?? _cctvFullById.get(id) };
++
+           if (url.pathname === '/sources') {
+             const body = {
+               sources: sources.map((source) => ({
+@@ -4633,7 +4825,12 @@
+             source?.snapshotUrl
+             || (!isVideoFeedType(normalizeFeedType(source?.feedType)) ? source?.url : '');
+ 
+-          const upstreamImage = await fetchCctvImageFromUpstream(upstreamCandidate);
++          // SOLOMON: a registry provider's camera is fetched only inside the CCTV egress allowlist
++          // (src/solomon/cameraRegistry.js CCTV_EGRESS_PREFIXES) — never a host its catalog did not declare.
++          const registryProvider = CCTV_PROVIDERS.find((p) => p.id === source?.providerId) || null;
++          const upstreamImage = registryProvider && !isAllowedCctvUrl(upstreamCandidate)
++            ? null
++            : await fetchCctvImageFromUpstream(upstreamCandidate, { sniff: registryProvider?.sniffFrames === true });
+           if (upstreamImage?.ok) {
+             setHealth(cameraId, {
+               status: 'ok',
+@@ -4645,6 +4842,7 @@
+               'Content-Type': upstreamImage.contentType,
+               'Cache-Control': 'no-store',
+               'X-CCTV-Source': 'upstream-image',
++              ...(upstreamImage.observedAt ? { 'X-CCTV-Observed-At': upstreamImage.observedAt } : {}),
+             });
+             res.end(upstreamImage.body);
+             return;

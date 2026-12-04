@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "muse",
+  "vendor": "Meta (Meta Superintelligence Labs)",
+  "family": "Muse Glimmer 30B — open-weight (Apache 2.0) agentic multimodal model with a 2B perception encoder and a DFlash drafter; 18-19 GB at 4-bit, so it needs a 24 GB+ node, not the 8 GB home base",
+  "kind": "local-open",
+  "reachableFromSolomon": "planned",
+  "updated": "2026-09-30",
+  "triggerWords": [
+    {
+      "phrase": "When a tool call fails, read the error, say what went wrong, and try a different approach before giving up.",
+      "effect": "invokes the trained failure-recovery behavior (diagnose and retry instead of halting) in words Solomon can audit",
+      "when": "multi-step tool-using tasks where an API or command can fail"
+    },
+    {
+      "phrase": "Respond ONLY in English. Do not use any other language.",
+      "effect": "pins the output language for the deliverable",
+      "when": "any English deliverable"
+    },
+    {
+      "phrase": "Return ONLY a JSON object. No markdown, no code fences, no commentary. (JSON)",
+      "effect": "primes JSON-only output when no grammar can be attached",
+      "when": "you will parse the output"
+    },
+    {
+      "phrase": "If the data is missing or you are unsure, output UNKNOWN — do not fabricate.",
+      "effect": "a sanctioned non-answer that cuts confabulation on a mid-size local model",
+      "when": "factual lookups and extraction"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System prompt = role + rules",
+      "kind": "prompting",
+      "how": "durable role, language and format contract in the system message; the user turn carries only the task",
+      "whenToUse": "always"
+    },
+    {
+      "name": "Controllable effort",
+      "kind": "reasoning",
+      "how": "pick a lower reasoning strength for routine turns and a higher one for planning; Meta documents selectable strengths for the quality/speed trade",
+      "whenToUse": "every call — match effort to the task shape"
+    },
+    {
+      "name": "Bounded agent loop with failure recovery",
+      "kind": "agentic",
+      "how": "let it plan, call tools, and recover from failed calls, but cap retries per step and have Solomon run a real check after each step",
+      "whenToUse": "long-running local workflows — the job it was built for"
+    },
+    {
+      "name": "Schema-exact tool calling",
+      "kind": "tool",
+      "how": "pass typed tools through Ollama's tool-calling API; Solomon executes every call, the model only proposes",
+      "whenToUse": "the task needs real data or an action Solomon exposes"
+    },
+    {
+      "name": "Screen, chart and document reading",
+      "kind": "creation",
+      "how": "send interleaved text and images (screenshots, charts, scanned documents) to the perception encoder in the same turn",
+      "whenToUse": "desktop-agent and evidence tasks that need to see the screen, locally with no egress"
+    },
+    {
+      "name": "Grammar-constrained JSON",
+      "kind": "structured",
+      "how": "Ollama format=<json-schema> on the chat call so tokens cannot leave the shape",
+      "whenToUse": "any machine-parsed output"
+    },
+    {
+      "name": "Grounding contract + cross-check",
+      "kind": "grounding",
+      "how": "inline citation per claim, UNKNOWN when unsupported; Solomon verifies and cross-checks against a stronger brain",
+      "whenToUse": "any answer with real-world claims"
+    }
+  ],
+  "features": [
+    {
+      "name": "Ollama local tags",
+      "howToInvoke": "ollama pull muse-glimmer:30b (18 GB) or muse-glimmer:30b-mlx (19 GB, Apple Silicon); 128K context, text+image input",
+      "maximizes": "a local agent brain with zero egress on a node that has the memory",
+      "availableVia": "local"
+    },
+    {
+      "name": "DFlash speculative decoding",
+      "howToInvoke": "run with the companion drafter model; Meta reports 1.5x on M4-Max, 1.8x on M5-Max, 3.1x on an RTX 5090",
+      "maximizes": "tokens per second on supported hardware",
+      "availableVia": "local"
+    },
+    {
+      "name": "Perception encoder (2B)",
+      "howToInvoke": "attach images in the chat messages alongside text",
+      "maximizes": "screenshot, chart and document understanding without a separate vision model",
+      "availableVia": "local"
+    },
+    {
+      "name": "Apache 2.0 weights",
+      "howToInvoke": "Hugging Face meta-models/Muse-Glimmer-30B",
+      "maximizes": "commercial use, fine-tuning and redistribution with no license gate",
+      "availableVia": "local"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "oom-on-small-host",
+      "symptom": "on an 8 GB host the 18-19 GB weights swap and thrash, or the load never finishes",
+      "detect": {
+        "kind": "manual",
+        "note": "host unified memory below 24 GB, or a load that exceeds the lane's cold-start budget"
+      },
+      "workaround": "do not load it on the home base; route to a 24 GB+ node, or use qwen3:1.7b locally and the overflow lane for heavy turns"
+    },
+    {
+      "id": "retry-spiral",
+      "symptom": "the trained retry-on-failure behavior keeps trying variants of a step that cannot succeed",
+      "detect": {
+        "kind": "manual",
+        "note": "the same step fails more than the per-step retry cap"
+      },
+      "workaround": "cap retries per step in the packet, stop on the cap, and return the real failure output to Solomon"
+    },
+    {
+      "id": "empty-or-stall",
+      "symptom": "no tokens before the deadline — usually a cold load",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output after trimming"
+      },
+      "workaround": "warm the model before the turn, raise the deadline for the first call, and fall back to a smaller local model"
+    },
+    {
+      "id": "json-in-prose",
+      "symptom": "wraps JSON in prose or ``` fences",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "attach Ollama format=<json-schema>, validate, and re-run on mismatch"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "plausible but false facts or invented sources",
+      "detect": {
+        "kind": "source-verify",
+        "note": "every factual claim and citation is checked by Solomon's source verifier"
+      },
+      "workaround": "keep sources UNVERIFIED until fetched; cross-check anything that matters with a second brain"
+    }
+  ],
+  "determinism": {
+    "modelPins": ["muse-glimmer:30b", "muse-glimmer:30b-mlx"],
+    "temperature": "temperature 0 with a fixed seed in the Ollama options for repeatable runs",
+    "structuredOutput": "Ollama format=<json-schema> — decode-time schema enforcement; validate and reject on mismatch",
+    "consistencyStrategy": "pin the tag and effort per task shape, gate each step with a real check, and cross-check factual claims against a stronger brain"
+  },
+  "sources": [
+    { "title": "Meta — Introducing Muse Glimmer: An Open Agentic Model That Runs on Your Device", "url": "https://research.meta.ai/blog/introducing-muse-glimmer-open-agentic-model" },
+    { "title": "Ollama — muse-glimmer (tags, sizes, context)", "url": "https://ollama.com/library/muse-glimmer" },
+    { "title": "InfoQ — Meta open-sources Muse Glimmer, a 30B local agentic model", "url": "https://www.infoq.com/news/2026/08/meta-muse-glimmer/" },
+    { "title": "Neowin — Muse Glimmer, a 30B open agentic model that runs locally on PCs", "url": "https://www.neowin.net/news/meta-releases-muse-glimmer-a-30b-open-agentic-ai-model-that-runs-locally-on-pcs/" }
+  ]
+}

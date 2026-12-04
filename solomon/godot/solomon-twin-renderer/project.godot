@@ -1,0 +1,28 @@
+; Solomon Twin Renderer — Godot project.
+; Bounded role: Digital Twin / evidence visualization renderer and simulation
+; runtime. NOT Solomon's reasoning authority, evidence store, or audit ledger.
+; Deterministic capture settings are fixed here; the adapter passes --resolution.
+
+config_version=5
+
+[application]
+
+config/name="Solomon Twin Renderer"
+config/description="Governed Digital Twin / evidence visualization renderer for Solomon."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/size/resizable=false
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+textures/canvas_textures/default_texture_filter=1
+
+[application_settings]
+
+; Determinism: fixed locale, no animation autoplay, stable ordering enforced in script.

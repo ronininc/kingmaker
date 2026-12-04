@@ -1,0 +1,64 @@
+{
+  "name": "open-harness",
+  "description": "Routine work on $0 models first (models on this machine, then approved free tiers), frontier models only as fallback; hard work stays on frontier models and off untrusted providers.",
+  "classes": {
+    "quick": {
+      "prefer": [
+        "fast",
+        "coding"
+      ],
+      "costFirst": true,
+      "allowLocal": true,
+      "billingOrder": [
+        "local",
+        "free",
+        "subscription",
+        "metered"
+      ]
+    },
+    "code": {
+      "prefer": [
+        "coding",
+        "balanced"
+      ],
+      "costFirst": true,
+      "allowLocal": true,
+      "billingOrder": [
+        "local",
+        "free",
+        "subscription",
+        "metered"
+      ]
+    },
+    "compaction": {
+      "prefer": [
+        "long-context",
+        "fast"
+      ],
+      "costFirst": true,
+      "allowLocal": true,
+      "billingOrder": [
+        "local",
+        "free",
+        "subscription",
+        "metered"
+      ]
+    },
+    "hard": {
+      "prefer": [
+        "frontier",
+        "reasoning"
+      ],
+      "requireTags": [
+        "frontier"
+      ],
+      "trustedOnly": true,
+      "billingOrder": [
+        "subscription",
+        "metered",
+        "free",
+        "local"
+      ]
+    }
+  }
+}

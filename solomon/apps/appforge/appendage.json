@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "solomon-appendage-v1",
+  "id": "ronin-app-forge",
+  "name": "Ronin App Forge",
+  "category": "app-generation",
+  "tier": "GOVERNED_CONFIRMATION_REQUIRED",
+  "description": "Plans an app-spec from a plain-language brief, generates a runnable single-page CRUD app, and packages it as a downloadable zip + static preview.",
+  "transport": {
+    "kind": "async-job-loopback",
+    "baseUrlEnv": "APPFORGE_BASE_URL",
+    "defaultBaseUrl": "http://127.0.0.1:8010",
+    "healthPath": "/healthz"
+  },
+  "auth": { "type": "session-cookie", "cookieName": "appforge_session", "secretRef": "sealed:appforge-session-secret", "entitlement": "active-subscription" },
+  "standalone": true,
+  "functions": [
+    {
+      "functionId": "create-app-build",
+      "summary": "Generate and package a runnable app from a plain-language prompt.",
+      "method": "POST",
+      "path": "/builds",
+      "mode": "write",
+      "risk": "GOVERNED_CONFIRMATION_REQUIRED",
+      "input": { "prompt": "string (>=8)" },
+      "job": {
+        "pollPath": "GET /builds/{id}",
+        "terminalStates": ["done", "error"],
+        "artifacts": ["GET /builds/{id}/app-spec.json", "GET /builds/{id}/download", "GET /builds/{id}/preview"]
+      },
+      "evidence": ["build steps[] (honest per-stage log)", "plan_source (model vs heuristic)", "validated app-spec"],
+      "notes": "A generated artifact is untrusted output; a governed caller must never auto-deploy it without confirmation."
+    }
+  ]
+}

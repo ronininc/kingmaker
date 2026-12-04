@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solomon.ronin/contracts/godot-twin-renderer/render-result-1.0.0.json",
+  "title": "Solomon Twin Renderer — Render Result Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "requestId", "runId", "missionId", "projectTwinId", "twinVersion",
+    "status", "authority", "engine", "startedAt", "completedAt", "durationMs",
+    "inputHash", "sceneHash", "configurationHash", "artifacts", "events"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "requestId": { "type": "string", "minLength": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "missionId": { "type": "string", "minLength": 1 },
+    "projectTwinId": { "type": "string", "minLength": 1 },
+    "twinVersion": { "type": "integer", "minimum": 0 },
+    "status": { "enum": ["COMPLETED", "DEGRADED", "FAILED"] },
+    "authority": { "enum": ["DERIVED_VISUALIZATION", "SIMULATED", "RECONSTRUCTION", "DEGRADED"] },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "Godot" },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "startedAt": { "type": "string", "minLength": 1 },
+    "completedAt": { "type": "string", "minLength": 1 },
+    "durationMs": { "type": "number", "minimum": 0 },
+    "inputHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "sceneHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "configurationHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "simulationSeed": { "type": ["integer", "null"] },
+    "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifact" } },
+    "events": { "type": "array", "items": { "type": "object" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "errors": { "type": "array", "items": { "type": "string" } },
+    "degradedCapabilities": { "type": "array", "items": { "type": "string" } },
+    "proof": { "type": "object" }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "artifactType", "filename", "mimeType", "byteSize", "sha256", "authority"],
+      "properties": {
+        "artifactId": { "type": "string", "minLength": 1 },
+        "artifactType": { "enum": ["overview_image", "anchor_focus_image", "result_manifest", "event_log", "frame_sequence", "video", "media_manifest"] },
+        "filename": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[A-Za-z0-9._-]+$" },
+        "mimeType": { "type": "string", "minLength": 1 },
+        "byteSize": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "authority": { "enum": ["DERIVED_VISUALIZATION", "SIMULATED", "RECONSTRUCTION", "DEGRADED"] },
+        "sceneVersion": { "type": "integer" },
+        "engineVersion": { "type": "string" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "frameCount": { "type": "integer" },
+        "durationMs": { "type": "number" },
+        "redaction": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED", "REDACTED"] },
+        "evidencePacketRefs": { "type": "array", "items": { "type": "string" } },
+        "twinObjectRefs": { "type": "array", "items": { "type": "string" } },
+        "anchorRefs": { "type": "array", "items": { "type": "string" } },
+        "captureParameters": { "type": "object" }
+      }
+    }
+  }
+}

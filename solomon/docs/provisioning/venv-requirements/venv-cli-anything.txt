@@ -1,0 +1,4 @@
+# python: 3.13
+# Solomon owns the authority boundary. Once Solomon authorizes a workflow,
+# CLI-Anything may use its full downstream harness surface without a second gate.
+cli-anything-hub==0.4.1

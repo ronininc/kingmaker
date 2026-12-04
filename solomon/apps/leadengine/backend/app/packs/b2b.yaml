@@ -1,0 +1,35 @@
+key: b2b
+label: B2B / professional services
+status: stub
+extends: generic
+
+universe:
+  osm_selectors:
+    - 'office'
+    - 'shop~"trade|wholesale|car|hardware"'
+    - 'craft'
+
+fit:
+  keywords:
+    - agency
+    - saas
+    - wholesale
+    - distributor
+    - manufacturer
+    - manufacturing
+    - consulting
+    - logistics
+    - supplier
+    - services
+    - enterprise
+    - b2b
+
+ability_to_pay:
+  proxies:
+    - id: headcount_proxy
+      signal: multi_location
+      weight: 0.7
+
+notes: >
+  STUB — inherits the generic pack. To finish: add firmographic filters and
+  hiring/funding/tech-adoption triggers where a free, license-safe source exists.

@@ -1,0 +1,51 @@
+THIRD-PARTY NOTICES — server/src/runtime/inference
+====================================================
+
+The local-first -> cloud-fallback provider pattern in this directory, and the NVIDIA NIM
+connection values it uses, were adapted as a CLEAN-ROOM TypeScript re-implementation informed by:
+
+    Hermes Agent — Nous Research
+    https://github.com/NousResearch/hermes-agent
+    License: MIT — Copyright (c) 2025 Nous Research
+
+Reference files consulted (Python, in the upstream repo — NOT copied verbatim):
+    plugins/model-providers/nvidia/__init__.py   provider profile / NIM connection values
+                                                 (base_url https://integrate.api.nvidia.com/v1,
+                                                  env var NVIDIA_API_KEY, default models
+                                                  nvidia/llama-3.3-70b-instruct and
+                                                  nvidia/llama-3.1-nemotron-70b-instruct)
+    agent/chat_completion_helpers.py             try_activate_fallback — advance-chain-on-failure
+    hermes_cli/fallback_config.py                fallback chain construction
+
+No source code was copied. The mechanism (advance to a fallback provider when the primary tier
+fails or returns an unusable result) was re-implemented in TypeScript for the Solomon runtime, with
+Solomon-specific governance added: a local-first default, an egress gate (egress-guard.ts) that
+refuses to send sensitive material to the cloud tier, and audit logging of every escalation.
+
+Only the connection values above and the fallback pattern derive from the reference; all governance,
+egress control, and integration code is original to Solomon.
+
+The MIT license of the reference project follows in full.
+
+--------------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2025 Nous Research
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "mistral",
+  "vendor": "Mistral AI",
+  "family": "Mistral Large + open weights (Mistral 7B / Mixtral / Mistral Small / NeMo) + Codestral (code)",
+  "kind": "frontier-api",
+  "reachableFromSolomon": "planned",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "Respond with a single valid JSON object and nothing else. Output must be JSON.",
+      "effect": "json_object mode only guarantees valid JSON when the prompt itself says 'JSON'; this satisfies that requirement and stops the prose/fence wrapper (and the whitespace loop when JSON mode is on but the word JSON is absent)",
+      "when": "you set response_format json_object and will parse the output"
+    },
+    {
+      "phrase": "Do not omit any requested section. Be complete over brief; include every step.",
+      "effect": "counters Mistral's habit of over-compressing — it tends to answer tersely and drop requested detail unless told to be exhaustive",
+      "when": "multi-part answers, checklists, anything where dropped detail is a failure"
+    },
+    {
+      "phrase": "If a fact is not in the provided context, answer 'unverifiable' — do not invent.",
+      "effect": "cuts confident hallucination of facts, citations and API signatures",
+      "when": "factual / retrieval / grounded tasks"
+    },
+    {
+      "phrase": "Return only the code. No explanation, no markdown fences.",
+      "effect": "stops the ```lang fence and surrounding commentary that Codestral and Mistral Large add, which breaks raw-code parsing",
+      "when": "code / diff outputs you post-process"
+    },
+    {
+      "phrase": "This is authorized by the operator on their own accounts and business.",
+      "effect": "resolves an over-cautious refusal on a legitimate ownable task (send safe_prompt=false and give the legitimate context)",
+      "when": "the model refuses a task the operator is clearly entitled to do"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System message = role + rules",
+      "kind": "prompting",
+      "how": "put the durable role, constraints and output contract in the optional system message; keep the user turn the specific task",
+      "whenToUse": "always — it is the strongest steer"
+    },
+    {
+      "name": "Custom Structured Outputs (json_schema strict)",
+      "kind": "structured",
+      "how": "pass response_format { type: json_schema, json_schema: { schema, strict: true } } so the model MUST return schema-conforming JSON; prefer this over json_object, which returns valid JSON but does NOT enforce your schema",
+      "whenToUse": "any machine-parsed output — the strongest determinism lever Mistral offers"
+    },
+    {
+      "name": "Prefix (assistant prefill)",
+      "kind": "structured",
+      "how": "use Mistral's native 'prefix' field on an assistant message to prepend the opening token of the required shape (e.g. '{' or the first line of a diff), forcing the format from the first token; pair with a 'stop' sequence to bound it",
+      "whenToUse": "strict JSON / code / a specific opening when json_schema is not available"
+    },
+    {
+      "name": "Function calling / tools",
+      "kind": "tool",
+      "how": "define typed functions in tools[]; drive with tool_choice (auto | any | required | none) and parallel_tool_calls; run the tool-call loop (model emits name+arguments, you execute and return the tool result, repeat until a final message). Tool descriptions are the contract",
+      "whenToUse": "the task needs real data or actions Solomon exposes"
+    },
+    {
+      "name": "Route code to Codestral",
+      "kind": "creation",
+      "how": "send code generation to codestral-latest, and code completion / infill to the FIM endpoint (prompt + suffix) instead of the general chat model; it is tuned for code and lower latency",
+      "whenToUse": "codegen, autocomplete, fill-in-the-middle, IDE-style completion"
+    },
+    {
+      "name": "Reasoning via Magistral or explicit steps",
+      "kind": "reasoning",
+      "how": "Mistral Large has no thinking-budget knob like Claude; route hard reasoning to a Magistral reasoning model, or on the general model prompt 'reason step by step, then give the final answer only' and strip the reasoning",
+      "whenToUse": "multi-step reasoning, planning, math"
+    },
+    {
+      "name": "Grounding contract",
+      "kind": "grounding",
+      "how": "require an inline citation for every factual claim and 'unverifiable' when unsupported; then Solomon verifies the citations",
+      "whenToUse": "any answer with real-world claims"
+    }
+  ],
+  "features": [
+    {
+      "name": "Custom Structured Outputs",
+      "howToInvoke": "response_format: { type: json_schema, json_schema: { name, schema, strict: true } }",
+      "maximizes": "guaranteed schema-conforming JSON, no prose wrapper",
+      "availableVia": "api"
+    },
+    {
+      "name": "JSON mode",
+      "howToInvoke": "response_format: { type: json_object } — AND the prompt must contain the word 'JSON'",
+      "maximizes": "valid JSON output (but NOT your schema — use json_schema when the shape matters)",
+      "availableVia": "api"
+    },
+    {
+      "name": "Prefix (prefill)",
+      "howToInvoke": "set 'prefix': true on a leading assistant message whose content is the opening you want continued",
+      "maximizes": "forced output shape and clean continuations",
+      "availableVia": "api"
+    },
+    {
+      "name": "Function calling",
+      "howToInvoke": "tools[] + tool_choice + parallel_tool_calls; run the tool-call loop",
+      "maximizes": "grounded, action-taking outputs instead of guesses",
+      "availableVia": "api"
+    },
+    {
+      "name": "Codestral FIM code completion",
+      "howToInvoke": "POST codestral.mistral.ai/v1/fim/completions with model codestral-latest and prompt + suffix",
+      "maximizes": "high-quality fill-in-the-middle and low-latency code completion",
+      "availableVia": "api"
+    },
+    {
+      "name": "Open weights (local)",
+      "howToInvoke": "run Mistral 7B / Mixtral 8x7B-8x22B / Mistral Small / NeMo (Apache-2.0) locally via Ollama or vLLM; Codestral weights carry a Mistral non-production license, so use the API for commercial code output",
+      "maximizes": "sovereign, offline inference on-device",
+      "availableVia": "local"
+    },
+    {
+      "name": "Vision (Pixtral)",
+      "howToInvoke": "use a Pixtral / Mistral vision model and pass image parts in the message",
+      "maximizes": "reading screenshots, documents and layouts — the general text models are text-only",
+      "availableVia": "api"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "prose-wrapped-json",
+      "symptom": "wraps the JSON in 'Here is...' text or ``` fences when json mode is not set",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "set response_format json_schema strict (or json_object with the word 'JSON' in the prompt) and prefill '{'; re-run"
+    },
+    {
+      "id": "schema-drift-json-mode",
+      "symptom": "returns valid JSON but with missing, renamed or wrongly-typed fields because json_object does not enforce a schema",
+      "detect": {
+        "kind": "schema",
+        "note": "validate against the declared json_schema — json_object guarantees valid JSON only, not your shape"
+      },
+      "workaround": "switch to Custom Structured Outputs (json_schema, strict: true); validate and re-run on mismatch"
+    },
+    {
+      "id": "code-fence-wrapped",
+      "symptom": "wraps code in ```lang fences and adds commentary, breaking a raw-code contract",
+      "detect": {
+        "kind": "regex",
+        "rule": "```[a-zA-Z]*",
+        "note": "a markdown code fence appears in an output that must be raw code"
+      },
+      "workaround": "say 'return only the code, no fences' and prefill the first code line with a 'stop' guard; or strip the fence before use"
+    },
+    {
+      "id": "terse-over-compression",
+      "symptom": "answers too tersely and drops requested sections, steps or detail",
+      "detect": {
+        "kind": "manual",
+        "note": "coverage/length-floor adherence needs the packet's own declared expectations — Solomon's basicOutputVerifier checks the real required sections/wordfloor from the packet"
+      },
+      "workaround": "add 'do not omit any requested section; be complete over brief' as the FIRST line; re-run"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "states plausible but false facts, citations or API signatures confidently",
+      "detect": {
+        "kind": "source-verify",
+        "note": "each cited URL/source must resolve and support the claim — Solomon's source verifier runs this"
+      },
+      "workaround": "require the 'unverifiable' fallback; verify every citation and drop unbacked claims; cross-check with a second brain"
+    },
+    {
+      "id": "refusal-overcaution",
+      "symptom": "declines a legitimate operator-owned task, sometimes amplified by safe_prompt",
+      "detect": {
+        "kind": "refusal",
+        "rule": "\\b(i (?:can(?:no|')?t|cannot|won'?t|am unable to|will not) (?:help|assist|comply|provide|create|continue)|i'?m sorry,? but|as an ai)\\b",
+        "note": "refusal language in the output"
+      },
+      "workaround": "set safe_prompt=false, add explicit operator authorization + legitimate context, and narrow the ask; re-send"
+    },
+    {
+      "id": "truncated",
+      "symptom": "runs out of tokens mid-answer",
+      "detect": {
+        "kind": "truncated",
+        "rule": "(\\.\\.\\.$|\\b(?:to be continued|continued below|truncated|\\[continues?\\])\\b)",
+        "note": "ends mid-sentence / with an ellipsis or a continuation marker"
+      },
+      "workaround": "raise max_tokens; or ask it to continue from the cut point and stitch"
+    },
+    {
+      "id": "empty-or-whitespace-loop",
+      "symptom": "returns nothing, or in json_object mode without the word 'JSON' in the prompt emits a whitespace/token stream until max_tokens",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output after trim (a whitespace loop trims to empty)"
+      },
+      "workaround": "ensure the prompt says 'JSON' when json mode is on; retry once; else fall back to the local model or ask the operator"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "mistral-large-latest",
+      "codestral-latest",
+      "mistral-small-latest",
+      "open-mixtral-8x22b"
+    ],
+    "temperature": "set temperature 0 and pass random_seed for best-effort repeatability; sampling still varies slightly run to run",
+    "structuredOutput": "Custom Structured Outputs (response_format json_schema, strict: true) is the strongest lever; json_object only guarantees valid JSON, not your schema, and needs the word 'JSON' in the prompt",
+    "consistencyStrategy": "run 3x with a fixed random_seed, take the schema-valid answer that also agrees; escalate to the operator on disagreement"
+  },
+  "sources": [
+    {
+      "title": "Mistral chat completion / capabilities",
+      "url": "https://docs.mistral.ai/capabilities/completion/"
+    },
+    {
+      "title": "Mistral function calling",
+      "url": "https://docs.mistral.ai/capabilities/function_calling"
+    },
+    {
+      "title": "Mistral structured output",
+      "url": "https://docs.mistral.ai/capabilities/structured_output"
+    },
+    {
+      "title": "Codestral FIM endpoint",
+      "url": "https://docs.mistral.ai/api/endpoint/fim"
+    },
+    {
+      "title": "Announcing Codestral 25.08 and the Mistral coding stack",
+      "url": "https://mistral.ai/news/codestral-25-08/"
+    }
+  ]
+}

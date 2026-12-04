@@ -1,0 +1,172 @@
+{
+  "schema": "solomon.kb-manifest/v1",
+  "note": "Official knowledge-base shard manifest. Shards are BUILT on the machine from public-domain/open corpora (download \u2192 extract \u2192 index), so no publisher checksum exists offline: every sha256 is PENDING until the release machine pins them with `npm run kb:verify -- --capture-manifest installer/kb-manifest.json` from a known-good index. Until then kb:verify returns UNKNOWN (keep, with a warning) unless it finds a concrete difference. The shard list mirrors contracts/knowledge-fields.json.",
+  "hashModes": {
+    "sha256": "full-file SHA-256 (files <= 256 MiB)",
+    "sampled-sha256-v1": "SHA-256 over 'sampled-sha256-v1:<bytes>\\n' + first 4 MiB + 16 x 1 MiB blocks at floor(i*(size-1MiB)/15) + last 4 MiB (files > 256 MiB); see desktop/kb-verify.mjs"
+  },
+  "shards": [
+    {
+      "field": "software",
+      "file": "software.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "language",
+      "file": "language.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "primary-documents",
+      "file": "primary-documents.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "religion",
+      "file": "religion.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "classics",
+      "file": "classics.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "law",
+      "file": "law.db",
+      "optional": true,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "economics",
+      "file": "economics.db",
+      "optional": true,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "history",
+      "file": "history.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "world-history",
+      "file": "world-history.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "philosophy",
+      "file": "philosophy.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "engine-codegen",
+      "file": "engine-codegen.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "engine-titan",
+      "file": "engine-titan.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "engine-fabrication",
+      "file": "engine-fabrication.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "encyclopedia",
+      "file": "encyclopedia.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "agentic-engineering",
+      "file": "agentic-engineering.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "design",
+      "file": "design.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "game-design",
+      "file": "game-design.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    },
+    {
+      "field": "realtime-graphics",
+      "file": "realtime-graphics.db",
+      "optional": false,
+      "bytes": null,
+      "hashMode": null,
+      "sha256": "PENDING",
+      "ftsRows": null
+    }
+  ]
+}

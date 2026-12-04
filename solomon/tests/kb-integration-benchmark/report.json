@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-08-18T14:03:09.552Z",
+  "total": 15,
+  "accuracyPct": 100,
+  "precisionPct": 100,
+  "recallPct": 100,
+  "localGroundingRatePct": 53,
+  "failForwardRatePct": 100,
+  "avgLocalLatencyMs": 580,
+  "rows": [
+    {
+      "q": "what does Vitruvius say about the symmetry and proportion of a temple",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 29,
+      "failForward": false
+    },
+    {
+      "q": "what is the etymology of the word algorithm",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 753,
+      "failForward": false
+    },
+    {
+      "q": "what is the meaning of the word philosophy",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 173,
+      "failForward": false
+    },
+    {
+      "q": "what does Plato say about the theory of forms",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 327,
+      "failForward": false
+    },
+    {
+      "q": "who was Marcus Aurelius and what did he believe",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 1614,
+      "failForward": false
+    },
+    {
+      "q": "what does the book of Genesis say about the creation of the world",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 1439,
+      "failForward": false
+    },
+    {
+      "q": "explain the concept of the golden ratio in classical architecture",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 286,
+      "failForward": false
+    },
+    {
+      "q": "tell me about the philosophy of the Stoics",
+      "expect": "local",
+      "got": "local",
+      "ok": true,
+      "ms": 17,
+      "failForward": false
+    },
+    {
+      "q": "should I raise prices at my restaurant",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 869,
+      "failForward": true
+    },
+    {
+      "q": "what is the weather in phoenix today",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 593,
+      "failForward": true
+    },
+    {
+      "q": "how do I grow my instagram following",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 1146,
+      "failForward": true
+    },
+    {
+      "q": "what is the current price of bitcoin",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 1051,
+      "failForward": true
+    },
+    {
+      "q": "recommend a marketing strategy for my coffee shop",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 747,
+      "failForward": true
+    },
+    {
+      "q": "is it worth buying a new laptop right now",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 1432,
+      "failForward": true
+    },
+    {
+      "q": "what are the latest ai news this week",
+      "expect": "web",
+      "got": "web",
+      "ok": true,
+      "ms": 850,
+      "failForward": true
+    }
+  ]
+}

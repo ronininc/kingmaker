@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "notes": [
+    "Per-task routing. The router classifies each request (task class) and ranks the approved, verified models by the preferences below.",
+    "An explicitly chosen model is always honored; this policy only decides 'auto' requests and the order of failover candidates.",
+    "chains: an operator-set ordered list of model slugs for a class overrides the tag ranking (e.g. \"code\": [\"anthropic/claude-sonnet-5-5\", \"deepseek/deepseek-chat\"]).",
+    "Override this file per machine at <SMR_HOME>/routing-policy.json.",
+    "hard: an instruction matching any hardSignals pattern (architecture, governance, money, credentials, outreach, production) is a hard task; it ranks frontier models first and never auto-routes to an untrusted provider.",
+    "Presets: `smr policy preset open-harness` sends routine classes to local and free-tier models first (cost-first) and keeps hard work on frontier models."
+  ],
+  "classes": {
+    "quick": { "prefer": ["fast", "cheap"], "maxEstimatedTokens": 4000 },
+    "code": { "prefer": ["coding", "frontier", "balanced"] },
+    "reason": { "prefer": ["reasoning", "frontier"] },
+    "long-context": { "prefer": ["long-context", "frontier"], "minContextWindow": 400000 },
+    "vision": { "requireInput": ["image"], "prefer": ["vision", "frontier"] },
+    "compaction": { "prefer": ["fast", "long-context", "balanced"] },
+    "hard": { "prefer": ["frontier", "reasoning"], "trustedOnly": true }
+  },
+  "hardSignals": [
+    "\\barchitect(ure|ural)?\\b",
+    "\\bgovernance\\b",
+    "\\b(credentials?|secrets?|api[ -]?keys?|passwords?|private keys?)\\b",
+    "\\b(payments?|invoices?|refunds?|payouts?|payroll|charge (the |a )?card)\\b",
+    "\\b(outreach|cold email|campaign|newsletter|send (an? |the )?(email|sms|text|message)s?)\\b",
+    "\\b(deploy|release|publish|push)(ing)? to (prod|production)\\b",
+    "\\bproduction (database|data|deploy)\\b",
+    "\\b(database|schema) migrations?\\b",
+    "\\bsecurity (review|fix|audit|hole)\\b",
+    "\\b(authentication|authorization|permission) (change|logic|flow|model)s?\\b",
+    "\\b(legal|contract|compliance|tcpa)\\b"
+  ],
+  "chains": {},
+  "billingOrder": ["subscription", "free", "metered"],
+  "failover": {
+    "enabled": true,
+    "maxHops": 2,
+    "budgetMs": 30000,
+    "minRateLimitWaitSeconds": 60,
+    "maxHoldSeconds": 21600,
+    "defaultQuotaHoldSeconds": 300,
+    "nativeQuotaFailover": true
+  }
+}

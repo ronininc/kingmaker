@@ -1,0 +1,52 @@
+Solomon Model Router — third-party notice
+
+The Solomon Model Router is a clean-room reimplementation. Its behavior was
+specified by studying the public codex-router project:
+
+  codex-router
+  https://github.com/duolahypercho/codex-router
+  studied at commit 85259b6725ced1c1f0f56325b0c97a7b6660a726 (2026-10-05)
+  MIT License, Copyright (c) 2026 codex-router contributors
+
+No codex-router source code, assets, or configuration files were copied into
+this directory. The mechanics we kept are behaviors, and we implemented them
+ourselves:
+  - a loopback router authenticated by a capability in its URL;
+  - a marked block in ~/.codex/config.toml (openai_base_url, model_catalog_json);
+  - credential forwarders that drop the internal key and add exactly one
+    provider credential;
+  - hidden-terminal credential entry;
+  - a validated provider registry;
+  - a doctor command and live model checks;
+  - narrow failover when a provider runs out.
+
+Facts about third-party programs (Codex config keys and catalog schema, Claude
+Code gateway variables) were verified against the installed binaries, not taken
+from the codex-router source.
+
+codex-router is an independent community project. Neither it nor this router is
+affiliated with or endorsed by OpenAI or Anthropic.
+
+The codex-router license, reproduced as its terms require:
+
+MIT License
+
+Copyright (c) 2026 codex-router contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

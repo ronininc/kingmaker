@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "qwen",
+  "vendor": "Alibaba",
+  "family": "Qwen (2.5 / 3 instruct + Qwen2.5-Coder / Qwen3-Coder, and Qwen3.8-27B — Aug 2026 dense multimodal, Apache 2.0, 262K context → 1M via YaRN), open-weight",
+  "kind": "local-open",
+  "reachableFromSolomon": "local",
+  "updated": "2026-09-30",
+  "triggerWords": [
+    {
+      "phrase": "/no_think",
+      "effect": "soft switch that turns OFF Qwen3 thinking for the turn, so it answers fast without a reasoning trace",
+      "when": "simple, deterministic or high-volume turns on a Qwen3 variant where reasoning is wasted latency"
+    },
+    {
+      "phrase": "/think",
+      "effect": "soft switch that turns thinking back ON (Qwen3 default), producing a <think> trace before the answer",
+      "when": "hard reasoning, planning or math on a Qwen3 variant"
+    },
+    {
+      "phrase": "Respond ONLY in English. Do not use any other language.",
+      "effect": "pins the output language and blocks Qwen's tendency to drift into Chinese mid-answer",
+      "when": "any English deliverable — Qwen is bilingual and will code-switch without this"
+    },
+    {
+      "phrase": "Return ONLY a JSON object. No markdown, no code fences, no commentary. (JSON)",
+      "effect": "primes JSON-mode behavior; the literal word JSON is required by Qwen's json_object mode and stops the prose wrapper",
+      "when": "you will parse the output and cannot attach a grammar constraint"
+    },
+    {
+      "phrase": "If the data is missing or you are unsure, output UNKNOWN — do not fabricate.",
+      "effect": "cuts confabulation, which matters more on the smaller local Qwen sizes that hallucinate readily",
+      "when": "factual lookups, extraction, anything you cannot verify"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System prompt = role + rules",
+      "kind": "prompting",
+      "how": "put the durable role, output-language and format contract in the system message; keep the user turn the specific task",
+      "whenToUse": "always — it is the cheapest, strongest steer and also where you pin the language"
+    },
+    {
+      "name": "Thinking-mode toggle",
+      "kind": "reasoning",
+      "how": "on Qwen3, enable_thinking=true (or /think) for hard reasoning and enable_thinking=false (or /no_think) for cheap turns; strip the <think>...</think> block from the delivered answer",
+      "whenToUse": "match the switch to the task — thinking for multi-step reasoning, no-think for format-only or high-volume work"
+    },
+    {
+      "name": "Grammar-constrained JSON",
+      "kind": "structured",
+      "how": "constrain decoding to a JSON schema at the runtime (vLLM guided decoding via outlines/xgrammar, llama.cpp GBNF, or Ollama format=<schema>) so tokens CANNOT leave the shape",
+      "whenToUse": "any machine-parsed output — the strongest determinism lever a local model has, stronger than a prompt instruction"
+    },
+    {
+      "name": "Hermes-style tool calling",
+      "kind": "tool",
+      "how": "pass typed tools through Qwen's built-in chat template (Hermes format); run the tool-call loop (Qwen-Agent is the canonical driver). Qwen supports parallel calls; on Qwen3 the tool call follows the thinking block",
+      "whenToUse": "the task needs real data or actions Solomon exposes; avoid stopword-based ReAct templates on the reasoning variants"
+    },
+    {
+      "name": "Route code to Qwen-Coder",
+      "kind": "creation",
+      "how": "send codegen/patch/diff tasks to a Qwen2.5-Coder or Qwen3-Coder variant rather than the general instruct model; it is the strongest local option for the codegen lane",
+      "whenToUse": "writing, editing, or reviewing code locally"
+    },
+    {
+      "name": "Few-shot exemplars",
+      "kind": "creation",
+      "how": "include 2-5 input→output examples in the exact target shape; the smaller Qwen sizes copy a concrete pattern far better than they follow an abstract description",
+      "whenToUse": "a specific style/format that is hard to describe in words"
+    },
+    {
+      "name": "Grounding contract + cross-check",
+      "kind": "grounding",
+      "how": "require an inline citation for each factual claim and 'UNKNOWN' when unsupported; then Solomon verifies the citations and cross-checks the claims against a stronger brain, since the local model is the weakest link",
+      "whenToUse": "any answer with real-world claims"
+    }
+  ],
+  "features": [
+    {
+      "name": "Thinking mode (enable_thinking)",
+      "howToInvoke": "chat_template_kwargs {enable_thinking: true|false}, or the /think and /no_think soft switches in the prompt",
+      "maximizes": "reasoning depth on hard tasks, or latency/cost savings when turned off",
+      "availableVia": "local"
+    },
+    {
+      "name": "Grammar / guided-decoding structured output",
+      "howToInvoke": "vLLM guided_json / outlines / xgrammar, llama.cpp GBNF grammar, or Ollama format=<json-schema>",
+      "maximizes": "guaranteed schema-valid output with no prose wrapper, decided at decode time",
+      "availableVia": "local"
+    },
+    {
+      "name": "Hermes tool calling",
+      "howToInvoke": "tools[] via the built-in chat template + a parser (vLLM --enable-auto-tool-choice --tool-call-parser hermes)",
+      "maximizes": "grounded, action-taking outputs including parallel calls",
+      "availableVia": "local"
+    },
+    {
+      "name": "Qwen-Coder variant",
+      "howToInvoke": "load a qwen2.5-coder / qwen3-coder weight for the task; 128K context on the coder line",
+      "maximizes": "code quality and long-file understanding in the local codegen lane",
+      "availableVia": "local"
+    },
+    {
+      "name": "Local seed + greedy decode",
+      "howToInvoke": "set seed and temperature 0 (do_sample off) in the runtime request",
+      "maximizes": "run-to-run repeatability that a hosted API cannot promise",
+      "availableVia": "local"
+    },
+    {
+      "name": "Qwen-Agent SDK",
+      "howToInvoke": "drive tools, function calling and the RAG/agent loop through the Qwen-Agent Python framework",
+      "maximizes": "a canonical, tested agent loop instead of a hand-rolled one",
+      "availableVia": "sdk"
+    },
+    {
+      "name": "Model Studio Structured Output (hosted)",
+      "howToInvoke": "DashScope / Alibaba Cloud Model Studio API with response_format json_object or json_schema",
+      "maximizes": "parseable JSON when calling the hosted Qwen instead of a local weight",
+      "availableVia": "api"
+    },
+    {
+      "name": "Qwen3.8 reasoning_effort + preserve_thinking",
+      "howToInvoke": "on qwen3.8:27b thinking is on by default and can be disabled per request; tune depth with reasoning_effort and keep prior-turn reasoning with preserve_thinking",
+      "maximizes": "per-request control of reasoning depth and cost on the newest Qwen",
+      "availableVia": "local"
+    },
+    {
+      "name": "Qwen3.8 native image + video input",
+      "howToInvoke": "ollama pull qwen3.8:27b (or qwen3.8:27b-mlx on Apple Silicon), 18 GB at Q4, 256K context; attach images in the chat messages",
+      "maximizes": "one local model for agentic coding plus vision, on a node with 24 GB+",
+      "availableVia": "local"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "language-drift",
+      "symptom": "answers in Chinese (or mixes Chinese into an English answer) when English was expected",
+      "detect": {
+        "kind": "regex",
+        "rule": "[\\u4e00-\\u9fff]",
+        "note": "a CJK Han character in the output when the deliverable should be English"
+      },
+      "workaround": "pin 'Respond ONLY in English' in the system prompt as the first rule and re-run; lower temperature"
+    },
+    {
+      "id": "json-drift-unconstrained",
+      "symptom": "wraps the JSON in prose or ``` fences, or emits invalid JSON, when no grammar constraint is attached",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "attach a grammar/guided-decoding JSON schema at the runtime; failing that, use json_object mode with the word JSON in the prompt and re-run"
+    },
+    {
+      "id": "thinking-leak",
+      "symptom": "the <think> reasoning trace bleeds into the final answer instead of being stripped",
+      "detect": {
+        "kind": "regex",
+        "rule": "<\\/?think(ing)?>",
+        "note": "a thinking tag survives into the delivered output"
+      },
+      "workaround": "split on the closing </think> tag and keep only the content after it; or set enable_thinking=false / send /no_think for turns that don't need it"
+    },
+    {
+      "id": "repetition-loop",
+      "symptom": "degenerates into repeating the same word or phrase (common on the smaller sizes at low temperature / greedy decode)",
+      "detect": {
+        "kind": "regex",
+        "rule": "(\\b[\\w'-]+\\b)(?:\\s+\\1){3,}",
+        "note": "the same token repeated four or more times in a row"
+      },
+      "workaround": "add a repetition_penalty (~1.05) and a modest temperature (0.7); re-run"
+    },
+    {
+      "id": "truncated",
+      "symptom": "runs out of tokens mid-answer",
+      "detect": {
+        "kind": "truncated",
+        "rule": "(\\.\\.\\.$|\\b(?:continued|to be continued)\\b)",
+        "note": "ends mid-sentence / with an ellipsis or a continuation marker"
+      },
+      "workaround": "raise max_tokens; or ask it to continue from the cut point and stitch"
+    },
+    {
+      "id": "empty-or-stall",
+      "symptom": "returns nothing or an empty thinking block with no answer",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output"
+      },
+      "workaround": "retry once with thinking off; if still empty, escalate to a stronger brain or the operator"
+    },
+    {
+      "id": "license-gated-size",
+      "symptom": "the chosen weight is not Apache-2.0 (Qwen2.5 3B and 72B, and Qwen2.5-Coder 3B, ship under the more restrictive Qwen-Research / Qwen license), so its output cannot back a commercial deliverable",
+      "detect": {
+        "kind": "manual",
+        "note": "constraint adherence needs the packet's own declared use — the operator/Solomon must check the specific model size's license before a commercial OUTPUT; Qwen3 sizes are all Apache-2.0"
+      },
+      "workaround": "prefer an Apache-2.0 size (any Qwen3, or Qwen2.5 0.5B/1.5B/7B/14B/32B) for commercial output; keep the gated sizes to in-console/personal use"
+    },
+    {
+      "id": "weak-grounding-hallucination",
+      "symptom": "states plausible but false facts or citations — more likely than on a frontier model because the local weight is smaller",
+      "detect": {
+        "kind": "cross-check",
+        "note": "cross-check factual claims against a stronger brain or the deterministic reach-out before trusting them"
+      },
+      "workaround": "require the 'UNKNOWN' fallback; verify citations and cross-check claims; treat the local answer as a draft, not the source of truth"
+    },
+    {
+      "id": "oom-on-small-host",
+      "symptom": "qwen3.8:27b (18 GB at Q4) swaps and thrashes on the 8 GB home base, or never finishes loading",
+      "detect": {
+        "kind": "manual",
+        "note": "host unified memory below 24 GB, or a load that exceeds the lane's cold-start budget"
+      },
+      "workaround": "keep the home base on qwen3:0.6b / qwen3:1.7b / qwen2.5-coder; run qwen3.8 only on a 24 GB+ node or through the overflow lane"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "qwen2.5-instruct",
+      "qwen2.5-coder",
+      "qwen3",
+      "qwen3-coder",
+      "qwen3.8:27b",
+      "qwen3.8:27b-mlx"
+    ],
+    "temperature": "for exact repeatability set a fixed seed + temperature 0 (greedy); note greedy can trigger repetition loops and hurt thinking quality, so for reasoning use the recommended thinking sampling (temp 0.6, top_p 0.95, top_k 20) with a pinned seed",
+    "structuredOutput": "grammar / guided decoding to a JSON schema (vLLM outlines/xgrammar, llama.cpp GBNF, or Ollama format) — the strongest local lever; validate and reject on mismatch",
+    "consistencyStrategy": "fixed seed + temperature 0 for byte-repeatable runs; for reasoning, run 3x and take the grammar-valid answer that agrees; cross-check factual claims against a stronger brain since the local model is the weakest link"
+  },
+  "sources": [
+    {
+      "title": "Qwen — Function Calling",
+      "url": "https://qwen.readthedocs.io/en/latest/framework/function_call.html"
+    },
+    {
+      "title": "Qwen — vLLM deployment (thinking mode / enable_thinking)",
+      "url": "https://qwen.readthedocs.io/en/latest/deployment/vllm.html"
+    },
+    {
+      "title": "Alibaba Cloud Model Studio — Qwen structured output / JSON mode",
+      "url": "https://help.aliyun.com/en/model-studio/qwen-structured-output"
+    },
+    {
+      "title": "Qwen2.5-Coder Series: Powerful, Diverse, Practical (sizes + licensing)",
+      "url": "https://qwenlm.github.io/blog/qwen2.5-coder-family/"
+    },
+    {
+      "title": "Qwen2.5: A Party of Foundation Models! (per-size licensing)",
+      "url": "https://qwenlm.github.io/blog/qwen2.5/"
+    },
+    {
+      "title": "Qwen3.8-27B — official repository (params, license, context)",
+      "url": "https://github.com/AlibabaCloud-Official/Qwen3.8-27B"
+    },
+    {
+      "title": "Ollama — qwen3.8 (tags, sizes, thinking controls)",
+      "url": "https://ollama.com/library/qwen3.8"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+key: home-services
+label: Home services (landscaping, handyman, roofing, HVAC, plumbing, cleaning)
+status: stub
+extends: generic          # inherits generic universe/trigger/reachability; overrides below
+
+fit:
+  keywords:
+    - landscaping
+    - lawn
+    - handyman
+    - roofing
+    - hvac
+    - plumbing
+    - electrician
+    - cleaning
+    - pest control
+    - pool
+    - painting
+    - remodel
+    - contractor
+    - fencing
+    - concrete
+
+trigger:
+  signals:
+    - id: seasonal_window
+      when: seasonal
+      weight: 0.6
+      note: Seasonal demand window opening (wire to a season/weather source before trusting).
+
+ability_to_pay:
+  proxies:
+    - id: service_area_breadth
+      signal: multi_location
+      weight: 0.7
+
+notes: >
+  STUB — inherits the generic pack. To finish: add trade-specific universe filters,
+  a review-velocity trigger (needs a review source), and a hiring trigger where a free feed exists.

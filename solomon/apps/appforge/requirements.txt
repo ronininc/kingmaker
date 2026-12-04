@@ -1,0 +1,20 @@
+# Ronin App Forge — Python 3.11
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+email-validator==2.2.0          # REQUIRED at import time: schemas.py uses pydantic EmailStr; app.main won't boot without it
+python-multipart==0.0.20
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3          # Postgres driver for the postgresql+psycopg:// DATABASE_URL switch (README Deploy notes)
+PyJWT==2.10.1
+requests==2.32.3
+python-dateutil==2.9.0.post0
+jsonschema==4.23.0          # validate the app-spec.json contract between stages
+
+# Payments
+stripe==11.4.1
+
+# The planner talks to a self-hosted OpenAI-compatible model server (vLLM / Ollama) over HTTP —
+# no local ML libraries are needed here. The codegen agents (OpenHands / Aider) and deploy target
+# (Coolify) are external services the orchestrator shells out to when configured.

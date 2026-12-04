@@ -1,5 +1,5 @@
-// Voice authority: what Kingmaker hears while awake is the owner's word (no voiceprint gate), proven on the
-// wire against a fake engine that records each /api/conversation/turn request.
+// Voice authority: what Sol Ghost hears while awake is the owner's word (no voiceprint gate), proven on the
+// wire against a fake Solomon that records each /api/conversation/turn request.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
@@ -27,7 +27,7 @@ test('"wake up" while awake is answered locally, never sent as a command; asleep
   assert.deepEqual(w.handle('Ghost open my Chrome.', 5), { action: 'command', text: 'open my Chrome.', woke: true }, 'a leading "Ghost" is an address, stripped');
 });
 
-async function fakeEngine() {
+async function fakeSolomon() {
   const seen = [];
   const server = createServer((req, res) => {
     let body = '';
@@ -43,7 +43,7 @@ async function fakeEngine() {
 }
 
 test('on the wire: a spoken turn carries the launch nonce as text (owner); under propose it carries none', async () => {
-  const fake = await fakeEngine();
+  const fake = await fakeSolomon();
   try {
     const secrets = { nonce: 'n'.repeat(64), voiceKey: 'k'.repeat(64) };
     const owner = createOwnerSession({ port: fake.port, secrets, runtimeHome: null, voiceOut: false, out: () => {} });
@@ -58,6 +58,6 @@ test('on the wire: a spoken turn carries the launch nonce as text (owner); under
       ['text', true, 'yes'],
       ['text', false, 'press Seven in Calculator'],
     ]);
-    assert.ok(turns.every((t) => t.body.mode !== 'voice'), 'never mode voice: the engine would demote it to unverified_voice');
+    assert.ok(turns.every((t) => t.body.mode !== 'voice'), 'never mode voice: Solomon would demote it to unverified_voice');
   } finally { await fake.close(); }
 });

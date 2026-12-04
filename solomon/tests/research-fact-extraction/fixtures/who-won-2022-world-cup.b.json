@@ -1,0 +1,42 @@
+{
+ "q": "who won the 2022 world cup",
+ "grounded": true,
+ "passages": [
+  {
+   "source": "2022 FIFA World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup",
+   "register": "CAUTION_LANGUAGE",
+   "text": "[ 202 ] Despite Harry Kane scoring a penalty for England, it was not enough to beat France, who won 2–1 by virtue of goals from Aurélien Tchouaméni and Olivier Giroud and a late missed penalty by Kane, sending them to their second consecutive World Cup semi-final and becoming the first defending champions to reach this stage since Brazil in 1998."
+  },
+  {
+   "source": "2022 Men's T20 World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_Men's_T20_World_Cup",
+   "register": "PLAIN",
+   "text": "In winning the tournament, England also became the first team to simultaneously be the existing winners of the Cricket World Cup and the T20 World Cup ."
+  },
+  {
+   "source": "2022 Men's T20 World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_Men's_T20_World_Cup",
+   "register": "PLAIN",
+   "text": "England won their second T20 World Cup title after 12 years, equalling West Indies for the most titles in T20 World Cup."
+  },
+  {
+   "source": "2022 FIFA World Cup final - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+   "register": "PLAIN",
+   "text": "It was the second time that a team won the tournament after losing their opening match, following Spain in 2010."
+  },
+  {
+   "source": "2022 FIFA World Cup final - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+   "register": "PLAIN",
+   "text": "[ 13 ] [ 14 ] As defending champions, France also entered the 2022 World Cup as one of the favourites to win."
+  },
+  {
+   "source": "2022 FIFA World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup",
+   "register": "PLAIN",
+   "text": "[ 3 ] Argentina were crowned the champions after winning the final against the title holder France 4–2 on penalties following a 3–3 draw after extra time."
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "solomon-online-cad-qualification-v1",
+  "qualifiedAt": "2026-07-24",
+  "selectionTruthBoundary": "The X-59 snowflake is a representative small/simple printable STL, not a claim that it is the globally simplest CAD file. Pillars of Creation (full) was the largest STL by byte size in the recursive NASA-3D-Resources tree inspected for this bounded run, not a claim that it is the world's most complex CAD model.",
+  "sourceCollection": {
+    "name": "NASA 3D Resources",
+    "repository": "https://github.com/nasa/NASA-3D-Resources",
+    "usageGuidance": "https://science.nasa.gov/3d-resources/"
+  },
+  "fixtures": [
+    {
+      "id": "nasa-x59-simple",
+      "role": "representative-simple",
+      "sourcePage": "https://www.nasa.gov/stem-content/x-59-snowflake/",
+      "downloadUrl": "https://www.nasa.gov/wp-content/uploads/2023/11/x59-snowflake-3d.stl?emrc=09877f",
+      "sizeBytes": 450884,
+      "sha256": "e82a680817f1b33ec0d998a1f785e431e2304ef0354d8f58703c1b5060d3734a",
+      "before": { "vertices": 4486, "edges": 13524, "triangles": 9016, "boundaryEdges": 0, "nonManifoldEdges": 0, "manifold": true },
+      "after": { "vertices": 4486, "edges": 13524, "triangles": 9016, "boundaryEdges": 0, "nonManifoldEdges": 0, "manifold": true },
+      "transform": { "scale": [1.1, 0.9, 1.0], "rotateDegrees": [0, 0, 17], "translate": [4, -2, 0] },
+      "modifiedStlSha256": "b5a316401e6f774d69409e4fc202bbf8314061a84babac088fe5b28bcf033803"
+    },
+    {
+      "id": "nasa-pillars-complex",
+      "role": "largest-stl-in-bounded-nasa-tree",
+      "sourcePage": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Printing/Pillars%20of%20Creation",
+      "downloadUrl": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Printing/Pillars%20of%20Creation/Pillars%20of%20Creation%20(full).stl",
+      "sizeBytes": 52041984,
+      "sha256": "d6c9f77a9b5f9a9c7c60a1f8ed7d2dc875d70ba205ae4896bad4f98da594f522",
+      "before": { "vertices": 520367, "edges": 1561257, "triangles": 1040838, "boundaryEdges": 0, "nonManifoldEdges": 0, "manifold": true },
+      "after": { "vertices": 520367, "edges": 1561257, "triangles": 1040838, "boundaryEdges": 0, "nonManifoldEdges": 0, "manifold": true },
+      "transform": { "scale": [0.75, 0.75, 0.75], "rotateDegrees": [0, 12, 22], "translate": [0, 0, 5] },
+      "modifiedStlSha256": "63e6f05e6f37431a26057a0e77ed84009cc1943b8595c9923dfb27f48ec6f36d"
+    }
+  ],
+  "rejectedCandidate": {
+    "name": "V745 Sco legacy download",
+    "sourcePage": "https://nasa3d.arc.nasa.gov/detail/v745sco",
+    "reason": "The legacy download returned HTML rather than an STL. Solomon quarantined it as a rejected response and did not feed it to Blender."
+  },
+  "manufacturingReady": false,
+  "manufacturingTruthBoundary": "Import, preview, transform, re-export, and mesh-topology consistency were verified. Slicing, units, tolerances, materials, supports, machine compatibility, and human engineering approval remain outside this proof."
+}

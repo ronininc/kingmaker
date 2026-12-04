@@ -1,0 +1,11 @@
+{
+  "width": 960,
+  "height": 540,
+  "frames": 24,
+  "scene": {
+    "preset": "noir_detective_rain",
+    "title": "The Last Clue",
+    "logline": "A detective studies the storm above a rain-polished crime scene.",
+    "revision": "close amber lower"
+  }
+}

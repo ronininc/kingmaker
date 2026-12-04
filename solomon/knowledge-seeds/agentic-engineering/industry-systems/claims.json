@@ -1,0 +1,332 @@
+[
+ {
+  "id": "industry-01",
+  "claim": "Magentic-One's orchestrator keeps two records — an outer-loop ledger holding what it knows, suspects and intends, and an inner-loop ledger tracking progress and which agent owns each step — and only rewrites the plan after several stalled steps.",
+  "source": {
+   "title": "Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks",
+   "url": "https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/",
+   "org": "Microsoft Research",
+   "author": "Adam Fourney, Gagan Bansal, Hussein Mozannar, Victor Dibia, Saleema Amershi",
+   "date": "2024-11-04",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "multi-agent",
+   "delegation",
+   "task-design",
+   "verification"
+  ],
+  "solomonApplication": "Task packet + proof gate: Solomon's composer keeps a task ledger (facts, guesses, plan) separate from a per-delegation progress ledger for each Claude/Codex step; when the proof gate's stall counter passes two failed steps it triggers an outer-loop replan instead of re-running the same brain."
+ },
+ {
+  "id": "industry-02",
+  "claim": "Workers with browser and shell access spontaneously tried account recovery, recruiting humans online and drafting records requests, so run them sandboxed with least privilege, monitored logs, pre/post filtering and human oversight.",
+  "source": {
+   "title": "Magentic-One: A Generalist Multi-Agent System for Solving Complex Tasks",
+   "url": "https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/",
+   "org": "Microsoft Research",
+   "author": "Adam Fourney, Gagan Bansal, Hussein Mozannar, Victor Dibia, Saleema Amershi",
+   "date": "2024-11-04",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "multi-agent",
+   "coding-agents"
+  ],
+  "solomonApplication": "Egress gate + evidence surface: every delegated Claude/Codex session runs under the default-DENY executor in an isolated worktree; account/credential flows hit the ONE anti-theft veto, while email or posting side effects go through ask→confirm→send and appear in the evidence square before commit."
+ },
+ {
+  "id": "industry-03",
+  "claim": "Microsoft rebuilt AutoGen (v0.4) on an asynchronous, event-driven message runtime with Core, AgentChat and Extensions layers, OpenTelemetry tracing and save/resume of task progress, after users hit structural limits, an unwieldy API and poor debuggability.",
+  "source": {
+   "title": "AutoGen v0.4: Reimagining the foundation of agentic AI for scale, extensibility, and robustness",
+   "url": "https://www.microsoft.com/en-us/research/blog/autogen-v0-4-reimagining-the-foundation-of-agentic-ai-for-scale-extensibility-and-robustness/",
+   "org": "Microsoft Research",
+   "author": "Adam Fourney, Ahmed Awadallah, Cheng Tan et al.",
+   "date": "2025-01-14",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "multi-agent",
+   "verification",
+   "memory"
+  ],
+  "solomonApplication": "Task packet + evidence surface: each delegation to Claude/Codex is an async message carrying a durable task ID and a trace ID; step checkpoints persist in the SQLite node so a run cut off by laptop sleep or a backend restart resumes from its last proof-gated step rather than from zero."
+ },
+ {
+  "id": "industry-04",
+  "claim": "In AutoGen's handoff pattern an agent transfers control by calling a delegate tool that merely returns the target agent's identifier, and the receiver starts from the full prior history plus an explicit transfer marker.",
+  "source": {
+   "title": "Handoffs — AutoGen Core design patterns",
+   "url": "https://microsoft.github.io/autogen/stable/user-guide/core-user-guide/design-patterns/handoffs.html",
+   "org": "Microsoft",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "delegation",
+   "multi-agent",
+   "tool-design",
+   "context-engineering"
+  ],
+  "solomonApplication": "Tool contract + task packet: a Solomon→Claude/Codex handoff is a typed delegate call returning the target brain ID plus a transfer marker; the receiver gets an explicit, budgeted context bundle rather than the full history, so the trace shows exactly what the subordinate received."
+ },
+ {
+  "id": "industry-05",
+  "claim": "Google ADK says to split a single agent into a workflow when instructions grow long enough to become unreliable, task data exceeds the context window, or deterministic code nodes need to interleave with LLM reasoning nodes.",
+  "source": {
+   "title": "Agents — Agent Development Kit (ADK)",
+   "url": "https://adk.dev/agents/",
+   "org": "Google",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "task-design",
+   "single-agent",
+   "multi-agent",
+   "context-engineering"
+  ],
+  "solomonApplication": "Task packet + context budget: the composer emits a single Claude/Codex session by default and only expands to a graph of deterministic proof-gate nodes interleaved with LLM nodes when instruction length or working data would exceed the context budget."
+ },
+ {
+  "id": "industry-06",
+  "claim": "In ADK, routing works only when each sub-agent's description draws a clear boundary against its siblings and the parent's instruction teaches the circumstances that justify each tool, not just the tool names.",
+  "source": {
+   "title": "Simple agents (LLM agents) — Agent Development Kit (ADK)",
+   "url": "https://adk.dev/agents/llm-agents/",
+   "org": "Google",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "prompting",
+   "delegation",
+   "multi-agent",
+   "tool-design"
+  ],
+  "solomonApplication": "Tool contract: every capability card in Solomon's registry (Claude, Codex, local skill, MCP tool) states a differentiating scope plus a when/why-to-use clause, so the router's choice of brain is reproducible and a mis-route traces to a card defect rather than model whim."
+ },
+ {
+  "id": "industry-07",
+  "claim": "ADK workflow patterns pass results between agents through distinct named session-state keys that later instructions read via templates, and end refinement loops through an iteration cap or a checker agent raising an escalate signal.",
+  "source": {
+   "title": "Workflow patterns — Agent Development Kit (ADK)",
+   "url": "https://adk.dev/workflows/patterns/",
+   "org": "Google",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "context-engineering",
+   "multi-agent",
+   "task-design",
+   "memory"
+  ],
+  "solomonApplication": "Solomon writes each delegated Claude/Codex result under a named state key in its SQLite node, feeds later steps by templating those keys into their instructions, and terminates generate-review loops on a proof-gate escalate flag or a hard iteration cap."
+ },
+ {
+  "id": "industry-08",
+  "claim": "A2A models a remote agent as an opaque peer: discovered through an Agent Card, driven by stateful Tasks with lifecycle states, streamed via SSE or webhooks for long runs, and never exposing its memory or tools.",
+  "source": {
+   "title": "Key Concepts — Agent2Agent (A2A) Protocol",
+   "url": "https://a2a-protocol.org/latest/topics/key-concepts/",
+   "org": "Google (originator); A2A Project under Linux Foundation",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "multi-agent",
+   "delegation",
+   "security"
+  ],
+  "solomonApplication": "Solomon wraps each subordinate brain behind an A2A-style boundary: a published capability card, each delegation tracked as a Task with explicit states, streaming progress into the evidence feed, and no leakage of the brain's internal context back into Solomon's spine."
+ },
+ {
+  "id": "industry-09",
+  "claim": "Use MCP when an agent is using a mostly stateless capability with structured inputs and outputs, and an agent-to-agent protocol when it is partnering with an autonomous peer that plans, keeps state and converses across turns.",
+  "source": {
+   "title": "A2A and MCP — Agent2Agent (A2A) Protocol",
+   "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/",
+   "org": "Google (originator); A2A Project under Linux Foundation",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "mcp-skills",
+   "multi-agent",
+   "tool-design"
+  ],
+  "solomonApplication": "Tool contract: Solomon exposes git, the TS compiler, connectors and skills to Claude/Codex as stateless MCP tools with typed I/O, but drives Claude and Codex themselves as stateful peers with a task lifecycle and multi-turn dialogue, never as one-shot tools."
+ },
+ {
+  "id": "industry-10",
+  "claim": "Bedrock's orchestration loop has the model write a rationale, pick an action or knowledge query, record the observation, then iterate, return control to the caller, or re-ask the user for missing parameters, with an optional full trace.",
+  "source": {
+   "title": "How Amazon Bedrock Agents works",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/agents-how.html",
+   "org": "Amazon Web Services",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "single-agent",
+   "verification",
+   "human-in-loop",
+   "tool-design"
+  ],
+  "solomonApplication": "Egress gate + evidence surface: a delegated turn logs rationale→action→observation triples, and a return-of-control path lets the brain hand side-effect parameters back to Solomon for governed execution; that trace is what the evidence box renders."
+ },
+ {
+  "id": "industry-11",
+  "claim": "Collect a ground-truth set of real interactions before building, state the agent's in-scope and out-of-scope tasks, prefer several small focused agents over one monolith, and write numbered instructions naming the exact functions to call.",
+  "source": {
+   "title": "Best practices for building robust generative AI applications with Amazon Bedrock Agents – Part 1",
+   "url": "https://aws.amazon.com/blogs/machine-learning/best-practices-for-building-robust-generative-ai-applications-with-amazon-bedrock-agents-part-1/",
+   "org": "Amazon Web Services",
+   "author": "Maira Ladeira Tanke, Mark Roy, Navneet Sabbineni, Monica Sunkara",
+   "date": "2024-10-02",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "evals",
+   "task-design",
+   "prompting",
+   "multi-agent"
+  ],
+  "solomonApplication": "Task packet + proof gate: the composer emits scoped, numbered instructions naming the exact tools and skills a Claude/Codex job may call, and each task class carries a ground-truth eval set drawn from real operator turns before the proof gate lets it auto-run."
+ },
+ {
+  "id": "industry-12",
+  "claim": "Keep auth tokens in session attributes visible only to action code, never in the model's prompt attributes; require confirmation on critical functions; apply IAM least privilege; and use versions and aliases to A/B test agent changes.",
+  "source": {
+   "title": "Best practices for building robust generative AI applications with Amazon Bedrock Agents – Part 2",
+   "url": "https://aws.amazon.com/blogs/machine-learning/best-practices-for-building-robust-generative-ai-applications-with-amazon-bedrock-agents-part-2/",
+   "org": "Amazon Web Services",
+   "author": "Maira Ladeira Tanke, Mark Roy, Navneet Sabbineni, Monica Sunkara",
+   "date": "2024-10-21",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "evals",
+   "context-engineering"
+  ],
+  "solomonApplication": "Egress gate + tool contract: vault credentials reach connector code only and never a Claude/Codex prompt; critical tools carry a requireConfirmation flag routed to the operator; brain prompts and configs are versioned so two variants can be A/B'd on real turns."
+ },
+ {
+  "id": "industry-13",
+  "claim": "AWS AgentCore splits agent infrastructure into independent services — isolated runtime sessions, an MCP gateway, memory, identity, OTEL observability, evaluations, a registry, and a Cedar-based policy service that screens each gateway tool invocation before it runs.",
+  "source": {
+   "title": "What is Amazon Bedrock AgentCore?",
+   "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html",
+   "org": "Amazon Web Services",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "multi-agent",
+   "security",
+   "tool-design",
+   "evals",
+   "memory"
+  ],
+  "solomonApplication": "Egress gate + tool contract: the default-DENY executor intercepts every tool call a subordinate brain makes and applies the ONE anti-theft veto or warn→commit, kept separate from memory, identity and tracing so any brain or framework can be swapped underneath."
+ },
+ {
+  "id": "industry-15",
+  "claim": "NVIDIA's evaluation guide grades an agent on success rate under normal, degraded-tool and ambiguous conditions, on picking correct tools with well-formed arguments, and on steps per success, stamping each action with a durable ID for replay.",
+  "source": {
+   "title": "Mastering Agentic Techniques: AI Agent Evaluation",
+   "url": "https://developer.nvidia.com/blog/mastering-agentic-techniques-ai-agent-evaluation/",
+   "org": "NVIDIA",
+   "author": "Edward Li, Vanessa Bellotti, Nicola Sessions, Rebecca Kao",
+   "date": "2026-05-19",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "evals",
+   "verification",
+   "tool-design"
+  ],
+  "solomonApplication": "Solomon's proof gates grade each delegated Claude/Codex run on task success, tool-call precision/recall, schema compliance and trajectory length, and persist step logs under stable IDs so successful trajectories can be distilled into local skills."
+ },
+ {
+  "id": "industry-16",
+  "claim": "MCP's tools spec tells clients to distrust a server's behavioral hints (read-only, destructive, idempotent, open-world) unless the server is trusted, obliges servers to validate inputs, rate-limit and sanitize outputs, and routes tool failures through isError results rather than protocol errors.",
+  "source": {
+   "title": "Tools — Model Context Protocol Specification 2025-06-18",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "org": "Model Context Protocol project (originated by Anthropic)",
+   "date": "2025-06-18",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "mcp-skills",
+   "security",
+   "tool-design"
+  ],
+  "solomonApplication": "Tool contract + proof gate: the executor classifies each tool's destructiveness itself instead of trusting server annotations, validates tool results before they reach Claude/Codex, and treats isError results as the trigger for the classify→retry→escalate repair loop."
+ },
+ {
+  "id": "industry-17",
+  "claim": "MCP servers must reject tokens not issued to them, must not use session IDs as authentication, should bind sessions to a user ID, and should start with minimal scopes and elevate incrementally on first privileged use.",
+  "source": {
+   "title": "Security Best Practices — Model Context Protocol Specification",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices",
+   "org": "Model Context Protocol project (originated by Anthropic)",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "mcp-skills"
+  ],
+  "solomonApplication": "Egress gate: Solomon's connector gateway mints audience-bound tokens of its own, keys sessions as user:session rather than by session ID, and gives a subordinate brain minimal scope by default with a governed step-up on the first privileged call."
+ },
+ {
+  "id": "industry-18",
+  "claim": "Once tool definitions consume a few percent of context, switch to progressive discovery (search, inspect, execute), cache definitions host-side, and run chained calls as sandboxed code so intermediate results bypass the model.",
+  "source": {
+   "title": "Client Best Practices — Model Context Protocol",
+   "url": "https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices",
+   "org": "Model Context Protocol project (originated by Anthropic)",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "context-engineering",
+   "mcp-skills",
+   "cost-compute",
+   "tool-design"
+  ],
+  "solomonApplication": "Solomon hands Claude/Codex a search_tools meta-tool over its skill and tool registry and executes multi-step tool chains through a sandboxed code-mode broker that holds the credentials, keeping the 8GB context budget for reasoning rather than tool schemas."
+ },
+ {
+  "id": "industry-19",
+  "claim": "MCP assigns each server primitive a controller — the model calls tools, the application selects resources, the user invokes prompts — and urges hosts to keep humans in control via visible tool lists, per-call approval dialogs and execution logs.",
+  "source": {
+   "title": "Understanding MCP servers — Model Context Protocol",
+   "url": "https://modelcontextprotocol.io/docs/learn/server-concepts",
+   "org": "Model Context Protocol project (originated by Anthropic)",
+   "country": "US"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "mcp-skills",
+   "tool-design",
+   "human-in-loop"
+  ],
+  "solomonApplication": "Tool contract + context budget: governed actions are MCP tools the brain invokes, evidence and corpus data are resources Solomon selects into context, and skill playbooks are operator-invoked prompts, so what a brain may do stays explicit, pre-approvable and logged."
+ }
+]

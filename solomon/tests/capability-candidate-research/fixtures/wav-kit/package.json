@@ -1,0 +1,23 @@
+{
+  "name": "wav-kit",
+  "version": "1.4.0",
+  "description": "Convert WAV audio to MP3 offline.",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "bin": {
+    "wavkit": "bin/wavkit.js"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./stream": "./lib/stream.js"
+  },
+  "dependencies": {
+    "wav-decoder": "^1.3.0",
+    "lame-encoder": "~2.1.0",
+    "Bad Name!": "1.0.0"
+  },
+  "devDependencies": {
+    "tap": "^18.0.0"
+  }
+}

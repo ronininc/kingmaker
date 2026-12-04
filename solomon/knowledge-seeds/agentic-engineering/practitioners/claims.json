@@ -1,0 +1,178 @@
+[
+  {
+    "id": "canon-weng-01",
+    "claim": "Agents decompose goals with chain-of-thought or tree-search planning yet recover poorly from unexpected errors over long horizons, so the orchestrator should hold the plan externally and re-plan or reset the trajectory when a step fails.",
+    "source": { "title": "LLM Powered Autonomous Agents", "url": "https://lilianweng.github.io/posts/2023-06-23-agent/", "org": "Lil'Log (author was at OpenAI)", "author": "Lilian Weng", "date": "2023-06-23", "country": "US" },
+    "credibility": "PRACTITIONER",
+    "topics": ["task-design", "verification", "single-agent"],
+    "solomonApplication": "Solomon owns the plan and re-plans at each failed proof gate instead of trusting Claude/Codex to self-recover across a long run."
+  },
+  {
+    "id": "canon-weng-02",
+    "claim": "Free-form natural-language tool interfaces are a primary failure class because models drift in formatting and parsers break, so every tool call and result must pass strict schema validation with re-prompting on failure.",
+    "source": { "title": "LLM Powered Autonomous Agents", "url": "https://lilianweng.github.io/posts/2023-06-23-agent/", "org": "Lil'Log (author was at OpenAI)", "author": "Lilian Weng", "date": "2023-06-23", "country": "US" },
+    "credibility": "PRACTITIONER",
+    "topics": ["tool-design", "verification"],
+    "solomonApplication": "Tool contract: schema-validate every structured output from any brain (especially small local models) and reject-and-re-ask on failure instead of guessing at intent."
+  },
+  {
+    "id": "canon-ng-01",
+    "claim": "Wrapping GPT-3.5 in an iterative plan-draft-critique-revise loop lifted its HumanEval pass rate from about 48% to roughly 95%, above zero-shot GPT-4, showing workflow design can matter more than model tier.",
+    "source": { "title": "Agentic Design Patterns Part 1: How agents can improve LLM performance", "url": "https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/", "org": "DeepLearning.AI (The Batch)", "author": "Andrew Ng", "date": "2024-03-20", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "coding-agents", "evals", "cost-compute"],
+    "solomonApplication": "Cost control: before escalating to Claude/Codex, wrap a local or cheaper model in an iterate-and-test loop and route upward only when it fails the proof gate."
+  },
+  {
+    "id": "canon-ng-02",
+    "claim": "Reflection pays off when the critique is grounded in tool evidence such as unit-test runs or web checks, and it can be split into a generator agent and a separate critic agent.",
+    "source": { "title": "Agentic Design Patterns Part 2: Reflection", "url": "https://www.deeplearning.ai/the-batch/agentic-design-patterns-part-2-reflection", "org": "DeepLearning.AI (The Batch)", "author": "Andrew Ng", "date": "2024-03-27", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "multi-agent", "coding-agents"],
+    "solomonApplication": "Proof gate: one brain generates and another critiques, with Solomon running the tests between rounds; a critique without tool evidence never counts as verification."
+  },
+  {
+    "id": "canon-ng-03",
+    "claim": "Ng reports that Reflection and Tool Use are mature enough to rely on, whereas multi-agent collaboration yields output quality he finds unpredictable, particularly when agents are left unconstrained with many tools.",
+    "source": { "title": "Agentic Design Patterns Part 5: Multi-Agent Collaboration", "url": "https://www.deeplearning.ai/the-batch/agentic-design-patterns-part-5-multi-agent-collaboration", "org": "DeepLearning.AI (The Batch)", "author": "Andrew Ng", "date": "2024-04-17", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "multi-agent", "delegation"],
+    "solomonApplication": "Task packet fixes step order and roles through Solomon's deterministic conductor; open-ended planning is delegated to Claude only for subtasks whose decomposition cannot be specified upfront."
+  },
+  {
+    "id": "canon-12f-01",
+    "claim": "Treat each tool call as a structured output the model emits and your own loop executes, and make that loop pausable between tool selection and invocation so a human can approve high-stakes actions and resume later.",
+    "source": { "title": "12-Factor Agents — Factor 8: Own your control flow", "url": "https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-08-own-your-control-flow.md", "org": "HumanLayer", "author": "Dex Horthy", "date": "2025", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "human-in-loop", "delegation", "security"],
+    "solomonApplication": "Egress gate: Claude/Codex return intents as structured proposals; Solomon's default-deny executor sits between proposal and side effect and pauses for veto/confirm on high-stakes actions."
+  },
+  {
+    "id": "canon-12f-02",
+    "claim": "Keep each agent episode to roughly 3–10 steps (rarely 20) because performance degrades as context grows, and compose these small agents inside a mostly deterministic program.",
+    "source": { "title": "12-Factor Agents — Factor 10: Small, focused agents", "url": "https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-10-small-focused-agents.md", "org": "HumanLayer", "author": "Dex Horthy", "date": "2025", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "delegation", "context-engineering"],
+    "solomonApplication": "Task packet carries an explicit step budget (about 3-10) and context budget; Solomon's conductor composes bounded episodes rather than running one long agent session."
+  },
+  {
+    "id": "canon-12f-03",
+    "claim": "Append formatted tool errors to context so the model can self-correct, but cap consecutive failures at about three, reset the counter on success, and escalate to a human or restructure context at the cap.",
+    "source": { "title": "12-Factor Agents — Factor 9: Compact errors into context window", "url": "https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-09-compact-errors.md", "org": "HumanLayer", "author": "Dex Horthy", "date": "2025", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "human-in-loop", "single-agent"],
+    "solomonApplication": "Proof gate: classify->retry->escalate with a per-tool consecutive-error counter capped at three; repaired=true only after a real success resets the counter, otherwise escalate to the operator."
+  },
+  {
+    "id": "canon-manus-01",
+    "claim": "Manus treats KV-cache hit rate as the production metric that matters most, citing a tenfold price gap for cached tokens and ~100:1 input-to-output ratios, so prompts need an unchanging prefix, history that only grows, and deterministic serialization.",
+    "source": { "title": "Context Engineering for AI Agents: Lessons from Building Manus", "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus", "org": "Manus (Butterfly Effect) — NON-US, canonical origin of these context-engineering lessons", "author": "Yichao 'Peak' Ji", "date": "2025-07-18", "country": "Singapore (HQ; founded in China) — non-US, kept as canonical origin of these context-engineering lessons" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "context-engineering", "claude-specific"],
+    "solomonApplication": "Cost control: keep the delegated system prefix byte-stable (no timestamps), tool order fixed and history append-only so Claude prompt caching actually hits."
+  },
+  {
+    "id": "canon-manus-02",
+    "claim": "Do not add or remove tools mid-task because it invalidates the cache and confuses the model; instead constrain choices by masking unavailable tools at decode time, using consistent name prefixes to group them.",
+    "source": { "title": "Context Engineering for AI Agents: Lessons from Building Manus", "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus", "org": "Manus (Butterfly Effect) — NON-US, canonical origin", "author": "Yichao 'Peak' Ji", "date": "2025-07-18", "country": "Singapore (HQ; founded in China) — non-US, kept as canonical origin of these context-engineering lessons" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "context-engineering", "mcp-skills"],
+    "solomonApplication": "Tool contract stays constant for the life of a delegated session; Solomon enforces availability through allowlists on prefixed tool names rather than editing the MCP schema mid-task."
+  },
+  {
+    "id": "canon-manus-03",
+    "claim": "Use the file system as unlimited, restorable external memory — drop bulky content from context but keep paths and URLs — and recite the current objective list near the end of context to hold attention on goals.",
+    "source": { "title": "Context Engineering for AI Agents: Lessons from Building Manus", "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus", "org": "Manus (Butterfly Effect) — NON-US, canonical origin", "author": "Yichao 'Peak' Ji", "date": "2025-07-18", "country": "Singapore (HQ; founded in China) — non-US, kept as canonical origin of these context-engineering lessons" },
+    "credibility": "PRIMARY",
+    "topics": ["memory", "context-engineering"],
+    "solomonApplication": "Context budget: subordinate brains write intermediates to the worktree/scratch and the task packet carries pointers plus a live objective list at the tail of the prompt."
+  },
+  {
+    "id": "canon-manus-04",
+    "claim": "Uniform repeated examples in context make the model mimic them mechanically and drift into repetitive actions, so vary the serialization and phrasing of recurring observations to break the pattern.",
+    "source": { "title": "Context Engineering for AI Agents: Lessons from Building Manus", "url": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus", "org": "Manus (Butterfly Effect) — NON-US, canonical origin", "author": "Yichao 'Peak' Ji", "date": "2025-07-18", "country": "Singapore (HQ; founded in China) — non-US, kept as canonical origin of these context-engineering lessons" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "verification", "prompting"],
+    "solomonApplication": "Task packet for batch delegation rotates observation templates and ordering so Claude/Codex does not pattern-lock; raw prior failures still ride along from the retry ledger."
+  },
+  {
+    "id": "canon-cognition-01",
+    "claim": "Give any subagent the full trace, not a summary, because actions embed implicit decisions and parallel workers with partial context make conflicting choices; Claude Code's subagents sidestep this by only answering questions.",
+    "source": { "title": "Don't Build Multi-Agents", "url": "https://cognition.com/blog/dont-build-multi-agents", "org": "Cognition", "author": "Walden Yan", "date": "2025-06-12", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "context-engineering", "claude-specific"],
+    "solomonApplication": "Task packet for any fan-out carries the full trace, not a summary; parallel subagents are read-only investigators and one governed thread makes every write decision."
+  },
+  {
+    "id": "canon-cognition-02",
+    "claim": "Default to a single-threaded linear agent with full context visibility; for very long tasks, compress history with a dedicated model tuned to preserve key decisions rather than splitting work across agents.",
+    "source": { "title": "Don't Build Multi-Agents", "url": "https://cognition.com/blog/dont-build-multi-agents", "org": "Cognition", "author": "Walden Yan", "date": "2025-06-12", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["single-agent", "memory", "multi-agent"],
+    "solomonApplication": "Context budget: one governed thread per delegated task; Solomon compacts history with a purpose-built summarizer at a fixed threshold instead of forking parallel deciders."
+  },
+  {
+    "id": "canon-cognition-03",
+    "claim": "Cognition's 18-month Devin review found the agent thrives on well-specified, checkable tasks sized at four to eight junior-engineer hours, struggles when specs are vague or shift midway, and doubled its PR merge rate from 34% to 67%.",
+    "source": { "title": "Devin's 2025 Performance Review: Learnings From 18 Months of Agents At Work", "url": "https://cognition.com/blog/devin-annual-performance-review-2025", "org": "Cognition", "author": "Cognition team", "date": "2025-11-14", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "coding-agents", "delegation"],
+    "solomonApplication": "Task packet: fully specify scope, size the unit to roughly 4-8 junior-engineer hours, and attach a verifiable outcome before delegating; on scope change, restart the episode rather than redirecting mid-run."
+  },
+  {
+    "id": "canon-langchain-01",
+    "claim": "Manage context with four levers — write to scratchpads and memories, select via retrieval (tool RAG improved selection accuracy threefold), compress by summarizing at thresholds, isolate via subagents and sandboxes — guarding against poisoning, distraction, confusion and clash.",
+    "source": { "title": "Context Engineering for Agents", "url": "https://www.langchain.com/blog/context-engineering-for-agents", "org": "LangChain", "author": "LangChain", "date": "2025-07-02", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "memory"],
+    "solomonApplication": "Context budget: audit every delegated context for poisoning, distraction, confusion and clash, compact at a fixed threshold before the call, and select tools by retrieval when the tool contract is large."
+  },
+  {
+    "id": "canon-langchain-02",
+    "claim": "Chase argues that reliable agents hinge on controlling what the model sees at every step, so frameworks whose abstractions obscure the prompt are a liability; choose orchestration that keeps context visible and adds durable execution, human interrupts and tracing.",
+    "source": { "title": "How to think about agent frameworks", "url": "https://www.langchain.com/blog/how-to-think-about-agent-frameworks", "org": "LangChain", "author": "Harrison Chase", "date": "2025-04-20", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["delegation", "human-in-loop", "context-engineering"],
+    "solomonApplication": "Evidence surface captures the exact prompt and tool roster sent on every Agent SDK/Codex call, and delegated runs are durable so an operator interrupt can pause and resume without losing state."
+  },
+  {
+    "id": "canon-huyen-01",
+    "claim": "Huyen separates planning from acting: the agent drafts a plan, a heuristic or AI-judge check screens it, only screened plans run, and any risky or irreversible write step waits for explicit human sign-off.",
+    "source": { "title": "Agents", "url": "https://huyenchip.com/2025/01/07/agents.html", "org": "Chip Huyen (personal blog)", "author": "Chip Huyen", "date": "2025-01-07", "country": "US" },
+    "credibility": "PRACTITIONER",
+    "topics": ["task-design", "verification", "human-in-loop", "security"],
+    "solomonApplication": "Proof gate: plan proposals from Claude/Codex pass Solomon's validators (tool allowlist, parameter schema, ordering) before any step executes; irreversible writes always hit the egress gate's confirm."
+  },
+  {
+    "id": "canon-huyen-02",
+    "claim": "Huyen groups tools into knowledge augmentation, capability extension and environment-changing actions, has the agent log the arguments behind every call, and tunes tool sets per model via ablation because models differ in which tools they favor.",
+    "source": { "title": "Agents", "url": "https://huyenchip.com/2025/01/07/agents.html", "org": "Chip Huyen (personal blog)", "author": "Chip Huyen", "date": "2025-01-07", "country": "US" },
+    "credibility": "PRACTITIONER",
+    "topics": ["tool-design", "evals", "security"],
+    "solomonApplication": "Tool contract tags each tool as read, extend or write so write tools route to the egress gate; per-brain tool profiles come from ablations and every call's parameter values land on the evidence surface."
+  },
+  {
+    "id": "canon-huyen-03",
+    "claim": "Evaluate planners by valid-plan rate, iterations to a valid plan, and rates of invalid tools, parameters and values; evaluate efficiency by steps and cost per task against a human or alternative-agent baseline.",
+    "source": { "title": "Agents", "url": "https://huyenchip.com/2025/01/07/agents.html", "org": "Chip Huyen (personal blog)", "author": "Chip Huyen", "date": "2025-01-07", "country": "US" },
+    "credibility": "PRACTITIONER",
+    "topics": ["evals", "cost-compute"],
+    "solomonApplication": "Cost control: score each delegated run on valid-plan rate, iterations, invalid-tool/parameter rates, steps and cost to decide routing between Claude, Codex and local models."
+  },
+  {
+    "id": "canon-braintrust-01",
+    "claim": "Evaluate agents at two levels — single-step tool choice and arguments, and whole trajectories — using stubbed dependencies and production-derived scenarios, code graders first with calibrated LLM judges, promoting stabilized capability evals to regression tests.",
+    "source": { "title": "What is agent evaluation? How to test agents with tasks, simulations, and scorers", "url": "https://www.braintrust.dev/articles/agent-evaluation", "org": "Braintrust", "author": "Braintrust", "date": "2026-02-26", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification"],
+    "solomonApplication": "Solomon's proof gates include step-level and trajectory-level graders with fault injection against stubbed connectors."
+  },
+  {
+    "id": "canon-langsmith-01",
+    "claim": "LangSmith's documented loop feeds each production failure back into an evaluation dataset, scores it with a purpose-built evaluator, proves the fix in an offline experiment, and then watches the redeployed system with online evaluators.",
+    "source": { "title": "LangSmith Evaluation concepts", "url": "https://docs.langchain.com/langsmith/evaluation", "org": "LangChain (LangSmith docs)", "author": "LangChain", "date": "undated (docs)", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals"],
+    "solomonApplication": "Every failed delegated run becomes a regression case in the distillation loop before the learned skill graduates."
+  }
+]

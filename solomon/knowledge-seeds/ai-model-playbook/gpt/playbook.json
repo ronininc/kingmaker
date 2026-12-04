@@ -1,0 +1,200 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "gpt",
+  "vendor": "OpenAI",
+  "family": "GPT / ChatGPT (o-series reasoning + GPT-4-class)",
+  "kind": "frontier-api",
+  "reachableFromSolomon": "wired",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "Respond with a JSON object matching this schema. Do not include any other text.",
+      "effect": "with response_format/json_schema, forces valid parseable JSON",
+      "when": "you will parse the output"
+    },
+    {
+      "phrase": "Let's think step by step.",
+      "effect": "improves multi-step reasoning on non-reasoning models; unnecessary on o-series which reason internally",
+      "when": "GPT-4-class chat models on hard reasoning; skip for o-series"
+    },
+    {
+      "phrase": "If information is missing or unverifiable, say so instead of guessing.",
+      "effect": "reduces confident hallucination",
+      "when": "factual / retrieval tasks"
+    },
+    {
+      "phrase": "Return only the code, no explanation, no markdown fences.",
+      "effect": "stops the ```lang wrapper and commentary that break parsing",
+      "when": "code/diff outputs you post-process"
+    },
+    {
+      "phrase": "Use the supplied tools to get real data; do not fabricate values.",
+      "effect": "pushes function calling instead of inventing data",
+      "when": "tools/functions are available"
+    }
+  ],
+  "methods": [
+    {
+      "name": "Developer/system message = rules",
+      "kind": "prompting",
+      "how": "put durable role + rules in the system (developer) message; keep the user turn the task",
+      "whenToUse": "always"
+    },
+    {
+      "name": "Structured Outputs (json_schema)",
+      "kind": "structured",
+      "how": "pass response_format json_schema (strict) so the model MUST return conforming JSON",
+      "whenToUse": "any machine-parsed output \u2014 the strongest determinism lever"
+    },
+    {
+      "name": "Reasoning models (o-series)",
+      "kind": "reasoning",
+      "how": "route hard reasoning/planning/math to a reasoning model; give it the goal, not step-by-step hand-holding",
+      "whenToUse": "complex reasoning, coding, agentic planning"
+    },
+    {
+      "name": "Function calling / tools",
+      "kind": "tool",
+      "how": "define typed functions; run the tool-call loop; tool descriptions are the contract",
+      "whenToUse": "real data or actions Solomon exposes"
+    },
+    {
+      "name": "Few-shot in the prompt",
+      "kind": "creation",
+      "how": "include input\u2192output exemplars in the exact target shape",
+      "whenToUse": "specific format/style"
+    },
+    {
+      "name": "Grounding contract",
+      "kind": "grounding",
+      "how": "require inline citations + 'unverifiable' fallback; Solomon then verifies",
+      "whenToUse": "real-world claims"
+    }
+  ],
+  "features": [
+    {
+      "name": "Structured Outputs",
+      "howToInvoke": "response_format: { type: json_schema, json_schema: {..., strict: true} }",
+      "maximizes": "guaranteed parseable output, no prose wrapper",
+      "availableVia": "api"
+    },
+    {
+      "name": "Reasoning effort (o-series)",
+      "howToInvoke": "reasoning_effort/verbosity params",
+      "maximizes": "depth on hard tasks vs latency",
+      "availableVia": "api"
+    },
+    {
+      "name": "Function calling",
+      "howToInvoke": "tools[] + the tool-call loop",
+      "maximizes": "grounded, action-taking outputs",
+      "availableVia": "api"
+    },
+    {
+      "name": "Vision",
+      "howToInvoke": "image parts in the message",
+      "maximizes": "reading screenshots/docs",
+      "availableVia": "api"
+    },
+    {
+      "name": "Prompt caching",
+      "howToInvoke": "stable prefixes are cached automatically on supported models",
+      "maximizes": "cost/latency on repeated context",
+      "availableVia": "api"
+    },
+    {
+      "name": "Seed (best-effort)",
+      "howToInvoke": "seed param for more repeatable sampling",
+      "maximizes": "run-to-run consistency (not guaranteed)",
+      "availableVia": "api"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "prose-wrapped-json",
+      "symptom": "wraps JSON/code in text or ``` fences",
+      "detect": {
+        "kind": "json",
+        "note": "does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "use Structured Outputs (json_schema strict); or 'return only the JSON'; re-run"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "states plausible but false facts/citations confidently",
+      "detect": {
+        "kind": "source-verify",
+        "note": "verify every cited source resolves + supports the claim"
+      },
+      "workaround": "require 'unverifiable' fallback; verify + drop unbacked claims; prefer a reasoning model"
+    },
+    {
+      "id": "refusal",
+      "symptom": "over-refuses a legitimate task",
+      "detect": {
+        "kind": "refusal",
+        "note": "refusal language"
+      },
+      "workaround": "add operator authorization + legitimate context; narrow the ask"
+    },
+    {
+      "id": "empty-or-stall",
+      "symptom": "returns nothing / a non-answer",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output"
+      },
+      "workaround": "retry; fall back to local model or operator"
+    },
+    {
+      "id": "truncated",
+      "symptom": "hits max tokens mid-answer",
+      "detect": {
+        "kind": "truncated",
+        "note": "ends mid-sentence/ellipsis"
+      },
+      "workaround": "raise max_tokens; continue-and-stitch"
+    },
+    {
+      "id": "schema-violation",
+      "symptom": "returns JSON that misses required fields",
+      "detect": {
+        "kind": "schema",
+        "note": "validate against the declared json_schema"
+      },
+      "workaround": "use strict Structured Outputs; validate and re-run on mismatch"
+    },
+    {
+      "id": "overlong-verbose",
+      "symptom": "ignores a length constraint",
+      "detect": {
+        "kind": "manual",
+        "note": "constraint adherence needs the packet's own declared constraint \u2014 Solomon's basicOutputVerifier checks the real wordcap/style from the packet"
+      },
+      "workaround": "restate the cap first + verbosity=low (o-series); re-run"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "gpt-4-class",
+      "o-series-reasoning"
+    ],
+    "temperature": "temperature 0 + a fixed seed (best-effort) for repeatability",
+    "structuredOutput": "Structured Outputs json_schema strict \u2014 the strongest determinism lever OpenAI offers",
+    "consistencyStrategy": "run 3x with seed, take the schema-valid answer that agrees; escalate on disagreement"
+  },
+  "sources": [
+    {
+      "title": "OpenAI prompt engineering guide",
+      "url": "https://platform.openai.com/docs/guides/prompt-engineering"
+    },
+    {
+      "title": "Structured Outputs",
+      "url": "https://platform.openai.com/docs/guides/structured-outputs"
+    },
+    {
+      "title": "A practical guide to building agents",
+      "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"
+    }
+  ]
+}

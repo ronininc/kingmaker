@@ -1,0 +1,32 @@
+#!/usr/bin/env tsx
+import assert from 'node:assert/strict';
+import { MemorySolomonRunStore, SolomonResponseRuntime, allowedSolomonRunTransitions } from '../../server/src/runtime/solomon-response-runtime.js';
+
+let tick = 0;
+const runtime = new SolomonResponseRuntime(new MemorySolomonRunStore(), () => new Date(tick++ * 1000), () => String(tick));
+let run = runtime.create({ runId: 'run-loop', conversationId: 'conversation-loop', tenantId: 'primary', userId: 'operator', objective: 'Build a voice-manipulatable security twin', inputMode: 'VOICE', uploads: [], referencedEntityIds: [], requestedChanges: [] });
+assert.equal(run.phase, 'UNDERSTANDING');
+assert.throws(() => runtime.transition('run-loop', 'PROPOSING_PATHS', 'test', 'skip', 'skip truth'), /INVALID_RUN_TRANSITION/);
+run = runtime.transition('run-loop', 'GROUNDING', 'runtime', 'grounding.started', 'Grounding started.');
+assert.throws(() => runtime.transition('run-loop', 'PROPOSING_PATHS', 'test', 'skip', 'skip truth'), /TRUTH_ENVELOPE_REQUIRED/);
+run = runtime.setTruthEnvelope('run-loop', { envelopeId: 'truth-1', runId: 'run-loop', facts: [], assumptions: [], unknowns: [], conflicts: [], sourceIds: [], contextReceiptIds: [], confidence: .8, researchPerformed: true, requiredVerification: ['functional'], revision: 1 });
+run = runtime.transition('run-loop', 'PROPOSING_PATHS', 'runtime', 'planning.started', 'Planning grounded paths.');
+run = runtime.setProposals('run-loop', [{ proposalId: 'path-1', runId: 'run-loop', label: 'Interactive security twin', summary: 'CodeGen plus Titan stack', recommended: true, capabilities: [{ capabilityId: 'security-twin', engineIds: ['titan.stack','spatial.godot'], reason: 'interactive attack analysis', required: true }], tradeoffs: [], requiredInputIds: [], requiredApprovals: [], editableParameters: [], truthEnvelopeRevision: 1 }]);
+run = runtime.transition('run-loop', 'AWAITING_USER_CHOICE', 'runtime', 'choice.requested', 'Waiting for user choice.');
+run = runtime.setSelection('run-loop', { selectionId: 'selection-1', runId: 'run-loop', proposalId: 'path-1', selectedCapabilityIds: ['security-twin'], rejectedCapabilityIds: [], parameterOverrides: {}, customInstructions: [], approvalState: 'APPROVED', revision: 1 });
+run = runtime.transition('run-loop', 'GOVERNING', 'runtime', 'governance.started', 'Checking authority.');
+run = runtime.transition('run-loop', 'GENERATING', 'runtime', 'codegen.started', 'CodeGen started.');
+run = runtime.setBuildBundle('run-loop', { bundleId: 'bundle-1', runId: 'run-loop', sourceArtifacts: [], sceneArtifacts: [], engineScriptArtifacts: [], configurationArtifacts: [], testHarnessArtifacts: [], securityHarnessArtifacts: [], targetCapabilityIds: ['security-twin'], executionInstructions: [], truthConstraints: [] });
+run = runtime.transition('run-loop', 'TITAN_EXECUTING', 'runtime', 'titan.started', 'Titan stack started.');
+run = runtime.setTitanRun('run-loop', { titanRunId: 'titan-1', runId: 'run-loop', buildBundleId: 'bundle-1', selectedEngines: [{ member: 'TITAN', capabilityIds: ['security-twin'], required: true }, { member: 'GODOT', capabilityIds: ['security-twin'], required: true }], sharedArtifactIds: [], sandboxPolicy: { profile: 'SECURITY_ANALYSIS', networkMode: 'DENY', allowedTargets: [], maxRuntimeMs: 1000, maxMemoryMb: 512, writableRoots: [], retainArtifacts: true }, testPlanIds: ['security'] });
+run = runtime.transition('run-loop', 'TESTING', 'runtime', 'tests.started', 'Testing started.');
+run = runtime.transition('run-loop', 'VERIFYING', 'runtime', 'verification.started', 'Verification started.');
+assert.throws(() => runtime.transition('run-loop', 'PRESENTING', 'runtime', 'present', 'present'), /VERIFIED_ARTIFACT_REQUIRED/);
+run = runtime.addArtifacts('run-loop', [{ artifactId: 'artifact-1', kind: 'DIGITAL_TWIN', uri: 'memory://twin', runId: 'run-loop', producedBy: 'GODOT', derivedFromArtifactIds: [], truthState: 'VERIFIED', manipulatable: true, evidenceIds: ['proof-1'] }]);
+run = runtime.transition('run-loop', 'PRESENTING', 'runtime', 'result.presented', 'Verified result presented.');
+run = runtime.transition('run-loop', 'AWAITING_REVISION', 'runtime', 'revision.awaited', 'Waiting for voice changes.');
+run = runtime.transition('run-loop', 'GENERATING', 'user-choice', 'revision.requested', 'User requested a change.');
+assert.equal(run.phase, 'GENERATING');
+assert.ok(run.events.length >= 18, 'the complete loop must remain observable');
+assert.ok(allowedSolomonRunTransitions('AWAITING_REVISION').includes('GENERATING'));
+console.log(`SOLOMON_RESPONSE_RUNTIME PASS · ${run.events.length} durable graph events · revision loop closed`);

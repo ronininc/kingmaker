@@ -1,0 +1,45 @@
+key: real-estate
+label: Real estate — off-market acquisition / wholesale (residential owners)
+status: active
+extends: generic
+# Residential motion. The universe comes from the Maricopa County Assessor (public parcel records),
+# NOT OpenStreetMap — so the orchestrator routes real-estate runs to the residential seed + scorer.
+# Full doctrine + the psychology behind these signals: sales-kb/verticals/real-estate/.
+
+universe:
+  source: assessor-maricopa      # <- orchestrator dispatch key (see pipeline/seed_residential.py)
+  seed_target: 400
+
+fit:
+  keywords:
+    - motivated seller
+    - absentee
+    - wholesale
+    - as-is
+    - off market
+    - tired landlord
+    - inherited
+
+# Scoring is handled by scoring/residential_model.py (the motivated-seller ladder), not the generic
+# OSM-tag trigger. Documented here for auditability; weights live in the scorer.
+motivated_seller_ladder:
+  - pre_foreclosure        # 0.95 — county distress list (signals_csv), AZ Notice of Trustee Sale
+  - tax_delinquency        # 0.90 — county distress list (Treasurer)
+  - code_violation         # 0.80 — county/city distress list (code enforcement)
+  - absentee_out_of_state  # 0.55 — Assessor: MAIL_STATE != AZ (free, computed at seed)
+  - absentee_local         # 0.45 — Assessor: mailing address != property address
+  - probate_estate         # 0.45 — Assessor: trust-owned / in-care-of
+  - high_equity            # 0.40 — Assessor: 15+ yr tenure or low basis vs FCV (capacity, not urgency)
+
+reachability:
+  # Direct mail (owner mailing address from the Assessor) is the default channel. Homeowner phone is
+  # NOT in public records — door-knock, FSBO-published, or paid skip-trace only. Never faked.
+  channel: owner_mailing_address
+  require_channel: true
+
+notes: >
+  Residential wholesale pack. Absentee + equity are pulled free at seed from the Maricopa Assessor;
+  acute distress (pre-foreclosure / tax / code) is JOINED from an operator-exported list (signals_csv).
+  Honesty invariants apply: unknown sale/equity stays Unknown; no phone is invented; distress rows that
+  match no parcel are reported, not fabricated into leads. Consumer-owner limitations from the loader's
+  REACH_LIMITED still hold (only public-records identity + mailing address are reachable).

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronin Inc — Commission Sales Rep Agreement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#bd9a35; --gold-lite:#e8c25e; --gold-deep:#b8860b;
+    --ronin-black:#0a0a0a; --ronin-blue:#4d9bff; --ronin-cyan:#3fe6ff; --ronin-blue-bright:#8ec2ff;
+    --sales:#38a169; --sales-lite:#68d391; --sales-deep:#276749;   /* commission / rep accent */
+    --paper:#ffffff; --smoke:#f4f2ee; --page:#faf8f3; --ink:#0a0a0a; --ink-soft:#141414; --muted:#7c776b;
+    --line:rgba(10,10,10,.10); --line-strong:rgba(10,10,10,.18);
+    --lux:'Archivo','Helvetica Neue',Arial,sans-serif; --ui:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--page); color:var(--ink); font-family:var(--ui); line-height:1.62; font-size:16px; -webkit-font-smoothing:antialiased;}
+  .doc{max-width:860px; margin:0 auto; padding:0 0 80px;}
+  .cover{
+    background:
+      radial-gradient(120% 90% at 82% -10%, rgba(120,175,255,.14), transparent 60%),
+      radial-gradient(120% 90% at 8% 0%, rgba(56,161,105,.16), transparent 58%),
+      linear-gradient(160deg, #222530 0%, #191b24 52%, #12141c 100%);
+    color:#eef0f4; padding:64px 56px 52px; position:relative; overflow:hidden; border-bottom:3px solid var(--ronin-blue);
+  }
+  .cover::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg, transparent, var(--ronin-blue-bright), transparent);}
+  .cover strong{color:#f4f5f7;}
+  .kicker{font-family:var(--lux); letter-spacing:.26em; text-transform:uppercase; font-size:11px; color:var(--ronin-blue-bright); font-weight:700; margin:0 0 22px;}
+  .cover h1{font-family:var(--lux); font-weight:800; font-size:34px; line-height:1.08; margin:0 0 8px; letter-spacing:-.01em;}
+  .cover h1 .sol{background:linear-gradient(92deg, var(--ronin-blue-bright), var(--sales-lite)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  .cover .sub{color:#c9cbd2; font-size:15px; margin:2px 0 32px; max-width:64ch;}
+  .parties{display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  .party{flex:1; min-width:210px; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:15px 17px; background:rgba(255,255,255,.03);}
+  .party .role{font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#9a9ca4; margin:0 0 5px;}
+  .party .name{font-family:var(--lux); font-weight:700; font-size:18px; margin:0;}
+  .party.ronin{border-color:rgba(77,155,255,.45);} .party.ronin .name{color:var(--ronin-blue-bright);}
+  .party.rep{border-color:rgba(56,161,105,.5);} .party.rep .name{color:var(--sales-lite);}
+  .arrow{font-family:var(--lux); font-weight:800; font-size:13px; color:var(--sales-lite); text-align:center; min-width:96px; line-height:1.3;}
+  .arrow small{display:block; font-size:9.5px; letter-spacing:.14em; color:#9a9ca4; font-weight:600; margin-top:3px; text-transform:uppercase;}
+  .metabar{display:flex; gap:24px; flex-wrap:wrap; margin-top:28px; padding-top:18px; border-top:1px solid rgba(255,255,255,.10); font-size:12.5px; color:#b8bac2;}
+  .metabar b{color:#f4f5f7; font-weight:600;}
+  .status-chip{display:inline-block; font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#0a0a0a; background:var(--ronin-blue-bright); padding:4px 11px; border-radius:999px;}
+  .body{padding:44px 56px 0;}
+  .disclaimer{background:var(--smoke); border:1px solid var(--line-strong); border-left:4px solid var(--ronin-blue); border-radius:10px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin:0 0 8px;}
+  .disclaimer b{color:var(--ronin-blue);}
+  h2{font-family:var(--lux); font-weight:700; font-size:20px; letter-spacing:-.01em; margin:40px 0 6px; padding-top:22px; border-top:1px solid var(--line);}
+  h2 .num{color:var(--ronin-blue); font-weight:800; margin-right:10px;}
+  h2.noline{border-top:none; padding-top:0;}
+  p{margin:8px 0;} p.lead{color:var(--muted); margin-top:0;}
+  .clause{margin:7px 0; font-size:15px;} .clause .c{color:var(--ronin-blue); font-weight:700; font-variant-numeric:tabular-nums;}
+  strong{color:#000;} ul{margin:8px 0 8px 2px; padding-left:20px;} li{margin:5px 0;} em{color:var(--muted); font-style:italic;}
+  .todo{color:var(--sales-deep); font-weight:600;}
+  .prot{background:var(--paper); border:1px solid var(--line-strong); border-top:3px solid var(--ronin-blue); border-radius:10px; padding:4px 20px 12px; margin:14px 0;}
+  .prot .lbl{display:inline-block; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--ronin-blue); margin:14px 0 2px;}
+  .green{border-top-color:var(--sales);} .green .lbl{color:var(--sales-deep);}
+  .modes{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0 6px;}
+  .mode{flex:1; min-width:240px; border-radius:14px; padding:20px 22px; border:1px solid var(--line-strong);}
+  .mode.onetime{background:linear-gradient(165deg,#f2f8ff,#eaf1fb); border-color:rgba(77,155,255,.4);}
+  .mode.resid{background:linear-gradient(165deg,#eefaf2,#e3f4ea); border-color:rgba(56,161,105,.45);}
+  .mode .tag{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; margin:0 0 8px;}
+  .mode.onetime .tag{color:var(--ronin-blue);} .mode.resid .tag{color:var(--sales-deep);}
+  .mode .big{font-family:var(--lux); font-weight:800; font-size:26px; margin:0 0 4px; line-height:1.05;}
+  .mode.onetime .big{color:#2f6fd0;} .mode.resid .big{color:var(--sales-deep);}
+  .mode p{font-size:13px; margin:6px 0 0; color:#333;}
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:13.5px;}
+  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  thead th{background:#222530; color:#eef0f4; font-family:var(--lux); font-weight:600; font-size:12px; letter-spacing:.04em;}
+  thead th:first-child{border-top-left-radius:8px;} thead th:last-child{border-top-right-radius:8px;}
+  tbody tr:nth-child(even){background:var(--smoke);} td .def{color:var(--muted);}
+  .sched{background:var(--paper); border:2px solid var(--sales); border-radius:14px; padding:26px 28px; margin:18px 0;}
+  .sched h3{font-family:var(--lux); font-weight:800; font-size:18px; margin:0 0 4px; color:var(--ink);}
+  .sched .fill{display:flex; align-items:baseline; gap:10px; margin:14px 0; font-size:14px; flex-wrap:wrap;}
+  .sched .fill label{min-width:180px; color:var(--muted); font-weight:600;}
+  .sched .fill .ln{flex:1; border-bottom:1px solid var(--ink-soft); min-height:20px; min-width:120px;}
+  .pct-box{display:inline-block; border:2px solid var(--sales); border-radius:8px; padding:2px 14px; font-family:var(--lux); font-weight:800; color:var(--sales-deep);}
+  .sigwrap{display:flex; gap:22px; flex-wrap:wrap; margin-top:16px;}
+  .sig{flex:1; min-width:280px; border:1px solid var(--line-strong); border-radius:12px; padding:20px 22px;}
+  .sig.ronin{border-top:3px solid var(--ronin-blue);} .sig.rep{border-top:3px solid var(--sales);}
+  .sig h4{font-family:var(--lux); font-weight:700; font-size:15px; margin:0 0 18px;}
+  .sig .field{margin:16px 0 0; font-size:13px; color:var(--muted);} .sig .rule{border-bottom:1px solid var(--ink); height:20px; margin-bottom:4px;}
+  .foot{margin-top:38px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); text-align:center;} .foot b{color:var(--ronin-blue);}
+  @media (max-width:620px){ .cover,.body{padding-left:26px; padding-right:26px;} .cover h1{font-size:26px;} }
+  @media print{ body{background:#fff; font-size:12px;} .cover,.mode,.sched,.sig,.party,thead th,.status-chip,.prot{-webkit-print-color-adjust:exact; print-color-adjust:exact;} h2{page-break-after:avoid;} .modes,.sigwrap,.prot,table{page-break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="cover">
+    <p class="kicker">Commission Sales Representative Agreement · Confidential</p>
+    <h1><span class="sol">Ronin Inc</span> — Commission Sales Rep Agreement</h1>
+    <p class="sub">The standing template for hiring <strong>independent, commission-only reps</strong> to sell Ronin's <strong>sovereign tech solutions</strong> (the offerings on ronininc.org) on a <strong>50/50</strong> basis — Ronin 50%, the rep 50%. When a client needs a payment processor, <strong>Orosolu handles it</strong> and Ronin earns its processing share per Robbie's partner contract. No salary, no risk to Ronin's fixed costs.</p>
+    <div class="parties">
+      <div class="party ronin"><p class="role">Company · sets price, closes, pays</p><p class="name">Ronin Inc</p></div>
+      <div class="arrow">hires →<small>pays commission</small></div>
+      <div class="party rep"><p class="role">Independent contractor · sources</p><p class="name">Sales Representative</p></div>
+    </div>
+    <div class="metabar">
+      <span><b>Status</b> &nbsp;<span class="status-chip">Template v0.1</span></span>
+      <span><b>Rep</b> &nbsp;____________________</span>
+      <span><b>Effective</b> &nbsp;____________, 20__</span>
+    </div>
+  </header>
+
+  <main class="body">
+    <div class="disclaimer"><b>Not legal advice.</b> A reusable plain-language template written to protect Ronin Inc. Have a licensed attorney review it once before you start signing reps to it.</div>
+
+    <h2 class="noline"><span class="num">1.</span>What This Is</h2>
+    <p class="clause"><span class="c">1.1</span> Ronin Inc ("<strong>Ronin</strong>") engages the person named above (the "<strong>Rep</strong>") as an <strong>independent, commission-only sales representative</strong> to sell Ronin's <strong>sovereign tech solutions</strong> (the offerings on ronininc.org). The Rep earns <strong>commission only</strong> — <strong>no salary, draw, or benefits</strong> — per the Commission Schedule (Appendix A). This is an SOP: it fixes the payment and the authority so every rep operates the same way.</p>
+    <p class="clause"><span class="c">1.2</span> A <strong>template / term sheet</strong>. Except §7 (Confidentiality &amp; Non-Circumvention), §8 (No Guarantee; Limitation), and §9 (Indemnification), nothing binds until Ronin and the Rep sign, with at least one Commission Schedule attached.</p>
+
+    <h2><span class="num">2.</span>The Two Commission Modes</h2>
+    <div class="modes">
+      <div class="mode onetime">
+        <p class="tag">Mode A · one-time solution</p>
+        <p class="big">50% one-time</p>
+        <p><strong>One-time solution sales</strong> (a site, an app, a sovereign build): the Rep earns <strong>50%</strong> of what Ronin nets on the sale, once.</p>
+      </div>
+      <div class="mode resid">
+        <p class="tag">Mode B · subscription solution</p>
+        <p class="big">50% recurring</p>
+        <p><strong>Subscription solutions</strong> (Lead Engine, App Forge, care plans): the Rep earns <strong>50%</strong> of the recurring revenue <strong>for as long as the account stays active and pays.</strong></p>
+      </div>
+    </div>
+    <p class="clause"><span class="c">2.1</span> The Rep earns <strong>50% of what Ronin nets on the sale of a Ronin sovereign tech solution</strong> — one-time or subscription. <strong>Ronin keeps the other 50%.</strong> Ronin prices its solutions for what they're worth and pays the rep half for selling them — value first, not processing volume. <em>(If the solution sold is the Solomon system itself — owned by Solomon Enterprises LLC — Ronin's "net" already reflects that Company split, so the rep's 50% is always of Ronin's net.)</em></p>
+    <p class="clause"><span class="c">2.2</span> The 50% <strong>comes out of Ronin's net on the solution</strong> and never exceeds what Ronin nets. Ronin is never out of pocket to pay a commission.</p>
+    <div class="prot" style="border-top-color:var(--gold)">
+      <span class="lbl" style="color:var(--gold-deep)">2.3 · Payment processing → Orosolu partnership (separate from commission)</span>
+      <p style="font-size:14px;margin:6px 0 0">The rep sells the <strong>solution</strong>; processing is separate. When a client that buys a Ronin solution <strong>needs a payment processor</strong>, <strong>Orosolu LLC provides it</strong> under Ronin's standing partnership with Orosolu, and <strong>Ronin earns its portion of that processing per Robbie's partner contract</strong> (the Solomon Enterprises LLC JV — the net-residual-processing split and committed accounts). That is how Ronin gets paid <strong>twice, cleanly</strong>: the solution is sold for what it's worth (here), and the processing flows to Orosolu with Ronin's cut defined by the partner contract. <strong>Processing is not part of the rep's commission.</strong></p>
+    </div>
+
+    <h2><span class="num">3.</span>How Commission Is Earned &amp; Paid</h2>
+    <div class="prot green">
+      <span class="lbl">3.1 · Earned only on accepted, collected business</span>
+      <ul>
+        <li>A commission is earned <strong>only</strong> when Ronin <strong>accepts</strong> the deal <strong>and</strong> the customer <strong>actually pays</strong> — commission is paid on <strong>funds Ronin has collected</strong>, net of processing fees, not on quotes or invoices.</li>
+        <li><strong>Deal registration:</strong> the Rep registers a lead in writing before or at introduction; commission attaches to the <strong>first Rep to register</strong> a given customer, once Ronin confirms. No registration, no claim.</li>
+        <li>Ronin pays earned commission within <strong>[30] days</strong> of collecting the corresponding payment, with a statement.</li>
+      </ul>
+    </div>
+    <p class="clause"><span class="c">3.2</span> <strong>Clawback on refunds / chargebacks / cancellations.</strong> If Ronin refunds, is charged back, or the customer cancels, the related commission is <strong>reversed</strong> and may be set off against future commissions.</p>
+
+    <h2><span class="num">4.</span>Pricing &amp; Authority — Ronin Decides</h2>
+    <p class="clause"><span class="c">4.1</span> <strong>Ronin sets all prices, terms, scope, and which deals to accept.</strong> The Rep <strong>may not</strong> quote outside Ronin's price list, discount, promise features or timelines, sign for Ronin, collect payment in Ronin's name, or otherwise <strong>bind or obligate Ronin</strong> without Ronin's written approval.</p>
+    <p class="clause"><span class="c">4.2</span> The Rep sources, pitches, and introduces; <strong>Ronin approves, closes, delivers, and bills.</strong> Ronin may accept or decline any deal for any reason.</p>
+
+    <h2><span class="num">5.</span>Independent Contractor</h2>
+    <p class="clause"><span class="c">5.1</span> The Rep is an <strong>independent contractor (1099)</strong>, not an employee or agent. The Rep sets their own hours and methods, provides their own tools, and <strong>pays their own taxes</strong>; Ronin withholds nothing and owes no benefits. Nothing here creates a partnership, employment, or authority to bind Ronin.</p>
+
+    <h2><span class="num">6.</span>Rep Conduct — Sell Clean</h2>
+    <p class="clause"><span class="c">6.1</span> The Rep will sell <strong>lawfully and honestly</strong> — accurate claims only, no misrepresentation of Ronin, its products, pricing, or results — and will comply with all applicable laws (including marketing/anti-spam rules). The Rep represents Ronin <strong>only as authorized</strong> and uses only Ronin-approved materials.</p>
+
+    <h2><span class="num">7.</span>Confidentiality, Non-Circumvention &amp; Ownership <em>— binding · core protection</em></h2>
+    <p class="clause"><span class="c">7.1</span> Ronin's pricing, client lists, leads, materials, and <strong>Solomon</strong> are <strong>confidential and Ronin's property</strong>. All leads, customers, and CRM data the Rep touches for Ronin <strong>belong to Ronin.</strong></p>
+    <p class="clause"><span class="c">7.2</span> <strong>Non-circumvention / non-solicit.</strong> During this agreement and for <strong>[12] months</strong> after, the Rep will not take a Ronin client, lead, or deal <strong>direct or to a competitor</strong>, and will not solicit Ronin's clients away. The Rep receives <strong>no ownership or interest</strong> in Solomon or any Ronin IP.</p>
+
+    <h2><span class="num">8.</span>No Guarantee · Limitation <em>— binding</em></h2>
+    <p class="clause"><span class="c">8.1</span> Ronin guarantees the Rep <strong>no leads, no deals, and no income</strong> — commission-only, earned by the Rep's own effort. To the fullest extent permitted by law, Ronin is not liable for indirect or consequential damages, and its total liability will not exceed the commissions actually paid to that Rep in the prior <strong>[12] months</strong>.</p>
+
+    <h2><span class="num">9.</span>Indemnification <em>— binding</em></h2>
+    <p class="clause"><span class="c">9.1</span> The Rep will <strong>defend, indemnify, and hold harmless</strong> Ronin and its owner (<strong>Robert Glover</strong>) from any claim, damage, fine, or cost (including attorneys' fees) arising from the Rep's misrepresentation, misconduct, unauthorized promises, or violation of law or of this agreement.</p>
+
+    <h2><span class="num">10.</span>Term &amp; Termination</h2>
+    <p class="clause"><span class="c">10.1</span> Either party may end this agreement <strong>at will</strong> on <strong>[14] days'</strong> notice. On termination: <strong>one-time commissions</strong> on deals already closed and collected are paid; <strong>residual commissions</strong> on active accounts continue for <strong>[__]</strong> after termination, then stop <em>(default: stop at termination unless the Schedule vests a tail)</em>. <span class="todo">[Decide the residual tail — see §11.]</span> Clawback (§3.2) and §7 survive.</p>
+
+    <h2><span class="num">11.</span>General &amp; Open Items</h2>
+    <p class="clause"><span class="c">11.1</span> Governed by the laws of <strong>[Arizona]</strong>. The Rep may not assign; <strong>Ronin may freely assign.</strong> Entire agreement; amendments only in a writing signed by both.</p>
+    <table>
+      <thead><tr><th>#</th><th>To set</th><th>Default / note</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><strong>Commission rate</strong></td><td class="def"><strong>Resolved</strong> — 50% of Ronin's net on its sovereign tech solutions (§2.1)</td></tr>
+        <tr><td>2</td><td><strong>Residual tail after a Rep leaves</strong></td><td class="def">Default: stops at termination; or vest a tail of [3/6/12] months (§10)</td></tr>
+        <tr><td>3</td><td><strong>Payment timing</strong></td><td class="def">30 days after Ronin collects (§3.1)</td></tr>
+        <tr><td>4</td><td><strong>Non-solicit window</strong></td><td class="def">12 months (§7.2)</td></tr>
+        <tr><td>5</td><td><strong>Governing state</strong></td><td class="def">Arizona (§11.1)</td></tr>
+      </tbody>
+    </table>
+
+    <h2><span class="num">A.</span>Appendix A — Commission Schedule <em>(one per rep; list each product)</em></h2>
+    <div class="sched">
+      <h3>Commission Schedule — Rep: __________________</h3>
+      <p class="lead">Signed under, and governed by, the Ronin Inc Commission Sales Representative Agreement.</p>
+      <div class="fill"><label>Sovereign tech solution</label><span class="ln"></span></div>
+      <div class="fill"><label>Mode</label><span style="font-size:14px">&#9744;&nbsp;One-time (% or $ of the sale) &nbsp;&nbsp;&nbsp; &#9744;&nbsp;Residual (% of recurring)</span></div>
+      <div class="fill"><label>Rate</label><span class="pct-box">50 %</span><span style="color:var(--muted);font-size:13px">&nbsp;(default — of the system sale; or flat $ ______)</span></div>
+      <div class="fill"><label>Residual duration</label><span style="font-size:14px">&#9744;&nbsp;While account active &nbsp;&nbsp;&nbsp; &#9744;&nbsp;For ____ months</span></div>
+      <div class="fill"><label>Notes / territory</label><span class="ln"></span></div>
+      <div class="fill"><label>Effective date</label><span class="ln"></span></div>
+      <div class="sigwrap" style="margin-top:20px">
+        <div class="sig ronin"><h4>RONIN INC</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name / Date</div></div>
+        <div class="sig rep"><h4>SALES REP</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name / Date</div></div>
+      </div>
+    </div>
+
+    <h2>Signatures — Agreement</h2>
+    <div class="sigwrap">
+      <div class="sig ronin"><h4>RONIN INC — Company</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name (Robert Glover)</div><div class="field"><div class="rule"></div>Date</div></div>
+      <div class="sig rep"><h4>SALES REP — Contractor</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name</div><div class="field"><div class="rule"></div>Date</div></div>
+    </div>
+
+    <p class="foot">Template v0.1 — Ronin Inc commission sales reps. Binding only as to §7–§9 once signed. <b>Have a licensed attorney review before signing reps.</b></p>
+  </main>
+</div>
+</body>
+</html>

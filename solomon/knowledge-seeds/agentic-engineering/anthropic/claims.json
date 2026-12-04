@@ -1,0 +1,226 @@
+[
+  {
+    "id": "anthropic-01",
+    "claim": "Prefer the simplest design, often one optimized LLM call plus retrieval, and add agentic autonomy only when it measurably pays for its extra latency and cost; use fixed-path workflows for predictable tasks and agents for open-ended ones.",
+    "source": { "title": "Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "org": "Anthropic", "author": "Erik Schluntz, Barry Zhang", "date": "2024-12-19", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "delegation", "cost-compute", "single-agent"],
+    "solomonApplication": "Solomon's task packet carries a workflow-versus-agent class; workflow-class jobs run as fixed local steps under cost control, and only agent-class jobs are delegated to Claude Code or Codex."
+  },
+  {
+    "id": "anthropic-02",
+    "claim": "Five composable workflow patterns cover most needs: prompt chaining with programmatic gates, routing inputs to specialized prompts or cheaper models, parallel sectioning or voting, orchestrator-workers for unpredictable subtasks, and evaluator-optimizer loops when clear criteria exist.",
+    "source": { "title": "Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "org": "Anthropic", "author": "Erik Schluntz, Barry Zhang", "date": "2024-12-19", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "multi-agent", "cost-compute"],
+    "solomonApplication": "Implement these five as native Solomon orchestration primitives: route easy work to local models and hard work to Claude/Codex, and run evaluator-optimizer with Solomon's proof gates as the evaluator."
+  },
+  {
+    "id": "anthropic-03",
+    "claim": "Treat the agent-computer interface with the same care as a human interface: document tools with examples and edge cases, poka-yoke arguments, and expect tool tuning to eat more effort than the prompt, as Anthropic's SWE-bench agent did with absolute paths.",
+    "source": { "title": "Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "org": "Anthropic", "author": "Erik Schluntz, Barry Zhang", "date": "2024-12-19", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "coding-agents"],
+    "solomonApplication": "Solomon's tool contract mistake-proofs every tool offered to a delegated brain (absolute paths, unambiguous parameter names, near-natural-text formats), and distillation spends more iterations on tool ergonomics than on brief wording."
+  },
+  {
+    "id": "anthropic-04",
+    "claim": "Because recall degrades as context grows, treat context as a finite attention budget and write system prompts at the right altitude: sectioned, minimal-but-complete guidance that is neither brittle hardcoded logic nor vague assumption.",
+    "source": { "title": "Effective context engineering for AI agents", "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "org": "Anthropic", "author": "Prithvi Rajasekaran, Ethan Dixon, Carly Ryan, Jeremy Hadfield", "date": "2025-09-29", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "prompting"],
+    "solomonApplication": "Solomon's task packet uses fixed sections (background, task, constraints, verification, output format) and a context budget check strips anything the brain can rediscover from the repo."
+  },
+  {
+    "id": "anthropic-05",
+    "claim": "Instead of preloading data, give agents small pointers like file paths, URLs, and saved queries plus tools to pull details on demand; for stable domains, a hybrid that front-loads one small file such as CLAUDE.md works well.",
+    "source": { "title": "Effective context engineering for AI agents", "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "org": "Anthropic", "author": "Prithvi Rajasekaran, Ethan Dixon, Carly Ryan, Jeremy Hadfield", "date": "2025-09-29", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "memory", "tool-design"],
+    "solomonApplication": "The task packet hands Claude/Codex pointers (paths, proof-run IDs, DB queries) instead of file dumps to protect the context budget, plus one small always-loaded project brief for stable facts."
+  },
+  {
+    "id": "anthropic-06",
+    "claim": "For long-horizon work, compact by first maximizing recall then trimming, persist structured notes outside the context window, and let sub-agents explore widely while handing back a distilled report of roughly one to two thousand tokens.",
+    "source": { "title": "Effective context engineering for AI agents", "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "org": "Anthropic", "author": "Prithvi Rajasekaran, Ethan Dixon, Carly Ryan, Jeremy Hadfield", "date": "2025-09-29", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["memory", "context-engineering", "multi-agent"],
+    "solomonApplication": "The task packet requires a per-task progress file the brain keeps updated, and each delegated subagent returns a bounded summary (under 2,000 tokens) to the evidence surface to protect the parent's context budget."
+  },
+  {
+    "id": "anthropic-07",
+    "claim": "In Anthropic's research system token spend explained roughly 80% of quality variance, parallel subagents plus parallel tool calls cut research time by up to 90%, and the system used about 15x a chat turn's tokens.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "cost-compute", "claude-specific"],
+    "solomonApplication": "Solomon's cost control treats token budget as the primary quality lever, reserves multi-agent fan-out for high-value parallelizable research (never shared-context coding), and the task packet tells Claude to batch independent tool calls."
+  },
+  {
+    "id": "anthropic-08",
+    "claim": "Every delegation packet should spell out the goal, the expected deliverable shape, which tools and sources to use, and where the subtask ends; Anthropic scales effort explicitly, from one agent making 3-10 calls to more than ten subagents.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["delegation", "multi-agent", "task-design", "cost-compute"],
+    "solomonApplication": "Solomon's task packet schema carries exactly objective, output format, tool guidance, and boundaries, plus a cost-control effort tier (call and subagent budget) chosen by task complexity before anything reaches Claude or Codex."
+  },
+  {
+    "id": "anthropic-09",
+    "claim": "Start evaluation with about 20 realistic queries, score with an LLM judge using a 0-1 rubric on accuracy, citations, completeness, source quality, and tool efficiency, judge end states not paths, and keep human testing for edge cases.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification", "human-in-loop"],
+    "solomonApplication": "Solomon's proof gate for delegated work grades the final state with deterministic checks plus a rubric judge, starts from a 20-case eval set per capability, and routes odd cases to the operator."
+  },
+  {
+    "id": "anthropic-10",
+    "claim": "Long-running agents accumulate state so small failures compound; build resumability from the failure point, tell the model when a tool fails so it adapts, trace every decision, and deploy new versions gradually without killing running agents.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "verification", "memory"],
+    "solomonApplication": "Solomon checkpoints delegated runs at each proof-gate pass so a crashed Claude/Codex session resumes from its last verified step, returns tool errors to the brain instead of aborting, and writes the full trace to the evidence surface."
+  },
+  {
+    "id": "anthropic-11",
+    "claim": "Do not wrap every API endpoint; build a few consolidated tools that finish a whole workflow internally (schedule_event rather than list_users, list_events, create_event) and namespace names by service and resource to reduce selection errors.",
+    "source": { "title": "Writing effective tools for agents — with agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "org": "Anthropic", "author": "Ken Aizawa", "date": "2025-09-11", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "mcp-skills", "context-engineering"],
+    "solomonApplication": "Solomon's tool contract exposes a small MCP surface consolidated around whole workflows (e.g. solomon_proof_run, solomon_evidence_search), namespaced by engine and resource, so Claude/Codex pick the right tool with less context."
+  },
+  {
+    "id": "anthropic-12",
+    "claim": "Tool results should return high-signal, human-readable fields instead of raw identifiers, offer a response_format switch between concise and detailed, paginate or truncate around a 25,000-token default, and turn errors into instructions for the correct call.",
+    "source": { "title": "Writing effective tools for agents — with agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "org": "Anthropic", "author": "Ken Aizawa", "date": "2025-09-11", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "context-engineering"],
+    "solomonApplication": "Solomon's tool contract wraps every result in an envelope with concise/detailed modes, a payload cap protecting the context budget, IDs resolved to names, and error strings that show the brain a valid call."
+  },
+  {
+    "id": "anthropic-13",
+    "claim": "Improve tools by running realistic multi-call evaluation tasks programmatically, reading agent transcripts for confusion, and letting Claude rewrite tool descriptions from those transcripts; Anthropic's held-out tests showed gains beyond its expert-written implementations.",
+    "source": { "title": "Writing effective tools for agents — with agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "org": "Anthropic", "author": "Ken Aizawa", "date": "2025-09-11", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "evals", "claude-specific"],
+    "solomonApplication": "Solomon's distillation loop feeds delegated-run transcripts back to Claude to propose tool-description edits, then A/B tests them on a held-out task set before committing to the local skill library."
+  },
+  {
+    "id": "anthropic-14",
+    "claim": "The tool description is the dominant performance lever: write at least three to four sentences covering what it does, when to use or avoid it, each parameter's effect, and caveats, adding input_examples for complex schemas.",
+    "source": { "title": "Define tools (Tool use)", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "claude-specific"],
+    "solomonApplication": "Solomon's tool contract lint rejects any tool definition lacking a four-sentence description, per-parameter semantics, and at least one input example before the tool is offered to Claude."
+  },
+  {
+    "id": "anthropic-15",
+    "claim": "Every delegated task needs a machine-readable pass/fail signal such as a test suite, build exit code, or screenshot comparison, with proof shown rather than claimed; gate harder via /goal, a Stop hook, or a fresh-context reviewer.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "coding-agents", "claude-specific", "evals"],
+    "solomonApplication": "Every task packet ships a runnable pass/fail check; the proof gate accepts only exit codes and captured evidence on the evidence surface, and a fresh-context reviewer session tries to refute the worker's claim of done."
+  },
+  {
+    "id": "anthropic-16",
+    "claim": "Keep exploration and plan-writing in a read-only pass before any code is written, review that plan, then implement, test, and commit; a change small enough to describe in one sentence can bypass planning.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["coding-agents", "task-design", "claude-specific", "human-in-loop"],
+    "solomonApplication": "For multi-file changes the task packet first launches Claude Code in read-only plan mode, the plan passes Solomon's proof gate (operator approve or edit), and only then is write permission granted for implementation."
+  },
+  {
+    "id": "anthropic-17",
+    "claim": "Limit CLAUDE.md to what code cannot reveal, such as unguessable commands, non-default style, and quirks, since long files dilute every rule; clear context between unrelated jobs and restart with a sharper brief once a fix has failed twice.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "claude-specific", "memory", "coding-agents"],
+    "solomonApplication": "Solomon generates a lean per-repo CLAUDE.md, moves conditional knowledge into distilled skills, runs one task per session to protect the context budget, and on the second failed correction rewrites the task packet and restarts."
+  },
+  {
+    "id": "anthropic-18",
+    "claim": "For batch work run Claude Code headless with claude -p, --output-format json, and an --allowedTools allowlist, refine the prompt on two or three items first, then fan out across the full list.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["coding-agents", "delegation", "claude-specific", "security"],
+    "solomonApplication": "Solomon runs Claude Code as a subprocess in -p JSON mode with a tool-contract allowlist derived from governance, pilots the task packet on a few items, and parses structured results onto the evidence surface ledger."
+  },
+  {
+    "id": "anthropic-19",
+    "claim": "Subagents are Markdown files with name, description, tools, and model frontmatter; grant only the tools each needs (many stay read-only), write precise descriptions so delegation routes correctly, and check project subagents into git.",
+    "source": { "title": "Create custom subagents", "url": "https://code.claude.com/docs/en/sub-agents", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "claude-specific", "security", "delegation"],
+    "solomonApplication": "Solomon ships least-privilege subagent definitions (reviewer, researcher, verifier) in .claude/agents with read-only tool contracts by default, and version-controls them as governed distillation artifacts."
+  },
+  {
+    "id": "anthropic-20",
+    "claim": "Unlike advisory CLAUDE.md, hooks are enforced: a PreToolUse script exiting 2 denies the call and returns its stderr to Claude even under bypass permissions, and a Stop hook can refuse turn-end until a check passes (overridden after eight straight blocks).",
+    "source": { "title": "Automate actions with hooks", "url": "https://code.claude.com/docs/en/hooks-guide", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "security", "claude-specific", "human-in-loop"],
+    "solomonApplication": "Solomon enforces its veto list and proof gates as PreToolUse and Stop hooks (not prompt text), so governance holds even if a delegated Claude session runs with permissions bypassed."
+  },
+  {
+    "id": "anthropic-21",
+    "claim": "Be explicit and explain why an instruction matters, phrase constraints positively, wrap 3-5 diverse examples in example tags, structure prompts with XML sections, prefer think thoroughly over prescriptive steps, and ask for a self-check against criteria.",
+    "source": { "title": "Prompting best practices (Claude 4 family and later)", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["prompting", "claude-specific"],
+    "solomonApplication": "Solomon's task packet generator states the reason behind each constraint, writes do-this rules, attaches a few canonical examples in XML sections, and ends with a self-verification clause tied to the proof gate criteria."
+  },
+  {
+    "id": "anthropic-22",
+    "claim": "For agentic runs use direct action verbs, let Claude batch independent tool calls, persist state in tests.json, progress notes, setup scripts, and git across context windows, and require confirmation before irreversible actions like force-push or rm -rf.",
+    "source": { "title": "Prompting best practices (Claude 4 family and later)", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["prompting", "coding-agents", "claude-specific", "security", "memory"],
+    "solomonApplication": "Solomon's coding task packet mandates a structured test ledger and progress file on the evidence surface, an init script, git checkpoints, and a reversibility rule routing destructive operations to the proof gate's confirm step."
+  },
+  {
+    "id": "anthropic-23",
+    "claim": "A skill is a folder with SKILL.md whose name and description load at startup; the body loads on relevance and bundled files on demand, with scripts executed rather than read for deterministic operations.",
+    "source": { "title": "Equipping agents for the real world with Agent Skills", "url": "https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills", "org": "Anthropic", "author": "Barry Zhang, Keith Lazuka, Mahesh Murag", "date": "2025-10-16", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["mcp-skills", "claude-specific", "context-engineering"],
+    "solomonApplication": "Solomon distills learned procedures into SKILL.md plus executable scripts so future delegations pay only metadata cost until the skill is relevant, and deterministic steps run as code, not tokens."
+  },
+  {
+    "id": "anthropic-24",
+    "claim": "Build three gap-exposing scenarios and a no-skill baseline before documenting a skill, keep the SKILL.md body under 500 lines with references linked one level deep, and describe it in third person with explicit usage triggers.",
+    "source": { "title": "Skill authoring best practices", "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["mcp-skills", "evals", "security", "claude-specific"],
+    "solomonApplication": "Solomon's distillation gate graduates a skill only after three passing evals against a no-skill baseline, enforces the 500-line and one-level-reference limits, and quarantines imported skills behind the egress gate until scripts and network calls are audited."
+  },
+  {
+    "id": "anthropic-25",
+    "claim": "MCP hosts open one client per server; servers expose tools for actions, resources for data, and prompts for templates over stdio locally or streamable HTTP remotely, while the protocol leaves context management to the host.",
+    "source": { "title": "MCP architecture overview", "url": "https://modelcontextprotocol.io/docs/learn/architecture", "org": "Model Context Protocol (open standard originated by Anthropic)", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["mcp-skills", "tool-design"],
+    "solomonApplication": "Solomon publishes one governed stdio MCP server as the shared tool contract for Claude Code and Codex: tools for governed actions, resources for the evidence surface, prompts for standard task packets."
+  },
+  {
+    "id": "anthropic-26",
+    "claim": "Run computer-use agents in a minimal-privilege VM or container with no credentials, a domain allowlist, and per-action human confirmation, because text in screenshots can override instructions and injection classifiers are not a sufficient defense.",
+    "source": { "title": "Computer use tool", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["security", "human-in-loop", "claude-specific"],
+    "solomonApplication": "Solomon's browser and desktop lanes run sandboxed with no vault access behind an egress gate allowlist, and the device-action evidence surface confirms each consequential step before it commits."
+  },
+  {
+    "id": "anthropic-27",
+    "claim": "In Manual mode Claude Code starts read-only, makes unmatched commands ask for approval, isolates fetched web pages in a separate context, and leaves curl and wget unapproved by default; keep untrusted input out of prompts and prefer VMs.",
+    "source": { "title": "Security (Claude Code)", "url": "https://code.claude.com/docs/en/security", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["security", "claude-specific", "coding-agents"],
+    "solomonApplication": "Solomon labels all externally sourced material untrusted before it enters a task packet, keeps sandboxing on, and its egress gate denies network-fetch commands in delegated sessions except through verified connectors."
+  },
+  {
+    "id": "anthropic-28",
+    "claim": "Agents loop through gather context, take action, verify work; prefer agentic filesystem search over semantic search until scale demands it, and verify through rules like linters, visual screenshots, or a judge subagent when latency allows.",
+    "source": { "title": "Building agents with the Claude Agent SDK", "url": "https://claude.com/blog/building-agents-with-the-claude-agent-sdk", "org": "Anthropic", "author": "Thariq Shihipar", "date": "2025-09-29", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["single-agent", "verification", "claude-specific", "context-engineering"],
+    "solomonApplication": "Solomon embeds the Agent SDK loop for delegated coding and its proof gate applies a verification ladder (deterministic rules, then visual render check on the evidence surface, then judge subagent) before marking a result proven."
+  }
+]

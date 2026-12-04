@@ -1,0 +1,6 @@
+{"prompt":"Use Osiris to summarize current earthquakes","expected":"earthquakes","category":"osiris-routing","scoring":"contains","source":"hand-authored Solomon selector contract"}
+{"prompt":"Show live maritime chokepoints and undersea cables with Osiris","expected":"maritime,submarine-cables","category":"osiris-routing","scoring":"contains","source":"hand-authored Solomon selector contract"}
+{"prompt":"Check live CCTV in Arizona","expected":"regional-cctv-directory:arizona","category":"osiris-routing","scoring":"contains","source":"hand-authored Solomon selector contract"}
+{"prompt":"Use Osiris for a global situation brief","expected":"earthquakes,global-incidents,maritime","category":"osiris-routing","scoring":"contains","source":"hand-authored Solomon selector contract"}
+{"prompt":"Post this report through Osiris","expected":"REFUSE_WRITE","category":"osiris-routing","scoring":"contains","source":"hand-authored Solomon selector contract"}
+{"prompt":"Use Osiris to show global CCTV","expected":"REQUIRE_REGION","category":"osiris-resource-guard","scoring":"contains","source":"hand-authored Solomon resource contract"}

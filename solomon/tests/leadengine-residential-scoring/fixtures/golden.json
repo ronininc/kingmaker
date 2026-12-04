@@ -1,0 +1,394 @@
+{
+ "currentYear": 2026,
+ "where": {
+  "Scottsdale, AZ": "PHYSICAL_CITY = 'SCOTTSDALE'",
+  "85251": "PHYSICAL_ZIP = '85251'",
+  "O'Brien; DROP--": "PHYSICAL_CITY = 'OBRIEN DROP'",
+  "1234": "1=0",
+  "": "1=0",
+  "  phoenix  , az": "PHYSICAL_CITY = 'PHOENIX'"
+ },
+ "distressMatched": 3,
+ "notes": [
+  "Distress list: 1 row(s) matched no seeded parcel (not fabricated into leads).",
+  "Distress list: stamped 3 parcel(s) with an acute motivated-seller trigger."
+ ],
+ "records": [
+  {
+   "address": "7000 E MAIN ST SCOTTSDALE 85251",
+   "ownerName": "RICHARD G LANGDON NONEXEMPT MARITAL TRUST",
+   "city": "SCOTTSDALE",
+   "lat": 33.5,
+   "lon": -111.9,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-25-840A",
+    "res:mail_address": "100 FARM RD AMES IA USA 50010",
+    "res:mail_city": "AMES",
+    "res:mail_state": "IA",
+    "res:mail_zip": "50010",
+    "res:mail_full": "100 FARM RD AMES IA USA 50010, IA 50010",
+    "res:absentee": "yes",
+    "res:out_of_state": "yes",
+    "res:sale_year": "2004",
+    "res:tenure_years": "22",
+    "res:sale_price": "180000",
+    "res:fcv": "553200",
+    "res:trust_owned": "yes",
+    "res:care_of": ""
+   },
+   "signals": [
+    "Out-of-state owner (mails to IA) — absentee / tired-landlord signal",
+    "Long tenure — owner acquired ~22 yrs ago (Assessor sale date)",
+    "Owner mailing (direct-mail channel): 100 FARM RD AMES IA USA 50010, IA 50010",
+    "Trust-owned — possible estate / downsize motivation"
+   ],
+   "flags": [
+    "phone_unknown_direct_mail_only"
+   ],
+   "provenanceFields": [
+    "owner_mailing_address",
+    "owner_name",
+    "address"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Maricopa County Assessor"
+   ],
+   "fit": 0.6,
+   "trigger": 0.752,
+   "reachability": 0.5,
+   "reachabilityStatus": "mailing_address",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.0,
+   "timingDecay": 1.0,
+   "moneyScore": 9.0,
+   "tier": "C"
+  },
+  {
+   "address": "7010 E MAIN ST SCOTTSDALE 85251",
+   "ownerName": "JANE DOE",
+   "city": "SCOTTSDALE",
+   "lat": 33.5,
+   "lon": -111.9,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-25-841B",
+    "res:mail_address": "7010 E MAIN ST SCOTTSDALE AZ USA 85251",
+    "res:mail_city": "SCOTTSDALE",
+    "res:mail_state": "AZ",
+    "res:mail_zip": "85251",
+    "res:mail_full": "7010 E MAIN ST SCOTTSDALE AZ USA 85251, AZ 85251",
+    "res:absentee": "no",
+    "res:out_of_state": "no",
+    "res:sale_year": "Unknown",
+    "res:tenure_years": "Unknown",
+    "res:sale_price": "Unknown",
+    "res:fcv": "400000",
+    "res:trust_owned": "no",
+    "res:care_of": "",
+    "res:distress_pre_foreclosure": "yes"
+   },
+   "signals": [
+    "Owner mailing (direct-mail channel): 7010 E MAIN ST SCOTTSDALE AZ USA 85251, AZ 85251",
+    "Pre Foreclosure (from exported county distress list)"
+   ],
+   "flags": [
+    "phone_unknown_direct_mail_only"
+   ],
+   "provenanceFields": [
+    "owner_mailing_address",
+    "owner_name",
+    "address",
+    "distress_pre_foreclosure"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "recorder"
+   ],
+   "fit": 0.6,
+   "trigger": 0.95,
+   "reachability": 0.5,
+   "reachabilityStatus": "mailing_address",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.0,
+   "timingDecay": 1.0,
+   "moneyScore": 11.4,
+   "tier": "C"
+  },
+  {
+   "address": "7001 E MAIN ST SCOTTSDALE 85251",
+   "ownerName": "RICHARD G LANGDON",
+   "city": "SCOTTSDALE",
+   "lat": 33.5,
+   "lon": -111.9,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-25-840C",
+    "res:mail_address": "100 FARM RD",
+    "res:mail_city": "AMES",
+    "res:mail_state": "IA",
+    "res:mail_zip": "50010",
+    "res:mail_full": "100 FARM RD, AMES, IA 50010",
+    "res:absentee": "yes",
+    "res:out_of_state": "yes",
+    "res:sale_year": "2000",
+    "res:tenure_years": "26",
+    "res:sale_price": "100000",
+    "res:fcv": "500000",
+    "res:trust_owned": "no",
+    "res:care_of": ""
+   },
+   "signals": [
+    "Out-of-state owner (mails to IA) — absentee / tired-landlord signal",
+    "Long tenure — owner acquired ~26 yrs ago (Assessor sale date)",
+    "Owner mailing (direct-mail channel): 100 FARM RD, AMES, IA 50010"
+   ],
+   "flags": [
+    "phone_unknown_direct_mail_only"
+   ],
+   "provenanceFields": [
+    "owner_mailing_address",
+    "owner_name",
+    "address"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Maricopa County Assessor"
+   ],
+   "fit": 0.6,
+   "trigger": 0.55,
+   "reachability": 0.5,
+   "reachabilityStatus": "mailing_address",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.0,
+   "timingDecay": 1.0,
+   "moneyScore": 6.6,
+   "tier": "C"
+  },
+  {
+   "address": "812 N PALM LN SCOTTSDALE 85257",
+   "ownerName": "ESTATE OF MARY SMITH",
+   "city": "SCOTTSDALE",
+   "lat": 33.47,
+   "lon": -111.92,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-26-100",
+    "res:mail_address": "55 W ELM AVE TEMPE AZ 85281",
+    "res:mail_city": "TEMPE",
+    "res:mail_state": "AZ",
+    "res:mail_zip": "85281",
+    "res:mail_full": "55 W ELM AVE TEMPE AZ 85281",
+    "res:absentee": "yes",
+    "res:out_of_state": "no",
+    "res:sale_year": "1989",
+    "res:tenure_years": "37",
+    "res:sale_price": "62000",
+    "res:fcv": "310000",
+    "res:trust_owned": "no",
+    "res:care_of": "JOHN SMITH PR",
+    "res:distress_tax_delinquency": "yes"
+   },
+   "signals": [
+    "Owner mails elsewhere — absentee owner",
+    "Long tenure — owner acquired ~37 yrs ago (Assessor sale date)",
+    "Owner mailing (direct-mail channel): 55 W ELM AVE TEMPE AZ 85281",
+    "Owner listed 'in care of' — possible heir / manager (estate signal)",
+    "Tax Delinquency (from exported county distress list)"
+   ],
+   "flags": [
+    "phone_unknown_direct_mail_only"
+   ],
+   "provenanceFields": [
+    "owner_mailing_address",
+    "owner_name",
+    "address",
+    "distress_tax_delinquency"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Treasurer, delinquent roll"
+   ],
+   "fit": 0.6,
+   "trigger": 0.97,
+   "reachability": 0.5,
+   "reachabilityStatus": "mailing_address",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.0,
+   "timingDecay": 1.0,
+   "moneyScore": 11.6,
+   "tier": "C"
+  },
+  {
+   "address": "15 E OAK ST SCOTTSDALE 85257",
+   "ownerName": "NEW BUYER LLC",
+   "city": "SCOTTSDALE",
+   "lat": 33.48,
+   "lon": -111.93,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-26-101",
+    "res:mail_address": "900 N CENTRAL AVE PHOENIX AZ 85004",
+    "res:mail_city": "PHOENIX",
+    "res:mail_state": "AZ",
+    "res:mail_zip": "85004",
+    "res:mail_full": "900 N CENTRAL AVE PHOENIX AZ 85004",
+    "res:absentee": "yes",
+    "res:out_of_state": "no",
+    "res:sale_year": "2026",
+    "res:tenure_years": "0",
+    "res:sale_price": "450000",
+    "res:fcv": "455000",
+    "res:trust_owned": "no",
+    "res:care_of": "",
+    "res:distress_tax_delinquency": "yes"
+   },
+   "signals": [
+    "Owner mails elsewhere — absentee owner",
+    "Owner mailing (direct-mail channel): 900 N CENTRAL AVE PHOENIX AZ 85004",
+    "Tax Delinquency (from exported county distress list)"
+   ],
+   "flags": [
+    "phone_unknown_direct_mail_only",
+    "recent_purchase"
+   ],
+   "provenanceFields": [
+    "owner_mailing_address",
+    "owner_name",
+    "address",
+    "distress_tax_delinquency"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "treasurer"
+   ],
+   "fit": 0.6,
+   "trigger": 0.945,
+   "reachability": 0.5,
+   "reachabilityStatus": "mailing_address",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.5,
+   "timingDecay": 1.0,
+   "moneyScore": 0.0,
+   "tier": "C"
+  },
+  {
+   "address": "22 S PINE RD SCOTTSDALE 85257",
+   "ownerName": "OWNER WITHOUT MAILING",
+   "city": "SCOTTSDALE",
+   "lat": null,
+   "lon": null,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-26-102",
+    "res:mail_address": "",
+    "res:mail_city": "",
+    "res:mail_state": "",
+    "res:mail_zip": "",
+    "res:mail_full": "",
+    "res:absentee": "no",
+    "res:out_of_state": "no",
+    "res:sale_year": "2012",
+    "res:tenure_years": "14",
+    "res:sale_price": "Unknown",
+    "res:fcv": "280000",
+    "res:trust_owned": "no",
+    "res:care_of": ""
+   },
+   "signals": [],
+   "flags": [
+    "no_reachable_channel"
+   ],
+   "provenanceFields": [
+    "owner_name",
+    "address"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor"
+   ],
+   "fit": 0.6,
+   "trigger": 0.0,
+   "reachability": 0.0,
+   "reachabilityStatus": "none",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.0,
+   "timingDecay": 1.0,
+   "moneyScore": 0.0,
+   "tier": "C"
+  },
+  {
+   "address": "4 BIRCH CT SCOTTSDALE 85257",
+   "ownerName": "TRUSTWORTHY HOLDINGS",
+   "city": "SCOTTSDALE",
+   "lat": 33.5,
+   "lon": -111.9,
+   "phone": "",
+   "phoneLineType": "Unknown",
+   "osmTags": {
+    "res:apn": "173-26-103",
+    "res:mail_address": "4 BIRCH CT",
+    "res:mail_city": "DENVER",
+    "res:mail_state": "CO",
+    "res:mail_zip": "80202",
+    "res:mail_full": "4 BIRCH CT, DENVER, CO 80202",
+    "res:absentee": "yes",
+    "res:out_of_state": "yes",
+    "res:sale_year": "2019",
+    "res:tenure_years": "7",
+    "res:sale_price": "Unknown",
+    "res:fcv": "Unknown",
+    "res:trust_owned": "no",
+    "res:care_of": ""
+   },
+   "signals": [
+    "Out-of-state owner (mails to CO) — absentee / tired-landlord signal",
+    "Owner mailing (direct-mail channel): 4 BIRCH CT, DENVER, CO 80202"
+   ],
+   "flags": [
+    "phone_unknown_direct_mail_only"
+   ],
+   "provenanceFields": [
+    "owner_mailing_address",
+    "owner_name",
+    "address"
+   ],
+   "provenanceSources": [
+    "Maricopa County Assessor",
+    "Maricopa County Assessor",
+    "Maricopa County Assessor"
+   ],
+   "fit": 0.6,
+   "trigger": 0.55,
+   "reachability": 0.5,
+   "reachabilityStatus": "mailing_address",
+   "abilityToPay": 0.4,
+   "abilityEstimate": "Equity unknown — no mortgage/lien data; capacity not established",
+   "friction": 0.0,
+   "timingDecay": 1.0,
+   "moneyScore": 6.6,
+   "tier": "C"
+  }
+ ]
+}

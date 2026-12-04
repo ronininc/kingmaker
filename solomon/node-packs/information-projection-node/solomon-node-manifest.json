@@ -1,0 +1,11 @@
+{
+  "nodeId": "information-projection-node",
+  "version": "1.0.0",
+  "displayName": "Information Projection Node",
+  "capabilities": ["projection-summary"],
+  "permissions": ["read_upload_context", "projection_readonly"],
+  "compatibilityVersion": "1.4.0",
+  "runtimeHash": "1b45da64a721b804f81a9d5b2dbb0f43eacf1752a75c6f9fd4cada478134acd8",
+  "priceModel": "PAID",
+  "executionKind": "projection"
+}

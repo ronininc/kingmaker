@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-08-21",
+  "assistant": "Claude Code",
+  "modelId": "claude-opus-4-8",
+  "modelFamilyNote": "Opus 4.8",
+  "knowledgeCutoff": "2026-01",
+  "runtime": {
+    "platform": "darwin",
+    "cwd": "/Users/robbiebrown/Projects/TSS"
+  },
+  "toolset": [
+    "Agent", "Artifact", "AskUserQuestion", "Bash", "Edit", "ListAgents",
+    "Read", "ReportFindings", "ScheduleWakeup", "SendUserFile", "Skill",
+    "SuggestSkills", "ToolSearch", "Workflow", "Write"
+  ],
+  "mcpServers": [
+    "Claude_Browser", "claude-in-chrome", "computer-use", "ccd_session",
+    "ccd_directory", "ccd_session_mgmt", "visualize", "Claude_Code_iOS_Simulator",
+    "mcp-registry", "scheduled-tasks", "terminal"
+  ],
+  "notes": "baseline captured during model-infection defense build"
+}

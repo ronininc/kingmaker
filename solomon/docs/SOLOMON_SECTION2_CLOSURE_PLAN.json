@@ -1,0 +1,699 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-09-13",
+  "sourceRef": "5067e80c",
+  "sourceBaseline": "reports/solomon-baseline-2026-09-12.md#section-2",
+  "packagingPolicy": "DEFER_NEW_SOLOMON_PACKAGE_UNTIL_CAPABILITY_PREREQUISITES_PASS",
+  "policyEnforcement": "documented operator instruction; no CI enforcement added",
+  "areas": [
+    "A. Governance, evidence and audit",
+    "B. Local reasoning and optional helpers",
+    "C. CodeGen",
+    "D. Website creation",
+    "E. AppForge",
+    "F. Titan / Blender / FFmpeg / Godot",
+    "G. Generative 3D",
+    "H. Fabrication geometry",
+    "I. Robotics",
+    "J. Voice and personality",
+    "K. OSIRIS / research / God's Eye",
+    "L. Memory and ingestion",
+    "M. Connectors",
+    "N. Mesh and capability acquisition"
+  ],
+  "tasks": [
+    {
+      "id": "S01",
+      "title": "Proof register and coverage",
+      "area": "Shared prerequisites",
+      "status": "PASS",
+      "workAndAcceptance": "Link each section 2 claim to task IDs below; store source/runtime proof separately from package replay. Record exact commands, fixtures, outputs and missing requirements. PASS requires all 14 areas represented and no skipped/mocked subcase promoted to a real-world pass.",
+      "executionGroup": 1,
+      "evidence": [],
+      "executionNote": "Every existing task and all fourteen areas are represented in this register; this is coverage accounting, not a capability pass."
+    },
+    {
+      "id": "S02",
+      "title": "Resource admission and measurement",
+      "area": "Shared prerequisites",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Instrument host pressure, Electron/source UI, backend, reasoner, browser and engine children; log cold/warm latency, peak/settled memory, swap activity, CPU and disk growth. Correct the retained-swap criterion in `server/src/runtime/memory-pressure-guardrail.ts`; test recovery hysteresis and serial heavy-job admission. PASS requires responsiveness, bounded cancellation, no accumulating workers and an explicit supported workload envelope.",
+      "executionGroup": 2,
+      "evidence": [
+        ".test-runtime/section2-20260913/memory-pressure-regression.log",
+        ".test-runtime/section2-20260913/routing-tandem-regression.log",
+        ".test-runtime/section2-20260913/reasoning.json",
+        ".test-runtime/section2-pass2-20260913/heavy-admission-after.log",
+        ".test-runtime/section2-pass2-20260913/speech-artifact-and-cleanup.json",
+        ".test-runtime/section2-pass2-20260913/source-kokoro-after/kokoro-resident.json",
+        ".test-runtime/section2-pass3-20260913/checks/kokoro-resident-lifecycle.log",
+        ".test-runtime/section2-pass3-20260913/speech-after/kokoro-resident.json",
+        ".test-runtime/section2-pass3-20260913/speech-independent-check.json"
+      ],
+      "executionNote": "Prior browser/Godot admission fixes remain historical evidence. This pass streams and caches the large Kokoro model fingerprint during load, so cancellation does not wait on synchronous model hashing after synthesis. Phase timings and six injected lifecycle cases passed; the final real source run met its three warm-call budgets. All 12 WAVs across three runs passed independent checks and no test workers remained. Loaded/cold runs varied substantially; full workload responsiveness, memory/CPU/disk instrumentation and a supported everyday envelope remain unproved."
+    },
+    {
+      "id": "S03",
+      "title": "Durable task lifecycle",
+      "area": "Shared prerequisites",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Trace `server/src/runtime/pending-production.ts`, `server/src/runtime/production-jobs.ts` and `server/src/routes/conversation.ts`. Persist the unfinished task/clarification where required; preserve original intent, output references and retry lineage across process restart. PASS: interruption at queued/running/result-written stages never loses saved work, duplicates execution or reuses stale authority.",
+      "executionGroup": 2,
+      "evidence": [
+        ".test-runtime/section2-20260913/pending-after.log",
+        ".test-runtime/section2-20260913/pending-concurrency-after.log",
+        ".test-runtime/section2-pass2-20260913/production-durability-final.log",
+        ".test-runtime/section2-pass2-20260913/engine-knot-after.log",
+        ".test-runtime/section2-pass3-20260913/checks/production-result-recovery.log",
+        ".test-runtime/section2-pass3-20260913/checks/production-job-durability.log",
+        ".test-runtime/section2-pass3-20260913/checks/engine-knot.log",
+        ".test-runtime/section2-pass4-20260913/final-history-checks/production-history.log",
+        ".test-runtime/section2-pass4-20260913/final-history-checks/production-notifications.log",
+        ".test-runtime/section2-pass4-20260913/independent-sqlite-check.json",
+        "tests/production-resume/run.ts",
+        ".test-runtime/section2-pass5-20260914/production-resume.log",
+        ".test-runtime/section2-pass5-20260914/regression/checks.json"
+      ],
+      "executionNote": "Earlier job/result receipts and local-primary console restoration remain proven within their recorded limits. Prior passes added durable per-attempt starts/results, repair reports and proposal/confirmation/outcome history with original request digests, stable correlation IDs and available artifact receipt IDs; completion checkpoints and local inbox notices commit atomically and survive restart until explicit account-bound acknowledgement. The fifth pass adds resumeSavedProductionJob + POST /:jobId/resume: an interrupted job's never-started stages continue through the same checkpoint/receipt machinery, a started-but-unreceipted stage blocks resume as RECOVERY_REQUIRED instead of replaying its unconfirmed effect, re-claim is an atomic value-pinned compare-and-swap so a live owner cannot be overtaken, and resume is idempotent with a durable non-authority RESUMED history event. New fresh-process suite production-resume asserts against observed per-stage effect counts (6/6); all ten prior durable-lifecycle suites plus TypeScript replayed green. The sixth pass (commit 805151d4) adds execution cancellation (S03/T03): a cooperative AbortSignal through the runner, a durable cancel_requests marker that survives restart (a QUEUED job carrying a request never runs), an in-process AbortController registry so a live run aborts at its next boundary, cancel-aware runSaved/resumeSaved, a CANCELLED history event + notification, and POST /:jobId/cancel (tenant-bound, idempotent) — a BOUNDED stop that marks unstarted stages CANCELLED (never SKIPPED), a mid-flight stage CANCELLED (never FAILED), retains a completed stage's real artifact, and never fabricates a completion. Proven: production-cancellation 4/4 (spine) + production-cancellation-store 2/2 (durable/in-process), ten prior durable-lifecycle suites + engine-self-repair/codegen-repair/self-repair + TypeScript all green. Still open: killing a running engine's child on the cancel signal (the no-orphan half for an in-flight render — the executor's contract, plumbed but not yet honoured by the real Blender/Godot/ffmpeg executors), actor/action-bound authorization lineage across all routes, interactive history/inbox/restore/resume/cancel console controls, multi-account evidence-wall isolation, notification backfill for old completed jobs and orphaned-job recovery notices, a confirm-or-discard tool for an unconfirmed effect, retention/archive policy and full profile backup/restore."
+    },
+    {
+      "id": "S04",
+      "title": "Test corpus and external prerequisites",
+      "area": "Shared prerequisites",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Prepare non-sensitive versioned fixtures, expected outputs and representative held-out tasks. Inventory real accounts, model/runtime availability, physical machine and second-host requirements without exposing secrets. Missing credentials/device/access are explicit blockers, not substitute mock passes. Capture the concrete target before any externally consequential proof.",
+      "executionGroup": 1,
+      "evidence": [
+        ".test-runtime/section2-20260913/prerequisites.json",
+        ".test-runtime/section2-20260913/connections.json",
+        ".test-runtime/section2-20260913/robotics-bootstrap.json"
+      ],
+      "executionNote": "Forty reasoning tasks and thirty retrieval queries exist. Full corpus diversity, compiler execution and external account/device prerequisites remain open."
+    },
+    {
+      "id": "S05",
+      "title": "Integrated source-runtime proof",
+      "area": "Shared prerequisites",
+      "status": "OPEN",
+      "workAndAcceptance": "After the area proofs, run the existing cockpit through voice/text, memory, research, software, media and one permitted connector workflow for an hour; inject helper failure, cancellation, restart and offline state. Record p50/p95 latency and every failed/partial step. Then repeat over ordinary work sessions. PASS requires no lost saved work, duplicate effects, stale playback, unexplained task changes or false completion, with performance within the recorded workload budgets.",
+      "executionGroup": 2,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "G01",
+      "title": "Attack-surface coverage",
+      "area": "A. Governance, evidence and audit",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Inventory UI/HTTP/IPC routes, upload/parser boundaries, generated execution, browser/network egress, credentials, plugins/nodes, background jobs and updates. For each entry, identify principal, tenant/account binding, allowed effect, rejection path and receipt. Exercise cross-tenant/account access, untrusted-content instruction injection, unsafe paths/redirects, altered artifacts and leaked-secret/log cases. Record residual risks; do not claim that one scanner proves arbitrary code safe.",
+      "executionGroup": 1,
+      "evidence": [
+        ".test-runtime/section2-pass3-20260913/checks/production-result-recovery.log",
+        ".test-runtime/section2-pass3-20260913/checks/production-job-durability.log"
+      ],
+      "executionNote": "Production submission/list/poll/recovery/restore routes now bind the requested tenant to the server-owned session account, with the existing local-primary guest policy. HTTP tests reject selecting another account and restrict shared-wall restoration to local primary. This is a bounded route fix, not full authentication or whole-product security coverage. Entry-point inventory, shared evidence-wall account isolation and the remaining attack-surface acceptance are unfinished."
+    },
+    {
+      "id": "G02",
+      "title": "Authorization coverage",
+      "area": "A. Governance, evidence and audit",
+      "status": "OPEN",
+      "workAndAcceptance": "Build provider\u00d7account\u00d7action matrix and trace the live executor. PASS: missing/revoked scope, wrong account, changed payload and replayed approval reject before effect; valid authorized action produces exactly one matching receipt. Finish with the live actions in X03/X04.",
+      "executionGroup": 1,
+      "evidence": [
+        ".test-runtime/section2-pass4-20260913/final-history-checks/production-history.log",
+        ".test-runtime/section2-pass4-20260913/final-history-checks/production-notifications.log",
+        ".test-runtime/section2-pass4-20260913/independent-sqlite-check.json"
+      ],
+      "executionNote": "Pending-production history records proposal, confirmation, retries, cancellation, expiry and outcome under one request digest and correlation ID. The conversation path links an available persisted artifact ID to success. History is evidence only and cannot re-arm or execute a token; a retry still requires another confirmation and the existing route policy. This does not establish the provider/account/action matrix, actor identity across all routes, payload-bound grants, revocation or live-action acceptance. G02 remains OPEN."
+    },
+    {
+      "id": "G03",
+      "title": "Recovery/integrity",
+      "area": "A. Governance, evidence and audit",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "With an isolated realistic profile, crash/restart during audit append, evidence save and job completion; corrupt a copied artifact and restore a backup. PASS: committed data restored, corruption detected, credentials isolated, truth state preserved and completed effects not replayed. Reapply later to final-package data paths.",
+      "executionGroup": 2,
+      "evidence": [
+        ".test-runtime/section2-pass3-20260913/checks/production-result-recovery.log",
+        ".test-runtime/section2-pass4-20260913/final-history-checks/production-history.log",
+        ".test-runtime/section2-pass4-20260913/final-history-checks/production-notifications.log",
+        ".test-runtime/section2-pass4-20260913/independent-sqlite-check.json"
+      ],
+      "executionNote": "Prior receipt/file-integrity recovery checks passed again. This pass additionally injects failed attempt-history and confirmation-history writes before effects, and failed inbox insertion during the terminal checkpoint. The former prevent effects/retries; the latter rolls back terminal completion rather than losing a notice. Fresh processes recover retry/confirmation history and inbox acknowledgements. Independent Python SQLite integrity and row-content checks passed on isolated fixtures. Full-profile backup recovery, audit/credential integrity, database tamper protection and final-package recovery remain unproved."
+    },
+    {
+      "id": "R01",
+      "title": "Real-model answer benchmark",
+      "area": "B. Local reasoning and optional helpers",
+      "status": "FAIL",
+      "workAndAcceptance": "Create at least 40 fixed tasks spanning formatting, multi-turn intent, calculations, source-grounded answers, ambiguity and impossible/unsupported requests; reserve a held-out subset. Run the actual selected local model, score against task-specific answers and inspect failures. The observed two-sentence failure must reproduce then pass. PASS requires all deterministic requirements in the committed acceptance set and an explicit reviewed quality result; model drafts remain drafts where correctness is unverified.",
+      "executionGroup": 3,
+      "evidence": [
+        ".test-runtime/section2-20260913/reasoning.json",
+        ".test-runtime/section2-20260913/reasoning-qwen17.json"
+      ],
+      "executionNote": "qwen3:0.6b passed 11/40 strict tasks; qwen3:1.7b passed 17/40 on the same corpus. Incorrect format and timeouts remain; arithmetic content was often correct. Broader quality and held-out workload acceptance are unfinished."
+    },
+    {
+      "id": "R02",
+      "title": "Load and deadline behavior",
+      "area": "B. Local reasoning and optional helpers",
+      "status": "FAIL",
+      "workAndAcceptance": "Repeat representative tasks cold/warm, with browser activity, queued media and another normal desktop workload. Separate queue, model load, inference and presentation times. Establish numerical budgets before the acceptance run. PASS: budgets met or a clear bounded partial/unavailable result; cancellation promptly stops work; completed local content survives overload/helper failure.",
+      "executionGroup": 3,
+      "evidence": [
+        ".test-runtime/section2-20260913/reasoning.json"
+      ],
+      "executionNote": "Some real provider calls exceeded the 12-second inference budget. A supported daily workload envelope is not established."
+    },
+    {
+      "id": "R03",
+      "title": "Real helper round trip",
+      "area": "B. Local reasoning and optional helpers",
+      "status": "OPEN",
+      "workAndAcceptance": "For each selected Claude/ChatGPT transport, verify login, real complete reply, requested format and visibly retained local work. Test disabled helper, expiry, missing tool, exhausted quota, timeout and truncated output. Record transport and any cost boundary. A website-helper pass does not prove the CLI transport, or vice versa.",
+      "executionGroup": 3,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "C01",
+      "title": "Language/toolchain matrix",
+      "area": "C. CodeGen",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Inventory emitted project shapes separately from language/runtime support. For each supported language, define actual compile/typecheck, behavior execution, dependency handling and containment. Begin coverage with JS/TS, Python, Go, Rust, Java and C/C++; expand from task demand. An absent compiler produces an explicit unverified result. This starting set does not close \u201cevery language.\u201d",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/prerequisites.json",
+        ".test-runtime/section2-20260913/codegen-focused.json",
+        ".test-runtime/section2-20260913/codegen-qwen17.json"
+      ],
+      "executionNote": "Compiler paths inventoried and one real-model JavaScript CLI attempted. Other languages are not proved by installed compiler names."
+    },
+    {
+      "id": "C02",
+      "title": "Real-model build-to-spec",
+      "area": "C. CodeGen",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Use held-out briefs beyond fixed archetypes: stateful API with persistence, file-processing CLI, frontend with accessible interactions and an existing-repo modification. Exercise actual local inference\u2192path-safe files\u2192execution\u2192independent acceptance. Capture model provenance and template fallback separately. PASS: requested behavior works; no prompt echo, nonexistent files or silent fallback counted as model generation.",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/codegen-real.log",
+        ".test-runtime/section2-20260913/codegen-after.log",
+        ".test-runtime/section2-20260913/codegen-focused.json",
+        ".test-runtime/section2-20260913/codegen-qwen17.json"
+      ],
+      "executionNote": "Static site and fixed full-stack archetype checks ran. The specialized coder failed the focused CLI validation; qwen3:1.7b passed the same CLI with independently checked Fibonacci output. Broad build-to-spec and debugging acceptance remain open."
+    },
+    {
+      "id": "C03",
+      "title": "Real debugging and repair",
+      "area": "C. CodeGen",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Introduce independent faults into isolated copies of real projects: logic bug, failing test, invalid dependency/configuration and multi-file interface mismatch. Have the real model diagnose/repair from execution feedback within a bounded attempt budget. PASS: hidden acceptance tests pass, original tests remain meaningful, unrelated behavior is preserved and exhausted attempts stop honestly.",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/codegen-validation-feedback.log",
+        ".test-runtime/section2-20260913/codegen-repair-regression.log"
+      ],
+      "executionNote": "Real child-process TAP failures now reach repair feedback instead of just the command failure. Injected repair-loop regression is distinct from a real-model debugging proof."
+    },
+    {
+      "id": "C04",
+      "title": "Quality and editing continuity",
+      "area": "C. CodeGen",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Review maintainability/security and brief fidelity; request two successive meaningful changes, interrupt/restart and reopen the project. PASS: requested changes survive, tests remain intact, dependencies are reproducible and the cockpit links actual files/preview. Record unsupported requests and model/hardware ceilings.",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/codegen-real.log",
+        ".test-runtime/section2-20260913/codegen-after.log"
+      ],
+      "executionNote": "Modification test exposed inherited model configuration changing a fallback-only expectation; test now isolates the fallback and keeps the configured model for its explicit live subcase. Arbitrary editing quality remains open."
+    },
+    {
+      "id": "W01",
+      "title": "Design and brief acceptance",
+      "area": "D. Website creation",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Generate a new representative brief through the source cockpit, inspect actual desktop/mobile rendering against the supplied visual reference and content requirements, and record operator review. PASS requires approved visual quality and correct content; an H1 or file count cannot close this.",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/codegen-real.log"
+      ],
+      "executionNote": "Automated website creation checks passed; human design review and held-out briefs are still required."
+    },
+    {
+      "id": "W02",
+      "title": "Interaction/accessibility coverage",
+      "area": "D. Website creation",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Exercise actual navigation/forms, responsive layout, keyboard-only use, focus, errors and basic screen-reader semantics/contrast in Chromium, Firefox and WebKit where available. PASS: agreed user journeys work with no blocking accessibility or layout failures. Missing browsers remain explicit coverage gaps.",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/codegen-real.log"
+      ],
+      "executionNote": "Existing Chromium interactions ran; full accessibility and cross-browser acceptance remain open."
+    },
+    {
+      "id": "W03",
+      "title": "Real deployment/update",
+      "area": "D. Website creation",
+      "status": "OPEN",
+      "workAndAcceptance": "Prepare an isolated preview target and exact site; after target/authority prerequisites are established, deploy through Solomon's real path, verify public URL/assets/routes and update/rollback. PASS: independently fetched deployed version matches the artifact and failed deploys never claim publication. This concerns generated websites, not packaging Solomon; mapping is not deployment authorization.",
+      "executionGroup": 5,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "A01",
+      "title": "Real stateful application",
+      "area": "E. AppForge",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Create a representative CRM/booking app with actual persistent database, required authentication and create/read/update/delete behavior. Restart the backend and verify data. PASS: declared backend actually stores/serves records, isolation holds and an exported archive runs independently; browser local storage cannot stand in for a promised server database.",
+      "executionGroup": 5,
+      "evidence": [
+        ".test-runtime/section2-20260913/codegen-real.log"
+      ],
+      "executionNote": "Fixed full-stack scaffold passed its API/persistence checks. Production database/authentication and arbitrary applications remain unproved."
+    },
+    {
+      "id": "A02",
+      "title": "Deploy and operate",
+      "area": "E. AppForge",
+      "status": "OPEN",
+      "workAndAcceptance": "Wire/qualify actual generation/backend/hosting adapters; prove the complete pipeline with one authorized isolated target. Verify environment configuration, migrations, service failure and restored operation. Injected deployment URLs are not acceptance.",
+      "executionGroup": 5,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "A03",
+      "title": "Upgrade and broaden requirements",
+      "area": "E. AppForge",
+      "status": "OPEN",
+      "workAndAcceptance": "Add a new data field and behavior to the deployed test app, migrate existing records and perform rollback/recovery. Add a second held-out app shape with materially different requirements. PASS: old data preserved, new requirements work, reproducible export and known unsupported requirements documented.",
+      "executionGroup": 5,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "T01",
+      "title": "Real output and quality set",
+      "area": "F. Titan / Blender / FFmpeg / Godot",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Through the source cockpit, produce a reference-driven Blender still and GLB, a Godot scene/animation, and an FFmpeg edit from supplied footage. Independently open/play/import outputs and record dimensions/duration/frame validity plus visual review. PASS: requested subject/style/action and media characteristics are satisfied, not just nonempty bytes.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/godot-real.log",
+        ".test-runtime/section2-20260913/godot-review.json"
+      ],
+      "executionNote": "Real native Godot evidence-graph rendering passed. Reference-driven Blender/FFmpeg work and source cockpit review remain open."
+    },
+    {
+      "id": "T02",
+      "title": "Editable round trip",
+      "area": "F. Titan / Blender / FFmpeg / Godot",
+      "status": "OPEN",
+      "workAndAcceptance": "Change geometry/camera/material/timing, export, reimport and continue editing. Verify axes, units, materials, textures, animation and reference provenance across each selected engine boundary. PASS: requested edits persist without destructive unexpected changes; interactive UI is genuinely mounted and usable.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "T03",
+      "title": "Lifecycle and resource envelope",
+      "area": "F. Titan / Blender / FFmpeg / Godot",
+      "status": "OPEN",
+      "workAndAcceptance": "Cancel at queue/start/render/export, force worker crash, restart backend and retry. Measure small/medium/large declared workload classes serially. PASS: no orphan processes, false completion, corrupted final file or unbounded memory/cache growth; ceilings and stronger-worker requirements are explicit.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "D301",
+      "title": "Fresh local image\u2192mesh",
+      "area": "G. Generative 3D",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Reproduce the reported chair using the actual TripoSR runtime/weights; record pins, source image, device, elapsed time and output digest. Inspect GLB geometry/colors independently and show it linked to the originating cockpit task. PASS requires actual inference and importable result, not the provider-selector suite.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/media.json",
+        ".test-runtime/section2-20260913/triposr-real.log"
+      ],
+      "executionNote": "Actual TripoSR attempt and independent mesh inspection recorded. General subject quality, source cockpit integration and broader subjects remain open."
+    },
+    {
+      "id": "D302",
+      "title": "Subject and quality coverage",
+      "area": "G. Generative 3D",
+      "status": "OPEN",
+      "workAndAcceptance": "Run multiple held-out subjects including thin/open structures, an organic object and a hard-surface object. Inspect silhouette, topology, texture/color, scale and failure cases; measure time/memory and cancel/recovery. PASS is a declared reviewed quality envelope, not a guarantee that every object reconstructs correctly.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "D303",
+      "title": "Text\u2192image\u21923D chain",
+      "area": "G. Generative 3D",
+      "status": "OPEN",
+      "workAndAcceptance": "Qualify a real text-to-image lane first, then pass its actual image into the 3D worker, validate and deliver the model into the scene/editor. Preserve the intermediate image and hashes; prove unavailable first-stage behavior. Reserved Hunyuan/TRELLIS/Meshy rows stay unsupported until their adapters and real outputs are proven.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "F01",
+      "title": "Engineering requirements/geometry breadth",
+      "area": "H. Fabrication geometry",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Turn dimensioned briefs into explicit units, fits, loads, material/process assumptions and constraints. Prove several nontrivial parametric parts/assemblies with independent bounds/volume/topology checks. PASS: unsupported geometry/analysis refuses clearly; template enclosures do not establish arbitrary engineering capability.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/text-to-geometry.log",
+        ".test-runtime/section2-20260913/robotics-after.json"
+      ],
+      "executionNote": "Structured Manifold geometry runs. General engineering design, requirements, units and tolerance coverage remain open."
+    },
+    {
+      "id": "F02",
+      "title": "Process/material qualification",
+      "area": "H. Fabrication geometry",
+      "status": "OPEN",
+      "workAndAcceptance": "For a specific intended manufacturing process and material, validate minimum features, clearances, tolerances and relevant loads using appropriate analysis and expert/physical checks. Record limits for that part/process. A watertight STL alone never earns manufacturing-ready status.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "F03",
+      "title": "Toolpath and physical part",
+      "area": "H. Fabrication geometry",
+      "status": "BLOCKED_EXTERNAL",
+      "workAndAcceptance": "Identify one actual machine/controller and supported toolpath generator; validate units, travel, feed/process settings, dry-run/simulation, stop behavior and operator authority. Produce a bounded test part and measure it against the design. PASS: real machine receipt plus inspected part; a file export or simulated actuation is insufficient.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/connections.json"
+      ],
+      "executionNote": "No named physical target/second host and connection details supplied for the required real-device proof. Local simulation, loopback and schemas cannot close this requirement."
+    },
+    {
+      "id": "RB01",
+      "title": "Real CAD/kinematics worker",
+      "area": "I. Robotics",
+      "status": "PASS",
+      "workAndAcceptance": "Resolve the actual interpreter/dependencies, run the worker and independently inspect STEP/STL output and FK/IK results. Compare solved pose to intended and deliberately perturbed targets. PASS: nonconstant numerical checks meet recorded tolerance and output remains simulation-only.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/robotics-real.log",
+        ".test-runtime/section2-20260913/robotics-bootstrap.json",
+        ".test-runtime/section2-20260913/robotics-after.json",
+        ".test-runtime/section2-20260913/robotics-after.log",
+        ".test-runtime/section2-20260913/robotics-artifacts.json"
+      ],
+      "executionNote": "Dedicated pinned runtime provisioned after missing dependencies were found. Latest real CAD/FK/IK result is in robotics-after; startup timeout alone is not a pass."
+    },
+    {
+      "id": "RB02",
+      "title": "Planning/simulation/stop path",
+      "area": "I. Robotics",
+      "status": "OPEN",
+      "workAndAcceptance": "For one explicit robot model, qualify joint/workspace limits, reachable/unreachable goals, collision/path checking, trajectory bounds and interrupted simulation. Implement missing pieces found in that trace. PASS: unsafe paths rejected and valid paths produce inspectable trajectories with no hardware calls.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "RB03",
+      "title": "Physical adapter",
+      "area": "I. Robotics",
+      "status": "BLOCKED_EXTERNAL",
+      "workAndAcceptance": "Implement/qualify a specific attested robot/controller, calibration, command transport, feedback, operator gate and emergency stop; prove bounded motion and communication-loss recovery. PASS requires real sensor/controller feedback and observed motion. Current structurally false `actuated` fields cannot be relabeled into success.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/connections.json"
+      ],
+      "executionNote": "No named physical target/second host and connection details supplied for the required real-device proof. Local simulation, loopback and schemas cannot close this requirement."
+    },
+    {
+      "id": "V01",
+      "title": "Physical source-runtime loop",
+      "area": "J. Voice and personality",
+      "status": "FAIL",
+      "workAndAcceptance": "Using the existing source runtime/native helpers without producing a new package, prove wake, real capture, VAD/STT, relevant answer and audible speaker output over multiple turns and background noise. Record raw-versus-corrected transcript, timings and explicit listening/hearing observation. Fixtures and synthesis-only numbers do not close this.",
+      "executionGroup": 4,
+      "evidence": [
+        ".test-runtime/section2-20260913/native-tts.log",
+        ".test-runtime/section2-20260913/native-tts-source.log",
+        ".test-runtime/section2-20260913/media.json",
+        ".test-runtime/section2-pass2-20260913/kokoro-resident.json",
+        ".test-runtime/section2-pass2-20260913/source-kokoro/kokoro-resident.json",
+        ".test-runtime/section2-pass2-20260913/source-kokoro-after/kokoro-resident.json",
+        ".test-runtime/section2-pass3-20260913/speech-threads3/kokoro-resident.json",
+        ".test-runtime/section2-pass3-20260913/speech-threads1/kokoro-resident.json",
+        ".test-runtime/section2-pass3-20260913/speech-after/kokoro-resident.json",
+        ".test-runtime/section2-pass3-20260913/speech-independent-check.json"
+      ],
+      "executionNote": "Final source Kokoro run: load 2.778s; three warm calls 1.543, 2.878 and 1.546s; replacement 1.327s. This single run passed the declared file-synthesis probe. Earlier third-pass three-thread calls were 2.864/9.363/6.151s and one-thread calls 30.630/14.235/2.883s, so repeatable everyday latency is not established. Default remains three threads. Twelve real WAVs independently verified. Prior frozen-helper/native-system-voice failures were not rerun or closed; no physical microphone/speaker loop or audible-content review was performed."
+    },
+    {
+      "id": "V02",
+      "title": "Interrupt and recover",
+      "area": "J. Voice and personality",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Barge in during synthesis/playback, replace an answer, mute/unmute, deny/regrant permission, suspend/resume and queue another job. PASS: one active turn/audio owner, old audio cannot replay, mute respected and user can recover without killing the process.",
+      "executionGroup": 4,
+      "evidence": [
+        ".test-runtime/section2-20260913/native-tts-source.log",
+        ".test-runtime/section2-pass2-20260913/kokoro-lifecycle-after.log",
+        ".test-runtime/section2-pass2-20260913/source-kokoro-after/kokoro-resident.json",
+        ".test-runtime/section2-pass2-20260913/speech-artifact-and-cleanup.json",
+        ".test-runtime/section2-pass3-20260913/checks/kokoro-resident-lifecycle.log",
+        ".test-runtime/section2-pass3-20260913/checks/voice-supersede.log",
+        ".test-runtime/section2-pass3-20260913/speech-after/kokoro-resident.json"
+      ],
+      "executionNote": "Six injected worker lifecycle cases pass, including cancellation while the model fingerprint is streaming and rejection of an overdue response even if its data callback beats the timeout callback. Final real source cancellation returned in 4ms; replacement synthesis succeeded and all test workers exited. Timers cannot guarantee responsiveness during arbitrary event-loop stalls. Physical playback interruption, mute/permission changes, suspend/resume and end-to-end ownership remain unproved."
+    },
+    {
+      "id": "V03",
+      "title": "Personality/persistence parity",
+      "area": "J. Voice and personality",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Select several personality levels, use typed and spoken turns, confirmations and status narration, then restart. PASS: saved preference retained, appropriate speech changes are observable, underlying facts/authorization unchanged and ordinary private turns do not silently reset to Professional.",
+      "executionGroup": 4,
+      "evidence": [
+        ".test-runtime/section2-20260913/personality-grounded.log"
+      ],
+      "executionNote": "Grounded facts stayed invariant in text personality fixtures; audible quality and ordinary sessions remain unreviewed."
+    },
+    {
+      "id": "O01",
+      "title": "Actual source/view fidelity",
+      "area": "K. OSIRIS / research / God's Eye",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Verify representative camera/map/news/imagery sources at real requested places/times. Distinguish directory link, captured still, delayed/cached content and working live stream. PASS: visible UI matches the actual source, availability and timestamp; blocked/empty source stays partial without a generated substitute.",
+      "executionGroup": 3,
+      "evidence": [
+        ".test-runtime/section2-20260913/research.json"
+      ],
+      "executionNote": "Two actual public OSIRIS operations returned source receipts and passed cache replay. Full article retrieval and independent corroboration remain open."
+    },
+    {
+      "id": "O02",
+      "title": "Independent synthesis quality",
+      "area": "K. OSIRIS / research / God's Eye",
+      "status": "OPEN",
+      "workAndAcceptance": "Use multiple source families for same-event questions, conflicting reports, stale stories, missing coverage and geographic ambiguity. Score statement-to-source support and recency. PASS: no unrelated-event fusion or inflated confidence; source counts/header/narration agree with actual evidence.",
+      "executionGroup": 3,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "O03",
+      "title": "Captured-frame transformation",
+      "area": "K. OSIRIS / research / God's Eye",
+      "status": "OPEN",
+      "workAndAcceptance": "Select a capturable permitted source, preserve original timestamped frame/digest, feed its real local path to Titan/Blender, change a requested element and show original/result side by side. Save/restore to the Twin. PASS: original pixels are actually the input, transformations identified and provenance preserved; metadata-only world context is insufficient.",
+      "executionGroup": 3,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "M01",
+      "title": "Real semantic relevance",
+      "area": "L. Memory and ingestion",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Assemble a representative consented/synthetic corpus and at least 30 queries covering paraphrase, no literal overlap, similar-but-wrong documents, contradictions, dates and no-answer cases. Use the actual embedding model; measure retrieval precision/recall and compare lexical fallback. PASS: expected support retrieved and misleading/no-support answers handled correctly against committed labels.",
+      "executionGroup": 3,
+      "evidence": [
+        ".test-runtime/section2-20260913/memory.json",
+        ".test-runtime/section2-20260913/memory-after.json",
+        ".test-runtime/section2-20260913/memory-cold-after.json",
+        ".test-runtime/section2-pass2-20260913/semantic-memory-recall-after.log"
+      ],
+      "executionNote": "The previous real-model 30-query result remains bounded historical evidence. This pass fixed loss of semantic hits outside the newest 200 memory records using current-record ID lookup; 205 newer storage fixtures passed. This used synthetic embeddings, not a new model-quality benchmark. No-answer, contradictions, distractors and larger vector-corpus coverage remain open."
+    },
+    {
+      "id": "M02",
+      "title": "Ingestion coverage",
+      "area": "L. Memory and ingestion",
+      "status": "OPEN",
+      "workAndAcceptance": "Inventory each claimed extension and extraction dependency; exercise text, PDFs (including scans), images, spreadsheets and document formats actually advertised. Include corrupt/oversized/unsupported inputs. PASS: useful content/provenance reaches recall; unsupported extraction is disclosed; quarantine and account/project isolation preserved.",
+      "executionGroup": 3,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "M03",
+      "title": "Durable correction/deletion",
+      "area": "L. Memory and ingestion",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Save, restart, edit/supersede, delete and restore memory/Twin/artifacts. Verify indexes and cached answers reflect changes and no deleted or cross-project record resurfaces. PASS: intended retention semantics and backup recovery match actual behavior, including lexical fallback when the embedding service is down.",
+      "executionGroup": 3,
+      "evidence": [
+        ".test-runtime/section2-20260913/vector-reindex.log",
+        ".test-runtime/section2-20260913/semantic-recall-regression.log",
+        ".test-runtime/section2-pass2-20260913/semantic-memory-recall-after.log",
+        ".test-runtime/section2-pass2-20260913/local-vector-reindex-after.log"
+      ],
+      "executionNote": "Current-memory lookup checks active status, tenant and project, retains older hits, and returns current content instead of old vector text. Combined type/project filtering now honors both. Inactive and restored-row tests passed using explicit storage fixtures. Full delete/supersede/restore APIs, stale-vector relevance, cached-answer invalidation, backup recovery and project-aware candidate selection remain open."
+    },
+    {
+      "id": "M04",
+      "title": "Cockpit recall acceptance",
+      "area": "L. Memory and ingestion",
+      "status": "OPEN",
+      "workAndAcceptance": "Ask natural follow-ups about earlier work and an uploaded document; show the correct supporting passages and restored artifacts without redoing unrelated research. PASS: user-visible answer matches retained context, no invented memory and uncertainty is explicit.",
+      "executionGroup": 3,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "X01",
+      "title": "Account/action coverage matrix",
+      "area": "M. Connectors",
+      "status": "IN_PROGRESS",
+      "workAndAcceptance": "Map Gmail, Drive, Calendar, GitHub, Claude/ChatGPT transports, YouTube/video sources, Discord, Ronin site, Facebook groups, LinkedIn, public imagery and multiple Clover merchants to implemented adapters, requested actions, credential/scope prerequisites and proof status. Flag unsupported actions; generic HTTP/MCP availability does not prove provider support.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/connections.json"
+      ],
+      "executionNote": "Configured metadata inspected without secrets. One Gmail OAuth profile and zero distributed workers found in the source profile; a profile is not a verified live account. Full provider/action matrix remains open."
+    },
+    {
+      "id": "X02",
+      "title": "Live reads and lifecycle",
+      "area": "M. Connectors",
+      "status": "OPEN",
+      "workAndAcceptance": "For every required read, verify actual content, correct account, source receipt and final cockpit rendering; then expire/revoke credentials, restart the runtime, disconnect the bridge and restore access. PASS: bounded timeouts, truthful reconnect status and useful partial results; browser session/API OAuth proof stays separate.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "X03",
+      "title": "Multi-account isolation",
+      "area": "M. Connectors",
+      "status": "OPEN",
+      "workAndAcceptance": "Bind at least two real test identities/merchants where the requirement needs them. Read/switch/reconnect, then test a failure in one identity. PASS: no fallback to another account, mixed caches, leaked data or wrong-target proposal; each receipt names the correct binding.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "X04",
+      "title": "Required writes",
+      "area": "M. Connectors",
+      "status": "OPEN",
+      "workAndAcceptance": "Prepare one concrete approved test action per required write class, verify content/target then execute through Solomon and inspect provider state. Inject retry/ambiguous response/revocation/changed-payload cases in isolated tests first. PASS: exactly intended effect, no duplicate effect and auditable recovery. Sending/publishing/spending needs action-specific authorization; this planning request does not grant it.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "K01",
+      "title": "Real second-host compute",
+      "area": "N. Mesh and capability acquisition",
+      "status": "BLOCKED_EXTERNAL",
+      "workAndAcceptance": "Inventory an actual available worker, pair persistent identities and dispatch a real coding/render job from this Mac. Independently verify the returned artifact and report memory/latency savings. PASS: two physical hosts and useful computation; two processes on localhost or an alert-only exchange do not qualify.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/connections.json"
+      ],
+      "executionNote": "No named physical target/second host and connection details supplied for the required real-device proof. Local simulation, loopback and schemas cannot close this requirement."
+    },
+    {
+      "id": "K02",
+      "title": "Lost-peer and artifact recovery",
+      "area": "N. Mesh and capability acquisition",
+      "status": "BLOCKED_EXTERNAL",
+      "workAndAcceptance": "Disconnect/restart a peer mid-job, tamper with a result and replay a completed request. PASS: wrong/tampered results rejected, retries/reassignment bounded, output hashes intact and reconnect uses the correct identity without duplicate completion. Qualify model/artifact transfer/cache behavior required for the actual job.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/connections.json"
+      ],
+      "executionNote": "No named physical target/second host and connection details supplied for the required real-device proof. Local simulation, loopback and schemas cannot close this requirement."
+    },
+    {
+      "id": "K03",
+      "title": "Sustained acquisition/graduation",
+      "area": "N. Mesh and capability acquisition",
+      "status": "OPEN",
+      "workAndAcceptance": "Run real candidate discovery\u2192proposal\u2192authorized acquisition/build\u2192sandbox\u2192behavior validation\u2192registration\u2192reuse, repeatedly across independent tasks. Introduce a failure to verify graduation streak resets; prove rollback and revocation. PASS: a reusable capability delivers actual outcomes, not self-reported score entries or mock extraction runs.",
+      "executionGroup": 6,
+      "evidence": [],
+      "executionNote": "Not closed by this execution. The full acceptance below remains required."
+    },
+    {
+      "id": "K04",
+      "title": "Kingmaker operational scope",
+      "area": "N. Mesh and capability acquisition",
+      "status": "BLOCKED_EXTERNAL",
+      "workAndAcceptance": "Inventory what exists versus what must be built for the intended Kingmaker authority, receiving/sandboxing reports, policy/control and acknowledged durable delivery. Run the actual receiver on its intended host, prove authorized control and refusal, and recover the outbox after interruption. PASS: end-to-end operation, not a schema, reserved service name or loopback transport. No new Solomon package is required to build/test this source/service work.",
+      "executionGroup": 6,
+      "evidence": [
+        ".test-runtime/section2-20260913/connections.json"
+      ],
+      "executionNote": "No named physical target/second host and connection details supplied for the required real-device proof. Local simulation, loopback and schemas cannot close this requirement."
+    }
+  ],
+  "finalPackageReplays": [
+    {
+      "id": "P01",
+      "status": "DEFERRED_PACKAGE",
+      "acceptance": "cold/warm launch, relocated dependency resolution, occupied ports, native helper availability, signing and permissions with development servers stopped."
+    },
+    {
+      "id": "P02",
+      "status": "DEFERRED_PACKAGE",
+      "acceptance": "real installed-profile paths, history/memory/evidence integrity, crash/recovery, backup restore and upgrade retention."
+    },
+    {
+      "id": "P03",
+      "status": "DEFERRED_PACKAGE",
+      "acceptance": "full physical wake\u2192answer\u2192audio, barge-in, sleep/wake, personality persistence and helper transports in the installed app."
+    },
+    {
+      "id": "P04",
+      "status": "DEFERRED_PACKAGE",
+      "acceptance": "installed-cockpit website/software/app/media/3D workflows match the source-proven artifacts and behavior."
+    },
+    {
+      "id": "P05",
+      "status": "DEFERRED_PACKAGE",
+      "acceptance": "installed live connector identities/authorization and mixed-workload resource acceptance match source results."
+    }
+  ],
+  "note": "Live acceptance register. PASS requires the full stated acceptance; bounded subproofs and test fixtures do not close broader everyday-use requirements. New Solomon packaging remains on hold.",
+  "executionReport": "reports/solomon-section2-pass5-2026-09-14.md",
+  "updatedAt": "2026-09-14T00:00:00.000000+00:00",
+  "executionReports": [
+    "reports/solomon-section2-execution-2026-09-13.md",
+    "reports/solomon-section2-pass2-2026-09-13.md",
+    "reports/solomon-section2-pass3-2026-09-13.md",
+    "reports/solomon-section2-pass4-2026-09-13.md",
+    "reports/solomon-section2-pass5-2026-09-14.md"
+  ]
+}

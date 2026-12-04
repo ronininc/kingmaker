@@ -1,0 +1,178 @@
+[
+  {
+    "id": "academic-react-01",
+    "claim": "Interleave brief reasoning steps with tool actions so the agent decomposes goals, tracks progress, and handles exceptions while every factual step is grounded in a real observation rather than recalled from weights.",
+    "source": { "title": "ReAct: Synergizing Reasoning and Acting in Language Models", "url": "https://arxiv.org/abs/2210.03629", "org": "Princeton University / Google Research", "author": "Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao", "date": "2022-10-06 (v1); 2023-03-10 (v3)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["prompting", "tool-design", "single-agent"],
+    "solomonApplication": "Task packet: require Claude/Codex to run a think-act-observe loop through native tool calls and return the full trace to the evidence surface, where the proof gate rejects any factual step that lacks a tool observation."
+  },
+  {
+    "id": "academic-react-02",
+    "claim": "Reasoning-only prompting hallucinates facts and acting-only prompting wanders without direction; the interleaved form hallucinates far less, and its own failure modes are repetitive thought-action loops and uninformative search results.",
+    "source": { "title": "ReAct: Synergizing Reasoning and Acting in Language Models", "url": "https://arxiv.org/abs/2210.03629", "org": "Princeton University / Google Research", "author": "Shunyu Yao et al.", "date": "2022-10-06", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["verification", "single-agent", "cost-compute"],
+    "solomonApplication": "Cost control: a watchdog over the evidence surface flags repeated thought-action pairs or empty tool observations in a subordinate trace and forces a strategy switch (different tool, reasoning fallback, escalation) before more budget is spent."
+  },
+  {
+    "id": "academic-reflexion-01",
+    "claim": "After a failed attempt, have the agent write a short natural-language diagnosis of the failure and prepend it to the retry; this verbal memory improves later attempts without any weight update.",
+    "source": { "title": "Reflexion: Language Agents with Verbal Reinforcement Learning", "url": "https://arxiv.org/abs/2303.11366", "org": "Northeastern University / MIT / Princeton University", "author": "Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, Karthik Narasimhan, Shunyu Yao", "date": "2023-03-20 (v1); 2023-10-10 (v4)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["memory", "verification", "single-agent"],
+    "solomonApplication": "When a proof gate rejects a subordinate's output, request a reflection note, store it, and include it in the retry prompt rather than resending the identical task."
+  },
+  {
+    "id": "academic-reflexion-02",
+    "claim": "Reflexion splits actor, evaluator, and reflector roles and bounds stored reflections to a few recent entries; evaluators built on self-generated unit tests produce false positives and false negatives.",
+    "source": { "title": "Reflexion: Language Agents with Verbal Reinforcement Learning", "url": "https://arxiv.org/abs/2303.11366", "org": "Northeastern University / MIT / Princeton University", "author": "Noah Shinn et al.", "date": "2023-03-20", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["verification", "evals", "coding-agents", "memory"],
+    "solomonApplication": "Proof gates must be Solomon-owned tests; never accept tests written by the same subordinate that wrote the code as the sole pass signal, and cap stored reflections per task."
+  },
+  {
+    "id": "academic-reflexion-03",
+    "claim": "Reflexion's authors report it cannot solve tasks needing substantial diversity or exploration and can stall in a wrong local optimum, so repeated verbal retries alone are not a reliable escape from a bad approach.",
+    "source": { "title": "Reflexion: Language Agents with Verbal Reinforcement Learning", "url": "https://arxiv.org/abs/2303.11366", "org": "Northeastern University / MIT / Princeton University", "author": "Noah Shinn et al.", "date": "2023-03-20", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["cost-compute", "verification", "delegation"],
+    "solomonApplication": "Cost control: each task packet carries a retry budget; once the proof gate has rejected that many attempts, escalate from local model to Claude/Codex or change approach instead of resending the same fix."
+  },
+  {
+    "id": "academic-tot-01",
+    "claim": "For problems needing lookahead or planning, generate several candidate intermediate steps, score or vote on them, and search with backtracking instead of committing to a single linear chain.",
+    "source": { "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models", "url": "https://arxiv.org/abs/2305.10601", "org": "Princeton University / Google DeepMind", "author": "Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran, Thomas L. Griffiths, Yuan Cao, Karthik Narasimhan", "date": "2023-05-17 (v1); 2023-12-03 (v2)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["prompting", "task-design", "single-agent"],
+    "solomonApplication": "Task packet for architecture or plan-composition work asks the subordinate for N candidate plans; the proof gate scores them against Solomon's constraints and commits one, logging rejected branches to the evidence surface."
+  },
+  {
+    "id": "academic-tot-02",
+    "claim": "Tree search can cost five to a hundred times the tokens of a single chain and is likely unnecessary on tasks the model already handles, so reserve it for measured low-baseline problems.",
+    "source": { "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models", "url": "https://arxiv.org/abs/2305.10601", "org": "Princeton University / Google DeepMind", "author": "Shunyu Yao et al.", "date": "2023-05-17", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["cost-compute", "task-design", "delegation"],
+    "solomonApplication": "Cost control: route by measured difficulty from the evidence surface, using single-pass delegation for routine tasks and multi-candidate search only where prior runs of that task class show low success."
+  },
+  {
+    "id": "academic-genagents-01",
+    "claim": "Retrieve memories by a normalized weighted mix of recency (exponential decay), LLM-rated importance, and embedding relevance, so mundane but similar records don't crowd out significant recent ones.",
+    "source": { "title": "Generative Agents: Interactive Simulacra of Human Behavior", "url": "https://arxiv.org/abs/2304.03442", "org": "Stanford University / Google Research", "author": "Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein", "date": "2023-04-07 (v1); 2023-08-06 (v2)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["memory", "context-engineering"],
+    "solomonApplication": "Context budget: rank skills and memories for a task packet by combined recency, importance, and relevance rather than embedding similarity alone, so the limited context slots go to significant recent records."
+  },
+  {
+    "id": "academic-genagents-02",
+    "claim": "Periodically distill raw experience into higher-level reflections that cite evidence, triggered when accumulated importance crosses a threshold; ablations show reflection and planning each raise behavioral quality.",
+    "source": { "title": "Generative Agents: Interactive Simulacra of Human Behavior", "url": "https://arxiv.org/abs/2304.03442", "org": "Stanford University / Google Research", "author": "Joon Sung Park et al.", "date": "2023-04-07", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["memory", "verification", "task-design"],
+    "solomonApplication": "Distill subordinate traces into local skills only as reflections that cite the underlying evidence records, on an importance-triggered schedule rather than every turn."
+  },
+  {
+    "id": "academic-voyager-01",
+    "claim": "Store learned capabilities as executable, described code indexed by an embedding of the description, retrieved by similarity for new tasks; composable code skills resist forgetting and transfer to new environments.",
+    "source": { "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models", "url": "https://arxiv.org/abs/2305.16291", "org": "NVIDIA / Caltech / UT Austin / Stanford", "author": "Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, Anima Anandkumar", "date": "2023-05-25 (v1); 2023-10-19 (v2)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["memory", "mcp-skills", "coding-agents"],
+    "solomonApplication": "Distillation writes each learned capability as runnable code plus a description embedding; the task packet retrieves the top few by similarity and hands them to Claude/Codex as building blocks."
+  },
+  {
+    "id": "academic-voyager-02",
+    "claim": "Refine generated programs in a loop of environment feedback, execution errors, and a separate GPT-4 critic's verdict; among those three feedback types, removing the self-verification critic hurt exploration the most.",
+    "source": { "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models", "url": "https://arxiv.org/abs/2305.16291", "org": "NVIDIA / Caltech / UT Austin / Stanford", "author": "Guanzhi Wang et al.", "date": "2023-05-25", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["verification", "multi-agent", "coding-agents"],
+    "solomonApplication": "Proof gate: a verifier distinct from the generating subordinate judges every delegated code result, and execution errors plus its verdict go back through the task packet for a cost-controlled number of rounds."
+  },
+  {
+    "id": "academic-voyager-03",
+    "claim": "Let a curriculum propose the next task from current state plus completed and failed history so difficulty grows at the capability frontier, retrying each task a bounded number of times.",
+    "source": { "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models", "url": "https://arxiv.org/abs/2305.16291", "org": "NVIDIA / Caltech / UT Austin / Stanford", "author": "Guanzhi Wang et al.", "date": "2023-05-25", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["task-design", "cost-compute", "delegation"],
+    "solomonApplication": "Distillation queue: choose the next capability to acquire from Solomon's current state plus the evidence surface's success and failure history, with cost control capping retries per capability before moving on."
+  },
+  {
+    "id": "academic-sweagent-01",
+    "claim": "Design agent tools for the model, not humans: few consolidated commands, concise informative feedback, and guardrails such as linting that rejects syntax-breaking edits; each choice measurably changed success.",
+    "source": { "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering", "url": "https://arxiv.org/abs/2405.15793", "org": "Princeton University / Stanford University", "author": "John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press", "date": "2024-05-06 (v1); 2024-11-11 (latest)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["tool-design", "coding-agents", "mcp-skills"],
+    "solomonApplication": "Tool contract: expose MCP tools to subordinates as a few consolidated commands with terse structured feedback and lint guardrails that reject syntax-breaking edits, never raw shell access."
+  },
+  {
+    "id": "academic-sweagent-02",
+    "claim": "Show bounded file windows (about 100 lines) and summarized search results, collapsing older observations to one line; both smaller windows and whole-file dumps reduced success.",
+    "source": { "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering", "url": "https://arxiv.org/abs/2405.15793", "org": "Princeton University / Stanford University", "author": "John Yang et al.", "date": "2024-05-06", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["context-engineering", "tool-design", "coding-agents"],
+    "solomonApplication": "Tool contract plus context budget: file and search tools return roughly 100-line windows and summarized results, and older observations collapse to one line in the subordinate's context."
+  },
+  {
+    "id": "academic-swebench-01",
+    "claim": "Evaluate coding agents by execution on real issues: tests that fail before and pass after the fix, plus previously passing tests that must still pass, never by similarity to a reference patch.",
+    "source": { "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?", "url": "https://arxiv.org/abs/2310.06770", "org": "Princeton University / University of Chicago", "author": "Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik Narasimhan", "date": "2023-10-10 (v1); ICLR 2024", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["evals", "verification", "coding-agents"],
+    "solomonApplication": "Define every code proof gate as FAIL_TO_PASS plus PASS_TO_PASS test sets that Solomon runs itself before accepting a delegated patch."
+  },
+  {
+    "id": "academic-swebench-02",
+    "claim": "Feeding more retrieved files hurt success as context grew; models localize poorly, write edits that are too short, handle multi-file changes badly, and ignore existing code style.",
+    "source": { "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?", "url": "https://arxiv.org/abs/2310.06770", "org": "Princeton University / University of Chicago", "author": "Carlos E. Jimenez et al.", "date": "2023-10-10", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["context-engineering", "coding-agents", "task-design"],
+    "solomonApplication": "Task packet: Solomon localizes first and hands Claude/Codex a narrow file set with style examples inside the context budget, and the proof gate checks edit scope against the issue before running tests."
+  },
+  {
+    "id": "academic-gorilla-01",
+    "claim": "Append retrieved API documentation to the prompt and train the model to answer from it; check emitted calls by AST sub-tree matching against the known API set, and measure the retriever, since weak retrieval can hurt versus zero-shot.",
+    "source": { "title": "Gorilla: Large Language Model Connected with Massive APIs", "url": "https://arxiv.org/abs/2305.15334", "org": "UC Berkeley / Microsoft Research", "author": "Shishir G. Patil, Tianjun Zhang, Xin Wang, Joseph E. Gonzalez", "date": "2023-05-24", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["tool-design", "context-engineering", "verification"],
+    "solomonApplication": "Tool contract: the task packet injects current tool docs from Solomon's registry, the proof gate validates emitted calls structurally against that registry, and retriever precision is measured on the evidence surface before it is trusted."
+  },
+  {
+    "id": "academic-webarena-01",
+    "claim": "Evaluate web agents on self-hosted working site replicas with functional-correctness checks; failures cluster around quitting early by declaring feasible tasks impossible, hallucinating answers, repeating invalid actions, and not exploring, while pre-action reasoning gives a small gain.",
+    "source": { "title": "WebArena: A Realistic Web Environment for Building Autonomous Agents", "url": "https://arxiv.org/abs/2307.13854", "org": "Carnegie Mellon University", "author": "Shuyan Zhou, Frank F. Xu, Hao Zhu, Xuhui Zhou, Robert Lo, Abishek Sridhar, Xianyi Cheng, Tianyue Ou, Yonatan Bisk, Daniel Fried, Uri Alon, Graham Neubig", "date": "2023-07-25 (v1); 2024-04-16 (v4)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["evals", "verification", "prompting"],
+    "solomonApplication": "Proof gate for governed-browser tasks compares resulting site state to the goal and treats a 'done' claim without state evidence as failure, while the task packet requires a reasoning line before each action."
+  },
+  {
+    "id": "academic-dspy-01",
+    "claim": "Replace hand-written prompts with declarative signatures and modules, then compile the pipeline by bootstrapping demonstrations from traces that pass a metric, decoupling program logic from any specific model.",
+    "source": { "title": "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines", "url": "https://arxiv.org/abs/2310.03714", "org": "Stanford University", "author": "Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav Santhanam, Sri Vardhamanan, Saiful Haq, Ashutosh Sharma, Thomas T. Joshi, Hanna Moazam, Heather Miller, Matei Zaharia, Christopher Potts", "date": "2023-10-05", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["prompting", "evals", "cost-compute", "delegation"],
+    "solomonApplication": "Task packet: hold delegation prompts as signatures plus demonstrations that distillation selects from proof-gate-passing traces per model, so switching among Claude, Codex, and local models needs no rewrite and cost control can prefer compiled small models."
+  },
+  {
+    "id": "academic-taubench-01",
+    "claim": "Measure reliability with pass^k (all k independent trials succeed) and verify by comparing final database state to an annotated goal state; single-trial success hides large run-to-run inconsistency.",
+    "source": { "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains", "url": "https://arxiv.org/abs/2406.12045", "org": "Sierra", "author": "Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan", "date": "2024-06-17", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["evals", "verification", "human-in-loop"],
+    "solomonApplication": "Proof gate: grade a subordinate skill by pass^k over repeated runs before raising its autonomy tier, comparing end state to the goal state rather than reading the transcript."
+  },
+  {
+    "id": "academic-taubench-02",
+    "claim": "Agents violate written domain policies, botch compound multi-item requests, and reason poorly over databases; native function calling beat text-formatted ReAct for tool use.",
+    "source": { "title": "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains", "url": "https://arxiv.org/abs/2406.12045", "org": "Sierra", "author": "Shunyu Yao et al.", "date": "2024-06-17", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["security", "tool-design", "prompting"],
+    "solomonApplication": "Egress gate: enforce policy in Solomon's governance layer rather than trusting a policy document in the prompt, split compound requests into single-item task packets, and make the tool contract native tool calls rather than text-parsed actions."
+  },
+  {
+    "id": "academic-compound-01",
+    "claim": "Quality gains increasingly come from system design—retrieval, tools, verification, repeated sampling—rather than model scale, and are cheaper to iterate; they also demand new ops for variable execution paths and budgets.",
+    "source": { "title": "The shift from models to compound AI systems (BAIR blog essay, republished on AIhub with the authors' permission; canonical bair.berkeley.edu URL was unreachable)", "url": "https://aihub.org/2024/03/15/the-shift-from-models-to-compound-ai-systems/", "org": "UC Berkeley BAIR (authors from Berkeley, Stanford, Databricks); repost host AIhub", "author": "Matei Zaharia, Omar Khattab, Lingjiao Chen, Jared Quincy Davis, Heather Miller, Chris Potts, James Zou, Michael Carbin, Jonathan Frankle, Naveen Rao, Ali Ghodsi", "date": "2024-02-18 (original); 2024-03-15 (repost)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["multi-agent", "cost-compute", "task-design", "evals"],
+    "solomonApplication": "Cost control: instrument every delegation component (retrieval, tool calls, proof gates, repeated sampling) with token, latency, and dollar cost on the evidence surface, since gains come from that system design rather than a larger model."
+  }
+]

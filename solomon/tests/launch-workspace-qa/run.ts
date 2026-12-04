@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'fs';
+import { initDb } from '../../server/src/storage/db.js';
+import { initCommandRuntimeStorage } from '../../server/src/storage/evidence-runtime.js';
+import { initDigitalTwinStorage } from '../../server/src/digital_twin/digital-twin-runtime.js';
+import { initRealityGraphStorage } from '../../server/src/reality_engine/reality-construction-engine.js';
+import { initVerificationRuntimeStorage } from '../../server/src/verification/verification-runtime.js';
+import { buildLiveWorkspaceSnapshot, initWorkspaceStreamStorage, listWorkspaceEvents, subscribeWorkspaceEvents } from '../../server/src/live_workspace/workspace-stream.js';
+import { initExecutionRuntimeStorage } from '../../server/src/execution/execution-runtime.js';
+import { initConnectorRuntimeStorage, installReferenceConnectors } from '../../server/src/connectors/connector-runtime.js';
+import { initPolicyRuntimeStorage, assignRole, evaluatePolicy } from '../../server/src/policy/policy-runtime.js';
+import { executeRuntimeRequest, initRuntimeOrchestratorStorage } from '../../server/src/runtime_orchestrator/runtime-orchestrator.js';
+
+async function main(): Promise<void> {
+  const tenantId = 'primary';
+  const sessionId = 'launch-workspace-qa';
+  initDb(); initCommandRuntimeStorage(); initDigitalTwinStorage(); initRealityGraphStorage(); initVerificationRuntimeStorage(); initWorkspaceStreamStorage(); initExecutionRuntimeStorage(); initConnectorRuntimeStorage(); installReferenceConnectors(); initPolicyRuntimeStorage(); initRuntimeOrchestratorStorage(); assignRole({ tenantId, userId: 'operator', role: 'Operator' });
+  const streamed: string[] = [];
+  const unsubscribe = subscribeWorkspaceEvents(tenantId, sessionId, (event) => streamed.push(event.event_type));
+  const result = await executeRuntimeRequest({ tenantId, userId: 'operator', inputMode: 'voice', sessionId, input: 'Launch QA: repair Twin Cafe blocked workflow and show active anchor.', sources: [{ source_id: 'note', source_type: 'note', source_reference: 'launch:workspace', display_name: 'Launch workspace note', content: 'Risk: blocked workflow. Missing information needed: schedule. Revenue opportunity exists.' }] });
+  evaluatePolicy({ tenantId, userId: 'operator', connectorId: 'filesystem', operation: 'filesystem_execute', requestedPermissions: ['Execute'], approvalState: 'pending', verificationState: 'Verified', capacityDecision: 'proceed', attributes: { customer_impact: true, rollback_available: true } });
+  unsubscribe();
+  const events = listWorkspaceEvents(tenantId, sessionId);
+  const policyEvents = listWorkspaceEvents(tenantId, 'policy-runtime');
+  const snapshot = buildLiveWorkspaceSnapshot({ tenantId, sessionId, lastWorkspaceUpdate: result.workspace });
+  const policySnapshot = buildLiveWorkspaceSnapshot({ tenantId, sessionId: 'policy-runtime' });
+  assert.ok(streamed.length >= 1, 'SSE-style subscription should receive live events');
+  assert.ok(events.length >= result.trace.events.length, 'polling fallback can reload persisted events');
+  assert.ok(snapshot.active_stage);
+  assert.ok(snapshot.active_anchor_id || result.narrationSegments.some((segment) => segment.anchor_id));
+  assert.ok(snapshot.panes.length >= 1);
+  assert.ok(snapshot.graph_updates.some((graph) => graph.graph_type === 'RealityGraph'));
+  assert.ok(snapshot.graph_updates.some((graph) => graph.graph_type === 'VerificationGraph'));
+  assert.ok(snapshot.graph_updates.some((graph) => graph.graph_type === 'ExecutionGraph'));
+  assert.ok(policyEvents.some((event) => event.runtime_stage === 'policy_evaluated'));
+  assert.ok(policySnapshot.policy_decisions.length >= 1);
+  mkdirSync('artifacts/launch', { recursive: true });
+  writeFileSync('artifacts/launch/workspace-launch-qa.json', JSON.stringify({ snapshot, policySnapshot }, null, 2));
+  console.log('launch workspace QA validation passed');
+}
+main().catch((error) => { console.error(error); process.exit(1); });

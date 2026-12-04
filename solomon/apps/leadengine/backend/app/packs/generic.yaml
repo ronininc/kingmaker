@@ -1,0 +1,75 @@
+key: generic
+label: Generic local business
+status: active
+# Works for any local/SMB target from OpenStreetMap + open web recon.
+# A pack answers five questions the pipeline needs: universe, fit, trigger, ability-to-pay, reachability.
+
+universe:
+  source: overpass            # OpenStreetMap via Overpass API; Nominatim geocodes the area
+  # OSM tag selectors used to seed the candidate universe inside the area bbox.
+  osm_selectors:
+    - 'shop'                  # any retail/service shop
+    - 'office'               # professional offices
+    - 'craft'                # tradespeople
+    - 'amenity~"restaurant|cafe|bar|fast_food|pub|clinic|dentist|veterinary|car_repair|fuel|pharmacy"'
+    - 'healthcare'
+  seed_target: 400
+
+fit:
+  # Fit is how well a candidate matches the operator's target description (ICP). The target text is
+  # tokenized and matched against the candidate's name + OSM tags; explicit keywords below add weight.
+  keywords: []               # generic: rely on the run's target text
+  # Candidate categories that are almost never a paying SMB lead -> fit floor.
+  exclude_tags:
+    - 'amenity~"bench|waste_basket|bicycle_parking|atm|toilets"'
+
+trigger:
+  # Public "about to spend" signals. Each present signal stacks (documented in StackedSignals).
+  signals:
+    - id: no_website
+      when: missing_website
+      weight: 0.9
+      note: No website tagged -> likely needs web presence / ordering / booking.
+    - id: no_online_ordering
+      when: missing_ordering
+      weight: 0.7
+      note: Food/retail with no delivery/ordering link.
+    - id: sparse_profile
+      when: sparse_osm_tags
+      weight: 0.4
+      note: Thin public footprint -> underserved.
+    - id: recent_activity
+      when: recent_media
+      weight: 0.8
+      note: Posting reels/updates recently -> active + marketing-aware (set by media stage).
+  # Signals we CANNOT observe from free data are left unscored (never invented): review counts,
+  # hiring, and competitor gaps require a paid or per-vertical source; see home-services/b2b packs.
+  decay_days: 120            # triggers older than this are down-weighted (timing-decay)
+
+ability_to_pay:
+  # Deal-size proxy from free signals. Higher => more likely to result in real money.
+  proxies:
+    - id: multi_location
+      signal: brand_or_chain_but_local
+      weight: 0.8
+    - id: has_website
+      signal: has_website
+      weight: 0.5
+    - id: premium_category
+      signal: high_ticket_category
+      weight: 0.6
+  default: 0.35              # unknown ability-to-pay is a modest, honest baseline (not zero, not high)
+
+reachability:
+  # HARD GATE. A lead cannot rank high without a verified channel. Waterfall, best first.
+  waterfall:
+    - verified_email         # discovered + MX/syntax verified
+    - osm_phone              # phone tagged on OSM (validated by phonenumbers)
+    - website_contact        # a real contact form/page on the domain
+    - social_dm              # a confirmed social profile that accepts messages
+  require_channel: true
+
+notes: >
+  Generic pack. Strong for local-business / B2B targets reachable via public email/phone.
+  It cannot skip-trace consumer cell numbers from proprietary data — for consumer targeting
+  (e.g. homeowner sellers) only public-records identity + mailing address are reachable.

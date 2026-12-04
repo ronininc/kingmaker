@@ -1,0 +1,444 @@
+<title>Solomon — Console · Orb ⇄ Evidence</title>
+<style>
+  /* ============================================================
+     SOLOMON CONSOLE — the living-cockpit orb + Digital-Twin evidence.
+     The orb is a faithful port of the app's SolomonOrbCanvas (a 3D
+     particle globe with the lightning mark that coalesces, beats,
+     disperses into mist and reforms). Engine colour follows the app's
+     orbBlend: an oklab proportional fold + conic proportion-halo, with
+     engine tags that appear ONLY while an engine is actually working.
+     No manual chat box here (it lives in Home). State is voice-driven:
+     window.SolomonConsole.command(...)  +  window.SolomonTwinRender.
+     ============================================================ */
+  :root{
+    /* single-source engine accents (orbBlend.ts ACCENT_HEX) */
+    --solomon-cyan:#3fe6ff;   /* Decision / Truth Envelope (idle) */
+    --solomon-blue:#4f8cff;
+    --solomon-purple:#b26bff; /* Titan       */
+    --solomon-gold:#f0c468;   /* Fabrication */
+    --solomon-green:#34e6a0;  /* Evidence / CRM */
+    --solomon-red:#ff5c72;    /* reserved: severity only */
+    --solomon-white:#eef4ff;  /* CodeGen · dark-saber */
+    --module-accent:var(--solomon-cyan); /* orbBlendFold rewrites this */
+
+    --bg:#06080e; --core:#eaf6ff; --ink:#8ea3b6; --ink-dim:#54697d; --dim:#7f93b0;
+    --hair:rgba(63,230,255,.20);
+    --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  body{ background:var(--bg); color:var(--ink); overflow:hidden; font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+
+  /* proportion halo (orbConicGradient) sits behind the orb core */
+  /* proportion halo: over the orb with a screen blend so each engine's arc shows as a soft glow ring */
+  #halo{ position:fixed; left:50%; top:48%; width:52vmin; height:52vmin; transform:translate(-50%,-50%);
+    border-radius:50%; opacity:0; transition:opacity .7s ease; pointer-events:none; z-index:3; mix-blend-mode:screen; filter:blur(13px);
+    -webkit-mask:radial-gradient(circle, transparent 33%, #000 46%, #000 60%, transparent 76%);
+            mask:radial-gradient(circle, transparent 33%, #000 46%, #000 60%, transparent 76%); }
+  #orb{ position:fixed; inset:0; width:100%; height:100%; display:block; z-index:2; }
+  .veil{ position:fixed; inset:0; pointer-events:none; z-index:6; box-shadow:inset 0 0 220px 40px rgba(0,0,0,.6); }
+
+  /* ---------------- top HUD ---------------- */
+  .hud{ position:fixed; top:0; left:0; right:0; z-index:30; padding:20px 24px 0;
+    display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; }
+  .brand .name{ font-size:12px; letter-spacing:.5em; padding-left:.5em; text-transform:uppercase; color:rgba(159,178,196,.6); font-weight:600; }
+  .brand .sub{ margin-top:5px; font-family:var(--mono); font-size:10px; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--module-accent); opacity:.85; transition:color .6s ease; }
+  .hud-right{ text-align:right; font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--ink-dim); line-height:1.9; }
+  .hud-right .mode{ color:var(--module-accent); transition:color .6s ease; }
+
+  /* ---------------- orb caption + engine tags ---------------- */
+  #caption{ position:fixed; left:50%; top:calc(48% + 20vmin); transform:translateX(-50%); text-align:center;
+    opacity:0; transition:opacity .8s ease; pointer-events:none; z-index:20; width:92%; }
+  #caption.show{ opacity:1; }
+  #caption .k{ font-family:var(--mono); font-size:12px; letter-spacing:.32em; text-transform:uppercase;
+    color:var(--module-accent); text-shadow:0 0 18px color-mix(in srgb, var(--module-accent) 55%, transparent);
+    display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap; min-height:16px; transition:color .6s ease; }
+  #caption .l{ margin-top:11px; font-size:13px; color:var(--dim); letter-spacing:.03em; min-height:16px; }
+  /* engine tags: only rendered while engines are active */
+  .etags{ display:flex; gap:16px; justify-content:center; align-items:center; flex-wrap:wrap; }
+  .etag{ display:inline-flex; align-items:center; gap:7px; }
+  .etag .sw{ width:8px; height:8px; border-radius:50%; background:var(--eh); box-shadow:0 0 9px var(--eh); }
+  .etag .nm{ color:var(--eh); }
+  .etag .pc{ color:var(--ink-dim); font-size:10px; letter-spacing:.1em; }
+
+  /* ---------------- evidence stage (over the dispersed orb) ---------------- */
+  .evidence{ position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:20px; perspective:1600px; pointer-events:none; padding:118px 30px 118px; opacity:0; visibility:hidden;
+    transition:opacity .6s ease, visibility 0s linear .6s; }
+  .evidence.active{ opacity:1; visibility:visible; transition:opacity .7s ease .2s, visibility 0s; }
+  .rig{ position:relative; display:flex; align-items:center; justify-content:center; gap:32px; transform-style:preserve-3d; width:100%; max-width:1120px; }
+  .screen{ position:relative; pointer-events:auto; transform-style:preserve-3d; opacity:0; transform:translateY(26px) scale(.96);
+    transition:opacity .6s ease, transform .7s cubic-bezier(.16,.84,.34,1); }
+  .evidence.active .screen{ opacity:1; transform:none; }
+  .screen.primary{ width:min(46vw,520px); order:0; transition-delay:.2s; }
+  .screen.flank{ width:min(19vw,220px); opacity:0; }
+  .evidence.active .screen.flank{ opacity:.92; }
+  .screen.flank.left{ order:-1; transition-delay:.36s; }
+  .screen.flank.right{ order:1; transition-delay:.5s; }
+  .screen.flank.left  .frame{ transform:rotateY(24deg); }
+  .screen.flank.right .frame{ transform:rotateY(-24deg); }
+  .frame{ position:relative; border:1px solid var(--hair); background:linear-gradient(180deg,rgba(10,20,34,.74),rgba(6,10,18,.62)); backdrop-filter:blur(3px);
+    box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 24px 60px -30px rgba(0,0,0,.9), inset 0 0 40px rgba(63,230,255,.03); }
+  .primary .frame{ animation:floatA 11s ease-in-out infinite; }
+  .flank.left  .frame{ animation:floatB 13s ease-in-out infinite; }
+  .flank.right .frame{ animation:floatC 12s ease-in-out infinite; }
+  @keyframes floatA{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+  @keyframes floatB{ 0%,100%{ transform:rotateY(24deg) translateY(0); } 50%{ transform:rotateY(24deg) translateY(-8px); } }
+  @keyframes floatC{ 0%,100%{ transform:rotateY(-24deg) translateY(0); } 50%{ transform:rotateY(-24deg) translateY(-5px); } }
+  .frame::before,.frame::after,.frame>.br-tr,.frame>.br-bl{ content:""; position:absolute; width:13px; height:13px; pointer-events:none; }
+  .frame::before{ top:-1px; left:-1px; border-top:1px solid var(--solomon-cyan); border-left:1px solid var(--solomon-cyan); }
+  .frame::after{ bottom:-1px; right:-1px; border-bottom:1px solid var(--solomon-cyan); border-right:1px solid var(--solomon-cyan); }
+  .br-tr{ top:-1px; right:-1px; border-top:1px solid var(--solomon-cyan); border-right:1px solid var(--solomon-cyan); }
+  .br-bl{ bottom:-1px; left:-1px; border-bottom:1px solid var(--solomon-cyan); border-left:1px solid var(--solomon-cyan); }
+  .head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-bottom:1px solid var(--hair); font-family:var(--mono); }
+  .head .obj{ font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:#7fd4e6; }
+  .chip{ font-family:var(--mono); font-size:8.5px; letter-spacing:.14em; text-transform:uppercase; padding:3px 7px; border:1px solid currentColor; border-radius:2px; white-space:nowrap; }
+  .chip.awaiting{ color:var(--solomon-gold); opacity:.85; }
+  .chip.captured{ color:var(--solomon-green); }
+  .chip.failed{ color:var(--solomon-red); }
+  .render{ position:relative; aspect-ratio:16/9; overflow:hidden;
+    background:radial-gradient(120% 120% at 50% 50%, rgba(63,230,255,.05), transparent 70%),
+      repeating-linear-gradient(0deg,rgba(63,230,255,.04) 0 1px,transparent 1px 22px),
+      repeating-linear-gradient(90deg,rgba(63,230,255,.04) 0 1px,transparent 1px 22px); }
+  .flank .render{ aspect-ratio:4/3; }
+  .render .reticle::before,.render .reticle::after{ content:""; position:absolute; background:rgba(63,230,255,.16); }
+  .render .reticle::before{ left:50%; top:14%; bottom:14%; width:1px; }
+  .render .reticle::after{ top:50%; left:14%; right:14%; height:1px; }
+  .render .ring{ position:absolute; top:50%; left:50%; width:42%; aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid rgba(63,230,255,.14); border-radius:50%; }
+  .render .ring.sm{ width:20%; border-color:rgba(63,230,255,.22); }
+  .placeholder{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; text-align:center; }
+  .placeholder .lead{ font-family:var(--mono); font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--solomon-cyan); text-shadow:0 0 14px rgba(63,230,255,.4); }
+  .flank .placeholder .lead{ font-size:9px; letter-spacing:.18em; }
+  .placeholder .note{ font-family:var(--mono); font-size:8.5px; letter-spacing:.18em; color:var(--ink-dim); }
+  .media{ position:absolute; inset:0; display:none; }
+  .media img,.media video,.media canvas{ width:100%; height:100%; object-fit:cover; display:block; }
+  .screen.bound .media{ display:block; }
+  .screen.bound .reticle,.screen.bound .placeholder,.screen.bound .render .ring{ display:none; }
+  .telem{ display:flex; border-top:1px solid var(--hair); font-family:var(--mono); }
+  .telem .cell{ flex:1; padding:7px 9px; border-right:1px solid rgba(63,230,255,.1); }
+  .telem .cell:last-child{ border-right:0; }
+  .telem .k{ font-size:8px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-dim); }
+  .telem .v{ margin-top:3px; font-size:12px; color:var(--core); font-variant-numeric:tabular-nums; }
+  .telem .v.await{ color:var(--ink); }
+  .flank .telem .v{ font-size:11px; }
+  .queue{ display:flex; gap:12px; }
+  .tile{ width:112px; border:1px solid rgba(63,230,255,.14); background:rgba(8,14,24,.55); }
+  .tile .t-head{ display:flex; justify-content:space-between; align-items:center; padding:5px 7px; border-bottom:1px solid rgba(63,230,255,.1); font-family:var(--mono); }
+  .tile .t-obj{ font-size:8px; letter-spacing:.14em; text-transform:uppercase; color:#7fd4e6; }
+  .tile .t-dot{ width:5px; height:5px; border-radius:50%; background:var(--solomon-gold); opacity:.7; }
+  .tile .t-body{ aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; background:repeating-linear-gradient(90deg,rgba(63,230,255,.035) 0 1px,transparent 1px 14px); }
+  .tile .t-body span{ font-family:var(--mono); font-size:7.5px; letter-spacing:.12em; color:var(--ink-dim); text-transform:uppercase; }
+  .ev-cap{ margin-top:2px; text-align:center; pointer-events:none; font-family:var(--mono); font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--solomon-gold); }
+  .ev-cap .bdot{ display:inline-block; width:6px; height:6px; border-radius:50%; border:1px solid var(--solomon-gold); vertical-align:middle; margin-right:8px; }
+
+  /* ---------------- minimal voice-stand-in controls (no chat box) ---------------- */
+  .dock{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:40; display:flex; flex-direction:column; align-items:center; gap:9px; }
+  .pills{ display:flex; gap:8px; }
+  .pill{ font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); cursor:pointer;
+    background:rgba(9,14,24,.62); backdrop-filter:blur(12px); border:1px solid rgba(140,175,220,.24); border-radius:999px; padding:8px 15px;
+    transition:border-color .2s,color .2s,background-color .2s,box-shadow .2s; }
+  .pill:hover,.pill:focus-visible{ outline:none; color:var(--core); border-color:color-mix(in srgb,var(--module-accent) 70%, transparent);
+    background:rgba(9,14,24,.85); box-shadow:0 0 16px -6px var(--module-accent); }
+  .hint{ font-family:var(--mono); font-size:9px; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase; }
+  .hint b{ color:var(--dim); font-weight:400; }
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+  @media (max-width:860px){ .screen.flank{ display:none; } .screen.primary{ width:min(88vw,520px); } .queue{ gap:8px; } #caption{ top:auto; bottom:150px; } }
+  @media (prefers-reduced-motion:reduce){ .primary .frame,.flank .frame{ animation:none !important; } .screen{ transition:opacity .3s ease !important; transform:none !important; } }
+</style>
+
+<div id="halo"></div>
+<canvas id="orb" aria-hidden="true"></canvas>
+<div class="veil"></div>
+
+<header class="hud">
+  <div class="brand"><div class="name">Solomon</div><div class="sub" id="hudSub">Truth Envelope</div></div>
+  <div class="hud-right"><div>MODE · <span class="mode" id="hudMode">ORB</span></div><div id="hudEng"></div></div>
+</header>
+
+<div id="caption"><div class="k" id="capK">Truth Envelope</div><div class="l" id="capL">Evidence before advice.</div></div>
+
+<main class="evidence" id="evidence">
+  <div class="rig" id="rig"></div>
+  <div class="queue" id="queue"></div>
+  <div class="ev-cap"><span class="bdot"></span>No evidence connected · awaiting twin binding</div>
+</main>
+
+<div class="dock">
+  <div class="pills">
+    <button class="pill" id="pEv" type="button">Show evidence</button>
+    <button class="pill" id="pEng" type="button">Engine demo</button>
+    <button class="pill" id="pReset" type="button">Reset</button>
+  </div>
+  <div class="hint" id="hint"><b>Voice-driven</b> — SolomonConsole.command()</div>
+</div>
+<p class="sr">A living Solomon orb: a rotating particle globe with a lightning mark that coalesces, beats and can disperse. On command the orb disperses into mist and a holographic evidence board renders in its place, then the orb reforms on dismissal. When an engine is working, the orb recolours to that engine and its name appears; several engines blend proportionally.</p>
+
+<script>
+(function(){
+  "use strict";
+  var reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var el=function(id){ return document.getElementById(id); };
+
+  /* =========================================================================
+     ENGINE MODEL + orbBlend maths (ports of orbBlend.ts / activeEnginesStore.ts /
+     missionEngineWeights.ts). Idle = empty set = cyan, NO tags.
+     ========================================================================= */
+  var ACCENT_HEX={ cyan:'#3fe6ff', blue:'#4f8cff', purple:'#b26bff', gold:'#f0c468', green:'#34e6a0', red:'#ff5c72', white:'#eef4ff' };
+  var ACCENT_VAR={ cyan:'--solomon-cyan', blue:'--solomon-blue', purple:'--solomon-purple', gold:'--solomon-gold', green:'--solomon-green', red:'--solomon-red', white:'--solomon-white' };
+  // working engines (decision_console conductor is excluded from the blend)
+  var ENGINE_DEFS={
+    evidence:    { engine:'evidence_engine', accent:'green',  label:'Evidence' },
+    codegen:     { engine:'codegen',         accent:'white',  label:'CodeGen' },
+    titan:       { engine:'titan',           accent:'purple', label:'Titan' },
+    fabrication: { engine:'fabrication',     accent:'gold',   label:'Fabrication' }
+  };
+  var engines=[]; // normalized ActiveEngine[]: {engine,accent,weight,label}
+
+  function normalize(input){
+    var byAccent={}, order=[];
+    input.forEach(function(e){ if(!(e.weight>0))return; if(byAccent[e.accent]){ byAccent[e.accent].weight+=e.weight; }
+      else { byAccent[e.accent]={engine:e.engine,accent:e.accent,weight:e.weight,label:e.label}; order.push(e.accent); } });
+    var merged=order.map(function(a){ return byAccent[a]; });
+    var total=merged.reduce(function(s,e){ return s+e.weight; },0); if(total<=0) return [];
+    merged.forEach(function(e){ e.weight/=total; });
+    merged.sort(function(a,b){ return (b.weight-a.weight) || a.accent.localeCompare(b.accent); });
+    return merged;
+  }
+  // oklab proportional fold -> CSS value for --module-accent (orbBlendFold)
+  function orbBlendFold(es){ if(!es.length) return 'var('+ACCENT_VAR.cyan+')'; if(es.length===1) return 'var('+ACCENT_VAR[es[0].accent]+')';
+    var expr='var('+ACCENT_VAR[es[0].accent]+')', cum=es[0].weight;
+    for(var i=1;i<es.length;i++){ var p=es[i].weight/(cum+es[i].weight);
+      expr='color-mix(in oklab, var('+ACCENT_VAR[es[i].accent]+') '+(p*100).toFixed(2)+'%, '+expr+')'; cum+=es[i].weight; }
+    return expr; }
+  // conic proportion halo (orbConicGradient) — '' for <=1 engine
+  function orbConicGradient(es){ if(es.length<=1) return ''; var spans=es.map(function(e){ return e.weight*360; });
+    var feather=Math.max(0,Math.min(8, Math.min.apply(null,spans)/2-0.5)), acc=0;
+    var stops=es.map(function(e,i){ var start=acc+feather, end=acc+spans[i]-feather; acc+=spans[i];
+      return 'var('+ACCENT_VAR[e.accent]+') '+start.toFixed(2)+'deg '+end.toFixed(2)+'deg'; });
+    return 'conic-gradient(from -90deg in oklab, '+stops.join(', ')+')'; }
+  // gamma-linear weighted mean of accent hexes (orbBlendHex) — concrete hue for canvas
+  function srgbToLinear(c){ var x=c/255; return x<=0.04045? x/12.92 : Math.pow((x+0.055)/1.055,2.4); }
+  function linearToSrgb(x){ var c=x<=0.0031308? x*12.92 : 1.055*Math.pow(x,1/2.4)-0.055; return Math.round(Math.max(0,Math.min(1,c))*255); }
+  function orbBlendHex(es){ if(!es.length) return ACCENT_HEX.cyan; if(es.length===1) return ACCENT_HEX[es[0].accent];
+    var r=0,g=0,b=0; es.forEach(function(e){ var h=ACCENT_HEX[e.accent];
+      r+=srgbToLinear(parseInt(h.slice(1,3),16))*e.weight; g+=srgbToLinear(parseInt(h.slice(3,5),16))*e.weight; b+=srgbToLinear(parseInt(h.slice(5,7),16))*e.weight; });
+    var h2=function(n){ var s=linearToSrgb(n).toString(16); return s.length<2?'0'+s:s; }; return '#'+h2(r)+h2(g)+h2(b); }
+  function hexRgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+
+  var blendHex='#3fe6ff', blendRgb=[63,230,255], bloomRgb=[63,230,255], saberShare=0;
+
+  /* =========================================================================
+     THE ORB — port of SolomonOrbCanvas (3D particle globe + lightning mark),
+     with presence driven by console state (coalesced in orb mode, dispersed to
+     mist in evidence mode) instead of the standalone auto mist-loop.
+     ========================================================================= */
+  var cv=el('orb'), ctx=cv.getContext('2d',{alpha:false});
+  var W=0,H=0,DPR=1,cx=0,cy=0,Rs=0,FOV=0, nodes=[], lines=[], NN=0;
+  var spNode=null;
+  function sprite(inner,mid){ var s=48,c=document.createElement('canvas'); c.width=c.height=s; var g=c.getContext('2d');
+    var r=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2); r.addColorStop(0,inner); r.addColorStop(.3,mid); r.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=r; g.fillRect(0,0,s,s); return c; }
+  function buildNodeSprite(){ var c=blendRgb;
+    spNode=sprite('rgba(238,250,255,1)','rgba('+c[0]+','+c[1]+','+c[2]+',.5)'); }
+  var BOLT=[[.14,-.60],[-.22,.04],[.03,.04],[-.14,.60],[.30,-.06],[.05,-.06]];
+  var easeIO=function(x){ return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; };
+  var flow=function(x,y,t){ return (Math.sin(x*0.0022+t*0.35)+Math.cos(y*0.0026-t*0.3)+Math.sin((x+y)*0.0015+t*0.2))*1.9; };
+
+  function build(){ nodes=[]; lines=[]; var latBands=18,i,j;
+    for(i=0;i<=latBands;i++){ var phi=-Math.PI/2+Math.PI*i/latBands, cp=Math.cos(phi), sp=Math.sin(phi);
+      var lonN=Math.max(1,Math.round(latBands*2*cp));
+      for(j=0;j<lonN;j++){ var th=2*Math.PI*j/lonN+(i%2)*Math.PI/lonN;
+        nodes.push({ hx:Rs*cp*Math.cos(th), hy:Rs*sp, hz:Rs*cp*Math.sin(th), sx:0, sy:0, dn:0.5, sc:1,
+          cdelay:Math.random()*0.5, ddelay:Math.random()*0.7, a:0, seed:Math.random()*6.28, spd:0.6+Math.random()*0.8, size:0.85+Math.random()*0.4 }); } }
+    NN=nodes.length; var TH=Rs*0.34, TH2=TH*TH, cap=1400;
+    for(i=0;i<NN&&lines.length<cap;i++){ var A=nodes[i];
+      for(j=i+1;j<NN&&lines.length<cap;j++){ var B=nodes[j]; var dx=A.hx-B.hx,dy=A.hy-B.hy,dz=A.hz-B.hz,d2=dx*dx+dy*dy+dz*dz;
+        if(d2<TH2) lines.push([i,j,1-Math.sqrt(d2)/TH]); } } }
+
+  function resize(){ DPR=Math.min(window.devicePixelRatio||1,2); W=Math.max(1,innerWidth); H=Math.max(1,innerHeight);
+    cv.width=W*DPR; cv.height=H*DPR; cv.style.width=W+'px'; cv.style.height=H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0);
+    cx=W/2; cy=H*0.48; Rs=Math.min(W,H)*0.2; FOV=Rs*3.0; build(); }
+
+  function project(hx,hy,hz,sinry,cosry,sinrx,cosrx){ var x1=hx*cosry+hz*sinry, z1=-hx*sinry+hz*cosry, y1=hy;
+    var y2=y1*cosrx-z1*sinrx, z2=y1*sinrx+z1*cosrx; var sc=FOV/(FOV-z2);
+    return { sx:cx+x1*sc, sy:cy+y2*sc, dn:(z2/Rs)*0.5+0.5, sc:sc }; }
+  function seat(sinry,cosry,sinrx,cosrx){ for(var i=0;i<NN;i++){ var n=nodes[i]; var p=project(n.hx,n.hy,n.hz,sinry,cosry,sinrx,cosrx); n.sx=p.sx;n.sy=p.sy;n.dn=p.dn;n.sc=p.sc; } }
+  function drawBolt(alpha,pulse){ if(alpha<=0.01) return; var s=Rs*1.02*(1+pulse*0.10);
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=alpha; ctx.translate(cx,cy);
+    ctx.shadowColor='rgba('+blendRgb[0]+','+blendRgb[1]+','+blendRgb[2]+',0.9)'; ctx.shadowBlur=24*(0.7+pulse*0.6);
+    ctx.beginPath(); for(var i=0;i<BOLT.length;i++){ var p=BOLT[i]; if(i===0) ctx.moveTo(p[0]*s,p[1]*s); else ctx.lineTo(p[0]*s,p[1]*s); }
+    ctx.closePath(); ctx.fillStyle='rgba(244,250,255,0.95)'; ctx.fill();
+    ctx.shadowBlur=0; ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fill(); ctx.restore(); }
+
+  var mode='orb';                 // 'orb' | 'evidence'
+  var visCur = reduce?1:0, visTarget=1;  // presence: 1 coalesced orb, 0 dispersed mist
+  var t0=0, last=0, raf=0, ry=0;
+
+  function loop(now){ var t=(now-t0)/1000, dt=Math.min((now-last)/1000||0.016,0.05); last=now;
+    visCur += (visTarget-visCur)*Math.min(1,dt*3.0);
+    ry += dt*0.19; var rx=0.42+Math.sin(t*0.22)*0.05;
+    seat(Math.sin(ry),Math.cos(ry),Math.sin(rx),Math.cos(rx));
+
+    ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(6,8,14,0.34)'; ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='lighter';
+
+    var hb=t%3.6; var beat=Math.exp(-Math.pow((hb-0.5)/0.2,2))*0.55*visCur; // gentle heartbeat while coalesced
+    var C=visCur;
+
+    for(var i=0;i<NN;i++){ var n=nodes[i];
+      var lc=(C - n.cdelay*0.4)/0.6; var a=lc<=0?0:(lc>=1?1:easeIO(lc)); n.a=a;
+      var mdx=n.sx-cx, mdy=n.sy-cy;
+      var drx=Math.cos(flow(n.sx,n.sy,t)+n.seed)*Rs*0.85, dry=Math.sin(flow(n.sy,n.sx,t+n.seed))*Rs*0.85;
+      var mistX=cx+mdx*2.7+drx*(1-a), mistY=cy+mdy*2.7+dry*(1-a);
+      var px=mistX+(n.sx-mistX)*a, py=mistY+(n.sy-mistY)*a;
+      var puff=1+(1-a)*0.7; var sz=n.size*(3.0*(0.55+n.dn*0.85))*n.sc*puff*(1+beat*0.15*a);
+      ctx.globalAlpha=(0.28+n.dn*0.7)*a*(1+saberShare*0.55); ctx.drawImage(spNode,px-sz,py-sz,sz*2,sz*2); }
+    ctx.globalAlpha=1;
+
+    ctx.lineWidth=1;
+    for(var k=0;k<lines.length;k++){ var L=lines[k], na=nodes[L[0]], nb=nodes[L[1]];
+      var aa=na.a<nb.a?na.a:nb.a; if(aa<0.5) continue; var dep=(na.dn+nb.dn)*0.5, op=L[2]*0.24*(0.35+dep*0.9)*(aa-0.5)*2*(1+saberShare*1.25);
+      if(op>0.012){ ctx.strokeStyle='rgba('+blendRgb[0]+','+blendRgb[1]+','+blendRgb[2]+','+op+')'; ctx.beginPath(); ctx.moveTo(na.sx,na.sy); ctx.lineTo(nb.sx,nb.sy); ctx.stroke(); } }
+
+    if(visCur>0.01){ var bloom=ctx.createRadialGradient(cx,cy,0,cx,cy,Rs*2.6), bi=0.14*visCur*(1+beat*0.5)*(1-saberShare*0.62);
+      bloom.addColorStop(0,'rgba('+bloomRgb[0]+','+bloomRgb[1]+','+bloomRgb[2]+','+bi+')');
+      bloom.addColorStop(.5,'rgba('+bloomRgb[0]+','+bloomRgb[1]+','+bloomRgb[2]+','+(bi*0.3)+')');
+      bloom.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=bloom; ctx.beginPath(); ctx.arc(cx,cy,Rs*2.6,0,6.2832); ctx.fill(); }
+    drawBolt(visCur, beat);
+
+    raf=requestAnimationFrame(loop); }
+
+  function renderStatic(){ ctx.globalCompositeOperation='source-over'; ctx.fillStyle='#06080e'; ctx.fillRect(0,0,W,H);
+    var rx=0.42; seat(Math.sin(0.6),Math.cos(0.6),Math.sin(rx),Math.cos(rx)); ctx.globalCompositeOperation='lighter';
+    var sb=0.14*(1-saberShare*0.62); var bloom=ctx.createRadialGradient(cx,cy,0,cx,cy,Rs*2.6); bloom.addColorStop(0,'rgba('+bloomRgb[0]+','+bloomRgb[1]+','+bloomRgb[2]+','+sb+')');
+    bloom.addColorStop(.5,'rgba('+bloomRgb[0]+','+bloomRgb[1]+','+bloomRgb[2]+','+(sb*0.28)+')'); bloom.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=bloom; ctx.beginPath(); ctx.arc(cx,cy,Rs*2.6,0,6.2832); ctx.fill();
+    for(var k=0;k<lines.length;k++){ var L=lines[k], na=nodes[L[0]], nb=nodes[L[1]]; var dep=(na.dn+nb.dn)*0.5, op=L[2]*0.26*(0.35+dep*0.9);
+      if(op>0.012){ ctx.strokeStyle='rgba('+blendRgb[0]+','+blendRgb[1]+','+blendRgb[2]+','+op+')'; ctx.beginPath(); ctx.moveTo(na.sx,na.sy); ctx.lineTo(nb.sx,nb.sy); ctx.stroke(); } }
+    for(var i=0;i<NN;i++){ var n=nodes[i]; var sz=n.size*(3.0*(0.55+n.dn*0.85))*n.sc; ctx.globalAlpha=0.28+n.dn*0.7; ctx.drawImage(spNode,n.sx-sz,n.sy-sz,sz*2,sz*2); }
+    ctx.globalAlpha=1; drawBolt(1,0); }
+
+  /* =========================================================================
+     THEME + CAPTION/TAGS — engine tags render ONLY when engines.length > 0.
+     ========================================================================= */
+  function applyEngines(){
+    blendHex=orbBlendHex(engines); blendRgb=hexRgb(blendHex); buildNodeSprite();
+    // CodeGen "dark-saber": its white share dims + cools the core bloom (dark blade),
+    // while the wireframe + particles stay bright white-silver (the luminous edge).
+    saberShare=engines.reduce(function(s,e){ return s + (e.accent==='white'?e.weight:0); },0);
+    var steel=[74,104,156];
+    bloomRgb=[0,1,2].map(function(i){ return Math.round(blendRgb[i]+(steel[i]-blendRgb[i])*saberShare*0.6); });
+    document.documentElement.style.setProperty('--module-accent', orbBlendFold(engines));
+    // proportion halo — one arc per engine (screen-blended over the orb)
+    var halo=el('halo'), conic=orbConicGradient(engines);
+    if(conic){ halo.style.background=conic; halo.style.opacity='0.7'; } else { halo.style.opacity='0'; }
+    // caption + tags
+    var capK=el('capK'), capL=el('capL'), hudEng=el('hudEng'), hudSub=el('hudSub');
+    if(!engines.length){
+      capK.textContent='Truth Envelope'; capL.textContent='Evidence before advice.';
+      hudSub.textContent='Truth Envelope'; hudEng.textContent='';
+    } else {
+      capK.innerHTML='<span class="etags">'+ engines.map(function(e){
+        return '<span class="etag" style="--eh:'+ACCENT_HEX[e.accent]+'"><span class="sw"></span>'+
+          '<span class="nm">'+e.label.toUpperCase()+'</span><span class="pc">'+Math.round(e.weight*100)+'%</span></span>'; }).join('') +'</span>';
+      capL.textContent = engines.length===1 ? 'Engine active' : (engines.length+' engines · proportional blend');
+      hudSub.textContent = engines.map(function(e){ return e.label; }).join(' × ');
+      hudEng.innerHTML = 'ENGINES · '+ engines.map(function(e){ return e.label+' '+Math.round(e.weight*100)+'%'; }).join(' · ');
+    }
+    if(reduce) renderStatic();
+  }
+
+  // setActiveEngines — the store's authoritative setter (real events only)
+  function setActiveEngines(next){ engines=normalize(next||[]); applyEngines(); }
+  // key/label shorthand -> ActiveEngine[]
+  function enginesFromKeys(keys){ return (keys||[]).map(function(x){
+    var key=typeof x==='string'?x:x.key, w=(typeof x==='object'&&x.weight)||1; var d=ENGINE_DEFS[key]; if(!d) return null;
+    return { engine:d.engine, accent:d.accent, weight:w, label:d.label }; }).filter(Boolean); }
+
+  /* =========================================================================
+     EVIDENCE BOARD + wiring seam (unchanged shape).
+     ========================================================================= */
+  var SLOTS=[
+    { id:'EV-SCR-001', slot:'primary', object:'SCREENSHOT', lane:'CONCLUSION', title:'Primary evidence surface', state:'NOT_CAPTURED', src:null, relevance:null, reliability:null, freshness:null },
+    { id:'EV-RSR-002', slot:'flank left', object:'RESEARCH', lane:'SUPPORTING', title:'Supporting render', state:'NOT_CAPTURED', src:null, relevance:null, reliability:null, freshness:null },
+    { id:'EV-SRC-003', slot:'flank right', object:'SOURCE', lane:'CONFLICTING', title:'Conflicting render', state:'NOT_CAPTURED', src:null, relevance:null, reliability:null, freshness:null }
+  ];
+  var QUEUE=[ { id:'EV-SCR-004', object:'SCREENSHOT', lane:'TRACEABILITY', state:'NOT_CAPTURED' },
+    { id:'EV-EXP-005', object:'EXPORT', lane:'TRACEABILITY', state:'NOT_CAPTURED' },
+    { id:'EV-ACT-006', object:'ACTIVITY', lane:'TRACEABILITY', state:'NOT_CAPTURED' } ];
+  var STATE_CHIP={ NOT_CAPTURED:{cls:'awaiting',label:'NOT_CAPTURED'}, CAPTURED:{cls:'captured',label:'CAPTURED'}, UNSUPPORTED:{cls:'awaiting',label:'UNSUPPORTED'}, FAILED:{cls:'failed',label:'FAILED'} };
+  var rig=el('rig'), queueEl=el('queue'), evEl={};
+  function pct(v){ return v==null?'—':Math.round(v*100)+'%'; }
+  function cell(k,v){ var aw=(v==null||v==='—'||v==='AWAIT'); return '<div class="cell"><div class="k">'+k+'</div><div class="v '+(aw?'await':'')+'">'+v+'</div></div>'; }
+  function renderBoard(){ rig.innerHTML='';
+    SLOTS.forEach(function(s){ var chip=STATE_CHIP[s.state]||STATE_CHIP.NOT_CAPTURED; var d=document.createElement('div'); d.className='screen '+s.slot; d.dataset.id=s.id;
+      d.innerHTML='<div class="frame"><span class="br-tr"></span><span class="br-bl"></span>'+
+        '<div class="head"><span class="obj">'+s.object+' · '+s.lane+'</span><span class="chip '+chip.cls+'">'+chip.label+'</span></div>'+
+        '<div class="render"><div class="ring"></div><div class="ring sm"></div><div class="reticle"></div><div class="media"></div>'+
+        '<div class="placeholder"><div class="lead">No Evidence Connected</div><div class="note">'+s.id+' · '+s.title+'</div></div></div>'+
+        '<div class="telem">'+cell('Relevance',pct(s.relevance))+cell('Reliability',pct(s.reliability))+cell('Freshness',(s.freshness||'AWAIT'))+'</div></div>';
+      rig.appendChild(d); evEl[s.id]=d; });
+    queueEl.innerHTML=''; QUEUE.forEach(function(q){ var t=document.createElement('div'); t.className='tile'; t.dataset.id=q.id;
+      t.innerHTML='<div class="t-head"><span class="t-obj">'+q.object+'</span><span class="t-dot"></span></div><div class="t-body"><span>'+q.state+'</span></div>'; queueEl.appendChild(t); }); }
+  function applyMedia(screen,src){ var m=screen.querySelector('.media'); if(!m)return; m.innerHTML=''; if(!src){ screen.classList.remove('bound'); return; } var node;
+    if(src.kind==='img'){ node=document.createElement('img'); node.src=src.url; node.alt=''; }
+    else if(src.kind==='video'){ node=document.createElement('video'); node.src=src.url; node.autoplay=node.muted=node.loop=node.playsInline=true; }
+    else if(src.kind==='canvas'&&src.el){ node=src.el; } if(node){ m.appendChild(node); screen.classList.add('bound'); } }
+  window.SolomonTwinRender={
+    bind:function(id,patch){ var s=SLOTS.filter(function(x){return x.id===id;})[0]; if(!s)return false; for(var kk in patch) s[kk]=patch[kk];
+      var sc=evEl[id]; if(!sc)return false; var chip=STATE_CHIP[s.state]||STATE_CHIP.NOT_CAPTURED; var c=sc.querySelector('.chip'); c.className='chip '+chip.cls; c.textContent=chip.label;
+      var vs=sc.querySelectorAll('.telem .v'), vals=[pct(s.relevance),pct(s.reliability),(s.freshness||'AWAIT')];
+      vs.forEach(function(v,i){ v.textContent=vals[i]; v.classList.toggle('await',vals[i]==='—'||vals[i]==='AWAIT'); }); applyMedia(sc,s.src); return true; },
+    clear:function(id){ return this.bind(id,{src:null,state:'NOT_CAPTURED',relevance:null,reliability:null,freshness:null}); },
+    setEvidence:function(sl){ if(Array.isArray(sl)){ SLOTS=sl; renderBoard(); } return true; },
+    slots:function(){ return SLOTS.slice(); }
+  };
+
+  /* =========================================================================
+     CONSOLE STATE + VOICE-READY COMMAND SEAM
+     ========================================================================= */
+  function showEvidence(){ if(mode==='evidence')return; mode='evidence'; el('hudMode').textContent='EVIDENCE';
+    el('caption').classList.remove('show'); el('pEv').textContent='Dismiss evidence';
+    visTarget=0; if(reduce) visCur=0; el('evidence').classList.add('active'); }
+  function dismissEvidence(){ if(mode==='orb')return; mode='orb'; el('hudMode').textContent='ORB';
+    el('evidence').classList.remove('active'); el('pEv').textContent='Show evidence';
+    visTarget=1; if(reduce){ visCur=1; renderStatic(); } el('caption').classList.add('show'); }
+
+  function command(text){ var t=(text||'').toLowerCase().trim(); if(!t) return {ok:false}; var acted=[];
+    if(/(dismiss|hide|close|clear|remove)[^.]*evidence|back to (the )?orb|show (the )?orb/.test(t)){ dismissEvidence(); acted.push('dismiss'); flashHint('→ '+acted.join(' · ')); return {ok:true,acted:acted}; }
+    if(/(show|open|render|display|pull up|bring up)[^.]*evidence|evidence board|show me the evidence/.test(t)){ showEvidence(); acted.push('show'); flashHint('→ '+acted.join(' · ')); return {ok:true,acted:acted}; }
+    if(/reset|idle|stand ?down|truth envelope|clear engines?/.test(t)){ setActiveEngines([]); if(mode==='evidence') dismissEvidence(); acted.push('reset'); flashHint('→ reset'); return {ok:true,acted:acted}; }
+    var found=Object.keys(ENGINE_DEFS).filter(function(k){ return new RegExp('\\b'+k+'\\b').test(t) || new RegExp('\\b'+ENGINE_DEFS[k].label.toLowerCase()+'\\b').test(t); });
+    if(found.length){ setActiveEngines(enginesFromKeys(found)); acted.push('engines:'+found.join('+')); flashHint('→ '+acted.join(' · ')); return {ok:true,acted:acted}; }
+    flashHint('unrecognized — try “show me the evidence” or an engine name'); return {ok:false}; }
+
+  window.SolomonConsole={ command:command, showEvidence:showEvidence, dismissEvidence:dismissEvidence,
+    setActiveEngines:function(list){ setActiveEngines(list); }, activateEngines:function(keys){ setActiveEngines(enginesFromKeys(keys)); },
+    clearEngines:function(){ setActiveEngines([]); }, state:function(){ return { mode:mode, engines:engines.slice(), visible:+visCur.toFixed(2) }; } };
+  // mirror the app's dev hook
+  window.__solomonSetActiveEngines=setActiveEngines;
+
+  /* ---------------- minimal controls (voice stand-in; no chat box) ---------------- */
+  var hintTimer=0;
+  function flashHint(msg){ var h=el('hint'); h.innerHTML='<b>'+msg+'</b>'; clearTimeout(hintTimer);
+    hintTimer=setTimeout(function(){ h.innerHTML='<b>Voice-driven</b> — SolomonConsole.command()'; },2600); }
+  el('pEv').onclick=function(){ if(mode==='evidence') dismissEvidence(); else showEvidence(); };
+  el('pReset').onclick=function(){ command('reset'); };
+  var demoSeq=[['evidence'],['fabrication'],['titan'],['codegen'],['fabrication','titan'],['codegen','titan'],['evidence','codegen','titan'],[]], demoTimer=0, di=0;
+  el('pEng').onclick=function(){ var b=el('pEng'); if(demoTimer){ clearInterval(demoTimer); demoTimer=0; b.textContent='Engine demo'; setActiveEngines([]); return; }
+    b.textContent='Stop demo'; di=0; setActiveEngines(enginesFromKeys(demoSeq[0]));
+    demoTimer=setInterval(function(){ di++; if(di>=demoSeq.length){ clearInterval(demoTimer); demoTimer=0; b.textContent='Engine demo'; setActiveEngines([]); return; }
+      setActiveEngines(enginesFromKeys(demoSeq[di])); },2400); };
+  addEventListener('keydown',function(e){ if(e.target && /input|textarea/i.test(e.target.tagName)) return;
+    var k=e.key.toLowerCase(); if(k==='e'){ el('pEv').click(); } else if(k==='g'){ el('pEng').click(); } else if(k==='r'||k==='escape'){ command('reset'); } });
+
+  addEventListener('resize',function(){ resize(); if(reduce) renderStatic(); });
+
+  // init
+  resize(); buildNodeSprite(); renderBoard(); applyEngines();
+  if(reduce){ visCur=1; renderStatic(); }
+  else { el('caption').classList.add('show'); t0=performance.now(); last=t0; raf=requestAnimationFrame(loop); }
+})();
+</script>

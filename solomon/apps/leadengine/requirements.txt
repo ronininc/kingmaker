@@ -1,0 +1,32 @@
+# Ronin Lead Engine — Python 3.11
+# Core service
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-multipart==0.0.20
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3          # Postgres driver for the postgresql+psycopg:// DATABASE_URL switch (README Deploy notes)
+PyJWT==2.10.1
+PyYAML==6.0.2
+requests==2.32.3
+python-dateutil==2.9.0.post0
+
+# Payments
+stripe==11.4.1
+
+# Enrichment / verification (pip-installable, free/open-source)
+email-validator==2.2.0          # syntax + MX, no port 25 (default verifier)
+phonenumbers==8.13.52           # Google libphonenumber (validate + line-type)
+dnspython==2.7.0                # MX lookups
+holehe==1.61                    # email -> account footprint
+yt-dlp==2024.12.13              # public reel/video recon (needs ffmpeg from apt)
+
+# Export
+openpyxl==3.1.5
+
+# Heavier OSINT tools are installed in the Dockerfile via git/pipx because they are not
+# clean pip libraries or pull large trees:
+#   theHarvester, maigret, sherlock, Photon  (see Dockerfile)
+# Optional, OFF by default (AGPL-3.0, needs outbound port 25):
+#   Reacher / check-if-email-exists          (see ENABLE_SMTP_VERIFY)

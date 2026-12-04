@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Clone Solomon into Kingmaker and strip its UI — repeatably.
+// Clone Solomon into Sol Ghost and strip its UI — repeatably.
 //
 //   node scripts/import-solomon.mjs --from ~/Projects/TSS --ref <commit|branch>
 //
@@ -53,31 +53,6 @@ if (existsSync(testsRoot)) {
   }
 }
 
-// The suite list (tests/run-all.ts) still names every suite TSS has. Drop the entries the strip made unrunnable,
-// so the orchestrator reports real results instead of "module not found" for files that were removed on purpose:
-// a suite whose file is gone, or whose own args point into a removed path (e.g. --tsconfig ../app/tsconfig.json).
-// One entry per line is TSS's format; anything else is left untouched.
-const runAll = join(staging, 'tests', 'run-all.ts');
-const prunedSuites = [];
-if (existsSync(runAll)) {
-  const removedRoots = Object.keys(manifest.remove).map((p) => p.replace(/\/$/, ''));
-  const entry = /^\s*\{\s*name:\s*'([^']+)',\s*file:\s*'([^']+)'(.*)\},?\s*$/;
-  const kept = [];
-  for (const line of readFileSync(runAll, 'utf8').split('\n')) {
-    const m = line.match(entry);
-    if (m) {
-      const [, name, file, rest] = m;
-      const missing = !existsSync(resolve(staging, 'server', file));
-      const args = (rest.match(/args:\s*\[([^\]]*)\]/) ?? [])[1] ?? '';
-      const argPaths = [...args.matchAll(/'([^']+)'/g)].map((a) => relative(staging, resolve(staging, 'server', a[1])));
-      const intoRemoved = argPaths.find((a) => removedRoots.some((r) => a === r || a.startsWith(`${r}/`)));
-      if (missing || intoRemoved) { prunedSuites.push({ name, why: missing ? `file removed: ${file}` : `args use removed path: ${intoRemoved}` }); continue; }
-    }
-    kept.push(line);
-  }
-  if (prunedSuites.length) writeFileSync(runAll, kept.join('\n'));
-}
-
 // Nothing kept may still import what was stripped (server and desktop modules are the engines).
 const dangling = [];
 const importsRemoved = /(?:from\s+|import\(\s*)['"]([^'"]*(?:\/app\/src\/|desktop\/(?:main|preload)\.mjs|^electron$)[^'"]*)['"]/g;
@@ -93,21 +68,13 @@ for (const top of ['server/src', 'desktop', 'scripts']) {
 
 writeFileSync(join(staging, 'IMPORTED_FROM.json'), `${JSON.stringify({
   repo: 'ronininc/TSS', ref, sha, importedAt: new Date().toISOString(),
-  removed, removedTests, prunedRunAllSuites: prunedSuites, danglingImports: dangling,
+  removed, removedTests, danglingImports: dangling,
 }, null, 2)}\n`);
 
 const dest = join(root, 'solomon');
 rmSync(dest, { recursive: true, force: true });
 renameSync(staging, dest);
-
-// Kingmaker's own knowledge fields (catalog/corpora) are routed by an entry in the engine's field contract.
-// The import replaced that file, so the entry is put back here instead of being edited in by hand.
-const fieldContract = join(dest, 'contracts', 'knowledge-fields.json');
-if (existsSync(fieldContract)) {
-  const { applyFieldRoute } = await import('../lib/security-corpus.mjs');
-  if (applyFieldRoute(fieldContract)) console.log('contracts/knowledge-fields.json: added the security-diagnostics route (optional field)');
-}
-console.log(`solomon/ ← TSS ${sha.slice(0, 9)} (${ref}); removed ${removed.length} paths and ${removedTests.length} UI test suites; pruned ${prunedSuites.length} unrunnable entries from tests/run-all.ts`);
+console.log(`solomon/ ← TSS ${sha.slice(0, 9)} (${ref}); removed ${removed.length} paths and ${removedTests.length} UI test suites`);
 if (dangling.length) {
   console.log(`dangling imports into stripped paths (${dangling.length}) — scripts that build the UI, not engines, unless listed under server/src:`);
   for (const d of dangling.slice(0, 40)) console.log(`  ${d}`);

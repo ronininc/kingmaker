@@ -1,0 +1,7 @@
+[
+  { "tag_name": "v0.3.0", "draft": false, "prerelease": false, "published_at": "2026-07-15T08:30:00Z", "assets": [
+    { "name": "win-probe_0.3.0_windows_amd64.zip", "size": 3145728 },
+    { "name": "win-probe_0.3.0_windows_arm64.zip", "size": 3040000 },
+    { "name": "checksums.txt", "size": 210 }
+  ] }
+]

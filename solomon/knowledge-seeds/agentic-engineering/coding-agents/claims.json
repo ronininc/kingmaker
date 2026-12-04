@@ -1,0 +1,178 @@
+[
+  {
+    "id": "coding-agent-01",
+    "claim": "Without an executable pass/fail signal, an agent's only stopping cue is its own impression of completeness, so each task should ship with a runnable check (tests, build, lint, fixture comparison, or screenshot diff) the agent loops on until green.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "task-design", "delegation", "claude-specific"],
+    "solomonApplication": "Solomon refuses to dispatch a task packet to Claude/Codex unless it includes an executable check command; the brain must run it and return the exit code."
+  },
+  {
+    "id": "coding-agent-02",
+    "claim": "A 'done' message proves nothing; the agent's report should carry the artifacts of its check (exact command, stdout, test summary, screenshot), which a reviewer can inspect in seconds even for a run they never observed.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "human-in-loop", "claude-specific"],
+    "solomonApplication": "Solomon's proof gate parses returned evidence (command, stdout, exit code, screenshot path) and rejects any result whose only content is a 'done' assertion."
+  },
+  {
+    "id": "coding-agent-03",
+    "claim": "Acceptance review belongs to a second agent with clean context that receives only the diff plus the original criteria, verifies requirement coverage, edge-case tests, and scope discipline, and is told to report correctness gaps rather than style opinions.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "multi-agent", "claude-specific"],
+    "solomonApplication": "Proof gate, second stage: once the packet's check command passes, Solomon dispatches the other brain (Codex reviews Claude or vice versa) with only the diff and the packet's done-criteria; correctness and requirement gaps block acceptance, style findings are logged as advisory on the evidence surface."
+  },
+  {
+    "id": "coding-agent-04",
+    "claim": "Reserve a read-only explore-and-plan pass for changes that touch several files, unfamiliar code, or an uncertain approach; a small, obvious edit should go straight to implementation since planning costs turns.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "claude-specific", "cost-compute"],
+    "solomonApplication": "Task packet carries a mode field: multi-file or unfamiliar work runs a read-only plan pass (--permission-mode plan) whose plan Solomon approves before implementation; one-sentence diffs skip it, a cost-control rule on planning tokens."
+  },
+  {
+    "id": "coding-agent-05",
+    "claim": "A CLAUDE.md should contain only what cannot be inferred from code—build and test commands, non-default style rules, repo etiquette, environment quirks, gotchas—and stay under roughly 200 lines, because bloated files reduce adherence.",
+    "source": { "title": "How Claude remembers your project (CLAUDE.md)", "url": "https://code.claude.com/docs/en/memory", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "prompting", "claude-specific", "memory"],
+    "solomonApplication": "Distillation writes a pruned per-project CLAUDE.md (commands, conventions, gotchas only, under ~200 lines) as a fixed slice of the context budget; Solomon measures adherence by observing brain behavior, never by adding lines."
+  },
+  {
+    "id": "coding-agent-06",
+    "claim": "CLAUDE.md instructions are advisory context the model may skip; anything that must happen every time, like linting after edits or blocking writes to a folder, belongs in a deterministic hook instead.",
+    "source": { "title": "How Claude remembers your project (CLAUDE.md)", "url": "https://code.claude.com/docs/en/memory", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["security", "verification", "tool-design", "claude-specific"],
+    "solomonApplication": "Governance vetoes (no secret egress, no writes outside the worktree, proofs before commit) live in the egress gate and tool contract as PreToolUse/Stop hooks or executor denies; CLAUDE.md prose is never the enforcement point."
+  },
+  {
+    "id": "coding-agent-07",
+    "claim": "For scripted delegation, invoke `claude -p` with `--bare`, an explicit tool allowlist or permission mode, and JSON output plus a JSON schema, then branch on the exit code and parse the structured_output field.",
+    "source": { "title": "Run Claude Code programmatically", "url": "https://code.claude.com/docs/en/headless", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["delegation", "claude-specific", "coding-agents", "cost-compute"],
+    "solomonApplication": "Solomon's Claude adapter is exactly this invocation: --bare, --allowedTools scoped per task, --json-schema for the result packet, exit code and total_cost_usd recorded in the ledger."
+  },
+  {
+    "id": "coding-agent-08",
+    "claim": "For bulk migrations, have the agent write the target list to a file, loop `claude -p` per item with narrowly scoped allowed tools, pilot on two or three items to refine the prompt, then run everything.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["delegation", "task-design", "cost-compute"],
+    "solomonApplication": "Cost control for batch jobs (many merchant sites, many email drafts): Solomon dispatches 2-3 pilot packets, runs them through the proof gate, revises the packet template, then fans out the rest."
+  },
+  {
+    "id": "coding-agent-09",
+    "claim": "Give each parallel agent its own git worktree; Claude Code then blocks edits and git commands that target the main checkout, so concurrent sessions and subagents cannot collide on files.",
+    "source": { "title": "Run parallel sessions with worktrees", "url": "https://code.claude.com/docs/en/worktrees", "org": "Anthropic", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "coding-agents", "security", "claude-specific"],
+    "solomonApplication": "Every delegated code task gets its own worktree (claude --worktree or isolation: worktree) with worktree.baseRef set to head so the branch does not trail HEAD; the proof gate runs on that branch before Solomon merges to main."
+  },
+  {
+    "id": "coding-agent-10",
+    "claim": "Codex assembles instructions from ~/.codex (AGENTS.override.md or AGENTS.md), then each AGENTS.md from the git root down to the working directory, later files overriding earlier ones, stopping at 32 KiB by default; nested files should carry only subtree-specific checks.",
+    "source": { "title": "Custom instructions with AGENTS.md", "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md", "org": "OpenAI", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "context-engineering", "prompting"],
+    "solomonApplication": "Context budget: Solomon emits one AGENTS.md per repo plus nested ones per service, kept under the 32 KiB cap, and has CLAUDE.md @import it so Claude and Codex read one instruction set without duplication."
+  },
+  {
+    "id": "coding-agent-11",
+    "claim": "The AGENTS.md spec treats listed test or lint commands as obligations the agent runs and gets green before declaring completion; precedence goes to the file nearest the edited code, and chat instructions outrank every file.",
+    "source": { "title": "AGENTS.md", "url": "https://agents.md/", "org": "Agentic AI Foundation (Linux Foundation)", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "verification", "mcp-skills"],
+    "solomonApplication": "Solomon lists its proof commands (npm run solomon:*, test:*) in AGENTS.md so both brains self-verify before returning, puts task-specific overrides in the task packet because chat instructions win, and the proof gate re-runs the commands independently."
+  },
+  {
+    "id": "coding-agent-12",
+    "claim": "Structure a Codex request as goal, context files, constraints, and done-when condition, and ask for tests, lint/type checks, and a self-review of the diff; hold one thread per problem, compact when long, fork only at a real branch.",
+    "source": { "title": "Codex best practices", "url": "https://learn.chatgpt.com/guides/best-practices", "org": "OpenAI", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "prompting", "task-design", "context-engineering"],
+    "solomonApplication": "Solomon's task-packet template has fixed fields: goal, files, constraints, done-criteria, verify-commands; one packet per Codex session, never a running multi-task chat."
+  },
+  {
+    "id": "coding-agent-13",
+    "claim": "Codex's recommended system prompt tells the model to finish the whole job in one turn, guess sensibly rather than stop for questions, read many files at once, and bail out with a summary when it loops over the same files.",
+    "source": { "title": "Codex Prompting Guide (GPT-5 cookbook)", "url": "https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide", "org": "OpenAI", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "prompting", "cost-compute"],
+    "solomonApplication": "Task packet for the Codex lane carries the persistence directive and the no-progress stop rule; a 'stopped: no progress' return is routed to re-scoping rather than a blind retry, protecting cost control."
+  },
+  {
+    "id": "coding-agent-14",
+    "claim": "For multi-session work, keep a frozen spec, a milestone plan with acceptance criteria and validation commands, and a running status log; after every milestone run tests, lint, type-check, and build, repairing failures before advancing.",
+    "source": { "title": "Run long horizon tasks with Codex", "url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex", "org": "OpenAI", "author": "OpenAI (page credits Derrick Choi's work; no byline visible on fetch)", "country": "US", "date": "undated (references Dec 2025)" },
+    "credibility": "PRIMARY",
+    "topics": ["memory", "task-design", "verification", "codex-specific"],
+    "solomonApplication": "Solomon owns SPEC/PLAN/STATUS files in the local DB; a brain may only advance to the next milestone after Solomon re-runs that milestone's validation command and records the pass."
+  },
+  {
+    "id": "coding-agent-15",
+    "claim": "Track features in a JSON list with a boolean pass field the agent may flip only after end-to-end verification, work one feature per session, and open each session by smoke-testing previously completed features.",
+    "source": { "title": "Effective harnesses for long-running agents", "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", "org": "Anthropic", "author": "Justin Young", "country": "US", "date": "2025-11-26" },
+    "credibility": "PRIMARY",
+    "topics": ["memory", "verification", "task-design", "claude-specific"],
+    "solomonApplication": "Solomon's feature ledger is JSON in the local DB; passes=true is written by Solomon's proof runner, never by the brain, and each session starts with a smoke run of prior features."
+  },
+  {
+    "id": "coding-agent-16",
+    "claim": "SWE-agent's ablations show each interface choice moves SWE-bench Lite results: removing summarized search, the 100-line viewer, lint-gated editing, or observation collapsing costs two to six points, and the full interface beats a bare shell by seven.",
+    "source": { "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering", "url": "https://arxiv.org/abs/2405.15793", "org": "Princeton University", "author": "John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press", "country": "US", "date": "2024-05-06 (v3 2024-11-11)" },
+    "credibility": "ACADEMIC",
+    "topics": ["tool-design", "coding-agents", "context-engineering", "evals"],
+    "solomonApplication": "Tool contract for local or cheap brains exposes bounded tools (capped search, windowed file reads, lint-gated edits, observation pruning) instead of raw shell dumps; on 8GB local models this shapes the context budget more than the prompt does."
+  },
+  {
+    "id": "coding-agent-17",
+    "claim": "OpenHands keeps sandboxed bash and Python execution as the agent's main action space and treats its skill library as an exception list, reserved for operations that are awkward to express as ad-hoc code or that require invoking another model.",
+    "source": { "title": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents", "url": "https://arxiv.org/abs/2407.16741", "org": "University of Illinois Urbana-Champaign / All Hands AI", "author": "Xingyao Wang et al.", "country": "US", "date": "2024-07-23 (rev 2025-04-18, ICLR 2025)" },
+    "credibility": "ACADEMIC",
+    "topics": ["tool-design", "security", "coding-agents", "single-agent"],
+    "solomonApplication": "Tool contract stays minimal: sandboxed bash plus Python and a lint-gated file editor; a new tool must justify itself against 'could the brain just write this', and any network call still passes the egress gate."
+  },
+  {
+    "id": "coding-agent-18",
+    "claim": "Parallel subagents lacking each other's full traces make conflicting implicit decisions, so default to one single-threaded agent, add a dedicated compressor model for long histories, and reserve subagents for read-only investigation.",
+    "source": { "title": "Don't Build Multi-Agents", "url": "https://cognition.com/blog/dont-build-multi-agents", "org": "Cognition AI", "author": "Walden Yan", "country": "US", "date": "2025-06-12" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "single-agent", "context-engineering"],
+    "solomonApplication": "Task packet assigns one writer brain per artifact (site, email, module); parallel dispatch is allowed only for read-only research subagents or provably disjoint file sets in separate worktrees, and long histories pass through a compressor before re-delegation to protect the context budget."
+  },
+  {
+    "id": "coding-agent-19",
+    "claim": "At hundreds of concurrent coding agents, flat peer coordination failed through stuck locks and risk-averse churn; a planner-to-worker-to-judge pipeline with isolated workers verified by CI worked, and prompt quality outweighed infrastructure.",
+    "source": { "title": "Scaling long-running autonomous coding", "url": "https://cursor.com/blog/scaling-agents", "org": "Cursor (Anysphere)", "author": "Wilson Lin", "country": "US", "date": "2026-01-14" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "verification", "evals", "cost-compute"],
+    "solomonApplication": "Solomon is planner and judge; Claude and Codex are workers that never coordinate with each other; judge acceptance is the proof gate's output, and task-packet prompt quality is funded before any orchestration machinery."
+  },
+  {
+    "id": "coding-agent-20",
+    "claim": "Delegate test-first: have the agent write failing tests, confirm they fail, then implement until they pass; typed languages, linters, and measurable objectives give the agent a concrete target to iterate against autonomously.",
+    "source": { "title": "Best practices for coding with agents", "url": "https://cursor.com/blog/agent-best-practices", "org": "Cursor (Anysphere)", "author": "Lee Robinson", "country": "US", "date": "2026-01-09" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "task-design", "coding-agents"],
+    "solomonApplication": "Task packet ships with the assertions (rendered-HTML checks, screenshot diffs, Lighthouse thresholds) already written and confirmed failing on the scaffold; the proof gate accepts only when they pass with the tests unmodified."
+  },
+  {
+    "id": "coding-agent-21",
+    "claim": "Delegation works best on bounded work with an objective finish line (green tests, green CI, or conformity to an existing pattern) that a person could do in about three hours; anything bigger gets divided into smaller sessions or parallel sub-tasks.",
+    "source": { "title": "When to use Devin / Instructing Devin effectively", "url": "https://docs.devin.ai/essential-guidelines/when-to-use-devin", "org": "Cognition AI", "country": "US", "date": "accessed 2026-09-01" },
+    "credibility": "PRIMARY",
+    "topics": ["task-design", "delegation", "human-in-loop"],
+    "solomonApplication": "Solomon's task composer enforces a ≤3-hour-equivalent size rule and requires a success criterion; larger goals are decomposed into checkpointed packets, each reporting evidence before the next is dispatched."
+  },
+  {
+    "id": "coding-agent-22",
+    "claim": "Grade coding agents on outcomes with deterministic graders, run multiple trials and report pass^k when reliability matters, seed the suite with 20–50 real production failures, and read transcripts instead of trusting scores.",
+    "source": { "title": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "org": "Anthropic", "author": "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe", "country": "US", "date": "2026-01-09" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification", "cost-compute"],
+    "solomonApplication": "Solomon's distillation loop scores each brain by pass^k on a local regression set built from real failed delegations, and a skill graduates only after Solomon inspects transcripts, not just the pass rate."
+  }
+]

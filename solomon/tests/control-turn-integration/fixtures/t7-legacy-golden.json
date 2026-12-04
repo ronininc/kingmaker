@@ -1,0 +1,1382 @@
+[
+ {
+  "answerContract": {
+   "band": "HIGH",
+   "confidence": 100,
+   "dataBasis": "deterministic",
+   "detailsAvailable": false,
+   "mode": "deterministic",
+   "resultCount": 1,
+   "schemaVersion": "answer-contract-v1",
+   "simpleLine": "17 + 25 = 42.",
+   "sourceCount": 1,
+   "spokenLine": "17 + 25 = 42.",
+   "surfaceTarget": "box"
+  },
+  "answerEvidence": {
+   "confidenceReport": {
+    "band": "MODERATE",
+    "basis": "a single source, not independently corroborated",
+    "corroboratingSources": 1,
+    "isGuess": false,
+    "percent": 68,
+    "sufficiency": "grounded",
+    "suggestions": []
+   },
+   "memPalaceHeld": [],
+   "operatorPlan": {
+    "action": "READ",
+    "blocked": false,
+    "claim": "Planned \"What is 17 plus 25?\" as 2 governed step(s).",
+    "confidence": "HIGH",
+    "evidence": [
+     "action=READ",
+     "target=n/a",
+     "source=n/a",
+     "sideEffecting=false"
+    ],
+    "needsConfirmation": false,
+    "status": "PLAN_READY",
+    "steps": [
+     {
+      "description": "Read from the grounded source to answer the request.",
+      "kind": "READ",
+      "needs": [],
+      "sideEffecting": false,
+      "target": "research"
+     },
+     {
+      "description": "Answer under the Truth Envelope from what was read.",
+      "kind": "ANSWER",
+      "needs": [],
+      "sideEffecting": false,
+      "target": "answer-engine"
+     }
+    ],
+    "targetSystem": null,
+    "unknowns": []
+   },
+   "rationale": "A arithmetic value is a fixed variable — one deterministic local source settles it exactly.",
+   "sources": [
+    {
+     "acceptedBecause": "Accepted: answered by a deterministic local tool, so the value is computed rather than claimed.",
+     "detail": "Computed locally — deterministic, no model and no search",
+     "explanation": {
+      "detail": "Accepted: answered by a deterministic local tool, so the value is computed rather than claimed. — Source: Computed locally — deterministic, no model and no search — I'm 68% confident, moderate — a single source, not independently corroborated.",
+      "spoken": "\"Exact calculation\" was computed by a deterministic local tool, which read 42. I'm 68% confident, moderate — a single source, not independently corroborated."
+     },
+     "label": "Exact calculation",
+     "provenance": "deterministic_tool",
+     "state": "LOCAL_PROVEN",
+     "value": "42"
+    }
+   ],
+   "sufficiency": "grounded"
+  },
+  "answerSource": "deterministic",
+  "auditEventId": "<id>",
+  "auditHash": "<hex>",
+  "authority": "CUSTOMER_SAFE",
+  "awaitingSlotId": null,
+  "backgroundTask": null,
+  "buildLoop": null,
+  "changeMindClause": "I would change this response if governed source proof, uploaded context, memory, operator confirmation, or workflow output changes the verified record.",
+  "confidence": 1,
+  "confirmationRequired": false,
+  "conversationId": "conv-t7-a",
+  "conversationResult": {
+   "acceptedSequence": 0,
+   "correlationId": "<id>",
+   "disposition": "ACCEPTED",
+   "missionId": "conv-t7-a",
+   "pendingApproval": null,
+   "requestId": "req-t7-a",
+   "schemaVersion": "1.0",
+   "utteranceId": null
+  },
+  "decisionId": null,
+  "dispatchArtifactId": null,
+  "dispatchExecuted": false,
+  "godsEye": null,
+  "governance": {
+   "changeMindClause": "I would change this response if governed source proof, uploaded context, memory, operator confirmation, or workflow output changes the verified record.",
+   "governanceFlags": [
+    "NO_FAKE_INTERNET",
+    "NO_FAKE_MEMORY",
+    "NO_AUTO_EXECUTION",
+    "VOICE_AND_TEXT_SHARED_GOVERNED_PATH",
+    "TRUTH_METADATA_ATTACHED"
+   ]
+  },
+  "governanceFlags": [
+   "NO_FAKE_INTERNET",
+   "NO_FAKE_MEMORY",
+   "NO_AUTO_EXECUTION",
+   "VOICE_AND_TEXT_SHARED_GOVERNED_PATH",
+   "TRUTH_METADATA_ATTACHED"
+  ],
+  "groundedResponsePacket": {
+   "createdAt": "<ts>",
+   "narrationPlan": [
+    {
+     "cueId": "cue:<id>",
+     "highlight": {
+      "contradictionIds": [],
+      "edgeIds": [
+       "edge:claim:<id>|supports|source:local-tool_deterministic-arithmetic",
+       "edge:claim:<id>|gated_by|proof:local-proof_deterministic-arithmetic"
+      ],
+      "nodeIds": [
+       "claim:<id>"
+      ],
+      "proofGateIds": [
+       "proof:local-proof_deterministic-arithmetic"
+      ],
+      "sourceIds": [
+       "source:local-tool_deterministic-arithmetic"
+      ],
+      "unknownIds": []
+     },
+     "requiresCommitIds": [
+      "commit:<id>"
+     ],
+     "sequenceIndex": 0,
+     "text": "17 + 25 = 42."
+    }
+   ],
+   "packetId": "grp:<id>",
+   "renderPlan": [
+    {
+     "commitId": "commit:<id>",
+     "edges": [
+      {
+       "edgeId": "edge:claim:<id>|supports|source:local-tool_deterministic-arithmetic",
+       "from": "claim:<id>",
+       "relation": "supports",
+       "to": "source:local-tool_deterministic-arithmetic"
+      },
+      {
+       "edgeId": "edge:claim:<id>|gated_by|proof:local-proof_deterministic-arithmetic",
+       "from": "claim:<id>",
+       "relation": "gated_by",
+       "to": "proof:local-proof_deterministic-arithmetic"
+      }
+     ],
+     "nodes": [
+      {
+       "accessibleText": "Source: local-tool:deterministic-arithmetic",
+       "kind": "source",
+       "label": "local-tool:deterministic-arithmetic",
+       "nodeId": "source:local-tool_deterministic-arithmetic",
+       "sourceRef": "local-tool:deterministic-arithmetic"
+      },
+      {
+       "accessibleText": "Claim: <id>",
+       "kind": "claim",
+       "label": "<id>",
+       "nodeId": "claim:<id>"
+      },
+      {
+       "accessibleText": "Proof gate: evidence packet local-proof:deterministic-arithmetic",
+       "kind": "proof",
+       "label": "Evidence packet",
+       "nodeId": "proof:local-proof_deterministic-arithmetic",
+       "proofGateId": "local-proof:deterministic-arithmetic"
+      }
+     ],
+     "sequenceIndex": 0
+    }
+   ],
+   "schemaVersion": "grounded-response-packet-v1",
+   "sessionId": "conv-t7-a",
+   "tenantId": "primary"
+  },
+  "guardrailDecisions": [
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": null,
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-a",
+    "responseId": null,
+    "runtimeSequence": null,
+    "schemaVersion": "1.0",
+    "stage": "INPUT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": null
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [
+     "source:local-tool_deterministic-arithmetic",
+     "claim:<id>",
+     "proof:local-proof_deterministic-arithmetic"
+    ],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-a",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": "sha256:<hex>",
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-a",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "CANONICAL_OUTPUT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": null
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-a",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "ALLOW_TO_SOLOMON_VALIDATION"
+    ],
+    "requestId": "req-t7-a",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "TOOL_CALL",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": "evidence.query"
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-a",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-a",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "TOOL_RESULT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": "answer-lane"
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-a",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-a",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "STYLED_OUTPUT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": null
+   }
+  ],
+  "intent": "UNKNOWN",
+  "intentReading": {
+   "advisoryOnly": true,
+   "load": 0,
+   "needTags": [],
+   "personalization": {
+    "proactiveDepth": "NORMAL",
+    "tonePriority": "NORMAL"
+   },
+   "signals": [],
+   "urgency": 0,
+   "wellbeingNudge": null
+  },
+  "internetUsed": false,
+  "liveMapReport": null,
+  "liveOpportunityMap": null,
+  "liveWeatherReport": null,
+  "memoryPalaceMembrane": {
+   "domain": "GENERAL",
+   "evidenceEnvelopeRequired": true,
+   "excludedDrawers": [
+    "evidence",
+    "codegen",
+    "titan",
+    "fabrication",
+    "blender",
+    "godot",
+    "openaleph",
+    "sandbox",
+    "digital-twin"
+   ],
+   "executionDrawers": [
+    "conductor",
+    "evidence"
+   ],
+   "knowledgeDrawers": [
+    "conductor"
+   ],
+   "membranes": [
+    "TENANT",
+    "PROJECT",
+    "TASK_DOMAIN",
+    "ENGINE",
+    "EVIDENCE",
+    "TRUTH"
+   ],
+   "presentationDrawer": "titan",
+   "reason": "The general room admitted conductor knowledge, excluded evidence, codegen, titan, fabrication, blender, godot, openaleph, sandbox, digital-twin, and assigned a none retrieval budget before retrieval. Titan remains the shared presentation drawer without automatically reading unrelated visual knowledge.",
+   "recalledMemoryIds": [],
+   "retrievalBudget": {
+    "maxHitsPerDrawer": 0,
+    "maxKnowledgeDrawers": 0,
+    "maxPalaceEntries": 0,
+    "semanticRecall": false
+   },
+   "retrievalTier": "NONE",
+   "room": "domain:general",
+   "schemaVersion": "solomon-memory-palace-membrane-v1",
+   "sourceRooms": [],
+   "truthEnvelopeRequired": true,
+   "wing": "primary"
+  },
+  "memoryUsed": false,
+  "mode": "text",
+  "neverTwinRefactor": null,
+  "nextActions": [
+   "Ask clarifying question."
+  ],
+  "personalityPresentation": {
+   "contextClampReason": null,
+   "effectiveOffensiveLevel": 0,
+   "fellBackToProfessional": false,
+   "invarianceValid": true,
+   "personalityProfile": "PROFESSIONAL",
+   "profanityAllowed": false,
+   "responseContext": "private_operator",
+   "savedOffensiveLevel": 0,
+   "schemaVersion": "personality-presentation-live-v1"
+  },
+  "runtimeEnsemble": {
+   "contributions": [
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "conductor",
+     "executionObserved": false,
+     "observation": "Maintain one shared problem state and synthesize specialist constraints before execution.",
+     "relevance": 1,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "evidence",
+     "executionObserved": false,
+     "observation": "Separate known facts, current claims, assumptions, and missing proof.",
+     "relevance": 0.35,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "dimos",
+     "executionObserved": false,
+     "observation": "No physical or camera observation is relevant to this turn; remain available without fabricating a scene.",
+     "relevance": 0.12,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "codegen",
+     "executionObserved": false,
+     "observation": "Identify whether code, adapters, data transforms, or automation can realize and test the requested result.",
+     "relevance": 0.3,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "titan",
+     "executionObserved": false,
+     "observation": "Choose the richest manipulatable visual representation supported by the available data.",
+     "relevance": 0.25,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "fabrication",
+     "executionObserved": false,
+     "observation": "Check whether the result has physical geometry, material, tolerance, manufacturing, or device implications.",
+     "relevance": 0.18,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "blender",
+     "executionObserved": false,
+     "observation": "Check whether spatial geometry, materials, animation, compositing, or a rendered scene improves the result.",
+     "relevance": 0.16,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "godot",
+     "executionObserved": false,
+     "observation": "Check whether live interaction, simulation, selection, navigation, or physics should be part of the experience.",
+     "relevance": 0.16,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "openaleph",
+     "executionObserved": false,
+     "observation": "Check whether entity extraction and relationship analysis can strengthen the evidence graph.",
+     "relevance": 0.15,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "sandbox",
+     "executionObserved": false,
+     "observation": "Define isolation and verification needed before generated or supplied code can affect trusted state.",
+     "relevance": 0.2,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "digital-twin",
+     "executionObserved": false,
+     "observation": "Represent relevant people, places, assets, state, time, and alternatives in the shared twin.",
+     "relevance": 0.25,
+     "suggestedAffordances": []
+    }
+   ],
+   "elapsedMs": 0,
+   "outputAffordances": [
+    "VOICE"
+   ]
+  },
+  "runtimeTrace": {
+   "anchor_ids": [
+    "<id>"
+   ],
+   "created_at": "<ts>",
+   "digital_twin_ids": [],
+   "events": [
+    {
+     "event_id": "<id>",
+     "message": "Runtime session conv-t7-a started.",
+     "session_id": "<id>",
+     "stage": "session_started",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "chat input received.",
+     "session_id": "<id>",
+     "stage": "input_received",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Read-only live-tool intent classified.",
+     "session_id": "<id>",
+     "stage": "intent_classified",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Live-tool source retrieval scheduled.",
+     "session_id": "<id>",
+     "stage": "retrieval_scheduled",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Retrieval started for local-tool:deterministic-arithmetic.",
+     "session_id": "<id>",
+     "stage": "retrieval_started",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Retrieval completed for local-tool:deterministic-arithmetic.",
+     "session_id": "<id>",
+     "stage": "retrieval_completed",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Live proof attached: local-proof:deterministic-arithmetic.",
+     "session_id": "<id>",
+     "stage": "evidence_packet_created",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Live evidence workspace updated.",
+     "session_id": "<id>",
+     "stage": "workspace_updated",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Narration plan started.",
+     "session_id": "<id>",
+     "stage": "narration_started",
+     "timestamp": "<ts>"
+    },
+    {
+     "data": {
+      "observation_id": "<id>"
+     },
+     "event_id": "<id>",
+     "message": "Live evidence highlighted for narration.",
+     "session_id": "<id>",
+     "stage": "narration_anchor_highlighted",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Narration plan completed.",
+     "session_id": "<id>",
+     "stage": "narration_completed",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Runtime request completed.",
+     "session_id": "<id>",
+     "stage": "request_completed",
+     "timestamp": "<ts>"
+    }
+   ],
+   "evidence_packet_id": "<id>",
+   "narration_segments": [
+    {
+     "highlight_event": "anchor_highlight_requested",
+     "related_claim_ids": [],
+     "related_observation_ids": [
+      "<id>"
+     ],
+     "segment_id": "<id>",
+     "sequence_index": 0,
+     "text": "17 + 25 = 42."
+    }
+   ],
+   "request": {
+    "conversationId": "conv-t7-a",
+    "input": "What is 17 plus 25?",
+    "inputMode": "chat",
+    "sessionId": "conv-t7-a",
+    "tenantId": "primary",
+    "userId": "owner-account"
+   },
+   "session_id": "<id>",
+   "trace_id": "<id>",
+   "updated_at": "<ts>",
+   "workspace_updates": [
+    {
+     "active_stage": "workspace_updated",
+     "anchors_created": [],
+     "conflicts_detected": [],
+     "discovered_sources": [
+      "local-tool:deterministic-arithmetic"
+     ],
+     "evidence_packet_id": "<id>",
+     "fallback_sources": [],
+     "observations_extracted": [
+      "<id>"
+     ],
+     "retrieval_failures": [],
+     "session_id": "<id>",
+     "twins_created": [],
+     "unknowns_detected": [],
+     "update_id": "<id>"
+    }
+   ]
+  },
+  "showcaseJobId": null,
+  "showcasePollPath": null,
+  "solomonResponse": "17 + 25 = 42.",
+  "sourceProofIds": [],
+  "spokenResponse": "17 + 25 = 42.",
+  "styledResponse": "17 + 25 = 42.",
+  "taskBoard": null,
+  "timestamp": "<ts>",
+  "transcript": "What is 17 plus 25?",
+  "truthState": {
+   "assumed": [
+    "The transcript is the operator-approved editable text submitted by the UI."
+   ],
+   "confidence": 0.35,
+   "internetUsed": false,
+   "known": [
+    "Transcript submitted by text.",
+    "Intent classified as UNKNOWN.",
+    "Workflow route classified as question.",
+    "Authority classified as CUSTOMER_SAFE."
+   ],
+   "limitations": [
+    "No uploaded context was used for this turn.",
+    "No governed memory was used for this turn."
+   ],
+   "memoryUsed": false,
+   "requiredProof": [],
+   "sourceMode": "LOCAL_ONLY",
+   "sourceProofIds": [],
+   "unknown": [],
+   "uploadedContextUsed": false
+  },
+  "turnId": "<id>",
+  "uploadedContextUsed": false,
+  "workflowRoute": "question"
+ },
+ {
+  "answerContract": {
+   "band": "HIGH",
+   "confidence": 100,
+   "dataBasis": "deterministic",
+   "detailsAvailable": false,
+   "mode": "deterministic",
+   "resultCount": 1,
+   "schemaVersion": "answer-contract-v1",
+   "simpleLine": "17 + 25 = 42.",
+   "sourceCount": 1,
+   "spokenLine": "17 + 25 = 42.",
+   "surfaceTarget": "box"
+  },
+  "answerEvidence": {
+   "confidenceReport": {
+    "band": "MODERATE",
+    "basis": "a single source, not independently corroborated",
+    "corroboratingSources": 1,
+    "isGuess": false,
+    "percent": 68,
+    "sufficiency": "grounded",
+    "suggestions": []
+   },
+   "memPalaceHeld": [],
+   "operatorPlan": {
+    "action": "READ",
+    "blocked": false,
+    "claim": "Planned \"What is 17 plus 25?\" as 2 governed step(s).",
+    "confidence": "HIGH",
+    "evidence": [
+     "action=READ",
+     "target=n/a",
+     "source=n/a",
+     "sideEffecting=false"
+    ],
+    "needsConfirmation": false,
+    "status": "PLAN_READY",
+    "steps": [
+     {
+      "description": "Read from the grounded source to answer the request.",
+      "kind": "READ",
+      "needs": [],
+      "sideEffecting": false,
+      "target": "research"
+     },
+     {
+      "description": "Answer under the Truth Envelope from what was read.",
+      "kind": "ANSWER",
+      "needs": [],
+      "sideEffecting": false,
+      "target": "answer-engine"
+     }
+    ],
+    "targetSystem": null,
+    "unknowns": []
+   },
+   "rationale": "A arithmetic value is a fixed variable — one deterministic local source settles it exactly.",
+   "sources": [
+    {
+     "acceptedBecause": "Accepted: answered by a deterministic local tool, so the value is computed rather than claimed.",
+     "detail": "Computed locally — deterministic, no model and no search",
+     "explanation": {
+      "detail": "Accepted: answered by a deterministic local tool, so the value is computed rather than claimed. — Source: Computed locally — deterministic, no model and no search — I'm 68% confident, moderate — a single source, not independently corroborated.",
+      "spoken": "\"Exact calculation\" was computed by a deterministic local tool, which read 42. I'm 68% confident, moderate — a single source, not independently corroborated."
+     },
+     "label": "Exact calculation",
+     "provenance": "deterministic_tool",
+     "state": "LOCAL_PROVEN",
+     "value": "42"
+    }
+   ],
+   "sufficiency": "grounded"
+  },
+  "answerSource": "deterministic",
+  "auditEventId": "<id>",
+  "auditHash": "<hex>",
+  "authority": "CUSTOMER_SAFE",
+  "awaitingSlotId": null,
+  "backgroundTask": null,
+  "buildLoop": null,
+  "changeMindClause": "I would change this response if governed source proof, uploaded context, memory, operator confirmation, or workflow output changes the verified record.",
+  "confidence": 1,
+  "confirmationRequired": false,
+  "conversationId": "conv-t7-b",
+  "conversationResult": {
+   "acceptedSequence": 0,
+   "correlationId": "<id>",
+   "disposition": "ACCEPTED",
+   "missionId": "conv-t7-b",
+   "pendingApproval": null,
+   "requestId": "req-t7-b",
+   "schemaVersion": "1.0",
+   "utteranceId": null
+  },
+  "decisionId": null,
+  "dispatchArtifactId": null,
+  "dispatchExecuted": false,
+  "godsEye": null,
+  "governance": {
+   "changeMindClause": "I would change this response if governed source proof, uploaded context, memory, operator confirmation, or workflow output changes the verified record.",
+   "governanceFlags": [
+    "NO_FAKE_INTERNET",
+    "NO_FAKE_MEMORY",
+    "NO_AUTO_EXECUTION",
+    "VOICE_AND_TEXT_SHARED_GOVERNED_PATH",
+    "TRUTH_METADATA_ATTACHED"
+   ]
+  },
+  "governanceFlags": [
+   "NO_FAKE_INTERNET",
+   "NO_FAKE_MEMORY",
+   "NO_AUTO_EXECUTION",
+   "VOICE_AND_TEXT_SHARED_GOVERNED_PATH",
+   "TRUTH_METADATA_ATTACHED"
+  ],
+  "groundedResponsePacket": {
+   "createdAt": "<ts>",
+   "narrationPlan": [
+    {
+     "cueId": "cue:<id>",
+     "highlight": {
+      "contradictionIds": [],
+      "edgeIds": [
+       "edge:claim:<id>|supports|source:local-tool_deterministic-arithmetic",
+       "edge:claim:<id>|gated_by|proof:local-proof_deterministic-arithmetic"
+      ],
+      "nodeIds": [
+       "claim:<id>"
+      ],
+      "proofGateIds": [
+       "proof:local-proof_deterministic-arithmetic"
+      ],
+      "sourceIds": [
+       "source:local-tool_deterministic-arithmetic"
+      ],
+      "unknownIds": []
+     },
+     "requiresCommitIds": [
+      "commit:<id>"
+     ],
+     "sequenceIndex": 0,
+     "text": "17 + 25 = 42."
+    }
+   ],
+   "packetId": "grp:<id>",
+   "renderPlan": [
+    {
+     "commitId": "commit:<id>",
+     "edges": [
+      {
+       "edgeId": "edge:claim:<id>|supports|source:local-tool_deterministic-arithmetic",
+       "from": "claim:<id>",
+       "relation": "supports",
+       "to": "source:local-tool_deterministic-arithmetic"
+      },
+      {
+       "edgeId": "edge:claim:<id>|gated_by|proof:local-proof_deterministic-arithmetic",
+       "from": "claim:<id>",
+       "relation": "gated_by",
+       "to": "proof:local-proof_deterministic-arithmetic"
+      }
+     ],
+     "nodes": [
+      {
+       "accessibleText": "Source: local-tool:deterministic-arithmetic",
+       "kind": "source",
+       "label": "local-tool:deterministic-arithmetic",
+       "nodeId": "source:local-tool_deterministic-arithmetic",
+       "sourceRef": "local-tool:deterministic-arithmetic"
+      },
+      {
+       "accessibleText": "Claim: <id>",
+       "kind": "claim",
+       "label": "<id>",
+       "nodeId": "claim:<id>"
+      },
+      {
+       "accessibleText": "Proof gate: evidence packet local-proof:deterministic-arithmetic",
+       "kind": "proof",
+       "label": "Evidence packet",
+       "nodeId": "proof:local-proof_deterministic-arithmetic",
+       "proofGateId": "local-proof:deterministic-arithmetic"
+      }
+     ],
+     "sequenceIndex": 0
+    }
+   ],
+   "schemaVersion": "grounded-response-packet-v1",
+   "sessionId": "conv-t7-b",
+   "tenantId": "primary"
+  },
+  "guardrailDecisions": [
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": null,
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-b",
+    "responseId": null,
+    "runtimeSequence": null,
+    "schemaVersion": "1.0",
+    "stage": "INPUT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": null
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [
+     "source:local-tool_deterministic-arithmetic",
+     "claim:<id>",
+     "proof:local-proof_deterministic-arithmetic"
+    ],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-b",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": "sha256:<hex>",
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-b",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "CANONICAL_OUTPUT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": null
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-b",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "ALLOW_TO_SOLOMON_VALIDATION"
+    ],
+    "requestId": "req-t7-b",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "TOOL_CALL",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": "evidence.query"
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-b",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-b",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "TOOL_RESULT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": "answer-lane"
+   },
+   {
+    "correlationId": "<id>",
+    "decision": "ALLOW",
+    "decisionId": "<id>",
+    "evidenceIds": [],
+    "inputHash": "sha256:<hex>",
+    "latencyMs": 0,
+    "missionId": "conv-t7-b",
+    "mode": "ENFORCING",
+    "modelDigest": null,
+    "modelId": null,
+    "outputHash": null,
+    "policyVersion": "solomon-guardrails-deterministic-v1",
+    "rawContentStored": false,
+    "reasonCodes": [
+     "CLEAN"
+    ],
+    "requestId": "req-t7-b",
+    "responseId": "grp:<id>",
+    "runtimeSequence": 0,
+    "schemaVersion": "1.0",
+    "stage": "STYLED_OUTPUT",
+    "tenantId": "primary",
+    "timestamp": "<ts>",
+    "toolName": null
+   }
+  ],
+  "intent": "UNKNOWN",
+  "intentReading": {
+   "advisoryOnly": true,
+   "load": 0,
+   "needTags": [],
+   "personalization": {
+    "proactiveDepth": "NORMAL",
+    "tonePriority": "NORMAL"
+   },
+   "signals": [],
+   "urgency": 0,
+   "wellbeingNudge": null
+  },
+  "internetUsed": false,
+  "liveMapReport": null,
+  "liveOpportunityMap": null,
+  "liveWeatherReport": null,
+  "memoryPalaceMembrane": {
+   "domain": "GENERAL",
+   "evidenceEnvelopeRequired": true,
+   "excludedDrawers": [
+    "evidence",
+    "codegen",
+    "titan",
+    "fabrication",
+    "blender",
+    "godot",
+    "openaleph",
+    "sandbox",
+    "digital-twin"
+   ],
+   "executionDrawers": [
+    "conductor",
+    "evidence"
+   ],
+   "knowledgeDrawers": [
+    "conductor"
+   ],
+   "membranes": [
+    "TENANT",
+    "PROJECT",
+    "TASK_DOMAIN",
+    "ENGINE",
+    "EVIDENCE",
+    "TRUTH"
+   ],
+   "presentationDrawer": "titan",
+   "reason": "The general room admitted conductor knowledge, excluded evidence, codegen, titan, fabrication, blender, godot, openaleph, sandbox, digital-twin, and assigned a none retrieval budget before retrieval. Titan remains the shared presentation drawer without automatically reading unrelated visual knowledge.",
+   "recalledMemoryIds": [],
+   "retrievalBudget": {
+    "maxHitsPerDrawer": 0,
+    "maxKnowledgeDrawers": 0,
+    "maxPalaceEntries": 0,
+    "semanticRecall": false
+   },
+   "retrievalTier": "NONE",
+   "room": "domain:general",
+   "schemaVersion": "solomon-memory-palace-membrane-v1",
+   "sourceRooms": [],
+   "truthEnvelopeRequired": true,
+   "wing": "primary"
+  },
+  "memoryUsed": false,
+  "mode": "voice",
+  "neverTwinRefactor": null,
+  "nextActions": [
+   "Ask clarifying question."
+  ],
+  "personalityPresentation": {
+   "contextClampReason": null,
+   "effectiveOffensiveLevel": 0,
+   "fellBackToProfessional": false,
+   "invarianceValid": true,
+   "personalityProfile": "PROFESSIONAL",
+   "profanityAllowed": false,
+   "responseContext": "private_operator",
+   "savedOffensiveLevel": 0,
+   "schemaVersion": "personality-presentation-live-v1"
+  },
+  "runtimeEnsemble": {
+   "contributions": [
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "conductor",
+     "executionObserved": false,
+     "observation": "Maintain one shared problem state and synthesize specialist constraints before execution.",
+     "relevance": 1,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "evidence",
+     "executionObserved": false,
+     "observation": "Separate known facts, current claims, assumptions, and missing proof.",
+     "relevance": 0.35,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "dimos",
+     "executionObserved": false,
+     "observation": "No physical or camera observation is relevant to this turn; remain available without fabricating a scene.",
+     "relevance": 0.12,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "codegen",
+     "executionObserved": false,
+     "observation": "Identify whether code, adapters, data transforms, or automation can realize and test the requested result.",
+     "relevance": 0.3,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "titan",
+     "executionObserved": false,
+     "observation": "Choose the richest manipulatable visual representation supported by the available data.",
+     "relevance": 0.25,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "fabrication",
+     "executionObserved": false,
+     "observation": "Check whether the result has physical geometry, material, tolerance, manufacturing, or device implications.",
+     "relevance": 0.18,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "blender",
+     "executionObserved": false,
+     "observation": "Check whether spatial geometry, materials, animation, compositing, or a rendered scene improves the result.",
+     "relevance": 0.16,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "godot",
+     "executionObserved": false,
+     "observation": "Check whether live interaction, simulation, selection, navigation, or physics should be part of the experience.",
+     "relevance": 0.16,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "openaleph",
+     "executionObserved": false,
+     "observation": "Check whether entity extraction and relationship analysis can strengthen the evidence graph.",
+     "relevance": 0.15,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "sandbox",
+     "executionObserved": false,
+     "observation": "Define isolation and verification needed before generated or supplied code can affect trusted state.",
+     "relevance": 0.2,
+     "suggestedAffordances": []
+    },
+    {
+     "compute": "DETERMINISTIC_ROUTER",
+     "contributionKind": "CAPABILITY_ASSESSMENT",
+     "engineId": "digital-twin",
+     "executionObserved": false,
+     "observation": "Represent relevant people, places, assets, state, time, and alternatives in the shared twin.",
+     "relevance": 0.25,
+     "suggestedAffordances": []
+    }
+   ],
+   "elapsedMs": 0,
+   "outputAffordances": [
+    "VOICE"
+   ]
+  },
+  "runtimeTrace": {
+   "anchor_ids": [
+    "<id>"
+   ],
+   "created_at": "<ts>",
+   "digital_twin_ids": [],
+   "events": [
+    {
+     "event_id": "<id>",
+     "message": "Runtime session conv-t7-b started.",
+     "session_id": "<id>",
+     "stage": "session_started",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "voice input received.",
+     "session_id": "<id>",
+     "stage": "input_received",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Read-only live-tool intent classified.",
+     "session_id": "<id>",
+     "stage": "intent_classified",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Live-tool source retrieval scheduled.",
+     "session_id": "<id>",
+     "stage": "retrieval_scheduled",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Retrieval started for local-tool:deterministic-arithmetic.",
+     "session_id": "<id>",
+     "stage": "retrieval_started",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Retrieval completed for local-tool:deterministic-arithmetic.",
+     "session_id": "<id>",
+     "stage": "retrieval_completed",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Live proof attached: local-proof:deterministic-arithmetic.",
+     "session_id": "<id>",
+     "stage": "evidence_packet_created",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Live evidence workspace updated.",
+     "session_id": "<id>",
+     "stage": "workspace_updated",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Narration plan started.",
+     "session_id": "<id>",
+     "stage": "narration_started",
+     "timestamp": "<ts>"
+    },
+    {
+     "data": {
+      "observation_id": "<id>"
+     },
+     "event_id": "<id>",
+     "message": "Live evidence highlighted for narration.",
+     "session_id": "<id>",
+     "stage": "narration_anchor_highlighted",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Narration plan completed.",
+     "session_id": "<id>",
+     "stage": "narration_completed",
+     "timestamp": "<ts>"
+    },
+    {
+     "event_id": "<id>",
+     "message": "Runtime request completed.",
+     "session_id": "<id>",
+     "stage": "request_completed",
+     "timestamp": "<ts>"
+    }
+   ],
+   "evidence_packet_id": "<id>",
+   "narration_segments": [
+    {
+     "highlight_event": "anchor_highlight_requested",
+     "related_claim_ids": [],
+     "related_observation_ids": [
+      "<id>"
+     ],
+     "segment_id": "<id>",
+     "sequence_index": 0,
+     "text": "17 + 25 = 42."
+    }
+   ],
+   "request": {
+    "conversationId": "conv-t7-b",
+    "input": "What is 17 plus 25?",
+    "inputMode": "voice",
+    "sessionId": "conv-t7-b",
+    "tenantId": "primary",
+    "userId": "owner-account"
+   },
+   "session_id": "<id>",
+   "trace_id": "<id>",
+   "updated_at": "<ts>",
+   "workspace_updates": [
+    {
+     "active_stage": "workspace_updated",
+     "anchors_created": [],
+     "conflicts_detected": [],
+     "discovered_sources": [
+      "local-tool:deterministic-arithmetic"
+     ],
+     "evidence_packet_id": "<id>",
+     "fallback_sources": [],
+     "observations_extracted": [
+      "<id>"
+     ],
+     "retrieval_failures": [],
+     "session_id": "<id>",
+     "twins_created": [],
+     "unknowns_detected": [],
+     "update_id": "<id>"
+    }
+   ]
+  },
+  "showcaseJobId": null,
+  "showcasePollPath": null,
+  "solomonResponse": "17 + 25 = 42.",
+  "sourceProofIds": [],
+  "spokenResponse": "17 + 25 = 42.",
+  "styledResponse": "17 + 25 = 42.",
+  "taskBoard": null,
+  "timestamp": "<ts>",
+  "transcript": "What is 17 plus 25?",
+  "truthState": {
+   "assumed": [
+    "The transcript is the operator-approved editable text submitted by the UI."
+   ],
+   "confidence": 0.35,
+   "internetUsed": false,
+   "known": [
+    "Transcript submitted by voice.",
+    "Intent classified as UNKNOWN.",
+    "Workflow route classified as question.",
+    "Authority classified as CUSTOMER_SAFE."
+   ],
+   "limitations": [
+    "No uploaded context was used for this turn.",
+    "No governed memory was used for this turn."
+   ],
+   "memoryUsed": false,
+   "requiredProof": [],
+   "sourceMode": "LOCAL_ONLY",
+   "sourceProofIds": [],
+   "unknown": [],
+   "uploadedContextUsed": false
+  },
+  "turnId": "<id>",
+  "uploadedContextUsed": false,
+  "workflowRoute": "question"
+ }
+]
