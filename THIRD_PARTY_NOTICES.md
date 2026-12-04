@@ -9,6 +9,9 @@ people's work and keep their own licences. Each one's full licence text ships be
 |---|---|---|
 | Kingmaker CLI Hub (cli-hub 0.4.1 from HKUDS/CLI-Anything, modified) | MIT (package) / Apache-2.0 (upstream repository) | `vendor/kingmaker-cli-hub/NOTICE`, `LICENSE-MIT`, `LICENSE-APACHE` |
 | Office libraries (docx, exceljs, pptxgenjs, pdf-lib and their dependencies, bundled) | MIT, ISC, Apache-2.0, 0BSD, Zlib | `vendor/office/THIRD_PARTY_LICENSES.txt` |
+| transformers.js 3.8.1 (@huggingface/transformers web build, vendored for the light runtime's in-tab voice — the ear) | Apache-2.0 | `light-runtime/voice/vendor/transformers/LICENSE` |
+| kokoro-js 1.2.1 (web build, vendored for the light runtime's in-tab voice — the mouth) | Apache-2.0 | `light-runtime/voice/vendor/kokoro/LICENSE` |
+| onnxruntime-web 1.22.0-dev.20250409-89f8206ba4 (wasm set, vendored for the light runtime's in-tab voice) | MIT | `light-runtime/voice/vendor/ort/LICENSE` |
 | clone skill's references: reverse-engineer-anything (MIT), CLI-Anything (Apache-2.0), graphify (Apache-2.0) | MIT / Apache-2.0 | `core/skills/clone/references/*/LICENSE` |
 
 ### Core skills by others

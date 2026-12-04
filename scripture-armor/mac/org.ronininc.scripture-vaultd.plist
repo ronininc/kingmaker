@@ -7,7 +7,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>__LABEL__</string>
+  <string>org.ronininc.scripture-vaultd</string>
   __USERNAME_ENTRY__
   <key>ProgramArguments</key>
   <array>

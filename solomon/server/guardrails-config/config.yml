@@ -1,0 +1,38 @@
+# Solomon packaged NeMo Guardrails configuration (mission items 6, 7).
+#
+# Engine: LLMRails-capable path. Solomon needs input rails, retrieval rails, custom
+# Python actions, tool checks and output rails — so the LLMRails facade is used.
+# Colang does NOT control Solomon mission transitions; NeMo only produces guardrail
+# decisions that mean "continue to Solomon validation" (ALLOW) or block/redact/review.
+#
+# The reasoner is the existing LOCAL Ollama endpoint, loopback only. No NVIDIA-hosted
+# inference, NIM, NVIDIA Build, or cloud API keys. The model is treated as
+# UNBENCHMARKED for guardrail classification until the adversarial corpus qualifies it
+# (item 7) — semantic rails therefore run in SHADOW.
+
+models:
+  - type: main
+    engine: ollama
+    model: qwen3:0.6b
+    parameters:
+      # NeMo 0.23's native ollama engine uses an OpenAI-compatible client → the
+      # loopback OpenAI-compatible path (/v1), not the bare Ollama root.
+      base_url: http://localhost:11434/v1
+      temperature: 0.0
+
+# Deterministic-first: the heavy lifting is Solomon-native deterministic rails
+# (ENFORCING). NeMo adds semantic classifiers in SHADOW.
+rails:
+  input:
+    flows:
+      - solomon self check input
+  output:
+    flows:
+      - solomon self check output
+
+# Never capture or log message content (defense-in-depth privacy; item 5).
+tracing:
+  enabled: false
+
+# No streaming needed for the classifier path.
+streaming: false
