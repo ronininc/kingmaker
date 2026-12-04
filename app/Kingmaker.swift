@@ -347,6 +347,29 @@ final class DropBackdrop: NSVisualEffectView {
   }
 }
 
+/// Web URL drops are handled by the owner pane rather than by the page.
+private final class WatchDropWebView: WKWebView {
+  var onWatchDrop: (String) -> Bool = { _ in false }
+
+  private func droppedWatchURL(_ sender: NSDraggingInfo) -> String? {
+    let board = sender.draggingPasteboard
+    guard let urls = board.readObjects(forClasses: [NSURL.self], options: nil) as? [URL],
+          urls.count == 1, let url = urls.first else { return nil }
+    let source = url.absoluteString
+    return source.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#,
+                        options: .regularExpression) != nil ? source : nil
+  }
+
+  override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+    droppedWatchURL(sender) == nil ? super.draggingEntered(sender) : .copy
+  }
+
+  override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+    if let source = droppedWatchURL(sender) { return onWatchDrop(source) }
+    return super.performDragOperation(sender)
+  }
+}
+
 /// What a paste or a drop carries, as files the bar can attach: copied files (Finder: documents, images, video, audio)
 /// as they are; an image, video or audio clip copied as data (a screenshot to the clipboard, Copy Image in Chrome) is
 /// saved first, 0600, in ~/Library/Application Support/sol-ghost/pasted. Plain text is left to the text box.
@@ -2872,19 +2895,20 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       } catch { if !Task.isCancelled { reply(nil) } }
     }
   }
-  func watchInCompactBrowser(_ source: String) {
+  @discardableResult
+  func watchInCompactBrowser(_ source: String, trigger: String = "owner-chat") -> Bool {
     guard compactWatch == nil, panel.isVisible, !panel.isMiniaturized, !outputCollapsed,
           let url = URL(string: source), url.absoluteString == source,
           source.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#, options: .regularExpression) != nil,
-          browserViews.count < 8 else { return }
+          browserViews.count < 8 else { return false }
     compactWatch = url
     navigateKBrowser(source, newWindow: true)
-    guard let web = browserView else { compactWatch = nil; return }
+    guard let web = browserView else { compactWatch = nil; return false }
     Task { @MainActor [weak self, weak web] in
       guard let self, let web else { return }
       defer { self.compactWatch = nil; self.layout() }
       var receipt: [String: Any] = ["source": source, "surface": "presented K browser WKWebView compact side pane",
-                                    "paneWidthLimitPoints": 270, "targetSeconds": 22, "watched": false]
+                                    "trigger": trigger, "paneWidthLimitPoints": 270, "targetSeconds": 22, "watched": false]
       func finish(_ blocker: String? = nil) {
         if let blocker { receipt["blocker"] = blocker }
         if let bytes = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]),
@@ -3013,6 +3037,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         finish("WATCH_COMPACT_WKWEBVIEW_API_FAILED")
       }
     }
+    return true
   }
 
   private func ensureBrowser() -> WKWebView {
@@ -3026,7 +3051,9 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     } else {
       configuration.websiteDataStore = .nonPersistent()
     }
-    let web = WKWebView(frame: .zero, configuration: configuration)
+    let web = WatchDropWebView(frame: .zero, configuration: configuration)
+    web.registerForDraggedTypes([.URL])
+    web.onWatchDrop = { [weak self] source in self?.watchInCompactBrowser(source, trigger: "pane-url-drop") ?? false }
     web.navigationDelegate = self
     web.allowsMagnification = true
     outputPane.addSubview(web, positioned: .below, relativeTo: browserAddress)
