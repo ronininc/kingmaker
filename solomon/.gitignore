@@ -1,0 +1,104 @@
+﻿# node_modules as a DIRECTORY (the usual) *and* as a SYMLINK — a worktree agent once symlinked
+# node_modules to the main checkout and `git add -A` committed it (the `/` pattern only matches
+# directories), which turned the main checkout's node_modules into a self-loop on checkout.
+node_modules
+node_modules/
+**/node_modules
+**/node_modules/
+dist/
+**/dist/
+build/
+desktop/build/
+desktop/dist/
+desktop/dist-ghost/
+out/
+release/
+.cache/
+.codex/
+.vite/
+.next/
+coverage/
+/.test-runtime/
+**/.test-runtime/
+/runtime/
+/data/
+server/data/
+**/data/runtime/
+/db/
+# Local agent + harness artifacts — never commit
+.claude/
+app/mock-preview.html
+app/src/mockPreviewEntry.tsx
+/solomon-build.json
+/solomon-release-metadata.json
+/temp-cloudflare/
+/ronininc_solomon_FINAL_cloudflare_deploy.zip
+*.db
+*.sqlite
+*.sqlite3
+*.exe
+*.msi
+*.dmg
+*.zip
+*.7z
+*.tar
+*.gz
+*.asar
+*.blockmap
+*.log
+.env
+.env.*
+.DS_Store
+
+# Godot Twin Renderer — generated import cache (never commit)
+godot/**/.godot/
+godot/**/.godot
+
+# Generated proof outputs (transient)
+artifacts/proofs/
+
+# Upstream intake research clones — never commit (North Star MANDATORY UPSTREAM INTAKE)
+.solomon-upstreams/
+# Local model artifact cache — never commit weights
+.solomon-models/
+
+# Pinned upstream engine working copies are installed by Solomon bootstrap.
+# Their repositories/revisions live in the engine catalog; do not vendor nested Git repos.
+/engines/
+
+# Generated distribution backup/restore drill payloads are machine-local evidence.
+/server/.distribution-archives/
+/server/distribution-restores/
+
+# Python bytecode — generated, never committed (a clean clone must not carry it).
+**/__pycache__/
+*.py[cod]
+
+# Raw sales-call recordings dropped for local transcription — never commit
+call-inbox/
+
+# God's Eye vendored working checkout — bulky upstream tree (Cesium assets, seam JS).
+# Reproduce with `node scripts/vendor-gods-eye.mjs`. Only the committed governed manifest
+# (contracts/gods-eye-vendor-manifest.json) + tool schema describe it. (repo-integrity)
+/vendor/gods-eye/
+
+# Sovereign local image-to-3D (TripoSR): the venv, acquired MIT weights, and vendored TripoSR
+# source are all reproduced by server/voice-sidecar/setup_local_3d.sh — never committed (bulky).
+/server/voice-sidecar/.venv-3d/
+/server/voice-sidecar/models/
+/server/voice-sidecar/vendor/
+
+# Blender⇄Godot round-trip render output (recombined-asset descriptors) — written under the dev
+# runtime root by render-mesh-local.ts on every round-trip; transient, never committed.
+/render-mesh/
+
+# Local operator arming token for the L4 side-effect guard — never committed.
+.solomon/
+
+# Generated launch/evidence outputs are rewritten on every `npm run launch:test` (random ids,
+# timestamps, host metrics) and by the foundation bootstrap (machine-local absolute paths), so
+# they are never committed — CI uploads them as workflow artifacts. The committed .svg launch
+# baselines under artifacts/launch/ stay tracked.
+artifacts/evidence-dashboard/
+artifacts/launch/*.json
+artifacts/foundation/bootstrap-manifest.json

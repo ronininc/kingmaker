@@ -7,7 +7,7 @@
 #   options: --out <dir> (default dist) · --no-dmg · --draft
 #
 # A DMG is what owners download, so it is built only when it can ship (lib/release-manifest.mjs shipProblems): a
-# manifest of this checkout's version, with the starter model set and the Ronin Launcher, the right macOS floor, and the update
+# manifest of this checkout's version, with the packs and the Ronin Launcher, the right macOS floor, and the update
 # enrollment (KINGMAKER_ENROLL_URL + KINGMAKER_ENROLL_CODE). Otherwise it stops and says why. --draft builds it anyway,
 # named …-DRAFT.dmg, for a look on this Mac; --no-dmg builds only the app.
 #
@@ -34,7 +34,7 @@ version="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$here/package.json" | hea
 release="unreleased"
 if [ -n "$manifest" ]; then
   [ -f "$manifest" ] || { echo "no manifest at $manifest (build one: node scripts/release-parts.mjs)" >&2; exit 2; }
-  node -e 'import(process.argv[1]).then(({ readManifest }) => readManifest(process.argv[2]))' "$here/lib/release-manifest.mjs" "$manifest" \
+  node -e 'import(process.argv[1]).then(({ readManifest }) => readManifest(process.argv[2], { forRelease: true }))' "$here/lib/release-manifest.mjs" "$manifest" \
     || { echo "the manifest at $manifest is not sound" >&2; exit 2; }
   release="$(plutil -extract tag raw -o - "$manifest")"
   version="$(plutil -extract version raw -o - "$manifest")"
