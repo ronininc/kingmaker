@@ -66,6 +66,22 @@ async function main() {
   const dir = flags['identity-dir'] ? path.resolve(flags['identity-dir']) : defaultIdentityDir();
   const socketPath = flags.socket ? path.resolve(flags.socket) : path.join(dir, 'vaultd.sock');
 
+  // 4.4 PHASE-0 COEXISTENCE — ITEM 1 (deliberate, marked deviation from the
+  // public line): this is Kingmaker's BUNDLED launch path. It issues the
+  // daemon spawn below with explicit --identity-dir/--socket (never bare),
+  // and it refuses outright to run against the STANDALONE product's store
+  // (~/.scripture-armor) — design rule: Kingmaker never writes to, adopts,
+  // or serves the standalone install's identity (COEXISTENCE-REPORT probes
+  // 1+2). The bundled default (armor.mjs defaultIdentityDir, coexistence
+  // item 2) is the Kingmaker-namespaced store, so a flagless launch is
+  // already namespaced; this guard closes the explicit-flag path too.
+  const STANDALONE_DIR = path.join(os.homedir(), '.scripture-armor');
+  if (dir === STANDALONE_DIR) {
+    console.error('scripture-armor (Kingmaker-bundled): refusing to use the standalone Scripture Armor store (~/.scripture-armor).');
+    console.error('This bundled copy keeps its own namespaced store; omit --identity-dir or pass a Kingmaker-namespaced path.');
+    process.exit(78);
+  }
+
   const running = await daemonAnswers(socketPath);
   if (running && running.ok) {
     console.log(`scripture-armor: already running — ${running.label}, ${running.registry_issued} issued, ${running.pending} pending`);
