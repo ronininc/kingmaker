@@ -38,6 +38,34 @@ JSON extraction, a working regex function, a price sum, a one-line summary). "Re
 resident at a time. Each switch between roles reloaded a model (1.1–5.1 s), even the "always-warm" 0.6b reflex, and swap
 grew 1.2 GB over eight turns. A turn that stays on one model answers in ~1.5 s; a turn that changes role takes 3–7 s.
 
+## Re-measured 2026-11-23 (K4, partial: three of the installed models)
+
+Measured on the owner's 8 GB Mac: `hw.memsize` 8589934592, `hw.model` Mac15,3 (hostname "Robbies-MacBook-Pro"), Ollama
+0.34.4, 1.7 GB of disk free. Same harness as above (`bench/bench_models.py`, `bench/eval_models.py`). Raw rows:
+`catalog/bench/k4-8gb-<date>.jsonl` and `-eval.jsonl`, written on that Mac.
+
+| Model | Resident | Speed (tokens/s) | Cold load | First answer incl. load | Swap growth | Score /8 |
+|---|---|---|---|---|---|---|
+| qwen3-abliterated 0.6b | 0.68 GB | 129–136 | 1.58 s | 1.95 s | 0 MB | 5 |
+| qwen3-abliterated 1.7b | 1.41 GB | 68 | 1.56 s | 2.08 s | 0 MB | 6 |
+| qwen2.5-coder-abliterate 1.5b | 1.24 GB | 75–76 | 1.56 s | 2.00 s | 0 MB | 6 |
+
+What changed against the 2026-10-09 table:
+
+- **Resident size and score are identical** for all three (0.68 / 1.41 / 1.24 GB; 5 / 6 / 6).
+- **Speed is roughly 2–3 times higher** (1.7b: 68 against 23–28; coder 1.5b: 75–76 against 26–36; 0.6b: 129–136 against
+  59–122). The cause was not measured. Two things differ between the runs: the Ollama version, and the machine the
+  October header names (a MacBook Air M3; this run's Mac reports Mac15,3 and calls itself a MacBook Pro).
+- None of the three swapped. The label "8 GB" is measured for these three.
+
+**Not re-measured, and why.** Nothing below has a new number, so nothing below has a new label.
+
+| Model | Reason |
+|---|---|
+| qwen3-abliterated 8b, qwen2.5-coder-abliterate 7b (installed) | Not run: 1.7 GB of free disk is too little for the swap an 8B model needs on 8 GB. |
+| qwen3 4b, granite-code 3b | Not installed, and no disk to pull them. The October rows above are the latest measurement. |
+| Qwen 3.5, Gemma 4 (any size) | Not installed, and no disk to pull them. Not in the catalog; no entry added. |
+
 ## Are these the best models and weights for 8 GB? (owner asked)
 
 - **Kingmaker's own 8 GB set is right.** The abliterated Q4_K_M builds score exactly like the stock ones (abliteration cost
@@ -106,3 +134,25 @@ This branch reports Kingmaker **0.2.3**: the 0.2.4/0.2.5 voice work is not in it
 **VM testing.** A Linux VM (Podman, 4 GB) would not finish booting on this 8 GB Mac with swap already full; it was stopped
 after 20 minutes. Kingmaker refuses non-Mac hosts anyway, and a macOS VM needs 30–60 GB of disk this Mac does not have.
 To measure the other rows: borrow or rent one 16 GB and one 24 GB+ Apple-silicon Mac and run `catalog/bench/` there.
+
+## Measured from the SD card, 2026-11-23 (K4)
+
+Same 8 GB Mac (Mac15,3, Ollama 0.34.4). Model store on a 32 GB SD card, FAT32, volume `KINGMAKERSD`, served by a second
+Ollama server (`OLLAMA_MODELS` on the card, port 11435, default settings). Raw rows: `catalog/bench/k4-8gb-card-20261123.jsonl`.
+Other apps were open and the Mac was under memory pressure, so load times may be worse than on a quiet machine.
+
+| Model | Cold load from card | Resident | Speed (tokens/s) | Swap growth |
+|---|---|---|---|---|
+| qwen3-abliterated 0.6b | 2.32 s | 0.91 GB | 149–157 | 0 MB |
+| qwen3-abliterated 1.7b | 7.15 s | 1.62 GB | 63–68 | 0 MB |
+| qwen2.5-coder-abliterate 1.5b | 6.63 s | 1.29 GB | 69–72 | 0 MB |
+| qwen3.5 0.8b | 6.93 s | 0.59 GB | 69–103 | 0 MB |
+| granite-code 3b | 37.33 s | 3.43 GB | 29–33 | +1012 to +1109 MB |
+
+- Ollama pulls to, verifies on, and loads from a FAT32 card. FAT32 cannot hold a file over 4 GB, so the 8B and 7B models cannot live on this card as formatted.
+- Cold load from the card is about 7 s for a ~1 GB model, against about 1.6 s from the internal disk (same day, other server). Speed after load is the same.
+- Resident sizes are higher than the internal-disk run for the same models (0.91 against 0.68 GB; 1.62 against 1.41 GB). The two runs used two servers with different settings; the cause was not isolated.
+- granite-code 3b loads on this server (it failed with HTTP 500 on 2026-10-09) but swaps over 1 GB on 8 GB and the Mac became unresponsive during the run. Not an 8 GB model.
+- qwen3.5 0.8b is the first measured entry for the Qwen 3.5 family: fits 8 GB with no swap. No accuracy score was taken.
+- Still unmeasured: qwen3 4b, larger Qwen 3.5 builds, all of Gemma 4, the installed 8B and 7B models.
+- Owner's ruling, 2026-11-23: this card is kept for small weights only. Kingmaker's data (31 GB) and the large models stay on the internal disk.
