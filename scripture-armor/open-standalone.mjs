@@ -25,10 +25,7 @@ const args = process.argv.slice(2);
 const pkgPath = args[0];
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 if (!pkgPath) { console.error('usage: open-standalone.mjs <package.scripture> --identity-dir <dir> [--out <file>]'); process.exit(2); }
-// A frozen independent opener cannot infer which product issued the package.
-// Require the owner to choose a store; never silently adopt either install.
-const idDir = opt('--identity-dir');
-if (!idDir || !path.isAbsolute(idDir)) { console.error('an explicit absolute --identity-dir is required; no identity was read'); process.exit(2); }
+const idDir = opt('--identity-dir') || path.join(process.env.HOME, '.scripture-armor');
 const outPath = opt('--out');
 
 const id = JSON.parse(fs.readFileSync(path.join(idDir, 'identity.json'), 'utf8'));

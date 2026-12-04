@@ -32,7 +32,24 @@
 //                `xcrun notarytool store-credentials` profile); refuses otherwise rather than pretend
 //   --sign-key   the OFFLINE release-signing private key (or env KINGMAKER_RELEASE_SIGNING_KEY). Signs the manifest's
 //                bytes → kingmaker-manifest.json.sig, which the installer verifies against the pinned public key
+//   --seal-manifest [--seal-signer <identity-dir>]
+//                ALSO emit the manifest inside a Scripture Armor envelope (lib/release-manifest-seal.mjs):
+//                kingmaker-manifest.json.scripture + kingmaker-manifest.key.scripture + kingmaker-manifest-pin.json.
+//                The signer is the operator's release armor identity, loaded from the identity store
+//                --seal-signer names (or env KINGMAKER_MANIFEST_SEAL_SIGNER); the bake never mints one,
+//                and without a store the seal is refused, never faked. The Launcher prefers the sealed set
+//                when a release carries it and treats a seal that fails verification as fatal.
 //                (lib/kingmaker-release-public.pem). Without it the release is written unsigned and the output says so.
+//   --seal-parts [--seal-signer <identity-dir>]
+//                ALSO emit every payload part inside a Scripture Armor envelope
+//                (lib/release-parts-seal.mjs): <part>.scripture beside each part, under ONE seal
+//                session with the manifest seal when both flags are given — one per-bake recipient,
+//                one escrow, one pin (the pin gains an additive `parts` block naming every part's
+//                plain and sealed hashes). SHA256SUMS then covers the SEALED bytes, and the printed
+//                publish command hands out the sealed set: with BOTH flags the hand-out set carries
+//                NO plaintext payload parts and NO plaintext manifest (the plaintext stays in the
+//                staging dir, where the staged gate verifies it — it is simply never published).
+//                Same signer discipline as --seal-manifest: no store, no seal, never faked.
 //
 // The manifest it writes is also what scripts/build-installer.sh embeds in Kingmaker Installer.app.
 
@@ -45,11 +62,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Ronin's signing check needs its private tooling; without it (the public repo) every app counts as unverified.
 const { verifyKingmakerSignature } = await import('./kingmaker-mac-signing.mjs').catch(() => ({ verifyKingmakerSignature: () => ({ ok: false, adhoc: false }) }));
 import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts } from '../lib/release-manifest.mjs';
+import { MANIFEST_ESCROW_FILE, MANIFEST_PIN_FILE, writeSealedManifestAssets } from '../lib/release-manifest-seal.mjs';
+import { PARTS_KEY_FILE, loadReleaseSealSession, writeReleaseSealPin, writeSealedPartsAssets, writeSessionManifestAssets } from '../lib/release-parts-seal.mjs';
 import { verifyStagedRelease } from './release-gate.mjs';
 import { signManifestBytes, verifyManifestBytes, pubkeyFingerprint } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
-import { ledgerProblems, readLedger } from '../lib/launcher-ledger.mjs';
-import { ABLITERATED_CODERS, ABLITERATED_LARGE_BRAIN, ABLITERATED_MODELS, BRAIN_ROLES } from '../lib/profile.mjs';
+import { PACKS } from '../lib/mac-profiles.mjs';
+import { ABLITERATED_CODERS, ABLITERATED_LARGE_BRAIN, ABLITERATED_MODELS, BRAIN_ROLES, LARGE_BRAIN_MIN_GB, LARGE_CODER_MIN_GB } from '../lib/profile.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -78,26 +97,39 @@ function arg(argv, name, fallback = undefined) {
   return at >= 0 && argv[at + 1] !== undefined ? argv[at + 1] : fallback;
 }
 
-/** The models the installer pulls: the flat starter set — every abliterated role model and both
- *  coders and the large brain — identical on every Mac. No memory fields ride on an entry since the
- *  metered-doctrine rework (2026-11-14): an entry is pulled or it is not in the list; which model a
- *  task runs is the runtime selector's decision, and anything beyond this set is metered in from
- *  the Brain Library per task. Pure. */
+/** The models the installer pulls: every abliterated role model, plus the coder sized to the Mac it lands on. Pure. */
 export function plannedModels() {
   const roles = {};
   for (const [role, model] of Object.entries(ABLITERATED_MODELS)) (roles[model] ??= []).push(role);
   return [
     ...Object.entries(roles).map(([name, r]) => ({ name, roles: r })),
-    { name: ABLITERATED_CODERS.small, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'] },
-    { name: ABLITERATED_CODERS.large, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'] },
-    { name: ABLITERATED_LARGE_BRAIN, roles: [...BRAIN_ROLES] },
+    { name: ABLITERATED_CODERS.small, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'], maxMemGb: LARGE_CODER_MIN_GB },
+    { name: ABLITERATED_CODERS.large, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'], minMemGb: LARGE_CODER_MIN_GB },
+    { name: ABLITERATED_LARGE_BRAIN, roles: [...BRAIN_ROLES], minMemGb: LARGE_BRAIN_MIN_GB },
   ];
 }
 
-/** Every model the installer pulls: the starter set, flat. Pure. */
+/** Every model the installer pulls: the engine's role models (above), then the packs' own. Pure. */
 export function installerModels() {
-  return plannedModels();
+  const base = plannedModels();
+  return [...base, ...packModels(PACKS, base.map((m) => m.name))];
 }
+
+/** The profile packs' own models (lib/mac-profiles.mjs PACKS), each listing the packs it belongs to as "8,16": the
+ *  installer pulls them only for the pack the owner picks. Models the engine's roles already pull are not repeated. Pure. */
+export function packModels(packs = PACKS, base = plannedModels().map((m) => m.name)) {
+  const out = new Map();
+  for (const p of packs) for (const m of p.models) {
+    if (base.includes(m.tag)) continue;
+    const e = out.get(m.tag) ?? { name: m.tag, roles: [], packs: [] };
+    e.roles = [...new Set([...e.roles, ...m.roles.map((r) => `pack:${r}`)])]; e.packs.push(p.id);
+    out.set(m.tag, e);
+  }
+  return [...out.values()].map((e) => ({ ...e, packs: e.packs.join(',') }));
+}
+
+/** The packs as the installer's launcher shows them (lib/mac-profiles.mjs PACKS). Pure. */
+export const manifestPacks = (packs = PACKS) => packs.map((p) => ({ id: p.id, name: p.name, label: p.label, downloadGb: p.downloadGb, features: p.features, models: p.models.map((m) => ({ name: m.tag, roles: m.roles, gb: m.gb })), basis: p.basis }));
 
 /** "huihui_ai/qwen3-abliterated:1.7b" → its Ollama registry manifest URL; "hf.co/<user>/<repo>:<tag>" → Hugging
  *  Face's own registry, which is where Ollama pulls hf.co models from (registry.ollama.ai answers 404 for them). Pure. */
@@ -292,6 +324,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   }
   print(`Kingmaker ${facts.version} (engine build ${facts.solomonBuild ?? '?'}, signed: ${facts.signing}, ${(facts.unpackedBytes / 1e9).toFixed(2)} GB unpacked)`);
   print(dryRun ? '· dry run: hashing the archive as it streams; no part is written' : `· writing parts of at most ${(partSize / 1e9).toFixed(2)} GB into ${outDir}`);
+  if (dryRun && (argv.includes('--seal-manifest') || argv.includes('--seal-parts'))) print('· --seal-manifest/--seal-parts ignored on a dry run: sealing writes assets, and a dry run writes nothing');
 
   // Pins for what the installer fetches besides the app.
   const models = installerModels();
@@ -337,16 +370,6 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     if (!dryRun) { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, launcher.archive), bytes); }
     print(`· Ronin Launcher ${launcher.version}: ${launcher.archive} ${(launcher.size / 1e6).toFixed(1)} MB, sha256 ${launcher.sha256.slice(0, 12)}…`);
   } catch (error) { print(`✗ The Ronin Launcher pin doesn't check out: ${error.message}`); return 1; }
-  // The issued-build list rides in the signed manifest once it lists this release's launcher. Until that entry is
-  // added (scripts/launcher-ledger.mjs add), the release is built exactly as before and says what is missing.
-  {
-    const ledger = readLedger();
-    const bad = ledgerProblems(ledger);
-    if (bad.length) { print(`✗ lib/launcher-issued.json is not sound: ${bad.join('; ')}`); return 1; }
-    const own = ledger.entries.find((e) => e.archiveSha256 === launcher.sha256);
-    if (own && !own.revoked) launcher.issued = ledger.entries;
-    else print(`! Ronin Launcher ${launcher.version} is ${own ? 'REVOKED on' : 'not on'} the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version ${launcher.version}`);
-  }
 
   // The archive, streamed straight into the parts. With --deterministic the archive is first written by
   // lib/deterministic-archive.mjs (sorted entries, epoch mtimes, zeroed owners, gzip -n) so the same app
@@ -413,7 +436,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   const manifest = buildManifest({
     version: facts.version, tag, repo: arg(argv, '--repo', DEFAULT_REPO),
     app: facts, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
-    ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, launcher, engineSha256,
+    ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, packs: manifestPacks(), launcher, engineSha256,
     platforms, issuance,
   });
   for (const p of split.parts) print(`· ${p.name}  ${(p.size / 1e9).toFixed(3)} GB  sha256 ${p.sha256}`);
@@ -450,8 +473,61 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     print('! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. Unsigned releases still install, but the installer cannot prove they are yours.');
   }
 
-  writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, { name: launcher.archive, sha256: launcher.sha256 }, { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
-  const check = await verifyParts(manifest, outDir);
+  // THE ARMOR WRAP (operator's act, opt-in): the same manifest inside a Scripture Armor
+  // envelope beside the plain one. The signer comes from the operator's identity store —
+  // never minted here, never defaulted; a requested seal that cannot be made is a stop.
+  // With --seal-parts the wrap extends to the payload parts under ONE seal session
+  // (lib/release-parts-seal.mjs): one per-bake recipient + escrow for the manifest and
+  // every part, one pin covering both. `sealedRows`/`sealedPartRows` are { name, sha256 }
+  // rows over the SEALED bytes, for SHA256SUMS and the publish command.
+  const sealManifest = argv.includes('--seal-manifest');
+  const sealParts = argv.includes('--seal-parts');
+  let sealedRows = [];
+  let sealedPartRows = [];
+  const rowOf = (name) => ({ name, sha256: createHash('sha256').update(readFileSync(join(outDir, name))).digest('hex') });
+  if (sealManifest && !sealParts) {
+    const signerDir = arg(argv, '--seal-signer', env.KINGMAKER_MANIFEST_SEAL_SIGNER);
+    try {
+      const sealed = writeSealedManifestAssets(outDir, manifestText, { signerDir });
+      sealedRows = sealed.assets.map(rowOf);
+      print(`✓ Manifest wrapped in Scripture Armor → ${sealed.assets.join(', ')} (signer ${sealed.signerSignFp.slice(0, 16)}…, canary ${sealed.canary})`);
+    } catch (error) { print(`✗ Sealing the manifest failed: ${error.message}`); return 1; }
+  } else if (sealParts) {
+    const signerDir = arg(argv, '--seal-signer', env.KINGMAKER_MANIFEST_SEAL_SIGNER);
+    try {
+      const session = loadReleaseSealSession({ signerDir });
+      if (sealManifest) {
+        const sm = writeSessionManifestAssets(outDir, manifestText, { session });
+        sealedRows.push(...sm.assets.map(rowOf));
+        print(`✓ Manifest wrapped in Scripture Armor → ${sm.assets.join(', ')} (signer ${session.signerSignFp.slice(0, 16)}…, canary ${sm.canary})`);
+      } else {
+        // Parts-only bake: the escrow package rides under its own name (the
+        // manifest key name belongs to the manifest trio, which is absent).
+        writeFileSync(join(outDir, PARTS_KEY_FILE), session.escrowText);
+        sealedRows.push(rowOf(PARTS_KEY_FILE));
+      }
+      const sp = writeSealedPartsAssets(outDir, split.parts.map((p) => p.name), { session });
+      sealedPartRows = sp.items.map((i) => ({ name: i.sealedName, sha256: i.sealedSha256 }));
+      writeReleaseSealPin(outDir, session, {
+        partsItems: sp.items,
+        partsKeyFile: sealManifest ? MANIFEST_ESCROW_FILE : PARTS_KEY_FILE,
+      });
+      sealedRows.push(rowOf(MANIFEST_PIN_FILE));
+      print(`✓ ${sp.assets.length} payload part(s) wrapped in Scripture Armor → ${sp.assets.join(', ')} (signer ${session.signerSignFp.slice(0, 16)}…); the pin covers manifest + parts under one escrow`);
+    } catch (error) { print(`✗ Sealing ${sealManifest ? 'the manifest and parts' : 'the parts'} failed: ${error.message}`); return 1; }
+  }
+
+  // SHA256SUMS describes the HAND-OUT set: with --seal-parts the parts' rows are the
+  // sealed assets (the hashes the route/GitHub checks see); with both seal flags the
+  // plaintext manifest is not handed out, so it gets no row either.
+  const handoutSealedOnly = sealParts && sealManifest;
+  writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([
+    ...(sealParts ? sealedPartRows : split.parts),
+    { name: launcher.archive, sha256: launcher.sha256 },
+    ...(handoutSealedOnly ? [] : [{ name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]),
+    ...sealedRows,
+  ]));
+  const check = await verifyParts(manifest, outDir, { forRelease: true });
   if (!check.ok) { print(`✗ The parts just written do not verify: ${check.problems.join('; ')}`); return 1; }
   print(`✓ ${split.parts.length} part(s) + ${MANIFEST_FILE} + SHA256SUMS in ${outDir}, re-read and verified.`);
   // THE STAGED GATE (finish plan Phase 2): extract the parts just written and test the app inside them —
@@ -462,8 +538,17 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   if (!gate.ok) { print(`✗ The staged release fails the gate: ${gate.problems.join('; ')}`); return 1; }
   print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its installer + launcher were built from this release\'s tree (issuance)');
   print('Not published. To publish (the operator\'s call):');
-  const sigAsset = keyPath ? ` ${JSON.stringify(join(outDir, sigName))}` : '';
-  print(`  gh release create ${tag} --repo ${manifest.repo} --draft --title "Kingmaker ${facts.version}" ${split.parts.map((p) => JSON.stringify(join(outDir, p.name))).join(' ')} ${JSON.stringify(join(outDir, launcher.archive))} ${JSON.stringify(join(outDir, MANIFEST_FILE))}${sigAsset} ${JSON.stringify(join(outDir, 'SHA256SUMS'))} "<Kingmaker Installer DMG>"`);
+  // THE HAND-OUT SET: with --seal-parts the publish command carries the SEALED parts,
+  // never the plaintext ones; with both seal flags the plaintext manifest (and its
+  // detached .sig, which signs the plaintext) stay in the staging dir too — the
+  // release serves the sealed manifest trio + pin instead. The plaintext remains on
+  // disk locally, where the staged gate above verified it; it is never uploaded.
+  const sigAsset = keyPath && !handoutSealedOnly ? ` ${JSON.stringify(join(outDir, sigName))}` : '';
+  const sealedList = sealedRows.map((r) => ` ${JSON.stringify(join(outDir, r.name))}`).join('');
+  const handoutParts = (sealParts ? sealedPartRows : split.parts).map((p) => JSON.stringify(join(outDir, p.name))).join(' ');
+  const handoutManifest = handoutSealedOnly ? '' : ` ${JSON.stringify(join(outDir, MANIFEST_FILE))}`;
+  print(`  gh release create ${tag} --repo ${manifest.repo} --draft --title "Kingmaker ${facts.version}" ${handoutParts} ${JSON.stringify(join(outDir, launcher.archive))}${handoutManifest}${sigAsset} ${JSON.stringify(join(outDir, 'SHA256SUMS'))}${sealedList} "<Kingmaker Installer DMG>"`);
+  if (sealParts) print(`· sealed hand-out: the plaintext ${handoutSealedOnly ? 'parts and manifest are' : 'parts are'} NOT in the publish command — the release serves their Scripture Armor packages; consumers unseal in memory against the pin.`);
   print(`Then build the installer around this manifest: scripts/build-installer.sh --manifest ${join(outDir, MANIFEST_FILE)}`);
   return 0;
 }

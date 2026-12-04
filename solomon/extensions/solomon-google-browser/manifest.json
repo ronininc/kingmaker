@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Solomon Chrome Connector",
+  "version": "0.4.0",
+  "description": "Connect local Solomon to signed-in Google previews, web research in this Chrome profile, and optional Claude/ChatGPT website helpers.",
+  "permissions": [
+    "scripting",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://drive.google.com/*",
+    "https://calendar.google.com/*",
+    "https://claude.ai/*",
+    "https://chatgpt.com/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Solomon Chrome Connector"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:3001/*",
+        "http://localhost:3001/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6oXWjeSHz2bYqVPnYa5qIV0FmLOFDRwRWtGfZWmoyTqOMGTDXU+CvpPCNJQtRkmeUzGNgbbZsikWghB5aU1+21Mf5GUEo1C0LdkRUGOAB5j3LOgGcAH8XQ7Uaget7uQ0ZDI6Y0DzzdrzdtI64UutWq3vOMtf1X89UArSNC89ihOvNtbNbXhrmOnZOMpVzp6DuHWT0XTt+ohZz6e1N1T3c1pZ8+TwLTFEUEx9DvK6lXlvbTqNebrWm5QatcDiCYqtZqr/69Of23wYGObQIfOpm+WCB9EehyhSULa8X1zko8wZOXRbrRf/i0O5uBCGPzYoeMa1IOLpoKLQUsT4hYp5kwIDAQAB",
+  "icons": {
+    "128": "icon.png"
+  }
+}
