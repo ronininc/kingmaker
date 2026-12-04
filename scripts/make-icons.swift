@@ -1,10 +1,10 @@
 // Kingmaker app icons from the master jester lockup. The company marks use the Ronin crest.
 //   swift scripts/make-icons.swift            → writes every icon below (commit the results)
 //
-//   app/Resources/AppIcon.icns                Kingmaker.app: the jester on its black field
+//   app/Resources/AppIcon.icns                Kingmaker.app: the full README lockup
 //   app/Resources/MenuBarLogo.png (+@2x)      the menu bar mark: the crest's shield and eye, as a template image
 //   app/Resources/MenuBarOutline.png (+@2x)   the same shield as a thin outline (the RGB ring while listening)
-//   installer/Resources/InstallerIcon.icns    Kingmaker Installer.app: the same jester
+//   installer/Resources/InstallerIcon.icns    Kingmaker Installer.app: the same full lockup
 //   installer/Resources/RoninCrest.png        the crest for the installer window
 //
 // Only macOS's own frameworks and tools (CoreGraphics, ImageIO, iconutil): no Homebrew needed.
@@ -34,13 +34,12 @@ func writePNG(_ image: CGImage, _ url: URL) {
   guard CGImageDestinationFinalize(dest) else { fatalError("could not write \(url.path)") }
 }
 
-// The 1600 × 1600 master places the mark above the wordmark.
+// Scale the master square as a whole, including the wordmark and tagline.
 let jesterURL = root.appendingPathComponent(".github/kingmaker-logo.webp")
 guard let jesterSource = CGImageSourceCreateWithURL(jesterURL as CFURL, nil),
       let lockup = CGImageSourceCreateImageAtIndex(jesterSource, 0, nil),
-      lockup.width == 1600, lockup.height == 1600,
-      let jester = lockup.cropping(to: CGRect(x: 352, y: 352, width: 896, height: 896)) else {
-  fatalError("could not crop the 1600 × 1600 jester master at \(jesterURL.path)")
+      lockup.width == lockup.height else {
+  fatalError("could not read the square Kingmaker master at \(jesterURL.path)")
 }
 
 func shieldPath(in r: CGRect) -> CGPath {
@@ -114,8 +113,8 @@ func icns(_ master: CGImage, to url: URL) {
   guard p.terminationStatus == 0 else { fatalError("iconutil failed for \(url.path)") }
 }
 
-icns(jester, to: root.appendingPathComponent("app/Resources/AppIcon.icns"))
-icns(jester, to: root.appendingPathComponent("installer/Resources/InstallerIcon.icns"))
+icns(lockup, to: root.appendingPathComponent("app/Resources/AppIcon.icns"))
+icns(lockup, to: root.appendingPathComponent("installer/Resources/InstallerIcon.icns"))
 writePNG(menuBarMark(18), root.appendingPathComponent("app/Resources/MenuBarLogo.png"))
 writePNG(menuBarMark(36), root.appendingPathComponent("app/Resources/MenuBarLogo@2x.png"))
 writePNG(menuBarOutline(18), root.appendingPathComponent("app/Resources/MenuBarOutline.png"))
@@ -127,7 +126,7 @@ crestCtx.draw(crest, in: CGRect(x: 0, y: 0, width: crestCtx.width, height: crest
 writePNG(crestCtx.makeImage()!, root.appendingPathComponent("installer/Resources/RoninCrest.png"))
 if ProcessInfo.processInfo.environment["KINGMAKER_ICON_PREVIEW"] == "1" {
   for size in [32, 512, 1024] {
-    writePNG(scaled(jester, size), root.appendingPathComponent("dist/jester-icon-\(size).png"))
+    writePNG(scaled(lockup, size), root.appendingPathComponent("dist/jester-icon-\(size).png"))
   }
 }
 print("icons written under \(root.path)")
