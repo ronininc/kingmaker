@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Solomon launcher — start the desktop app from ANY terminal:   ./solomon   (or: path/to/TSS/solomon)
+#
+# A new macOS terminal may not have Homebrew (/opt/homebrew is not on the default PATH on Apple silicon) or the
+# keg-only node@24 that ./install.sh installed, and then `npm run desktop:run` fails with "command not found: npm".
+# This script puts them on PATH itself — no shell-profile edit needed — and then runs `npm run desktop:run` from the
+# repo it lives in. Extra arguments go to desktop:run (e.g. ./solomon --require-voice).
+# SOLOMON_BREW=<path to brew> / SOLOMON_BREW=none work as in install.sh.
+set -euo pipefail
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$DIR"
+
+BREW=""
+if [ -n "${SOLOMON_BREW:-}" ]; then
+  if [ "$SOLOMON_BREW" != "none" ]; then BREW="$SOLOMON_BREW"; fi
+else
+  for candidate in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$candidate" ]; then BREW="$candidate"; break; fi
+  done
+  if [ -z "$BREW" ] && command -v brew >/dev/null 2>&1; then BREW="$(command -v brew)"; fi
+fi
+if [ -n "$BREW" ] && [ -x "$BREW" ]; then eval "$("$BREW" shellenv)"; fi
+
+node_ok() {
+  command -v node >/dev/null 2>&1 && node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=13)?0:1)' >/dev/null 2>&1
+}
+# Same rule as install.sh: the Homebrew node@24 keg goes first only when the node already on PATH is missing/too old.
+if ! node_ok && [ -n "$BREW" ] && [ -x "$BREW" ]; then
+  keg="$("$BREW" --prefix node@24 2>/dev/null || true)/bin"
+  if [ -x "$keg/node" ]; then PATH="$keg:$PATH"; export PATH; hash -r; fi
+fi
+if ! node_ok; then
+  printf '\n\033[1;31m%s\033[0m\n' "Node 22.13+ was not found (Homebrew node@24 or another install). Run ./install.sh first (in $DIR)." >&2
+  exit 1
+fi
+if ! command -v npm >/dev/null 2>&1; then
+  printf '\n\033[1;31m%s\033[0m\n' "npm was not found next to node ($(command -v node)). Run ./install.sh first (in $DIR)." >&2
+  exit 1
+fi
+
+# The app reads only SOLOMON_OLLAMA_ENDPOINT: an Ollama set through OLLAMA_HOST is carried over the same way setup's
+# launch line does (scripts/fresh-clone-setup.mjs --print-launch-command).
+if [ -n "${OLLAMA_HOST:-}" ] && [ -z "${SOLOMON_OLLAMA_ENDPOINT:-}" ]; then
+  launch="$(node scripts/fresh-clone-setup.mjs --print-launch-command 2>/dev/null || true)"
+  case "$launch" in
+    SOLOMON_OLLAMA_ENDPOINT=*) export "${launch%% *}" ;;
+  esac
+fi
+
+if [ "$#" -gt 0 ]; then exec npm run desktop:run -- "$@"; fi
+exec npm run desktop:run

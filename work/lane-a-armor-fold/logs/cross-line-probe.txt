@@ -1,0 +1,4 @@
+BARE_KEY_REFUSED: v4 package requires the recipient identity (ML-KEM key) — a bare X25519 key cannot open it
+IDENTITY_OBJECT: unsealed ok, plaintext match = true
+MERGED_BLOCK_SEAL_REFUSED: wrap refused: this recipient has no ML-KEM-768 key (pre-v4 identity block). v4 never seals classical-only — have them re-share their identity block from an upgraded copy.
+MERGED_IDENTITY_DIR_PUBLIC_LOAD: loaded, kemPub present = true , signFp unchanged = true , sealFp unchanged = true

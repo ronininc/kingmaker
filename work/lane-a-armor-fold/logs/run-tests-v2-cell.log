@@ -1,0 +1,149 @@
+Scripture Armor v2 — Closure 2 acceptance battery
+
+[1] pass-verdict activation runs; stdout emission arrives as a registered package at the peer; return-match succeeds
+  PASS  echohash wraps into the activation store
+  PASS  first activation pends for the owner
+  PASS  activation completes
+  PASS  run exited 0
+  PASS  cell class is SOFT (source lane, this host)
+  PASS  staging destroyed after the run
+  PASS  emission registered at the peer daemon as an egress issuance of the digest bytes
+  PASS  emission package written on the sender side
+  PASS  return-match unwrap succeeds at the peer
+  PASS  returned bytes are the program's emitted digest
+
+[2] direct network attempt fails; the run completes; the shell is unaffected
+  PASS  cell log testifies the network attempt failed (no route)
+  PASS  no CONNECTED network attempt anywhere in the log
+  PASS  daemon healthy after the cell run
+
+[3] no plaintext on any persistent path during/after the run (incl. out/ + the store)
+  PASS  fixture bytes appear nowhere as a plaintext file in the host store
+  PASS  no staging residue under cells/
+
+[4] image read-only — self-modification fails inside the cell
+  PASS  trywrite wraps
+  PASS  image write FAILED inside the cell
+  PASS  sibling write FAILED inside the cell
+
+[5+10] scratch exists during the run and is gone after; sleeper overruns max_seconds ⇒ killed + destroyed
+  PASS  sleeper wraps
+  PASS  staging + scratch mount exist during the run
+  PASS  sleeper killed at the wall-clock cap
+  PASS  cell destroyed after the kill
+  PASS  staging path gone after destroy
+  PASS  activation record names the kill
+
+[6] tampered image (1 glyph flipped) ⇒ refusal + beacon, nothing boots
+  PASS  tampered presentation refused
+  PASS  beacon emitted for the tamper
+  PASS  no activation record was created for the tampered copy
+
+[7+8] grant written at first approval; second activation tap-free; revoke-grant ⇒ pends again
+  PASS  a grant stands on the echohash entry
+  PASS  second activation launches under the grant (no pend)
+  PASS  both runs are in the activations record
+  PASS  revoke-grant succeeds
+  PASS  after revoke, activation pends again
+  PASS  re-approved activation completes
+
+[9] egress-origin package ⇒ not-activatable
+  PASS  plain egress wrap succeeds
+  PASS  activation refused as not-activatable
+
+[13] emission to an unresolvable destination is dropped + logged; no alternate path
+  PASS  emitunk wraps
+  PASS  run completes despite the dead destination
+  PASS  the emission is recorded as dropped (unresolved-destination)
+  PASS  the drop is testified in the daemon log
+
+[11] emitted executables are NOT delivered — clean becomes a candidate behind scan+grant; critical is refused promotion
+  PASS  spawner-clean wraps
+  PASS  spawner-clean completes
+  PASS  exactly one candidate artifact recorded
+  PASS  candidate registered origin activation-store + candidate flag
+  PASS  candidate package held in candidates/ (not delivered anywhere)
+  PASS  candidate activation pends for its own grant
+  PASS  candidate runs after its grant
+  PASS  spawner-bad wraps (its hash is not yet listed)
+  PASS  spawner-bad itself completes
+  PASS  critical emission refused promotion (no candidate artifact)
+  PASS  no new registry candidate from the listed-hash program
+  PASS  promotion refusal testified
+
+[CAP] an agent in a cell keeps its capabilities: plugin load + CLI tools + governed egress
+  PASS  tooluser wraps
+  PASS  tooluser completes exit 0
+  PASS  plugin greeting + CLI outputs crossed as one governed emission
+  PASS  capability log testified by the daemon
+
+[15] max_instances 1 ⇒ a second concurrent activation is refused
+  PASS  sleeper (store C) wraps
+  PASS  first (short) activation completes and writes the grant
+  PASS  long run launched under the grant
+  PASS  second concurrent activation refused (activation-busy)
+
+[14] daemon killed mid-run ⇒ orphan reaped at lease expiry on next start
+  PASS  a live staging dir exists before the kill
+  PASS  marker carries the cell pid
+  PASS  the cell outlives its daemon (it is a real separate process)
+  PASS  orphan reap testified at next start
+  PASS  staging destroyed by the reaper
+  PASS  orphaned cell process is dead after the reap
+
+[13] binary activation: HARD required by default; SOFT only via a recorded owner tap
+  PASS  clean.bin wraps into the activation store
+  PASS  binary activation pends (no silent downgrade)
+  PASS  the pend names the downgrade + the SOFT substrate
+  PASS  approved downgrade runs in a SOFT cell
+  PASS  the record says downgraded: true
+  PASS  registry activation record carries the downgrade
+
+[D21] Tier-2 placement: HARD-cell-only + airlock-only egress; on a HARD-less host activation refuses (no downgrade exists)
+  PASS  bad.bin wraps under override (tier 2)
+  PASS  tier snapshot: tier 2, min_cell hard, egress airlock-only, downgrade forbidden
+  PASS  Tier-2 activation refuses on this host (HARD unavailable, downgrade forbidden)
+  PASS  no activation record exists for the refused Tier-2 run
+
+[D22b] per-access report re-verification at activation (tampered report ⇒ refusal before any cell)
+  PASS  tierprobe wraps
+  PASS  tampered report ⇒ activation refused (report-mismatch)
+  PASS  pristine report ⇒ activation proceeds
+  PASS  tier-1 fixture wraps (eval pattern, warn/high)
+  PASS  tier-1 fixture really is tier 1
+  PASS  tier-1 first activation completes (warn pends, owner approves)
+  PASS  tier-1 second activation re-verifies and refuses the tampered report
+
+[D11] v1-wrapped package presented for activation: classified untiered ⇒ refused
+  FAIL  v1 identity created — node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '/home/hatch/workspace/kingmaker-4.4/work/lane-a-armor-fold/folded/s
+  FAIL  v1 store trusts A — node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '/home/hatch/workspace/kingmaker-4.4/work/lane-a-armor-fold/folded/s
+  PASS  v1 issuance registered at the v2 daemon
+  FAIL  v1 issuance classifies UNTIERED (tier null) and non-activation origin — {"canary":"0ba9a06b-326d-4401-9b3d-1af465ee48be","digest":"cfc8e7669fa7653ad878ee8ac076cd34f28a4a21a259559640b22b2cfd028d09","digest_kind":"commit","registered_via":"local-self","registered_from":"9ce
+  FAIL  v1 package activation refused — {"ok":false,"error":"cannot read /tmp/sa2c-battery-WeXryI/echohash-v1.mjs.scripture"}
+  FAIL  nothing ran for the v1 package
+
+[D26] repo activation: untiered part ⇒ refusal naming the part; tiered repo activates whole
+  PASS  crafted untiered repo registered
+  PASS  untiered repo activation refused
+  PASS  the refusal NAMES the untiered part
+  PASS  repo wraps with --for-activation
+  PASS  tiered repo activation pends then completes
+  PASS  repo program ran with its sibling file staged
+
+[16] v1 regression — the full v1 suite is run separately (test/run-tests.mjs); it must stay 53/53.
+
+89/94 checks passed
+FAILURES:
+  - v1 identity created
+  - v1 store trusts A
+  - v1 issuance classifies UNTIERED (tier null) and non-activation origin
+  - v1 package activation refused
+  - nothing ran for the v1 package

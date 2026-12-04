@@ -1,0 +1,109 @@
+Scripture Armor v2 — Closure 1 acceptance battery
+
+[17] v1-suite-green (the 53 v1 checks, run in the v2 tree)
+  PASS  v1 suite fully green in the v2 tree
+
+[1] binary-critical (Ghidra lane)
+  PASS  bad.bin verdict is critical
+  PASS  bad.bin carries a critical sink-reachability (exec, non-literal)
+  PASS  bad.bin carries unbounded-copy findings
+  PASS  critical wrap refused by default (exit != 0, no package)
+  PASS  refusal wrote the sealed scan report beside the target
+  PASS  refused scan registered as a report-only issuance (linked by report_for)
+  PASS  no issuance exists for the refused target itself
+
+[2] binary-clean-control
+  PASS  clean.bin verdict is pass
+  PASS  clean.bin tier is 0
+  PASS  clean.bin has NO critical/high finding
+  PASS  clean.bin wraps
+  PASS  clean.bin unwraps byte-identical after approval
+
+[3] report-sealed-complete (digest recomputable from the report itself)
+  PASS  report plaintext parses as the canonical scan record
+  PASS  refused report is anchored by its own frame commitment (commit == HMAC(file key, plaintext))
+  PASS  report findings match the direct scan
+  PASS  wrapped target: scanDigestOf(report record) == target frame.scan_digest
+
+[4] frame-carries-scan (tamper-evident binding)
+  PASS  inspect prints scan verdict + tier + digest
+  PASS  flipping one armor glyph invalidates the signature
+
+[6] packed-confidence-caps-verdict
+  PASS  packed.bin analysis_confidence is low
+  PASS  packed.bin verdict capped at warn (never pass, never critical on this evidence)
+  PASS  packed.bin carries the static-analysis-limited finding
+
+[7] confidence-reported
+  PASS  clean scan reports confidence full
+
+[12] engine-missing-fails-closed
+  PASS  missing engine refuses the wrap naming the cause
+  PASS  nothing registered on engine-missing refusal
+
+[13] engine-timeout-fails-closed
+  PASS  engine timeout refuses as unscanned-engine-error
+
+[18] no-cleartext-residue
+  PASS  scan-work staging area is empty after pass/fail/timeout runs
+
+[14] source-critical-refused
+  PASS  evil.js verdict critical via source-composite (two independent highs)
+  PASS  evil.js wrap refused by default
+
+[15] data-no-scan
+  PASS  data file wraps with scan_verdict not-applicable
+  PASS  data file gets no report package
+  PASS  data file is tier 0
+  PASS  data wrap did not invoke the engine (fast)
+
+[16] exact-hash-critical
+  PASS  owner badhashes.txt hit makes even the clean binary critical
+
+[11] v1-package-unwraps (scan-missing classification)
+  FAIL  v1 identity created — node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '/home/hatch/workspace/kingmaker-4.4/w
+  FAIL  v1 store trusts the v2 recipient — node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '/home/hatch/workspace/kingmaker-4.4/work/lane-a-armor-fold/folded/scripture-a
+  FAIL  v1 package could be produced with the v1 tool — trust=1 wrap=1 node:internal/modules/cjs/loader:1568
+  throw err;
+  ^
+
+Error: Cannot find module '/home/hatch/workspace/kingmaker-4.4/work/lane-a-armor-fold/folded/scripture-a
+  DEFERRED(phase2)  v1-package activation-side classification (untiered => activation refusal) — LANDED in Phase 2: test/run-tests-v2-cell.mjs case D11 (v1 issuance classifies untiered at the v2 daemon; activation refused, nothing runs)
+
+[19] repo-tier-separation
+  PASS  repo wrap with typed OVERRIDE succeeds
+  PASS  repo registry: the bad part is tier 2, a clean part is tier 0
+  PASS  tier-2 part expiry is capped at 24h even in a 30d repo
+  PASS  tier-0 part keeps the 30d repo expiry
+  PASS  tier-2 part has a sealed scan report in reports/
+  PASS  registry tier-2 params snapshot is the heavier set (dual approval, hard cell, airlock-only, no downgrade)
+  DEFERRED(phase2)  [21] tier2-activation-placement (HARD-cell-only / airlock-only egress enforcement) — LANDED in Phase 2: test/run-tests-v2-cell.mjs case D21 — params snapshot asserted here; on a HARD-less host the Tier-2 activation refuses (downgrade forbidden), and airlock-only egress is enforced in the daemon egress handler for Tier-2 runs where a HARD substrate exists
+
+[20] tier2-dual-approval
+  PASS  tier-2 part: first approve returns stage 1 + confirmation code, does NOT unwrap
+  PASS  tier-2 part: wrong confirmation code refused
+  PASS  tier-2 part: second approve with the code unwraps byte-identical
+  PASS  tier-0 part in the same repo: single approval unwraps
+  PASS  pending carried the scan + tier notices for the tier-2 part
+
+[24] coverage-accounting
+  PASS  coverage repo wraps
+  PASS  symlink excluded with its reason named in the wrap output
+  PASS  real file wrapped, zero-byte file has no package (manifest-vouched)
+  PASS  verify passes on the accounted tree
+
+[25] unaccounted-package-detected
+  PASS  planted unlisted package FAILs verify, named
+
+[22] reseal-overdue-refusal + reseal + superseded beacon
+  PASS  tier-2 package wraps under a signed override
+  PASS  override is inside the signed frame (by/reason/at)
+  PASS  past-deadline tier-2 unwrap refused as reseal-overdue (normal purpose)

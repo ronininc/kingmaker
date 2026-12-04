@@ -1,0 +1,15 @@
+public armor.mjs export count: 60
+armor-native: armor.* used=['appendEstateEvent', 'armorDecode', 'createIdentity', 'fingerprintOfRaw', 'frameDigestKind', 'loadIdentity', 'openSealedFile', 'parsePublicBlock', 'parseScriptureFile', 'publicBlock', 'registerIssuances', 'sealPlaintext', 'unsealFileKey', 'verifyFrameSignature'] missing_in_public=[]
+armor-egress: armor.* used=['fingerprintOfRaw', 'loadIdentity', 'parsePublicBlock'] missing_in_public=[]
+armor-bridge: armor.* used=['appendEstateEvent'] missing_in_public=[]
+refit-net imports from armor.mjs: ['signPayload', 'verifyPayload', 'sha256Hex', 'fingerprintOfRaw'] missing_in_public: []
+folded armor tree unresolved relative imports: []
+folded/lib/armor-native.mjs -> ../scripture-armor/armor.mjs EXISTS
+folded/lib/armor-native.mjs -> ../scripture-armor/refit-net.mjs MISSING
+folded/lib/armor-egress.mjs -> ../scripture-armor/
+//        refit-net.mjs MISSING
+folded/lib/armor-egress.mjs -> ./armor-native.mjs EXISTS
+folded/lib/armor-egress.mjs -> ./armor-native.mjs EXISTS
+folded/lib/armor-egress.mjs -> ../scripture-armor/refit-net.mjs MISSING
+folded/surface/kernel/armor-bridge.mjs -> ../../scripture-armor/armor.mjs EXISTS
+folded/surface/kernel/armor-bridge.mjs -> ../../lib/armor-native.mjs EXISTS
