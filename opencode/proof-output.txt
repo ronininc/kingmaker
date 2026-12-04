@@ -1,0 +1,12 @@
+$ sh opencode/stage-payload-into-store.sh ~/workspace/opencode-brain-library-2026-11-14/payload /tmp/km452-oc-store-21665 macos-arm64
+staged tool:opencode@macos-arm64 -> /tmp/km452-oc-store-21665/opencode/macos-arm64/opencode-1.19.5-macos-arm64.zip.part-aa (64240911 bytes, sha256 83fdcb03dd0a310db4e8a3b2547514c1859cbb3a230fbc6a368759fd66f3fe75 verified)
+$ sh opencode/stage-payload-into-store.sh ~/workspace/opencode-brain-library-2026-11-14/payload /tmp/km452-oc-store-21665 linux-x64
+staged tool:opencode@linux-x64 -> /tmp/km452-oc-store-21665/opencode/linux-x64/opencode-1.19.5-linux-x64.zip.part-aa (79621983 bytes, sha256 66601f47909a1e08ca7c59db8cb9d6a5e3c85cf892d6c185d9d058fdd28331f5 verified)
+$ node opencode/prove-payload-source.mjs <engine unit> /tmp/km452-oc-store-21665
+A empty store (fresh install): tool sources registered: (none)
+A empty store (fresh install): download threw: brain-library-access: unknown library item "tool:opencode@macos-arm64"
+B staged store (this fix): tool sources registered: tool:opencode@linux-x64, tool:opencode@macos-arm64
+B staged store (this fix): download OK — 64240911 bytes at /tmp/km452-oc-proof-Q9fj9F/store/tool-opencode-macos-arm64-c37ca3dae69d8440.resident
+B staged store (this fix): assembled sha256 83fdcb03dd0a310db4e8a3b2547514c1859cbb3a230fbc6a368759fd66f3fe75 == catalog pin 83fdcb03dd0a310db4e8a3b2547514c1859cbb3a230fbc6a368759fd66f3fe75: true
+VERDICT: empty-store reproduces the defect: true | staged store pulls + hash-verifies: true
+proof exit=0

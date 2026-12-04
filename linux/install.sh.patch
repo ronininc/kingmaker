@@ -1,0 +1,66 @@
+--- a/packaging2/linux/install.sh
++++ b/packaging2/linux/install.sh
+@@ -1,8 +1,12 @@
+ #!/bin/sh
+-# Kingmaker Engine — Linux installer (4.3: engine + surfaces).
++# Kingmaker Engine — Linux installer (4.3: engine + surfaces; 4.5.2 PATH fix).
+ # Idempotent: safe to run again. Installs into "$HOME/.local/share/kingmaker-engine"
+ # (override with KINGMAKER_ENGINE_HOME), links `kingmaker` and `kingmaker-shell`
+-# into "$HOME/.local/bin".
++# into "$HOME/.local/bin", and — 4.5.2 — integrates "$HOME/.local/bin" into the
++# owner's shell profiles (marker block in ~/.profile, ~/.bashrc, and ~/.zshrc
++# when present or zsh is the login shell) so a FRESH shell resolves `kingmaker`.
++# Before 4.5.2 the installer only printed a note when the installer's own PATH
++# lacked the bindir, and a fresh interactive shell still could not find the CLI.
+ # Everything is bundled and hash-verified: the Node 24 runtime, the engine's
+ # dependencies (prebuilt from the shipped lockfile), Ghidra 12.2 and a
+ # Temurin 25 JDK for Scripture Armor's scan engine, the Electron shell
+@@ -292,14 +296,47 @@
+ fi
+ 
+ # --- launchers on PATH -----------------------------------------------------------
++# KINGMAKER-PATH-STEP-BEGIN — 4.5.2: this whole block is the PATH step. The test
++# harness (pkg-work/linux/test-path-step.sh) extracts exactly the text between
++# the BEGIN/END markers and runs it in a sandbox HOME, so keep the block
++# self-contained: it may use only $dest, $bindir and $HOME.
+ mkdir -p "$bindir"
+ ln -sf "$dest/kingmaker" "$bindir/kingmaker"
+ ln -sf "$dest/kingmaker-shell" "$bindir/kingmaker-shell"
+ chmod +x "$dest/kingmaker" "$dest/kingmaker-shell" "$dest/engine/bin/kingmaker" 2>/dev/null || true
++export PATH="$bindir:$PATH"
++# Shell-profile integration: a symlink in ~/.local/bin only helps a shell whose
++# PATH already contains it. Stock Ubuntu/Debian ~/.profile adds it at LOGIN when
++# the directory exists, but interactive non-login bash reads ~/.bashrc (which
++# does not add it), and zsh/fish never add it. Add one idempotent, marker-fenced
++# block to each profile a fresh shell actually reads; re-runs change nothing.
++km_path_marker='# >>> kingmaker PATH (installer) >>>'
++km_path_line='case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
++km_path_add() { # km_path_add <profile-file> <create:0|1>
++  km_f="$1"
++  if [ ! -f "$km_f" ] && [ "$2" != "1" ]; then return 0; fi
++  if [ -f "$km_f" ] && grep -qF "$km_path_marker" "$km_f" 2>/dev/null; then return 0; fi
++  {
++    printf '%s\n' "$km_path_marker"
++    printf '%s\n' "$km_path_line"
++    printf '%s\n' '# <<< kingmaker PATH (installer) <<<'
++  } >> "$km_f" || echo "  warning: could not update $km_f — add $bindir to your PATH by hand" >&2
++}
++# All four are written unconditionally: each file is read by exactly one shell
++# family, so a file for a shell the owner does not use today is inert, and the
++# CLI stays on PATH if they switch shells later. zsh reads ~/.zprofile (login)
++# and ~/.zshrc (interactive) — never ~/.profile; bash reads ~/.profile or
++# ~/.bash_profile (login) and ~/.bashrc (interactive).
++km_path_add "$HOME/.profile" 1
++km_path_add "$HOME/.bashrc" 1
++km_path_add "$HOME/.zprofile" 1
++km_path_add "$HOME/.zshrc" 1
++km_path_add "$HOME/.bash_profile" 1
+ case ":$PATH:" in
+-  *":$bindir:"*) ;;
++  *":$bindir:"*) echo "  path: $bindir is on PATH (this shell, and fresh shells via your profiles)" ;;
+   *) echo "  note: add $bindir to your PATH:  export PATH=\"$bindir:\$PATH\"" ;;
+ esac
++# KINGMAKER-PATH-STEP-END
+ 
+ echo "✓ installed — engine + Scripture Armor + surfaces."
+ echo "  engine:  $("$dest/node/bin/node" --version) runtime, doctor: kingmaker doctor"

@@ -1,0 +1,66 @@
+== extracted PATH step: 41 lines from linux/install.sh ==
+# KINGMAKER-PATH-STEP-BEGIN — 4.5.2: this whole block is the PATH step. The test
+# harness (pkg-work/linux/test-path-step.sh) extracts exactly the text between
+# the BEGIN/END markers and runs it in a sandbox HOME, so keep the block
+# self-contained: it may use only $dest, $bindir and $HOME.
+mkdir -p "$bindir"
+ln -sf "$dest/kingmaker" "$bindir/kingmaker"
+ln -sf "$dest/kingmaker-shell" "$bindir/kingmaker-shell"
+chmod +x "$dest/kingmaker" "$dest/kingmaker-shell" "$dest/engine/bin/kingmaker" 2>/dev/null || true
+export PATH="$bindir:$PATH"
+# Shell-profile integration: a symlink in ~/.local/bin only helps a shell whose
+# PATH already contains it. Stock Ubuntu/Debian ~/.profile adds it at LOGIN when
+# the directory exists, but interactive non-login bash reads ~/.bashrc (which
+# does not add it), and zsh/fish never add it. Add one idempotent, marker-fenced
+# block to each profile a fresh shell actually reads; re-runs change nothing.
+km_path_marker='# >>> kingmaker PATH (installer) >>>'
+km_path_line='case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
+km_path_add() { # km_path_add <profile-file> <create:0|1>
+  km_f="$1"
+  if [ ! -f "$km_f" ] && [ "$2" != "1" ]; then return 0; fi
+  if [ -f "$km_f" ] && grep -qF "$km_path_marker" "$km_f" 2>/dev/null; then return 0; fi
+  {
+    printf '%s\n' "$km_path_marker"
+    printf '%s\n' "$km_path_line"
+    printf '%s\n' '# <<< kingmaker PATH (installer) <<<'
+  } >> "$km_f" || echo "  warning: could not update $km_f — add $bindir to your PATH by hand" >&2
+}
+# All four are written unconditionally: each file is read by exactly one shell
+# family, so a file for a shell the owner does not use today is inert, and the
+# CLI stays on PATH if they switch shells later. zsh reads ~/.zprofile (login)
+# and ~/.zshrc (interactive) — never ~/.profile; bash reads ~/.profile or
+# ~/.bash_profile (login) and ~/.bashrc (interactive).
+km_path_add "$HOME/.profile" 1
+km_path_add "$HOME/.bashrc" 1
+km_path_add "$HOME/.zprofile" 1
+km_path_add "$HOME/.zshrc" 1
+km_path_add "$HOME/.bash_profile" 1
+case ":$PATH:" in
+  *":$bindir:"*) echo "  path: $bindir is on PATH (this shell, and fresh shells via your profiles)" ;;
+  *) echo "  note: add $bindir to your PATH:  export PATH=\"$bindir:\$PATH\"" ;;
+esac
+# KINGMAKER-PATH-STEP-END
+== run 1 (PATH deliberately lacks ~/.local/bin) ==
+  path: /tmp/km452-path-test-0lGwLQ/home/.local/bin is on PATH (this shell, and fresh shells via your profiles)
+== run 2 (idempotency) ==
+  path: /tmp/km452-path-test-0lGwLQ/home/.local/bin is on PATH (this shell, and fresh shells via your profiles)
+== marker count per profile (must be 1 each) ==
+.profile: 1
+.bashrc: 1
+total 0
+lrwxrwxrwx 1 root root 42 Nov 15 08:04 kingmaker -> /tmp/km452-path-test-0lGwLQ/dest/kingmaker
+lrwxrwxrwx 1 root root 48 Nov 15 08:04 kingmaker-shell -> /tmp/km452-path-test-0lGwLQ/dest/kingmaker-shell
+== fresh shells (clean env, HOME=sandbox) ==
+-- bash login --
+/tmp/km452-path-test-0lGwLQ/home/.local/bin/kingmaker
+kingmaker stub 4.5.2-path-test
+-- bash interactive --
+/tmp/km452-path-test-0lGwLQ/home/.local/bin/kingmaker
+kingmaker stub 4.5.2-path-test
+-- zsh login --
+/tmp/km452-path-test-0lGwLQ/home/.local/bin/kingmaker
+kingmaker stub 4.5.2-path-test
+-- zsh interactive (after one more step run with SHELL=zsh: extra idempotency pass) --
+/tmp/km452-path-test-0lGwLQ/home/.local/bin/kingmaker
+kingmaker stub 4.5.2-path-test
+== ALL FRESH SHELLS RESOLVED kingmaker ==
