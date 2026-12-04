@@ -1,0 +1,90 @@
+Scripture Armor v2 — Phase 4 red-team regression battery
+
+[S1] FIX 1 — the requester socket holds no owner power
+  PASS  untrusted signer registration refused at the recipient daemon
+  PASS  the untrusted package was never recorded
+  PASS  unsigned socket register refused (register-unauthenticated)
+  PASS  the forged entry does not exist
+  PASS  peer-signed activation-store registration refused per-entry
+  PASS  signed registration claiming another sender refused
+  PASS  legitimate wrap registers (sender-signed)
+  PASS  the entry records its provenance (sender-signed)
+  PASS  presentation pends with truthful provenance
+  PASS  requester-socket approve refused (owner-channel-required)
+  PASS  requester-socket revoke refused (owner-channel-required)
+  PASS  requester-socket revoke-grant refused (owner-channel-required)
+  PASS  requester-socket clear-anomaly refused (owner-channel-required)
+  PASS  requester-socket supersede refused (owner-channel-required)
+  PASS  requester-socket accept-terms refused (owner-channel-required)
+  PASS  requester-socket mesh-sync refused (owner-channel-required)
+  PASS  requester-socket estate-status refused (owner-channel-required)
+  PASS  public status leaks no fingerprints, estate view, or canary lists
+  PASS  owner status carries the full view
+  PASS  owner socket without the token refused
+  PASS  owner socket with a wrong token refused
+  PASS  owner approval unwraps byte-identical
+  PASS  owner-channel registration accepted
+  PASS  owner-registered package pends with owner provenance and unwraps
+
+[S2] FIX 1 — the stage-2 code never rides a socket
+  PASS  composite-critical source wraps at Tier 2 under a signed override
+  PASS  Tier-2 presentation pends for DUAL approval
+  PASS  stage 1 records; the response carries NO confirm code
+  PASS  the code sits in a 0600 owner-channel state file
+  PASS  wrong code refused (dual-confirm-mismatch)
+  PASS  even the RIGHT code is refused on the requester channel
+  PASS  owner stage 2 with the out-of-band code unwraps byte-identical
+
+[S3] FIX 1 rider — socket placement and owner channel modes
+  PASS  owner directory is 0700
+  PASS  owner socket is 0600
+  PASS  owner token file is 0600
+  PASS  requester socket is 0600
+  PASS  a socket path in a shared directory is refused at serve time
+
+[S4] FIX 3 — no offline oracle on the sealed frame; legacy frames stay coherent
+  PASS  PIN wraps
+  PASS  the frame is v4 and carries no sha256 field
+  PASS  the commitment is not the plaintext hash
+  PASS  offline brute force over all 10,000 PINs confirms NOTHING from the artifact
+  PASS  two wraps of the same low-entropy plaintext share no digest (unlinkable)
+  PASS  the v4 PIN package still return-matches and unwraps for its owner
+  PASS  v1 side set up
+  PASS  the v1 frame carries the raw plaintext hash (legacy exposure, named)
+  PASS  the legacy v1 package return-matches and unwraps at the v2 daemon
+
+[S5] FIX 2 — the red team escape payload, re-attempted
+  PASS  escape payload wraps into the activation store (it scans pass/Tier 0 — like the red team’s)
+  PASS  the cell ran the payload to completion
+  PASS  inside the cell the store is UNREACHABLE (no identity read, direct or derived)
+  PASS  inside the cell, writes outside scratch fail (store + cell root)
+  PASS  no file was written into the daemon store on the host
+  PASS  legitimate in-cell capability intact (image readable, scratch writable)
+
+51 passed, 0 failed (part 1: FIX 1/2/3 core)
+
+[S6] FIX 4 — the airlock judges content, not clothing
+  PASS  dock session opens for the evasion cases
+  PASS  shell payload in .mjs clothing is caught by SHELL rules and quarantined (critical)
+  PASS  the shell quarantine raised the airlock-scan beacon
+  PASS  keyword-less Python eval/os.system composes to critical and is quarantined
+  PASS  bare subprocess shell=True crosses (if at all) as WARN — never pass, never data
+
+[S7] FIX 5 — the freshness gate fires, in both directions
+  PASS  the freshness subject scans composite-critical (Tier 2)
+  PASS  the scan digest is timestamp-free (a re-scan can reproduce it)
+  PASS  a Tier-2 package whose bound report is 2 h old (bound: 1 h) refuses scan-stale
+  PASS  a fresh Tier-2 report passes the freshness gate (then refuses cell-unavailable, NOT scan-stale)
+
+[S8] FIX 6 — captured mesh documents die on schedule
+  PASS  mesh registration flows (through the tee)
+  PASS  the captured document is a signed register doc with at+nonce
+  PASS  the mesh-registered package opens at the peer
+  PASS  in-window verbatim replay returns the cached ok (idempotent retry)
+  PASS  the replay inserted nothing twice
+  PASS  the replay did NOT resurrect consumption (re-presentation beacon-refuses replay-consumed)
+  PASS  out-of-window verbatim replay refuses mesh-stale
+  PASS  a re-signed doc with a stale at refuses mesh-stale (freshness precedes dispatch)
+
+TOTAL: 68 passed, 0 failed
+ALL PHASE-4 REGRESSION CHECKS PASSED

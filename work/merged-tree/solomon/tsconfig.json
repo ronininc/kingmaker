@@ -1,0 +1,8 @@
+{
+  // tsx picks one tsconfig per process, found from the working directory. Every tests/*/run.ts runs from the repo
+  // root, so without this file the app's .tsx compiled with esbuild's classic JSX (React.createElement against a
+  // global React the components never import) and a rendered Machine component crashed with "React is not defined".
+  // This makes app/src compile from the repo root exactly as app/tsconfig.json (and Vite) compile it.
+  "extends": "./app/tsconfig.json",
+  "include": ["app/src"]
+}

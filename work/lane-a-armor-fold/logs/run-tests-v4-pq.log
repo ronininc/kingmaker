@@ -1,0 +1,25 @@
+PASS  identity carries ML-KEM-768 + ML-DSA-65 keypairs
+PASS  PQ fingerprints are 64-hex sha256
+PASS  public block carries kem_pub + mldsa_pub
+PASS  garbage PQ material in a public block is refused
+PASS  package header is SCRIPTURE-ARMOR v4
+PASS  frame v=4 with kem block + mldsa identity inside the signed fields
+PASS  kem_ct is a real ML-KEM-768 ciphertext (1088 bytes)
+PASS  dual signature verifies (Ed25519 + ML-DSA-65)
+PASS  hybrid unseal recovers the file key; plaintext round-trips byte-for-byte
+PASS  commitment verifies against the recovered key
+PASS  tampered ML-KEM ciphertext: signature refuses it
+PASS  tampered ML-KEM ciphertext: unseal fails even ignoring the signature
+PASS  stripped KEM block: unseal refuses as a downgrade — downgrade refused: v4 frame is missing its ML-KEM block
+PASS  stripped ML-DSA signature: frame does not verify
+PASS  wrong identity cannot unseal (hybrid key does not reconstruct)
+PASS  bare X25519 key cannot open a v4 package
+PASS  sealing to a pre-v4 (classical-only) peer is refused, never silently downgraded
+PASS  legacy v3 frame signature verifies
+PASS  legacy v3 package still opens byte-for-byte
+PASS  pre-v4 identity auto-migrates: PQ keys added in place
+PASS  migration preserves the seal fingerprint (trust + registry untouched)
+PASS  migrated identity opens v4 packages
+
+22/22 checks passed
+ALL V4 PQ TESTS PASSED

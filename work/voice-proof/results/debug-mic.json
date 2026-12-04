@@ -1,0 +1,29 @@
+{
+  "failedRequests": [
+    "404 http://127.0.0.1:8943/favicon.ico"
+  ],
+  "log": [
+    "[server] voice-proof server on http://127.0.0.1:8943 (state: /home/hatch/workspace/kingmaker-4.4/work/voice-proof/state)",
+    "probe: {\"hasGUM\":true,\"hasMR\":true,\"gum\":\"ok\",\"tracks\":[{\"kind\":\"audio\",\"label\":\"Fake Default Audio Input\",\"state\":\"live\"}],\"record\":{\"state\":\"inactive\",\"mimeType\":\"audio/webm;codecs=opus\",\"chunks\":[44460]}}",
+    "[console] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[console] warn: No available adapters.",
+    "[console] debug: Calling wllamaStart...",
+    "[console] debug: Loading model...",
+    "voice[0]: VOICE — EAR LOADING · SPEECH IDLE · loading the ear — whisper-tiny.en, in-tab",
+    "voice[1]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[2]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "[console] error: fileReadResponse failed, terminating worker: NotReadableError: The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.",
+    "voice[3]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[4]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[5]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[6]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[7]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[8]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[9]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[10]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[11]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[12]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[13]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm",
+    "voice[14]: VOICE — EAR READY · SPEECH IDLE · the ear is loaded — whisper-tiny.en, in-tab, Wasm"
+  ]
+}

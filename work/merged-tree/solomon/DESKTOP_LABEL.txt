@@ -1,0 +1,5 @@
+﻿GREEN LABEL
+Solomon development/testing duplicate.
+Use this for controlled demo, development, and testing work.
+Ronin Operator Console is intentionally excluded.
+Local secrets were not copied.

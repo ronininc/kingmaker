@@ -1,0 +1,26 @@
+PASS  setup: paired identities created and trusted
+PASS  fix1: wraps with the daemon down queue in the outbox
+PASS  fix1: recipient daemon up
+PASS  fix1: unregistered package still beacons never-issued (testimony unchanged)
+PASS  fix1: signature-valid package from an enrolled peer is recorded as a recovery candidate — {"ok":true,"recovery_candidates":[{"id":"700cba1a-761e-4c56-93e6-8e9e9ca1083d","canary":"33478c24-9069-4148-b535-36b74fe6d97f","file":"/tmp/sa-gemini-XK9Rvi/lost-one.txt.scripture","out":"recovered.tx
+PASS  fix1: tampered package (bad frame signature) earns NO recovery candidate
+PASS  fix1: owner approval registers the derived issuance and opens the package — {"ok":true,"approved":"700cba1a-761e-4c56-93e6-8e9e9ca1083d","recovered":"33478c24-9069-4148-b535-36b74fe6d97f","state":"unwrapped","out":"/tmp/sa-gemini-XK9Rvi/outB/recovered.txt","digest":"292148f794ec30cc7b3b5e903c514539782b53ad632c0f3524e419093beffe7b","canary":"33478c24-9069-4148-b535-36b74fe6d97f"}
+PASS  fix1: registry shows the recovery (registered_via owner-recovery, return consumed)
+PASS  fix2: owner channel still answers during a requester connection flood
+PASS  fix2: flood excess is shed and counted on the owner status — shed=6
+PASS  fix2: per-connection frame flood is shed and counted too — shed 6 -> 7
+PASS  fix3: external registry edit is picked up via mtime (no restart, no stale read) — issued 1 -> 0
+PASS  fix3: re-registration restores the count (and heals the store) — issued=1 integrity=ok
+PASS  fix5: a tampered registry refuses the presentation with the precise store-integrity error
+PASS  fix5: the tamper is testified in the daemon log
+PASS  fix4: tampered RESTORE-INFO refuses the restore with the scale-mismatch error — error: restore scale mismatch: approval prompt declared 8 files / 45 bytes, sealed manifest declares 3 files / 45 bytes — refusing (nothing consumed; fix RESTORE-INFO.json and re-run)
+PASS  fix4: the refusal did NOT burn the manifest return (returned_at still null)
+PASS  fix4: sidecar fixed, retry SUCCEEDS and restores byte-for-byte — done: 3/3 files restored byte-for-byte under /tmp/sa-gemini-XK9Rvi/restored-good
+PASS  fix5: tampered identity.json fails closed on load with the precise error — store-integrity: identity.json failed its integrity check (HMAC mismatch) — the identity store was altered outside the armor; refusing to load it
+PASS  fix5: swapped peer key in addressbook.json fails closed on load — store-integrity: addressbook.json key material failed its integrity check (HMAC mismatch) — a trusted key was altered outside the armor; refusing to load the address book
+PASS  fix5: routing fields (daemon_socket) sit OUTSIDE the tag by design and load fine
+PASS  fix6: legacy stores migrate in place — tags appear on all three stores
+PASS  fix6: migration preserves seal/sign fingerprints and trust contents
+
+23/23 checks passed
+ALL GEMINI-FIX TESTS PASSED
