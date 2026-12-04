@@ -1,0 +1,23 @@
+PASS  merged identity has NO PQ fields
+PASS  v2 identity carries kem+mldsa
+PASS  merged seal emits v3 header
+PASS  merged opens its own v3 (bare sealPriv, merged signature)
+PASS  v2 loadIdentity migrates merged identity in place (kem_pub now on disk)
+PASS  migration preserves seal fingerprint — fp=f2bb29aea674b398…
+PASS  v2 opens merged v3 package with migrated FULL identity
+PASS  v2 opens merged v3 package with BARE sealPriv (legacy path)
+PASS  v2 verifyFrameSignature accepts merged v3 (single Ed25519)
+PASS  v2 seal emits v4 header + kem_ct 1088B + sig_pq
+PASS  v2 opens its own v4 (full identity)
+PASS  merged parseScriptureFile REFUSES v4 package — missing SCRIPTURE-ARMOR v1/v2/v3 header
+PASS  merged verifyFrameSignature on v4 frame (parsed manually) is n/a — canonical fields differ — merged canonicalFrame has no V4 list; v4 fields dropped => sign data differs
+PASS  v2 sealPlaintext to merged-style peer {seal_pub only} THROWS — wrap refused: this recipient has no ML-KEM-768 key (pre-v4 identity block). v4 never seals classical-only — ha
+PASS  v2 sealPlaintext to full identity object (v2-vaultd pattern, peer=id) works
+PASS  v2 unseal of v4 with BARE sealPriv (merged call pattern) THROWS — v4 package requires the recipient identity (ML-KEM key) — a bare X25519 key cannot open it
+PASS  v2 sealPlaintext with sender lacking ML-DSA material THROWS — No key provided to sign
+PASS  v4 frame with kem_ct stripped: unseal refuses as downgrade — downgrade refused: v4 frame is missing its ML-KEM block
+PASS  v4 frame with sig_pq stripped: verifyFrameSignature=false
+PASS  v4 frame relabelled v=3: dual-sig check skipped by version gate BUT canonical/HKDF mismatch => open fails
+SIZE  v3 package=948 chars  v4 package=9675 chars  delta=8727 chars (kem_ct 1088B + mldsa pub/sig DER in frame JSON)
+
+20/20 checks passed

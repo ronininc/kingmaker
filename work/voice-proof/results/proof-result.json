@@ -1,0 +1,94 @@
+{
+  "env": "VM floor — headless Chromium (SwiftShader, no WebGPU adapter), 2 vCPU",
+  "steps": {
+    "manifest": {
+      "schema": "kingmaker.light-voice/1",
+      "stt": "onnx-community/whisper-tiny.en",
+      "tts": "onnx-community/Kokoro-82M-v1.0-ONNX",
+      "voice": "af_heart",
+      "bundleFiles": 15,
+      "pinnedFiles": 12,
+      "artifactSha256": "67248f33b110e42568101d2f63ee43062384419f9ac8bbdfc1fd2e5dc716d1bf"
+    },
+    "phaseASeat": "BROWSER SEAT — READY · Qwen3-0.6B-Q4_K_M loaded in-tab in 6316 ms (Wasm)",
+    "phaseAVoiceLine": "VOICE — EAR IDLE · SPEECH IDLE · the ear is installed — it loads on the first mic press",
+    "synthMs": 25678,
+    "synthAudioSec": 3.5,
+    "loopMs": 6604,
+    "loopTranscript": "Write one sentence about a taco truck in Phoenix.",
+    "loopWer": {
+      "wer": 0,
+      "refWords": 9,
+      "hypWords": 9
+    },
+    "phaseAHeap": 136714723,
+    "phaseBSeat": "BROWSER SEAT — READY · Qwen3-0.6B-Q4_K_M loaded in-tab in 5661 ms (Wasm)",
+    "spokenAskMs": 84184,
+    "spokenCard": "ASK 1 · 02:47:11 · BROWSER SEAT · VOICE · DONEQ Write one sentence about a taco truck in Phoenix.\"In Phoenix, where the heat turns the city into a taco heaven, the bustling taco trucks offer a taste of culture and community.\"SpeakStageAnsweredSeatbrowserLanewrite · by ruleModelQwen3-0.6B-Q4_K_MRoute4 msQueued16 msTurn69906 msFirst token3776 msGenerated tokens26Decode0.4 tok/sWebGPUno — WasmSOURCE — browser seat self-report",
+    "spokenCardParts": {
+      "head": "ASK 1 · 02:47:11 · BROWSER SEAT · VOICE · DONE",
+      "q": "Q Write one sentence about a taco truck in Phoenix.",
+      "a": "\"In Phoenix, where the heat turns the city into a taco heaven, the bustling taco trucks offer a taste of culture and community.\""
+    },
+    "spokenTranscript": "Write one sentence about a taco truck in Phoenix.",
+    "spokenWer": {
+      "wer": 0,
+      "refWords": 9,
+      "hypWords": 9
+    },
+    "heapAfterTrio": 30935513,
+    "trioSecondAsk": "ASK 2 · 02:48:23 · BROWSER SEAT · DONEQ write one short sentence about a lighthouse keeper in MaineA lighthouse keeper in Maine’s rugged cliffs, guiding ships to safety with steady vigilance.SpeakStageAnsweredSeatbrowserLanewrite · by ruleM",
+    "heapFinal": 31840724,
+    "speechCardSurface": "voice",
+    "speakMs": 37455,
+    "speech": {
+      "state": {
+        "ear": "idle",
+        "earModel": "idle",
+        "capture": null,
+        "speech": "done",
+        "detail": "the answer was spoken",
+        "sttAvailable": true,
+        "ttsAvailable": true,
+        "lastSpeech": {
+          "askId": "ask_h4QxRyiMHwp0",
+          "scheduled": 1,
+          "capped": false,
+          "words": 23,
+          "sentences": 1,
+          "totalSentences": 1
+        }
+      }
+    },
+    "phaseCManifest": {
+      "stt": null,
+      "tts": null
+    },
+    "phaseCFailedCard": "ASK 1 · 02:49:59 · UNPLACED · VOICE · FAILEDQ (spoken ask — no transcript was produced)FAILED — transcription: the speech-to-text model (whisper-tiny.en) is not installed on this device (no voice models in the light voice store)StageFailedSOURCE — voice module self-report — the failure happened in the tab, before any transcript existed",
+    "phaseCRecorded": [
+      {
+        "surface": "voice",
+        "text": null,
+        "error": "transcription: the speech-to-text model (whisper-tiny.en) is not installed on this device (no voice models in the light voice store)"
+      }
+    ]
+  },
+  "externalRequests": [],
+  "console": [
+    "[server 8941] voice-proof server on http://127.0.0.1:8941 (state: /home/hatch/workspace/kingmaker-4.4/work/voice-proof/state)",
+    "manifest: {\"schema\":\"kingmaker.light-voice/1\",\"stt\":\"onnx-community/whisper-tiny.en\",\"tts\":\"onnx-community/Kokoro-82M-v1.0-ONNX\",\"voice\":\"af_heart\",\"bundleFiles\":15,\"pinnedFiles\":12,\"artifactSha256\":\"67248f33b110e42568101d2f63ee43062384419f9ac8bbdfc1fd2e5dc716d1bf\"}",
+    "A seat: BROWSER SEAT — READY · Qwen3-0.6B-Q4_K_M loaded in-tab in 6316 ms (Wasm)",
+    "A voice: VOICE — EAR IDLE · SPEECH IDLE · the ear is installed — it loads on the first mic press",
+    "A synth: 25678 ms → 3.5 s of audio",
+    "A closed loop: \"Write one sentence about a taco truck in Phoenix.\" WER 0 in 6604 ms",
+    "B seat: BROWSER SEAT — READY · Qwen3-0.6B-Q4_K_M loaded in-tab in 5661 ms (Wasm)",
+    "B listening after 2074 ms (ear loaded while the ask is spoken)",
+    "B spoken ask done in 84184 ms; card: ASK 1 · 02:47:11 · BROWSER SEAT · VOICE · DONEQ Write one sentence about a taco truck in Phoenix.\"In Phoenix, where the heat turns the city into a taco heaven, the bustling taco trucks offer a taste of culture and community.\"SpeakStageAnswe",
+    "B trio: second ask answered; heap 30935513 → 31840724",
+    "B speech (voice card): {\"state\":{\"ear\":\"idle\",\"earModel\":\"idle\",\"capture\":null,\"speech\":\"done\",\"detail\":\"the answer was spoken\",\"sttAvailable\":true,\"ttsAvailable\":true,\"lastSpeech\":{\"askId\":\"ask_h4QxRyiMHwp0\",\"scheduled\":1,\"capped\":false,\"words\":23,\"sentences\":1,\"totalSentences\":1}}",
+    "[server 8942] voice-proof server on http://127.0.0.1:8942 (state: /home/hatch/workspace/kingmaker-4.4/work/voice-proof/state2)",
+    "C failed card: ASK 1 · 02:49:59 · UNPLACED · VOICE · FAILEDQ (spoken ask — no transcript was produced)FAILED — transcription: the speech-to-text model (whisper-tiny.en) is not installed on this device (no voice mode",
+    "C recorded server-side: [{\"surface\":\"voice\",\"text\":null,\"error\":\"transcription: the speech-to-text model (whisper-tiny.en) is not installed on this device (no voice models in the light voice store)\"}]"
+  ],
+  "ok": true
+}

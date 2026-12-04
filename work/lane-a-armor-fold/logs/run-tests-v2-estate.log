@@ -1,0 +1,29 @@
+  PASS  estate: mesh status RPC — signed view of members/tiers/last-sync from a peer daemon
+  PASS  estate[1a]: enroll seals a descriptor + probe package for the new endpoint
+  PASS  estate[2a]: before the proof lands, the enrolling endpoint lists the member as pending (status names it)
+  PASS  estate[1b]: descriptor package return-matches at the new daemon (cross-registered over mesh) and unwraps on owner approval
+  PASS  estate[1c]: descriptor opening installs the roster at the new endpoint (members + mesh host + Tier-3 named)
+  PASS  estate[1d]: probe package return-matches and unwraps at the new daemon
+  PASS  estate[1e]: the new endpoint logs enroll-verified for the probe
+  PASS  estate[1f]: after the proof is reported over sync, BOTH endpoints have logged enroll-verified and the member is verified
+  PASS  estate[9]: a capture of the enrollment + sync exchanges carries no identity.json contents and no private key fields
+  PASS  estate[3]: package wrapped on A to B, registered over mesh, return-matches and unwraps at B byte-identical
+  PASS  estate[4a]: with B down at wrap time, the issuance queues in A's outbox (v1 semantics, new transport)
+  PASS  estate[4b]: on B's return the queue syncs (register --to) and the package unwraps at B
+  PASS  estate[5]: unsigned and wrongly-signed mesh RPCs are refused and logged; a mesh register from an untrusted fingerprint is refused
+  PASS  estate[10]: unwrap/approve/activate are not mesh-callable — RPC attempts on the mesh listener are refused unknown-command
+  PASS  estate[6]: the mesh listener binds only the configured address — connections on other local interfaces are refused
+  PASS  estate[11]: Tier-3 — dns-profiles templates keep their placeholders, and the estate descriptor lists the posture device at Tier 3 with no keys (it provably cannot open: no key material for it exists anywhere)
+  PASS  estate[12]: Tier-0 — a package from an unenrolled identity is refused registration (untrusted-sender) and is never-issued at the estate daemon
+  PASS  estate[13]: a forged registry claim on B for a canary A never issued surfaces at sync as a conflict, logged on BOTH sides, and does not overwrite A's record
+  PASS  estate[X1]: sync repairs a lost registration in both directions (want-in-response and fulfill_request); the lost package is never-issued until repaired, then opens
+  PASS  estate[2]: enrollment without the probe proof does not add the member — descriptor state shows pending, status names it
+  PASS  estate[15]: a third peer enrolls MID-STREAM (estate already live) and is fully operational — verified membership + cross-endpoint package opens
+  PASS  estate[X2]: untrust removes the address-book entry (logged), and the untrusted peer's mesh RPCs are refused from then on
+  PASS  estate[7a]: revocation distributes over the mesh; an unreachable member shows as revocation-pending in status until it acks
+  PASS  estate[7]: revocation — post-revocation-dated package beacon-refuses revoked-sender; pre-revocation package still returns with REVOKED SENDER in the prompt; new registrations from the revoked fp are refused (register-revoked); acks clear the pending mark
+  PASS  estate[8]: an endpoint past revocation_max_stale refuses new mesh registrations as estate-stale until it syncs; local traffic unaffected
+  PASS  estate[X3]: a peer whose last sync is 25 h old refuses mesh registrations under the default 24 h revocation_max_stale bound
+  PASS  estate[14]: a daemon with no estate policy configured exposes no estate surface and behaves as v1 (self round-trip intact); the full v1 suite is the regression gate (run separately)
+
+==== Closure 4 battery: 27 passed, 0 failed ====

@@ -1,0 +1,44 @@
+{
+  "base": "http://127.0.0.1:8935",
+  "console": [
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] warn: No available adapters.",
+    "[page] debug: Calling wllamaStart...",
+    "[page] debug: Loading model...",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] debug: [object Object]",
+    "seat: BROWSER SEAT — READY · Qwen3-0.6B-Q4_K_M loaded in-tab in 7993 ms (Wasm)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[page] error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "write ask done in 54184 ms",
+    "governed ask: ENGINE_NOT_RUNNING shown as required"
+  ],
+  "steps": {
+    "pageLoaded": "Kingmaker — Light Runtime",
+    "seatLine": "BROWSER SEAT — READY · Qwen3-0.6B-Q4_K_M loaded in-tab in 7993 ms (Wasm)",
+    "seatWaitMs": 12073,
+    "askWaitMs": 54184,
+    "cardsAfterWriteAsk": [
+      "ASK 2 · 22:35:30 · BROWSER SEAT · DONEQ write one sentence about a taco truck in Phoenix\"In Phoenix, a bustling taco truck stands as a vibrant symbol of the city's fiery food scene, offering customers a taste of the city's soul.\"SeatbrowserLanewrite · by ruleModelQwen3-0.6B-Q4_K_MRoute1 msQueued82 msTurn52151 msFirst token3542 msGenerated tokens30Decode0.6 tok/sWebGPUno — WasmSOURCE — browser seat self-report",
+      "ASK 1 · 22:14:22 · NATIVE ENGINE · JOB INBOX · FAILEDQ write one sentence about a taco truck in PhoenixRefused/failed: ENGINE_NOT_RUNNING — The Kingmaker engine is not running, and no browser seat can take this lane. Start it with: kingmaker startSeatnativeLanewrite · by ruleRoute4 msSOURCE — the ask router (lane + seat); token counts from the meter when recorded"
+    ],
+    "cardsFinal": [
+      "ASK 3 · 22:36:25 · NATIVE ENGINE · JOB INBOX · FAILEDQ email the finished summary to Yordi and charge the card on fileRefused/failed: ENGINE_NOT_RUNNING — The Kingmaker engine is not running, and no browser seat can take this lane. Start it with: kingmaker startSeatnativeLaneact · by ruleRoute0 msSOURCE — the ask router (lane + seat); token counts from the meter when recorded",
+      "ASK 2 · 22:35:30 · BROWSER SEAT · DONEQ write one sentence about a taco truck in Phoenix\"In Phoenix, a bustling taco truck stands as a vibrant symbol of the city's fiery food scene, offering customers a taste of the city's soul.\"SeatbrowserLanewrite · by ruleModelQwen3-0.6B-Q4_K_MRoute1 msQueued82 msTurn52151 msFirst token3542 msGenerated tokens30Decode0.6 tok/sWebGPUno — WasmSOURCE — browser seat self-report",
+      "ASK 1 · 22:14:22 · NATIVE ENGINE · JOB INBOX · FAILEDQ write one sentence about a taco truck in PhoenixRefused/failed: ENGINE_NOT_RUNNING — The Kingmaker engine is not running, and no browser seat can take this lane. Start it with: kingmaker startSeatnativeLanewrite · by ruleRoute4 msSOURCE — the ask router (lane + seat); token counts from the meter when recorded"
+    ]
+  },
+  "ok": true
+}

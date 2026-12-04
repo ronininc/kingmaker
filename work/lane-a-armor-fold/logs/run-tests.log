@@ -1,0 +1,57 @@
+test dir: /tmp/scripture-armor-test-OXVZ1R
+PASS  identities created (A, B, C)
+PASS  trust recorded (A->B, A->C, B->A)
+PASS  fixture built — 7 files incl. 10 MiB big.bin, binary blob, empty file, empty dir
+PASS  vaultd (identity B) serving
+PASS  wrap-repo exits 0 — files:    7 (10497035 bytes) in 8 packages
+PASS  MANIFEST.scripture written
+PASS  big.bin split into 3 chunk packages
+PASS  wrap-repo registers its issuances with the daemon — registered: 10 issuance(s) recorded with the vault daemon (wrap-repo)
+PASS  manifest package signature VALID (inspect)
+PASS  verify clean tree exits 0 — verify: 6 file(s) OK, 0 failure(s)
+PASS  verify reports big.bin OK in 3 parts
+PASS  verify tampered tree exits 1
+PASS  verify names tampered file as FAIL — FAIL  src/app.js  src/app.js.part0000.scripture: signature INVALID
+PASS  single wrap to C exits 0
+PASS  daemon B refuses package sealed to C — {"ok":false,"error":"recipient-mismatch: this package was not sealed to this copy"}
+PASS  single-file roundtrip byte-identical — approvals used: 1, daemon said unwrapped: true
+PASS  registry recorded the issuance and consumed it on return — canary 70d74395… returned_at set, registry mode 0600
+PASS  replay of a consumed package is a beacon refusal (replay-consumed) — {"ok":false,"error":"beacon: replay-consumed","beacon":true,"reason_class":"replay-consumed","canary":"70d74395-fac7-4355-8a1c-feed7e7f4b1f","sha256":null,"returned_at":"2026-10-26T18:43:06.977Z"}
+PASS  unwrap-repo exits 0 — done: 7/7 files restored byte-for-byte under /tmp/scripture-armor-test-OXVZ1R/restored
+PASS  every package individually owner-approved — 9 approvals for 1 manifest + 8 parts
+PASS  restored tree byte-for-byte identical — 7/7 files, hashes compared per file
+PASS  empty file restored
+PASS  empty dir restored
+PASS  daemon log testifies (refusal + unwraps recorded) — 10 unwrapped entries
+PASS  pending entry shows sender sign fingerprint + registry status — sender 6e2e959b5679… status issued-by-this-machine
+PASS  double-approve and approve-with-no-pending are refused and logged
+PASS  honest expired package is refused as expired (registry matched first) — {"ok":false,"error":"expired"}
+PASS  A1 re-signed expiry extension is a beacon refusal (expiry-mismatch), never unwrapped — {"ok":false,"error":"beacon: expiry-mismatch","beacon":true,"reason_class":"expiry-mismatch","canary":"01902afd-24c3-4ffa-ac64-1e8712806643","sha256":null,"expected_expiry":"2020-01-01T00:00:00.000Z"}
+PASS  edited content digest + re-signed frame is a beacon refusal (hash-mismatch) — {"ok":false,"error":"beacon: hash-mismatch","beacon":true,"reason_class":"hash-mismatch","canary":"fd381070-e8ee-47ad-a729-f95e88a90f6b","sha256":null,"expected_digest":"15e9586696262bb23ab4372bf5f840707c4aaa52e558523f29bf3fac8664ec87"}
+PASS  inspect beacons on signature-invalid (stderr + beacon.log)
+PASS  daemon down at wrap time: issuance queued in the outbox, never silently skipped
+PASS  A2 never-issued package is a beacon refusal (never-issued), not a routine approval — {"ok":false,"error":"beacon: never-issued","beacon":true,"reason_class":"never-issued","canary":"444b43fc-d531-4cd6-8416-a55c95cd7047","sha256":null}
+PASS  outbox syncs on next daemon contact (register flushes the queue) — registered: 1 issuance(s) recorded with the vault daemon (register)
+PASS  synced package then unwraps normally, byte-identical
+PASS  registry persists across restart: consumed stays consumed, issued stays issuable
+PASS  F1 concurrent double-presentation: the second beacon-refuses replay-claimed, never pends a twin — {"ok":false,"error":"beacon: replay-claimed","beacon":true,"reason_class":"replay-claimed","canary":"d43aa013-3658-4e48-8f40-2cd1a4ad59d3","sha256":null,"claimed_pending":"17fc5f30-743a-4758-ab6b-07a10cd0bc17","claimed_at":"2026-10-26T18:43:35.016Z"}
+PASS  F1 the live pending holds the registry claim (claim.id == pending id, not yet returned)
+PASS  F1 approve-both attempt: exactly one output is ever produced; the second approval is refused; entry consumed, claim cleared — 1 output(s) in the daemon out dir
+PASS  F1 claim released when the requester goes away unapproved: re-presentation pends and unwraps byte-identical
+PASS  F1 claim released on window expiry (not consumed): re-presentation pends normally — {"ok":true,"state":"pending-approval","id":"855b05d2-bc54-4078-b0f4-70d11616c1f2","canary":"d11dea7e-9c9f-44c2-9f07-7817cd9a5f59","digest":"2732e456aa51a6f1098e988906945f4338d2b3381a48fa2c035c46510fca3b70","window_s":1,"sender_sign_fp":"6e2e959b5679a1260fdd038db5732ab781d5fad2cbe8f5d2c8e8cd3ca9045434","registry_status":"issued-by-this-machine","provenance":{"via":"sender-signed","from":"6e2e959b5679a1260fdd038db5732ab781d5fad2cbe8f5d2c8e8cd3ca9045434"},"context":null,"tier":0,"notices":["scan: verdict not-applicable (report digest bc267f7f90f4c8e3…)","armor tier 0"],"approvals_required":1,"note":"owner approval required: vaultd.mjs approve"}
+PASS  oversized unterminated frame: connection dropped, daemon alive, abuse logged
+PASS  approve-after-window refused; the request died on schedule
+PASS  B3 manifest modes masked to 0o777 on restore (setuid planted file comes back 0755) — restored mode 0755
+PASS  wrap-repo writes the RESTORE-INFO scale sidecar
+PASS  B2 restore refuses to cross a symlink component; nothing escapes — error: restore path crosses a symlink at linkdir — refusing
+PASS  B4 part.package escaping the wrapped tree is refused before any read — error: manifest part escapes the wrapped tree: ../outside-pkgs/loot.part0000.scripture
+PASS  manifest count mismatch aborts the restore before anything is written — error: manifest count mismatch: declares 999 files / 1 parts / 14 bytes, contains 1 files / 1 parts / 14 bytes
+PASS  C flood: restore scale (file count + bytes) is stated in the manifest approval prompt — manifest verification (verify-open does not consume; this approval also arms the manifest's return): repo-manifest restore: 20000 files, 0 bytes, 0 packages (declared by RESTORE-INFO.json; verified against the sealed manifest once opened)
+PASS  C flood: 20,000 zero-byte files restore only under that informed single approval — 20000 files restored, 1 approval(s), exit 0
+PASS  trust refuses garbage blocks and fake key material (G) — garbage exit 1, fake-key exit 1
+PASS  identity store permissions: dir 0700, identity/registry/log/out files 0600
+PASS  dns mobileconfig parses (plistlib); DoH endpoint is the marked placeholder
+PASS  every dns profile carries the operator placeholder; no production address anywhere — 5 files scanned
+
+53/53 checks passed
+ALL TESTS PASSED
