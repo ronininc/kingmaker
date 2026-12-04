@@ -1,0 +1,10 @@
+{
+  "estate-relay": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6ImtvQ0VkUDRacFpMSjd2NzZYSGV4T2k3bTJCNEhsTXdHYnVJSDhBMWxLM2siLCJzaWduX3B1YiI6Ijc4UWR3QnNodGdKZXhvLWZfem5hY21RckxVWkZjdlRfS3A1ZnpodldGRkkiLCJsYWJlbCI6ImVzdGF0ZS1yZWxheSJ9",
+    "endpoint": "http://127.0.0.1:19712/"
+  },
+  "198.19.0.2": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6Im1hRFNpdGVhSWx1R1RhWFRucVE5SHpQblpCNFBMTHNFdl9ud0w0SDdwbWMiLCJzaWduX3B1YiI6IkVXcGtXSWlUVFRwUS1xMmhNTnp0TWl1TWQwX0hFN2hLNU9EeXlmSGlkNGMiLCJsYWJlbCI6ImV4dC1wZWVyIn0=",
+    "endpoint": "http://198.19.0.2:19714/"
+  }
+}

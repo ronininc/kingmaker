@@ -1,0 +1,23 @@
+# Solomon runtime, headless, as a user service (a Linux desktop that also runs the window app).
+# Install: cp to ~/.config/systemd/user/solomon.service; systemctl --user daemon-reload;
+#          systemctl --user enable --now solomon; loginctl enable-linger "$USER"   (start at boot)
+# It shares the desktop app's profile (~/.config/solomon-desktop/runtime). Quit the window app first:
+# both cannot hold port 3001.
+[Unit]
+Description=Solomon runtime (headless, user)
+After=network-online.target
+
+[Service]
+Type=exec
+EnvironmentFile=-%h/.config/solomon/solomon.env
+ExecStart=/opt/Solomon/resources/linux/solomon-server
+ExecStartPost=/opt/Solomon/resources/linux/solomon-server --wait-healthy 300
+TimeoutStartSec=330
+Restart=always
+RestartSec=5
+RestartPreventExitStatus=78
+KillMode=mixed
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

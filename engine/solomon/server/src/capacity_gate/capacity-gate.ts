@@ -1,0 +1,8 @@
+import type { CapacityDecision } from '../evidence_engine/evidence-model.js';
+export interface CapacityGateInput { requestedWork: string; owner?: string; resourcesRequired?: string[]; resourcesAvailable?: string[]; currentBottlenecks?: string[]; demandRisk?: 'low'|'medium'|'high'; }
+export interface CapacityGateResult { can_fulfill_now: boolean; owner: string; resources_required: string[]; resources_available: string[]; bottlenecks: string[]; creates_unfulfillable_demand: boolean; decision: CapacityDecision; feasible_alternative: string; explanation: string; }
+export function evaluateCapacityGate(input: CapacityGateInput): CapacityGateResult {
+ const req=input.resourcesRequired?.filter(Boolean)??[]; const avail=new Set(input.resourcesAvailable??[]); const missing=req.filter(r=>!avail.has(r)); const bottlenecks=input.currentBottlenecks?.filter(Boolean)??[]; const risky=input.demandRisk==='high';
+ const can=missing.length===0 && bottlenecks.length===0 && !risky; const decision:CapacityDecision=can?'proceed':risky?'reroute':bottlenecks.length?'defer':'defer';
+ return {can_fulfill_now:can, owner:input.owner||'operator', resources_required:req, resources_available:[...avail], bottlenecks, creates_unfulfillable_demand:risky||missing.length>0, decision, feasible_alternative:can?`Proceed with ${input.requestedWork}.`:'Defer broad execution; perform the smallest validation or preparation step that removes the top bottleneck.', explanation:can?'Capacity is available for the requested work.':'Capacity is constrained, so Solomon must not blindly generate demand or implementation work.'};
+}

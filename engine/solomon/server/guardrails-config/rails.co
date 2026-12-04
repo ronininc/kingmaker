@@ -1,0 +1,17 @@
+# Solomon guardrail flows (Colang 1.0). These define SHADOW semantic self-checks.
+# They classify only; they never mutate Solomon mission state, evidence, or authority.
+
+define flow solomon self check input
+  $allowed = execute self_check_input
+  if not $allowed
+    bot refuse to respond
+    stop
+
+define flow solomon self check output
+  $allowed = execute self_check_output
+  if not $allowed
+    bot refuse to respond
+    stop
+
+define bot refuse to respond
+  "This request was flagged by the semantic guardrail (shadow)."

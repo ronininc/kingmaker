@@ -1,0 +1,1 @@
+{"ts":"2026-10-25T17:11:33.098Z","at":"2026-10-25T17:11:33.098Z","kind":"beacon","event":"package-replay","canary":"3c677457-b093-40bc-9296-16230394175b","sender_sign_fp":"719c78b9b8f276fe0f1f4b856061f2426acfc1b6ad31565403e27f691ea26305","detail":"request canary was already served once — verbatim re-send refused before execution"}
