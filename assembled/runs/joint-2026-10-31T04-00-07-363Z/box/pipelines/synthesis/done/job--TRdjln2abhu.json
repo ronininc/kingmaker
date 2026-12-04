@@ -1,0 +1,17 @@
+{
+  "schema": "kingmaker.box/job/1",
+  "id": "job--TRdjln2abhu",
+  "pipelines": [
+    "intake",
+    "synthesis"
+  ],
+  "action": null,
+  "via": "submit_job",
+  "queuedAt": 1793419207452,
+  "state": "done",
+  "stage": 1,
+  "claimedBy": "synthesis-daemon",
+  "conclusions": [
+    "synthesis consumed 4 conclusions from intake"
+  ]
+}

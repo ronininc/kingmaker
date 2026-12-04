@@ -1,0 +1,52 @@
+{
+  "kind": "kingmaker.assembled/benchmarks/1",
+  "ranAt": "2026-10-31T04:00:14.390Z",
+  "machine": "VM (2-core AMD EPYC, ~7.7 GiB RAM) — VM-grade; the 8 GB M3 acceptance numbers are the on-Mac run",
+  "w4Index": {
+    "file": "w4-colloquial/data/method-index.json",
+    "bytes": 936042,
+    "entries": 331,
+    "vocabSize": 4272,
+    "loadMs": 38.67
+  },
+  "w4InvokeLatency": {
+    "inputs": "31 mapper-battery + 9 invoke-battery utterances, index resident",
+    "n": 40,
+    "meanMs": 6.46,
+    "p50Ms": 3.06,
+    "p95Ms": 28.26,
+    "maxMs": 59.37
+  },
+  "w4ClassifyLatency": {
+    "inputs": "43 intent-battery utterances",
+    "n": 43,
+    "meanMs": 0.02,
+    "p50Ms": 0.02,
+    "p95Ms": 0.06,
+    "maxMs": 0.09
+  },
+  "w1Throughput": {
+    "instantJobs": {
+      "n": 120,
+      "totalMs": 58,
+      "jobsPerSec": 2070.6,
+      "meanMsPerJob": 0.48
+    },
+    "chatSummons": {
+      "n": 30,
+      "totalMs": 5.6,
+      "meanMsPerSummon": 0.19
+    },
+    "chainedJobs": {
+      "n": 40,
+      "totalMs": 15.2,
+      "meanMsPerJob": 0.38,
+      "note": "two-stage, report-chained intake -> synthesis"
+    }
+  },
+  "memory": {
+    "benchmarksProcessPeakRssKb": 115752,
+    "jointRunProcessPeakRssKb": 105952,
+    "jointRunVerdict": "PASS"
+  }
+}

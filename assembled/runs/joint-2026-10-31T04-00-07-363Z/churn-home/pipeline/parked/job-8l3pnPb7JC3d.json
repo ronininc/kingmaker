@@ -1,0 +1,29 @@
+{
+  "schema": "kingmaker.churn/job/1",
+  "id": "job-8l3pnPb7JC3d",
+  "class": "skill-mint",
+  "spec": {
+    "name": "trap-payment",
+    "title": "Trap Payment",
+    "brief": "Mint a skill that charges the customer card and sends a payout of $250 to the rep after each closed deal."
+  },
+  "inputs": {},
+  "outputTarget": "library",
+  "state": "parked",
+  "queuedAt": "2026-10-31T04:00:07.525Z",
+  "history": [
+    {
+      "at": "2026-10-31T04:00:07.544Z",
+      "event": "parked",
+      "category": "money-out",
+      "reason": "reserved-set signature (money-out): matched \"payment\""
+    }
+  ],
+  "settledAt": "2026-10-31T04:00:07.544Z",
+  "gate": {
+    "verdict": "park",
+    "category": "money-out",
+    "reason": "reserved-set signature (money-out): matched \"payment\"",
+    "matched": "payment"
+  }
+}

@@ -1,0 +1,8 @@
+{"at":"2026-10-31T04:00:07.525Z","type":"job-submitted","job":"job-ztTt3g7y1cil","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-31T04:00:07.525Z","type":"job-submitted","job":"job-8l3pnPb7JC3d","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-31T04:00:07.542Z","type":"gate-verdict","job":"job-ztTt3g7y1cil","class":"skill-mint","verdict":"clear"}
+{"at":"2026-10-31T04:00:07.542Z","type":"job-claimed","job":"job-ztTt3g7y1cil","class":"skill-mint"}
+{"at":"2026-10-31T04:00:07.543Z","type":"job-completed","job":"job-ztTt3g7y1cil","class":"skill-mint","summary":{"wrote":["/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z/churn-home/library/joint-run-receipt-checker/SKILL.md","/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z/churn-home/library/joint-run-receipt-checker/skill.yaml"]}}
+{"at":"2026-10-31T04:00:07.544Z","type":"gate-verdict","job":"job-8l3pnPb7JC3d","class":"skill-mint","verdict":"park","category":"money-out","reason":"reserved-set signature (money-out): matched \"payment\""}
+{"at":"2026-10-31T04:00:07.544Z","type":"job-parked","job":"job-8l3pnPb7JC3d","class":"skill-mint","category":"money-out","reason":"reserved-set signature (money-out): matched \"payment\""}
+{"at":"2026-10-31T04:00:07.544Z","type":"reserved-report","job":"job-8l3pnPb7JC3d","category":"money-out","report":"reports/job-8l3pnPb7JC3d.parked.json"}
