@@ -1,0 +1,14 @@
+{
+ "step": "build-index",
+ "ok": true,
+ "builtAt": "2026-10-30T04:33:38.667Z",
+ "counts": {
+  "system-skill": 56,
+  "custom-skill": 17,
+  "agent256": 256,
+  "weights-hunter": 2
+ },
+ "total": 331,
+ "vocabSize": 4272,
+ "indexFile": "data/method-index.json"
+}

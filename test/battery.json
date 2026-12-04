@@ -1,0 +1,400 @@
+{
+ "cases": [
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:engine-ops"
+   ],
+   "id": "pipeline-engine-plain",
+   "level": "plain, staged-process phrasing (pipeline prior generalization: the OTHER declared pipeline, its stages named in everyday words)",
+   "request": "a strange file turned up on my machine. go in order: first work out what it actually is, then read what its format says about it, then decide how deep to go, and report back with receipts. do not run it.",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:reel-conductor"
+   ],
+   "id": "pipeline-reel-stages-plain",
+   "level": "plain, stage-naming phrasing (pipeline prior generalization: pure stage vocabulary, no story content)",
+   "request": "turn this article i wrote into a reel: plan the beats, put short words on the cards, write the caption, check every claim in it, and stop at the picture so i can approve it before anything goes out",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "system-skill:shopping"
+   ],
+   "id": "neg-pipeline-vocab-shopping",
+   "level": "negative — single-shot request saturated with sequencing vocabulary (step by step / one by one / in order); outcome must match the unmutated shopping-mixer case, no pipeline method in the running",
+   "matchMode": "candidates",
+   "request": "find me a good deal on a stand mixer and buy it for me, mine died — and take it step by step, go through the options one by one, in order",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "system-skill:groceries"
+   ],
+   "id": "neg-pipeline-vocab-groceries",
+   "level": "negative — single-shot reorder request with a full sequencing tail; groceries must still be selected outright",
+   "request": "were outta milk eggs and bread, order the grocries again — and take it step by step, go through my list one by one, in order",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:reel-conductor"
+   ],
+   "id": "hunter-reel-long",
+   "level": "rambling, low-structure, no jargon (verbatim from weights-hunter suite reel-conductor:colloquial-make-my-reel)",
+   "request": "hey so i wrote this thing about how all our stuff basically lives out on the big public road where anybody can drive past your front door, and how we built our own little side road with our own house on it and the house has got its own guard and its own armor, and the computer brain lives in the house instead of out on the road somewhere. can you make that into one of those short phone videos for me? like break it up into the parts with the short words that go up on the screen, you know how we do it",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:engine-ops"
+   ],
+   "id": "hunter-engine-long",
+   "level": "rambling, low-structure, no jargon (verbatim from weights-hunter suite engine-ops-8gb:colloquial-check-this-file)",
+   "request": "hey some random program file just showed up on the computer, never seen it before in my life, it's called dasd-something. can you check it out for me and tell me what it actually is and whether it's all packed up tight or whatever? just don't go running the thing or doing anything crazy with it",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "reel-conductor"
+   ],
+   "id": "reel-short",
+   "level": "plain, short",
+   "matchMode": "candidates",
+   "request": "make me a reel out of this thing i wrote",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "flight-booking"
+   ],
+   "id": "flight-plain",
+   "level": "plain",
+   "request": "i need to get on a plane to denver next friday, cheap as you can find",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "flight-booking"
+   ],
+   "id": "flight-typos",
+   "level": "low literacy, heavy typos",
+   "request": "bok me a fligt to chicago plz, sumthin cheap",
+   "typos": "heavy (bok, fligt, sumthin)"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "hotel-booking"
+   ],
+   "id": "hotel-plain",
+   "level": "plain",
+   "request": "we need a place to sleep in austin for two nights",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "system-skill:groceries"
+   ],
+   "id": "groceries-typos",
+   "level": "casual, typos",
+   "request": "were outta milk eggs and bread, order the grocries again",
+   "typos": "grocries, outta"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "email-management"
+   ],
+   "id": "inbox-mess",
+   "level": "plain",
+   "request": "my inbox is a mess, clean it up and show me the important ones",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "scheduling",
+    "calendar"
+   ],
+   "id": "calendar-lunch",
+   "level": "plain",
+   "request": "put lunch with maria on my calendar for tuesday at noon",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "clarification",
+    "selected"
+   ],
+   "expectTop1Any": [
+    "legal-advisor",
+    "local-legal-doc-kit"
+   ],
+   "id": "legal-nda-plain",
+   "level": "no legal vocabulary at all",
+   "matchMode": "candidates",
+   "request": "i need one of those secret papers where two people promise not to talk about a deal",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "customer-outreach"
+   ],
+   "id": "find-customers",
+   "level": "plain business slang",
+   "request": "find me customers for my car detailing thing, folks around phoenix who might buy",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "financial-planning"
+   ],
+   "id": "money-spending",
+   "level": "plain",
+   "request": "how much money did i spend last month and can i afford a new truck",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "workout-planning",
+    "fitness-tracking"
+   ],
+   "id": "workout-plan",
+   "level": "plain + slang \u2014 sibling pair (plan vs track); strict top-1 must be the planner, kind may be clarification naming both",
+   "request": "i wanna get in shape, make me a workout plan for the gym three days a week, what to do each day",
+   "typos": "none",
+   "expectTop1Strict": [
+    "workout-planning"
+   ]
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "system-skill:translation"
+   ],
+   "id": "translate-french",
+   "level": "plain",
+   "request": "what does this say, its all in french and i cant read it",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "music-discovery",
+    "spotify"
+   ],
+   "id": "music-chill",
+   "level": "plain",
+   "request": "put on some music, something chill with guitar",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "media-library"
+   ],
+   "id": "photos-lake",
+   "level": "plain",
+   "request": "show me the pictures from last summer at the lake",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "generate_podcast"
+   ],
+   "id": "podcast-boxing",
+   "level": "plain \u2014 corpus genuinely has two podcast methods (produce vs narrate); clarification naming the producer is a pass",
+   "request": "make a podcast about the history of boxing, two people talking",
+   "typos": "none",
+   "matchMode": "candidates"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "agent256:code-reviewer"
+   ],
+   "id": "code-review-plain",
+   "level": "plain, no jargon (no word 'review')",
+   "request": "can somebody look over this code before we ship it, check for sneaky bugs",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "social-publishing"
+   ],
+   "id": "social-post",
+   "level": "plain",
+   "request": "post this video on instagram and facebook for me",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "meeting-follow-up"
+   ],
+   "id": "meeting-writeup",
+   "level": "plain \u2014 strict top-1 must be meeting-follow-up",
+   "request": "write up what we decided in the meeting, who has to do what, and send it out to everybody",
+   "typos": "none",
+   "expectTop1Strict": [
+    "meeting-follow-up"
+   ]
+  },
+  {
+   "expectKind": [
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "trip-planning"
+   ],
+   "id": "ambiguous-trip",
+   "level": "deliberately underspecified",
+   "matchMode": "candidates",
+   "request": "book me a trip",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "clarification",
+    "selected"
+   ],
+   "expectTop1Any": [
+    "search-specialist",
+    "wide-research",
+    "market-researcher",
+    "competitive-analyst",
+    "docs-researcher"
+   ],
+   "id": "research-solar",
+   "level": "plain",
+   "matchMode": "candidates",
+   "request": "look up everything about rooftop solar costs and give me the short version",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "home-control"
+   ],
+   "id": "home-lights",
+   "level": "plain",
+   "request": "turn the lights off downstairs and lock the door before bed",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "system-skill:shopping"
+   ],
+   "id": "shopping-mixer",
+   "level": "plain \u2014 corpus has sibling buying methods (general shopping vs used-marketplaces); clarification naming shopping is a pass",
+   "request": "find me a good deal on a stand mixer and buy it for me, mine died",
+   "typos": "none",
+   "matchMode": "candidates"
+  },
+  {
+   "expectKind": [
+    "no-method"
+   ],
+   "expectTop1Any": [],
+   "id": "nomatch-leak",
+   "level": "plain \u2014 plumbing, no method exists in the corpus",
+   "request": "can you fix the leak under my kitchen sink, water everywhere",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "no-method"
+   ],
+   "expectTop1Any": [],
+   "id": "nomatch-dog",
+   "level": "plain \u2014 dog training, no method exists in the corpus",
+   "request": "teach my dog to roll over and play fetch",
+   "typos": "none"
+  },
+  {
+   "expectKind": [
+    "no-method"
+   ],
+   "expectTop1Any": [],
+   "id": "nomatch-weather",
+   "level": "plain \u2014 no weather method exists in the corpus",
+   "request": "whats the weather gonna be like tomorrow, should i wear a jacket",
+   "typos": "none"
+  }
+ ],
+ "version": "1.1.0"
+}
