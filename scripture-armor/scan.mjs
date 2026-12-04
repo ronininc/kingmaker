@@ -26,9 +26,33 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { attachExplanation } from './finding-explain.mjs';
 
-export const SCAN_RULES_VERSION = 'scan-rules/1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+
+// ---------------------------------------------------------------------------
+// Detector rule pack (Shield-Builder B4) — the scan stage's detector core
+// (source packs, content sniffs, binary sink/category tables, verdict
+// weights, composite sets, tier defaults) lives in versioned DATA at
+// shield-packs/scan-rules-pack.json, loaded here. The pack's
+// rules_version IS the scan-rules lineage: it joins every record's
+// engine.rules field, so each corpus record stays attributable to the
+// exact rule set that produced it. A missing, corrupt, or
+// version-mismatched pack is a hard failure at load — the scanner never
+// runs on silently improvised detectors (fail closed).
+// ---------------------------------------------------------------------------
+
+export const RULE_PACK_PATH = path.join(HERE, 'shield-packs', 'scan-rules-pack.json');
+export function loadRulePack(packPath = RULE_PACK_PATH) {
+  const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+  if (pack.format !== 'scripture-armor-rule-pack/1' || typeof pack.rules_version !== 'string') {
+    throw Error(`invalid detector rule pack: ${packPath}`);
+  }
+  return pack;
+}
+export const RULE_PACK = loadRulePack();
+export const SCAN_RULES_VERSION = RULE_PACK.rules_version;
+const packRegExp = (r) => new RegExp(r.source, r.flags ?? '');
 
 // ---------------------------------------------------------------------------
 // Policy (SPEC §0.4) — policy.json in the identity store, owner-edited,
@@ -85,33 +109,6 @@ export const DEFAULT_POLICY = {
     max_violations: 3,
     profiles: {}, // {name: {classes: [...], plaintext_code: bool, serves: canary|null}}
   },
-  // Addendum M (the refit) — every mechanism below is INERT unless
-  // `enabled` is true, so a store without refit policy behaves exactly
-  // as shipped v2 (the regression batteries run that way). Fields:
-  //   anchor_addr / anchor_sign_fp — the M.1 anchor peer (mesh address
-  //     + identity) that countersigns this daemon's registry chain head.
-  //   anchor_vault_sign_fp — on an anchor-role daemon, the vault peer
-  //     whose heads it will countersign (absent = any address-book peer).
-  //   legacy_window_until — M.3: ISO instant the legacy (v1/v2 frame)
-  //     re-seal window closes; after it, legacy frames are dead.
-  //   signed_owner_acts — M.4/M.13: owner approvals require a nonce-
-  //     bound signature over the pending digest (owner-act.json holds
-  //     the registered owner key); the confirm-file path is superseded.
-  //   hard_hosts — M.5: [{addr, sign_fp}] estate HARD-cell hosts that
-  //     executable activations route to when this host has no KVM.
-  //   budgets — M.19: per-peer per-epoch caps enforced at the gates.
-  //   mesh_skew_s — M.20: estate-time acceptance window (seconds).
-  refit: {
-    enabled: false,
-    anchor_addr: null,
-    anchor_sign_fp: null,
-    anchor_vault_sign_fp: null,
-    legacy_window_until: null,
-    signed_owner_acts: false,
-    hard_hosts: [],
-    budgets: { register_per_peer_epoch: 1000, pending_per_origin: 100 },
-    mesh_skew_s: 120,
-  },
 };
 
 function mergePolicy(base, over) {
@@ -120,7 +117,6 @@ function mergePolicy(base, over) {
     cell: { ...base.cell },
     airlock: { ...base.airlock, profiles: { ...base.airlock.profiles } },
     estate: { ...base.estate, tier3: [...(base.estate?.tier3 || [])] },
-    refit: { ...base.refit, budgets: { ...base.refit.budgets }, hard_hosts: [...(base.refit.hard_hosts || [])] },
   };
   if (over && typeof over === 'object') {
     if (over.scan) {
@@ -143,13 +139,6 @@ function mergePolicy(base, over) {
         else out.airlock[k] = v;
       }
     }
-    if (over.refit && typeof over.refit === 'object') {
-      for (const [k, v] of Object.entries(over.refit)) {
-        if (k === 'budgets' && v && typeof v === 'object') Object.assign(out.refit.budgets, v);
-        else if (k === 'hard_hosts' && Array.isArray(v)) out.refit.hard_hosts = v;
-        else out.refit[k] = v;
-      }
-    }
   }
   return out;
 }
@@ -168,21 +157,21 @@ export function tierParams(tier, policy) {
   const t = policy.scan.tiers[tier] || {};
   if (tier === 2) {
     return {
-      expiry_cap_hours: t.expiry_cap_hours ?? 24,
-      reseal_hours: t.reseal_hours ?? 24,
+      expiry_cap_hours: t.expiry_cap_hours ?? RULE_PACK.tier_defaults[2].expiry_cap_hours,
+      reseal_hours: t.reseal_hours ?? RULE_PACK.tier_defaults[2].reseal_hours,
       dual_approval: true,
       min_cell: 'hard',
       downgrade_allowed: false,
       egress: 'airlock-only',
       reverify: 'every-activation+freshness',
-      scan_max_age_hours: t.scan_max_age_hours ?? 24,
+      scan_max_age_hours: t.scan_max_age_hours ?? RULE_PACK.tier_defaults[2].scan_max_age_hours,
       beacon_anomaly: true,
     };
   }
   if (tier === 1) {
     return {
-      expiry_cap_hours: t.expiry_cap_hours ?? 168,
-      reseal_hours: t.reseal_hours ?? 720,
+      expiry_cap_hours: t.expiry_cap_hours ?? RULE_PACK.tier_defaults[1].expiry_cap_hours,
+      reseal_hours: t.reseal_hours ?? RULE_PACK.tier_defaults[1].reseal_hours,
       dual_approval: false,
       min_cell: 'hard',
       downgrade_allowed: true,
@@ -248,19 +237,8 @@ export function classifyBuffer(buf, name = '') {
 
 // Strong code signals for the content sniff (FIX 4). Deliberately
 // token-shaped: interpreter calls, shell plumbing, module systems.
-const SOURCE_SNIFFS = [
-  /\b(?:eval|exec)\s*\(/, // JS + Python string execution
-  /\bos\.(?:system|popen)\s*\(/,
-  /\bsubprocess\./,
-  /\b__import__\s*\(|\bpickle\.loads?\s*\(/,
-  /\bdef\s+[A-Za-z_]\w*\s*\(/,
-  /^\s*(?:from\s+[\w.]+\s+import\s|import\s+[\w.]+)/m,
-  /\|\s*(?:sudo\s+)?(?:sh|bash|zsh)\b/, // pipe into a shell
-  /\bchild_process\b/,
-  /\brequire\s*\(/,
-  /\bconsole\.log\s*\(|\bmodule\.exports\b/,
-  /^\s*(?:const|let|var|function|class|async\s+function)\s/m,
-];
+// B4: the sniff tables are rule-pack data (shield-packs/scan-rules-pack.json).
+const SOURCE_SNIFFS = RULE_PACK.source_sniffs.map(packRegExp);
 
 // ---------------------------------------------------------------------------
 // Canonical verdict record (SPEC §0.3) — key order fixed as listed;
@@ -283,6 +261,13 @@ export function canonicalScanRecord(rec) {
     duration_ms: rec.duration_ms,
     analysis_confidence: rec.analysis_confidence,
     findings,
+    // Whole-artifact scope (Item 3): named shortfalls ride the canonical
+    // record ONLY when non-empty, so a complete scan's canonical bytes —
+    // and therefore its digest — are unchanged from before this field
+    // existed, while any scan that hit a cap, a bound, or an unpack
+    // refusal is distinguishable from a complete scan by reading the
+    // record alone.
+    ...(Array.isArray(rec.shortfalls) && rec.shortfalls.length ? { shortfalls: rec.shortfalls } : {}),
     counts: rec.counts,
     verdict: rec.verdict,
     risk: { score: rec.risk.score, tier: rec.risk.tier, drivers: rec.risk.drivers },
@@ -325,8 +310,9 @@ function computeVerdictRisk(findings, confidence) {
   if (critRules.length) { tier = 2; drivers.push(...critRules); }
   else if (highRules.length) { tier = 1; drivers.push(...highRules); }
   else if (confidence === 'low') { tier = 1; drivers.push('static-analysis-limited'); }
-  const score = Math.min(100,
-    counts.critical * 40 + counts.high * 15 + counts.medium * 5 + counts.low * 2);
+  const W = RULE_PACK.weights;
+  const score = Math.min(W.cap,
+    counts.critical * W.critical + counts.high * W.high + counts.medium * W.medium + counts.low * W.low);
   return { counts, verdict, risk: { score, tier, drivers } };
 }
 
@@ -336,30 +322,11 @@ function computeVerdictRisk(findings, confidence) {
 // ride as behavior-* rules; provenance is never an input.
 // ---------------------------------------------------------------------------
 
-const SRC_PACKS = [
-  // --- JS / TS ---
-  { rule: 'src-eval-call', sev: 'high', langs: ['js'], re: /\beval\s*\(/, detail: 'eval() executes a string as code' },
-  { rule: 'src-dynamic-function', sev: 'high', langs: ['js'], re: /new\s+Function\s*\(/, detail: 'new Function() compiles a string into code' },
-  { rule: 'src-vm-run', sev: 'high', langs: ['js'], re: /\bvm\.runIn(NewContext|ThisContext|Context)\s*\(|runInNewContext\s*\(/, detail: 'vm.runIn* executes a string as code' },
-  { rule: 'src-child-process-exec-interp', sev: 'high', langs: ['js'], re: /\b(exec|execSync)\s*\(\s*(`[^`]*\$\{|[^)]*\+)/, detail: 'child_process exec with an interpolated/concatenated command string' },
-  { rule: 'src-child-process', sev: 'medium', langs: ['js'], re: /child_process/, detail: 'child_process import — process execution surface (inventory)' },
-  { rule: 'src-dynamic-import', sev: 'medium', langs: ['js'], re: /\bimport\s*\(\s*[^\s'"`)]/, detail: 'dynamic import() of a non-literal specifier' },
-  { rule: 'behavior-remote-activation', sev: 'medium', langs: ['js'], re: /\b(createServer|WebSocketServer)\s*\(|\.listen\s*\(/, detail: 'opens a listening socket / server — remotely activatable surface [behavior: remote-activation]' },
-  { rule: 'behavior-sensor-access', sev: 'high', langs: ['js'], re: /getUserMedia|navigator\.mediaDevices|AVCaptureDevice|kCGWindowList|\\\\.\\pipe\\|node-microphone|node-webcam/, detail: 'camera/microphone capture API [behavior: sensor-access]' },
-  // --- shell ---
-  { rule: 'src-shell-pipe-exec', sev: 'high', langs: ['sh'], re: /\b(curl|wget)\b[^|\n]*\|\s*(sudo\s+)?(sh|bash|zsh)\b/, detail: 'downloads a script and pipes it into a shell' },
-  { rule: 'src-shell-download', sev: 'high', langs: ['sh'], re: /\b(curl|wget)\b[^\n]*https?:\/\//, detail: 'fetches a remote payload over http(s) — the download half of download-and-execute' },
-  { rule: 'src-shell-eval', sev: 'high', langs: ['sh'], re: /(^|\s)eval\s+/, detail: 'shell eval of a constructed string' },
-  { rule: 'src-shell-decode-exec', sev: 'high', langs: ['sh'], re: /base64\s+(-d|--decode)[^|\n]*\|\s*(sh|bash)/, detail: 'base64-decodes into a shell — encoded payload execution' },
-  // --- python ---
-  { rule: 'src-py-eval-exec', sev: 'high', langs: ['py'], re: /\b(eval|exec)\s*\(/, detail: 'eval/exec of a string as code' },
-  { rule: 'src-py-os-system', sev: 'high', langs: ['py'], re: /\bos\.system\s*\(|\bos\.popen\s*\(/, detail: 'os.system/os.popen shell execution' },
-  { rule: 'src-py-subprocess-shell', sev: 'high', langs: ['py'], re: /subprocess\.[a-zA-Z]+\([^)]*shell\s*=\s*True/, detail: 'subprocess with shell=True' },
-  { rule: 'src-py-pickle-loads', sev: 'high', langs: ['py'], re: /\bpickle\.loads?\s*\(/, detail: 'pickle deserialization executes embedded opcodes' },
-  // --- cross-language behavior classes ---
-  { rule: 'behavior-silent-persistence', sev: 'high', langs: ['js', 'sh', 'py', 'any'], re: /crontab|systemd|\/etc\/init\.d|LaunchAgents|LaunchDaemons|CurrentVersion\\Run|RegSetValue|reg add|autostart/i, detail: 'installs a persistence mechanism (cron/systemd/launchd/registry-run) [behavior: silent-persistence]' },
-  { rule: 'behavior-removal-resistance', sev: 'medium', langs: ['js', 'sh', 'py', 'any'], re: /IsDebuggerPresent|ptrace\s*\(|anti-?debug|respawn|watchdog/i, detail: 'anti-analysis or self-respawn mechanism [behavior: removal-resistance]' },
-];
+// B4: the source detector packs are rule-pack data
+// (shield-packs/scan-rules-pack.json), extracted mechanically from the
+// tables this array used to hardcode; digest equivalence against the
+// pre-refactor scanner is proven in test/shield-b4-equivalence.test.mjs.
+const SRC_PACKS = RULE_PACK.src_packs.map((p) => ({ ...p, re: packRegExp(p.re) }));
 
 function langOf(name) {
   const ext = path.extname(name || '').toLowerCase();
@@ -438,18 +405,14 @@ export function scanSourceText(text, name, targetSha) {
   // findings from the code-execution / behavior families in one file
   // compose into a critical. The composite is itself a finding, so the
   // sealed record shows exactly why.
-  const PROMOTE = new Set([
-    'src-eval-call', 'src-dynamic-function', 'src-vm-run', 'src-child-process-exec-interp',
-    'src-shell-pipe-exec', 'src-shell-eval', 'src-shell-decode-exec', 'src-shell-download',
-    'src-py-eval-exec', 'src-py-os-system', 'src-py-subprocess-shell', 'src-py-pickle-loads',
-  ]);
+  const PROMOTE = new Set(RULE_PACK.composite.promote);
   // With every pack running on every text (FIX 4), the same token can
   // fire its rule in two language packs (eval( is both src-eval-call
   // and src-py-eval-exec). The composite counts independent CONSTRUCTS,
   // so cross-language duplicates of one construct share a family and
   // count once — a lone eval( stays a single high (warn), exactly as
   // before; eval + os.system is two constructs and composes.
-  const FAMILY = { 'src-eval-call': 'eval-exec', 'src-py-eval-exec': 'eval-exec' };
+  const FAMILY = RULE_PACK.composite.family;
   const eligible = [...new Set(findings
     .filter((f) => f.severity === 'high' && (PROMOTE.has(f.rule) || f.rule.startsWith('behavior-')))
     .map((f) => FAMILY[f.rule] || f.rule))];
@@ -465,7 +428,11 @@ export function scanSourceText(text, name, targetSha) {
     format: 'scripture-armor-scan/1', target_sha256: targetSha, target_class: 'source',
     engine: { name: 'scripture-lexical', version: 'scripture-lexical/1', rules: SCAN_RULES_VERSION },
     started, duration_ms: Date.now() - t0, analysis_confidence: 'full',
-    findings, counts, verdict, risk, override: null,
+    // Explanation layer (Item 4): each finding carries its stage-by-stage
+    // plain-language explanation, derived purely from the finding's own
+    // fields. The canonical form (canonicalScanRecord) maps findings to
+    // its fixed key set, so sealed records and digests are unchanged.
+    findings: findings.map(attachExplanation), counts, verdict, risk, override: null,
   };
 }
 
@@ -473,18 +440,14 @@ export function scanSourceText(text, name, targetSha) {
 // Binary lane (SPEC §1.4) — Ghidra headless + the dumb exporter.
 // ---------------------------------------------------------------------------
 
-const EXEC_SINKS = new Set(['system', 'popen', 'execl', 'execlp', 'execle', 'execv', 'execve', 'execvp', 'execvpe', 'WinExec', 'ShellExecute', 'ShellExecuteEx', 'CreateProcess', 'CreateProcessA', 'CreateProcessW', '_spawnl', '_spawnlp', '_spawnv', '_spawnvp']);
-const UNBOUNDED_SINKS = new Set(['strcpy', 'strcat', 'gets', 'sprintf', 'vsprintf', 'stpcpy', 'wcscpy', 'wcscat']);
-// Dangerous-import categories (inventory basis). Behavior classes per
-// Addendum A.2 ride in the detail text; provenance is never consulted.
-const IMPORT_CATEGORIES = [
-  { cat: 'process-injection', sev: 'high', names: new Set(['CreateRemoteThread', 'VirtualAllocEx', 'WriteProcessMemory', 'NtCreateThreadEx', 'QueueUserAPC', 'SetWindowsHookEx', 'DLLInjection'.toLowerCase()]) },
-  { cat: 'persistence', sev: 'high', behavior: 'silent-persistence', names: new Set(['RegSetValueEx', 'RegSetValue', 'RegCreateKeyEx', 'CreateService', 'CreateServiceA', 'CreateServiceW', 'StartServiceCtrlDispatcher']) },
-  { cat: 'network-control', sev: 'high', behavior: 'remote-activation', names: new Set(['InternetOpen', 'InternetOpenA', 'InternetOpenW', 'InternetConnect', 'HttpSendRequest', 'WSAStartup', 'socket', 'connect', 'bind', 'listen', 'accept']) },
-  { cat: 'sensor-access', sev: 'high', behavior: 'sensor-access', names: new Set(['capCreateCaptureWindow', 'avicap32', 'GetDC', 'BitBlt' /* screen capture */, 'waveInOpen', 'mciSendString']) },
-  { cat: 'removal-resistance', sev: 'medium', behavior: 'removal-resistance', names: new Set(['IsDebuggerPresent', 'CheckRemoteDebuggerPresent', 'ptrace', 'NtQueryInformationProcess']) },
-];
-const INPUT_FNS = new Set(['recv', 'recvfrom', 'read', 'fread', 'fgets', 'gets', 'scanf', 'fscanf', 'sscanf', 'getenv', 'getopt', 'getopt_long', 'accept', 'InternetReadFile', 'getline', '__isoc99_scanf']);
+// B4: the binary lane's sink/category tables are rule-pack data
+// (shield-packs/scan-rules-pack.json). Dangerous-import categories are
+// inventory basis; behavior classes per Addendum A.2 ride in the pack's
+// behavior field; provenance is never consulted.
+const EXEC_SINKS = new Set(RULE_PACK.binary.exec_sinks);
+const UNBOUNDED_SINKS = new Set(RULE_PACK.binary.unbounded_sinks);
+const IMPORT_CATEGORIES = RULE_PACK.binary.import_categories.map((c) => ({ ...c, names: new Set(c.names) }));
+const INPUT_FNS = new Set(RULE_PACK.binary.input_fns);
 
 // PLATFORM SEAM (packaging requirement, 2026-10-24): engine discovery
 // tries, in order — owner policy, environment, a BUNDLED layout relative
@@ -565,6 +528,27 @@ function spawnWithTimeout(cmd, args, { timeoutMs, env, cwd }) {
   });
 }
 
+// Exporter observation caps (Item 3, wall (a)). Defaults are the values
+// the exporter shipped with; policy scan.exporter_caps overrides per key
+// and the SCRIPTURE_SCAN_MAX_* environment variables override policy.
+// Whatever values are in force, the exporter COUNTS past every cap and
+// the scan record names each cap that truncated the observation set.
+export const EXPORTER_CAP_DEFAULTS = { strings: 2000, paths: 64, sites: 512, decompile: 24 };
+const EXPORTER_CAP_ENV = { strings: 'SCRIPTURE_SCAN_MAX_STRINGS', paths: 'SCRIPTURE_SCAN_MAX_PATHS', sites: 'SCRIPTURE_SCAN_MAX_SITES', decompile: 'SCRIPTURE_SCAN_MAX_DECOMPILE' };
+export function exporterCaps(policy) {
+  const fromPolicy = (policy && policy.scan && policy.scan.exporter_caps) || {};
+  const caps = {};
+  for (const key of Object.keys(EXPORTER_CAP_DEFAULTS)) {
+    let v = EXPORTER_CAP_DEFAULTS[key];
+    const pv = Number(fromPolicy[key]);
+    if (Number.isSafeInteger(pv) && pv > 0 && pv <= 1000000) v = pv;
+    const ev = Number(process.env[EXPORTER_CAP_ENV[key]]);
+    if (Number.isSafeInteger(ev) && ev > 0 && ev <= 1000000) v = ev;
+    caps[key] = v;
+  }
+  return caps;
+}
+
 // Runs the exporter over a staged COPY of the target (the original is
 // never handed to the JVM). Workdir lives under <store>/scan-work/<uuid>/
 // (0700) and is wiped on every exit path — pass, fail, and timeout.
@@ -590,11 +574,13 @@ export async function runGhidraExporter(targetAbs, { policy, storeDir }) {
     const scriptDir = path.join(HERE, 'ghidra-scripts');
     const env = { ...process.env };
     if (jdk) env.JAVA_HOME = jdk;
+    const caps = exporterCaps(policy);
     const res = await spawnWithTimeout(gh.headless, [
       path.join(work, 'proj'), 'ScanProj',
       '-import', staged,
       '-scriptPath', scriptDir,
       '-postScript', 'ScriptureScan.java', obsPath,
+      `cap.strings=${caps.strings}`, `cap.paths=${caps.paths}`, `cap.sites=${caps.sites}`, `cap.decompile=${caps.decompile}`,
       '-deleteProject',
       '-analysisTimeoutPerFile', String(timeoutS),
     ], { timeoutMs: timeoutS * 1000, env, cwd: work });
@@ -610,15 +596,28 @@ export async function runGhidraExporter(targetAbs, { policy, storeDir }) {
       throw e;
     }
     const obs = JSON.parse(fs.readFileSync(obsPath, 'utf8'));
-    return { obs, engineVersion: ghidraVersion(gh.home), ghidraHome: gh.home };
+    if (obs?.format !== 'scripture-scan-obs/1' || !Number.isSafeInteger(obs.functions_count) || obs.functions_count < 0
+      || !['imports', 'call_paths', 'sections'].every((key) => Array.isArray(obs[key]))
+      || !Number.isSafeInteger(obs.decompile?.attempted) || !Number.isSafeInteger(obs.decompile?.failed)
+      || obs.decompile.attempted < 0 || obs.decompile.failed < 0 || obs.decompile.failed > obs.decompile.attempted) {
+      const error = new Error('GHIDRA_INVALID_OBSERVATIONS: exporter returned an incomplete or inconsistent analysis record; binary scan refused');
+      error.code = 'GHIDRA_INVALID_OBSERVATIONS';
+      throw error;
+    }
+    return { obs, engineVersion: ghidraVersion(gh.home), ghidraHome: gh.home, caps };
   } finally {
     try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
   }
 }
 
 // Normalize raw exporter observations into findings under scan-rules/1.
-export function normalizeBinaryFindings(obs, targetSha, storeDir) {
+// Also returns `shortfalls`: the named scope gaps (Item 3) — every
+// exporter cap that truncated the observation set, stated with its cap,
+// its total, and how much was omitted, so the sealed record itself
+// discloses that the scan was capped.
+export function normalizeBinaryFindings(obs, targetSha, storeDir, caps = null) {
   const findings = [];
+  const shortfalls = [];
   const push = (f) => findings.push(f);
   // exact-sample-hash: owner-curated list only; ships empty; no bundled intel.
   try {
@@ -652,13 +651,13 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
   // finding, and its severity takes the worst literal-ness seen.)
   const pathSeen = new Set();
   for (const p of obs.call_paths || []) {
-    const pkey = `${p.from?.name}->${p.via}->${p.sink}:${p.arg_literal ? 'lit' : 'nonlit'}`;
+    const pkey = `${p.from?.addr || p.from?.name}->${p.sink_site?.addr || p.via}->${p.sink}:${p.arg_literal === true ? 'lit' : 'nonlit'}`;
     if (pathSeen.has(pkey)) continue;
     pathSeen.add(pkey);
     const sink = p.sink;
     const fromName = p.from?.name || '(entry)';
     if (EXEC_SINKS.has(sink)) {
-      if (p.arg_literal) {
+      if (p.arg_literal === true && p.argument_evidence === 'unique-call-text') {
         push({
           rule: 'sink-reachability', severity: 'low', basis: 'path-heuristic',
           location: `${fromName} -> ${sink}${p.sink_site?.addr ? ` @ ${p.sink_site.addr}` : ''}`,
@@ -667,9 +666,9 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
         });
       } else {
         push({
-          rule: 'sink-reachability', severity: 'critical', basis: 'path-heuristic',
+          rule: 'sink-reachability', severity: p.arg_literal === false && p.argument_evidence === 'unique-call-text' ? 'critical' : 'high', basis: 'path-heuristic',
           location: `${fromName} -> ${sink}${p.sink_site?.addr ? ` @ ${p.sink_site.addr}` : ''}`,
-          detail: `call path from ${fromName} (entry/input-touching) to command-exec sink ${sink}; decompiler excerpt at the sink shows a NON-literal argument — the classic command-injection shape (candidate: reachability is heuristic, argument control is not proven)`,
+          detail: p.arg_literal !== false || p.argument_evidence !== 'unique-call-text' ? `call path from ${fromName} to command-exec sink ${sink}; per-call argument evidence is UNKNOWN, so no literal safety claim is made` : `call path from ${fromName} (entry/input-touching) to command-exec sink ${sink}; decompiler excerpt at the sink shows a NON-literal argument — the classic command-injection shape (candidate: reachability is heuristic, argument control is not proven)`,
           ...(p.sink_site?.excerpt ? { excerpt: p.sink_site.excerpt } : {}),
         });
       }
@@ -711,6 +710,10 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
       });
     }
   }
+  if (obs.fid_status === 'not-performed') push({
+    rule: 'library-identification-status', severity: 'info', basis: 'inventory',
+    location: '(whole file)', detail: 'Function-ID library matching was not performed; an empty match list is not evidence that no known library is present',
+  });
   // Known-library matches from Function-ID names (exporter may supply).
   for (const f of obs.fid_matches || []) {
     const flagged = flaggedLibs.some((x) => String(f.name || '').toLowerCase().includes(x.toLowerCase()));
@@ -728,9 +731,44 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
   if (upx) reasons.push(`packer section name ${upx.name} (UPX-class packing)`);
   const hotExec = (obs.sections || []).find((s) => s.exec && typeof s.entropy === 'number' && s.entropy >= 7.2);
   if (hotExec) reasons.push(`high-entropy executable region ${hotExec.name} (entropy ${hotExec.entropy.toFixed(2)})`);
+  if (!Number.isSafeInteger(obs.functions_count) || obs.functions_count <= 0) {
+    reasons.push('no analyzed functions were reported');
+  }
+  const coverage = obs.coverage;
+  const coverageKeys = ['paths_total', 'paths_omitted', 'sites_total', 'sites_omitted', 'decompile_eligible', 'decompile_omitted'];
+  // Strings counters joined coverage with Item 3 (the exporter counts
+  // past the strings cap now). They are validated when present; an
+  // exporter too old to emit them leaves string coverage UNCOUNTED,
+  // which is itself a named shortfall — never a silent truncation.
+  const stringsCounted = !!coverage && Number.isSafeInteger(coverage.strings_total) && coverage.strings_total >= 0
+    && Number.isSafeInteger(coverage.strings_omitted) && coverage.strings_omitted >= 0
+    && coverage.strings_total === (obs.strings || []).length + coverage.strings_omitted;
+  if (!coverage || coverageKeys.some(k => !Number.isSafeInteger(coverage[k]) || coverage[k] < 0)
+      || coverage.paths_total !== (obs.call_paths || []).length + coverage.paths_omitted
+      || coverage.sites_total !== (obs.call_sites || []).length + coverage.sites_omitted
+      || (coverage.strings_total !== undefined && !stringsCounted)) {
+    reasons.push('missing or malformed observation coverage counters');
+  } else if (coverage.paths_omitted || coverage.sites_omitted || coverage.decompile_omitted) {
+    reasons.push(`observation caps omitted ${coverage.paths_omitted} paths, ${coverage.sites_omitted} sites, ${coverage.decompile_omitted} decompilations`);
+  }
+  if (coverage && coverageKeys.every(k => Number.isSafeInteger(coverage[k]) && coverage[k] >= 0)) {
+    const capRows = [
+      ['paths', 'call paths', coverage.paths_total, coverage.paths_omitted],
+      ['sites', 'sink call sites', coverage.sites_total, coverage.sites_omitted],
+      ['decompile', 'decompiled sink callers', coverage.decompile_eligible, coverage.decompile_omitted],
+    ];
+    if (stringsCounted) capRows.push(['strings', 'defined strings', coverage.strings_total, coverage.strings_omitted]);
+    else shortfalls.push({ kind: 'exporter-cap', what: 'defined strings', cap: caps?.strings ?? EXPORTER_CAP_DEFAULTS.strings, disposition: 'uncounted-by-exporter', detail: 'the exporter did not count strings past the emission cap; how much string content went unobserved is unknown' });
+    for (const [key, what, total, omitted] of capRows) {
+      if (omitted > 0) shortfalls.push({ kind: 'exporter-cap', what, cap: caps?.[key] ?? (total - omitted), total, omitted });
+    }
+  }
+  if ((obs.call_paths || []).some(p => typeof p.arg_literal !== 'boolean' || p.argument_evidence !== 'unique-call-text')) reasons.push('per-call argument evidence is unknown or unsupported');
   const dec = obs.decompile || {};
-  if (dec.attempted >= 4 && dec.failed / dec.attempted > 0.25) {
-    reasons.push(`decompiler failed on ${dec.failed}/${dec.attempted} attempted functions (>25%)`);
+  if (!Number.isSafeInteger(dec.attempted) || dec.attempted < 0 || !Number.isSafeInteger(dec.failed) || dec.failed < 0 || dec.failed > dec.attempted
+      || (coverage && Number.isSafeInteger(coverage.decompile_eligible) && coverage.decompile_eligible !== dec.attempted + coverage.decompile_omitted)) reasons.push('missing or inconsistent decompiler coverage');
+  if (dec.failed > 0) {
+    reasons.push(`decompiler failed on ${dec.failed}/${dec.attempted} attempted functions; incomplete analysis cannot earn full confidence`);
   }
   if (reasons.length) {
     confidence = 'low';
@@ -739,20 +777,152 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
       location: '(whole file)', detail: `static analysis is limited: ${reasons.join('; ')} — verdict capped at warn; an opaque binary cannot earn pass from a blind scan`,
     });
   }
-  return { findings, confidence };
+  // Explanation layer (Item 4) over the Item 3 return: see scanSourceText
+  // — additive field, stripped again by the canonical form, so digests
+  // are unchanged; shortfalls (Item 3) ride alongside.
+  return { findings: findings.map(attachExplanation), confidence, shortfalls };
+}
+
+// UPX v10+ non-DOS pack-header layout/checksum, reviewed against pinned upstream
+// src/packhead.cpp. This identifies packed-analysis limits, not malicious behavior.
+export function upxMachOHeaderEvidence(bytes, fileSize = bytes.length) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 32) return null;
+  const magic = bytes.readUInt32LE(0);
+  if (![0xfeedface, 0xfeedfacf, 0xcefaedfe, 0xcffaedfe].includes(magic)) return null;
+  const formats = new Set([29, 32, 34, 37, 131, 139]);
+  let cursor = 0;
+  while ((cursor = bytes.indexOf('UPX!', cursor)) >= 0) {
+    const at = cursor++;
+    if (at + 32 > bytes.length) continue;
+    const h = bytes.subarray(at, at + 32), version = h[4], format = h[5];
+    if (version < 10 || version > 13 || !formats.has(format) || h[6] < 2 || h[6] > 14 || (h[7] & 15) < 1 || (h[7] & 15) > 10) continue;
+    let checksum = 0; for (let i = 4; i < 31; i++) checksum += h[i];
+    if (checksum % 251 !== h[31]) continue;
+    const big = format >= 128;
+    const uLen = big ? h.readUInt32BE(8) : h.readUInt32LE(16);
+    const cLen = big ? h.readUInt32BE(12) : h.readUInt32LE(20);
+    const original = big ? h.readUInt32BE(24) : h.readUInt32LE(24);
+    if (uLen < 2 || cLen < 2 || cLen >= uLen || cLen > fileSize || original < uLen) continue;
+    return { offset: at, version, format, compressedBytes: cLen, unpackedBytes: uLen, originalBytes: original };
+  }
+  return null;
+}
+function packedMachOEvidence(file) {
+  const fd = fs.openSync(file, 'r');
+  try { const size = fs.fstatSync(fd).size, bytes = Buffer.alloc(Math.min(size, 4 * 1024 * 1024));
+    const count = fs.readSync(fd, bytes, 0, bytes.length, 0);
+    return upxMachOHeaderEvidence(bytes.subarray(0, count), size);
+  } finally { fs.closeSync(fd); }
+}
+
+// UPX tooling (Item 3, wall (b)). Discovery order mirrors findGhidra's
+// seam discipline: an explicit policy pin is authoritative, then the
+// environment, then PATH. Absent tooling is an honest state, not an
+// error: the caller names it as a shortfall in the record.
+export function findUpx(policy) {
+  const candidates = [];
+  if (policy?.scan?.upx_path) candidates.push(policy.scan.upx_path);
+  if (process.env.SCRIPTURE_UPX_PATH) candidates.push(process.env.SCRIPTURE_UPX_PATH);
+  const exe = process.platform === 'win32' ? 'upx.exe' : 'upx';
+  for (const dir of (process.env.PATH || '').split(path.delimiter)) if (dir) candidates.push(path.join(dir, exe));
+  for (const c of candidates) {
+    try { if (fs.existsSync(c) && fs.statSync(c).isFile()) return c; } catch {}
+  }
+  return null;
+}
+
+// Decompress a UPX-packed COPY inside the scan workdir. `upx -d` is a
+// decompressor, not an executor: the target is never run. The original
+// file is never handed to upx (a copy is), and the workdir is wiped by
+// the caller's finally on every path.
+async function tryUnpackWithUpx(targetAbs, upxBin, { policy, storeDir }) {
+  const workRoot = path.join(storeDir, 'scan-work');
+  fs.mkdirSync(workRoot, { recursive: true, mode: 0o700 });
+  const work = path.join(workRoot, `upx-${crypto.randomUUID()}`);
+  fs.mkdirSync(work, { recursive: true, mode: 0o700 });
+  const cleanup = () => { try { fs.rmSync(work, { recursive: true, force: true }); } catch {} };
+  try {
+    const copy = path.join(work, 'packed.bin');
+    const out = path.join(work, 'unpacked.bin');
+    fs.copyFileSync(targetAbs, copy);
+    const timeoutMs = Math.min(policy?.scan?.timeout_s ?? 600, 300) * 1000;
+    const res = await spawnWithTimeout(upxBin, ['-d', '-o', out, copy], { timeoutMs, env: { ...process.env }, cwd: work });
+    if (res.code !== 0 || !fs.existsSync(out) || fs.statSync(out).size === 0) {
+      const tail = (res.err || res.out || '').trim().split('\n').filter(Boolean).slice(-2).join(' ');
+      return { error: `upx -d exited ${res.code}${tail ? `: ${tail.slice(0, 300)}` : ''}`, cleanup };
+    }
+    return { path: out, cleanup };
+  } catch (e) {
+    return { error: String(e.message || e), cleanup };
+  }
 }
 
 export async function scanBinaryFile(targetAbs, { policy, storeDir, targetSha }) {
   const started = new Date().toISOString();
   const t0 = Date.now();
-  const { obs, engineVersion } = await runGhidraExporter(targetAbs, { policy, storeDir });
-  const { findings, confidence } = normalizeBinaryFindings(obs, targetSha, storeDir);
+  const first = await runGhidraExporter(targetAbs, { policy, storeDir });
+  const engineVersion = first.engineVersion;
+  let normalized = normalizeBinaryFindings(first.obs, targetSha, storeDir, first.caps);
+  let findings = normalized.findings;
+  let shortfalls = normalized.shortfalls || [];
+  let confidence = normalized.confidence;
+  const packedHeader = packedMachOEvidence(targetAbs);
+  const upxSection = (first.obs.sections || []).find((s) => /^UPX\d/i.test(s.name || ''));
+  const packed = packedHeader
+    ? { how: `checksum-valid UPX v${packedHeader.version} Mach-O format ${packedHeader.format} pack header @ ${packedHeader.offset} (${packedHeader.compressedBytes}/${packedHeader.unpackedBytes} compressed/unpacked bytes)` }
+    : upxSection ? { how: `UPX packer section name ${upxSection.name}` } : null;
+  if (packed) {
+    // Wall (b): packed content is unpacked and the UNPACKED bytes are
+    // scanned through the normal lane; the verdict follows the unpacked
+    // evidence (harm test unchanged). If unpacking cannot happen, the
+    // record names the refusal as a shortfall and confidence stays low —
+    // the loader stub never earns a pass for the program inside.
+    const upxBin = findUpx(policy);
+    let unpacked = null;
+    if (upxBin) unpacked = await tryUnpackWithUpx(targetAbs, upxBin, { policy, storeDir });
+    if (unpacked && unpacked.path) {
+      try {
+        const second = await runGhidraExporter(unpacked.path, { policy, storeDir });
+        const n2 = normalizeBinaryFindings(second.obs, targetSha, storeDir, second.caps);
+        findings = n2.findings;
+        shortfalls = [...shortfalls, ...(n2.shortfalls || [])];
+        confidence = n2.confidence;
+        findings.push(attachExplanation({ rule: 'packed-content-unpacked', severity: 'info', basis: 'inventory', location: '(whole file)',
+          detail: `UPX-packed target (${packed.how}); an unpacked copy was produced inside the scan workdir and scanned through the binary lane — the findings, confidence and verdict of this record describe the UNPACKED content; the packed loader stub was not treated as the program` }));
+      } catch (e) {
+        if (!unpacked.error) unpacked.error = `unpacked scan failed: ${e.message}`;
+      } finally {
+        unpacked.cleanup();
+      }
+    }
+    if (!(unpacked && unpacked.path && findings.some((f) => f.rule === 'packed-content-unpacked'))) {
+      if (unpacked && !unpacked.path && unpacked.cleanup) unpacked.cleanup();
+      confidence = 'low';
+      shortfalls.push({ kind: 'packed-content', packer: 'UPX', disposition: 'detected-not-unpacked',
+        reason: !upxBin
+          ? 'no upx tool is available to this build (set scan.upx_path in policy.json or SCRIPTURE_UPX_PATH, or install upx) — packed content was detected but not unpacked'
+          : `the unpack attempt failed (${unpacked.error || 'unknown error'}) — packed content was detected but not unpacked` });
+      if (packedHeader) {
+        findings.push(attachExplanation({ rule: 'static-analysis-limited', severity: 'info', basis: 'pattern', location: `UPX pack header @ ${packedHeader.offset}`,
+          detail: `checksum-valid UPX v${packedHeader.version} Mach-O format ${packedHeader.format} pack header (${packedHeader.compressedBytes}/${packedHeader.unpackedBytes} compressed/unpacked bytes); packed content is not unpacked or analyzed here — cannot earn pass from loader-stub analysis` }));
+      }
+    }
+  } else {
+    // Non-UPX packing signal: a high-entropy executable region with no
+    // UPX evidence. Today this only lowered confidence; now the record
+    // also names it as detected-not-unpacked with the packer unknown.
+    const hotExec = (first.obs.sections || []).find((s) => s.exec && typeof s.entropy === 'number' && s.entropy >= 7.2);
+    if (hotExec) {
+      shortfalls.push({ kind: 'packed-content', packer: 'unknown', disposition: 'detected-not-unpacked',
+        reason: `high-entropy executable region ${hotExec.name} (entropy ${hotExec.entropy.toFixed(2)}) suggests packed or encrypted content; the packer is not identified and the content was not unpacked` });
+    }
+  }
   const { counts, verdict, risk } = computeVerdictRisk(findings, confidence);
   return {
     format: 'scripture-armor-scan/1', target_sha256: targetSha, target_class: 'binary',
     engine: { name: 'ghidra-headless', version: engineVersion, rules: SCAN_RULES_VERSION },
     started, duration_ms: Date.now() - t0, analysis_confidence: confidence,
-    findings, counts, verdict, risk, override: null,
+    findings, shortfalls, counts, verdict, risk, override: null,
   };
 }
 
