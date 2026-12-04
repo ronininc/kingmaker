@@ -29,6 +29,7 @@ try {
   const limited=parsed.limitations.length>0;
   const result={schema:'scripture-armor.file-review/1',contentSha256:crypto.createHash('sha256').update(bytes).digest('hex'),format:parsed.format,kind:parsed.kind,
     status:limited?'limited':'reviewed_static',limitations:parsed.limitations,findings,
+    ...(parsed.shortfalls&&parsed.shortfalls.length?{shortfalls:parsed.shortfalls}:{}),
     activeContent:parsed.activeContent,entries:parsed.entries??null,
     rea,binary:binary?{verdict:binary.verdict,confidence:binary.confidence??null}:null,
     commandAuthority:false,targetExecuted:false,priority:os.getPriority()};
