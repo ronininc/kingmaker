@@ -1,0 +1,37 @@
+[09:15:13] downloading part-00 (1_f1TKYtlU4lz52fwuTtQqLcdcn-4R5zq)
+{
+"bytes": 524288000,
+"mimeType": "application/x-gzip",
+"retrieved_at": {"user_local": "2026-11-15T02:25:24.725-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T09:25:24.725Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part.bin",
+"status": "success"
+}
+part-00 downloaded bytes=524288000 expected=524288000
+part-00 fed+deleted
+[09:25:27] downloading part-01 (1SlQhh7BWsOyDTKLIXop3yYcrINMSMo1H)
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T02:29:11.982-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T09:29:11.982Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part.bin",
+"status": "success"
+}
+part-01 downloaded bytes=524288000 expected=524288000
+part-01 fed+deleted
+[09:29:13] downloading part-02 (1iB7Q4nip0KIsL43XqkuDnTWDSr7pYCd9)
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T02:39:20.547-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T09:39:20.547Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part.bin",
+"status": "success"
+}
+part-02 downloaded bytes=524288000 expected=524288000
+part-02 fed+deleted
+[09:39:22] downloading part-03 (1WyzxQBqITsKCbHc9NqUxl7iawRaFRSme)
+Error: privsep transport failed
+
+Caused by:
+    privsep worker disconnected before returning a complete TrampolineEnvelope
+DOWNLOAD FAILED part-03 rc=1
+VERIFY ABORTED
