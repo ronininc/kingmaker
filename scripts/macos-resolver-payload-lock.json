@@ -1,0 +1,11 @@
+{
+  "lib/sentinel-media-policy-admission.json": "42bcf00b48dcd51e67da4bf8307ed27e120b245a0dd431bbc1a738c4ecc281ac",
+  "lib/sentinel-media-policy-armor.json": "938b0d904aec29aeb3cd357c1e2f7d0f942cd22eb3e4861ea6714344dd30df87",
+  "vendor/armor-crypto/admission.json": "250766086d8c362de8d3f86dce0ec92ec3f211a6065efda6ec3ecfe0af9a2047",
+  "vendor/armor-crypto/armor-receipt.json": "2bdb9eab5b89336ea898e27c15fc85c98d82064566b52971250bc7a281323170",
+  "vendor/armor-crypto/kingmaker-armor-aead": "29e75e7c85cd1c82e114195aa4e52bc82a308996c9fe7fff302b74a73a7fe3e9",
+  "vendor/armor-crypto/pin.json": "077eaa9b3b37fffa6507a245d1cf48c8a1c62b0778a2e9435e42ddfeb8c1cee4",
+  "vendor/headscale/admission.json": "7f06a4ff879e97e0ae1a875b4d3702845f671221629899f4deac1d36c6f72bb9",
+  "vendor/headscale/headscale-darwin-arm64": "7348ad39eabc943dad14b78d268bd43c2189aae34756ee60e5f09ce36b54c4d3",
+  "vendor/headscale/pin.json": "55e4a68703152aa04d06a4629a8c4747ae2ebf91f499adedfd2d06f89584ea70"
+}
