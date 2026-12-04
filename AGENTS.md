@@ -2,9 +2,6 @@
 
 Folder rules still apply: `solomon/AGENTS.md` covers everything under `solomon/`.
 
-## Which version is current
-Do not assume 4.4.4. Read `docs/CURRENT-VERSION.md` first: production is 4.4.4, this repository's `main` carries unreleased 4.4.5 work, and the owner's installed build reports 4.4.6.
-
 ## Driving Kingmaker from an agent: never click the menu bar
 Screen-control tools time out on the macOS menu bar. Don't drive Kingmaker's panel by clicking or AX. Submit jobs from the shell instead. Full details: `docs/AUTOMATION-JOBS.md`.
 

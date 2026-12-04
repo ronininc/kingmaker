@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ruleLane, routeLane, writerModel, WRITER_MODEL } from '../lib/fast-route.mjs';
-import { FLOOR_ROLES, GRANITE_8GB } from '../lib/mac-profiles.mjs';
 import { imagePrompt, imageLaneSetup, makeImage } from '../lib/image-lane.mjs';
 
 test('the rules are sure of the obvious lanes; actions and CRM records keep their gates', () => {
@@ -51,20 +50,15 @@ test('the image lane: the prompt drops the verb; a Mac without the engine says s
   assert.equal(r.ok, false); assert.match(r.reason, /isn't set up/);
 });
 
-test('the write lane uses the model pinned in the bar, else the floor writer', () => {
-  // Since the metered-doctrine rework the unpinned default is the starter floor's writer — the smallest
-  // sufficient writer, the same on every Mac — not the 8b the class table used to pick for bigger Macs.
-  // (WRITER_MODEL itself still exists: the connector and trading lanes default to it, outside this lane.)
-  assert.equal(writerModel(null), GRANITE_8GB);
-  assert.equal(writerModel(null), FLOOR_ROLES.writer);
-  assert.equal(writerModel(''), GRANITE_8GB);
+test('the write lane uses the model pinned in the bar, else WRITER_MODEL', () => {
+  assert.equal(writerModel(null), WRITER_MODEL);
+  assert.equal(writerModel(''), WRITER_MODEL);
   assert.equal(writerModel('huihui_ai/gemma3-abliterated:12b'), 'huihui_ai/gemma3-abliterated:12b');
   assert.equal(writerModel('  dolphin3:8b '), 'dolphin3:8b');
-  assert.equal(writerModel('gpt-oss:20b; rm -rf /'), GRANITE_8GB, 'only an Ollama tag');
+  assert.equal(writerModel('gpt-oss:20b; rm -rf /'), WRITER_MODEL, 'only an Ollama tag');
   assert.equal(writerModel('hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-Q4_K_M'), 'hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-Q4_K_M', 'a Hugging Face GGUF');
-  assert.equal(writerModel('a/b/c/d:q'), GRANITE_8GB);
-  assert.equal(writerModel('a'.repeat(200)), GRANITE_8GB);
-  assert.equal(WRITER_MODEL, 'huihui_ai/qwen3-abliterated:8b', 'the constant is unchanged for its other lanes');
+  assert.equal(writerModel('a/b/c/d:q'), WRITER_MODEL);
+  assert.equal(writerModel('a'.repeat(200)), WRITER_MODEL);
 });
 
 test('the router is told what a lookup is, so general knowledge stays with the writer', async () => {

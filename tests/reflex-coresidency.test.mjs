@@ -1,24 +1,21 @@
-// Tests for the reflex seat (lib/reflex-seat.mjs): the capped, non-evictable co-residency exception to
-// one-model-at-a-time loading. Since the metered-doctrine rework (2026-11-14) the plan is pure arithmetic
-// over MEASURED memory (this device's free GB), the floor worker's declared size and the decision
-// registry's smallest sized model — no Mac class or profile is consulted (no number is hardcoded here
-// that the tree doesn't carry). The keeper is exercised against a fake Ollama client — pin survival
-// through worker churn, the pair-cap boundary, the never-evict rule, and the kill switch restoring the
-// strict single slot. The engine env contract (lib/profile.mjs) is checked at the seam.
+// Tests for the reflex seat (lib/reflex-seat.mjs): the capped, non-evictable co-residency exception to the
+// 8 GB profile's one-model rule. The plan is pure arithmetic over the profile + the decision registry (no
+// number is hardcoded here that the tree doesn't carry); the keeper is exercised against a fake Ollama
+// client — pin survival through worker churn, the pair-cap boundary, the never-evict rule, and the kill
+// switch restoring the strict single slot. The engine env contract (lib/profile.mjs) is checked at the seam.
 // Run: node tests/reflex-coresidency.test.mjs
 import assert from 'node:assert/strict';
 import { DecisionRouter, DECISION_MODEL_REGISTRY } from '../lib/decision-router.mjs';
-import { FLOOR_ROLES, GRANITE_8GB, MODEL_GB } from '../lib/mac-profiles.mjs';
+import { PROFILES, GRANITE_8GB } from '../lib/mac-profiles.mjs';
 import { createOllamaSeatClient, createReflexSeatKeeper, REFLEX_SEAT_CONTEXT, REFLEX_SEAT_OVERHEAD_GB, reflexPinEnabled, reflexSeatLine, reflexSeatPlan, registryDownloadGb } from '../lib/reflex-seat.mjs';
 import { profileRuntimeEnv } from '../lib/profile.mjs';
 
 let passed = 0;
 const ok = (name, cond) => { assert.ok(cond, name); passed += 1; console.log(`  ok - ${name}`); };
 
-const PICK = DecisionRouter.pickDecisionModel();   // the registry's own smallest sized pick — never assumed here
+const P8 = PROFILES[8];
+const PICK = DecisionRouter.pickModelForMac('8gb');   // the registry's own pick for the class — never assumed here
 const SEAT_GB = Math.round((registryDownloadGb(PICK) + REFLEX_SEAT_OVERHEAD_GB) * 100) / 100;
-const WORKER_GB = MODEL_GB[FLOOR_ROLES.writer];    // the floor worker's tabled size: the default beside-figure
-const M8 = { freeGb: 4.8, totalGb: 8 };            // an 8 GB device with 4.8 GB measured free
 
 /* ---------------- registry sizes ---------------- */
 {
@@ -26,8 +23,7 @@ const M8 = { freeGb: 4.8, totalGb: 8 };            // an 8 GB device with 4.8 GB
   ok('registry size parses a tilde GB estimate', registryDownloadGb({ downloadSize: '~450MB' }) === 0.45);
   ok('registry size parses GB', registryDownloadGb({ downloadSize: '4.5GB' }) === 4.5);
   ok('an unknown registry size parses to null', registryDownloadGb({ downloadSize: 'unknown' }) === null && registryDownloadGb({}) === null);
-  ok('every registered model has a plannable size or is never planned on', DECISION_MODEL_REGISTRY.every((r) => registryDownloadGb(r) !== null || r.name !== PICK.name));
-  ok('the pick is the smallest sized model in the registry', DECISION_MODEL_REGISTRY.filter((r) => registryDownloadGb(r) !== null).every((r) => registryDownloadGb(r) >= registryDownloadGb(PICK)));
+  ok('every registered model fitting 8gb has a plannable size', DECISION_MODEL_REGISTRY.filter((r) => r.fitsMacClass.includes('8gb')).every((r) => registryDownloadGb(r) !== null));
 }
 
 /* ---------------- kill switch ---------------- */
@@ -41,42 +37,40 @@ const M8 = { freeGb: 4.8, totalGb: 8 };            // an 8 GB device with 4.8 GB
 
 /* ---------------- the plan, on the tree's own numbers ---------------- */
 {
-  const plan = reflexSeatPlan({ measured: M8, env: {} });
-  ok('the plan is active when the pair fits the measured free memory', plan.active);
-  ok('the seat model is the registry pick', plan.model === PICK.name);
-  ok('the budget is the measured free memory', plan.budgetGb === 4.8);
-  ok('the device is recorded on the plan', plan.device.freeGb === 4.8 && plan.device.totalGb === 8);
-  ok('the worker beside-figure defaults to the floor worker\'s tabled size', plan.workerGb === WORKER_GB);
+  const plan = reflexSeatPlan({ profile: P8, env: {} });
+  ok('the 8 GB plan is active', plan.active);
+  ok('the seat model is the registry pick for the class', plan.model === PICK.name);
+  ok('the budget is the profile GPU wired budget', plan.budgetGb === P8.gpuBudgetGb && plan.budgetGb === 4.8);
+  ok('the worker ceiling is the profile max resident size', plan.workerGb === P8.maxResidentGb);
   ok('the seat size is the registry size plus the measured runner allowance', plan.seatGb === SEAT_GB);
-  ok('the seat cap is what the free memory leaves beside the worker', plan.seatCapGb === Math.round((4.8 - WORKER_GB) * 100) / 100);
+  ok('the seat cap is what the budget leaves beside a max-size worker', plan.seatCapGb === Math.round((P8.gpuBudgetGb - P8.maxResidentGb) * 100) / 100);
   ok('the seat fits its cap', plan.seatGb <= plan.seatCapGb);
-  ok('the planned pair fits the budget: worker + seat <= free', plan.pairGb === Math.round((plan.workerGb + plan.seatGb) * 100) / 100 && plan.pairGb <= plan.budgetGb);
-  ok('the exception allows exactly one extra loaded model', plan.maxLoadedModels === 2);
+  ok('the worst-case pair fits the budget: worker + seat <= 4.8 GiB', plan.pairGb === Math.round((plan.workerGb + plan.seatGb) * 100) / 100 && plan.pairGb <= plan.budgetGb);
+  ok('the measured worker fits with room: Granite 2.5 GB (mac-profiles, measured at 4k) + seat <= budget', 2.5 + plan.seatGb <= plan.budgetGb);
+  ok('the exception allows exactly one extra loaded model', plan.maxLoadedModels === P8.concurrent + 1 && plan.maxLoadedModels === 2);
   ok('the line names the seat, the pair and the budget', reflexSeatLine(plan).includes(plan.model) && reflexSeatLine(plan).includes(String(plan.pairGb)) && reflexSeatLine(plan).includes(String(plan.budgetGb)));
 }
 {
-  // A registry pick too big for the cap never pins: the plan refuses on the measured arithmetic.
-  const big = reflexSeatPlan({ measured: M8, env: {}, pick: () => ({ name: 'huge', downloadSize: '9.5GB' }) });
+  // A registry pick too big for the cap never pins: the plan refuses on the profile's arithmetic.
+  const big = reflexSeatPlan({ profile: P8, env: {}, pick: () => ({ name: 'huge', downloadSize: '9.5GB' }) });
   ok('an oversize pick is refused by the seat cap', !big.active && big.seatGb > big.seatCapGb && /leaves only/.test(big.reason));
-  const unknown = reflexSeatPlan({ measured: M8, env: {}, pick: () => ({ name: 'mystery', downloadSize: 'unknown' }) });
-  ok('an unknown-size pick is refused', !unknown.active && /unknown size/.test(unknown.reason));
-  const none = reflexSeatPlan({ measured: M8, env: {}, pick: () => { throw new Error('none'); } });
+  const unknown = reflexSeatPlan({ profile: P8, env: {}, pick: () => ({ name: 'mystery', downloadSize: 'unknown' }) });
+  ok('an unknown-size pick is refused', !unknown.active && /no size/.test(unknown.reason));
+  const none = reflexSeatPlan({ profile: P8, env: {}, pick: () => { throw new Error('none'); } });
   ok('no registered pick means no seat', !none.active && /no registered decision model/.test(none.reason));
-  const notInstalled = reflexSeatPlan({ measured: M8, env: {}, installed: ['some/other-model:latest'] });
+  const notInstalled = reflexSeatPlan({ profile: P8, env: {}, installed: ['some/other-model:latest'] });
   ok('a seat is only planned for an installed model', !notInstalled.active && /not installed/.test(notInstalled.reason));
-  const installed = reflexSeatPlan({ measured: M8, env: {}, installed: [`${PICK.name}:latest`] });
+  const installed = reflexSeatPlan({ profile: P8, env: {}, installed: [`${PICK.name}:latest`] });
   ok('an installed pick (tag form) plans active', installed.active);
 }
 {
-  // The same arithmetic at every size — the seat is not a small-Mac exception anymore: a bigger device
-  // with room plans it too, and a tight device of any size does not.
-  const big = reflexSeatPlan({ measured: { freeGb: 12, totalGb: 16 }, env: {} });
-  ok('a 16 GB device with room plans the seat by the same arithmetic', big.active && big.maxLoadedModels === 2);
-  const tight = reflexSeatPlan({ measured: { freeGb: 2.5, totalGb: 8 }, env: {} });
-  ok('a tight device does not plan it (worker + seat > free)', !tight.active && tight.maxLoadedModels === 1 && /leaves only/.test(tight.reason));
-  const unmeasured = reflexSeatPlan({ measured: null, env: {} });
-  ok('no measured memory, no plan — never a guess', !unmeasured.active && /no measured free memory/.test(unmeasured.reason));
-  const off = reflexSeatPlan({ measured: M8, env: { KINGMAKER_REFLEX_PIN: 'off' } });
+  // Larger profiles: reported, never changed. 16 GB and up load 2+ at once, so the single-slot exemption
+  // does not apply and no profile there carries a measured wired budget in the tree.
+  for (const cls of [16, 24, 32, 48, 64]) {
+    const plan = reflexSeatPlan({ profile: PROFILES[cls], env: {} });
+    ok(`the ${cls} GB profile is unchanged (no pin)`, !plan.active && plan.maxLoadedModels === PROFILES[cls].concurrent);
+  }
+  const off = reflexSeatPlan({ profile: P8, env: { KINGMAKER_REFLEX_PIN: 'off' } });
   ok('kill switch off: the plan is inactive and the single slot stands', !off.active && off.maxLoadedModels === 1 && /kill switch/.test(off.reason));
   ok('kill switch off: the line says the strict rule stands', /strict 1-model rule stands/.test(reflexSeatLine(off)));
 }
@@ -91,7 +85,7 @@ const fakeOllama = (initial = []) => {
     async loaded() { return [...loadedSet]; },
   };
 };
-const plan8 = () => reflexSeatPlan({ measured: M8, env: {} });
+const plan8 = () => reflexSeatPlan({ profile: P8, env: {} });
 
 {
   const client = fakeOllama();
@@ -109,7 +103,7 @@ const plan8 = () => reflexSeatPlan({ measured: M8, env: {} });
   ok('the seat survived every churn cycle', client.loadedSet.has(PICK.name) && client.loadedSet.size === 2);
   ok('no unload call ever named the seat', !client.calls.some(([op, m]) => op === 'unload' && m === PICK.name));
   const st = keeper.status();
-  ok('status reports the pinned seat and the live pair vs budget', st.pinned && st.model === PICK.name && st.pairGb === Math.round((st.seatGb + 2.2) * 100) / 100 && st.budgetGb === 4.8 && st.headroomGb > 0);
+  ok('status reports the pinned seat and the live pair vs budget', st.pinned && st.model === PICK.name && st.pairGb === Math.round((st.seatGb + 2.2) * 100) / 100 && st.budgetGb === P8.gpuBudgetGb && st.headroomGb > 0);
 }
 {
   const client = fakeOllama();
@@ -134,7 +128,7 @@ const plan8 = () => reflexSeatPlan({ measured: M8, env: {} });
   const callsBefore = client.calls.length;
   const over = await keeper.loadWorker('over-cap-worker', plan.budgetGb - plan.seatGb + 0.01);
   ok('a worker a hair over the budget is refused', over.refused === true && over.pairGb > over.budgetGb);
-  ok('the refusal carries the arithmetic', /over the plan's/.test(over.reason) && over.reason.includes('pinned reflex seat'));
+  ok('the refusal carries the arithmetic', /over this profile's/.test(over.reason) && over.reason.includes(PICK.name === 'x' ? '' : 'pinned reflex seat'));
   ok('a refused load touched nothing', client.calls.length === callsBefore && client.loadedSet.has('at-cap-worker') && !client.loadedSet.has('over-cap-worker'));
   const noSize = await keeper.loadWorker('unsized', Number.NaN).catch((e) => e);
   ok('a worker load must declare its size', noSize instanceof Error);
@@ -142,7 +136,7 @@ const plan8 = () => reflexSeatPlan({ measured: M8, env: {} });
 {
   // Kill switch: the keeper is the legacy single slot again — pinning is a no-op and a worker load evicts
   // the decision model, the exact contention this module exists to remove.
-  const legacyPlan = reflexSeatPlan({ measured: M8, env: { KINGMAKER_REFLEX_PIN: 'off' } });
+  const legacyPlan = reflexSeatPlan({ profile: P8, env: { KINGMAKER_REFLEX_PIN: 'off' } });
   const client = fakeOllama([PICK.name]);
   const keeper = createReflexSeatKeeper({ plan: legacyPlan, client });
   ok('kill switch: pin is a no-op', (await keeper.pin()).pinned === false && !client.calls.some(([op]) => op === 'load'));
@@ -168,17 +162,15 @@ const plan8 = () => reflexSeatPlan({ measured: M8, env: {} });
 
 /* ---------------- the engine env contract (lib/profile.mjs) ---------------- */
 {
-  const on = profileRuntimeEnv([`${PICK.name}:latest`], 8, {}, 4.8);
-  ok('env: the seat installed and the pair fits allows the pair', on.OLLAMA_MAX_LOADED_MODELS === '2');
+  const on = profileRuntimeEnv([`${PICK.name}:latest`], 8, {});
+  ok('env: 8 GB with the seat installed allows the pair', on.OLLAMA_MAX_LOADED_MODELS === '2');
   ok('env: the pinned seat is named for the engine', on.KINGMAKER_REFLEX_PINNED_MODEL === PICK.name);
-  const off = profileRuntimeEnv([`${PICK.name}:latest`], 8, { KINGMAKER_REFLEX_PIN: 'off' }, 4.8);
+  const off = profileRuntimeEnv([`${PICK.name}:latest`], 8, { KINGMAKER_REFLEX_PIN: 'off' });
   ok('env: kill switch restores the strict single slot, no pin named', off.OLLAMA_MAX_LOADED_MODELS === '1' && !('KINGMAKER_REFLEX_PINNED_MODEL' in off));
-  const missing = profileRuntimeEnv([], 8, {}, 4.8);
+  const missing = profileRuntimeEnv([], 8, {});
   ok('env: no seat installed, no exception', missing.OLLAMA_MAX_LOADED_MODELS === '1' && !('KINGMAKER_REFLEX_PINNED_MODEL' in missing));
-  const big = profileRuntimeEnv([`${PICK.name}:latest`], 16, {}, 12);
-  ok('env: a bigger device plans the seat by the same measured arithmetic', big.OLLAMA_MAX_LOADED_MODELS === '2' && big.KINGMAKER_REFLEX_PINNED_MODEL === PICK.name);
-  const tight = profileRuntimeEnv([`${PICK.name}:latest`], 8, {}, 2.5);
-  ok('env: a tight device keeps the single slot', tight.OLLAMA_MAX_LOADED_MODELS === '1' && !('KINGMAKER_REFLEX_PINNED_MODEL' in tight));
+  const big = profileRuntimeEnv([`${PICK.name}:latest`], 16, {});
+  ok('env: 16 GB keeps its own profile count, seat or not', big.OLLAMA_MAX_LOADED_MODELS === String(PROFILES[16].concurrent) && !('KINGMAKER_REFLEX_PINNED_MODEL' in big));
 }
 
 console.log(`\nreflex-coresidency: ${passed} passed`);

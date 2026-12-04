@@ -16,13 +16,5 @@
     "(from|import\\()\\s*['\"][^'\"]*app/src/",
     "['\"]electron['\"]",
     "desktop/(main|preload)\\.mjs"
-  ],
-  "kingmakerOnly": {
-    "about": "Founder-layer (Kingmaker-side) material consolidated from ronininc/kingmaker-os on 2026-10-23 under the ruling 'kingmaker-os is just a title \u2014 put all the abilities within it into kingmaker-private, to be staged at the publish gate.' These paths are Kingmaker's alone: never copied from TSS, never part of Solomon; the Solomon build excludes them by absence, the same rule the LittleBrother split follows.",
-    "paths": [
-      "contracts/",
-      "runtime/",
-      "test-os/"
-    ]
-  }
+  ]
 }
