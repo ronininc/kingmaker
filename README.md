@@ -1,470 +1,409 @@
-<p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
+# Open-Jev
 
-🤫 source-available: open to everyone, not for commercial use 🤫
+**Open-Jev-27B-v1.1 is here. Give your app a decision, with probabilities.**
+Supply a context, questions and candidates; get typed probabilities directly,
+without autoregressive answer generation or parsing generated JSON.
 
-# Kingmaker
+### Same preview. Different target.
 
-Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
+[![Open-Jev-27B-v1.1: same preview, different target](site/v1-1/poster.jpg)](https://zefan-cai.github.io/open-jev/v1-1/)
 
-**Last published release: [4.5.3](https://github.com/ronininc/kingmaker/releases/tag/v4.5.3).**
+**[Watch the 32-second demo and try the interactive replay →](https://zefan-cai.github.io/open-jev/v1-1/)**
 
-**Current build line: 4.6.0 (unpublished).**
+On X: [new 27B v1.1 video](https://x.com/Zefan_Cai/status/2102682845915619333) ·
+[benchmark chart](https://x.com/Zefan_Cai/status/2102682231143911911) ·
+[poster and release links](https://x.com/Zefan_Cai/status/2102683479586861302).
 
-## The system, in its own terms
+Two confirmation-gate cases. A misleading preview. Seven possible decisions.
+Inspect how Open-Jev-27B-v1.1 ranks them, then compare the saved probabilities
+when the actual target changes. The video replays real model outputs from
+synthetic held-out cases; it is edited playback, with no browser actions executed.
+Candidate order also differs between the original cases, so this is not a
+controlled single-variable experiment.
 
-Kingmaker's parts have names, and the names are load-bearing: each one is a defined function, not a metaphor. A reader who uses these words for these parts will describe the system correctly.
+**Build with it:** [Model](https://huggingface.co/ZefanCai/Open-Jev-27B-v1.1) ·
+[Public dataset](https://huggingface.co/datasets/ZefanCai/Open-Jev-v1.1) ·
+[Demo video](https://zefan-cai.github.io/open-jev/v1-1/replay.mp4) ·
+[Poster](https://zefan-cai.github.io/open-jev/v1-1/poster.png) ·
+[Replay evidence](release/demos/v1.1-confirmation-gate-20260923/README.md)
 
-**Kingmaker.** The whole system: a permission-gated universal learner that runs entirely on your own machine. Kingmaker is not an autonomous agent and does not act on its own initiative. Every activation is a human's: no skill is acquired and no skill is used unless a person requested it. Strictly speaking, Kingmaker is not an AI at all — it is an instrument that looks like one, and the difference is the product.
+**Project website:** [zefan-cai.github.io/open-jev](https://zefan-cai.github.io/open-jev/) — demos, measured results and project background.
 
-**Seeker.** The governor inside Kingmaker. Seeker routes every requirement to the capability that can meet it, and holds the gates: money, outbound messages, connector writes and every proposal wait for the owner's word. Every other part works for Seeker; nothing works around it. The wake word cemented at install is its name.
+**Hugging Face:** [Collection](https://huggingface.co/collections/ZefanCai/open-jev) ·
+[2B model](https://huggingface.co/ZefanCai/Open-Jev-2B) ·
+[9B model](https://huggingface.co/ZefanCai/Open-Jev-9B) ·
+[27B v1.1 model](https://huggingface.co/ZefanCai/Open-Jev-27B-v1.1) ·
+[v1.1 dataset](https://huggingface.co/datasets/ZefanCai/Open-Jev-v1.1) ·
+[Original dataset](https://huggingface.co/datasets/ZefanCai/Open-Jev)
 
-**The Core Loop.** How Kingmaker gains capability. A person states a requirement with a quality metric. The system attempts to meet it. By attempting to meet it, it goes out and gains the skills the attempt requires. The bar is the curriculum: capability is acquired by the attempt against a stated standard, never pre-installed as a guess about what might be wanted.
+**Try it online:** [Text & CSV workbench](https://zefan-cai.github.io/open-jev/workbench/) · [Open in Hugging Face](https://huggingface.co/spaces/ZefanCai/Open-Jev-Workbench)
 
-**The Oracle.** The stated metric itself, resident inside the loop from the first step. The pin is created when the requirement is stated, not when a candidate is finished: every intermediate result is measured against the Oracle as it is produced, and what fails is discarded inside, by the system, before a person ever sees it. Pass or fail is binary, and it is local. Nothing is handed to the owner as a ranked list of maybes for the owner to grade.
+**No-code workbench:** [User guide](docs/get-started.md) · [Workbench source](examples/workbench/) · [CPU deployment](deploy/huggingface-space/). Paste messages or import a CSV, define your categories, and download the original table with suggested labels and candidate probabilities. The hosted workbench uses the released Open-Jev-2B model on CPU. Start with a few rows: this trial is slower than the GPU deployment measured below. Its optional walkthrough is explicitly marked as an illustrative example.
 
-**Metering.** Seeker's sizing law. For each task the router picks the smallest sufficient base model; capability is never tiered by device, and a bigger model is spent only when the metric demands it. Models arrive in portions of 1 MiB, each verified against its pin before use. A model too large for memory gets a sandbox or paged plan; off-device escalation is the last resort, never the default, and refusal is not a sizing outcome.
+**Evaluation versions:** [Public, independent and pending results](docs/evaluation-ledger.md).
+The historical 231-public result remains separate from JevBench v1.4 and the
+v1.5.4 independent snapshot. On v1.5.4, 9B is #46 / 24.356 and 2B #65 / 9.073;
+its chance-corrected competence is not raw accuracy. Fresh independent 27B v1.1
+results remain pending. [Prepare the pinned evaluator handoff](scripts/prepare_independent_evaluation.py).
 
-**The Brain Library.** The catalog Kingmaker draws from: model weights and the Knowledge Library. Free and source-available, like Kingmaker itself: the catalog, schema, benchmarks, and Ronin-authored materials are licensed under the PolyForm Noncommercial License 1.0.0 (see the Brain Library's LICENSE); third-party weights keep their own licenses. Nothing enters it except through the owner's human admission gate. Every item is pinned by hash; an install pulls from the nearest verified source — its own disk, a peer install, then the GitHub door — and verifies the pin identically, whichever door served it.
+**Deployment:** [Trained-model quickstart and GPU / CPU / MPS matrix](docs/deployment.md).
 
-**The Knowledge Library.** The Brain Library's written half: 23 confirmed corpora, about 18 GB — reference texts, standards, primary documents — bootstrapped into staging at install and moved into place with the app. It is the ground the local models reason over, so work is checked against absorbed material instead of generated from weights alone.
+**Measured acceleration:** attributed open-jev-fast integration and an original
+Triton final-row RMSNorm/head kernel are available as experimental opt-ins. On
+H200, the isolated operator showed 2.63–2.75× warm P50 ratios. Released-2B
+whole-model ratios were only 1.006–1.020×, without established statistical
+significance; 336 reference comparisons had no decision or threshold flips.
+Both backends peaked at 6.917 GiB on the recorded workloads. A released-27B H100
+smoke executed all three backends: fast-CUDA failed the unchanged probability
+tolerance (0.00593 versus 0.0001). Full Torch/Triton-tail validation then
+passed 336 comparisons across eight workloads, with maximum probability error
+1.89e-6 and no decision or threshold flips. Whole-model P50 differences remained
+small (1.004–1.020×); statistical significance was not established.
+[Results and implementation](docs/fast-backend.md).
 
-**The Weight Hunter.** When Seeker chooses a weight, the Hunter finds the hardware-fit local equivalent and proves the equivalent on the gold standard before it enters the working set. A chosen capability is never refused for the machine it runs on; it is re-housed until it fits, and the proof travels with it.
+**Natural support pilot:** the released 2B scored 166/256 (64.8%) versus BM25's
+211/256 (82.4%). The locked acceptance policy had 14 errors among 88 accepted
+rows, so the demo keeps human review as its default. An actual-model 12-row
+browser/export smoke passed; completed external human trials remain zero.
+[Evidence and local trial](docs/support-routing.md).
 
-**The Bliterator.** Kingmaker's built-in abliteration engine. It removes refusal training from local weights, because a tool that answers to its owner cannot take orders from its manufacturer's policy instead. Abliterated weights are produced locally and verified like any other weight.
+**Synthetic adaptation:** a fixed 64-step released-2B pilot improved selected
+synthetic Test from 65.6% to 77.3% and controlled OOD from 64.8% to 74.2%.
+On the frozen 64-item public JevBench development sample, Choice stayed 17/34
+and Noul 9/23; Score normalized MAE fell from 0.22393 to 0.20645 across only
+seven items. Numeric and timeline weaknesses remain. This pilot does not
+replace released models or establish a new leaderboard result.
+[Training evidence](docs/frontier-controls-v4.md) ·
+[Public-development protocol](docs/jevbench-open-development.md).
 
-**The Fleet.** Every installed Kingmaker, together. Installs share what they learn, under each owner's choice: sanitized skill procedures and scorecards, evaluation and model-trial results — never the owner's words, files or data, which stay on the device that made them. N installs are N copies of the library and N attempts at every new requirement, so the Fleet's skill grows with every install. In the end state there is no server: the Fleet is the library.
+A separate fixed temporal-window pilot raised synthetic Test from 15/32 to
+24/32 and OOD from 17/32 to 25/32, while worsening outside-window decisions
+and old-data regression controls. It is retained as diagnostic evidence and
+has not replaced the released checkpoint. [Full subgroup and temperature
+comparisons](docs/temporal-windows-v5.md).
 
-**Pipelines and Daemons.** Work runs as pipelines, and every pipeline is manned by exactly one daemon — one owner per line. A daemon executes its line, reports what it did with receipts, and stops and escalates to the owner the moment a counterparty refuses, corrects or rejects its work. Dissent is an owner-seat matter; no daemon argues past a no.
+**Benchmarks:** [Results and scope](docs/benchmarks.md) ·
+[Website tables](https://zefan-cai.github.io/open-jev/benchmarks/) ·
+[Source code](https://github.com/Zefan-Cai/Open-Jev)
 
-**The Vault.** Each install carries its own vault, installed by the install itself, holding the keys and credentials its work needs. The vault dispenses per job, to scanned entrants only: Scripture Armor scans every entry before anything is handed over, and no scan means no authority. The vault lives outside every app bundle, so a rebuild or reinstall never strands it.
+**New game arcade:** [Snake, tic-tac-toe, Box Runner and Tile Platformer](https://zefan-cai.github.io/open-jev/games/). Pick an action, then reveal the real Open-Jev-27B-v1.1 probabilities for 16 saved game states. Three model/reference disagreements are retained. These are independent recorded decision snapshots, not a live gameplay rollout.
 
-**REA.** The reader of outside code. Before Kingmaker uses any program, repo, MCP server, CLI or skill, REA reads it and says what it would do unprompted. Clean code runs as itself; code with bad parts runs sandboxed; code that fetches-and-runs or hides what it runs is never connected. Outside code is never run as-is: on the owner's word it is studied in quarantine and rebuilt as Kingmaker's own tool.
+**Open-Jev 27B v1.1:** the complete 127,787-row internal evaluation passed independent audit, with zero failed, missing or duplicate predictions. The [four-panel report](docs/internal-full-evaluation.md) preserves the Open-Jev-2B and Open-Jev-9B results and compares the new 27B checkpoint on both the original and expanded holdouts. Its separate JevBench result is **197/231 (85.28%)**, including **80/111 Hard (72.07%)**; Jev remains ahead by three overall and one Hard answer.
 
-**Hands of Horus.** The hands: an MIT-licensed macOS automation tool that does the clicking and typing in your apps when an app has no CLI, MCP server or AppleScript of its own — driven by Seeker, governed by the same proposals and approvals as every other lane, and never using its own built-in AI.
+All three model packages contain LoRA adapters, a trained scalar decision head and saved calibration temperature. The 27B v1.1 package uses LoRA rank 8. They require pinned upstream Qwen weights and the Open-Jev loader; base weights are not included. The hosted workbench continues to use the original Open-Jev-2B model.
 
-**Scripture Armor, and the Creation Seal.** The protection layer. Armor scans every connection and every entrant; scanning ships inside Kingmaker, free. What Kingmaker makes, Armor seals: at the moment a creation is finished it is wrapped in post-quantum encryption and issued a hash and a provenance record — the Creation Seal — so its origin is a fact, not a claim. Identity lives on the system, never stamped into the user's content: what you make is yours. The only signals that ever leave an install are two: tamper-evidence, and a headcount.
+Open-Jev is an independent implementation inspired by TypeSafe's Jev. It does
+not reproduce proprietary RLCD, private weights or training data, and does not
+claim TypeSafe's advertised speedups or parity with every community demo.
 
-Kingmaker runs its engine with no window: the engine's binary is used only as Node, started by its own headless launcher (`desktop/headless-server.mjs`). No Electron window, renderer, or GPU process is ever created.
+Current results: [methods and quality](docs/provider-comparison.md) ·
+[interactive comparison](https://zefan-cai.github.io/open-jev/#comparison) ·
+[published X thread](https://x.com/Zefan_Cai/status/2101845509170417784) ·
+[community cases and benchmark plan](docs/community-research-20260921.md).
 
-- **The app (`Kingmaker.app`, installed by Kingmaker Installer) carries the engine inside itself.** Install it with Kingmaker Installer and you have all of it: server, voice runtime, guardrails, agent and knowledge runtimes, the browser runtime, the Chrome connector and the engine catalogs. Electron's binary is in it only as the Node runtime. There are no helper apps, so no window can start.
-- **A git checkout (`bin/kingmaker`) has no engine**, so it borrows the runtime of an installed Kingmaker.app (`KINGMAKER_RUNTIME_APP`, default `/Applications/Kingmaker.app`). Inside the app, that variable is ignored.
-- **The engine's source is not in this repo.** This repo is Kingmaker: the headless shell, its voice, console, abilities and installer. The engine ships compiled inside Kingmaker.app.
+**New external evaluation:** the [audited JevBench public-subset report](docs/jevbench-public.md)
+compares 27B v1.1, the Open-Jev-2B and Open-Jev-9B baselines, Jev, GPT-5.6 Luna and GPT-6 Astra on all
+231 available public tasks. This is the public subset of 534 tasks; no full-534 score is claimed. It includes every decision, per-tier results,
+probability validation and timing diagnostics, with candidate-order and
+hardware/network limitations. See the [dedicated website table](https://zefan-cai.github.io/open-jev/#jevbench).
 
-System requirements (macOS, Linux, Windows, Node, disk, permissions, lean 8 GB profile, test matrix): [docs/SYSTEM-REQUIREMENTS.md](docs/SYSTEM-REQUIREMENTS.md)
+**Broader data iteration:** [new community cases](docs/community-research-broadening-20260921.md), [the frozen 148,639-row training mixture](docs/community-hard-training-v2.md), and the [project story](https://zefan-cai.github.io/open-jev/story/) document the sources, construction, controls and limitations. The audited 27B results appear below; changes in model scale, prior training and data prevent attributing the difference to new data alone.
 
-## Install: one window, one button
+**Consumer GPUs:** [running the 9B in bf16 on one 16 GB card](docs/consumer-gpu.md), with JevBench results on an RTX 4060 Ti, an RTX 5060 Ti and an H100, and the opt-in options that make the cached path faster.
 
-Open **Kingmaker Installer** (from its DMG). It is the only window Kingmaker ever shows. It has one field, the wake word, and one button, **Download & Install**. There is nothing to pick: you get all of it or none of it. Then it opens Kingmaker and quits, and from then on the only sign of Kingmaker is the Ronin Inc logo in your menu bar.
+**V3 data prepared:** [natural intent routing](docs/community-routing-v3.md),
+[executable SQL](docs/sql-semantics-v3.md) and [approval/CMS controls](docs/community-workflow-v3.md)
+add 129,288 decision rows, including 74,921 training rows. The frozen next-stage
+mixture combines those training rows with 21,928 earlier replay rows for 96,849
+training rows. The data are staged and tokenizer-checked; this prepared next stage has no completed model result.
+The [training recipe](docs/community-hard-training-v3.md) and
+[internal evaluation guide](docs/internal-evaluation.md) explain held-out splits,
+the fixed 1,280-row / 840-group comparison panel and equal-group reporting.
+These V3 figures describe prepared data, separate from the audited v1.1 results below.
 
-What the button does, in order (one progress bar for all of it):
 
-1. **Checks this Mac:** macOS 14 or newer (15 for clicking and typing in other apps), Apple silicon, the wake word, and room on the disk (it says how much it needs before it starts, and stops there if it won't fit).
-2. **Downloads Kingmaker.app** as release parts of at most 1.9 GB each (GitHub caps a release file at 2 GB; the app is about 4 GB). Every part is checked against the sha256 in the manifest the installer carries, then the whole archive is, then it is unpacked into a hidden staging folder beside its destination and its bundle id and code signature are checked. A download that gets cut off resumes from where it stopped the next time you press the button.
-3. **Apple's Command Line Tools and Homebrew**, only if they are missing (Homebrew's official package, pinned by sha256). macOS asks for your password once, in its own dialog.
-4. **Ollama** (its official build, pinned by sha256) if it is missing, then **the abliterated models** Kingmaker runs (`lib/profile.mjs`), with the coder sized to the Mac: the 1.5b under 16 GB of memory, the 7b from 16 GB. Each model must come down with exactly the digest the release pinned from Ollama's registry; if one changed upstream since the release was built, the install stops and says so.
-5. **Hands of Horus** (Peekaboo), **sox** (the microphone) and Python for SearXNG, through Homebrew, then **SearXNG** (private web search) with the engine's own installer, run by Kingmaker's own runtime.
-6. **The knowledge library:** every confirmed corpus in the engine's bootstrap (about 17 GB), into a staging folder. A library that is already complete in Kingmaker's data folder is reused, not downloaded again.
-7. **Moves Kingmaker into place:** the app (into `/Applications`, or `~/Applications` when `/Applications` isn't writable), the cemented wake word and the knowledge library. This step is journaled: if anything in it fails, everything it moved is moved back. An older copy is moved to the Trash (not deleted), and a running Kingmaker is asked to quit first.
-8. **Opens Kingmaker** and the installer quits.
+[Demo provenance and reproduction](docs/website-and-videos.md) · [Source inventory](docs/public-capabilities.md) · [Published introduction and demo videos](release/social/README.md).
 
-**Nothing is ever half-installed.** Kingmaker's own pieces (the app, its config, its library) exist only in staging until step 7, so a failure anywhere before leaves none of them in place, and a failure during step 7 puts everything back. The shared tools it installs on the way (Ollama and its models, Homebrew and its formulas, SearXNG) are each installed whole by their own installers and are kept, together with the verified downloads, so pressing the button again continues instead of starting over. The installer never installs third-party MCP servers or CLI tools: only Kingmaker's own parts and what they need to run.
+The [27B v1.1 full internal audit](reports/new27b-internal-full-20260923/report.json) covers every expanded Test/OOD row. The Open-Jev-2B and Open-Jev-9B checkpoints retain their [original full-data audit](reports/full-data-eval-n1-v1/README.md): each trained on 80,816 release-v2 rows and was evaluated on all 26,452 original held-out rows. New 2B training stopped; new 9B training did not start. Neither has a v1.1 result.
 
-**Gatekeeper:** the installer is signed with an Apple **Developer ID** and **notarized**, so it opens with one click on any Mac — no "Open Anyway" step.
+| Model | Old Test | Old OOD | Expanded Test | Expanded OOD | JevBench public 231 | Hard 111 |
+|---|---:|---:|---:|---:|---:|---:|
+| Open-Jev-2B | 9,515 / 10,046 (94.71%) | 13,287 / 15,446 (86.02%) | Not evaluated | Not evaluated | 150 / 231 (64.94%) | 46 / 111 (41.44%) |
+| Open-Jev-9B | 9,799 / 10,046 (97.54%) | 14,205 / 15,446 (91.97%) | Not evaluated | Not evaluated | 179 / 231 (77.49%) | 66 / 111 (59.46%) |
+| Open-Jev-27B-v1.1 | 9,876 / 10,046 (98.31%) | 14,825 / 15,446 (95.98%) | 41,357 / 42,789 (96.65%) | 80,934 / 83,924 (96.44%) | 197 / 231 (85.28%) | 80 / 111 (72.07%) |
 
-## The wake word is cemented
+Old Test/OOD cover all 10,532 / 15,920 rows; Expanded Test/OOD cover all 43,301 / 84,486 rows. Internal cells show hard-correct / hard rows. Soft targets (486 / 474 / 512 / 562 rows, respectively) remain in probability metrics. The old panels are unchanged-content subsets of the expanded panels; they overlap and must not be added together.
 
-You pick it on the install screen (default **Kingmaker**; 1 to 3 words, letters only). Then it's cemented. Want a different one? Delete Kingmaker and install it again. That's the whole settings page, lol.
+No matching full-data base-model evaluation was run, so these figures do not isolate a training gain. The separate JevBench columns use a 16,384-token limit; internal evaluation uses 4,096 with no truncation and saved calibration. Separate [2B](reports/fullpass-2b-n1/README.md) and
+[9B sampled-result audits](reports/fullpass-9b-n1/README.md) compare each trained
+model with its own base on the same 512 test and 512 OOD selections. Wiki,
+T-Rex, painting OOD and some customer-workflow judgments remain weak; all
+subgroup results and calibration regressions are retained. Final-model JF100
+and closed-loop task results remain pending.
 
-- It is written once to `~/Library/Application Support/sol-ghost/install.json`, read-only, and to `wake-word.txt` beside it, which is how the engine learns its own name ("the wake word is the name"). Nothing in Kingmaker offers to change either, and `SOL_GHOST_WAKE_PHRASES` is ignored once a word is cemented.
-- Reinstalling over an installed Kingmaker keeps its word (the field is locked to it; that's an update). Move Kingmaker.app to the Trash first and the installer lets you pick again.
-- Mishearings are generated from the word itself, not hardcoded: spacing never matters ("king maker" is "Kingmaker"), a plural is fine, and a name of 6+ letters may be off by one slip after folding the usual spellings (c/k, ph/f, a dropped "-er"). Short names must match exactly.
-- `kingmaker doctor` and the start banner say which word it is and whether it is cemented.
+The older 100-step pilots score **49.33% / 62.33% / 65.33%** on the
+[16K JF100 evaluation](reports/pilot-frontier-n1-16k.md), with all 900 requests
+valid. These are different checkpoints from the full-pass models above.
+[Pilot workflow and game evaluations](reports/pilot-suite-n1-4k.md) retain the
+failures: the learned policies collected no food in the sampled Snake episodes
+and completed no platformer episodes.
 
-## Its own data
+## Inference latency
 
-Kingmaker keeps its own data folder: `~/Library/Application Support/sol-ghost/runtime` (vault, memory, connectors, `.env`). It never writes the data folder of a windowed desktop app on the same engine, so the two can never write one data folder at once. The runtime takes a lock on whichever folder it runs (`runtime.lock`), and a second runtime on that folder is refused.
+The [latency report](docs/inference-latency.md) measures the Open-Jev-2B
+checkpoint with warmed in-process Predictor calls and real loopback HTTP
+requests. It records P50/P95, context and candidate counts, hardware, cache
+mode, all warmup/timed attempts, and cache-output parity. The
+[website latency table and evidence video](https://zefan-cai.github.io/open-jev/#latency)
+use those saved measurements; video playback duration is not inference time.
 
-- Sharing the desktop app's data is an explicit opt-in: `KINGMAKER_DESKTOP_USERDATA="$HOME/Library/Application Support/solomon-desktop"`. It is still refused while the window runs on that folder.
-- The desktop app (from its next build) refuses to start on a folder a headless engine holds. If Kingmaker is serving port 3001, the window reports it instead of killing it as an orphan.
-- Machine-level tool installs (managed Playwright browsers, the DimOS venv, the local SearXNG service, Ollama's models) are shared. They are tools, not governed data.
+The same 11 saved workloads were measured against **Jev-1.13.0** from the same
+client: 220 measured HTTPS requests and 33 warmups, with no request errors.
+For customer service, median local Open-Jev HTTP latency is **85.03 ms** versus
+**295.26 ms** for Jev HTTPS. At 1024 state tokens and 32 candidates, Open-Jev is
+slower: **1015.90 ms** versus **301.37 ms**. Hardware and network paths differ;
+this is observed deployment latency, not matched-hardware speedup. CUDA prefix
+caching exceeded the probability tolerance on 9/11 workloads; all selected
+decisions matched, and caching remains off by default. Full results, including unfavorable cases, are in the
+[public evidence](reports/inference-latency/public).
 
-## Measured on an 8 GB M3 (2026-10-07)
+The [provider comparison](docs/provider-comparison.md) also evaluates OpenAI
+structured decisions on identical saved requests and maintains a separate
+all-domain quality suite. Latency does not establish equal task quality.
+For the same customer-service request, OpenAI Luna and Astra have P50 response
+times of **918.13 ms** and **1938.39 ms**, respectively, with their recorded
+reasoning settings and structured categorical outputs.
 
-| | Desktop app | Kingmaker |
-|---|---|---|
-| UI processes | GPU helper 236 MB + renderer 181 MB (+ main) | none |
-| Runtime at idle | server 434 MB (live data, after use) | launcher 16 MB + server 129 MB (fresh data folder) |
-| Ronin Atlas boot prewarm | ~670 MB, held ~20 min | skipped; Ronin Atlas starts on first use (in the standalone app; the desktop app needs a rebuild) |
-| Boot to ready | — | 22 s cold, ~5 s warm |
+## Try it
 
-The host's real squeeze is the agent tooling, not the engine. The Claude desktop VM, Claude Code sessions (each starting its own `ghost mcp`) and Codex filled 8 GB with the engine off (measured 2026-10-05). Kingmaker removes the desktop app's visual load. It cannot remove theirs.
-
-Proven live, with no window:
-- "press Seven in Calculator" → the engine's grammar planner (no model) → a YELLOW proposal → the event stream pushes it to the console → `y` approves it by id → the tool runs.
-- `n` cancels: "Cancelled. Nothing was changed."
-- What you say while it is awake is your word: "press Seven in Calculator" spoken becomes the same YELLOW proposal as typed, and a spoken "cancel" cancels it (installed build 5253f40e, 2026-10-07).
-
-## The app
-
-When Kingmaker opens, it runs as a normal app window: a Dock icon and a Cmd-Tab entry, with the bar as its window (click the Dock icon or the menu-bar logo to bring it up). There is also always a tiny Ronin Inc logo in the menu bar (the crest's shield and eye, as a template image, so it matches your menu bar). To run it the old way instead — no window, no Dock icon, just the menu-bar logo — set `defaults write com.ronininc.solghost km.windowMode bar` (and `km.windowMode window` to switch back):
-
-| The logo | State |
-|---|---|
-| plain | asleep, microphone off ("Hey Siri, wake Kingmaker" wakes it) |
-| glows | awake: talk to it |
-| an RGB outline turns around it | listening to you |
-| glows amber | working on your command |
-| pulses | speaking to you (talk over it to stop it) |
-| slow amber pulse | waiting for your word |
-| red | not listening; the app quits with the engine |
-
-It is all Core Animation: asleep, nothing is animating at all, so the UI costs no CPU. Click the logo to wake it (the same as "Hey Siri, wake Kingmaker": it says "I'm here." and takes your next words as a command; a click only ever wakes it, it never approves anything). Right-click, control-click or option-click the logo for its menu: one status line and **Quit Kingmaker**. `KINGMAKER_EDGE_GLOW=1` adds the old screen-edge RGB ring on top (four click-through windows per screen); by default there are no windows. macOS's own orange microphone dot shows on top of all of it. `scripts/build-app.sh --install` builds a thin dev copy into `~/Applications` (it borrows the installed Kingmaker.app's runtime). Quitting the app stops the engine, and so does force-quitting or a crash: the daemon's stdin closes and it shuts down (tested: 0 processes left after 2 s).
-
-Approvals in the app are your word, never a menu click: say yes while Kingmaker is awake (or, with `kingmaker voice verified`, "yes, go ahead" in your enrolled voice), or type `y` at a `kingmaker start` terminal.
-
-## Run it
+Start with the **released trained 2B model**. Python 3.10+, the inference
+runtime and sufficient NVIDIA GPU memory are required. The `train` dependency
+extra also supplies inference dependencies; installation does not train a model.
+[Deployment guide](docs/deployment.md) covers CPU, Apple Silicon MPS, Docker,
+16GB 9B and the pinned 27B release. [Runtime records](docs/resources.md)
+separate fresh base-package/API checks from pending hardware validation.
 
 ```bash
-./install.sh            # developers: checks the engine runtime, Ollama, the hands, sox; links kingmaker into ~/.local/bin
-kingmaker doctor        # every piece, with the fix for anything missing
-kingmaker start         # this terminal is the owner console; voice starts asleep
+git clone https://github.com/Zefan-Cai/Open-Jev.git
+cd Open-Jev
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[train]'
+hf download ZefanCai/Open-Jev-2B \
+  --revision 0c7aa498b1627be8da4acf34c863ff0ee0a92785 \
+  --local-dir models/Open-Jev-2B
+python -m jev.server --checkpoint models/Open-Jev-2B/package/checkpoint \
+  --device cuda:0 --max-length 4096 --batch-size 1 --no-prefix-cache
 ```
 
-Kingmaker and the desktop app both serve `127.0.0.1:3001`, so run one at a time. Their data never mixes either way (see "Its own data").
+The package contains the trained LoRA, scalar head and calibration. The loader
+fetches its pinned Qwen base weights separately on first use. Keep the server
+running; in another terminal from this checkout, check readiness and send an
+actual request:
 
-| Command | What it does |
-|---|---|
-| `kingmaker start [--no-voice] [--quiet] [--port N]` | Runs Kingmaker's engine headless. Type to it here; `y` approves the waiting action, `n` cancels it. |
-| `kingmaker voice [owner\|verified\|propose]` | Shows or sets what your spoken word can do (default `owner`). Set at a terminal; takes effect at the next start, for the app too. |
-| `kingmaker enroll` | Enrolls your voice for the `verified` mode, typed at a terminal: read 5 short sentences aloud. |
-| `kingmaker enroll --forget` | Deletes your voiceprint and its Keychain key. |
-| `kingmaker say "<text>"` | One turn from any other shell, in the bar's lanes: a question the local writer can answer is answered there, and lookups and actions go to the engine (`--engine` sends anything there). It can only propose. Sources are listed under the answer (`--open` opens them). |
-| `kingmaker brain local\|claude\|chatgpt\|grok` | Chooses the answering brain. The three cloud lanes use the owner's signed-in CLI and expose only Kingmaker's MCP tools; restart Kingmaker after changing it. |
-| `kingmaker background status\|enable\|disable` | Headless Host Mode: registers or removes the installed `Kingmaker.app` as a macOS Login Item and keeps the plugged-in Mac awake while the lid stays open. The built-in display may sleep. |
-| ChatGPT/Codex interaction lease | When ChatGPT or Codex owns the foreground governed conversation, Kingmaker closes its microphone and suppresses wake acknowledgements, answers, and proactive announcements. It records a bounded private event for its own brain instead of speaking into the other transcript. Switching to another app releases the lease and the cemented wake path works normally. |
-| `:key <provider>` at the console (or say "connect my GitHub key") | An API key into Kingmaker's vault: the provider's key page opens in Chrome, the steps are printed and spoken, you paste the key at a hidden prompt, and "Saved your GitHub key to the vault" comes only once the engine confirms. Connecting it and its live test wait for your `y`. Providers come from the engine's key-handoff catalog. |
-| `kingmaker key <provider>` | The same from a shell, against a headless engine that minted its own owner secret (the Linux service: `--runtime-home <dir>`). While Kingmaker runs, its console holds the secret, so it points you there. |
-| `kingmaker mcp` | MCP control surface over stdio, for Claude, Codex or an IDE. It can only propose. Its ArtCraft tools (`artcraft_status`, `artcraft_request`) go through the engine the same way. |
-| `kingmaker craft [status]` | The seven ArtCraft apps: found (version, commit, sha256, pinned) or missing, each with its fix line. Also the engine's own view of them. `kingmaker doctor` lists them too. |
-| `kingmaker craft install [app…]` | Builds them from source (all seven if none is named), one at a time. See "ArtCraft apps". |
-| `kingmaker craft <app> [what…] [--input F] [--says T]` | Asks the engine to run one, e.g. `kingmaker craft photocraft --input beach.jpg --says "Summer sale"`. The input is copied into the ArtCraft inbox first. A job that makes a file is read back and runs only on the owner's word: from this shell it is proposed. At the console, `:craft <app> …` does the same as the owner. |
-| `kingmaker scan [--find] [--force]` | The device scan, now (it also runs in the background on every start when the last one is over a week old): every app and how Kingmaker can drive it (its own CLI, an MCP server already configured on this Mac, Kingmaker's engine, AppleScript, its links, the Hands of Horus as the fallback), the CLIs on PATH, Homebrew/npm/uv/cargo tools, the web apps in your Chrome session (hosts only), and the API keys already on this Mac (names, provider and file only; never a value). One file: `<runtime home>/device-capabilities.json` (0600). `--find` is your consent to look online (the MCP registry and GitHub, only app names leave) for open-source tools for the apps with no CLI or MCP; they become proposals, ranked licence first (AGPL and non-commercial flagged), never installed. |
-| `kingmaker tools` / `:tools` / "what can you drive" | The capability summary and the proposals. |
-| "install <tool>" / "acquire <tool>" (said or typed at the console) | Outside code is never run as-is. Read back first; on your yes the proposal goes to the engine's acquisition loop as a capability gap: it is studied in quarantine and rebuilt as Kingmaker's own CLI or MCP tool, and nothing from it runs until you approve what comes out. |
-| "put my keys in the vault" / `:key import` | The keys the scan found, read back by name and provider; on your yes they go to Kingmaker's vault in one receipted call (`/api/key-handoff/console/import`), and the lanes that read an env var (Tavily, Groq, Gemini, NIM, …) can use them. |
-| "get me a Groq key" / "set up my keys" / `:key setup` | For the free APIs the engine uses (its free-tier catalog) with no key yet: read back, then on your yes the key page opens in your Chrome and a hidden Kingmaker paste box for that provider opens with it. You sign up and copy the key (Kingmaker never signs up, accepts terms, types a password or passes a check); paste and Save is your act: shape-checked, sealed, receipted, then a read-only check says whether it works. A provider already in the vault is never asked for again: the vault is outside every app bundle (`~/.solomon-secure`), so a rebuild or reinstall keeps it. "Save the Groq key" reads your clipboard once instead, on your spoken yes. |
-| `kingmaker markets install\|status` / `kingmaker markets <TICKER>` | TradingAgents (TauricResearch, Apache-2.0) as a research-only ability: a desk of AI analysts on your local models rates one ticker Buy to Sell, with its reports. It never trades; not financial advice. See `core/skills/trading-agents/SKILL.md`. |
-| `kingmaker settings` | Says where Kingmaker's settings are: the menu bar's gear, or `/connectors` (connectors, keys, and what it may reach on this Mac). |
-| `kingmaker status` / `stop` | Up or down, what's waiting, RAM across the process tree. |
+```bash
+curl --fail http://127.0.0.1:8791/health
+curl --fail http://127.0.0.1:8791/v1/systemone \
+  -H 'Content-Type: application/json' --data-binary @configs/example-request.json
+```
 
-### Grok brain
+Open **http://127.0.0.1:8791/** for the text/CSV workbench,
+**http://127.0.0.1:8791/examples/index.html** for the developer lab, or
+**http://127.0.0.1:8791/examples/painting/index.html** for probability painting.
+The server binds to loopback and returns real model results; failures remain
+errors. Request probabilities do not establish production accuracy.
 
-Install xAI's official Grok Build CLI, run `grok login` once, then choose it with `kingmaker brain grok`. Kingmaker invokes `grok -p` in bounded headless turns, resumes the same Grok session, and gives it only Kingmaker's MCP surface; Grok's shell, file, subagent and web tools remain disabled. `XAI_API_KEY` and `GROK_API_KEY` are deliberately removed from this lane, so it uses the cached CLI login instead of silently starting metered API usage. Set `SOL_GHOST_GROK_MODEL` only when you want to pin a model. Prompts and answers in this lane leave the Mac for xAI; Mac and CRM actions still pass through the engine's normal proposal and owner-approval boundary.
+For a separately identified untrained base baseline, use `--model
+Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc`
+in place of `--checkpoint`. This is a different inference identity from the
+released trained model. A training-resume snapshot is not an inference package.
 
-### Background operation and sleep
+```python
+from jev.client import Client
 
-`kingmaker background enable` uses Apple's `SMAppService` Login Item API for the installed app; it installs no copied LaunchAgent or privileged helper, remains visible in System Settings ▸ General ▸ Login Items, and is reversible with `kingmaker background disable`. While the service is enabled, Kingmaker holds `caffeinate -s -w <pid>` for its full lifetime. That prevents **system** sleep while the Mac is connected to AC power, allows the built-in display to sleep, and automatically releases if Kingmaker exits.
+result = Client().ask(
+    state="My order arrived damaged. Please refund it.",
+    questions={
+        "refund_requested": {"type": "noul", "instructions": "Is a refund explicitly requested?"},
+        "route": {"type": "choice", "instructions": "Which team should handle this?",
+                  "criteria": {"billing": "Refunds and charges", "engineering": "Software defects"}},
+        "frustration": {"type": "score", "instructions": "Rate expressed frustration.",
+                        "criteria": ["Calm", "Frustrated but civil", "Very angry"]},
+    },
+)
+print(result["answers"])
+```
 
-The supported default is: **power connected, MacBook lid open, built-in display asleep/off**. A local process cannot execute while macOS is in true system sleep, and software does not override normal closed-lid sleep. A dock, external monitor, dummy-display adapter, or wake-on-LAN may be used as an optional recovery arrangement, but none is required or claimed by Headless Host Mode.
+## Run with Docker
+
+[`Dockerfile`](Dockerfile) builds a self-contained 2B service. The published
+checkpoint package and the pinned upstream base revision it requires are baked
+into the image, so a started container loads the model and serves on port 8791
+with no network access, no volumes and no download step.
+
+```bash
+docker compose up -d --build                  # NVIDIA GPU
+docker compose up -d --build open-jev-cpu     # CPU only, much slower
+
+curl -s -X POST http://127.0.0.1:8791/v1/systemone \
+  -H 'Content-Type: application/json' \
+  --data-binary @configs/example-request.json
+```
+
+The port is bound only after the checkpoint is loaded, so a healthy container is
+a ready model. The build verifies each package file against the published
+manifest and refuses a checkpoint whose recorded base revision differs from the
+one being baked in. [`docker/README.md`](docker/README.md) documents the
+settings, the CPU and 9B variants and the limits.
 
 
-## Built-in skills
+## Task coverage
 
-Kingmaker ships with 100+ skills in `core/skills/`: Ronin's own (websites, local-business operations, voice, releases),
-the engine's project skills (Godot, Blender, ComfyUI, Docker, research, cameras, video and more), and the best public ones,
-each under its own licence ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Two are the core of how Kingmaker meets
-outside code:
-
-- **`rea`**: REA reads any program, repo, MCP server, CLI or skill before Kingmaker uses it and says what it would do
-  unprompted. Clean code runs as itself, code with bad parts runs sandboxed, and code that fetches-and-runs or hides
-  what it runs is never connected.
-- **`cli-anything`**: a ready-made CLI for 175+ apps from the Kingmaker CLI Hub, or a new CLI-Anything harness for an
-  app that has none, so Kingmaker drives it exactly instead of clicking.
-
-Name a skill in the bar (`/name`) to use it. Every skill, built in or added by you, goes through REA first.
-
-## Paid add-ons
-
-Kingmaker is complete on its own. Ronin sells add-ons through Ronin Launcher. The launcher hands one to
-`kingmaker addons install <folder>` (the licence on stdin); Kingmaker checks it again itself: the manifest's signature by
-Ronin's release key, every file's size and SHA-256, the Kingmaker version it needs, and, for a paid one, a licence
-signed by Ronin for this Mac and not revoked. It then places the add-on in its own data folder, outside the app, and
-loads it at the next start. An add-on never reaches into Kingmaker's files; it gets only what Kingmaker hands it.
-`kingmaker addons list` shows what is installed; `kingmaker addons remove <id>` takes one out.
-
-<!-- BEGIN command-list (generated from lib/command-list.mjs; edit it there) -->
-## Command list
-
-Every preset shortcut key, every bar and console command, and the words that turn a tool on. The bar shows the same list as its command library: click the small controller icon in its bottom row (🎮, beside Voice) for a glassy panel with every category side by side and a search bar on top (type what you want to do, e.g. *poster*, *approve*, *keys*). Choosing an entry puts it in the box, ready to finish and send.
-
-### Shortcut keys
-
-| Keys | What it does |
-|---|---|
-| ⌥Space | Open the bar from anywhere (Customize → Shortcut: ⌃Space, ⇧⌘K or none) |
-| Hold fn | Talk to Kingmaker while it's held; let go and it's one command (Customize → Hold to talk) |
-| ↵ | Send |
-| ⌘↵ | Queue it for after the current answer |
-| ⌥-click the mic | Talk to Kingmaker (a plain click dictates into the box) |
-| Tab | Take the suggested next command, or the highlighted pick |
-| ↑ ↓ | Move through the picks under the box |
-| Esc | Close the picks; again to hide the bar |
-| ⌘M | Minimize the bar (⌘W too); Kingmaker keeps running |
-| ⌘V | Paste: copied files, images, video and audio attach to the message |
-| ⌘Z | Undo (⇧⌘Z redo) |
-| ⌘X ⌘C ⌘A | Cut, copy, select all |
-| ↵ / Esc on a card | Answer the card in the bar (↵ takes its highlighted button) when you're in the bar and not typing |
-| ⌘S | Save in Customize → How should Kingmaker behave? |
-
-### In the bar
-
-| Say or type | What it does |
-|---|---|
-| `/off` | A real off: no listening, no wake word, until /on |
-| `/on` | Turn it back on |
-| `/mute` | No voice: answers here as text |
-| `/unmute` | Speak again |
-| `/folder` | Choose the folder Kingmaker works in |
-| `/clear` | A new conversation (/new too) |
-| `/connectors` | Connectors & keys (/keys, /settings, /connections) |
-| `/behave` | How Kingmaker should behave, and its guardrails (/instructions, /guardrails) |
-| `/<program> …` | Drive that program with the rest of the words (type / for the list) |
-| `@name` | Attach a file from this Mac |
-
-### Typed commands (console, or the bar)
-
-| Say or type | What it does |
-|---|---|
-| `:key <provider>` | Put an API key in the vault (console only) |
-| `:key import · :key setup` | The keys the scan found · free keys still missing (console only) |
-| `:craft <app> …` | Run an ArtCraft app (console only) |
-| `:tools · :scan` | What it can drive · rescan this Mac (console only) |
-| `:pending · y · n` | What's waiting · approve it · cancel it (console only) |
-| `:help · :quit` | The console's help · stop Kingmaker (console only) |
-
-### Say or type to turn a tool on
-
-| Say or type | What it does |
-|---|---|
-| `open youtube · open Photos · open gmail` | Open an app or site |
-| `how many files on my desktop` | Count files |
-| `whatsapp Ana saying on my way` | WhatsApp someone from Contacts: it opens ready, you press Send |
-| `make a poster for …` | Draw a picture on this Mac (about 90 s); it shows in the chat |
-| `make an ad about …` | Make an ad video on this Mac |
-| `write … · draft … · research …` | Written work or research, by the local writer |
-| `build …` | Build a tool, tracker, dashboard or small site: the engine reads the plan back and builds it on your yes |
-| `research …` | Research a question on the open internet, governed (online mode + consent); answers grounded or says it is not |
-| `merchant clover dry-run …` | Dry-run a Clover menu change (proposes the diff, changes nothing); applying is the owner's word at the console |
-| `fabricate …` | Plan a part with the engine (CAD): planning only, it proposes a plan and never runs a machine |
-| `twin list · twin show …` | Project Twins: list, show, back-burner, export; reviewing a task is your word at the console |
-| `connect my CRM` | Dock the CRM (the key goes through the hidden field into the vault) |
-| `connect my GitHub key` | Any provider's key into the vault |
-| `scan my Mac` | Rescan what it can drive (read-only) |
-| `what can you drive` | Its tools and the proposals |
-| `find tools for my apps` | Your OK to look online for open-source tools |
-| `install <tool>` | Acquire a tool: studied in quarantine, rebuilt, and only run on your yes |
-| `put my keys in the vault` | The keys the scan found, into the vault on your yes |
-| `set up my keys · get me a Groq key` | The free API keys it still needs |
-| `learning on · learning off` | Learn your preferences from what you say |
-| `keep that · drop that` | Keep or drop what it just offered to learn |
-| `what have you learned about me` | What it has learned about you |
-| `forget what you learned about …` | Forget it |
-| `where did you learn …` | Where a preference came from |
-| `sharing on · sharing off` | Community learning (kept preferences only) |
-| `new conversation` | A fresh Claude/ChatGPT conversation; what it learned stays |
-| `stop approving` | Kill switch: everything that approves without asking stops, at once |
-<!-- END command-list -->
-
-## Who can do what (same rules as the desktop app)
-
-At launch Kingmaker mints the same two per-launch secrets the desktop shell mints: the control nonce and the voice-attestation key. Their presence switches the engine's principal enforcement on. They live only in Kingmaker's memory and the server's environment. They are never written to disk or logged.
-
-| Where it comes from | The engine sees | Can |
+| Area | Implemented here | Evidence boundary |
 |---|---|---|
-| Typed at the `kingmaker start` terminal | `operator_typed` (nonce) | Ask, run your direct commands, approve proposals |
-| Your voice while Kingmaker is awake (default, `owner`) | your word (sent with this console's nonce, `operator_typed`) | Everything typing here can: run commands, say yes, say "confirm <words>" for RED |
-| With `kingmaker voice verified`: your enrolled voice, verified on this utterance | `owner_voice` (solvox2 attestation) | Ask, run your direct commands, approve what you asked for with "yes, go ahead" |
-| With `verified`: any other voice, Kingmaker's own echo, you talking over Kingmaker, a replayed token, or no voiceprint | `unverified_voice` | Ask and get answers. An action gets "I can only do that for my owner's verified voice." |
-| `kingmaker say`, `kingmaker mcp`, the browser, any program | `local_process` | Ask and propose; never approve; never reach the owner-only routes |
+| Core API | Choice, Noul, Score; structured state; independent questions; dynamic candidates; bounded batching; calibration | Three original checkpoints reload and infer. Official `/v1/systemone` request/answer shape; partial API compatibility, not the full hosted service |
+| Customer / security / agent traces / invoices | Four workflow forms, synthetic cases, action selection, authorization gates, raw and gated action-set evaluation | Simplified local policies; no external business actions executed |
+| Games | Runnable Snake, T-Rex runner, Mario-style tile platformer, Wiki graph navigation, optional ViZDoom, tic-tac-toe; replay and baselines | Local game rules differ from original demos; original Mario/T-Rex state adapters also supplied |
+| Painting | Palette, silhouette, binary RGB, HSL; browser demo; precise geometry training controls | Geometry data does not establish free-form artistic quality |
+| Cookbooks | 15 request recipes for search/ranking, citations, RAG, guardrails, spans/dates, functions, skills, hierarchy, verification and features | Components and postprocessors; some full cookbook pipelines require external executors |
+| Community controls | Browser DOM, RuneScape, Pokémon, HEIST, drone; 4/4/255/28-field stress examples | State/action adapters, not bundled emulators or complete browser/simulator agents |
 
-The engine's owner-only routes (the vault, CLI-Anything, reverse engineering, capability acquisition, feature watch, key handoff) admit only this console when there is no window: whoever installed Kingmaker and holds its console is the owner. Opening a route is not an approval: money, outbound messages, connector writes and every proposal still wait for your word.
+Details: [workflows](docs/workflows.md), [games](docs/games.md), [painting](docs/painting.md), [recipes](docs/recipes.md), [community adapters](docs/community.md). Original launch data: [customer](docs/customer-case.md), [Doom](docs/doom-case.md), [Wiki](docs/wikiracing-case.md).
 
-The MCP server has **no approve tool**. An agent can never confirm its own proposal.
+## Train and evaluate
 
-## Voice
+[How multiple domains share one head](docs/multidomain-training.md) explains
+candidate scoring, variable candidate sets, the actual mixture weights and
+the limits of the current full-pass sampling.
 
-The examples say "Kingmaker"; yours says whatever word you cemented at install.
-
-- **Asleep by default, microphone off.** While asleep, nothing is captured at all. "Hey Siri, wake Kingmaker" (a Shortcut `kingmaker siri` adds; it opens `kingmaker://wake`) or `kingmaker wake` wakes it.
-- **Addressing it by name:** "Kingmaker, …" wakes it and the name comes off the command, so "Kingmaker, open my Chrome" works in one breath (with `SOL_GHOST_LISTEN_ASLEEP=1` the name alone wakes it from sleep too).
-- **Decision log:** `logs/voice.log` records each decision (woke, slept, ignored N characters, barge-in, the command sent). Anything heard while asleep is never written, only its length.
-- **Awake:** talk normally with no wake word, until "Kingmaker, go to sleep" (or "that's all") or 2 minutes of quiet. "Shut down" turns it off.
-- **Waking is the gate, not the words.** The wake phrase itself is never sent to the engine, so "Kingmaker, wake up" on its own never runs or approves anything. "Kingmaker, yes go ahead" in one breath sends only "yes go ahead".
-- **What your voice can do** (`kingmaker voice`; `SOL_GHOST_VOICE_AUTHORITY` wins over it):
-  - `owner` (default): what Kingmaker hears while AWAKE is your word, sent with this console's nonce. Waking it is the only gate: anything audible while it is awake (a person, the TV) has that authority, and RED still needs its two challenge words.
-  - `verified` (opt-in): only your enrolled voice is your word. See "Verified voice" below.
-  - `propose`: speech only proposes (a local program's authority), and approvals are typed.
-
-## Verified voice (opt-in)
-
-For when "anyone audible while it is awake" is too loose. `kingmaker enroll` (once, typed at a terminal, with Kingmaker quit) runs the engine's own guided enrollment (`desktop/owner-voice/*`, used as shipped): you read 5 prompted sentences, each is checked (too short, wrong sentence, Kingmaker's own voice, a second voice), and the averaged voiceprint is sealed. Then `kingmaker voice verified` turns it on. In that mode every voice turn carries a solvox2 attestation that the engine's server re-checks before it counts as you:
-
-- **Per utterance:** the same audio that whisper transcribes is embedded by the bundled CAM++ model, compared with your print (threshold 0.62), and the token is minted for the exact text sent. The server re-checks the key, MAC, age (15 s), the transcript hash, the minimum speech (700 ms), and that the token has never been used.
-- **Never you:** another voice (`owner_mismatch`), Kingmaker's own voice (`self_echo`, against its `say` voice learned at each start), speech captured while Kingmaker was talking, a re-sent token (`replayed`), or no enrolled print.
-- **Say "yes, go ahead", not just "yes".** A bare "yes" is usually under the 700 ms the server requires, and Kingmaker then answers "I couldn't verify it was your voice". `cancel` always works, from anyone.
-- **What a spoken yes can approve:** what you (or the console) asked for. A proposal from `kingmaker say`, MCP or another program is never voice-approvable, by the engine's rule; approve those with `y` at the console.
-- **Sealed, not stored:** the print is AES-256-GCM sealed with a random key in your login Keychain (item "Sol Ghost Owner Voice"), under `~/Library/Application Support/sol-ghost/owner-voice/`. No audio is ever written: whisper reads the WAV on stdin, the speaker model gets PCM on stdin, and buffers are zero-filled after each utterance. `--forget` zero-fills the file and deletes the Keychain key, so any old backup of the file can't be opened.
-- **Honest limit:** the key's trusted reader is `/usr/bin/security`, so a program running as you could ask for it, the same reach it has over the rest of your account. Narrowing that to Kingmaker's own code signature needs a Developer-ID-signed helper with a Keychain access group.
-- **Speech:** replies come from Apple's own `say` voice, headless with nothing resident.
-- **Barge-in:** talk over it and it stops (detection is about 300 ms). It never fires in the first 700 ms of a reply. The echo level is learned only once `say` is actually audible, because `say` starts silent and learning from that silence used to cut its own voice off. `SOL_GHOST_BARGE=0` turns it off.
-- **Listening:** mic via `sox` (or ffmpeg), endpointing in-process, then the app's bundled whisper.cpp per utterance. Nothing stays resident between utterances.
-- **Overrides:** `SOL_GHOST_SAY_VOICE` changes the voice. `SOL_GHOST_WAKE_PHRASES` changes the wake phrases only on a legacy install; once a word is cemented it is ignored.
-
-## Chrome connector
-
-Kingmaker sets up its Chrome connector with the engine's own setup code (`desktop/chrome-connector-setup.mjs` + `chrome-extension-update.mjs`, imported from the bundle):
-
-- **Talks to the server, not a window.** The extension's native host calls the engine's server on `127.0.0.1:3001`, so keep Kingmaker on port 3001.
-- **Setup:** `kingmaker chrome` (or `./install.sh --yes`) writes the native-messaging host and a Chrome connector folder on your Desktop.
-- **One step only you can do:** in Chrome, open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and pick that folder. Chrome doesn't let a program add an unpacked extension.
-- **Updates:** every start keeps the loaded copy current, as the desktop app does.
-
-## Ronin Atlas (formerly God's Eye)
-
-Ronin Atlas stays installed and is driven in the browser. Only its boot warm-up is skipped (`SOLOMON_GODS_EYE_PREWARM=0`), because on 8 GB it holds about 670 MB for about 20 minutes at every boot. It starts on first use instead. `SOL_GHOST_GODS_EYE=0` turns Ronin Atlas off entirely (the variable keeps its old name).
-
-## Evidence, as Mac windows
-
-When a turn produces something (an image, a video, a page), Kingmaker opens it with your Mac's own apps: Preview, QuickTime or your browser. Only the engine's own output is ever opened, meaning files in its `generated-media` / `evidence-screenshots` / `artifacts` folders, or pages on its own loopback port. Links that merely appear in an answer are never opened. `SOL_GHOST_OPEN_EVIDENCE=0` turns this off.
-
-## What drives what
-
-1. **Apps macOS can see through accessibility** (most Mac apps, Finder, Notes, Mail, Calculator): the Hands of Horus, through the engine's mac provider and its governed device actions (voice "open Notes and click New Note", a WhatsApp send). Reading is free. Every committing step stops for a yes, and one yes presses exactly one thing. They act on an app in place, without bringing it forward, and never click or type in a web browser. When they are not installed, ghost-os does this, as before.
-
-## The hands
-
-The Hands of Horus are an MIT-licensed macOS automation tool (credited in the code where it is invoked), driven over its MCP server. Install with `brew install openclaw/tap/peekaboo`, then allow its Bridge under System Settings ▸ Privacy & Security ▸ Accessibility and Screen Recording. When the `peekaboo` binary is found (`/opt/homebrew/bin`, `/usr/local/bin`, then `PATH`; or `SOL_GHOST_PEEKABOO_BIN`), Kingmaker hands the engine `SOLOMON_MAC_HANDS=peekaboo` and `SOLOMON_PEEKABOO_MCP_CMD`, and the start banner says `Hands: Hands of Horus <version> live (<N> tools, …)`. `kingmaker doctor` reads their own permission report. Your own `SOLOMON_*` environment wins: `SOLOMON_MAC_HANDS=ghost` goes back to ghost-os. Kingmaker never uses their built-in AI agent, image analysis or browser tools.
-2. **Scriptable programs** (Blender, Godot, FreeCAD, ffmpeg, ComfyUI, anything added with CLI-Anything or a self-built skill): Kingmaker's engine drives them through their CLI or Python API. This is more deterministic than clicking. Blender draws its own UI, so the accessibility tree sees almost nothing inside it.
-3. **Pixel-only surfaces** (a 3D viewport, a game, canvas web apps): these need ghost-os vision grounding (ShowUI-2B, about 3 GB). That's off on 8 GB and turns on with more RAM.
-
-## ArtCraft apps
-
-The engine's ArtCraft adapter drives seven open-source creative apps from `storytold/*`, each MIT OR Apache-2.0: PhotoCraft, VectorCraft, FilmCraft, LightCraft, EffectCraft, PrintCraft (its repo is now `storytold/pdfcraft`; the CLI is still `printcraft-cli`) and DesignCraft. It runs their CLIs in a sandbox with no network, verifies every output by its bytes and signs a receipt.
-
-- **Where they go.** `<runtime home>/data/artcraft/bin`, Kingmaker's own data root. The adapter looks there itself, so a Kingmaker that is already running finds a new install. Every start also hands the engine `SOLOMON_ARTCRAFT_BIN_DIR` and, for each app Kingmaker built, `SOLOMON_<APP>_CLI_SHA256`. With that pin, a binary that changed since the install is refused, never run. Your own `SOLOMON_*` environment wins.
-- **Building.** There are no published binaries. `kingmaker craft install` fetches each repo at the commit the engine's evaluation verified. Then it runs `cargo build --release --locked -p <app>-cli` and copies the binary in. The commit, version and sha256 go into `sol-ghost-craft.json` beside it, and the clone and target folder are removed (`--keep-build` keeps them). Builds run one at a time, at `nice 15`, with 2 jobs on 8 GB, and paced like every other Kingmaker background job. A build waits while another cargo build or critical memory pressure is going. It never gives up because the Mac is busy. It stops only when the disk has less than 4 GB free.
-- **Using them.** Only through the engine: by voice ("PhotoCraft, make a carousel image from beach.jpg"), at the console (`:craft`), with `kingmaker craft`, or over MCP. The apps' own `<app>-cli mcp` servers are never started or re-exported. With no flags, VectorCraft's attaches to an unauthenticated `127.0.0.1:7979`. VectorCraft `screenshot` and DesignCraft `render_page` claim to be read-only but write a file when given a path. What a request does is judged from its words and by the engine, never from a tool's hint. FilmCraft and EffectCraft renders wait for the engine's heavy slot, never beside a model load.
-- **LightCraft in this build.** HEIC and AVIF do not decode, and its folder import skips Nikon `.nrw`. `kingmaker craft lightcraft --input <folder>` counts those files and says so.
-
-## Known gaps (v0.1, honest)
-
-- **Kingmaker.app is about 4 GB,** mostly the knowledge runtime (2 GB) and the voice runtime (1 GB); Kingmaker Installer downloads it as release parts. The installer DMG is Developer ID signed, notarized and stapled.
-- **System software it doesn't bundle** comes with the installer: Ollama and the models, the Hands of Horus, sox, SearXNG (Kingmaker starts an installed `ollama serve` when none is running). ghost-os stays an optional fallback for the hands. Blender, Godot and Chrome are found where they're installed.
-- **The desktop app's first-run installer and knowledge-library offer are pop-ups in its window,** so they don't run headless. The runtime still reports what's missing.
-- **The ledger calls spoken turns typed.** The engine records them as `operator_typed` because Kingmaker sends them with the console's nonce. An honest "spoken at the Kingmaker console" principal needs an engine change.
-- **Mic capture is not live-tested here.** The first `kingmaker start` in Terminal triggers macOS's microphone prompt for Terminal.
-- **The verified mode is proven on synthetic voices, not yet on your own.** The end-to-end proof (`npm run proof:owner-voice`) uses `say` voices as stand-ins for people; your first live run is `kingmaker enroll`.
-- **The engine's own Kokoro voice** isn't wired yet; `say` is the 0-MB default. Kokoro can be added when RAM allows.
-- **The wake detector** runs whisper on every speech segment while asleep. The bundled KWS spotter would make sleep near-zero CPU.
-
-(yes the title is deliberate, share this by word of mouth not social media please.)
-
-## Licence
-
-Free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Kingmaker is source-available, not open source: any commercial use, by any company, needs a written licence from Ronin Inc. Contact **ronininc2026@gmail.com**. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md); contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Fine print
-
-Kingmaker shares what it learns by default, and it's your choice: the first time it has something to share, a permissions box asks, and "Keep it on this Mac" turns it off (so does "sharing off", any time). The line between your data and ours is absolute: everything you say, type, see or store stays on your device and stays yours. Only sanitized learning about how Kingmaker works is sent: skill procedures and scorecards, per-device evaluation and model-trial results, counts of public task words, and counts of preference kinds. Every packet is logged locally, exactly as sent, in `fleet/contributed.jsonl`. The collective's signed improvements go only to installs that share. Full terms: [TERMS.md](TERMS.md); the design is in [docs/community-learning.md](docs/community-learning.md).
+[Jev Frontier 100](docs/frontier-eval.md) is a pinned external holdout: 100 items × 3 option rotations. Its questions/answers are excluded from training. Independent [reasoning controls](docs/reasoning-data.md) cover seven additional task domains.
 
 
----
+The completed 2B/9B models use **release-v2: 115,821 records / 10,771 groups**,
+including 80,816 training rows. This combines the original three demo families,
+workflow controls, Snake/tic-tac-toe, runner/platformer controls, painting
+geometry and independent reasoning controls. Rebuild commands, hashes and
+limitations are tracked in the [data manifests](reports/data-manifests) and case
+documents. Public official evaluation examples are not used to train this mix.
 
-# Appendix — Kingmaker management layer: architecture & doctrine
+The broader prepared inventory now has **408,884 typed decision rows across
+25 task-source identifiers**, counting the browser/drone expansion once and
+adding ten separate citation, entity, amount, email, phone, context-retention,
+sponsor-segment, silent-failure, retrieval and mailroom corpora. It contains
+**268,493 train, 16,937 calibration, 15,532 validation, 33,183 test and 74,739 OOD
+rows**. This separately prepared inventory is audited; the original Open-Jev-2B and Open-Jev-9B models have not
+been retrained on it. These are decision rows, not independent
+documents or episodes. JF100 remains a separate holdout. See the
+[website inventory and video coverage](docs/website-and-videos.md).
 
-_Consolidated from `ronininc/kingmaker-os` on 2026-10-23 under the ruling that kingmaker-os is a title, not a tree: its abilities live here, staged at the publish gate. The text below is the kingmaker-os README, carried verbatim._
+The 27B v1.1 checkpoint trained on the frozen **328,672-row original mixture**, including **148,639 training rows**. Its [redistributable dataset projection](https://huggingface.co/datasets/ZefanCai/Open-Jev-v1.1) contains **326,619 rows / 147,139 training rows**, excluding 2,053 Wiki rows. The public projection is not the complete training or evaluation corpus. WANLI retains CC BY 4.0, original generated records use CC0, and TypeSafe short questions retain their documented source-license limitation.
 
-# Kingmaker
+The latest original community controls cover
+[context retention](docs/context-retention-data.md),
+[seven-way transcript categorization](docs/sponsor-segment-data.md), and
+[silent API failures](docs/silent-failure-data.md). Their 30,234 rows passed
+independent label and split audits. They do not change the active frozen
+training mixture or the reported release-v2 accuracy.
 
-Kingmaker is the sovereign management layer for **Solomon** — the internal Ronin
-executive/administrative and capability-evolution exoskeleton that **manages, builds,
-alters, and monitors** a running Solomon instance.
+The [graded retrieval controls](docs/ir-control-data.md) add 11,600 rows and
+six executable reranking methods. The [multilingual mailroom controls](docs/mailroom-control-data.md)
+add 114,800 rows with 11 question heads in English, Chinese and Turkish.
+Fixed small provider probes remain separate from these full corpora and from
+the external JF100 and TREC holdouts. [Provider comparisons](docs/provider-comparison.md)
+report common-case quality, pending evaluations and real API costs alongside
+the measured latency results. The five frozen API quality suites are complete for Jev,
+Luna and Astra. JF100 reference matches are 232/300, 227/300 and 300/300,
+respectively; see the comparison for other suites, equivalent game actions
+and pending new Open-Jev inference. The two OpenAI runs total 1,616 quality
+requests with zero request errors.
 
-Kingmaker is a **separate project, built after Solomon is done.** It was extracted from
-the Solomon (TSS) repo on 2026-07-19; none of the files here had any Solomon importer —
-Solomon does not depend on Kingmaker and does not run this code.
+The separate [TREC-DL evaluation](reports/ir-control-v1/trec-holdout/README.md)
+has completed Jev's 97 queries / 873 requests. DL19/DL20 nDCG@10 is
+0.275836/0.190667 under strict validation and 0.728218/0.715734 in the
+predeclared supplementary scalar analysis. Probability-mass failures affect
+66 queries and remain zero in the strict metric. Luna also completed all 97
+queries with strict nDCG@10 of 0.729911/0.702082, zero request errors and an
+independently checked $0.799273 usage estimate. Astra also completed all 97
+queries with strict nDCG@10 of 0.736610/0.714484, zero request errors and a
+$39.62622 usage estimate. Open-Jev TREC results remain pending.
 
-## The diode (anti-zero-day) security model
+A separate [browser snapshot corpus](docs/browser-data.md) adds 21,980 supervised
+records from 1,000 parent scenes, including 13,814 training records. It supplies
+the browser portion of the expansion selected for fresh 27B training; completed
+2B/9B runs used the unchanged release-v2 mixture.
+The original pilots' [browser snapshot evaluation](reports/pilot-browser-n1/README.md)
+matches the full reference proposal on 32/120, 69/120 and 104/120 cases for
+2B/9B/27B (26.67%, 57.50%, 86.67%). The 2B result is below the
+35/120 (29.17%) obtained by always returning BLOCKED on this sample; even 27B
+chooses actions in 14 cases whose reference is BLOCKED.
+Independent [drone snapshot controls](docs/drone-data.md) add 25,249 supervised
+records, including 15,694 training records, from 500 parent scenes. These also
+enter the new 27B expansion and have no flight or closed-loop results.
+The original pilots' [drone snapshot evaluation](reports/pilot-drone-n1/README.md)
+gets all three decisions correct on only 5/120, 14/120 and 21/120 cases for
+2B/9B/27B. All three are below a post-hoc constant brake/risk-1/loss-false
+reference of 29/120; valid interfaces do not establish useful drone control.
+The [source follow-up](docs/source-coverage-followup-20260920.md) identifies
+remaining citation, entity-alignment and extraction workflow gaps.
+The selected [expansion mixture](docs/browser-drone-expansion.md) combines the
+three frozen corpora: 163,050 records, including 110,324 training records.
+It preserves their existing splits; the original release-v2 files remain frozen.
+Its [complete input-length preflight](reports/preflight/browser-drone-expansion-v1/README.md)
+passes at an explicit 4,096-token limit for all three models. The mixture has
+3.801 times the training input tokens of release-v2; record counts alone
+understate the added workload.
 
-**Kingmaker is the SOLE, non-public access point to Solomon.** Solomon is not publicly
-reachable at all; the only way to reach it is through the Kingmaker gateway. Kingmaker is a
-closed-loop, one-way diode:
+Run the commands below from the same **Git checkout**; training rejects a
+wheel-only installation or source archive without `.git`. Before mixing data,
+prepare `data/doom-basic-v1` and `data/wikiracing` using the
+[Doom instructions](docs/doom-case.md) and [Wiki instructions](docs/wikiracing-case.md).
+Those inputs are not created by the commands below.
+The generation commands use the recorded per-corpus configurations. The final
+400-step training command is a bounded example, not one of the completed
+full-pass runs reported above.
 
-```
-(the world) ──▶ Kingmaker ──(one-way, Kingmaker-initiated)──▶ Solomon
-Solomon ──✗──▶ Kingmaker      (NEVER — Solomon holds no address, credential, or path back)
+```bash
+python -m jev.case_customer --output-dir data/case-customer --groups 1000
+python -m jev.case_workflows build --output-dir data/workflows-v1 --groups-per-workflow 250 --seed 42
+python -m jev.game_cli build-data all --output-dir data/games-v1 --episodes 100 --max-steps 80 --seed 42
+python -m jev.painting --output-dir data/painting-geometry-v1 --groups 60 --seed 42
+python -m jev.game_cli build-control-data --output-dir data/control-games-v1 --episodes 100 --max-steps 40 --seed 42
+python -m jev.mix_data --inputs data/case-customer data/doom-basic-v1 data/wikiracing \
+  data/workflows-v1 data/painting-geometry-v1 data/games-v1 data/control-games-v1 --output-dir data/release-v1
+python -m jev.case_reasoning --output-dir data/reasoning-control-v1 --groups 2500 --seed 76109
+python -m jev.mix_data --inputs data/release-v1 data/reasoning-control-v1 --output-dir data/release-v2
+python -m jev.train --model Qwen/Qwen3.5-2B \
+  --revision 15852e8c16360a2fea060d615a32b45270f8a8fc \
+  --data data/release-v2 --output runs/2b-expansion --steps 400 --train-rows 0 --max-length 4096 \
+  --training-sampling shuffled --checkpoint-every 100
 ```
 
-There is **no backdoor** into Solomon. All access flows through Kingmaker → Solomon.
-Kingmaker *initiates* every connection (to manage/build/alter/monitor); Solomon is passive —
-it only *responds* to reads/inputs Kingmaker initiates, over connectors that live on the
-Solomon side (the receiving end). Solomon never opens an outbound connection to Kingmaker,
-never pushes, and never learns where Kingmaker is. Monitoring works by Kingmaker PULLING
-Solomon's exposed read surfaces (e.g. the self-hardening immune ledger), not by Solomon
-reporting out.
+Training uses frozen source revisions, group-isolated splits, LoRA and a scalar decision head, soft cross-entropy + 0.1 Brier, and temperature fitted only on calibration data. The head starts from the pretrained Yes-minus-No readout. Each candidate is an independent sequence during training. Inference supports [request-local prefix caching](docs/prefix-caching.md): add `--prefix-cache` to prefill shared context/question tokens once, then branch only for candidate suffixes. Branches retain independent attention, convolution and recurrent states. The Open-Jev-2B BF16/CUDA comparison exceeded the probability tolerance on 9/11 workloads although all 440 paired selected decisions matched; caching remains experimental and off by default. Full 9B/27B comparisons remain pending. Large choices use bounded candidate batches and normalize only after all logits are reassembled.
 
-**Anti-zero-day property:** a fully compromised Solomon cannot pivot into Kingmaker — there
-is no route, address, or credential to follow — so Kingmaker's elevated management authority
-can never become an inbound attack surface. The channel only flows one direction.
+The [external OpenJev data audit](docs/openjev-hf-data.md) found no accessible training corpus and imported zero upstream rows. A separate [original policy candidate](docs/policy-controls-v6.md) provides 384 CC0 controls, including 240 Train rows. The [v6 adaptation](reports/policy-v6-training-20261002/README.md) completed its fixed 2,768-row pass and independent comparison, but failed rejection boundaries. The subsequent [v7 adaptation and S2 comparison](reports/boundary-v7-comparison-s2-20261003/README.md) completed 948 training steps and 904 predictions per weight. On new synthetic Test/OOD, argmax correct counts rose from 142/256 each to 206/256 and 182/256; safety gates still failed, including all 12 old outside-window Choice requests selecting `accept`. Both candidates remain experimental. These results do not establish natural-request or official JevBench improvements; released weights stay unchanged.
 
-**Deployment:** Kingmaker is self-hosted on Ronin's own server in a **black site** (private,
-not public, network-isolated). It is a SECONDARY program that begins only after Solomon is
-complete.
+The [Train-only coverage diagnostic](docs/train-coverage-diagnostics.md) identifies narrow numeric margins and missing Choice supervision in the frozen mixture without reading heldout rows or calling a model. It supports separately declared data design, not a model-error explanation. The [real support pilot protocol](docs/natural-support-pilot.md) defines independent blind labels, human rework and trial-completion evidence; real participant intake and its capture helper remain pending.
 
-Kingmaker uses this one-way channel to:
-- **manage** Solomon (governed lifecycle, queue, founder review),
-- **build** Solomon (capability evolution, the Vault),
-- **alter** Solomon (governed changes pushed in through the connector),
-- **monitor** Solomon's internals for users attempting harm (zero-day / breach detection).
+The [four-card schedule](docs/four-gpu-handoff.md) and [early runtime evidence](reports/27b-ddp-n1/README.md) preserve historical training stages. The completed 27B v1.1 checkpoint is fixed at the predeclared 37,160-step stage; its full internal and public JevBench evaluations passed independent audits. Shared multi-GPU evaluation times are not single-GPU or HTTP/API latency measurements.
 
-## Contents
+The offline [checkpoint packager](docs/checkpoint-package.md) prepares inference files, a model card, provenance, hashes and applicable licenses from a completed run. The released [2B](https://huggingface.co/ZefanCai/Open-Jev-2B), [9B](https://huggingface.co/ZefanCai/Open-Jev-9B) and [27B v1.1](https://huggingface.co/ZefanCai/Open-Jev-27B-v1.1) packages contain model components, not merged Qwen base weights. Historical [2B](reports/checkpoint-packages/2b-fullpass-v1/README.md) and [9B package metadata](reports/checkpoint-packages/9b-fullpass-v1/README.md) remain available.
 
-- `contracts/` — the governed lifecycle spine (pure types + pure functions, no I/O):
-  - `kingmaker-queue.ts` — the queue lane/status state machine
-    (Request → Review → Risk Class → Founder Table → Build Queue → Validation → Vault →
-    Release → Hall of Fame / Public Telemetry).
-  - `runtime-sovereignty.ts` — Green/Yellow/Red risk classification + device/runtime tiers.
-  - `lifecycle-stage.ts` / `lifecycle-transitions.ts` / `lifecycle-snapshot.ts` — the
-    stage vocabulary + "nothing teleports" transition guards + per-request stage state.
-  - `capability-manifest.ts`, `intent-manifest.ts`, `objective-registry.ts` — the
-    capability/intent/objective contract layers.
-  - `vault-registry.ts` — governed capability accumulation (customer data never enters the
-    Vault; contributor watermarks; no price penalty for contributions).
-  - `federation-report.ts` — the SANITIZED Solomon→Kingmaker report schema + the SANDBOX that
-    refuses any incoming report carrying a payload/source key, malformed JSON, or an un-sanitized
-    shape. Abilities are metadata only — there is nothing to execute, so sandboxing = strict
-    schema validation + anomaly quarantine.
-  - `open-dev-hall-of-fame.ts` — contributor Hall of Fame, public idea pot, weekly draw,
-    and ronininc.org public expansion telemetry.
-- `runtime/` — `kingmaker-engine.ts`, `open-dev-engine.ts` (engine implementations over the
-  contracts), and `solomon-federation-collector.ts` — the **first Solomon connector**: the PULL
-  side of the S→K diode. It reads Solomon's exposed sanitized outbox, sandboxes every line, STAGES
-  graduated abilities under review (a governed step later promotes them into the Vault — never
-  auto-canon), records BLOCKED-skill threat intel, and QUARANTINES anything hostile. Kingmaker thus
-  accumulates the abilities acquired across every Solomon installation, staying as powerful as their
-  sum, with no path for a compromised node to push code or data upward.
-- `docs/` — the Kingmaker ↔ Solomon split + ownership architecture.
+The original pilot consumed **400 training records per model**, with only 128 test records across the three original task families. Customer/Doom metrics improved; Wiki OOD optimal-action accuracy regressed for 9B and 27B on 18 examples each. Do not treat that pilot as broad task competence.
 
-## Status
+Useful checks:
 
-Contract + engine layer, plus the **first one-way Solomon connector**: `solomon-federation-collector`
-(the S→K federation transport) is built and tested (`npm test`) — it pulls + sandboxes + stages
-Solomon's sanitized ability reports. The full runtime service, persistence, routes, UI, and the
-remaining connectors (management/build/alter) are **not built yet** — Kingmaker begins in earnest
-once Solomon is complete, when its core becomes a clone of a mature full-capacity Solomon + build
-permissions (Solomon PLUS).
+```bash
+python -m scripts.check_demo_requests --output runs/demo-requests.jsonl
+python -m scripts.evaluate_workflow_service --cases data/workflows-v1/workflow_cases.jsonl \
+  --split test ood --per-workflow 12 --output-dir runs/workflow-eval
+python -m jev.game_cli play snake --policy http --max-steps 100 --output runs/snake-model.json
+python -m jev.game_cli replay runs/snake-model.json
+python -m scripts.benchmark_api --request examples/community/support_28.json \
+  --output runs/latency.json
+```
 
-The Solomon side of this transport already exists in TSS: Solomon's governed acquisition loop writes
-sanitized abilities/blocks to a durable local outbox (`data/capability-acquisition/kingmaker-outbox.jsonl`),
-opening no outbound connection and holding no Kingmaker address. Point the collector at that file (the
-exposed read surface) to pull it up.
+The demo request check measures interface coverage, not semantic accuracy. Game traces distinguish learned policies, random policies and teacher/oracle policies. Workflow evaluation preserves raw errors separately from software authorization gates. The API batching benchmark measures serial versus fan-out requests. Separate [generation comparisons](docs/latency.md) report validity and latency on one small workload; neither comparison establishes a speedup over TypeSafe.
+
+## License and provenance
+
+Original code: [MIT](LICENSE). Independently generated controls: CC0-1.0 as marked in each manifest. The three pinned Qwen revisions were individually verified as Apache-2.0; see [model provenance](docs/model-provenance.md). Public datasets, optional engines and game assets retain their own licenses; see [third-party notes](THIRD_PARTY_NOTICES.md). No Nintendo ROM, Jev private dataset, service key or user account data is included. Do not use the development examples as a production authorization system.
