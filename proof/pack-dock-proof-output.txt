@@ -1,0 +1,40 @@
+═══ PACK DOCK PROOF — the corrected model on the real library ═══
+library: 41 models · vault: /tmp/km-vault-sBKuM1 (throwaway)
+
+── 1 · UNPLUGGED ──
+  claude-api     login=api-key     state=undocked permissions=[mount, inference, egress, credential-custody]
+  openai-api     login=api-key     state=undocked permissions=[mount, inference, egress, credential-custody]
+  grok-api       login=api-key     state=undocked permissions=[mount, inference, egress, credential-custody]
+  gemini-api     login=oauth2-pkce state=undocked permissions=[mount, inference, egress, credential-custody]
+  mistral-api    login=api-key     state=undocked permissions=[mount, inference, egress, credential-custody]
+  deepseek-api   login=api-key     state=undocked permissions=[mount, inference, egress, credential-custody]
+  socket table: 6 pack candidates, 0 available
+  draw from an undocked pack → ok=false reason="not docked: Grok (xAI API) is an undocked battery pack — sign in to plug it in"
+
+── 2 · KEY DOCK (grok: the provider publishes no OAuth — its key, sealed) ──
+  dockWithKey → {"ok":true,"pack":"grok-api","docked":true,"via":"api-key"}
+  pack:grok-api on the table: available=true login=api-key
+  dispatch by role → ok=true via=pack:grok-api text="One track: the pack answered through the socket."
+  governance: rack: login docked under the Armor wrap; the credential is drawn from the vault at dispatch only — adapter integrity, egress, audit and metering enforced by the rack at draw
+
+── 3 · OAUTH DOCK (gemini: real OAuth 2.0 + PKCE against the mock Google) ──
+  before sign-in: pack:gemini-api available=false
+  authorization URL (loopback redirect): http://127.0.0.1:46639/o/oauth2/v2/auth?response_type=code&client_id=mock-desktop-client&redirect_uri=http%3A%…
+  owner-browser step → HTTP 200: "Signed in. Your battery pack is docked — you can close this "
+  exchange settled → {"ok":true,"docked":true,"scope":"https://www.googleapis.com/auth/generative-language"}
+  after sign-in: pack:gemini-api available=true
+  dispatch by id → ok=true via=pack:gemini-api text="mock gemini answer" usage={"prompt":14,"generated":3}
+  the API saw: POST /v1beta/models/gemini-2.5-flash:generateContent carrying the sealed token (sha256 40a5be769c9c…) — issued by this mock: true (drawn from the vault at dispatch)
+
+── 4 · PERMISSIONS — the subset, diffed ──
+  shared:        [mount, inference, egress, credential-custody]
+  library-only:  [weights-stream, weights-execute, knowledge-read, methods-read, corpus-write]  ← what the library streams; a pack never does
+  pack-only:     []
+  strict subset: true
+
+── 5 · UNPLUG ──
+  grok state=undocked · gemini state=undocked
+  vault slots left: grok=false gemini=false
+  dispatch to the unplugged pack → ok=false stage=governance reason="not docked: Grok (xAI API) is an undocked battery pack — sign in to plug it in"
+
+PROOF RUN COMPLETE

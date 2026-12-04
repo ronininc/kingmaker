@@ -1,0 +1,27 @@
+LIVE LEG — scripts/task-identity-live-proof.mjs against the real private repo
+ronininc/kingmaker-brain-library, run 2026-11-05 (Phase 2 PROVE) from
+~/workspace/kingmaker-sockets-build. Auth: the library token via the registered
+connector channel (custom.github-api), passed to the proof process by
+environment only; never printed, logged, or committed. Exit code 0.
+This upgrades the task-identity hunter leg from DONE-FIXTURE-GRADE (instrumented
+seam) to DONE-PROVEN for the pull leg: the production request path
+(createProductionRequestPath, NO hunt injected) fired the production hunter,
+which pulled a real 1 MiB portion of the serving brain
+(huihui_ai/qwen3-abliterated:8b, part-000) from the real repo through
+pullPortion + the authenticated access layer. The repeat, after a corpus
+reload from disk with a fresh hunter instance, served warm with MEASURED zero
+range requests and zero dispatches. The local MODEL transport in this run is a
+labeled fixture (no Ollama on this VM) — the live model run is the A6 Mac leg
+(scripts/a6-task-identity-live-run.mjs + proof/A6-RUNBOOK.md). Two independent
+pulls of the same portion returned the identical SHA-256
+(b0a3adf379fdb2fef2d2b0d0b76f0756ba324b663a0a4100ab56fc083759bd6c);
+verification is stated UNVERIFIED by the puller, honestly: the catalog
+publishes per-part hashes, not per-slice hashes.
+
+{"step":"catalog","source":"live library.json via the authenticated contents API","models":41,"updatedAt":"2026-10-22T00:39:54.000Z","huntTarget":"huihui_ai/qwen3-abliterated:8b","huntTargetSlug":"huihui-ai-qwen3-abliterated-8b","hasHostedWeights":true}
+{"step":"1-new-task","verdict":"DIFFERENT","servedFrom":"dispatch","huntFired":true,"hunt":{"fired":true,"via":"production-puller","role":"writer","forFingerprint":"c5fed172fc0fefafd015e46edebadad43409dae460c77c326e4c5be83adcbdd0","pulled":true,"slug":"huihui-ai-qwen3-abliterated-8b","part":"huihui-ai-qwen3-abliterated-8b.gguf.part-000","start":0,"length":1048576,"bytesMoved":1048576,"sha256":"b0a3adf379fdb2fef2d2b0d0b76f0756ba324b663a0a4100ab56fc083759bd6c","verification":"UNVERIFIED","cached":false},"via":"lib:huihui_ai/qwen3-abliterated:8b","dispatches":1,"traffic":{"rangeRequests":1,"apiRequests":2}}
+{"step":"2-corpus-reloaded","corpusFile":"/tmp/task-identity-live-proof2/tasks.json","corpusSize":1,"persistedBytes":1888}
+{"step":"2a-repeat-task","verdict":"SAME","via":"fingerprint","servedFrom":"corpus","huntFired":false,"dispatches":1,"trafficDelta":{"rangeRequests":0,"apiRequests":0},"note":"zero range requests and zero dispatches on the warm repeat — no pull, no draw"}
+{"step":"3-second-new-task","verdict":"DIFFERENT","servedFrom":"dispatch","huntFired":true,"hunt":{"fired":true,"via":"production-puller","role":"writer","forFingerprint":"f466111f7feae6223eb03ea128ce54b73b565d01e7acd1b3a338cc00b84a127e","pulled":true,"slug":"huihui-ai-qwen3-abliterated-8b","part":"huihui-ai-qwen3-abliterated-8b.gguf.part-000","start":0,"length":1048576,"bytesMoved":1048576,"sha256":"b0a3adf379fdb2fef2d2b0d0b76f0756ba324b663a0a4100ab56fc083759bd6c","verification":"UNVERIFIED","cached":false},"corpusSize":2,"traffic":{"rangeRequests":2,"apiRequests":4},"note":"a fresh hunter instance pulls the serving brain's portion again — the portion cache is per-instance; the corpus is the cross-instance cache"}
+{"step":"3b-third-new-task","verdict":"DIFFERENT","huntFired":true,"hunt":{"fired":true,"via":"production-puller","role":"writer","forFingerprint":"161e25a988887a9bf53d6281fa5972003862ef9fc90a185903d99a2c96eed2cb","pulled":true,"slug":"huihui-ai-qwen3-abliterated-8b","part":"huihui-ai-qwen3-abliterated-8b.gguf.part-000","start":0,"length":1048576,"bytesMoved":0,"sha256":"b0a3adf379fdb2fef2d2b0d0b76f0756ba324b663a0a4100ab56fc083759bd6c","verification":"UNVERIFIED","cached":true},"traffic":{"rangeRequests":2,"apiRequests":4},"note":"the hunt fired; the serving brain's portion was already pulled in this instance, so the puller moved 0 further bytes (portion-level hunt-once)"}
+{"step":"done","verdicts":{"new":"DIFFERENT → production hunter pulled 1 MiB of the real serving brain from the real private repo","repeat":"SAME (fingerprint) → corpus warm, measured zero pull traffic","secondNew":"DIFFERENT → hunt fired, second real pull (fresh instance)","thirdNew":"DIFFERENT → hunt fired, portion served from the hunter instance cache"},"totals":{"dispatches":3,"rangeRequests":2,"apiRequests":4}}

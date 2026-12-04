@@ -1,0 +1,35 @@
+ITEM: Submit a request to Ronin Inc
+REGISTERED TOOL: ronin_submit_request
+PICK SCHEMA ENUM: ronin_submit_request, none
+SUBMIT OK: true · DELIVERY: crm-intake-fixture · DIGEST: f6efeba2d043b2cd1929722107c4e6f7f30dee6460e4c06e2240006b91f243d6
+INTAKE RECORDS: 1 · OUTBOX LINES: 1
+RECORDED SUBMISSION:
+{
+  "schema": "ronin.submit-request/1",
+  "id": "cf703fa2-a654-4a95-a71c-858ad25921c8",
+  "submittedAt": "2026-11-05T10:25:42.731Z",
+  "productOfOrigin": "kingmaker",
+  "status": "PENDING OWNER GATE",
+  "gate": "owner-personal",
+  "requester": {
+    "memberId": "member-proof",
+    "email": "member@example.com",
+    "name": "Proof Member"
+  },
+  "request": {
+    "type": "brain",
+    "name": "Fixture Brain 7B",
+    "source": "https://example.invalid/fixture-brain",
+    "description": "A small fixture brain used to prove the request path.",
+    "license": "apache-2.0",
+    "notes": "Proof run — not a real submission."
+  },
+  "acknowledgment": {
+    "to": "member@example.com",
+    "copyStatus": "PENDING OWNER REVIEW"
+  }
+}
+CONFIRMATION THE MEMBER SEES:
+Submit a request to Ronin Inc — received.
+Request cf703fa2-a654-4a95-a71c-858ad25921c8 (brain: Fixture Brain 7B) is recorded and pending review.
+There is no timeline for review, and a request is not accepted until Ronin Inc says so.

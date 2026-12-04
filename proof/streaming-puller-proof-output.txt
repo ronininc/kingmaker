@@ -1,0 +1,55 @@
+LIVE LEG — scripts/streaming-puller-proof.mjs against the real private repo
+ronininc/kingmaker-brain-library, run 2026-11-05T20:34Z from
+~/workspace/kingmaker-sockets-build. Auth: the library token via the registered
+connector channel (custom.github-api), passed to the proof process by
+environment only; never printed, logged, or committed. Exit code 0.
+This upgrades fold-in item 2 from DONE-FIXTURE-GRADE to DONE-PROVEN.
+
+Live catalog (library.json via the authenticated contents API, 65,870 bytes,
+blob 16abc3e9b4f487b71b0c1138d4d60d2288d5de07, catalog updatedAt
+2026-10-22T00:39:54.000Z): 41 models + 4 bigOptions. Models with hosted
+weights (8): mradermacher-huihui-granite-4.1-3b-abliterated-i1-gguf-i1-q4-k-m,
+trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m,
+huihui-ai-qwen2.5-coder-abliterate-1.5b, huihui-ai-qwen2.5-coder-abliterate-7b,
+huihui-ai-qwen3-abliterated-1.7b, huihui-ai-qwen3-abliterated-8b,
+huihui-ai-qwen3.5-abliterated-2b, huihui-ai-qwen3.5-abliterated-4b.
+Pointers/options (33): gemma4-e4b,
+mradermacher-qwen3-coder-30b-a3b-instruct-heretic-i1-gguf-i1-iq3-m,
+mradermacher-qwen3.6-27b-heretic-i1-gguf-i1-iq4-xs,
+mradermacher-qwen3.8-9b-heretic-uncensored-i1-gguf-i1-q4-k-m, gemma3-4b,
+gemma4-e2b, granite4.1-3b,
+abiray-huihui-ministral-3b-instruct-2512-abliterated-gguf-q4-k-m,
+bartowski-dolphin3.0-llama3.1-8b-gguf-q8-0,
+mradermacher-gemma-4-26b-a4b-it-uncensored-i1-gguf-i1-iq3-m,
+mradermacher-gemma-4-26b-a4b-it-uncensored-i1-gguf-i1-iq4-xs,
+mradermacher-huihui-qwen3-14b-abliterated-v2-gguf-q4-k-m,
+mradermacher-huihui-qwen3-14b-abliterated-v2-gguf-q5-k-m,
+mradermacher-meta-llama-3.1-8b-instruct-abliterated-gguf-q6-k,
+trevorjs-gemma-4-e2b-it-uncensored-gguf-q4-k-m,
+trevorjs-gemma-4-e4b-it-uncensored-gguf-q4-k-m,
+trevorjs-gemma-4-e4b-it-uncensored-gguf-q8-0,
+huihui-ai-deepseek-r1-abliterated-14b, huihui-ai-deepseek-r1-abliterated-8b,
+huihui-ai-llama3.2-abliterate-3b, huihui-ai-qwen3-abliterated-0.6b,
+huihui-ai-qwen3-abliterated-14b, huihui-ai-qwen3-abliterated-4b,
+huihui-ai-qwen3.5-abliterated-0.8b,
+local-gemma-4-31b-it-heretic.i1-iq3-m,
+local-gemma-4-e4b-it-ultra-uncensored-heretic-q4-k-m,
+local-qwen3-coder-30b-a3b-instruct-heretic.i1-iq3-m,
+local-qwen3.5-4b-heretic.i1-q4-k-m, local-qwen3.6-27b-heretic.i1-iq4-xs,
+local-qwen3.8-9b-heretic-uncensored.i1-q4-k-m, local-rvn-iq4-xs-mtp,
+ministral-3-3b, qwen3.5-4b.
+
+Range evidence: every fetch in lib/brain-puller.mjs requires HTTP 206 with an
+exact Content-Range match and throws otherwise; the whole part below was
+assembled from 8 MiB range segments, and steps 2 and 4 are single range
+requests each. No 429 was seen; the lane stayed sequential throughout.
+
+Raw proof output (JSONL, verbatim):
+{"step":"target","slug":"huihui-ai-qwen3.5-abliterated-2b","release":"model-huihui-ai-qwen3.5-abliterated-2b","part":"huihui-ai-qwen3.5-abliterated-2b.gguf.part-001","partIndex":1,"partSize":45311744,"catalogSha256":"780f548d9f5efec10927c092fecaa998a1b7751511f8f5163b215413c1817e38"}
+{"step":"1-whole-part-baseline","bytesMoved":45311744,"resumedFrom":0,"sha256Match":true,"wallS":4.7}
+{"step":"2-range-slice","start":10000000,"bytesMoved":1048576,"byteIdenticalToWholePartSlice":true,"sliceSha256":"281b9947d516f754ccd063857e9df9a8ffd184b56371c3120d7691322b6044ad","localSliceSha256":"281b9947d516f754ccd063857e9df9a8ffd184b56371c3120d7691322b6044ad"}
+{"step":"3a-killed","killedAtBytesDone":12582912,"persistedBytesDone":12582912,"partialBytesOnDisk":12582912}
+{"step":"3b-resumed","resumedFrom":12582912,"bytesMovedOnResume":32728832,"bytesReMoved":12582912,"sha256Match":true,"wallS":5.1,"wholeFileIdentical":true}
+{"step":"4-portion-seam","slug":"huihui-ai-qwen3.5-abliterated-2b","part":"huihui-ai-qwen3.5-abliterated-2b.gguf.part-001","start":20000000,"bytesMoved":1048576,"byteIdentical":true,"portionSha256":"1c5bc4a6f6540143998617ee2c855347e21056bef06ffc937eb322b34996a912","localSha256":"1c5bc4a6f6540143998617ee2c855347e21056bef06ffc937eb322b34996a912","vsWholePartRatio":2.31}
+{"step":"done","note":"downloaded parts are measurement scratch; delete unless KEEP=1"}
+exit=0
