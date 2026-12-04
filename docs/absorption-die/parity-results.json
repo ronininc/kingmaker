@@ -1,0 +1,221 @@
+[
+  {
+    "file": "ronin-launcher",
+    "dieFiletype": "ELF64",
+    "remakeFiletype": "ELF64",
+    "formatAgree": true,
+    "dieDetections": [
+      "Compiler: Rust",
+      "Compiler: GCC(3.X)",
+      "Library: GLIBC(2.9)[DYN AMD64-64]"
+    ],
+    "remakeDetections": [
+      "compiler: GCC(13.3.0)",
+      "compiler: Rust(1.99.1)",
+      "library: GLIBC(2.39)"
+    ],
+    "sharedPairs": [
+      "compiler:Rust",
+      "compiler:GCC",
+      "library:GLIBC"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [
+      "compiler:Rust DIE=null remake=1.99.1",
+      "compiler:GCC DIE=3.X remake=13.3.0",
+      "library:GLIBC DIE=2.9 remake=2.39"
+    ],
+    "dieMs": 144.3,
+    "remakeMs": 101.78
+  },
+  {
+    "file": "thermalmonitord",
+    "dieFiletype": "Mach-O FAT",
+    "remakeFiletype": "Mach-O FAT",
+    "formatAgree": true,
+    "dieDetections": [
+      "Converter: lipo"
+    ],
+    "remakeDetections": [
+      "converter: lipo"
+    ],
+    "sharedPairs": [
+      "converter:lipo"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 151.1,
+    "remakeMs": 6.51
+  },
+  {
+    "file": "dasd",
+    "dieFiletype": "Mach-O FAT",
+    "remakeFiletype": "Mach-O FAT",
+    "formatAgree": true,
+    "dieDetections": [
+      "Converter: lipo"
+    ],
+    "remakeDetections": [
+      "converter: lipo"
+    ],
+    "sharedPairs": [
+      "converter:lipo"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 106.9,
+    "remakeMs": 16.62
+  },
+  {
+    "file": "perfpowermetricd",
+    "dieFiletype": "Mach-O FAT",
+    "remakeFiletype": "Mach-O FAT",
+    "formatAgree": true,
+    "dieDetections": [
+      "Converter: lipo"
+    ],
+    "remakeDetections": [
+      "converter: lipo"
+    ],
+    "sharedPairs": [
+      "converter:lipo"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 91.9,
+    "remakeMs": 0.61
+  },
+  {
+    "file": "llio_amd64.dll",
+    "dieFiletype": "PE64",
+    "remakeFiletype": "PE64",
+    "formatAgree": true,
+    "dieDetections": [
+      "Linker: Microsoft Linker(9.00.21022)",
+      "Compiler: Microsoft Visual C/C++(15.00.21022)[C]",
+      "Tool: Microsoft Visual Studio(2008)"
+    ],
+    "remakeDetections": [
+      "linker: Microsoft Linker(9.00.21022)",
+      "compiler: Microsoft Visual C/C++(15.00.21022)",
+      "tool: Microsoft Visual Studio(2008)"
+    ],
+    "sharedPairs": [
+      "linker:Microsoft Linker",
+      "compiler:Microsoft Visual C/C++",
+      "tool:Microsoft Visual Studio"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 188.9,
+    "remakeMs": 0.67
+  },
+  {
+    "file": "elf-gcc-hello",
+    "dieFiletype": "ELF64",
+    "remakeFiletype": "ELF64",
+    "formatAgree": true,
+    "dieDetections": [
+      "Compiler: GCC((Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)",
+      "Library: GLIBC(2.34)[DYN AMD64-64]"
+    ],
+    "remakeDetections": [
+      "compiler: GCC(13.3.0)",
+      "library: GLIBC(2.34)"
+    ],
+    "sharedPairs": [
+      "compiler:GCC",
+      "library:GLIBC"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [
+      "compiler:GCC DIE=(Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 remake=13.3.0"
+    ],
+    "dieMs": 93.5,
+    "remakeMs": 0.24
+  },
+  {
+    "file": "elf-upx-packed",
+    "dieFiletype": "ELF64",
+    "remakeFiletype": "ELF64",
+    "formatAgree": true,
+    "dieDetections": [
+      "Packer: UPX(5.30)[NRV, best]"
+    ],
+    "remakeDetections": [
+      "packer: UPX(5.30)"
+    ],
+    "sharedPairs": [
+      "packer:UPX"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 92.9,
+    "remakeMs": 0.06
+  },
+  {
+    "file": "plain.txt",
+    "dieFiletype": "Binary",
+    "remakeFiletype": "Binary",
+    "formatAgree": true,
+    "dieDetections": [
+      "Format: Plain text[LF]"
+    ],
+    "remakeDetections": [
+      "format: Plain text"
+    ],
+    "sharedPairs": [
+      "format:Plain text"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 347.5,
+    "remakeMs": 0.03
+  },
+  {
+    "file": "truncated-elf",
+    "dieFiletype": "ELF64",
+    "remakeFiletype": "ELF64",
+    "formatAgree": true,
+    "dieDetections": [
+      "Unknown: Unknown"
+    ],
+    "remakeDetections": [],
+    "sharedPairs": [],
+    "dieOnly": [
+      "unknown:Unknown"
+    ],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 106.9,
+    "remakeMs": 0.04
+  },
+  {
+    "file": "empty.bin",
+    "dieFiletype": "Binary",
+    "remakeFiletype": "Binary",
+    "formatAgree": true,
+    "dieDetections": [
+      "Format: Empty file"
+    ],
+    "remakeDetections": [
+      "format: Empty file"
+    ],
+    "sharedPairs": [
+      "format:Empty file"
+    ],
+    "dieOnly": [],
+    "remakeOnly": [],
+    "versionDiffs": [],
+    "dieMs": 354.3,
+    "remakeMs": 0.05
+  }
+]
