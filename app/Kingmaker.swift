@@ -3703,7 +3703,12 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     if u.scheme == "kmbar" {
       let arg = u.pathComponents.dropFirst().first ?? ""
       switch u.host {
-      case "chat-item": openChatArtifact(arg, character: charIndex)
+      case "chat-item":
+        if let (item, _) = resolveChatArtifact(arg), item.ext == "blend" {
+          saveChatArtifacts([arg])
+        } else {
+          openChatArtifact(arg, character: charIndex)
+        }
       case "chat-download": saveChatArtifacts(arg.split(separator: ",").map(String.init))
       case "creation-artifact": previewCreation(arg)
       case "creation-node": if let detail = creationNodes[arg] { append(who: "", detail) }
