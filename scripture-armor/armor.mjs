@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // armor.mjs — Scripture Armor, standalone (Robbie Glover / Ronin Inc)
-// Zero-dependency Node >= 22 (node:crypto / node:fs / node:net only).
+// Zero-dependency Node >= 24 (node:crypto / node:fs / node:net only).
 //
 // Closed-loop doctrine: Scripture Armor forms a closed loop within whatever
 // system it is applied to. A hash is generated when information LEAVES: every
@@ -55,14 +55,24 @@ import {
 const VERSION = 1;
 const PACKAGE_V2 = 2;
 const PACKAGE_V3 = 3;
+const PACKAGE_V4 = 4;
 const DEFAULT_CHUNK_SIZE = 4 * 1024 * 1024; // 4 MiB parts in repo mode
 
 // ---------------------------------------------------------------------------
 // Paths / store
 // ---------------------------------------------------------------------------
 
+// 4.4 PHASE-0 COEXISTENCE DEVIATION — ITEM 2 (deliberate, marked; breaks
+// byte-for-byte purity with the public armor line ON PURPOSE): the public
+// line's default identity dir is ~/.scripture-armor, which is the STANDALONE
+// product's store. Kingmaker ships this code bundled, and a bundled bare
+// invocation resolving to the standalone's store silently adopts/takes over
+// that install (COEXISTENCE-REPORT probes 1+2). The bundled default is
+// therefore repointed to the Kingmaker-namespaced store below. Explicit
+// --identity-dir always wins over this default. The standalone product's own
+// tree is unchanged; this deviation exists only in the Kingmaker-shipped copy.
 export function defaultIdentityDir() {
-  return path.join(os.homedir(), '.scripture-armor');
+  return path.join(os.homedir(), '.kingmaker', 'scripture-armor');
 }
 
 function ensureDir(dir) {
@@ -93,25 +103,128 @@ function privKeyFromXD(crv, x, d) {
   return crypto.createPrivateKey({ key: { kty: 'OKP', crv, x, d }, format: 'jwk' });
 }
 
+// --- Post-quantum key material (v4) ---------------------------------------
+// ML-KEM-768 (key establishment) + ML-DSA-65 (frame signature), stored as
+// DER (SPKI public / PKCS8 private, base64) — Node's stdlib has carried
+// both since Node 24 (OpenSSL 3.5). The armor refuses to create or use a
+// v4 identity on a runtime without them: fail closed, never silently
+// classical (that silent fallback is the exact flaw v4 exists to kill).
+export function pqAvailable() {
+  return typeof crypto.encapsulate === 'function' && typeof crypto.decapsulate === 'function';
+}
+function pqGen(type) {
+  const kp = crypto.generateKeyPairSync(type);
+  return {
+    pub: kp.publicKey.export({ format: 'der', type: 'spki' }).toString('base64'),
+    priv: kp.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'),
+  };
+}
+function pqPubKey(b64der, wantType) {
+  const k = crypto.createPublicKey({ key: unb64(b64der), format: 'der', type: 'spki' });
+  if (wantType && k.asymmetricKeyType !== wantType) throw new Error(`PQ public key type mismatch: ${k.asymmetricKeyType}`);
+  return k;
+}
+function pqPrivKey(b64der, wantType) {
+  const k = crypto.createPrivateKey({ key: unb64(b64der), format: 'der', type: 'pkcs8' });
+  if (wantType && k.asymmetricKeyType !== wantType) throw new Error(`PQ private key type mismatch: ${k.asymmetricKeyType}`);
+  return k;
+}
+
+// ---------------------------------------------------------------------------
+// Store integrity (Gemini fix pass; register #1) — tamper-EVIDENCE for
+// the local stores: the M.26 log chain's discipline applied to state.
+// Each store carries an HMAC tag keyed from the identity (HKDF — the
+// log chain's exact pattern, its own salt/info labels), verified on
+// every load. A mismatch is a precise, fail-closed error, never a
+// silent repair. This is DETECTION, not the M.1 countersigned store
+// (still designed, still unbuilt): a same-uid writer who re-derives
+// the tag from the identity file stands inside the local trust
+// boundary (register #4). What the tag ends is SILENT alteration —
+// corruption, partial writes, and edits by anything that does not
+// hold the whole store pass unnoticed no longer.
+// ---------------------------------------------------------------------------
+
+export const STORE_TAG_KEY = '__store_integrity__';
+
+export function storeIntegrityKey(sealPrivB64url) {
+  return Buffer.from(crypto.hkdfSync('sha256',
+    Buffer.from(sealPrivB64url, 'base64url'), Buffer.from('scripture-armor/store'),
+    Buffer.from('scripture-armor/store/v1'), 32));
+}
+function storeTag(key, canonical) {
+  return crypto.createHmac('sha256', key).update(canonical, 'utf8').digest('hex');
+}
+// Canonical bytes for a whole-document store: the document with its
+// tag field removed, keys in stored order.
+function docCanonical(doc) {
+  const copy = { ...doc };
+  delete copy.integrity;
+  return JSON.stringify(copy);
+}
+export function identityTag(doc) {
+  return storeTag(storeIntegrityKey(doc.seal_priv), docCanonical(doc));
+}
+// The store key for a directory, read straight from its identity
+// file (no recursive load — verification order is the caller's job).
+function storeKeyForDir(dir) {
+  try {
+    const idDoc = JSON.parse(fs.readFileSync(path.join(dir, 'identity.json'), 'utf8'));
+    if (idDoc && idDoc.seal_priv) return storeIntegrityKey(idDoc.seal_priv);
+  } catch {}
+  return null;
+}
+
 export function loadIdentity(dir) {
   const file = path.join(dir, 'identity.json');
   if (!fs.existsSync(file)) return null;
   const id = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // Store integrity: verified BEFORE anything trusts these keys.
+  if (id.integrity !== undefined && id.integrity !== identityTag(id)) {
+    throw new Error('store-integrity: identity.json failed its integrity check (HMAC mismatch) — the identity store was altered outside the armor; refusing to load it');
+  }
+  let dirty = id.integrity === undefined; // pre-tag store: migrates in place below
+  // v4 migration: a pre-v4 identity gains PQ keys IN PLACE — the seal and
+  // sign keys (and therefore both fingerprints, every trust relationship,
+  // every registry entry) are untouched; only new fields are added.
+  if (!id.kem_pub || !id.mldsa_pub) {
+    if (!pqAvailable()) throw new Error('PQ migration requires Node >= 24 (ML-KEM unavailable in this runtime) — refusing to load a classical-only identity for v4 work');
+    const kem = pqGen('ml-kem-768');
+    const mldsa = pqGen('ml-dsa-65');
+    id.kem_pub = kem.pub; id.kem_priv = kem.priv;
+    id.mldsa_pub = mldsa.pub; id.mldsa_priv = mldsa.priv;
+    dirty = true;
+  }
+  if (dirty) {
+    const doc = { ...id };
+    delete doc.integrity;
+    doc.integrity = identityTag(doc);
+    writeSecret(file, JSON.stringify(doc, null, 2));
+    id.integrity = doc.integrity;
+  }
   return {
     ...id,
     sealPriv: privKeyFromXD('X25519', id.seal_pub, id.seal_priv),
     sealPub: pubKeyFromX('X25519', id.seal_pub),
     signPriv: privKeyFromXD('Ed25519', id.sign_pub, id.sign_priv),
     signPub: pubKeyFromX('Ed25519', id.sign_pub),
+    kemPriv: pqPrivKey(id.kem_priv, 'ml-kem-768'),
+    kemPub: pqPubKey(id.kem_pub, 'ml-kem-768'),
+    mldsaPriv: pqPrivKey(id.mldsa_priv, 'ml-dsa-65'),
+    mldsaPub: pqPubKey(id.mldsa_pub, 'ml-dsa-65'),
     sealFp: fingerprintOfRaw(pubRawFromX(id.seal_pub)),
     signFp: fingerprintOfRaw(pubRawFromX(id.sign_pub)),
+    kemFp: fingerprintOfRaw(unb64(id.kem_pub)),
+    mldsaFp: fingerprintOfRaw(unb64(id.mldsa_pub)),
   };
 }
 
 export function createIdentity(dir, label) {
   ensureDir(dir);
+  if (!pqAvailable()) throw new Error('Scripture Armor v4 requires Node >= 24 (ML-KEM-768 / ML-DSA-65 in the standard library) — refusing to mint a classical-only identity');
   const seal = crypto.generateKeyPairSync('x25519');
   const sign = crypto.generateKeyPairSync('ed25519');
+  const kem = pqGen('ml-kem-768');
+  const mldsa = pqGen('ml-dsa-65');
   const sealJwkPub = seal.publicKey.export({ format: 'jwk' });
   const sealJwkPriv = seal.privateKey.export({ format: 'jwk' });
   const signJwkPub = sign.publicKey.export({ format: 'jwk' });
@@ -124,13 +237,20 @@ export function createIdentity(dir, label) {
     seal_priv: sealJwkPriv.d,
     sign_pub: signJwkPub.x,
     sign_priv: signJwkPriv.d,
+    kem_pub: kem.pub,
+    kem_priv: kem.priv,
+    mldsa_pub: mldsa.pub,
+    mldsa_priv: mldsa.priv,
   };
+  id.integrity = identityTag(id);
   writeSecret(path.join(dir, 'identity.json'), JSON.stringify(id, null, 2));
   return loadIdentity(dir);
 }
 
 export function publicBlock(id) {
   const obj = { v: VERSION, seal_pub: id.seal_pub, sign_pub: id.sign_pub, label: id.label };
+  if (id.kem_pub) obj.kem_pub = id.kem_pub;
+  if (id.mldsa_pub) obj.mldsa_pub = id.mldsa_pub;
   return b64(Buffer.from(JSON.stringify(obj), 'utf8'));
 }
 
@@ -148,18 +268,65 @@ export function parsePublicBlock(block) {
       throw new Error(`invalid key material in public identity block (${field})`);
     }
   }
+  // PQ material, when present, must be real ML-KEM-768 / ML-DSA-65 keys.
+  if (obj.kem_pub !== undefined) {
+    try { pqPubKey(obj.kem_pub, 'ml-kem-768'); } catch {
+      throw new Error('invalid key material in public identity block (kem_pub)');
+    }
+  }
+  if (obj.mldsa_pub !== undefined) {
+    try { pqPubKey(obj.mldsa_pub, 'ml-dsa-65'); } catch {
+      throw new Error('invalid key material in public identity block (mldsa_pub)');
+    }
+  }
   return obj;
+}
+
+// The address book's tag covers its TRUST content — each label's key
+// material and introduction record (M.17) — the fields a key-swap
+// attack wants. Routing metadata (daemon_socket, mesh) is
+// configuration, not a trust anchor, and stays outside the tag: the
+// estate's own tooling edits routing in place, and no key decision
+// ever rests on it. A swapped KEY fails the load, loudly.
+const BOOK_TRUST_FIELDS = ['seal_pub', 'sign_pub', 'kem_pub', 'mldsa_pub', 'introduced_by', 'introduced_at'];
+function bookCanonical(book) {
+  const out = {};
+  for (const label of Object.keys(book).filter((l) => l !== STORE_TAG_KEY).sort()) {
+    const peer = book[label] || {};
+    const entry = {};
+    for (const f of BOOK_TRUST_FIELDS) entry[f] = peer[f] ?? null;
+    out[label] = entry;
+  }
+  return JSON.stringify(out);
 }
 
 export function loadAddressBook(dir) {
   const file = path.join(dir, 'addressbook.json');
   if (!fs.existsSync(file)) return {};
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const book = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const key = storeKeyForDir(dir);
+  if (book[STORE_TAG_KEY] !== undefined) {
+    if (!key || book[STORE_TAG_KEY] !== storeTag(key, bookCanonical(book))) {
+      throw new Error('store-integrity: addressbook.json key material failed its integrity check (HMAC mismatch) — a trusted key was altered outside the armor; refusing to load the address book');
+    }
+  } else if (key) {
+    // Pre-tag store: migrate in place (tag added; entries untouched).
+    try { saveAddressBook(dir, book); } catch {}
+  }
+  // The tag is a store-level fact, never a peer: callers iterate the
+  // book's values AS peers, so the key is stripped on the way out.
+  const out = { ...book };
+  delete out[STORE_TAG_KEY];
+  return out;
 }
 
 function saveAddressBook(dir, book) {
   ensureDir(dir);
-  writeSecret(path.join(dir, 'addressbook.json'), JSON.stringify(book, null, 2));
+  const doc = { ...book };
+  delete doc[STORE_TAG_KEY];
+  const key = storeKeyForDir(dir);
+  if (key) doc[STORE_TAG_KEY] = storeTag(key, bookCanonical(doc));
+  writeSecret(path.join(dir, 'addressbook.json'), JSON.stringify(doc, null, 2));
 }
 
 // ---------------------------------------------------------------------------
@@ -179,32 +346,64 @@ function aeadOpen(key, nonce, ct, tag) {
   return Buffer.concat([decipher.update(ct), decipher.final()]);
 }
 
-// Seal a file key to a recipient's X25519 public key (ECDH + HKDF-SHA256).
-function sealKeyToRecipient(fileKey, recipientSealPubX) {
+// Seal a file key to a recipient — HYBRID (v4): X25519 ECDH *and*
+// ML-KEM-768 encapsulation, the two shared secrets concatenated into one
+// HKDF. An attacker must break BOTH: a classical break of X25519 alone
+// yields nothing, and a future quantum machine that shatters X25519
+// still faces the ML-KEM secret — harvest-now/decrypt-later is closed
+// for every v4 package. A peer whose identity block carries no ML-KEM
+// key can never be sealed to at v4: refused here, loudly, rather than
+// silently downgraded to the classical-only seal.
+function sealKeyToRecipient(fileKey, peer) {
+  if (!peer.kem_pub) {
+    throw new Error('wrap refused: this recipient has no ML-KEM-768 key (pre-v4 identity block). v4 never seals classical-only — have them re-share their identity block from an upgraded copy.');
+  }
+  if (!pqAvailable()) throw new Error('ML-KEM unavailable in this runtime (Node >= 24 required) — refusing to seal');
   const eph = crypto.generateKeyPairSync('x25519');
   const ephPubRaw = pubRawFromX(eph.publicKey.export({ format: 'jwk' }).x);
-  const shared = crypto.diffieHellman({
+  const xShared = crypto.diffieHellman({
     privateKey: eph.privateKey,
-    publicKey: pubKeyFromX('X25519', recipientSealPubX),
+    publicKey: pubKeyFromX('X25519', peer.seal_pub),
   });
+  const { sharedKey: kemShared, ciphertext: kemCt } = crypto.encapsulate(pqPubKey(peer.kem_pub, 'ml-kem-768'));
   const wrapKey = Buffer.from(crypto.hkdfSync(
-    'sha256', shared, ephPubRaw, Buffer.from('scripture-wrap/file-key/v1'), 32));
+    'sha256', Buffer.concat([xShared, kemShared]),
+    Buffer.concat([ephPubRaw, kemCt]), Buffer.from('scripture-wrap/file-key/v2'), 32));
   const sealed = aeadSeal(wrapKey, fileKey);
   return {
     eph_pub: ephPubRaw.toString('base64url'),
+    kem_ct: b64(kemCt),
     key_nonce: b64(sealed.nonce),
     key_ct: b64(Buffer.concat([sealed.ct, sealed.tag])),
   };
 }
 
-export function unsealFileKey(sealPriv, frame) {
+// Unseal a file key. `keys` is the recipient identity object (loadIdentity
+// result); a bare X25519 private KeyObject is still accepted for LEGACY
+// (v1–v3) frames only — the format those packages were honestly sealed
+// under. A v4 frame REQUIRES the identity (its ML-KEM half): a v4 frame
+// with the KEM block stripped or presented without the KEM key fails
+// closed — downgrade is a refusal, not a fallback.
+export function unsealFileKey(keys, frame) {
+  const sealPriv = keys && keys.sealPriv ? keys.sealPriv : keys;
+  const kemPriv = keys && keys.kemPriv ? keys.kemPriv : null;
   const ephPubRaw = Buffer.from(frame.eph_pub, 'base64url');
   const ephPub = crypto.createPublicKey({
     key: { kty: 'OKP', crv: 'X25519', x: frame.eph_pub }, format: 'jwk',
   });
-  const shared = crypto.diffieHellman({ privateKey: sealPriv, publicKey: ephPub });
-  const wrapKey = Buffer.from(crypto.hkdfSync(
-    'sha256', shared, ephPubRaw, Buffer.from('scripture-wrap/file-key/v1'), 32));
+  const xShared = crypto.diffieHellman({ privateKey: sealPriv, publicKey: ephPub });
+  let wrapKey;
+  if (frame.v >= 4) {
+    if (!frame.kem_ct) throw new Error('downgrade refused: v4 frame is missing its ML-KEM block');
+    if (!kemPriv) throw new Error('v4 package requires the recipient identity (ML-KEM key) — a bare X25519 key cannot open it');
+    const kemShared = crypto.decapsulate(kemPriv, unb64(frame.kem_ct));
+    wrapKey = Buffer.from(crypto.hkdfSync(
+      'sha256', Buffer.concat([xShared, kemShared]),
+      Buffer.concat([ephPubRaw, unb64(frame.kem_ct)]), Buffer.from('scripture-wrap/file-key/v2'), 32));
+  } else {
+    wrapKey = Buffer.from(crypto.hkdfSync(
+      'sha256', xShared, ephPubRaw, Buffer.from('scripture-wrap/file-key/v1'), 32));
+  }
   const blob = unb64(frame.key_ct);
   const ct = blob.subarray(0, blob.length - 16);
   const tag = blob.subarray(blob.length - 16);
@@ -318,8 +517,23 @@ export const FRAME_FIELDS_V3 = [
   'scan_verdict', 'scan_digest', 'scan_report', 'scan_override', 'armor_tier',
 ];
 
+// v4 frame (the post-quantum closure): the hybrid seal block
+// (kem_alg + kem_ct), the recipient's KEM fingerprint, and the sender's
+// ML-DSA-65 identity ride INSIDE the signed canonical fields, exactly
+// like the v2/v3 extensions — nothing security-bearing sits outside the
+// signature. (sig and sig_pq themselves are, as always, outside the
+// list: a signature cannot sign itself.)
+export const FRAME_FIELDS_V4 = [
+  'v', 'canary', 'created', 'expiry', 'commit',
+  'sender_sign_fp', 'sender_sign_pub', 'sender_mldsa_fp', 'sender_mldsa_pub',
+  'recipient_seal_fp', 'recipient_kem_fp',
+  'armor_seed', 'eph_pub', 'kem_alg', 'kem_ct', 'key_nonce', 'key_ct', 'file_nonce',
+  'scan_verdict', 'scan_digest', 'scan_report', 'scan_override', 'armor_tier',
+];
+
 export function canonicalFrame(frame) {
-  const fields = frame && frame.v >= 3 ? FRAME_FIELDS_V3
+  const fields = frame && frame.v >= 4 ? FRAME_FIELDS_V4
+    : frame && frame.v >= 3 ? FRAME_FIELDS_V3
     : frame && frame.v >= 2 ? FRAME_FIELDS_V2 : FRAME_FIELDS;
   const ordered = {};
   for (const f of fields) ordered[f] = frame[f] ?? null;
@@ -354,8 +568,8 @@ export function frameSignData(frame, bodyText) {
 export function parseScriptureFile(text) {
   const lines = text.split('\n');
   const header = lines[0].trim();
-  if (header !== 'SCRIPTURE-ARMOR v1' && header !== 'SCRIPTURE-ARMOR v2' && header !== 'SCRIPTURE-ARMOR v3') {
-    throw new Error('missing SCRIPTURE-ARMOR v1/v2/v3 header');
+  if (header !== 'SCRIPTURE-ARMOR v1' && header !== 'SCRIPTURE-ARMOR v2' && header !== 'SCRIPTURE-ARMOR v3' && header !== 'SCRIPTURE-ARMOR v4') {
+    throw new Error('missing SCRIPTURE-ARMOR v1/v2/v3/v4 header');
   }
   const frame = JSON.parse(lines[1]);
   const body = lines.slice(2).join('\n').replace(/\n+$/, '');
@@ -364,8 +578,19 @@ export function parseScriptureFile(text) {
 
 export function verifyFrameSignature(frame, body) {
   try {
+    const data = frameSignData(frame, body);
     const pub = pubKeyFromX('Ed25519', frame.sender_sign_pub);
-    return crypto.verify(null, frameSignData(frame, body), pub, unb64(frame.sig));
+    if (!crypto.verify(null, data, pub, unb64(frame.sig))) return false;
+    if (frame.v >= 4) {
+      // v4 frames are DUAL-signed: Ed25519 *and* ML-DSA-65, both over the
+      // same signed data. A v4 frame whose PQ signature is missing or
+      // wrong does not verify — stripping it is a downgrade, and a
+      // downgrade is a refusal.
+      if (!frame.sig_pq || !frame.sender_mldsa_pub) return false;
+      const pqPub = pqPubKey(frame.sender_mldsa_pub, 'ml-dsa-65');
+      if (!crypto.verify(null, data, pqPub, unb64(frame.sig_pq))) return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -466,11 +691,11 @@ export function sealPlaintext(plaintext, me, peer, { expires = null, scan = null
   const fileKey = crypto.randomBytes(32);
   const sealedFile = aeadSeal(fileKey, plaintext);
   const payload = Buffer.concat([sealedFile.ct, sealedFile.tag]); // armored body
-  const sealedKey = sealKeyToRecipient(fileKey, peer.seal_pub);
+  const sealedKey = sealKeyToRecipient(fileKey, peer);
 
   const armorSeed = crypto.randomBytes(16);
   const frame = {
-    v: PACKAGE_V3,
+    v: PACKAGE_V4,
     canary: crypto.randomUUID(),
     created: new Date().toISOString(),
     expiry: expires ? new Date(expires).toISOString() : null,
@@ -479,9 +704,14 @@ export function sealPlaintext(plaintext, me, peer, { expires = null, scan = null
     commit: commitFor(fileKey, plaintext),
     sender_sign_fp: me.signFp,
     sender_sign_pub: me.sign_pub,
+    sender_mldsa_fp: me.mldsaFp,
+    sender_mldsa_pub: me.mldsa_pub,
     recipient_seal_fp: fingerprintOfRaw(pubRawFromX(peer.seal_pub)),
+    recipient_kem_fp: fingerprintOfRaw(unb64(peer.kem_pub)),
     armor_seed: b64(armorSeed),
     eph_pub: sealedKey.eph_pub,
+    kem_alg: 'ML-KEM-768',
+    kem_ct: sealedKey.kem_ct,
     key_nonce: sealedKey.key_nonce,
     key_ct: sealedKey.key_ct,
     file_nonce: b64(sealedFile.nonce),
@@ -494,8 +724,10 @@ export function sealPlaintext(plaintext, me, peer, { expires = null, scan = null
     armor_tier: scan && scan.tier != null ? scan.tier : null,
   };
   const body = armorEncode(payload, armorSeed);
-  frame.sig = b64(crypto.sign(null, frameSignData(frame, body), me.signPriv));
-  const text = `SCRIPTURE-ARMOR v3\n${JSON.stringify(frame)}\n${body}\n`;
+  const signData = frameSignData(frame, body);
+  frame.sig = b64(crypto.sign(null, signData, me.signPriv));
+  frame.sig_pq = b64(crypto.sign(null, signData, me.mldsaPriv));
+  const text = `SCRIPTURE-ARMOR v4\n${JSON.stringify(frame)}\n${body}\n`;
   return { frame, text };
 }
 
@@ -631,6 +863,25 @@ function writeOutbox(dir, entries) {
   ensureDir(dir);
   fs.writeFileSync(file, entries.map((e) => JSON.stringify(e)).join('\n') + '\n', { mode: 0o600 });
   try { fs.chmodSync(file, 0o600); } catch {}
+}
+
+// The offline queue, summarized for status surfaces (Gemini fix 1b):
+// queued registrations are a state the owner can SEE — count, age of
+// the oldest entry, and which recipients they belong to — not a file
+// someone has to know to look for.
+export function outboxSummary(dir) {
+  const entries = readOutbox(dir);
+  let oldest = null;
+  for (const e of entries) {
+    const t = Date.parse(e.issued_at || '');
+    if (Number.isFinite(t) && (oldest === null || t < oldest)) oldest = t;
+  }
+  return {
+    count: entries.length,
+    oldest_at: oldest ? new Date(oldest).toISOString() : null,
+    age_s: oldest ? Math.max(0, Math.round((Date.now() - oldest) / 1000)) : 0,
+    recipients: [...new Set(entries.map((e) => e.recipient_seal_fp).filter(Boolean))],
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1085,13 +1336,33 @@ function cmdIdentity(flags) {
   console.error(`label:      ${id.label}`);
   console.error(`seal fp:    ${id.sealFp}`);
   console.error(`sign fp:    ${id.signFp}`);
+  const ob = outboxSummary(dir);
+  if (ob.count) {
+    console.error(`outbox:     ${ob.count} issuance(s) UNSYNCED (oldest ${ob.age_s}s) — those packages are refused as never-issued until the queue syncs (next wrap or \`armor register\`)`);
+  }
   // The portable public block — the ONLY thing on stdout:
   console.log(publicBlock(id));
+}
+
+// M.17 — first contact is no longer faith. A trust entry records an
+// INTRODUCTION: who introduced this identity (this copy), when, and a
+// Short Authentication String (SAS) computed over the peer's FULL key
+// material (seal + sign + ML-KEM + ML-DSA) — bound to the device's own
+// keys, so the two humans compare the SAS out-of-band at the pairing
+// moment and a substituted key produces a different string. An existing
+// label whose key material CHANGES is refused outright: an introduction
+// is replaced only by an explicit untrust first, never overwritten in
+// silence — the silent overwrite was the TOFU hole.
+export function sasForBlock(peer) {
+  const material = [peer.seal_pub, peer.sign_pub, peer.kem_pub ?? '', peer.mldsa_pub ?? ''].join('|');
+  const h = crypto.createHash('sha256').update(material, 'utf8').digest('hex').toUpperCase();
+  return h.slice(0, 32).match(/.{4}/g).join(' ');
 }
 
 function cmdTrust(flags, pos) {
   const [label, block] = pos;
   if (!label || !block) throw new Error('usage: trust <label> <public-identity-block> [--mesh <ip:port>]');
+  if (label === STORE_TAG_KEY) throw new Error(`trust refused: "${STORE_TAG_KEY}" is reserved for the store integrity tag`);
   const peer = parsePublicBlock(block);
   // Estate reachability (Closure 4): how this copy's registrations and
   // RPCs reach the peer's daemon — a mesh (tailnet) address, or a local
@@ -1100,11 +1371,22 @@ function cmdTrust(flags, pos) {
   if (flags['daemon-socket']) peer.daemon_socket = String(flags['daemon-socket']);
   const dir = identityDir(flags);
   const book = loadAddressBook(dir);
+  const prior = book[label];
+  if (prior && (prior.seal_pub !== peer.seal_pub || prior.sign_pub !== peer.sign_pub
+    || (prior.kem_pub ?? null) !== (peer.kem_pub ?? null) || (prior.mldsa_pub ?? null) !== (peer.mldsa_pub ?? null))) {
+    throw new Error(`trust refused: "${label}" is already introduced with DIFFERENT key material (introduced ${prior.introduced_at || 'earlier'}). A key change under an existing label is the pairing-substitution attack — if this replacement is genuine, untrust "${label}" first, then trust the new block in person.`);
+  }
+  const me = loadIdentity(dir);
+  peer.introduced_by = me ? me.signFp : null;
+  peer.introduced_at = new Date().toISOString();
+  peer.sas = sasForBlock(peer);
   book[label] = peer;
   saveAddressBook(dir, book);
   const sealFp = fingerprintOfRaw(pubRawFromX(peer.seal_pub));
   const signFp = fingerprintOfRaw(pubRawFromX(peer.sign_pub));
   console.log(`trusted "${label}"  seal fp ${sealFp.slice(0, 16)}…  sign fp ${signFp.slice(0, 16)}…${peer.mesh ? `  mesh ${peer.mesh}` : ''}`);
+  console.log(`pairing SAS: ${peer.sas}`);
+  console.log('compare this string with the one shown on the other device, out-of-band, before first use — a different string means a substituted key.');
 }
 
 // untrust (SPEC §4.5) — the LOCAL inverse of trust: this endpoint can
@@ -1268,6 +1550,20 @@ async function cmdWrap(flags, pos) {
   const { me, peer, dir } = loadSenderAndPeer(flags);
   assertPeerNotRevoked(dir, peer, flags.to);
   const transport = registrationTransport(flags, dir, peer);
+  // Outbox first (Gemini fix 1b): registrations queued while a daemon
+  // was unreachable are LOUD, and they flush BEFORE this wrap proceeds
+  // when the daemon is reachable now — a wrap never silently stacks
+  // new issuances on top of a stale queue.
+  const obBefore = outboxSummary(dir);
+  if (obBefore.count) {
+    console.error(`outbox: ${obBefore.count} queued issuance(s) (oldest ${obBefore.age_s}s) — flushing before wrap`);
+    try {
+      const flushed = await registerIssuances(dir, transport, []);
+      reportRegistration('outbox-flush', flushed);
+    } catch (e) {
+      console.error(`outbox: flush failed (${e.message}) — the queue stays loud, not silent`);
+    }
+  }
   const policy = loadPolicy(dir);
   const abs = path.resolve(file);
 
@@ -1695,6 +1991,37 @@ function rpcOnce(socketPath, obj) {
   });
 }
 
+// Present a package for a VERIFY-ONLY open (Gemini fix 3): the
+// daemon runs the unwrap's full gate sequence and the owner's
+// approval, opens the package and hands back the plaintext — but the
+// registry entry is NOT consumed (returned_at untouched). This is
+// what lets restore checks run against the sealed manifest BEFORE
+// the one-shot return is spent.
+function rpcVerifyOpen(socketPath, pkgAbs, outName, context = null, purpose = null) {
+  return new Promise((resolve, reject) => {
+    const conn = net.createConnection(socketPath);
+    let buf = '';
+    const msgs = [];
+    conn.on('connect', () => conn.write(JSON.stringify({ cmd: 'verify-open', path: pkgAbs, out: outName, context, purpose }) + '\n'));
+    conn.on('data', (chunk) => {
+      buf += chunk.toString('utf8');
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx); buf = buf.slice(idx + 1);
+        if (!line.trim()) continue;
+        const msg = JSON.parse(line);
+        msgs.push(msg);
+        if (msg.state === 'pending-approval') {
+          console.error(`pending approval (verify-open): ${msg.canary} — owner runs: node vaultd.mjs approve --id ${msg.id}`);
+        }
+        if (msg.state === 'verified-open' || msg.ok === false) { conn.end(); resolve(msgs); return; }
+      }
+    });
+    conn.on('error', reject);
+    conn.on('close', () => resolve(msgs));
+  });
+}
+
 function rpcUnwrap(socketPath, pkgAbs, outName, context = null, purpose = null) {
   return new Promise((resolve, reject) => {
     const conn = net.createConnection(socketPath);
@@ -1751,6 +2078,20 @@ async function cmdUnwrapRepo(flags, pos) {
     return data;
   };
 
+  // Verify-only open (Gemini fix 3): the daemon's full gates + owner
+  // approval, plaintext handed back, registry entry NOT consumed.
+  const verifyOpenOne = async (pkgAbs, outName, context = null) => {
+    const msgs = await rpcVerifyOpen(socketPath, pkgAbs, outName, context);
+    const last = msgs[msgs.length - 1];
+    if (!last || last.state !== 'verified-open') {
+      throw new Error(`daemon did not verify-open ${path.basename(pkgAbs)}: ${last ? last.error || JSON.stringify(last) : 'no response'}`);
+    }
+    const staged = path.join(daemonOut, outName);
+    const data = fs.readFileSync(staged);
+    fs.unlinkSync(staged);
+    return data;
+  };
+
   // Restore scale, declared by the wrapped tree's cleartext sidecar
   // (advisory only — the sealed manifest is cross-checked against it below,
   // before anything is written). Trees wrapped before RESTORE-INFO existed
@@ -1769,6 +2110,28 @@ async function cmdUnwrapRepo(flags, pos) {
   // 1) the manifest — the index package — through the daemon like everything else
   const manifestPkg = path.join(wrappedAbs, 'MANIFEST.scripture');
   if (!fs.existsSync(manifestPkg)) throw new Error(`no MANIFEST.scripture in ${wrappedArg}`);
+  // 1a) Gemini fix 3 — verify BEFORE the burn. The sidecar cross-check
+  // used to run only AFTER the manifest's one-shot return was spent,
+  // so a tampered (or merely corrupted) RESTORE-INFO.json burned the
+  // manifest for good: refusal was correct and recovery impossible.
+  // Now the manifest is first opened with verify-open (all gates, the
+  // owner's approval, NO consumption) and the sidecar is checked
+  // against the sealed counts while a mismatch can still be answered
+  // by fixing the sidecar and re-running. The consuming unwrap below
+  // and its own cross-check then proceed exactly as before.
+  {
+    const preManifest = JSON.parse((await verifyOpenOne(manifestPkg, 'repo-manifest-verify.json',
+      `manifest verification (verify-open does not consume; this approval also arms the manifest's return): ${manifestContext}`)).toString('utf8'));
+    if (preManifest.format !== 'scripture-armor-repo/1' && preManifest.format !== 'scripture-armor-repo/2') {
+      throw new Error('unrecognized manifest format');
+    }
+    if (restoreInfo && (restoreInfo.fileCount !== preManifest.fileCount ||
+        restoreInfo.partCount !== preManifest.partCount || restoreInfo.totalBytes !== preManifest.totalBytes)) {
+      throw new Error(
+        `restore scale mismatch: approval prompt declared ${restoreInfo.fileCount} files / ${restoreInfo.totalBytes} bytes, ` +
+        `sealed manifest declares ${preManifest.fileCount} files / ${preManifest.totalBytes} bytes — refusing (nothing consumed; fix RESTORE-INFO.json and re-run)`);
+    }
+  }
   const manifestBuf = await unwrapOne(manifestPkg, 'repo-manifest.json', manifestContext);
   const manifest = JSON.parse(manifestBuf.toString('utf8'));
   if (manifest.format !== 'scripture-armor-repo/1' && manifest.format !== 'scripture-armor-repo/2') {
@@ -1915,7 +2278,7 @@ async function cmdReseal(flags, pos) {
   // Resolve the recipient as a peer of THIS store (or self).
   let peer = null;
   if (oldFrame.recipient_seal_fp === me.sealFp) {
-    peer = { seal_pub: me.seal_pub, sign_pub: me.sign_pub };
+    peer = { seal_pub: me.seal_pub, sign_pub: me.sign_pub, kem_pub: me.kem_pub, mldsa_pub: me.mldsa_pub };
   } else {
     const book = loadAddressBook(dir);
     for (const p of Object.values(book)) {
@@ -2091,7 +2454,7 @@ function cmdVerify(flags, pos) {
       if (!me) throw new Error('no identity in --identity-dir');
       const mpkg = parseScriptureFile(fs.readFileSync(manifestPkg, 'utf8'));
       if (mpkg.frame.recipient_seal_fp !== me.sealFp) throw new Error('manifest is sealed to a different copy');
-      const key = unsealFileKey(me.sealPriv, mpkg.frame);
+      const key = unsealFileKey(me, mpkg.frame);
       const manifest = JSON.parse(openSealedFile(key, mpkg.frame, armorDecode(mpkg.body, Buffer.from(mpkg.frame.armor_seed, 'base64'))).toString('utf8'));
       const referenced = new Set();
       for (const f of manifest.files || []) for (const p of f.parts || []) referenced.add(p.package);
