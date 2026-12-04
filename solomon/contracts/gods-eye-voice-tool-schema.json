@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "solomon-gods-eye-voice-tool-schema-v1",
+  "provenance": {
+    "repository": "https://github.com/bilawalsidhu/gods-eye-view",
+    "revision": "880a672b5e16ad3e41d318801d3a5203f9201923",
+    "file": "src/voice/gevActions.js",
+    "license": "MIT"
+  },
+  "note": "Decoupled intent→verb catalog extracted from the upstream dispatcher. Rehosted on Solomon's governed voice spine; the OpenAI Realtime transport is NOT adopted, and any scene-summary text is ranked as an LLM_PROPOSAL.",
+  "verbs": [
+    "adjust_camera_zoom",
+    "analyst_query",
+    "annotate_map",
+    "clear_annotations",
+    "control_cctv",
+    "control_cockpit",
+    "control_radio",
+    "control_scene",
+    "fly_route",
+    "fly_to_location",
+    "frame_overhead",
+    "get_current_view_state",
+    "get_entity_context",
+    "move_camera",
+    "next_iss_pass",
+    "select_nearest_aircraft",
+    "set_context_mode",
+    "set_detection",
+    "set_hud",
+    "set_layer_visibility",
+    "set_map_stack",
+    "set_panel_open",
+    "set_post_processing",
+    "set_visual_style",
+    "show_data_layers_menu",
+    "stop_tracking",
+    "track_entity",
+    "zoom_to_globe"
+  ]
+}

@@ -1,4 +1,14 @@
 #!/usr/bin/env node
+// ============================================================================
+// LANE-A FOLD MARK (Kingmaker 4.4 Phase 0.1, 2026-10-26) — this folded/ copy
+// is IDENTICAL to merged/surface/kernel/armor-bridge.mjs except this banner.
+// No re-point applied: its only armor imports are armor.mjs (path unchanged
+// in folded geometry, ../../scripture-armor/armor.mjs) and armor-native.mjs
+// (../../lib/armor-native.mjs). It uses exactly one armor export,
+// armor.appendEstateEvent, which exists in the public line with the same
+// name/signature. NOTE: it still transitively depends on armor-native.mjs,
+// so RP-1 (missing refit-net.mjs) blocks this module's load too.
+// ============================================================================
 // armor-bridge — Scripture Armor on the kernel lane (Linux).
 //
 // The kernel lane's own premise (kernel-probe.mjs): on Linux the

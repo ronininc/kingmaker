@@ -78,13 +78,12 @@ if [ "$NODE_OK" != "yes" ]; then
 fi
 echo "node: $($NODE_BIN -v) — OK"
 echo "repo: $REPO_DIR"
-IDENTITY_DIR="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$HOME" --field identityDir)"
-if [ -f "$IDENTITY_DIR/identity.json" ]; then
-  echo "identity already exists at $IDENTITY_DIR — loading it (PQ migration is automatic if it predates v4):"
+if [ -f "$HOME/.scripture-armor/identity.json" ]; then
+  echo "identity already exists at ~/.scripture-armor — loading it (PQ migration is automatic if it predates v4):"
 else
-  echo "creating identity at $IDENTITY_DIR:"
+  echo "creating identity at ~/.scripture-armor:"
 fi
-"$NODE_BIN" armor.mjs identity --identity-dir "$IDENTITY_DIR"
+"$NODE_BIN" armor.mjs identity
 echo ""
 echo "Your public identity block is printed above by the identity command."
 echo ""
@@ -96,9 +95,9 @@ case "$DAEMON_MODE" in
     echo "sudo is required for /etc/systemd/system; the helper prints every change it makes."
     run_daemon_install() {
       if [ "$DESIGNATED_HOST" = "1" ]; then
-        sudo /bin/bash "$DAEMON_HELPER" --mode service --repo-dir "$REPO_DIR" --owner-user "$(id -un)" --owner-home "$HOME" --node-bin "$NODE_BIN" --identity-dir "$IDENTITY_DIR" --designated-host
+        sudo /bin/bash "$DAEMON_HELPER" --mode service --repo-dir "$REPO_DIR" --owner-user "$(id -un)" --owner-home "$HOME" --node-bin "$NODE_BIN" --designated-host
       else
-        sudo /bin/bash "$DAEMON_HELPER" --mode service --repo-dir "$REPO_DIR" --owner-user "$(id -un)" --owner-home "$HOME" --node-bin "$NODE_BIN" --identity-dir "$IDENTITY_DIR"
+        sudo /bin/bash "$DAEMON_HELPER" --mode service --repo-dir "$REPO_DIR" --owner-user "$(id -un)" --owner-home "$HOME" --node-bin "$NODE_BIN"
       fi
     }
     if ! run_daemon_install; then
@@ -110,7 +109,7 @@ case "$DAEMON_MODE" in
     ;;
   user)
     echo "Installing the vault daemon — FALLBACK posture (per-user systemd unit, session-level), per explicit request."
-    /bin/bash "$DAEMON_HELPER" --mode user --repo-dir "$REPO_DIR" --owner-user "$(id -un)" --owner-home "$HOME" --node-bin "$NODE_BIN" --identity-dir "$IDENTITY_DIR"
+    /bin/bash "$DAEMON_HELPER" --mode user --repo-dir "$REPO_DIR" --owner-user "$(id -un)" --owner-home "$HOME" --node-bin "$NODE_BIN"
     ;;
   off)
     echo "Vault daemon service installation SKIPPED (--no-daemon / SCRIPTURE_ARMOR_DAEMON=off)."

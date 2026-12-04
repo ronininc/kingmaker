@@ -1,0 +1,123 @@
+{
+  "schema": "solomon.mesh-recombine.v1",
+  "tenantId": "primary",
+  "assembledGlbPath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/runtime/godot/primary/godot-run-a3866ba9-7f69-4118-8502-43501bd05288/assembled.glb",
+  "rebakedGlbPath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+  "finalAssetPath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+  "producedAt": "2026-09-27T05:06:30.801Z",
+  "match": {
+    "nodes": [
+      {
+        "nodeId": "SolomonAssembledScene",
+        "name": "SolomonAssembledScene",
+        "material": null,
+        "matchStrategy": "unmatched"
+      },
+      {
+        "nodeId": "_WorldEnvironment_8",
+        "name": "_WorldEnvironment_8",
+        "material": null,
+        "matchStrategy": "unmatched"
+      },
+      {
+        "nodeId": "_DirectionalLight3D_9",
+        "name": "_DirectionalLight3D_9",
+        "material": null,
+        "matchStrategy": "unmatched"
+      },
+      {
+        "nodeId": "_MeshInstance3D_10",
+        "name": "_MeshInstance3D_10",
+        "material": {
+          "key": "_MeshInstance3D_10",
+          "materialName": "Material_0",
+          "texturePath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+          "resolution": {
+            "width": 4096,
+            "height": 4096
+          }
+        },
+        "matchStrategy": "node_id"
+      },
+      {
+        "nodeId": "baked-scene",
+        "name": "baked-scene",
+        "material": null,
+        "matchStrategy": "unmatched"
+      },
+      {
+        "nodeId": "Scene beat 1",
+        "name": "Scene beat 1",
+        "material": {
+          "key": "Scene beat 1",
+          "materialName": "Titan material 1",
+          "texturePath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+          "resolution": {
+            "width": 4096,
+            "height": 4096
+          }
+        },
+        "matchStrategy": "node_id"
+      },
+      {
+        "nodeId": "Scene beat 2",
+        "name": "Scene beat 2",
+        "material": {
+          "key": "Scene beat 2",
+          "materialName": "Titan material 2",
+          "texturePath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+          "resolution": {
+            "width": 4096,
+            "height": 4096
+          }
+        },
+        "matchStrategy": "node_id"
+      },
+      {
+        "nodeId": "Scene beat 3",
+        "name": "Scene beat 3",
+        "material": {
+          "key": "Scene beat 3",
+          "materialName": "Titan material 3",
+          "texturePath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+          "resolution": {
+            "width": 4096,
+            "height": 4096
+          }
+        },
+        "matchStrategy": "node_id"
+      },
+      {
+        "nodeId": "Titan camera target",
+        "name": "Titan camera target",
+        "material": null,
+        "matchStrategy": "unmatched"
+      },
+      {
+        "nodeId": "Titan stage",
+        "name": "Titan stage",
+        "material": {
+          "key": "Titan stage",
+          "materialName": "Titan stage material",
+          "texturePath": "/Users/robbiebrown/Projects/TSS/solomon files./server/data/evidence-screenshots/titan-rebake-658426d069debf5d.glb",
+          "resolution": {
+            "width": 4096,
+            "height": 4096
+          }
+        },
+        "matchStrategy": "node_id"
+      },
+      {
+        "nodeId": "_Camera3D_11",
+        "name": "_Camera3D_11",
+        "material": null,
+        "matchStrategy": "unmatched"
+      }
+    ],
+    "unmatchedMaterials": [],
+    "matchedCount": 5,
+    "totalNodes": 11,
+    "coverage": 0.45454545454545453
+  },
+  "fullyTextured": false
+}
