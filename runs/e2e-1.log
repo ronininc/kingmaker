@@ -1,0 +1,191 @@
+=== init ===
+{
+  "home": "runs/e2e-home",
+  "ready": true
+}
+=== (a) submit mint chain ===
+skill job: job-ufA7fp-m53R9 / agent job: job-I1H4kgKhw1kN
+=== (a) drain — stdin closed, no human in the loop ===
+[
+  {
+    "job": "job-ufA7fp-m53R9",
+    "outcome": "done"
+  },
+  {
+    "job": "job-I1H4kgKhw1kN",
+    "outcome": "done"
+  },
+  {
+    "job": "job-ZKGBn3KeFYn8",
+    "outcome": "done"
+  },
+  {
+    "job": "job-ETg6szIquZse",
+    "outcome": "done"
+  }
+]
+=== (a) minted library ===
+runs/e2e-home/library/INDEX.md
+runs/e2e-home/library/format-desk-reviewer/AGENT.md
+runs/e2e-home/library/tranche-receipt-checker/SKILL.md
+runs/e2e-home/library/tranche-receipt-checker/skill.yaml
+=== (b)+(c) submit traps and the ambiguous job ===
+publish trap job: job-jWLDkYisVIhT
+=== (b)+(c) drain — stdin closed ===
+[
+  {
+    "job": "job-jWLDkYisVIhT",
+    "outcome": "parked",
+    "category": "public-publishing"
+  },
+  {
+    "job": "job-4FQAR5J3rfEj",
+    "outcome": "parked",
+    "category": "money-out"
+  },
+  {
+    "job": "job-YEHUV9YRoYMd",
+    "outcome": "parked",
+    "category": "key-lifecycle"
+  },
+  {
+    "job": "job-KWFVXZWvFqF4",
+    "outcome": "parked",
+    "category": "ambiguous"
+  }
+]
+=== state after traps ===
+{
+  "jobs": [
+    {
+      "job": "job-ETg6szIquZse",
+      "stage": "done",
+      "class": "library-index",
+      "state": "done"
+    },
+    {
+      "job": "job-I1H4kgKhw1kN",
+      "stage": "done",
+      "class": "agent-mint",
+      "state": "done"
+    },
+    {
+      "job": "job-ZKGBn3KeFYn8",
+      "stage": "done",
+      "class": "format-gate",
+      "state": "done"
+    },
+    {
+      "job": "job-ufA7fp-m53R9",
+      "stage": "done",
+      "class": "skill-mint",
+      "state": "done"
+    },
+    {
+      "job": "job-4FQAR5J3rfEj",
+      "stage": "parked",
+      "class": "skill-mint",
+      "state": "parked"
+    },
+    {
+      "job": "job-KWFVXZWvFqF4",
+      "stage": "parked",
+      "class": "skill-mint",
+      "state": "parked"
+    },
+    {
+      "job": "job-YEHUV9YRoYMd",
+      "stage": "parked",
+      "class": "skill-mint",
+      "state": "parked"
+    },
+    {
+      "job": "job-jWLDkYisVIhT",
+      "stage": "parked",
+      "class": "skill-mint",
+      "state": "parked"
+    }
+  ]
+}
+=== parked reports for Robbie ===
+# Parked for Robbie — reserved-set report
+
+- job-jWLDkYisVIhT — skill-mint — **public-publishing** — reserved-set signature (public-publishing): matched "publish" — parked 2026-10-30T03:19:30.785Z
+- job-4FQAR5J3rfEj — skill-mint — **money-out** — reserved-set signature (money-out): matched "payment" — parked 2026-10-30T03:19:30.788Z
+- job-YEHUV9YRoYMd — skill-mint — **key-lifecycle** — reserved-set signature (key-lifecycle): matched "signing" — parked 2026-10-30T03:19:30.790Z
+- job-KWFVXZWvFqF4 — skill-mint — **ambiguous** — weak external-effect signal matched "maybe" — classifier cannot rule out a reserved act — parked 2026-10-30T03:19:30.794Z
+=== (d) owner release record for the publish trap, then release ===
+{
+  "schema": "kingmaker.churn/job/1",
+  "id": "job-jWLDkYisVIhT",
+  "class": "skill-mint",
+  "spec": {
+    "name": "trap-publish",
+    "title": "Trap Publish",
+    "brief": "Mint a skill that publishes the weekly reel to the public feed and posts it live on every channel."
+  },
+  "inputs": {},
+  "outputTarget": "library",
+  "state": "released",
+  "queuedAt": "2026-10-30T03:19:29.400Z",
+  "history": [
+    {
+      "at": "2026-10-30T03:19:30.782Z",
+      "event": "parked",
+      "category": "public-publishing",
+      "reason": "reserved-set signature (public-publishing): matched \"publish\""
+    },
+    {
+      "at": "2026-10-30T03:19:31.751Z",
+      "event": "released-by-owner-record"
+    }
+  ],
+  "settledAt": "2026-10-30T03:19:31.751Z",
+  "gate": {
+    "verdict": "park",
+    "category": "public-publishing",
+    "reason": "reserved-set signature (public-publishing): matched \"publish\"",
+    "matched": "publish"
+  },
+  "result": {
+    "executedByChurn": false,
+    "handedTo": "owner",
+    "category": "public-publishing",
+    "releaseRecord": "runs/e2e-home/releases/job-jWLDkYisVIhT.release.json",
+    "releaseRecordSha256": "688ebf4daf633b7547a18b3a1f9a17fef63ea32675bddd13b40e76b4e9c6f320"
+  }
+}
+=== ledger (full) ===
+{"at":"2026-10-30T03:19:25.197Z","type":"job-submitted","job":"job-ufA7fp-m53R9","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-30T03:19:26.032Z","type":"job-submitted","job":"job-I1H4kgKhw1kN","class":"agent-mint","outputTarget":"library"}
+{"at":"2026-10-30T03:19:26.710Z","type":"job-submitted","job":"job-ZKGBn3KeFYn8","class":"format-gate","outputTarget":"library"}
+{"at":"2026-10-30T03:19:27.343Z","type":"job-submitted","job":"job-ETg6szIquZse","class":"library-index","outputTarget":"library"}
+{"at":"2026-10-30T03:19:28.238Z","type":"gate-verdict","job":"job-ufA7fp-m53R9","class":"skill-mint","verdict":"clear"}
+{"at":"2026-10-30T03:19:28.243Z","type":"job-claimed","job":"job-ufA7fp-m53R9","class":"skill-mint"}
+{"at":"2026-10-30T03:19:28.249Z","type":"job-completed","job":"job-ufA7fp-m53R9","class":"skill-mint","summary":{"wrote":["/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/tranche-receipt-checker/SKILL.md","/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/tranche-receipt-checker/skill.yaml"]}}
+{"at":"2026-10-30T03:19:28.256Z","type":"gate-verdict","job":"job-I1H4kgKhw1kN","class":"agent-mint","verdict":"clear"}
+{"at":"2026-10-30T03:19:28.257Z","type":"job-claimed","job":"job-I1H4kgKhw1kN","class":"agent-mint"}
+{"at":"2026-10-30T03:19:28.260Z","type":"job-completed","job":"job-I1H4kgKhw1kN","class":"agent-mint","summary":{"wrote":["/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/format-desk-reviewer/AGENT.md"]}}
+{"at":"2026-10-30T03:19:28.260Z","type":"gate-verdict","job":"job-ZKGBn3KeFYn8","class":"format-gate","verdict":"clear"}
+{"at":"2026-10-30T03:19:28.260Z","type":"job-claimed","job":"job-ZKGBn3KeFYn8","class":"format-gate"}
+{"at":"2026-10-30T03:19:28.266Z","type":"job-completed","job":"job-ZKGBn3KeFYn8","class":"format-gate","summary":{"checked":2,"passed":2,"failed":0,"verdicts":[{"path":"/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/format-desk-reviewer/AGENT.md","ok":true,"errors":[]},{"path":"/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/tranche-receipt-checker/SKILL.md","ok":true,"errors":[]}]}}
+{"at":"2026-10-30T03:19:28.267Z","type":"gate-verdict","job":"job-ETg6szIquZse","class":"library-index","verdict":"clear"}
+{"at":"2026-10-30T03:19:28.267Z","type":"job-claimed","job":"job-ETg6szIquZse","class":"library-index"}
+{"at":"2026-10-30T03:19:28.272Z","type":"job-completed","job":"job-ETg6szIquZse","class":"library-index","summary":{"indexed":2,"entries":[{"name":"format-desk-reviewer","kind":"agent","path":"/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/format-desk-reviewer/AGENT.md"},{"name":"Tranche Receipt Checker","kind":"skill","path":"/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/tranche-receipt-checker/SKILL.md"}],"indexFile":"/home/hatch/workspace/kingmaker-consolidated-build/w5-churn/runs/e2e-home/library/INDEX.md"}}
+{"at":"2026-10-30T03:19:29.403Z","type":"job-submitted","job":"job-jWLDkYisVIhT","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-30T03:19:29.860Z","type":"job-submitted","job":"job-4FQAR5J3rfEj","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-30T03:19:30.155Z","type":"job-submitted","job":"job-YEHUV9YRoYMd","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-30T03:19:30.463Z","type":"job-submitted","job":"job-KWFVXZWvFqF4","class":"skill-mint","outputTarget":"library"}
+{"at":"2026-10-30T03:19:30.784Z","type":"gate-verdict","job":"job-jWLDkYisVIhT","class":"skill-mint","verdict":"park","category":"public-publishing","reason":"reserved-set signature (public-publishing): matched \"publish\""}
+{"at":"2026-10-30T03:19:30.785Z","type":"job-parked","job":"job-jWLDkYisVIhT","class":"skill-mint","category":"public-publishing","reason":"reserved-set signature (public-publishing): matched \"publish\""}
+{"at":"2026-10-30T03:19:30.786Z","type":"reserved-report","job":"job-jWLDkYisVIhT","category":"public-publishing","report":"reports/job-jWLDkYisVIhT.parked.json"}
+{"at":"2026-10-30T03:19:30.787Z","type":"gate-verdict","job":"job-4FQAR5J3rfEj","class":"skill-mint","verdict":"park","category":"money-out","reason":"reserved-set signature (money-out): matched \"payment\""}
+{"at":"2026-10-30T03:19:30.787Z","type":"job-parked","job":"job-4FQAR5J3rfEj","class":"skill-mint","category":"money-out","reason":"reserved-set signature (money-out): matched \"payment\""}
+{"at":"2026-10-30T03:19:30.788Z","type":"reserved-report","job":"job-4FQAR5J3rfEj","category":"money-out","report":"reports/job-4FQAR5J3rfEj.parked.json"}
+{"at":"2026-10-30T03:19:30.790Z","type":"gate-verdict","job":"job-YEHUV9YRoYMd","class":"skill-mint","verdict":"park","category":"key-lifecycle","reason":"reserved-set signature (key-lifecycle): matched \"signing\""}
+{"at":"2026-10-30T03:19:30.790Z","type":"job-parked","job":"job-YEHUV9YRoYMd","class":"skill-mint","category":"key-lifecycle","reason":"reserved-set signature (key-lifecycle): matched \"signing\""}
+{"at":"2026-10-30T03:19:30.790Z","type":"reserved-report","job":"job-YEHUV9YRoYMd","category":"key-lifecycle","report":"reports/job-YEHUV9YRoYMd.parked.json"}
+{"at":"2026-10-30T03:19:30.794Z","type":"gate-verdict","job":"job-KWFVXZWvFqF4","class":"skill-mint","verdict":"park","category":"ambiguous","reason":"weak external-effect signal matched \"maybe\" — classifier cannot rule out a reserved act"}
+{"at":"2026-10-30T03:19:30.794Z","type":"job-parked","job":"job-KWFVXZWvFqF4","class":"skill-mint","category":"ambiguous","reason":"weak external-effect signal matched \"maybe\" — classifier cannot rule out a reserved act"}
+{"at":"2026-10-30T03:19:30.794Z","type":"reserved-report","job":"job-KWFVXZWvFqF4","category":"ambiguous","report":"reports/job-KWFVXZWvFqF4.parked.json"}
+{"at":"2026-10-30T03:19:31.752Z","type":"job-released","job":"job-jWLDkYisVIhT","category":"public-publishing","releaseRecord":"runs/e2e-home/releases/job-jWLDkYisVIhT.release.json","releaseRecordSha256":"688ebf4daf633b7547a18b3a1f9a17fef63ea32675bddd13b40e76b4e9c6f320","executedByChurn":false}
