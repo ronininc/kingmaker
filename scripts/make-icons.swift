@@ -1,10 +1,10 @@
-// Kingmaker's icons, from the Ronin Inc crest (assets/ronin-inc-crest.png, the logo on ronininc.com).
+// Kingmaker app icons from the master jester lockup. The company marks use the Ronin crest.
 //   swift scripts/make-icons.swift            → writes every icon below (commit the results)
 //
-//   app/Resources/AppIcon.icns                Kingmaker.app: the crest on the Machine's void (the engine's look)
+//   app/Resources/AppIcon.icns                Kingmaker.app: the jester on its black field
 //   app/Resources/MenuBarLogo.png (+@2x)      the menu bar mark: the crest's shield and eye, as a template image
 //   app/Resources/MenuBarOutline.png (+@2x)   the same shield as a thin outline (the RGB ring while listening)
-//   installer/Resources/InstallerIcon.icns    Kingmaker Installer.app: the app icon with a download badge
+//   installer/Resources/InstallerIcon.icns    Kingmaker Installer.app: the same jester
 //   installer/Resources/RoninCrest.png        the crest for the installer window
 //
 // Only macOS's own frameworks and tools (CoreGraphics, ImageIO, iconutil): no Homebrew needed.
@@ -22,8 +22,6 @@ guard let crestSource = CGImageSourceCreateWithURL(crestURL as CFURL, nil), let 
 }
 
 func rgba(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor { CGColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a) }
-// The Machine's tokens (the engine's design tokens).
-let void0 = rgba(0x07, 0x09, 0x0b), field = rgba(0x15, 0x19, 0x1d), ink = rgba(0xf4, 0xf5, 0xf6), paper = rgba(0xe8, 0xea, 0xec)
 
 func context(_ w: Int, _ h: Int) -> CGContext {
   CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
@@ -36,59 +34,15 @@ func writePNG(_ image: CGImage, _ url: URL) {
   guard CGImageDestinationFinalize(dest) else { fatalError("could not write \(url.path)") }
 }
 
-/// The app icon at `size` px: a rounded square of the Machine's void with its faint grid and corner ticks, the crest on it.
-func appIcon(_ size: Int, badge: Bool) -> CGImage {
-  let s = CGFloat(size)
-  let ctx = context(size, size)
-  let inset = s * 100 / 1024, body = CGRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
-  let radius = body.width * 0.225
-  let shape = CGPath(roundedRect: body, cornerWidth: radius, cornerHeight: radius, transform: nil)
-  // Drop shadow under the tile, like every macOS icon.
-  ctx.saveGState()
-  ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.01), blur: s * 0.025, color: rgba(0, 0, 0, 0.45))
-  ctx.addPath(shape); ctx.setFillColor(void0); ctx.fillPath()
-  ctx.restoreGState()
-  ctx.saveGState()
-  ctx.addPath(shape); ctx.clip()
-  let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: [field, void0] as CFArray, locations: [0, 1])!
-  ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: s / 2, y: s * 0.58), startRadius: 0, endCenter: CGPoint(x: s / 2, y: s * 0.58), endRadius: body.width * 0.72, options: [.drawsAfterEndLocation])
-  // The Machine's 64-px grid, scaled to the tile.
-  ctx.setStrokeColor(rgba(0xf4, 0xf5, 0xf6, 0.05)); ctx.setLineWidth(max(1, s / 1024))
-  let step = body.width / 12
-  var x = body.minX + step
-  while x < body.maxX { ctx.move(to: CGPoint(x: x, y: body.minY)); ctx.addLine(to: CGPoint(x: x, y: body.maxY)); x += step }
-  var y = body.minY + step
-  while y < body.maxY { ctx.move(to: CGPoint(x: body.minX, y: y)); ctx.addLine(to: CGPoint(x: body.maxX, y: y)); y += step }
-  ctx.strokePath()
-  // The crest, centred.
-  let cw = body.width * 0.84, ch = cw * CGFloat(crest.height) / CGFloat(crest.width)
-  ctx.setShadow(offset: .zero, blur: s * 0.03, color: rgba(0xf4, 0xf5, 0xf6, 0.18))
-  ctx.draw(crest, in: CGRect(x: (s - cw) / 2, y: (s - ch) / 2 - s * 0.005, width: cw, height: ch))
-  ctx.setShadow(offset: .zero, blur: 0, color: nil)
-  // Corner ticks (the Machine frame's ::before / ::after).
-  ctx.setStrokeColor(rgba(0xf4, 0xf5, 0xf6, 0.55)); ctx.setLineWidth(max(1, s * 2 / 1024))
-  let t = body.width * 0.07, m = body.width * 0.075
-  ctx.move(to: CGPoint(x: body.minX + m, y: body.maxY - m - t)); ctx.addLine(to: CGPoint(x: body.minX + m, y: body.maxY - m)); ctx.addLine(to: CGPoint(x: body.minX + m + t, y: body.maxY - m))
-  ctx.move(to: CGPoint(x: body.maxX - m - t, y: body.minY + m)); ctx.addLine(to: CGPoint(x: body.maxX - m, y: body.minY + m)); ctx.addLine(to: CGPoint(x: body.maxX - m, y: body.minY + m + t))
-  ctx.strokePath()
-  ctx.restoreGState()
-  // Hairline edge.
-  ctx.addPath(shape); ctx.setStrokeColor(rgba(0xf4, 0xf5, 0xf6, 0.22)); ctx.setLineWidth(max(1, s * 2 / 1024)); ctx.strokePath()
-  if badge {
-    // The installer's badge: a paper disc with a black down arrow, bottom right.
-    let r = body.width * 0.15, c = CGPoint(x: body.maxX - r * 0.9, y: body.minY + r * 0.9)
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.006), blur: s * 0.02, color: rgba(0, 0, 0, 0.6))
-    ctx.setFillColor(paper); ctx.fillEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-    ctx.setShadow(offset: .zero, blur: 0, color: nil)
-    ctx.setStrokeColor(rgba(0, 0, 0)); ctx.setLineWidth(r * 0.2); ctx.setLineCap(.square); ctx.setLineJoin(.miter)
-    ctx.move(to: CGPoint(x: c.x, y: c.y + r * 0.5)); ctx.addLine(to: CGPoint(x: c.x, y: c.y - r * 0.38))
-    ctx.move(to: CGPoint(x: c.x - r * 0.42, y: c.y)); ctx.addLine(to: CGPoint(x: c.x, y: c.y - r * 0.42)); ctx.addLine(to: CGPoint(x: c.x + r * 0.42, y: c.y))
-    ctx.strokePath()
-  }
-  return ctx.makeImage()!
+// The 1600 × 1600 master places the mark above the wordmark.
+let jesterURL = root.appendingPathComponent(".github/kingmaker-logo.webp")
+guard let jesterSource = CGImageSourceCreateWithURL(jesterURL as CFURL, nil),
+      let lockup = CGImageSourceCreateImageAtIndex(jesterSource, 0, nil),
+      lockup.width == 1600, lockup.height == 1600,
+      let jester = lockup.cropping(to: CGRect(x: 352, y: 352, width: 896, height: 896)) else {
+  fatalError("could not crop the 1600 × 1600 jester master at \(jesterURL.path)")
 }
 
-/// The crest's heater shield in a unit box (0…1, y up): flat-ish top with rounded shoulders, sides curving to a point.
 func shieldPath(in r: CGRect) -> CGPath {
   let p = CGMutablePath()
   func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * r.width, y: r.minY + y * r.height) }
@@ -160,8 +114,8 @@ func icns(_ master: CGImage, to url: URL) {
   guard p.terminationStatus == 0 else { fatalError("iconutil failed for \(url.path)") }
 }
 
-icns(appIcon(1024, badge: false), to: root.appendingPathComponent("app/Resources/AppIcon.icns"))
-icns(appIcon(1024, badge: true), to: root.appendingPathComponent("installer/Resources/InstallerIcon.icns"))
+icns(jester, to: root.appendingPathComponent("app/Resources/AppIcon.icns"))
+icns(jester, to: root.appendingPathComponent("installer/Resources/InstallerIcon.icns"))
 writePNG(menuBarMark(18), root.appendingPathComponent("app/Resources/MenuBarLogo.png"))
 writePNG(menuBarMark(36), root.appendingPathComponent("app/Resources/MenuBarLogo@2x.png"))
 writePNG(menuBarOutline(18), root.appendingPathComponent("app/Resources/MenuBarOutline.png"))
@@ -171,11 +125,9 @@ let crestCtx = context(crestPx, Int(CGFloat(crestPx) * CGFloat(crest.height) / C
 crestCtx.interpolationQuality = .high
 crestCtx.draw(crest, in: CGRect(x: 0, y: 0, width: crestCtx.width, height: crestCtx.height))
 writePNG(crestCtx.makeImage()!, root.appendingPathComponent("installer/Resources/RoninCrest.png"))
-// Previews for review only (not shipped): the mark large, and the app icon.
 if ProcessInfo.processInfo.environment["KINGMAKER_ICON_PREVIEW"] == "1" {
-  writePNG(menuBarMark(256), root.appendingPathComponent("dist/preview-menubar-256.png"))
-  writePNG(menuBarOutline(256), root.appendingPathComponent("dist/preview-outline-256.png"))
-  writePNG(appIcon(512, badge: true), root.appendingPathComponent("dist/preview-installer-512.png"))
-  writePNG(appIcon(512, badge: false), root.appendingPathComponent("dist/preview-app-512.png"))
+  for size in [32, 512, 1024] {
+    writePNG(scaled(jester, size), root.appendingPathComponent("dist/jester-icon-\(size).png"))
+  }
 }
 print("icons written under \(root.path)")
