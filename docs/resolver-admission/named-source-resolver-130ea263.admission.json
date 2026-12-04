@@ -1,0 +1,23 @@
+{
+  "version": "1.2.10",
+  "sha256": "130ea2634bdb473af388e0ca7b5a72a92242578613185249e0a565d492ab4a2e",
+  "verdict": "pass",
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 1
+  },
+  "instructionAudit": "pass",
+  "scope": "Reviewed exact source: no imports, I/O, code execution, or session access. Watch ID and media destination checked; prose stays unverified.",
+  "instructionAuditChecks": [
+    "isolated module without imports or dynamic code",
+    "exact watch URL",
+    "wrong video rejection",
+    "unscoped delivery host rejection",
+    "unverified inert prose",
+    "scoped format metadata without delivery URL"
+  ],
+  "scanReceiptSha256": "6e711e2b8c4c45e5ab74317da352713f9756b58b9127dccae6c8b6088583eb06"
+}

@@ -1,0 +1,36 @@
+{
+  "format": "scripture-armor-scan/1",
+  "target_sha256": "130ea2634bdb473af388e0ca7b5a72a92242578613185249e0a565d492ab4a2e",
+  "target_class": "source",
+  "engine": {
+    "name": "scripture-lexical",
+    "version": "scripture-lexical/1",
+    "rules": "scan-rules/1"
+  },
+  "started": "2026-12-04T21:09:57.186Z",
+  "duration_ms": 1,
+  "analysis_confidence": "full",
+  "findings": [
+    {
+      "rule": "source-lane-notice",
+      "severity": "info",
+      "basis": "pattern",
+      "location": "named-source-resolver.mjs",
+      "detail": "pattern scan of source text — not binary analysis; absence of findings is absence of these patterns only"
+    }
+  ],
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 1
+  },
+  "verdict": "pass",
+  "risk": {
+    "score": 0,
+    "tier": 0,
+    "drivers": []
+  },
+  "override": null
+}
