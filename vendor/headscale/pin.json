@@ -1,0 +1,24 @@
+{
+  "schema": "kingmaker.headscale-pin/1",
+  "name": "headscale",
+  "version": "0.29.6",
+  "release": "https://github.com/juanfont/headscale/releases/tag/v0.29.6",
+  "checksums": {
+    "file": "checksums.txt",
+    "sha256": "2048cd3528a88505fe55eca5a4ace78369434eeb3a80e836cb27e391b26cdd01"
+  },
+  "platforms": {
+    "darwin-arm64": {
+      "file": "headscale-darwin-arm64",
+      "upstreamAsset": "headscale_0.29.6_darwin_arm64",
+      "size": 49155778,
+      "sha256": "d63767d67aec7521b7dd8602a7c28ce9d36d21de3a8025b37b71c81cbbe14109"
+    },
+    "linux-amd64": {
+      "file": "headscale-linux-amd64",
+      "upstreamAsset": "headscale_0.29.6_linux_amd64",
+      "size": 51519648,
+      "sha256": "7477c374949eea6fb7cf3cbff14dbef49e4d118d9a33557d6764a77ece617e53"
+    }
+  }
+}
