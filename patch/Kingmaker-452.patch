@@ -1,0 +1,95 @@
+--- a/app/Kingmaker.swift
++++ b/app/Kingmaker.swift
+@@ -626,6 +626,10 @@
+     if wasNever { KingmakerBar.d.set("short", forKey: "km.speak"); KingmakerBar.d.set(true, forKey: "km.muted") }
+     super.init()
+     if wasNever { muted = true }
++    // 4.5.2: restore the workflow spaces as defaults ∪ the projects the chats name,
++    // so an upgrade whose defaults entry was lost still shows every space.
++    let restoredProjects = UIStoreMigration.restoredProjects(chats: chats)
++    if restoredProjects != projects { projects = restoredProjects; KingmakerBar.d.set(restoredProjects, forKey: "km.projects") }
+     panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = true
+     let asWindow = kingmakerWindowMode() != "bar"
+     panel.level = asWindow ? .normal : .floating; panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false
+@@ -818,8 +822,11 @@
+ 
+   // ── the sidebar: New chat and the past chats ──
+   private static let chatsURL = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support/sol-ghost/chats.json")
+-  static func loadChats() -> [BarChat] { (try? JSONDecoder().decode([BarChat].self, from: Data(contentsOf: chatsURL))) ?? [] }
++  static func loadChats() -> [BarChat] { UIStoreMigration.loadChats() }
+   private func saveChats() {
++    // 4.5.2 (UIStoreMigration): an empty in-memory list never overwrites a non-empty
++    // store on disk — that overwrite is how the 4.5.1 upgrade lost its chats.
++    if UIStoreMigration.wouldDestroyHistory(writing: chats) { record("note", "Kept the saved chats: the list in memory was empty but the chats file was not."); return }
+     guard let data = try? JSONEncoder().encode(chats) else { return }
+     try? data.write(to: KingmakerBar.chatsURL, options: .atomic)
+     try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: KingmakerBar.chatsURL.path)
+@@ -1060,6 +1067,7 @@
+       guard alert.runModal() == .alertFirstButtonReturn else { return }
+       let open = chatIndex.flatMap { $0 < chats.count ? chats[$0].id : nil }
+       chats.removeAll { ids.contains($0.id) }
++      if chats.isEmpty { UIStoreMigration.noteIntentionalEmpty() }
+       for p in projs { projects.removeAll { $0 == p }; projectSettings.removeValue(forKey: p); for j in chats.indices where chats[j].project == p { chats[j].project = nil } }
+       saveChats(); saveProjects(); saveProjectSettings(); marked = []; refreshMarks()
+       if let o = open, ids.contains(o) { newChat() } else { chatIndex = open.flatMap { o in chats.firstIndex { $0.id == o } }; drawChats() }
+@@ -1166,7 +1174,7 @@
+     NSApp.activate(ignoringOtherApps: true)
+     guard alert.runModal() == .alertFirstButtonReturn, let j = chats.firstIndex(where: { $0.id == id }) else { return }
+     let open = chatIndex.flatMap { $0 < chats.count ? chats[$0].id : nil }
+-    chats.remove(at: j); saveChats()
++    chats.remove(at: j); if chats.isEmpty { UIStoreMigration.noteIntentionalEmpty() }; saveChats()
+     if open == id { newChat() } else { chatIndex = open.flatMap { o in chats.firstIndex { $0.id == o } }; drawChats() }
+   }
+   /// A one-line name from the owner (a project or a chat title), or nil when cancelled or empty.
+@@ -1931,6 +1939,7 @@
+        let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+       activeRequestId = payload["requestId"] as? String
+     }
++    if let rid = activeRequestId { WorkflowJobStore.shared.noteTurnStarted(requestId: rid, chatId: chatIndex.flatMap { $0 < chats.count ? chats[$0].id : nil }, asked: field.stringValue) }
+     busy = true; onTurn(line)
+   }
+   private func refreshActivity() {
+@@ -2202,6 +2211,9 @@
+     let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+     lastHeardNoise = t.count < 4 || t.range(of: #"^\W*\w{1,3}\W*$"#, options: .regularExpression) != nil
+     if lastHeardNoise { return }
++    // 4.5.2: "open job two" / "show the invoice one" picks a workflow box; it is a
++    // selection, never an answer — WorkflowFeedUI refuses decision words itself.
++    if WorkflowFeedUI.shared.selectSpoken(t) { return }
+     append(who: "You (said)", t); busy = true
+   }
+ 
+@@ -4061,6 +4073,9 @@
+     let tourItem = NSMenuItem(title: "Show the Tour", action: #selector(showTourAgain), keyEquivalent: "")
+     tourItem.target = self
+     menu.addItem(tourItem)
++    let workflowItem = NSMenuItem(title: "Workflow Feed", action: #selector(showWorkflowFeed), keyEquivalent: "")
++    workflowItem.target = self
++    menu.addItem(workflowItem)
+     let disableHost = NSMenuItem(title: "Disable Headless Host Mode", action: #selector(disableHeadlessHost), keyEquivalent: "")
+     disableHost.target = self
+     menu.addItem(disableHost)
+@@ -4233,11 +4248,11 @@
+          let obj = try? JSONSerialization.jsonObject(with: json) as? [String: Any] {
+         if let spoken = obj["line"] as? String { lastLine = spoken }
+         if let line = obj["said"] as? String { bar.said(line, requestId: obj["requestId"] as? String) }
+-        if obj["turnComplete"] as? Bool == true, let id = obj["requestId"] as? String { bar.completeTurn(id) }
++        if obj["turnComplete"] as? Bool == true, let id = obj["requestId"] as? String { bar.completeTurn(id); WorkflowJobStore.shared.noteTurnCompleted(requestId: id) }
+         if let next = obj["suggest"] as? String { bar.suggest(next) }
+         if let src = obj["sources"] as? [[String: Any]] { bar.showSources(src) }
+         if let cmds = obj["commands"] as? [[String: Any]] { bar.setCommands(cmds) }
+-        if let img = obj["image"] as? [String: Any], let path = img["path"] as? String { bar.showImage(path) }
++        if let img = obj["image"] as? [String: Any], let path = img["path"] as? String { bar.showImage(path); WorkflowJobStore.shared.noteImage(path: path, requestId: obj["requestId"] as? String) }
+         if let cal = obj["calibration"] as? [String: Any] { bar.showCalibration(cal) }
+         if let flow = obj["flow"] as? [String: Any] { bar.showFlow(flow) }
+         if let arts = obj["artifacts"] as? [[String: Any]] { bar.setArtifacts(arts) }
+@@ -4407,6 +4422,9 @@
+ 
+   @objc private func showTourAgain() { toCli("tour-start") }
+ 
++  /// The lean workflow feed (4.5.2): one box per job, in its own panel.
++  @objc private func showWorkflowFeed() { WorkflowFeedUI.shared.show() }
++
+   private func requestPair() {
+     log("pairing requested by link")
+     if let pipe = stdinPipe, proc?.isRunning == true {

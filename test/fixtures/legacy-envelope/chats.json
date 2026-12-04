@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "chats": [
+    {
+      "id": "e-1",
+      "title": "Enveloped chat",
+      "at": 1759800000,
+      "lines": [
+        [
+          "You",
+          "hello"
+        ],
+        [
+          "Kingmaker",
+          "hi"
+        ]
+      ]
+    }
+  ]
+}
