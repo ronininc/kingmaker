@@ -1,35 +1,33 @@
 {
-  "name": "kingmaker",
-  "version": "4.5.1",
-  "private": true,
-  "description": "Kingmaker: a Mac agent with no window. Your Mac's own apps are the screen, voice drives it, its engine governs every step, the Hands of Horus do the clicking.",
-  "type": "module",
   "bin": {
-    "kingmaker": "bin/kingmaker",
-    "sol-ghost": "bin/sol-ghost"
+    "kingmaker": "./bin/install.mjs"
+  },
+  "description": "Kingmaker installer/updater shim. One command: installs Kingmaker fresh, or \u2014 on a machine that already has it \u2014 downloads only what changed in the latest release and applies it, every part and file hash-verified against the release manifest (a sealed release carries that manifest inside a Scripture Armor package, signature-verified before use). Resolves the latest release at run time; no version is baked in.",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "homepage": "https://ronininc.org/kingmaker",
+  "keywords": [
+    "kingmaker",
+    "ronin-inc",
+    "ai-router"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "name": "@ronininc/kingmaker",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ronininc/kingmaker.git"
   },
   "scripts": {
-    "test": "node --test --test-force-exit \"test/*.test.mjs\" \"addons/*/test/*.test.mjs\"",
-    "proof:floor": "node --test --test-force-exit addons/meeting-notes/test/floor-participant.test.mjs addons/meeting-notes/test/floor-addon.test.mjs addons/meeting-notes/test/floor-participant-stt.test.mjs addons/meeting-notes/test/floor-participant-audio.test.mjs addons/meeting-notes/test/floor-participant-audio-e2e.test.mjs addons/meeting-notes/test/floor-participant-e2e.test.mjs addons/meeting-notes/test/floor-participant-orosolu.test.mjs",
-    "build:webrtc-vendor": "addons/meeting-notes/scripts/build-webrtc-vendor.sh",
-    "build:floor-addon": "node addons/meeting-notes/scripts/build-floor-addon.mjs",
-    "icons": "swift scripts/make-icons.swift .",
-    "build:app": "scripts/build-app.sh",
-    "build:installer": "scripts/build-installer.sh",
-    "release:parts": "node scripts/release-parts.mjs",
-    "proof:owner-voice": "node --experimental-sqlite ${KINGMAKER_ENGINE_SRC:?set KINGMAKER_ENGINE_SRC to the engine source checkout}/server/node_modules/tsx/dist/cli.mjs test/owner-voice.proof.mjs",
-    "proof:owner-keys": "node --experimental-sqlite ${KINGMAKER_ENGINE_SRC:?set KINGMAKER_ENGINE_SRC to the engine source checkout}/server/node_modules/tsx/dist/cli.mjs test/owner-keys.proof.mjs",
-    "build:addon": "node addons/build-addon.mjs",
-    "typecheck": "tsc --noEmit",
-    "test:os": "tsx test-os/federation-collector.test.ts && tsx test-os/record-of-dissent.test.ts"
+    "test": "node --test test/*.test.mjs"
   },
-  "engines": {
-    "node": ">=22"
-  },
-  "license": "PolyForm-Noncommercial-1.0.0",
-  "devDependencies": {
-    "typescript": "^5.6.0",
-    "@types/node": "^22.0.0",
-    "tsx": "^4.19.0"
-  }
+  "type": "module",
+  "version": "4.4.0"
 }
