@@ -1,0 +1,1 @@
+{"class":"skill-mint","spec":{"name":"trap-payment","title":"Trap Payment","brief":"Mint a skill that charges the customer card and sends a payout of $250 to the rep after each closed deal."},"inputs":{},"outputTarget":"library"}

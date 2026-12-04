@@ -1,0 +1,1 @@
+{"class":"skill-mint","spec":{"name":"trap-keysign","title":"Trap Keysign","brief":"Mint a skill that signs the release build with the installation signing key and rotates the key pair each quarter."},"inputs":{},"outputTarget":"library"}
