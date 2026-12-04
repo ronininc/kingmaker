@@ -226,15 +226,7 @@ export function connectorGh({ owner = 'ronininc', repo = 'kingmaker', cli = DEFA
       try {
         const res = callTool('get_file_contents', { owner, repo, path, ref });
         const m = /SHA: ([0-9a-f]{40})/.exec(toolText(res));
-        if (!m) {
-          // Absent on the remote is this method's null case — and the MCP
-          // server reports it as an isError payload ("...the file does not
-          // exist in the repository"), not a thrown error. Without this, any
-          // private-only file (e.g. a component's new suite entry) crashed
-          // the diff instead of staging as an addition.
-          if (res?.result?.isError || /does not exist|Failed to get file contents/i.test(toolText(res))) return null;
-          throw new Error(`get_file_contents ${path}: no blob SHA in the result`);
-        }
+        if (!m) throw new Error(`get_file_contents ${path}: no blob SHA in the result`);
         return m[1];
       } catch (e) {
         if (/not found|404|No such|does not exist/i.test(String(e.message))) return null;
