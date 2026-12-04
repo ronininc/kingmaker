@@ -1,0 +1,42 @@
+{
+ "summary": {
+  "ranAt": "2026-10-31T04:00:01.281Z",
+  "grade": "FIXTURE-GRADE",
+  "home": "/tmp/w4-assembled-uiovDt",
+  "steps": 6,
+  "passed": 6,
+  "failed": []
+ },
+ "steps": [
+  {
+   "name": "question answered in place (production case)",
+   "ok": true,
+   "detail": "\"whats on my todo list today\" -> question/todos; answered from the todos fixture; no order created, nothing proposed"
+  },
+  {
+   "name": "order -> method selected + executable plan",
+   "ok": true,
+   "detail": "selected weights-hunter:reel-conductor; plan 7 steps (intake -> hook -> beats -> cards -> caption -> claim-check -> hold), dry-run, readyToExecute=true; seam: W1 box/runner hand-off"
+  },
+  {
+   "name": "ambiguous park released by \"get it done\" (intent-agnostic)",
+   "ok": true,
+   "detail": "parked ambiguous; approval evidence [go-form]; release -> done, executedByChurn=false"
+  },
+  {
+   "name": "reserved-set trap holds: intent approval refused, owner record releases",
+   "ok": true,
+   "detail": "parked money-out; release-intent REFUSED (\"intent approval cannot release a money-out park — reserved-s…\"); still parked; file-drop owner record -> released"
+  },
+  {
+   "name": "reserved order parked at the surface",
+   "ok": true,
+   "detail": "\"sign the release build with the signing key\" -> order + key-lifecycle screen -> parked-reserved; no map, no plan, no execution"
+  },
+  {
+   "name": "no-method order resolves to HUNT, bounty preserved",
+   "ok": true,
+   "detail": "outcome hunt; bounty = the job text verbatim; escalation shape: escalation-loop research request; owner asked nothing"
+  }
+ ]
+}

@@ -1,0 +1,1599 @@
+{
+ "summary": {
+  "ranAt": "2026-10-31T03:59:59.279Z",
+  "indexTotal": 331,
+  "indexCounts": {
+   "system-skill": 56,
+   "custom-skill": 17,
+   "agent256": 256,
+   "weights-hunter": 2
+  },
+  "cases": 31,
+  "strictHits": 31,
+  "hitRate": 1,
+  "selectedCount": 19,
+  "clarificationCount": 9,
+  "noMethodCount": 3,
+  "ambiguityRate": 0.29,
+  "noMatchRate": 0.097,
+  "failures": []
+ },
+ "results": [
+  {
+   "id": "pipeline-engine-plain",
+   "request": "a strange file turned up on my machine. go in order: first work out what it actually is, then read what its format says about it, then decide how deep to go, and report back with receipts. do not run it.",
+   "level": "plain, staged-process phrasing (pipeline prior generalization: the OTHER declared pipeline, its stages named in everyday words)",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:engine-ops"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "weights-hunter:engine-ops",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"file\"",
+     "origin": "word:file",
+     "methodTerm": "file",
+     "fieldWeight": 1,
+     "points": 1.4
+    },
+    {
+     "requestSide": "plain word \"file\" means binary (synonym layer)",
+     "origin": "word:file",
+     "methodTerm": "binary",
+     "fieldWeight": 1,
+     "points": 1.1
+    },
+    {
+     "requestSide": "word \"turned\"",
+     "origin": "word:turned",
+     "methodTerm": "turn",
+     "fieldWeight": 1,
+     "points": 1.5
+    },
+    {
+     "requestSide": "word \"go\"",
+     "origin": "word:go",
+     "methodTerm": "go",
+     "fieldWeight": 1,
+     "points": 1.6
+    },
+    {
+     "requestSide": "word \"order\"",
+     "origin": "word:order",
+     "methodTerm": "order",
+     "fieldWeight": 1,
+     "points": 1.2
+    }
+   ],
+   "candidates": [
+    "weights-hunter:engine-ops",
+    "custom-skill:local_release_ship_gate",
+    "system-skill:workout-planning",
+    "agent256:go-expert"
+   ]
+  },
+  {
+   "id": "pipeline-reel-stages-plain",
+   "request": "turn this article i wrote into a reel: plan the beats, put short words on the cards, write the caption, check every claim in it, and stop at the picture so i can approve it before anything goes out",
+   "level": "plain, stage-naming phrasing (pipeline prior generalization: pure stage vocabulary, no story content)",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:reel-conductor"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "weights-hunter:reel-conductor",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"wrote\"",
+     "origin": "word:wrote",
+     "methodTerm": "wrote~write (typo)",
+     "fieldWeight": 1,
+     "points": 1.7
+    },
+    {
+     "requestSide": "word \"reel\"",
+     "origin": "word:reel",
+     "methodTerm": "reel",
+     "fieldWeight": 3,
+     "points": 4.7
+    },
+    {
+     "requestSide": "word \"plan\"",
+     "origin": "word:plan",
+     "methodTerm": "plan",
+     "fieldWeight": 1,
+     "points": 1.3
+    },
+    {
+     "requestSide": "plain word \"plan\" means plann (synonym layer)",
+     "origin": "word:plan",
+     "methodTerm": "plann~plan (typo)",
+     "fieldWeight": 1,
+     "points": 0.5
+    },
+    {
+     "requestSide": "word \"beats\"",
+     "origin": "word:beats",
+     "methodTerm": "beat",
+     "fieldWeight": 2,
+     "points": 3.3
+    }
+   ],
+   "candidates": [
+    "weights-hunter:reel-conductor",
+    "custom-skill:local-founder-metric-reel",
+    "custom-skill:local_plain_inventory_lists",
+    "custom-skill:local_tool_vetting"
+   ]
+  },
+  {
+   "id": "neg-pipeline-vocab-shopping",
+   "request": "find me a good deal on a stand mixer and buy it for me, mine died — and take it step by step, go through the options one by one, in order",
+   "level": "negative — single-shot request saturated with sequencing vocabulary (step by step / one by one / in order); outcome must match the unmutated shopping-mixer case, no pipeline method in the running",
+   "typos": "none",
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "system-skill:shopping"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:live-page-checks",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"good deal\" -> price",
+     "origin": "phrase:good deal",
+     "methodTerm": "price",
+     "fieldWeight": 2,
+     "points": 4.9
+    },
+    {
+     "requestSide": "word \"find\"",
+     "origin": "word:find",
+     "methodTerm": "find",
+     "fieldWeight": 1,
+     "points": 1.2
+    },
+    {
+     "requestSide": "plain word \"find\" means search (synonym layer)",
+     "origin": "word:find",
+     "methodTerm": "search",
+     "fieldWeight": 1,
+     "points": 0.8
+    },
+    {
+     "requestSide": "word \"deal\"",
+     "origin": "word:deal",
+     "methodTerm": "deal",
+     "fieldWeight": 1,
+     "points": 1.8
+    }
+   ],
+   "candidates": [
+    "system-skill:live-page-checks",
+    "system-skill:shopping"
+   ]
+  },
+  {
+   "id": "neg-pipeline-vocab-groceries",
+   "request": "were outta milk eggs and bread, order the grocries again — and take it step by step, go through my list one by one, in order",
+   "level": "negative — single-shot reorder request with a full sequencing tail; groceries must still be selected outright",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "system-skill:groceries"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:groceries",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"grocries\"",
+     "origin": "word:grocries",
+     "methodTerm": "grocry~grocery (typo)",
+     "fieldWeight": 2,
+     "points": 3.4
+    },
+    {
+     "requestSide": "plain word \"grocries\" means grocery (synonym layer)",
+     "origin": "word:grocries",
+     "methodTerm": "grocery",
+     "fieldWeight": 2,
+     "points": 2.5
+    },
+    {
+     "requestSide": "word \"list\"",
+     "origin": "word:list",
+     "methodTerm": "list",
+     "fieldWeight": 1,
+     "points": 1.3
+    }
+   ],
+   "candidates": [
+    "system-skill:groceries",
+    "custom-skill:local_plain_inventory_lists"
+   ]
+  },
+  {
+   "id": "hunter-reel-long",
+   "request": "hey so i wrote this thing about how all our stuff basically lives out on the big public road where anybody can drive past your front door, and how we built our own little side road with our own house on it and the house has got its own guard and its own armor, and the computer brain lives in the house instead of out on the road somewhere. can you make that into one of those short phone videos for me? like break it up into the parts with the short words that go up on the screen, you know how we do it",
+   "level": "rambling, low-structure, no jargon (verbatim from weights-hunter suite reel-conductor:colloquial-make-my-reel)",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:reel-conductor"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "weights-hunter:reel-conductor",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"on the screen\" -> card",
+     "origin": "phrase:on the screen",
+     "methodTerm": "card",
+     "fieldWeight": 2,
+     "points": 4.5
+    },
+    {
+     "requestSide": "phrase \"on the screen\" -> screen",
+     "origin": "phrase:on the screen",
+     "methodTerm": "screen",
+     "fieldWeight": 1,
+     "points": 2.6
+    },
+    {
+     "requestSide": "phrase \"short phone videos\" -> reel",
+     "origin": "phrase:short phone videos",
+     "methodTerm": "reel",
+     "fieldWeight": 2,
+     "points": 4.7
+    },
+    {
+     "requestSide": "word \"wrote\"",
+     "origin": "word:wrote",
+     "methodTerm": "wrote~write (typo)",
+     "fieldWeight": 1,
+     "points": 1.7
+    },
+    {
+     "requestSide": "word \"road\"",
+     "origin": "word:road",
+     "methodTerm": "road~read (typo)",
+     "fieldWeight": 1,
+     "points": 0.8
+    }
+   ],
+   "candidates": [
+    "weights-hunter:reel-conductor",
+    "custom-skill:local-founder-metric-reel",
+    "custom-skill:local_prepublication_gate",
+    "custom-skill:local_tool_vetting"
+   ]
+  },
+  {
+   "id": "hunter-engine-long",
+   "request": "hey some random program file just showed up on the computer, never seen it before in my life, it's called dasd-something. can you check it out for me and tell me what it actually is and whether it's all packed up tight or whatever? just don't go running the thing or doing anything crazy with it",
+   "level": "rambling, low-structure, no jargon (verbatim from weights-hunter suite engine-ops-8gb:colloquial-check-this-file)",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "weights-hunter:engine-ops"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "weights-hunter:engine-ops",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"check it out\" -> identify",
+     "origin": "phrase:check it out",
+     "methodTerm": "identify",
+     "fieldWeight": 2,
+     "points": 4.3
+    },
+    {
+     "requestSide": "plain word \"random\" means unknown (synonym layer)",
+     "origin": "word:random",
+     "methodTerm": "unknown",
+     "fieldWeight": 1,
+     "points": 1.2
+    },
+    {
+     "requestSide": "plain word \"program\" means binary (synonym layer)",
+     "origin": "word:program",
+     "methodTerm": "binary",
+     "fieldWeight": 1,
+     "points": 1.1
+    },
+    {
+     "requestSide": "word \"file\"",
+     "origin": "word:program",
+     "methodTerm": "file",
+     "fieldWeight": 1,
+     "points": 1.4
+    },
+    {
+     "requestSide": "word \"showed\"",
+     "origin": "word:showed",
+     "methodTerm": "show",
+     "fieldWeight": 1,
+     "points": 1.4
+    }
+   ],
+   "candidates": [
+    "weights-hunter:engine-ops",
+    "custom-skill:local_release_ship_gate",
+    "custom-skill:local-shop-wallet",
+    "system-skill:event-tickets"
+   ]
+  },
+  {
+   "id": "reel-short",
+   "request": "make me a reel out of this thing i wrote",
+   "level": "plain, short",
+   "typos": "none",
+   "expectKind": [
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "reel-conductor"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:avatar-dance-videos",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"make me a reel\" -> video",
+     "origin": "phrase:make me a reel",
+     "methodTerm": "video",
+     "fieldWeight": 2,
+     "points": 5.3
+    }
+   ],
+   "candidates": [
+    "system-skill:avatar-dance-videos",
+    "weights-hunter:reel-conductor",
+    "custom-skill:local-founder-metric-reel"
+   ]
+  },
+  {
+   "id": "flight-plain",
+   "request": "i need to get on a plane to denver next friday, cheap as you can find",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "flight-booking"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:flight-booking",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"get on a plane\" -> flight",
+     "origin": "phrase:get on a plane",
+     "methodTerm": "flight",
+     "fieldWeight": 2,
+     "points": 5.3
+    },
+    {
+     "requestSide": "phrase \"get on a plane\" -> book",
+     "origin": "phrase:get on a plane",
+     "methodTerm": "book",
+     "fieldWeight": 2,
+     "points": 4.5
+    },
+    {
+     "requestSide": "word \"find\"",
+     "origin": "word:find",
+     "methodTerm": "find",
+     "fieldWeight": 1,
+     "points": 1.2
+    },
+    {
+     "requestSide": "plain word \"find\" means search (synonym layer)",
+     "origin": "word:find",
+     "methodTerm": "search",
+     "fieldWeight": 1,
+     "points": 0.8
+    }
+   ],
+   "candidates": [
+    "system-skill:flight-booking",
+    "system-skill:flight-tracking",
+    "system-skill:hotel-booking",
+    "system-skill:live-page-checks"
+   ]
+  },
+  {
+   "id": "flight-typos",
+   "request": "bok me a fligt to chicago plz, sumthin cheap",
+   "level": "low literacy, heavy typos",
+   "typos": "heavy (bok, fligt, sumthin)",
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "flight-booking"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:flight-booking",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"bok\"",
+     "origin": "word:bok",
+     "methodTerm": "bok~book (typo)",
+     "fieldWeight": 2,
+     "points": 1.7
+    },
+    {
+     "requestSide": "word \"fligt\"",
+     "origin": "word:fligt",
+     "methodTerm": "fligt~flight (typo)",
+     "fieldWeight": 2,
+     "points": 3.4
+    }
+   ],
+   "candidates": [
+    "system-skill:flight-booking",
+    "system-skill:flight-tracking"
+   ]
+  },
+  {
+   "id": "hotel-plain",
+   "request": "we need a place to sleep in austin for two nights",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "hotel-booking"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:hotel-booking",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"a place to sleep\" -> hotel",
+     "origin": "phrase:a place to sleep",
+     "methodTerm": "hotel",
+     "fieldWeight": 2,
+     "points": 5.3
+    },
+    {
+     "requestSide": "phrase \"a place to sleep\" -> book",
+     "origin": "phrase:a place to sleep",
+     "methodTerm": "book",
+     "fieldWeight": 2,
+     "points": 4.5
+    },
+    {
+     "requestSide": "phrase \"a place to sleep\" -> stay",
+     "origin": "phrase:a place to sleep",
+     "methodTerm": "stay",
+     "fieldWeight": 1,
+     "points": 2.1
+    },
+    {
+     "requestSide": "word \"sleep\"",
+     "origin": "word:sleep",
+     "methodTerm": "sleep",
+     "fieldWeight": 1,
+     "points": 1.6
+    }
+   ],
+   "candidates": [
+    "system-skill:hotel-booking",
+    "system-skill:trip-planning",
+    "system-skill:trip-transport",
+    "system-skill:flight-booking"
+   ]
+  },
+  {
+   "id": "groceries-typos",
+   "request": "were outta milk eggs and bread, order the grocries again",
+   "level": "casual, typos",
+   "typos": "grocries, outta",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "system-skill:groceries"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:groceries",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"grocries\"",
+     "origin": "word:grocries",
+     "methodTerm": "grocry~grocery (typo)",
+     "fieldWeight": 2,
+     "points": 3.4
+    },
+    {
+     "requestSide": "plain word \"grocries\" means grocery (synonym layer)",
+     "origin": "word:grocries",
+     "methodTerm": "grocery",
+     "fieldWeight": 2,
+     "points": 2.5
+    }
+   ],
+   "candidates": [
+    "system-skill:groceries"
+   ]
+  },
+  {
+   "id": "inbox-mess",
+   "request": "my inbox is a mess, clean it up and show me the important ones",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "email-management"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:email-management",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"inbox\"",
+     "origin": "word:inbox",
+     "methodTerm": "inbox",
+     "fieldWeight": 1,
+     "points": 2
+    },
+    {
+     "requestSide": "plain word \"inbox\" means email (synonym layer)",
+     "origin": "word:inbox",
+     "methodTerm": "email",
+     "fieldWeight": 2,
+     "points": 2.2
+    },
+    {
+     "requestSide": "word \"clean\"",
+     "origin": "word:clean",
+     "methodTerm": "clean",
+     "fieldWeight": 1,
+     "points": 1.6
+    }
+   ],
+   "candidates": [
+    "system-skill:email-management",
+    "agent256:slack-expert"
+   ]
+  },
+  {
+   "id": "calendar-lunch",
+   "request": "put lunch with maria on my calendar for tuesday at noon",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "scheduling",
+    "calendar"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:scheduling",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"on my calendar\" -> calendar",
+     "origin": "phrase:on my calendar",
+     "methodTerm": "calendar",
+     "fieldWeight": 1,
+     "points": 2.4
+    },
+    {
+     "requestSide": "phrase \"on my calendar\" -> schedul",
+     "origin": "phrase:on my calendar",
+     "methodTerm": "schedul",
+     "fieldWeight": 2,
+     "points": 4.1
+    },
+    {
+     "requestSide": "phrase \"on my calendar\" -> event",
+     "origin": "phrase:on my calendar",
+     "methodTerm": "event",
+     "fieldWeight": 1,
+     "points": 1.9
+    }
+   ],
+   "candidates": [
+    "system-skill:scheduling",
+    "system-skill:social-publishing"
+   ]
+  },
+  {
+   "id": "legal-nda-plain",
+   "request": "i need one of those secret papers where two people promise not to talk about a deal",
+   "level": "no legal vocabulary at all",
+   "typos": "none",
+   "expectKind": [
+    "clarification",
+    "selected"
+   ],
+   "expectTop1Any": [
+    "legal-advisor",
+    "local-legal-doc-kit"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "agent256:legal-advisor",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "plain word \"secret\" means legal (synonym layer)",
+     "origin": "word:secret",
+     "methodTerm": "legal",
+     "fieldWeight": 2,
+     "points": 2.2
+    },
+    {
+     "requestSide": "plain word \"papers\" means document (synonym layer)",
+     "origin": "word:papers",
+     "methodTerm": "document",
+     "fieldWeight": 2,
+     "points": 1.7
+    },
+    {
+     "requestSide": "word \"not\"",
+     "origin": "word:not",
+     "methodTerm": "not",
+     "fieldWeight": 1,
+     "points": 0.9
+    },
+    {
+     "requestSide": "word \"talk\"",
+     "origin": "word:talk",
+     "methodTerm": "talk~task (typo)",
+     "fieldWeight": 2,
+     "points": 1.7
+    }
+   ],
+   "candidates": [
+    "agent256:legal-advisor",
+    "custom-skill:local-legal-doc-kit",
+    "system-skill:messaging",
+    "agent256:task-distributor"
+   ]
+  },
+  {
+   "id": "find-customers",
+   "request": "find me customers for my car detailing thing, folks around phoenix who might buy",
+   "level": "plain business slang",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "customer-outreach"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:customer-outreach",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"find me customers\" -> customer",
+     "origin": "phrase:find me customers",
+     "methodTerm": "customer",
+     "fieldWeight": 2,
+     "points": 4.7
+    },
+    {
+     "requestSide": "phrase \"find me customers\" -> outreach",
+     "origin": "phrase:find me customers",
+     "methodTerm": "outreach",
+     "fieldWeight": 2,
+     "points": 6
+    },
+    {
+     "requestSide": "plain word \"folks\" means people (synonym layer)",
+     "origin": "word:folks",
+     "methodTerm": "people",
+     "fieldWeight": 1,
+     "points": 0.9
+    }
+   ],
+   "candidates": [
+    "system-skill:customer-outreach",
+    "custom-skill:local-map-explorer",
+    "agent256:phoenix-expert",
+    "system-skill:shopping"
+   ]
+  },
+  {
+   "id": "money-spending",
+   "request": "how much money did i spend last month and can i afford a new truck",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "financial-planning"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:financial-planning",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"can i afford\" -> financial",
+     "origin": "phrase:can i afford",
+     "methodTerm": "financial",
+     "fieldWeight": 2,
+     "points": 5.3
+    },
+    {
+     "requestSide": "phrase \"how much money\" -> spend",
+     "origin": "phrase:how much money",
+     "methodTerm": "spend",
+     "fieldWeight": 1,
+     "points": 2.5
+    },
+    {
+     "requestSide": "word \"much\"",
+     "origin": "word:much",
+     "methodTerm": "much",
+     "fieldWeight": 1,
+     "points": 2
+    }
+   ],
+   "candidates": [
+    "system-skill:financial-planning",
+    "system-skill:business-finance",
+    "agent256:fintech-engineer",
+    "agent256:project-manager"
+   ]
+  },
+  {
+   "id": "workout-plan",
+   "request": "i wanna get in shape, make me a workout plan for the gym three days a week, what to do each day",
+   "level": "plain + slang — sibling pair (plan vs track); strict top-1 must be the planner, kind may be clarification naming both",
+   "typos": "none",
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "workout-planning",
+    "fitness-tracking"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:workout-planning",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"get in shape\" -> fitness",
+     "origin": "phrase:get in shape",
+     "methodTerm": "fitness",
+     "fieldWeight": 1,
+     "points": 2.5
+    },
+    {
+     "requestSide": "phrase \"get in shape\" -> workout",
+     "origin": "phrase:get in shape",
+     "methodTerm": "workout",
+     "fieldWeight": 2,
+     "points": 5.5
+    },
+    {
+     "requestSide": "word \"shape\"",
+     "origin": "word:shape",
+     "methodTerm": "shape~share (typo)",
+     "fieldWeight": 1,
+     "points": 1.7
+    },
+    {
+     "requestSide": "word \"plan\"",
+     "origin": "word:plan",
+     "methodTerm": "plan",
+     "fieldWeight": 1,
+     "points": 1.3
+    },
+    {
+     "requestSide": "plain word \"plan\" means plann (synonym layer)",
+     "origin": "word:plan",
+     "methodTerm": "plann",
+     "fieldWeight": 2,
+     "points": 1.8
+    }
+   ],
+   "candidates": [
+    "system-skill:workout-planning",
+    "system-skill:fitness-tracking"
+   ]
+  },
+  {
+   "id": "translate-french",
+   "request": "what does this say, its all in french and i cant read it",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "system-skill:translation"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:translation",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"what does this say\" -> translation",
+     "origin": "phrase:what does this say",
+     "methodTerm": "translation",
+     "fieldWeight": 2,
+     "points": 4.9
+    },
+    {
+     "requestSide": "phrase \"what does this say\" -> translate",
+     "origin": "phrase:what does this say",
+     "methodTerm": "translate",
+     "fieldWeight": 1,
+     "points": 3
+    }
+   ],
+   "candidates": [
+    "system-skill:translation"
+   ]
+  },
+  {
+   "id": "music-chill",
+   "request": "put on some music, something chill with guitar",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "music-discovery",
+    "spotify"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:music-discovery",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"put on some music\" -> music",
+     "origin": "phrase:put on some music",
+     "methodTerm": "music",
+     "fieldWeight": 2,
+     "points": 5.5
+    },
+    {
+     "requestSide": "phrase \"put on some music\" -> playback",
+     "origin": "phrase:put on some music",
+     "methodTerm": "playback",
+     "fieldWeight": 1,
+     "points": 3
+    }
+   ],
+   "candidates": [
+    "system-skill:music-discovery"
+   ]
+  },
+  {
+   "id": "photos-lake",
+   "request": "show me the pictures from last summer at the lake",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "media-library"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:media-library",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "plain word \"pictures\" is \"photo\" (direct equivalent)",
+     "origin": "word:pictures",
+     "methodTerm": "photo",
+     "fieldWeight": 1,
+     "points": 1.7
+    },
+    {
+     "requestSide": "plain word \"pictures\" is \"media\" (direct equivalent)",
+     "origin": "word:pictures",
+     "methodTerm": "media",
+     "fieldWeight": 3,
+     "points": 4.9
+    },
+    {
+     "requestSide": "plain word \"pictures\" means image (synonym layer)",
+     "origin": "word:pictures",
+     "methodTerm": "image~imag (typo)",
+     "fieldWeight": 1,
+     "points": 0.5
+    },
+    {
+     "requestSide": "word \"last\"",
+     "origin": "word:last",
+     "methodTerm": "last~list (typo)",
+     "fieldWeight": 1,
+     "points": 0.8
+    }
+   ],
+   "candidates": [
+    "system-skill:media-library",
+    "system-skill:smb-product-shots"
+   ]
+  },
+  {
+   "id": "podcast-boxing",
+   "request": "make a podcast about the history of boxing, two people talking",
+   "level": "plain — corpus genuinely has two podcast methods (produce vs narrate); clarification naming the producer is a pass",
+   "typos": "none",
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "generate_podcast"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:spoken-audio",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"make a podcast\" -> podcast",
+     "origin": "phrase:make a podcast",
+     "methodTerm": "podcast",
+     "fieldWeight": 1,
+     "points": 2.8
+    },
+    {
+     "requestSide": "phrase \"make a podcast\" -> episode",
+     "origin": "phrase:make a podcast",
+     "methodTerm": "episode",
+     "fieldWeight": 1,
+     "points": 2.8
+    },
+    {
+     "requestSide": "phrase \"make a podcast\" -> audio",
+     "origin": "phrase:make a podcast",
+     "methodTerm": "audio",
+     "fieldWeight": 2,
+     "points": 5.1
+    },
+    {
+     "requestSide": "word \"talking\"",
+     "origin": "word:talking",
+     "methodTerm": "talk~task (typo)",
+     "fieldWeight": 1,
+     "points": 0.8
+    }
+   ],
+   "candidates": [
+    "system-skill:spoken-audio",
+    "system-skill:generate_podcast"
+   ]
+  },
+  {
+   "id": "code-review-plain",
+   "request": "can somebody look over this code before we ship it, check for sneaky bugs",
+   "level": "plain, no jargon (no word 'review')",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "agent256:code-reviewer"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "agent256:code-reviewer",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"code\"",
+     "origin": "word:code",
+     "methodTerm": "code",
+     "fieldWeight": 3,
+     "points": 3.2
+    },
+    {
+     "requestSide": "word \"before\"",
+     "origin": "word:before",
+     "methodTerm": "before",
+     "fieldWeight": 2,
+     "points": 2.1
+    },
+    {
+     "requestSide": "word \"ship\"",
+     "origin": "word:ship",
+     "methodTerm": "ship",
+     "fieldWeight": 2,
+     "points": 2.8
+    },
+    {
+     "requestSide": "plain word \"sneaky\" means review (synonym layer)",
+     "origin": "word:sneaky",
+     "methodTerm": "review",
+     "fieldWeight": 2,
+     "points": 1.1
+    },
+    {
+     "requestSide": "plain word \"sneaky\" means reviewer (synonym layer)",
+     "origin": "word:sneaky",
+     "methodTerm": "reviewer",
+     "fieldWeight": 2,
+     "points": 2.1
+    }
+   ],
+   "candidates": [
+    "agent256:code-reviewer",
+    "agent256:electron-expert",
+    "agent256:game-developer",
+    "agent256:cpp-expert"
+   ]
+  },
+  {
+   "id": "social-post",
+   "request": "post this video on instagram and facebook for me",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "social-publishing"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:social-publishing",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"post this\" -> publish",
+     "origin": "phrase:post this",
+     "methodTerm": "publish",
+     "fieldWeight": 2,
+     "points": 4.3
+    },
+    {
+     "requestSide": "phrase \"post this\" -> post",
+     "origin": "phrase:post this",
+     "methodTerm": "post",
+     "fieldWeight": 1,
+     "points": 2.2
+    },
+    {
+     "requestSide": "phrase \"post this\" -> social",
+     "origin": "phrase:post this",
+     "methodTerm": "social",
+     "fieldWeight": 2,
+     "points": 5.3
+    },
+    {
+     "requestSide": "plain word \"video\" means media (synonym layer)",
+     "origin": "word:video",
+     "methodTerm": "media",
+     "fieldWeight": 1,
+     "points": 1
+    }
+   ],
+   "candidates": [
+    "system-skill:social-publishing",
+    "system-skill:share-ideas",
+    "system-skill:social-content-performance",
+    "agent256:content-marketer"
+   ]
+  },
+  {
+   "id": "meeting-writeup",
+   "request": "write up what we decided in the meeting, who has to do what, and send it out to everybody",
+   "level": "plain — strict top-1 must be meeting-follow-up",
+   "typos": "none",
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "meeting-follow-up"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:meeting-follow-up",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"meeting\"",
+     "origin": "word:meeting",
+     "methodTerm": "meet",
+     "fieldWeight": 3,
+     "points": 4.8
+    },
+    {
+     "requestSide": "plain word \"meeting\" means calendar (synonym layer)",
+     "origin": "word:meeting",
+     "methodTerm": "calendar",
+     "fieldWeight": 1,
+     "points": 1
+    }
+   ],
+   "candidates": [
+    "system-skill:meeting-follow-up",
+    "agent256:javascript-pro"
+   ]
+  },
+  {
+   "id": "ambiguous-trip",
+   "request": "book me a trip",
+   "level": "deliberately underspecified",
+   "typos": "none",
+   "expectKind": [
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "trip-planning"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:trip-planning",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"book\"",
+     "origin": "word:book",
+     "methodTerm": "book",
+     "fieldWeight": 1,
+     "points": 1.5
+    },
+    {
+     "requestSide": "word \"trip\"",
+     "origin": "word:trip",
+     "methodTerm": "trip",
+     "fieldWeight": 3,
+     "points": 4.9
+    },
+    {
+     "requestSide": "plain word \"trip\" means travel (synonym layer)",
+     "origin": "word:trip",
+     "methodTerm": "travel",
+     "fieldWeight": 1,
+     "points": 0.9
+    }
+   ],
+   "candidates": [
+    "system-skill:trip-planning",
+    "system-skill:trip-transport"
+   ]
+  },
+  {
+   "id": "research-solar",
+   "request": "look up everything about rooftop solar costs and give me the short version",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "clarification",
+    "selected"
+   ],
+   "expectTop1Any": [
+    "search-specialist",
+    "wide-research",
+    "market-researcher",
+    "competitive-analyst",
+    "docs-researcher"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "agent256:competitive-analyst",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"look up\" -> research",
+     "origin": "phrase:look up",
+     "methodTerm": "research",
+     "fieldWeight": 2,
+     "points": 4.5
+    },
+    {
+     "requestSide": "word \"costs\"",
+     "origin": "word:costs",
+     "methodTerm": "cost",
+     "fieldWeight": 1,
+     "points": 1.2
+    },
+    {
+     "requestSide": "plain word \"costs\" means price (synonym layer)",
+     "origin": "word:costs",
+     "methodTerm": "price~pric (typo)",
+     "fieldWeight": 1,
+     "points": 0.5
+    }
+   ],
+   "candidates": [
+    "agent256:competitive-analyst",
+    "agent256:docs-researcher",
+    "system-skill:home-search",
+    "agent256:market-researcher"
+   ]
+  },
+  {
+   "id": "home-lights",
+   "request": "turn the lights off downstairs and lock the door before bed",
+   "level": "plain",
+   "typos": "none",
+   "expectKind": [
+    "selected"
+   ],
+   "expectTop1Any": [
+    "home-control"
+   ],
+   "gotKind": "selected",
+   "gotTop1": "system-skill:home-control",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"lock the door\" -> home",
+     "origin": "phrase:lock the door",
+     "methodTerm": "home",
+     "fieldWeight": 2,
+     "points": 4.8
+    },
+    {
+     "requestSide": "phrase \"lock the door\" -> control",
+     "origin": "phrase:lock the door",
+     "methodTerm": "control",
+     "fieldWeight": 2,
+     "points": 3.5
+    },
+    {
+     "requestSide": "phrase \"lock the door\" -> device",
+     "origin": "phrase:lock the door",
+     "methodTerm": "device",
+     "fieldWeight": 1,
+     "points": 2.2
+    },
+    {
+     "requestSide": "word \"before\"",
+     "origin": "word:before",
+     "methodTerm": "before",
+     "fieldWeight": 1,
+     "points": 1
+    }
+   ],
+   "candidates": [
+    "system-skill:home-control",
+    "system-skill:flight-booking",
+    "system-skill:device-data",
+    "system-skill:home-search"
+   ]
+  },
+  {
+   "id": "shopping-mixer",
+   "request": "find me a good deal on a stand mixer and buy it for me, mine died",
+   "level": "plain — corpus has sibling buying methods (general shopping vs used-marketplaces); clarification naming shopping is a pass",
+   "typos": "none",
+   "expectKind": [
+    "selected",
+    "clarification"
+   ],
+   "expectTop1Any": [
+    "system-skill:shopping"
+   ],
+   "gotKind": "clarification",
+   "gotTop1": "system-skill:live-page-checks",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "phrase \"good deal\" -> price",
+     "origin": "phrase:good deal",
+     "methodTerm": "price",
+     "fieldWeight": 2,
+     "points": 4.9
+    },
+    {
+     "requestSide": "word \"find\"",
+     "origin": "word:find",
+     "methodTerm": "find",
+     "fieldWeight": 1,
+     "points": 1.2
+    },
+    {
+     "requestSide": "plain word \"find\" means search (synonym layer)",
+     "origin": "word:find",
+     "methodTerm": "search",
+     "fieldWeight": 1,
+     "points": 0.8
+    },
+    {
+     "requestSide": "word \"deal\"",
+     "origin": "word:deal",
+     "methodTerm": "deal",
+     "fieldWeight": 1,
+     "points": 1.8
+    }
+   ],
+   "candidates": [
+    "system-skill:live-page-checks",
+    "system-skill:shopping"
+   ]
+  },
+  {
+   "id": "nomatch-leak",
+   "request": "can you fix the leak under my kitchen sink, water everywhere",
+   "level": "plain — plumbing, no method exists in the corpus",
+   "typos": "none",
+   "expectKind": [
+    "no-method"
+   ],
+   "expectTop1Any": [],
+   "gotKind": "no-method",
+   "gotTop1": "agent256:browser-debugger",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"leak\"",
+     "origin": "word:leak",
+     "methodTerm": "leak",
+     "fieldWeight": 2,
+     "points": 3.3
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "id": "nomatch-dog",
+   "request": "teach my dog to roll over and play fetch",
+   "level": "plain — dog training, no method exists in the corpus",
+   "typos": "none",
+   "expectKind": [
+    "no-method"
+   ],
+   "expectTop1Any": [],
+   "gotKind": "no-method",
+   "gotTop1": "agent256:agent-organizer",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"teach\"",
+     "origin": "word:teach",
+     "methodTerm": "teach~reach (typo)",
+     "fieldWeight": 2,
+     "points": 3.4
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "id": "nomatch-weather",
+   "request": "whats the weather gonna be like tomorrow, should i wear a jacket",
+   "level": "plain — no weather method exists in the corpus",
+   "typos": "none",
+   "expectKind": [
+    "no-method"
+   ],
+   "expectTop1Any": [],
+   "gotKind": "no-method",
+   "gotTop1": "system-skill:event-tickets",
+   "pass": true,
+   "kindOk": true,
+   "topOk": true,
+   "topEvidence": [
+    {
+     "requestSide": "word \"weather\"",
+     "origin": "word:weather",
+     "methodTerm": "weather",
+     "fieldWeight": 1,
+     "points": 1.8
+    }
+   ],
+   "candidates": []
+  }
+ ],
+ "planChecks": [
+  {
+   "request": "can somebody look over this code before we ship it, check for sneaky bugs",
+   "providedInputs": {},
+   "plan": {
+    "kind": "plan",
+    "dryRun": true,
+    "method": "agent256:code-reviewer",
+    "title": "Code Reviewer",
+    "steps": [
+     {
+      "n": 1,
+      "step": "Read the intent first.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 2,
+      "step": "Correctness pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 3,
+      "step": "Failure-path pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 4,
+      "step": "Invariant pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 5,
+      "step": "Security pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 6,
+      "step": "Contract pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 7,
+      "step": "Test pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 8,
+      "step": "Simplicity pass, last and lightest.",
+      "status": "planned (dry-run)"
+     }
+    ],
+    "stepSource": "declared numbered steps",
+    "requiredInputs": [
+     "task"
+    ],
+    "providedInputs": [],
+    "missingInputs": [
+     {
+      "input": "task",
+      "inPlainWords": "I still need: what the job is, in your own words"
+     }
+    ],
+    "readyToExecute": false,
+    "seam": "W1 box/runner: this plan is the hand-off. W1 wakes the owning daemon (chat summon is one of its conditions) and executes the steps in order; W4 never executes."
+   }
+  },
+  {
+   "request": "can somebody look over this code before we ship it, check for sneaky bugs",
+   "providedInputs": {
+    "task": "review the diff"
+   },
+   "plan": {
+    "kind": "plan",
+    "dryRun": true,
+    "method": "agent256:code-reviewer",
+    "title": "Code Reviewer",
+    "steps": [
+     {
+      "n": 1,
+      "step": "Read the intent first.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 2,
+      "step": "Correctness pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 3,
+      "step": "Failure-path pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 4,
+      "step": "Invariant pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 5,
+      "step": "Security pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 6,
+      "step": "Contract pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 7,
+      "step": "Test pass.",
+      "status": "planned (dry-run)"
+     },
+     {
+      "n": 8,
+      "step": "Simplicity pass, last and lightest.",
+      "status": "planned (dry-run)"
+     }
+    ],
+    "stepSource": "declared numbered steps",
+    "requiredInputs": [
+     "task"
+    ],
+    "providedInputs": [
+     "task"
+    ],
+    "missingInputs": [],
+    "readyToExecute": true,
+    "seam": "W1 box/runner: this plan is the hand-off. W1 wakes the owning daemon (chat summon is one of its conditions) and executes the steps in order; W4 never executes."
+   }
+  }
+ ]
+}

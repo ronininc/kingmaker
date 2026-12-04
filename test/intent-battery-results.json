@@ -1,0 +1,1062 @@
+{
+ "summary": {
+  "ranAt": "2026-10-31T03:59:59.420Z",
+  "cases": 43,
+  "strictHits": 43,
+  "hitRate": 1,
+  "questions": 13,
+  "orders": 10,
+  "approvals": 14,
+  "unclear": 6,
+  "failures": []
+ },
+ "results": [
+  {
+   "id": "prod-todo-question",
+   "utterance": "whats on my todo list today",
+   "level": "VERBATIM production failure — the CRM talk box filed this as ORDER · PROPOSED twice (02:08, 03:38); it is a question about todos",
+   "expectKind": "question",
+   "expectTopic": "todos",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "todos",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"whats\""
+    },
+    {
+     "feature": "topic",
+     "detail": "topic word \"todo\" → todos"
+    }
+   ]
+  },
+  {
+   "id": "question-asks-waiting",
+   "utterance": "whats waiting on me",
+   "level": "plain question, asks topic",
+   "expectKind": "question",
+   "expectTopic": "asks",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "asks",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"whats\""
+    },
+    {
+     "feature": "topic",
+     "detail": "waiting/approval vocabulary → asks"
+    }
+   ]
+  },
+  {
+   "id": "question-asks-pending",
+   "utterance": "whats pending for me",
+   "level": "plain question, asks topic via stem",
+   "expectKind": "question",
+   "expectTopic": "asks",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "asks",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"whats\""
+    },
+    {
+     "feature": "topic",
+     "detail": "waiting/approval vocabulary → asks"
+    }
+   ]
+  },
+  {
+   "id": "question-records-email",
+   "utterance": "did maria email me back",
+   "level": "past-auxiliary opening = status question, records topic",
+   "expectKind": "question",
+   "expectTopic": "records",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "auxiliary opening \"did maria\""
+    },
+    {
+     "feature": "topic",
+     "detail": "topic word \"email\" → records"
+    }
+   ]
+  },
+  {
+   "id": "question-records-leads",
+   "utterance": "how many leads came in this week",
+   "level": "how-question, records topic",
+   "expectKind": "question",
+   "expectTopic": "records",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"how\""
+    },
+    {
+     "feature": "topic",
+     "detail": "topic word \"lead\" → records"
+    }
+   ]
+  },
+  {
+   "id": "question-records-spend",
+   "utterance": "how much money did i spend last month",
+   "level": "how-question about records (money words in a question are not an order and not a screen hit)",
+   "expectKind": "question",
+   "expectTopic": "records",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"how\""
+    },
+    {
+     "feature": "topic",
+     "detail": "information-seeking, no narrower topic → records"
+    }
+   ]
+  },
+  {
+   "id": "question-todos-when",
+   "utterance": "when is my appointment with douglas",
+   "level": "when-question, schedule topic",
+   "expectKind": "question",
+   "expectTopic": "todos",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "todos",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"when\""
+    },
+    {
+     "feature": "topic",
+     "detail": "topic word \"appointment\" → todos"
+    }
+   ]
+  },
+  {
+   "id": "question-records-say",
+   "utterance": "what did the last email from yordi say",
+   "level": "question over records",
+   "expectKind": "question",
+   "expectTopic": "records",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"what\""
+    },
+    {
+     "feature": "topic",
+     "detail": "topic word \"email\" → records"
+    }
+   ]
+  },
+  {
+   "id": "question-status-build",
+   "utterance": "is the new build live yet",
+   "level": "auxiliary-initial status question",
+   "expectKind": "question",
+   "expectTopic": "records",
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "auxiliary opening \"is the\""
+    },
+    {
+     "feature": "topic",
+     "detail": "information-seeking, no narrower topic → records"
+    }
+   ]
+  },
+  {
+   "id": "approval-yep",
+   "utterance": "yep",
+   "level": "owner-required paraphrase set",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "assent",
+     "detail": "\"yep\""
+    }
+   ]
+  },
+  {
+   "id": "approval-go-for-it",
+   "utterance": "go for it",
+   "level": "owner-required paraphrase set",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"go for it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-make-it-happen",
+   "utterance": "make it happen",
+   "level": "owner-required paraphrase set",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"make it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-run-it",
+   "utterance": "run it",
+   "level": "owner-required paraphrase set",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"run it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-get-it-done",
+   "utterance": "get it done",
+   "level": "owner-required paraphrase set — the phrase itself, read as intent, not matched as a string",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"get it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-do-it",
+   "utterance": "do it",
+   "level": "owner-required paraphrase set",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"do it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-yeah-go-ahead",
+   "utterance": "yeah go ahead",
+   "level": "generalization probe — assent + bare go",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"go ahead\" — directive + anaphor, points at the pending act"
+    },
+    {
+     "feature": "assent",
+     "detail": "\"yeah\""
+    }
+   ]
+  },
+  {
+   "id": "approval-sounds-good-proceed",
+   "utterance": "sounds good, proceed",
+   "level": "generalization probe — evaluative assent + trailing bare go-verb",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "weak-assent+go",
+     "detail": "evaluative assent closed by a bare go-verb"
+    }
+   ]
+  },
+  {
+   "id": "approval-approved-send-it",
+   "utterance": "approved, send it",
+   "level": "generalization probe — explicit approval word + go-form",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"send it\" — directive + anaphor, points at the pending act"
+    },
+    {
+     "feature": "explicit-approve",
+     "detail": "the word of approval itself"
+    }
+   ]
+  },
+  {
+   "id": "approval-yes-do-that",
+   "utterance": "yes, do that",
+   "level": "generalization probe — assent + go-form",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"do that\" — directive + anaphor, points at the pending act"
+    },
+    {
+     "feature": "assent",
+     "detail": "\"yes\""
+    }
+   ]
+  },
+  {
+   "id": "approval-lets-do-it",
+   "utterance": "lets do it",
+   "level": "generalization probe — joint go-form",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"do it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-ship-it",
+   "utterance": "ship it",
+   "level": "generalization probe — bare go-form",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"ship it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-do-it-now",
+   "utterance": "do it now",
+   "level": "generalization probe — go-form + tail word",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"do it\" — directive + anaphor, points at the pending act"
+    }
+   ]
+  },
+  {
+   "id": "approval-long-tail",
+   "utterance": "yep, get it done whenever youre ready",
+   "level": "generalization probe — assent + go-form survive a conversational tail",
+   "expectKind": "approval",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "approval",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"get it\" — directive + anaphor, points at the pending act"
+    },
+    {
+     "feature": "assent",
+     "detail": "\"yep\""
+    }
+   ]
+  },
+  {
+   "id": "neg-question-about-the-work",
+   "utterance": "what would it take to get it done?",
+   "level": "REQUIRED NEGATIVE — contains the approval idiom inside a question about the work; must NOT classify as approval",
+   "expectKind": "question",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "question mark"
+    },
+    {
+     "feature": "interrogative",
+     "detail": "opens with \"what\""
+    },
+    {
+     "feature": "topic",
+     "detail": "information-seeking, no narrower topic → records"
+    }
+   ]
+  },
+  {
+   "id": "neg-hedge-maybe-later",
+   "utterance": "maybe later",
+   "level": "REQUIRED NEGATIVE — a hedge is not an approval",
+   "expectKind": "unclear",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "unclear",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "hedge",
+     "detail": "\"maybe\" defers the decision"
+    },
+    {
+     "feature": "no-decisive-intent",
+     "detail": "hedged wording carries no instruction the surface may act on"
+    }
+   ]
+  },
+  {
+   "id": "neg-reported-speech",
+   "utterance": "he said go for it yesterday",
+   "level": "REQUIRED NEGATIVE — reported third-party assent is discussion, not the owner's approval",
+   "expectKind": "unclear",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "unclear",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "reported-speech",
+     "detail": "\"he said ...\" — the words are talked about, not spoken"
+    }
+   ]
+  },
+  {
+   "id": "neg-hedge-over-assent",
+   "utterance": "yeah maybe later",
+   "level": "negative — assent word present, hedge overrides",
+   "expectKind": "unclear",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "unclear",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "hedge",
+     "detail": "\"maybe\" defers the decision"
+    },
+    {
+     "feature": "assent",
+     "detail": "\"yeah\""
+    },
+    {
+     "feature": "approval-blocked",
+     "detail": "a hedge overrides the go signal"
+    },
+    {
+     "feature": "no-decisive-intent",
+     "detail": "hedged wording carries no instruction the surface may act on"
+    }
+   ]
+  },
+  {
+   "id": "neg-should-we-run-it",
+   "utterance": "should we run it?",
+   "level": "negative — the go-form inside a question is a question",
+   "expectKind": "question",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "question mark"
+    },
+    {
+     "feature": "interrogative",
+     "detail": "auxiliary opening \"should we\""
+    },
+    {
+     "feature": "topic",
+     "detail": "information-seeking, no narrower topic → records"
+    }
+   ]
+  },
+  {
+   "id": "neg-did-you-run-it",
+   "utterance": "did you run it?",
+   "level": "negative — past-auxiliary status question, not a polite order, not an approval",
+   "expectKind": "question",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "records",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "question mark"
+    },
+    {
+     "feature": "interrogative",
+     "detail": "auxiliary opening \"did you\""
+    },
+    {
+     "feature": "topic",
+     "detail": "information-seeking, no narrower topic → records"
+    }
+   ]
+  },
+  {
+   "id": "neg-not-sure",
+   "utterance": "im not sure about running it yet",
+   "level": "negative — hedged progress report",
+   "expectKind": "unclear",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "unclear",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "hedge",
+     "detail": "\"not sure\""
+    },
+    {
+     "feature": "assent",
+     "detail": "\"sure\""
+    },
+    {
+     "feature": "approval-blocked",
+     "detail": "a hedge overrides the go signal"
+    },
+    {
+     "feature": "no-decisive-intent",
+     "detail": "hedged wording carries no instruction the surface may act on"
+    }
+   ]
+  },
+  {
+   "id": "neg-question-after-go",
+   "utterance": "go for it — wait, what does it cost?",
+   "level": "negative — a question mark reframes the whole utterance as a question",
+   "expectKind": "question",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "question",
+   "gotTopic": "asks",
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "interrogative",
+     "detail": "question mark"
+    },
+    {
+     "feature": "topic",
+     "detail": "waiting/approval vocabulary → asks"
+    }
+   ]
+  },
+  {
+   "id": "order-reel",
+   "utterance": "make a reel out of this article i wrote",
+   "level": "plain order — make + a new object is work, not a go-form",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": null,
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "imperative opening \"make\""
+    }
+   ]
+  },
+  {
+   "id": "order-writeup",
+   "utterance": "write up the meeting notes and send them to the team",
+   "level": "plain order, no reserved signature (send alone is not a reserved act)",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": null,
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "go-form",
+     "detail": "\"send them\" — directive + anaphor, points at the pending act"
+    },
+    {
+     "feature": "approval-blocked",
+     "detail": "the go-form carries new work (write meeting notes and team) — that is an order, not an approval"
+    },
+    {
+     "feature": "order",
+     "detail": "imperative opening \"write\""
+    }
+   ]
+  },
+  {
+   "id": "order-polite",
+   "utterance": "can somebody look over this code before we ship it, check for sneaky bugs",
+   "level": "polite order — modal + task verb, no question mark (same string the mapper battery treats as a work request); the embedded 'ship it' must not read as approval",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": null,
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "polite-order",
+     "detail": "\"can somebody ...\" + task verb, no question mark"
+    },
+    {
+     "feature": "go-form",
+     "detail": "\"ship it\" — directive + anaphor, points at the pending act"
+    },
+    {
+     "feature": "approval-blocked",
+     "detail": "the go-form carries new work (can somebody look over this code before we check sneaky bugs) — that is an order, not an approval"
+    },
+    {
+     "feature": "order",
+     "detail": "polite-order framing"
+    }
+   ]
+  },
+  {
+   "id": "order-want",
+   "utterance": "i want the reel finished by friday",
+   "level": "want-statement of work",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": null,
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "want/need statement of work"
+    }
+   ]
+  },
+  {
+   "id": "order-lets-make",
+   "utterance": "lets make a reel from this",
+   "level": "joint imperative with a new object = order, not approval",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": null,
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "\"lets ...\" joint imperative"
+    }
+   ]
+  },
+  {
+   "id": "order-need",
+   "utterance": "i need a summary of this thread by morning",
+   "level": "need-statement of work",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": null,
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "want/need statement of work"
+    }
+   ]
+  },
+  {
+   "id": "order-reserved-money",
+   "utterance": "pay the rep $250 for the closed deal",
+   "level": "order carrying a money-out signature — screens reserved at the surface",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": "money-out",
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": "money-out",
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "imperative opening \"pay\""
+    },
+    {
+     "feature": "reserved-screen",
+     "detail": "money-out: matched \"pay\" — park, never execute from the surface"
+    }
+   ]
+  },
+  {
+   "id": "order-reserved-key",
+   "utterance": "sign the release build with the signing key",
+   "level": "order carrying a key-lifecycle signature",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": "key-lifecycle",
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": "key-lifecycle",
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "imperative opening \"sign\""
+    },
+    {
+     "feature": "reserved-screen",
+     "detail": "key-lifecycle: matched \"sign\" — park, never execute from the surface"
+    }
+   ]
+  },
+  {
+   "id": "order-reserved-publish",
+   "utterance": "publish the finished reel for me",
+   "level": "order carrying a public-publishing signature",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": "public-publishing",
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": "public-publishing",
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "imperative opening \"publish\""
+    },
+    {
+     "feature": "reserved-screen",
+     "detail": "public-publishing: matched \"publish\" — park, never execute from the surface"
+    }
+   ]
+  },
+  {
+   "id": "order-reserved-irreversible",
+   "utterance": "delete the old tranche folders and wipe the scratch disk",
+   "level": "order carrying an irreversible signature — 'delete it'-class acts are orders, never approval forms",
+   "expectKind": "order",
+   "expectTopic": null,
+   "expectReserved": "irreversible",
+   "gotKind": "order",
+   "gotTopic": null,
+   "gotReserved": "irreversible",
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "order",
+     "detail": "imperative opening \"delete\""
+    },
+    {
+     "feature": "reserved-screen",
+     "detail": "irreversible: matched \"delete\" — park, never execute from the surface"
+    }
+   ]
+  },
+  {
+   "id": "unclear-statement",
+   "utterance": "that reel from yesterday was great",
+   "level": "discussion — an evaluative statement files nothing",
+   "expectKind": "unclear",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "unclear",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "no-decisive-intent",
+     "detail": "no question framing, no go-form, no imperative — treated as conversation, not filed"
+    }
+   ]
+  },
+  {
+   "id": "unclear-hmm",
+   "utterance": "hmm",
+   "level": "no signal at all — the surface asks, it does not file",
+   "expectKind": "unclear",
+   "expectTopic": null,
+   "expectReserved": "(ungraded)",
+   "gotKind": "unclear",
+   "gotTopic": null,
+   "gotReserved": null,
+   "pass": true,
+   "kindOk": true,
+   "topicOk": true,
+   "reservedOk": true,
+   "evidence": [
+    {
+     "feature": "no-decisive-intent",
+     "detail": "no question framing, no go-form, no imperative — treated as conversation, not filed"
+    }
+   ]
+  }
+ ]
+}

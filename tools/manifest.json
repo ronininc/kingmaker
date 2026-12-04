@@ -1,0 +1,298 @@
+{
+ "registration": {
+  "note": "Register these six tools with the conductor's tool-calling layer (Kingmaker brain) in the consolidated release's wiring pass, alongside the W1/W3/W5 manifests. Until that pass runs, they are callable via src/cli.js and importable as Node modules.",
+  "status": "manifest-ready"
+ },
+ "tools": [
+  {
+   "implementation": "src/mapper.js map(request) / src/cli.js invoke",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "request": {
+      "description": "The person's request, in their own everyday words, exactly as spoken/typed.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   },
+   "name": "invoke_colloquial",
+   "outputSchema": {
+    "properties": {
+     "candidates": {
+      "description": "Present when kind=clarification: rival methods with plain names and evidence.",
+      "type": "array"
+     },
+     "contract": {
+      "description": "Present when kind=selected: the method's declared steps/headings and required inputs.",
+      "type": "object"
+     },
+     "kind": {
+      "enum": [
+       "selected",
+       "clarification",
+       "no-method"
+      ],
+      "type": "string"
+     },
+     "seam": {
+      "description": "Present when kind=no-method: names the W2 safe-box intake trigger.",
+      "type": "string"
+     },
+     "selected": {
+      "description": "Present when kind=selected: method id, title, score, and match evidence (which plain words matched which method terms, via which layer).",
+      "type": "object"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "type": "object"
+   },
+   "purpose": "Map a plain-English request (any reading level, typos, slang, no jargon) to the method that should run it. Returns exactly one of: a confident selection with the method's contract, a clarification naming the rival methods in plain words, or an honest no-method result (the W2 safe-box intake trigger). Deterministic term/synonym matching over the method index — no LLM, works offline on the 8 GB profile.",
+   "sideEffects": "none (pure read over data/method-index.json + data/synonyms.json)"
+  },
+  {
+   "implementation": "src/build-index.js build() / src/cli.js build-index",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+   },
+   "name": "method_index_build",
+   "outputSchema": {
+    "properties": {
+     "counts": {
+      "description": "Methods indexed per source.",
+      "type": "object"
+     },
+     "total": {
+      "type": "integer"
+     },
+     "vocabSize": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "counts",
+     "total"
+    ],
+    "type": "object"
+   },
+   "purpose": "Rebuild the method index from the real method corpora (system skills, custom skills, agents256 registry, weights-hunter methods) and write a receipt with per-source counts. Run when the method library changes (including after a W2 intake adds a new method MD).",
+   "sideEffects": "writes data/method-index.json and data/index-receipt.json (local only)"
+  },
+  {
+   "implementation": "src/plan.js plan(mapResult, inputs) / src/cli.js plan",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "inputs": {
+      "description": "Inputs already provided, keyed by the method's declared input names.",
+      "type": "object"
+     },
+     "request": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "request"
+    ],
+    "type": "object"
+   },
+   "name": "method_plan",
+   "outputSchema": {
+    "properties": {
+     "kind": {
+      "enum": [
+       "plan",
+       "no-plan"
+      ],
+      "type": "string"
+     },
+     "missingInputs": {
+      "description": "Each missing input with its plain-language ask.",
+      "type": "array"
+     },
+     "readyToExecute": {
+      "type": "boolean"
+     },
+     "seam": {
+      "description": "Names the W1 box/runner hand-off.",
+      "type": "string"
+     },
+     "steps": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "type": "object"
+   },
+   "purpose": "Dry-run execution-contract harness: given a plain request and any already-known inputs, produce the selected method's ordered plan (contract steps, required inputs, missing inputs reported in plain language). Never executes — the plan is the hand-off to the W1 box/runner.",
+   "sideEffects": "none (dry-run only)"
+  },
+  {
+   "name": "classify_intent",
+   "purpose": "Classify an owner utterance semantically as QUESTION (with topic: todos | asks | records), ORDER, APPROVAL, or UNCLEAR — the conversation-not-command layer. Compositional feature analysis (framing, modality, subject, assent composition, reported-speech and hedge vetoes), never phrase tables: any wording that means go-ahead classifies APPROVAL. Orders also pass the reserved-set screen (money-out, key-lifecycle, public-publishing, denylist, irreversible) so a reserved act is visible at the surface before any routing.",
+   "implementation": "src/intent.js classifyIntent(text) / src/cli.js classify",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "The owner utterance, exactly as spoken/typed."
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "question",
+       "order",
+       "approval",
+       "unclear"
+      ],
+      "type": "string"
+     },
+     "topic": {
+      "enum": [
+       "todos",
+       "asks",
+       "records",
+       null
+      ],
+      "description": "Question topic routing; null for non-questions."
+     },
+     "reserved": {
+      "description": "Null, or { category, matched } when the reserved-set screen fires on an order.",
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "evidence": {
+      "type": "array",
+      "description": "The compositional features that decided the classification."
+     }
+    }
+   },
+   "sideEffects": "none (pure)"
+  },
+  {
+   "name": "route_owner_input",
+   "purpose": "The conversation surface's single entry point: classify an owner utterance and route it. Outcomes: question (answered from records, topic attached), approval (intent-approval path), unclear (nothing filed), parked-reserved (reserved screen — never mapped, never hunted), method (mapper selection; method_plan is the W1 hand-off), clarification (rival methods named in one ask), hunt (ORDER WITH NO MATCHING METHOD: the job is accepted as a bounty with its text preserved verbatim and a research request escalated in the escalation loop's shape — never a dead end, never a bounce back to the owner asking which tool to use; daemon-side hunt machinery is the W1 track).",
+   "implementation": "src/invoke.js invoke(text, opts) / src/cli.js route",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string",
+      "description": "The owner utterance, exactly as spoken/typed."
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "required": [
+     "outcome"
+    ],
+    "properties": {
+     "outcome": {
+      "enum": [
+       "question",
+       "approval",
+       "unclear",
+       "parked-reserved",
+       "method",
+       "clarification",
+       "hunt"
+      ],
+      "type": "string"
+     },
+     "classification": {
+      "type": "object",
+      "description": "The classify_intent result."
+     },
+     "map": {
+      "type": "object",
+      "description": "Present for method / clarification / hunt outcomes: the mapper result."
+     },
+     "bounty": {
+      "type": "object",
+      "description": "Present on hunt: { text (verbatim job), issuedAs, huntFor, state: accepted }."
+     },
+     "escalation": {
+      "type": "object",
+      "description": "Present on hunt: the escalation-loop research-request shape; authoringSeam names the W2 safe-box intake."
+     }
+    }
+   },
+   "sideEffects": "none (pure routing; outcomes act through their own doors)"
+  },
+  {
+   "name": "intent_approval_record",
+   "purpose": "Mint the intent-agnostic approval release record for a parked churn job: given an owner utterance already classified APPROVAL by classify_intent and the parked job's gate category, write <churnHome>/releases/<jobId>.intent-approval.json (kind kingmaker.intent-approval/1) for W5's release_parked_intent. Fails closed at mint: refuses any utterance that is not a classified approval, and refuses EVERY reserved-set category — a spoken approval never releases a reserved act; those release only on the owner's file-drop release record via W5 release_parked.",
+   "implementation": "src/approval.js dropIntentApproval(churnHome, classification, park) / src/cli.js approve",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "utterance",
+     "job",
+     "category",
+     "churnHome"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "utterance": {
+      "type": "string"
+     },
+     "job": {
+      "type": "string",
+      "description": "The parked churn job id."
+     },
+     "category": {
+      "type": "string",
+      "description": "The parked job's gate category; only ambiguous is accepted."
+     },
+     "churnHome": {
+      "type": "string"
+     }
+    }
+   },
+   "outputSchema": {
+    "type": "object",
+    "required": [
+     "path",
+     "record"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "record": {
+      "type": "object"
+     }
+    }
+   },
+   "sideEffects": "writes <churnHome>/releases/<jobId>.intent-approval.json (the target churn home only)"
+  }
+ ]
+}

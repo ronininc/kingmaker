@@ -1,0 +1,742 @@
+{
+ "directWords": {
+  "pics": [
+   "photo",
+   "media"
+  ],
+  "picture": [
+   "photo",
+   "media"
+  ],
+  "pictures": [
+   "photo",
+   "media"
+  ]
+ },
+ "note": "Plain-language layer for W4. All entries are DATA (extend here, never in code): 'phrases' maps whole everyday sayings to canonical method-vocabulary terms; 'words' maps single everyday words to canonical terms; 'processPhrases' lists everyday sayings that describe a staged process (sequencing / hand-off language) — used only by the pipeline prior, they score nothing on their own. Canonical terms are words that actually occur in method metadata (names, titles, descriptions, triggers) across the indexed corpora.",
+ "phrases": {
+  "a place to sleep": [
+   "hotel",
+   "booking",
+   "stay"
+  ],
+  "book a flight": [
+   "flight",
+   "booking"
+  ],
+  "book me a flight": [
+   "flight",
+   "booking"
+  ],
+  "buy groceries": [
+   "groceries",
+   "shopping"
+  ],
+  "buy tickets": [
+   "tickets",
+   "event"
+  ],
+  "can i afford": [
+   "budget",
+   "afford",
+   "financial"
+  ],
+  "check it out": [
+   "review",
+   "inspect",
+   "identify"
+  ],
+  "check my email": [
+   "email",
+   "inbox"
+  ],
+  "clean up my inbox": [
+   "email",
+   "inbox",
+   "triage"
+  ],
+  "eat out": [
+   "restaurant",
+   "reservation"
+  ],
+  "find a picture": [
+   "photo",
+   "image",
+   "search"
+  ],
+  "find customers": [
+   "customer",
+   "outreach",
+   "leads"
+  ],
+  "find me customers": [
+   "customer",
+   "outreach",
+   "leads"
+  ],
+  "fly me": [
+   "flight",
+   "booking"
+  ],
+  "follow up": [
+   "follow",
+   "meeting"
+  ],
+  "get a ride": [
+   "transport",
+   "ride"
+  ],
+  "get in shape": [
+   "fitness",
+   "workout"
+  ],
+  "get me customers": [
+   "customer",
+   "outreach",
+   "leads"
+  ],
+  "get more customers": [
+   "customer",
+   "outreach",
+   "leads"
+  ],
+  "get on a plane": [
+   "flight",
+   "booking"
+  ],
+  "go see a show": [
+   "event",
+   "tickets"
+  ],
+  "good deal": [
+   "shopping",
+   "price"
+  ],
+  "grocery shopping": [
+   "groceries",
+   "shopping"
+  ],
+  "how did i sleep": [
+   "sleep",
+   "health"
+  ],
+  "how much money": [
+   "budget",
+   "spending",
+   "finances"
+  ],
+  "in spanish": [
+   "translation",
+   "translate",
+   "spanish"
+  ],
+  "keep track of": [
+   "tracking",
+   "track"
+  ],
+  "lock the door": [
+   "home",
+   "control",
+   "device"
+  ],
+  "look at my email": [
+   "email",
+   "inbox"
+  ],
+  "look at my photos": [
+   "photo",
+   "library",
+   "media"
+  ],
+  "look it up": [
+   "search",
+   "research"
+  ],
+  "look something up": [
+   "search",
+   "research"
+  ],
+  "look up": [
+   "search",
+   "research"
+  ],
+  "make a podcast": [
+   "podcast",
+   "episode",
+   "audio"
+  ],
+  "make a video": [
+   "video",
+   "reel",
+   "render"
+  ],
+  "make a video clip": [
+   "video",
+   "reel",
+   "render"
+  ],
+  "make me a reel": [
+   "reel",
+   "video"
+  ],
+  "make me a video": [
+   "video",
+   "reel",
+   "render"
+  ],
+  "on my calendar": [
+   "calendar",
+   "scheduling",
+   "event"
+  ],
+  "on the screen": [
+   "card",
+   "screen"
+  ],
+  "order food": [
+   "groceries",
+   "delivery",
+   "food"
+  ],
+  "order tickets": [
+   "tickets",
+   "event",
+   "booking"
+  ],
+  "place to stay": [
+   "hotel",
+   "booking",
+   "stay"
+  ],
+  "play some music": [
+   "music",
+   "playback",
+   "spotify"
+  ],
+  "post this": [
+   "publish",
+   "post",
+   "social"
+  ],
+  "put it on my calendar": [
+   "calendar",
+   "scheduling",
+   "event"
+  ],
+  "put it online": [
+   "publish",
+   "post"
+  ],
+  "put on some music": [
+   "music",
+   "playback"
+  ],
+  "read it out loud": [
+   "audio",
+   "spoken",
+   "voice"
+  ],
+  "rent a car": [
+   "car",
+   "rental",
+   "transport"
+  ],
+  "say it out loud": [
+   "audio",
+   "spoken"
+  ],
+  "set up a meeting": [
+   "scheduling",
+   "meeting",
+   "calendar"
+  ],
+  "short phone videos": [
+   "reel",
+   "video"
+  ],
+  "short video": [
+   "reel",
+   "video"
+  ],
+  "sit down dinner": [
+   "restaurant",
+   "reservation"
+  ],
+  "somewhere to stay": [
+   "hotel",
+   "booking",
+   "stay"
+  ],
+  "table for two": [
+   "restaurant",
+   "reservation"
+  ],
+  "take notes": [
+   "notes",
+   "document"
+  ],
+  "translate this": [
+   "translation",
+   "translate"
+  ],
+  "turn the lights": [
+   "home",
+   "control",
+   "device"
+  ],
+  "what am i spending": [
+   "spending",
+   "transactions",
+   "budget"
+  ],
+  "what does this say": [
+   "translation",
+   "translate"
+  ],
+  "words on the screen": [
+   "card",
+   "caption"
+  ],
+  "work out": [
+   "workout",
+   "fitness",
+   "exercise"
+  ],
+  "write it down": [
+   "document",
+   "notes"
+  ]
+ },
+ "processPhrases": [
+  "step by step",
+  "in stages",
+  "stage by stage",
+  "one by one",
+  "break it up",
+  "break into parts",
+  "in sequence",
+  "in order",
+  "each step",
+  "every step",
+  "hand off",
+  "hands off",
+  "pass it along",
+  "then it goes"
+ ],
+ "version": "1.0.0",
+ "words": {
+  "afford": [
+   "financial",
+   "budget"
+  ],
+  "agreement": [
+   "legal",
+   "document"
+  ],
+  "airfare": [
+   "flight",
+   "fare"
+  ],
+  "airline": [
+   "flight"
+  ],
+  "airplane": [
+   "flight"
+  ],
+  "appointment": [
+   "scheduling",
+   "calendar"
+  ],
+  "bank": [
+   "finances",
+   "accounts"
+  ],
+  "bills": [
+   "budget",
+   "spending"
+  ],
+  "broken": [
+   "error",
+   "debug",
+   "fix"
+  ],
+  "bug": [
+   "debug",
+   "error"
+  ],
+  "bugs": [
+   "debug",
+   "error"
+  ],
+  "buy": [
+   "shopping",
+   "buying"
+  ],
+  "buyers": [
+   "customer"
+  ],
+  "calendar": [
+   "scheduling"
+  ],
+  "car": [
+   "transport"
+  ],
+  "cash": [
+   "financial",
+   "money"
+  ],
+  "cheap": [
+   "price"
+  ],
+  "clients": [
+   "customer"
+  ],
+  "clip": [
+   "video",
+   "reel"
+  ],
+  "code": [
+   "developer",
+   "engineering"
+  ],
+  "concert": [
+   "event",
+   "tickets",
+   "music"
+  ],
+  "contract": [
+   "legal",
+   "document"
+  ],
+  "contracts": [
+   "legal"
+  ],
+  "cost": [
+   "price"
+  ],
+  "costs": [
+   "price"
+  ],
+  "customers": [
+   "customer"
+  ],
+  "deal": [
+   "price",
+   "shopping",
+   "buy"
+  ],
+  "debt": [
+   "financial",
+   "planning"
+  ],
+  "dinner": [
+   "restaurant",
+   "groceries"
+  ],
+  "doctor": [
+   "health"
+  ],
+  "drive": [
+   "transport",
+   "car"
+  ],
+  "emails": [
+   "email"
+  ],
+  "english": [
+   "translation"
+  ],
+  "error": [
+   "debug"
+  ],
+  "errors": [
+   "debug",
+   "error"
+  ],
+  "exercise": [
+   "workout",
+   "fitness"
+  ],
+  "facebook": [
+   "social"
+  ],
+  "file": [
+   "binary"
+  ],
+  "find": [
+   "search"
+  ],
+  "flights": [
+   "flight"
+  ],
+  "fly": [
+   "flight"
+  ],
+  "folks": [
+   "customer",
+   "people"
+  ],
+  "food": [
+   "groceries",
+   "restaurant"
+  ],
+  "forget": [
+   "memory"
+  ],
+  "french": [
+   "translation"
+  ],
+  "game": [
+   "event",
+   "tickets"
+  ],
+  "grocerys": [
+   "groceries"
+  ],
+  "grocries": [
+   "groceries"
+  ],
+  "gym": [
+   "fitness",
+   "workout"
+  ],
+  "health": [
+   "fitness"
+  ],
+  "house": [
+   "home"
+  ],
+  "hungry": [
+   "food",
+   "groceries",
+   "restaurant"
+  ],
+  "inbox": [
+   "email"
+  ],
+  "instagram": [
+   "social"
+  ],
+  "language": [
+   "translation"
+  ],
+  "lawyer": [
+   "legal"
+  ],
+  "leads": [
+   "customer",
+   "outreach"
+  ],
+  "lights": [
+   "home",
+   "control"
+  ],
+  "listen": [
+   "audio",
+   "music"
+  ],
+  "look": [
+   "search"
+  ],
+  "lunch": [
+   "restaurant",
+   "groceries"
+  ],
+  "mail": [
+   "email"
+  ],
+  "meeting": [
+   "scheduling",
+   "calendar"
+  ],
+  "message": [
+   "messaging",
+   "message"
+  ],
+  "money": [
+   "financial",
+   "budget",
+   "finances"
+  ],
+  "motel": [
+   "hotel"
+  ],
+  "nda": [
+   "legal",
+   "document"
+  ],
+  "paper": [
+   "document"
+  ],
+  "papers": [
+   "document",
+   "paperwork",
+   "doc"
+  ],
+  "paperwork": [
+   "document",
+   "legal"
+  ],
+  "photos": [
+   "photo"
+  ],
+  "pics": [
+   "photo",
+   "media"
+  ],
+  "picture": [
+   "photo",
+   "image",
+   "media"
+  ],
+  "pictures": [
+   "photo",
+   "image",
+   "media"
+  ],
+  "plan": [
+   "planning"
+  ],
+  "plane": [
+   "flight"
+  ],
+  "playlist": [
+   "music"
+  ],
+  "podcast": [
+   "audio"
+  ],
+  "post": [
+   "social",
+   "publish"
+  ],
+  "posts": [
+   "social",
+   "publish"
+  ],
+  "program": [
+   "binary",
+   "file"
+  ],
+  "random": [
+   "unknown",
+   "inspect"
+  ],
+  "remember": [
+   "memory"
+  ],
+  "remind": [
+   "tracking",
+   "reminder"
+  ],
+  "review": [
+   "reviewer"
+  ],
+  "room": [
+   "hotel",
+   "stay"
+  ],
+  "search": [
+   "research"
+  ],
+  "secret": [
+   "nda",
+   "confidential",
+   "legal"
+  ],
+  "sell": [
+   "marketplace",
+   "selling",
+   "sales"
+  ],
+  "show": [
+   "event",
+   "tickets"
+  ],
+  "sick": [
+   "health"
+  ],
+  "sleep": [
+   "hotel",
+   "health"
+  ],
+  "sneaky": [
+   "review",
+   "reviewer"
+  ],
+  "song": [
+   "music"
+  ],
+  "songs": [
+   "music"
+  ],
+  "spanish": [
+   "translation"
+  ],
+  "stay": [
+   "hotel"
+  ],
+  "store": [
+   "shopping",
+   "store"
+  ],
+  "supermarket": [
+   "groceries"
+  ],
+  "text": [
+   "messaging",
+   "message"
+  ],
+  "train": [
+   "transport"
+  ],
+  "travel": [
+   "trip"
+  ],
+  "trip": [
+   "travel"
+  ],
+  "tunes": [
+   "music"
+  ],
+  "tv": [
+   "home",
+   "media"
+  ],
+  "unknown": [
+   "identify"
+  ],
+  "vacation": [
+   "trip",
+   "travel"
+  ],
+  "video": [
+   "reel",
+   "media"
+  ],
+  "videos": [
+   "video",
+   "reel"
+  ],
+  "voice": [
+   "audio",
+   "spoken"
+  ],
+  "weight": [
+   "fitness",
+   "health"
+  ],
+  "weird": [
+   "inspect",
+   "review"
+  ],
+  "write": [
+   "document",
+   "content"
+  ],
+  "writing": [
+   "document",
+   "content"
+  ]
+ }
+}
