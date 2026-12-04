@@ -1,0 +1,50 @@
+# DRAFT — NOT SHIPPED, NOT INSTALLED, NOT TESTED.
+# Lane C draft (Kingmaker 4.4 Phase 0.2, acceptance item d).
+#
+# What this is: the LINUX equivalent of the engine's macOS-only
+# background-enable (kingmaker-engine-build/src-private/lib/
+# background.mjs — SMAppService Login Item registration of
+# Kingmaker.app, `kingmaker background enable|disable|status`).
+# background.mjs verified macOS-only: it looks only for .app
+# bundles and drives /usr/bin/open; on Linux/Windows it returns
+# "not-installed". There is NO Linux/Windows equivalent in the
+# engine tree today.
+#
+# macOS semantics being matched: register the Kingmaker ENTRY (not
+# a privileged helper) to start at login, explicit + reversible,
+# owner-controlled. The Linux-native expression of that is a
+# systemd USER unit (default.target), NOT a system service: this is
+# the owner's session posture, the opposite default from vaultd's
+# system unit — deliberately, because background.mjs's contract is
+# "the app comes back when I log in," not "a boot daemon."
+#
+# Placeholders (__KINGMAKER_ENTRY__, __OWNER_HOME__) are rendered
+# by whatever engine code grows the Linux branch of
+# runBackgroundCommand(); the enable path must also run
+# `systemctl --user daemon-reload && systemctl --user enable
+# kingmaker-background.service`, disable must disable + stop, and
+# status must report `systemctl --user is-enabled/is-active`
+# mapped onto background.mjs's existing status vocabulary
+# (enabled / not-registered / requires-approval has no Linux
+# analog and must not be faked).
+#
+# NOT in this draft, on purpose: linger. macOS Login Items do not
+# start before login; a Linux user unit must not silently gain
+# boot-before-login behavior via `loginctl enable-linger`. If the
+# owner wants pre-login start on Linux, that is the vaultd system
+# unit's posture, not this one's.
+
+[Unit]
+Description=Kingmaker background (headless host mode, user session)
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=__KINGMAKER_ENTRY__
+WorkingDirectory=__OWNER_HOME__
+Environment=HOME=__OWNER_HOME__
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

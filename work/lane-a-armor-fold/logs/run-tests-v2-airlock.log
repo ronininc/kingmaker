@@ -1,0 +1,98 @@
+Scripture Armor v2 — Closure 3 acceptance battery
+
+[A3+1] Strip Outside Influence: with no dock open there is no crossing surface; dock-open pends and shows the profile
+  PASS  no session sockets exist before any dock opens
+  PASS  dock-open pends for the owner
+  PASS  the pend shows the profile classes
+  PASS  the pend declares the plaintext-code posture in plain words
+  PASS  an UNAPPROVED dock creates no socket and no session dir
+  PASS  approval opens the session
+  PASS  the peer socket now exists
+  PASS  the open is recorded (the owner request, on the record)
+
+[3] IN text arrives inside ONLY as a registered airlock-in package; no plaintext in shell dirs; chamber wiped
+  PASS  inbound crossing recorded with a canary
+  PASS  crossing sha256 matches the sent bytes
+  PASS  registered with origin airlock-in
+  PASS  the package exists under inbound/
+  PASS  the plaintext appears in NO file inside the shell store
+  PASS  chamber wiped after the crossing
+
+[2] OUT crossing: the record (with sha256) is written BEFORE the peer receives the bytes
+  PASS  dock-send reports delivered
+  PASS  peer received byte-identical payload
+  PASS  OUT crossing record exists with the delivered sha256
+  PASS  record timestamp precedes the peer receipt
+
+[7] a program handed OUT crosses as a .scripture package by default; plaintext only under a declared profile
+  PASS  program dock-send delivered (wrapped)
+  PASS  peer received a .scripture package, not plaintext code
+  PASS  the record notes program_wrapped
+  PASS  plaintext-profile dock-send delivered
+  PASS  under the declared profile the peer receives byte-identical plaintext code
+
+[8] an airlock-in package faces Closure 2 unchanged: arrival is custody, not trust
+  PASS  source crossed IN as an airlock-in package (scanned first)
+  PASS  activation of an airlock-in package is refused (not-activatable)
+
+[4] IN critical binary: refused at the scan gate, sealed into quarantine, beacon fires, session closes on first strike
+  FAIL  critical crossing recorded with verdict critical — null
+  FAIL  record carries the airlock-scan reason class
+  FAIL  custody bytes registered as QUARANTINED — null
+  FAIL  sealed package held under quarantine/
+  FAIL  quarantined bytes never entered inbound/
+  FAIL  session closed on first strike (violations-scan) — {"ts":"2026-10-26T18:46:16.160Z","event":"close","session":"d0cc5714-428b-48c2-8098-7091b6662d1b","profile":"echo","reason":"peer-gone","peer":{"kind":"local-process","descriptor":"echo"}}
+  FAIL  beacon testified in the daemon log
+  PASS  daemon healthy throughout
+
+[A3] owner-requested exception: a warn-verdict binary crosses only after the chamber scan; request/verdict/outcome all logged
+  PASS  warn binary crossed IN after scanning
+  PASS  the crossing record carries the scan verdict (warn)
+  PASS  outcome registered: airlock-in entry with the warn scan block
+  PASS  the request itself is on the record (session open event)
+
+[5] oversize: violations 1–2 drop and the session survives; the third closes it; the shell is untouched
+  PASS  first oversize dropped + recorded as a violation
+  PASS  session survives violations 1–2 (a valid crossing still lands)
+  PASS  third violation closes the session
+  PASS  daemon status healthy after the ladder
+
+[6] peer killed mid-frame ⇒ partial discarded, closed: peer-gone, nothing crossed
+  PASS  session closed as peer-gone
+  PASS  the partial frame crossed nothing
+
+[10] session byte budget exhausted ⇒ clean close (budget), no violation, no beacon
+  PASS  budget exhaustion closes the session cleanly
+  PASS  no violation recorded for the budget close
+  PASS  no beacon fired for the budget close
+
+[11] a violation in a session serving a Tier-2 program sets that program's anomaly
+  PASS  bad.bin wraps under override (tier 2)
+  PASS  tier-2 entry present
+  PASS  violation recorded in the serving session
+  PASS  the Tier-2 program now carries an anomaly
+
+[9] airlock process killed -9 mid-session ⇒ daemon survives, registry + pendings intact, other session unaffected
+  PASS  airlock child process found
+  PASS  the killed session closes as airlock-fault
+  PASS  incident testified in the daemon log
+  PASS  daemon alive and answering
+  PASS  registry intact (same issuance count)
+  PASS  the other session is unaffected and still crosses
+
+[12] the airlock process holds no keys: no store path in cmdline/environ, no identity material in its session dir
+  PASS  child found for inspection
+  PASS  child environ contains NO reference to the daemon store
+  PASS  child cmdline names only the session dir (never the store)
+  PASS  no identity.json / registry.json anywhere in the session dir
+  PASS  session config carries no store path
+
+54/61 checks passed
+FAILURES:
+  - critical crossing recorded with verdict critical
+  - record carries the airlock-scan reason class
+  - custody bytes registered as QUARANTINED
+  - sealed package held under quarantine/
+  - quarantined bytes never entered inbound/
+  - session closed on first strike (violations-scan)
+  - beacon testified in the daemon log

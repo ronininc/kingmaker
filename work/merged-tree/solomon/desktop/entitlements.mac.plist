@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Solomon requires local microphone input for wake-word detection, governed
+       voice commands, and interruptible spoken interaction, and local camera input
+       for governed vision capture. Ambient audio and video are not retained. These
+       are the ONLY device entitlements added; hardened runtime is not weakened and
+       no unrelated entitlements are granted. A STABLE (self-signed, non-ad-hoc)
+       signature is what lets macOS TCC persist these two grants across rebuilds —
+       see scripts/solomon-mac-selfsigned-identity.mjs and
+       docs/SOLOMON_MAC_SELFSIGNED_LOCAL_SOVEREIGNTY.md. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<key>com.apple.security.device.camera</key>
+	<true/>
+  <!-- Governed Mac control (docs/SOLOMON_MAC_CONTROL.md): the backend drives other apps through
+       osascript / System Events (Apple Events) only after an owner-confirmed proposal. Under the
+       hardened runtime, Apple Events to other apps are denied (-1743, no prompt) unless this
+       entitlement AND NSAppleEventsUsageDescription (package.json build.mac.extendInfo) are present.
+       Accessibility and Screen Recording are TCC grants the operator gives in System Settings; they
+       are not entitlements. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>

@@ -1,0 +1,6 @@
+SYNTAX_OK lib/armor-native.mjs
+SYNTAX_OK lib/armor-egress.mjs
+SYNTAX_OK surface/kernel/armor-bridge.mjs
+SYNTAX_OK scripture-armor/armor.mjs
+SYNTAX_OK scripture-armor/vaultd.mjs
+SYNTAX_OK scripture-armor/airlock.mjs
