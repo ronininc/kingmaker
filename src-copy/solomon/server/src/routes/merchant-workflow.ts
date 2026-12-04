@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { requireTenantIdFromRequest } from '../runtime/tenant-context.js';
+import { approveMerchantWorkflowStep, checkpointMerchantWorkflow, createMerchantWorkflow, getMerchantWorkflow, listMerchantWorkflows, rollbackMerchantWorkflow } from '../runtime/merchant-workflow.js';
+export const merchantWorkflowRouter = Router(); const tenant = (req: any) => requireTenantIdFromRequest(req, { includeBody: true, includeQuery: true });
+const safe = (res: any, fn: () => unknown) => { try { res.json({ ok: true, data: fn() }); } catch (error) { res.status(400).json({ ok: false, error: error instanceof Error ? error.message : 'MERCHANT_WORKFLOW_FAILED', externalActionPerformed: false }); } };
+merchantWorkflowRouter.get('/', (req,res)=>safe(res,()=>listMerchantWorkflows(tenant(req), { limit: typeof req.query.limit === 'string' ? Number(req.query.limit) : undefined })));
+merchantWorkflowRouter.post('/', (req,res)=>safe(res,()=>createMerchantWorkflow({ tenantId:tenant(req), ...req.body })));
+merchantWorkflowRouter.get('/:workflowId', (req,res)=>safe(res,()=>getMerchantWorkflow(tenant(req),req.params.workflowId)));
+merchantWorkflowRouter.post('/:workflowId/checkpoint', (req,res)=>safe(res,()=>checkpointMerchantWorkflow({ tenantId:tenant(req), workflowId:req.params.workflowId, ...req.body })));
+merchantWorkflowRouter.post('/:workflowId/approve', (req,res)=>safe(res,()=>approveMerchantWorkflowStep({ tenantId:tenant(req), workflowId:req.params.workflowId, ...req.body })));
+merchantWorkflowRouter.post('/:workflowId/rollback', (req,res)=>safe(res,()=>rollbackMerchantWorkflow({ tenantId:tenant(req), workflowId:req.params.workflowId, ...req.body })));

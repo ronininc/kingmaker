@@ -1,0 +1,165 @@
+export const PROGRAM_INTEGRATION_GRAPH_VERSION = 'solomon-program-integration-graph-v1' as const;
+
+export type ProgramNodeId =
+  | 'AUDIO_DEVICE' | 'CAMERA_DEVICE' | 'VISUAL_ADDRESSING' | 'CANONICAL_PCM' | 'WAKE_VAD_ENDPOINT' | 'STT_TRANSCRIPT'
+  | 'SEMANTIC_INTENT' | 'CONTEXT_ASSEMBLY' | 'KNOWLEDGE_CONTEXT' | 'UPLOAD_CONTEXT' | 'INTERNET_RESEARCH'
+  | 'TRUTH_ENVELOPE' | 'PATH_PLANNER' | 'USER_CHOICE' | 'GOVERNANCE' | 'AUTHORIZATION' | 'ORCHESTRATOR'
+  | 'ML_INFERENCE' | 'LLM_FALLBACK'
+  | 'CAPABILITY_PACKAGES' | 'CODEGEN' | 'TITAN_STACK' | 'TITAN' | 'BLENDER' | 'OPENALEPH' | 'GODOT' | 'FABRICATION'
+  | 'WORKER_REGISTRY' | 'ADAPTER_ROUTER' | 'MODEL_CACHE' | 'DISTRIBUTED_EXECUTION'
+  | 'SOVEREIGN_VIDEO' | 'LTX_VIDEO' | 'WAN_VACE' | 'COGVIDEOX_FUN' | 'ANIMATEDIFF_CONTROLNET' | 'VIDEO_QUALITY_GATE' | 'VIDEO_DELIVERY'
+  | 'SANDBOX' | 'TEST_RUNNER' | 'VERIFICATION' | 'MANIPULATABLE_RESULT' | 'REVISION_LOOP'
+  | 'DIGITAL_TWIN_KERNEL'
+  | 'GIS_DATA_SOURCE' | 'GIS_NORMALIZER' | 'SPATIAL_MANIFEST' | 'TELEMETRY_FEED'
+  | 'EVIDENCE_GRAPH' | 'RENDER_COMMIT' | 'VOICE_SYNTH' | 'AUDIO_PLAYBACK'
+  | 'BARGE_IN' | 'RECOVERY' | 'AUDIT_HISTORY';
+
+export type ProgramEdgeContract =
+  | 'AUDIO_FRAME' | 'ADDRESSING_SIGNAL' | 'ENDPOINT_EVENT' | 'TRANSCRIPT' | 'INTENT_PLAN' | 'CONTEXT_PACKET' | 'FALLBACK_SIGNAL'
+  | 'GOVERNED_PLAN' | 'ENGINE_HANDOFF' | 'ENGINE_RECEIPT' | 'EVIDENCE_COMMIT'
+  | 'RENDER_ACK' | 'NARRATION_CUE' | 'INTERRUPT' | 'RECOVERY_STATE' | 'AUDIT_EVENT'
+  | 'GIS_PAYLOAD' | 'SPATIAL_HANDOFF' | 'TELEMETRY_EVENT' | 'TRUTH_PACKET' | 'PATH_PROPOSALS'
+  | 'USER_SELECTION' | 'BUILD_BUNDLE' | 'STACK_PLAN' | 'TEST_PLAN' | 'TEST_RESULT'
+  | 'VERIFICATION_RESULT' | 'MANIPULATION' | 'REVISION_REQUEST' | 'CAPABILITY_PLAN' | 'AUTHORIZATION_REQUEST' | 'SIGNED_AUTHORIZATION';
+
+export interface ProgramGraphNode {
+  id: ProgramNodeId;
+  layer: 'DEVICE' | 'PERCEPTION' | 'COGNITION' | 'CONTROL' | 'ENGINE' | 'PRESENTATION' | 'DURABILITY';
+  required: true;
+}
+
+export interface ProgramGraphEdge {
+  from: ProgramNodeId;
+  to: ProgramNodeId;
+  contract: ProgramEdgeContract;
+  required: true;
+}
+
+export interface ProgramIntegrationGraph {
+  schemaVersion: typeof PROGRAM_INTEGRATION_GRAPH_VERSION;
+  nodes: ProgramGraphNode[];
+  edges: ProgramGraphEdge[];
+  requiredPaths: Array<{ id: string; nodes: ProgramNodeId[] }>;
+}
+
+const node = (id: ProgramNodeId, layer: ProgramGraphNode['layer']): ProgramGraphNode => ({ id, layer, required: true });
+const edge = (from: ProgramNodeId, to: ProgramNodeId, contract: ProgramEdgeContract): ProgramGraphEdge => ({ from, to, contract, required: true });
+
+export function buildProgramIntegrationGraph(): ProgramIntegrationGraph {
+  const nodes: ProgramGraphNode[] = [
+    node('AUDIO_DEVICE', 'DEVICE'), node('CAMERA_DEVICE', 'DEVICE'), node('VISUAL_ADDRESSING', 'PERCEPTION'),
+    node('CANONICAL_PCM', 'PERCEPTION'), node('WAKE_VAD_ENDPOINT', 'PERCEPTION'),
+    node('STT_TRANSCRIPT', 'PERCEPTION'), node('SEMANTIC_INTENT', 'COGNITION'), node('CONTEXT_ASSEMBLY', 'COGNITION'),
+    node('KNOWLEDGE_CONTEXT', 'COGNITION'), node('UPLOAD_CONTEXT', 'COGNITION'), node('INTERNET_RESEARCH', 'COGNITION'),
+    node('TRUTH_ENVELOPE', 'COGNITION'), node('PATH_PLANNER', 'COGNITION'), node('USER_CHOICE', 'CONTROL'),
+    node('ML_INFERENCE', 'COGNITION'), node('LLM_FALLBACK', 'COGNITION'),
+    node('GOVERNANCE', 'CONTROL'), node('AUTHORIZATION', 'CONTROL'), node('ORCHESTRATOR', 'CONTROL'), node('CAPABILITY_PACKAGES', 'ENGINE'), node('CODEGEN', 'ENGINE'),
+    node('TITAN_STACK', 'CONTROL'), node('TITAN', 'ENGINE'), node('BLENDER', 'ENGINE'), node('OPENALEPH', 'ENGINE'), node('GODOT', 'ENGINE'),
+    node('WORKER_REGISTRY', 'CONTROL'), node('ADAPTER_ROUTER', 'CONTROL'), node('MODEL_CACHE', 'DURABILITY'), node('DISTRIBUTED_EXECUTION', 'ENGINE'),
+    node('SOVEREIGN_VIDEO', 'CONTROL'), node('LTX_VIDEO', 'ENGINE'), node('WAN_VACE', 'ENGINE'), node('COGVIDEOX_FUN', 'ENGINE'), node('ANIMATEDIFF_CONTROLNET', 'ENGINE'), node('VIDEO_QUALITY_GATE', 'CONTROL'), node('VIDEO_DELIVERY', 'ENGINE'),
+    node('FABRICATION', 'ENGINE'), node('SANDBOX', 'CONTROL'), node('TEST_RUNNER', 'CONTROL'), node('VERIFICATION', 'CONTROL'),
+    node('MANIPULATABLE_RESULT', 'PRESENTATION'), node('REVISION_LOOP', 'CONTROL'),
+    node('DIGITAL_TWIN_KERNEL', 'DURABILITY'),
+    node('GIS_DATA_SOURCE', 'DEVICE'), node('GIS_NORMALIZER', 'ENGINE'), node('SPATIAL_MANIFEST', 'DURABILITY'),
+    node('TELEMETRY_FEED', 'DEVICE'),
+    node('EVIDENCE_GRAPH', 'PRESENTATION'), node('RENDER_COMMIT', 'PRESENTATION'), node('VOICE_SYNTH', 'PRESENTATION'),
+    node('AUDIO_PLAYBACK', 'DEVICE'), node('BARGE_IN', 'CONTROL'), node('RECOVERY', 'CONTROL'), node('AUDIT_HISTORY', 'DURABILITY'),
+  ];
+  const edges: ProgramGraphEdge[] = [
+    edge('AUDIO_DEVICE', 'CANONICAL_PCM', 'AUDIO_FRAME'), edge('CAMERA_DEVICE', 'VISUAL_ADDRESSING', 'ADDRESSING_SIGNAL'),
+    edge('VISUAL_ADDRESSING', 'WAKE_VAD_ENDPOINT', 'ADDRESSING_SIGNAL'), edge('CANONICAL_PCM', 'WAKE_VAD_ENDPOINT', 'AUDIO_FRAME'),
+    edge('WAKE_VAD_ENDPOINT', 'STT_TRANSCRIPT', 'ENDPOINT_EVENT'), edge('STT_TRANSCRIPT', 'SEMANTIC_INTENT', 'TRANSCRIPT'),
+    edge('SEMANTIC_INTENT', 'CONTEXT_ASSEMBLY', 'INTENT_PLAN'),
+    edge('SEMANTIC_INTENT', 'KNOWLEDGE_CONTEXT', 'INTENT_PLAN'), edge('SEMANTIC_INTENT', 'UPLOAD_CONTEXT', 'INTENT_PLAN'),
+    edge('SEMANTIC_INTENT', 'INTERNET_RESEARCH', 'INTENT_PLAN'),
+    edge('KNOWLEDGE_CONTEXT', 'CONTEXT_ASSEMBLY', 'CONTEXT_PACKET'), edge('UPLOAD_CONTEXT', 'CONTEXT_ASSEMBLY', 'CONTEXT_PACKET'),
+    edge('INTERNET_RESEARCH', 'CONTEXT_ASSEMBLY', 'CONTEXT_PACKET'), edge('CONTEXT_ASSEMBLY', 'ML_INFERENCE', 'CONTEXT_PACKET'),
+    edge('UPLOAD_CONTEXT', 'OPENALEPH', 'CONTEXT_PACKET'), edge('KNOWLEDGE_CONTEXT', 'OPENALEPH', 'CONTEXT_PACKET'),
+    edge('INTERNET_RESEARCH', 'OPENALEPH', 'CONTEXT_PACKET'), edge('OPENALEPH', 'CONTEXT_ASSEMBLY', 'CONTEXT_PACKET'),
+    edge('OPENALEPH', 'TRUTH_ENVELOPE', 'TRUTH_PACKET'), edge('OPENALEPH', 'EVIDENCE_GRAPH', 'EVIDENCE_COMMIT'),
+    edge('ML_INFERENCE', 'GOVERNANCE', 'INTENT_PLAN'), edge('ML_INFERENCE', 'LLM_FALLBACK', 'FALLBACK_SIGNAL'),
+    edge('LLM_FALLBACK', 'TRUTH_ENVELOPE', 'INTENT_PLAN'), edge('ML_INFERENCE', 'TRUTH_ENVELOPE', 'INTENT_PLAN'),
+    edge('CONTEXT_ASSEMBLY', 'TRUTH_ENVELOPE', 'CONTEXT_PACKET'), edge('TRUTH_ENVELOPE', 'PATH_PLANNER', 'TRUTH_PACKET'),
+    edge('SEMANTIC_INTENT', 'PATH_PLANNER', 'INTENT_PLAN'), edge('PATH_PLANNER', 'USER_CHOICE', 'PATH_PROPOSALS'),
+    edge('USER_CHOICE', 'GOVERNANCE', 'USER_SELECTION'), edge('GOVERNANCE', 'AUTHORIZATION', 'AUTHORIZATION_REQUEST'), edge('AUTHORIZATION', 'ORCHESTRATOR', 'SIGNED_AUTHORIZATION'),
+    edge('ORCHESTRATOR', 'CAPABILITY_PACKAGES', 'CAPABILITY_PLAN'), edge('CAPABILITY_PACKAGES', 'CODEGEN', 'CAPABILITY_PLAN'),
+    edge('ORCHESTRATOR', 'CODEGEN', 'ENGINE_HANDOFF'), edge('CODEGEN', 'TITAN_STACK', 'BUILD_BUNDLE'),
+    edge('TITAN_STACK', 'TITAN', 'STACK_PLAN'), edge('TITAN_STACK', 'BLENDER', 'STACK_PLAN'),
+    edge('ORCHESTRATOR', 'OPENALEPH', 'ENGINE_HANDOFF'), edge('TITAN_STACK', 'OPENALEPH', 'STACK_PLAN'), edge('TITAN_STACK', 'GODOT', 'STACK_PLAN'),
+    edge('TITAN_STACK', 'FABRICATION', 'STACK_PLAN'), edge('TITAN', 'SANDBOX', 'ENGINE_RECEIPT'),
+    edge('TITAN_STACK', 'ADAPTER_ROUTER', 'STACK_PLAN'), edge('ADAPTER_ROUTER', 'WORKER_REGISTRY', 'ENGINE_HANDOFF'),
+    edge('WORKER_REGISTRY', 'MODEL_CACHE', 'ENGINE_HANDOFF'), edge('MODEL_CACHE', 'DISTRIBUTED_EXECUTION', 'ENGINE_HANDOFF'),
+    edge('DISTRIBUTED_EXECUTION', 'SANDBOX', 'ENGINE_RECEIPT'),
+    edge('ORCHESTRATOR', 'SOVEREIGN_VIDEO', 'ENGINE_HANDOFF'), edge('SOVEREIGN_VIDEO', 'ADAPTER_ROUTER', 'STACK_PLAN'),
+    edge('DISTRIBUTED_EXECUTION', 'LTX_VIDEO', 'ENGINE_HANDOFF'), edge('DISTRIBUTED_EXECUTION', 'WAN_VACE', 'ENGINE_HANDOFF'),
+    edge('DISTRIBUTED_EXECUTION', 'COGVIDEOX_FUN', 'ENGINE_HANDOFF'), edge('DISTRIBUTED_EXECUTION', 'ANIMATEDIFF_CONTROLNET', 'ENGINE_HANDOFF'),
+    edge('LTX_VIDEO', 'VIDEO_QUALITY_GATE', 'ENGINE_RECEIPT'), edge('WAN_VACE', 'VIDEO_QUALITY_GATE', 'ENGINE_RECEIPT'),
+    edge('COGVIDEOX_FUN', 'VIDEO_QUALITY_GATE', 'ENGINE_RECEIPT'), edge('ANIMATEDIFF_CONTROLNET', 'VIDEO_QUALITY_GATE', 'ENGINE_RECEIPT'),
+    edge('VIDEO_QUALITY_GATE', 'VIDEO_DELIVERY', 'TEST_RESULT'), edge('VIDEO_DELIVERY', 'VERIFICATION', 'ENGINE_RECEIPT'),
+    edge('BLENDER', 'SANDBOX', 'ENGINE_RECEIPT'), edge('OPENALEPH', 'SANDBOX', 'ENGINE_RECEIPT'),
+    edge('GODOT', 'SANDBOX', 'ENGINE_RECEIPT'), edge('FABRICATION', 'SANDBOX', 'ENGINE_RECEIPT'),
+    edge('SANDBOX', 'TEST_RUNNER', 'TEST_PLAN'), edge('TEST_RUNNER', 'VERIFICATION', 'TEST_RESULT'),
+    edge('VERIFICATION', 'EVIDENCE_GRAPH', 'VERIFICATION_RESULT'), edge('EVIDENCE_GRAPH', 'MANIPULATABLE_RESULT', 'EVIDENCE_COMMIT'),
+    edge('MANIPULATABLE_RESULT', 'REVISION_LOOP', 'MANIPULATION'), edge('REVISION_LOOP', 'USER_CHOICE', 'REVISION_REQUEST'),
+    edge('EVIDENCE_GRAPH', 'CONTEXT_ASSEMBLY', 'CONTEXT_PACKET'),
+    edge('CONTEXT_ASSEMBLY', 'DIGITAL_TWIN_KERNEL', 'CONTEXT_PACKET'), edge('DIGITAL_TWIN_KERNEL', 'TRUTH_ENVELOPE', 'TRUTH_PACKET'),
+    edge('EVIDENCE_GRAPH', 'DIGITAL_TWIN_KERNEL', 'EVIDENCE_COMMIT'), edge('MANIPULATABLE_RESULT', 'DIGITAL_TWIN_KERNEL', 'MANIPULATION'),
+    edge('DIGITAL_TWIN_KERNEL', 'CONTEXT_ASSEMBLY', 'CONTEXT_PACKET'),
+    edge('GIS_DATA_SOURCE', 'GIS_NORMALIZER', 'GIS_PAYLOAD'), edge('ORCHESTRATOR', 'GIS_NORMALIZER', 'ENGINE_HANDOFF'),
+    edge('GIS_NORMALIZER', 'SPATIAL_MANIFEST', 'SPATIAL_HANDOFF'), edge('SPATIAL_MANIFEST', 'BLENDER', 'SPATIAL_HANDOFF'),
+    edge('BLENDER', 'GODOT', 'SPATIAL_HANDOFF'), edge('OPENALEPH', 'SPATIAL_MANIFEST', 'SPATIAL_HANDOFF'), edge('TELEMETRY_FEED', 'GODOT', 'TELEMETRY_EVENT'),
+    edge('SPATIAL_MANIFEST', 'EVIDENCE_GRAPH', 'ENGINE_RECEIPT'),
+    edge('EVIDENCE_GRAPH', 'RENDER_COMMIT', 'EVIDENCE_COMMIT'), edge('RENDER_COMMIT', 'VOICE_SYNTH', 'RENDER_ACK'),
+    edge('VOICE_SYNTH', 'AUDIO_PLAYBACK', 'NARRATION_CUE'), edge('AUDIO_DEVICE', 'BARGE_IN', 'AUDIO_FRAME'),
+    edge('AUDIO_PLAYBACK', 'BARGE_IN', 'INTERRUPT'), edge('BARGE_IN', 'ORCHESTRATOR', 'INTERRUPT'),
+    edge('BARGE_IN', 'RECOVERY', 'RECOVERY_STATE'), edge('RECOVERY', 'WAKE_VAD_ENDPOINT', 'RECOVERY_STATE'),
+    edge('GOVERNANCE', 'AUDIT_HISTORY', 'AUDIT_EVENT'), edge('EVIDENCE_GRAPH', 'AUDIT_HISTORY', 'AUDIT_EVENT'),
+    edge('RECOVERY', 'AUDIT_HISTORY', 'AUDIT_EVENT'),
+  ];
+  const requiredPaths = [
+    { id: 'voice_to_spoken_evidence', nodes: ['AUDIO_DEVICE', 'CANONICAL_PCM', 'WAKE_VAD_ENDPOINT', 'STT_TRANSCRIPT', 'SEMANTIC_INTENT', 'CONTEXT_ASSEMBLY', 'TRUTH_ENVELOPE', 'PATH_PLANNER', 'USER_CHOICE', 'GOVERNANCE', 'AUTHORIZATION', 'ORCHESTRATOR', 'CODEGEN', 'TITAN_STACK', 'TITAN', 'SANDBOX', 'TEST_RUNNER', 'VERIFICATION', 'EVIDENCE_GRAPH', 'RENDER_COMMIT', 'VOICE_SYNTH', 'AUDIO_PLAYBACK'] as ProgramNodeId[] },
+    { id: 'camera_addressing_optional', nodes: ['CAMERA_DEVICE', 'VISUAL_ADDRESSING', 'WAKE_VAD_ENDPOINT'] as ProgramNodeId[] },
+    { id: 'grounded_user_choice', nodes: ['SEMANTIC_INTENT', 'CONTEXT_ASSEMBLY', 'TRUTH_ENVELOPE', 'PATH_PLANNER', 'USER_CHOICE', 'GOVERNANCE'] as ProgramNodeId[] },
+    { id: 'universal_codegen_titan', nodes: ['ORCHESTRATOR', 'CODEGEN', 'TITAN_STACK', 'TITAN', 'SANDBOX', 'TEST_RUNNER', 'VERIFICATION', 'EVIDENCE_GRAPH'] as ProgramNodeId[] },
+    { id: 'titan_stack_blender', nodes: ['CODEGEN', 'TITAN_STACK', 'BLENDER', 'SANDBOX'] as ProgramNodeId[] },
+    { id: 'openaleph_shared_intelligence', nodes: ['UPLOAD_CONTEXT', 'OPENALEPH', 'CONTEXT_ASSEMBLY', 'TRUTH_ENVELOPE'] as ProgramNodeId[] },
+    { id: 'titan_stack_godot', nodes: ['CODEGEN', 'TITAN_STACK', 'GODOT', 'SANDBOX'] as ProgramNodeId[] },
+    { id: 'distributed_adapter_execution', nodes: ['CODEGEN', 'TITAN_STACK', 'ADAPTER_ROUTER', 'WORKER_REGISTRY', 'MODEL_CACHE', 'DISTRIBUTED_EXECUTION', 'SANDBOX', 'TEST_RUNNER', 'VERIFICATION', 'EVIDENCE_GRAPH'] as ProgramNodeId[] },
+    { id: 'sovereign_video_ltx', nodes: ['ORCHESTRATOR', 'SOVEREIGN_VIDEO', 'ADAPTER_ROUTER', 'WORKER_REGISTRY', 'MODEL_CACHE', 'DISTRIBUTED_EXECUTION', 'LTX_VIDEO', 'VIDEO_QUALITY_GATE', 'VIDEO_DELIVERY', 'VERIFICATION', 'EVIDENCE_GRAPH'] as ProgramNodeId[] },
+    { id: 'sovereign_video_vace', nodes: ['ORCHESTRATOR', 'SOVEREIGN_VIDEO', 'ADAPTER_ROUTER', 'WORKER_REGISTRY', 'MODEL_CACHE', 'DISTRIBUTED_EXECUTION', 'WAN_VACE', 'VIDEO_QUALITY_GATE', 'VIDEO_DELIVERY', 'VERIFICATION', 'EVIDENCE_GRAPH'] as ProgramNodeId[] },
+    { id: 'optional_llm_fallback', nodes: ['ML_INFERENCE', 'LLM_FALLBACK', 'TRUTH_ENVELOPE'] as ProgramNodeId[] },
+    { id: 'revision_feedback', nodes: ['EVIDENCE_GRAPH', 'MANIPULATABLE_RESULT', 'REVISION_LOOP', 'USER_CHOICE'] as ProgramNodeId[] },
+    { id: 'twin_evidence_feedback', nodes: ['EVIDENCE_GRAPH', 'DIGITAL_TWIN_KERNEL', 'CONTEXT_ASSEMBLY', 'TRUTH_ENVELOPE'] as ProgramNodeId[] },
+    { id: 'spatial_twin_pipeline', nodes: ['GIS_DATA_SOURCE', 'GIS_NORMALIZER', 'SPATIAL_MANIFEST', 'BLENDER', 'GODOT', 'SANDBOX', 'TEST_RUNNER', 'VERIFICATION', 'EVIDENCE_GRAPH', 'RENDER_COMMIT'] as ProgramNodeId[] },
+    { id: 'live_twin_telemetry', nodes: ['TELEMETRY_FEED', 'GODOT', 'SANDBOX', 'TEST_RUNNER', 'VERIFICATION', 'EVIDENCE_GRAPH', 'RENDER_COMMIT'] as ProgramNodeId[] },
+    { id: 'barge_recovery', nodes: ['AUDIO_PLAYBACK', 'BARGE_IN', 'RECOVERY', 'WAKE_VAD_ENDPOINT'] as ProgramNodeId[] },
+    { id: 'governed_audit', nodes: ['GOVERNANCE', 'AUDIT_HISTORY'] as ProgramNodeId[] },
+    { id: 'signed_authorized_execution', nodes: ['GOVERNANCE', 'AUTHORIZATION', 'ORCHESTRATOR', 'CODEGEN', 'TITAN_STACK', 'ADAPTER_ROUTER', 'WORKER_REGISTRY', 'MODEL_CACHE', 'DISTRIBUTED_EXECUTION', 'SANDBOX', 'TEST_RUNNER', 'VERIFICATION', 'EVIDENCE_GRAPH', 'AUDIT_HISTORY'] as ProgramNodeId[] },
+  ];
+  return { schemaVersion: PROGRAM_INTEGRATION_GRAPH_VERSION, nodes, edges, requiredPaths };
+}
+
+export function validateProgramIntegrationGraph(graph = buildProgramIntegrationGraph()): string[] {
+  const errors: string[] = [];
+  const ids = new Set(graph.nodes.map((entry) => entry.id));
+  if (ids.size !== graph.nodes.length) errors.push('DUPLICATE_NODE');
+  for (const edgeItem of graph.edges) {
+    if (!ids.has(edgeItem.from)) errors.push(`MISSING_EDGE_SOURCE:${edgeItem.from}`);
+    if (!ids.has(edgeItem.to)) errors.push(`MISSING_EDGE_TARGET:${edgeItem.to}`);
+  }
+  const edgeKeys = new Set(graph.edges.map((entry) => `${entry.from}>${entry.to}`));
+  for (const path of graph.requiredPaths) {
+    for (let index = 1; index < path.nodes.length; index += 1) {
+      const key = `${path.nodes[index - 1]}>${path.nodes[index]}`;
+      if (!edgeKeys.has(key)) errors.push(`BROKEN_PATH:${path.id}:${key}`);
+    }
+  }
+  const reachable = new Set<ProgramNodeId>(graph.nodes.filter((entry) => entry.layer === 'DEVICE').map((entry) => entry.id));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const edgeItem of graph.edges) if (reachable.has(edgeItem.from) && !reachable.has(edgeItem.to)) { reachable.add(edgeItem.to); changed = true; }
+  }
+  for (const id of ids) if (!reachable.has(id)) errors.push(`UNREACHABLE_NODE:${id}`);
+  return errors;
+}
