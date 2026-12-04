@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solomon.ronin/contracts/godot-twin-renderer/render-request-1.0.0.json",
+  "title": "Solomon Twin Renderer — Render Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "requestId", "missionId", "projectTwinId", "twinVersion",
+    "requestedAt", "requestedBy", "mode", "authority", "sceneTemplate",
+    "objects", "evidenceAnchors", "capturePlan", "outputPolicy", "governance"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "missionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "projectTwinId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "tenantId": { "type": "string", "maxLength": 128 },
+    "twinVersion": { "type": "integer", "minimum": 0 },
+    "requestedAt": { "type": "string", "minLength": 1 },
+    "requestedBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operatorId", "source"],
+      "properties": {
+        "operatorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "source": { "enum": ["VOICE", "TYPED", "SYSTEM"] }
+      }
+    },
+    "mode": { "enum": ["HEADLESS_CAPTURE", "INTERACTIVE", "MANIFEST_ONLY"] },
+    "authority": {
+      "enum": ["DERIVED_VISUALIZATION", "SIMULATED", "RECONSTRUCTION", "USER_SUPPLIED_MODEL", "PLANNED"]
+    },
+    "sceneTemplate": { "enum": ["evidence_workspace_v1"] },
+    "objects": {
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/renderObject" }
+    },
+    "evidenceAnchors": {
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/evidenceAnchor" }
+    },
+    "simulation": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/simulation" }
+      ]
+    },
+    "capturePlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "captures"],
+      "properties": {
+        "resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "integer", "minimum": 64, "maximum": 3840 },
+            "height": { "type": "integer", "minimum": 64, "maximum": 2160 }
+          }
+        },
+        "captures": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "enum": ["overview", "per_anchor"] }
+        }
+      }
+    },
+    "outputPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formats", "maxBytes"],
+      "properties": {
+        "formats": { "type": "array", "items": { "enum": ["png", "json"] }, "minItems": 1 },
+        "maxBytes": { "type": "integer", "minimum": 1024, "maximum": 268435456 }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerTokenRequired", "networkAccess"],
+      "properties": {
+        "providerTokenRequired": { "const": false },
+        "networkAccess": { "const": "DENIED" },
+        "dataClassification": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED", "REDACTED"] }
+      }
+    },
+    "hardwareProfile": { "type": "object" },
+    "metadata": { "type": "object" }
+  },
+  "$defs": {
+    "renderObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectId", "twinType", "label", "authority", "provenanceRef"],
+      "properties": {
+        "objectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "twinType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "authority": { "type": "string", "minLength": 1 },
+        "provenanceRef": { "type": "string", "maxLength": 1024 },
+        "evidencePacketRefs": { "type": "array", "items": { "type": "string", "maxLength": 128 }, "maxItems": 200 },
+        "evidenceAnchorRefs": { "type": "array", "items": { "type": "string", "maxLength": 128 }, "maxItems": 500 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "missingInformation": { "type": "array", "items": { "type": "string", "maxLength": 512 }, "maxItems": 64 },
+        "conflictState": { "enum": ["none", "supports", "conflicts", "mixed"] },
+        "dataClassification": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED", "REDACTED"] },
+        "fallbackRepresentation": { "type": "string", "maxLength": 512 }
+      }
+    },
+    "evidenceAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchorId", "sourceObjectId", "regionType", "authority"],
+      "properties": {
+        "anchorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sourceObjectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "evidencePacketId": { "type": "string", "maxLength": 128 },
+        "regionType": {
+          "enum": ["PASSAGE", "ROW", "FIGURE", "TABLE", "CODE_BLOCK", "OBJECT_REGION", "SCREENSHOT_REGION", "TIMELINE_EVENT"]
+        },
+        "normalizedRegion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "width", "height"],
+          "properties": {
+            "x": { "type": "number", "minimum": 0, "maximum": 1 },
+            "y": { "type": "number", "minimum": 0, "maximum": 1 },
+            "width": { "type": "number", "minimum": 0, "maximum": 1 },
+            "height": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "excerpt": { "type": "string", "maxLength": 2048 },
+        "authority": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "supportOrConflict": { "enum": ["supports", "conflicts", "neutral"] },
+        "provenance": { "type": "string", "maxLength": 1024 },
+        "redacted": { "type": "boolean" },
+        "highlightStyle": { "enum": ["support", "conflict", "neutral", "uncertain", "missing"] }
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["simulationType", "seed", "maxSteps", "authority"],
+      "properties": {
+        "simulationType": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "seed": { "type": "integer" },
+        "maxSteps": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "fixedTimeStep": { "type": "number", "minimum": 0.0001, "maximum": 1 },
+        "maxDurationMs": { "type": "integer", "minimum": 1, "maximum": 600000 },
+        "parameters": { "type": "object" },
+        "successCriteria": { "type": "array", "items": { "type": "string" } },
+        "failureCriteria": { "type": "array", "items": { "type": "string" } },
+        "authority": { "const": "SIMULATED" }
+      }
+    }
+  }
+}

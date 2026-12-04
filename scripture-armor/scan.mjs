@@ -85,33 +85,6 @@ export const DEFAULT_POLICY = {
     max_violations: 3,
     profiles: {}, // {name: {classes: [...], plaintext_code: bool, serves: canary|null}}
   },
-  // Addendum M (the refit) — every mechanism below is INERT unless
-  // `enabled` is true, so a store without refit policy behaves exactly
-  // as shipped v2 (the regression batteries run that way). Fields:
-  //   anchor_addr / anchor_sign_fp — the M.1 anchor peer (mesh address
-  //     + identity) that countersigns this daemon's registry chain head.
-  //   anchor_vault_sign_fp — on an anchor-role daemon, the vault peer
-  //     whose heads it will countersign (absent = any address-book peer).
-  //   legacy_window_until — M.3: ISO instant the legacy (v1/v2 frame)
-  //     re-seal window closes; after it, legacy frames are dead.
-  //   signed_owner_acts — M.4/M.13: owner approvals require a nonce-
-  //     bound signature over the pending digest (owner-act.json holds
-  //     the registered owner key); the confirm-file path is superseded.
-  //   hard_hosts — M.5: [{addr, sign_fp}] estate HARD-cell hosts that
-  //     executable activations route to when this host has no KVM.
-  //   budgets — M.19: per-peer per-epoch caps enforced at the gates.
-  //   mesh_skew_s — M.20: estate-time acceptance window (seconds).
-  refit: {
-    enabled: false,
-    anchor_addr: null,
-    anchor_sign_fp: null,
-    anchor_vault_sign_fp: null,
-    legacy_window_until: null,
-    signed_owner_acts: false,
-    hard_hosts: [],
-    budgets: { register_per_peer_epoch: 1000, pending_per_origin: 100 },
-    mesh_skew_s: 120,
-  },
 };
 
 function mergePolicy(base, over) {
@@ -120,7 +93,6 @@ function mergePolicy(base, over) {
     cell: { ...base.cell },
     airlock: { ...base.airlock, profiles: { ...base.airlock.profiles } },
     estate: { ...base.estate, tier3: [...(base.estate?.tier3 || [])] },
-    refit: { ...base.refit, budgets: { ...base.refit.budgets }, hard_hosts: [...(base.refit.hard_hosts || [])] },
   };
   if (over && typeof over === 'object') {
     if (over.scan) {
@@ -141,13 +113,6 @@ function mergePolicy(base, over) {
       for (const [k, v] of Object.entries(over.airlock)) {
         if (k === 'profiles' && v && typeof v === 'object') Object.assign(out.airlock.profiles, v);
         else out.airlock[k] = v;
-      }
-    }
-    if (over.refit && typeof over.refit === 'object') {
-      for (const [k, v] of Object.entries(over.refit)) {
-        if (k === 'budgets' && v && typeof v === 'object') Object.assign(out.refit.budgets, v);
-        else if (k === 'hard_hosts' && Array.isArray(v)) out.refit.hard_hosts = v;
-        else out.refit[k] = v;
       }
     }
   }

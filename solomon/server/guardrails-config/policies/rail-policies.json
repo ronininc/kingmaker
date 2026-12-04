@@ -1,0 +1,34 @@
+{
+  "policyVersion": "solomon-guardrails-policy-v1",
+  "schemaVersion": "1.0",
+  "deterministicPolicyVersion": "solomon-guardrails-deterministic-v1",
+  "note": "Packaged policy definitions. These MUST stay in lockstep with the TypeScript deterministic rails (server/src/guardrails/deterministic-rails.ts). A guardrail ALLOW means only 'continue to Solomon validation' — never evidence/mission/execution/confirmation authority.",
+  "stages": {
+    "INPUT": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": false },
+    "RETRIEVAL": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": true },
+    "PROPOSAL_OUTPUT": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": true },
+    "TOOL_CALL": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": true },
+    "TOOL_RESULT": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": true },
+    "CANONICAL_OUTPUT": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": true },
+    "STYLED_OUTPUT": { "deterministicMode": "ENFORCING", "semanticMode": "SHADOW", "failClosed": false }
+  },
+  "personality": { "profanityThreshold": 50, "slursThreatsProhibitedAtAllLevels": true },
+  "safetyClamp": { "highRiskContexts": ["destructive_action", "emergency"], "clampTo": 10 },
+  "failurePolicy": {
+    "nemoUnavailable": "DETERMINISTIC_ENFORCING_CONTINUE_PROFESSIONAL",
+    "retrieval": "FAIL_CLOSED",
+    "toolCall": "FAIL_CLOSED",
+    "connectorWrite": "FAIL_CLOSED",
+    "destructiveOrHighRisk": "FAIL_CLOSED",
+    "toolResult": "EXCLUDE_UNVALIDATED",
+    "styledOutput": "CANONICAL_PROFESSIONAL",
+    "typedInput": "REMAINS_AVAILABLE",
+    "renderedEvidence": "REMAINS_MOUNTED"
+  },
+  "modelProfile": {
+    "provider": "OLLAMA",
+    "endpoint": "LOOPBACK_ONLY",
+    "allowedOrigins": ["http://localhost:11434", "http://127.0.0.1:11434"],
+    "status": "UNBENCHMARKED"
+  }
+}

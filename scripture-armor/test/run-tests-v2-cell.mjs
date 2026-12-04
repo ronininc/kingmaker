@@ -28,7 +28,26 @@ import {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(HERE);
-const V1 = path.join(ROOT, '..', 'scripture-armor-standalone');
+// The v1 (standalone) tree this battery interops against. Resolution
+// mirrors scan.mjs's platform seam: an explicit env pin wins, then the
+// historical in-tree sibling (a layout where the standalone checkout
+// sits beside this tree), then this development sandbox's workspace
+// location. The merged tree ships WITHOUT the sibling — the v1 tree is
+// a separate checkout, not a payload part — so on this machine the
+// sandbox location is the one that resolves; where nothing resolves,
+// V1 keeps the historical sibling path and the v1 checks fail with
+// the same MODULE_NOT_FOUND they always produced there.
+const V1 = (() => {
+  const candidates = [
+    process.env.SCRIPTURE_ARMOR_V1_HOME,
+    path.join(ROOT, '..', 'scripture-armor-standalone'),
+    path.join(os.homedir(), 'workspace', 'scripture-armor-standalone'),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    try { if (fs.existsSync(path.join(c, 'armor.mjs'))) return c; } catch {}
+  }
+  return candidates[1];
+})();
 const ARMOR = path.join(ROOT, 'armor.mjs');
 const VAULTD = path.join(ROOT, 'vaultd.mjs');
 const NODE = process.execPath;
@@ -713,7 +732,7 @@ async function main() {
     const regEntries = [];
     for (const rel of ['prog.mjs', 'data.txt']) {
       const bytes = fs.readFileSync(path.join(srcDir, rel));
-      const sealed = sealPlaintext(bytes, me, { seal_pub: me.seal_pub }, {});
+      const sealed = sealPlaintext(bytes, me, me, {});
       const pkgRel = `files/${rel}.part-0.scripture`;
       fs.writeFileSync(path.join(wrappedDir, pkgRel), sealed.text);
       manifestFiles.push({
@@ -726,7 +745,7 @@ async function main() {
       });
     }
     const manifest = { format: 'scripture-armor-repo/2', created: new Date().toISOString(), files: manifestFiles, fileCount: 2, partCount: 2, totalBytes: manifestFiles.reduce((a, f) => a + f.size, 0) };
-    const sealedManifest = sealPlaintext(Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'), me, { seal_pub: me.seal_pub }, {});
+    const sealedManifest = sealPlaintext(Buffer.from(JSON.stringify(manifest, null, 2), 'utf8'), me, me, {});
     fs.writeFileSync(path.join(wrappedDir, 'MANIFEST.scripture'), sealedManifest.text);
     regEntries.push({
       canary: sealedManifest.frame.canary, digest: frameDigest(sealedManifest.frame), digest_kind: 'commit',
