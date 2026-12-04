@@ -1,0 +1,1 @@
+# start 2026-11-24T00:10:14Z Mac15,3 8589934592 ollama 0.34.4 total = 3072.00M  used = 1354.38M  free = 1717.62M  (encrypted) free_disk=2.1Gi
