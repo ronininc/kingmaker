@@ -1,0 +1,6 @@
+{
+  "estate-relay": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6IjdZSVQwbVdBLW5hMHVjVzBKajJzcGw5SldkRVEyM2NaQXY5Q0NjcTVYeDQiLCJzaWduX3B1YiI6IkFrN1JCYUxjVTZmZnFsakFqYUtqMmNEUWswem1BN0VqUzBVbFhyU3B6azQiLCJsYWJlbCI6ImVzdGF0ZS1yZWxheSJ9",
+    "endpoint": "http://127.0.0.1:19812/"
+  }
+}

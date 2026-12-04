@@ -1,0 +1,37 @@
+POST /contribute HTTP/1.1
+host: 127.0.0.1:18712
+connection: keep-alive
+content-type: application/vnd.scripture-armor; v=3
+accept: */*
+accept-language: *
+sec-fetch-mode: cors
+user-agent: node
+accept-encoding: gzip, deflate
+content-length: 2203
+
+SCRIPTURE-ARMOR v3
+{"v":3,"canary":"ec092dd2-b92c-4239-9ae1-f384ae788143","created":"2026-10-25T09:12:10.835Z","expiry":null,"commit":"48a0ca09542c878114671ea799b77dc82296a9d4dd8dfcbe4048af1dd9f1ba1b","sender_sign_fp":"ac459560a567c30da7ced77bc63f29e8a1aeb52ffcd2a4db9af513784a93ca54","sender_sign_pub":"XJ6dU8mdzGdFgB0sAvbehzkybfDEF0u8szqOjnXAMTk","recipient_seal_fp":"a0479aaf07024bb932cf1b14adfd7bfed423914451539627837659b532fbe8a7","armor_seed":"TOJKfGav3Wop2kBzWt8eaw==","eph_pub":"xO8C0bYQQ3Q81U0LQBulRIwwLsl3ih-O1wXbXO7K8wM","key_nonce":"vHszrrLcBAnolCiu","key_ct":"I87eX31epCfIM6Dq81qew97k5M5In2Syod6h+gidj0x27guMYWh9XELktz/WX9Nh","file_nonce":"Yxciz83K8t0CZ0av","scan_verdict":null,"scan_digest":null,"scan_report":null,"scan_override":null,"armor_tier":null,"sig":"DNfkqC6sy0BbFHxyOhGBsasxZRJJdLBWUvoKYW+FLRVBFRVdE6GOEOumpSy+Pe+XsA3jJsW81VYu3189t/F5Dw=="}
+𐘟𒀙𒀝𒀃𒀃𒀊𐘞𐘸𒀎𒀆𐘍𐘁𒀂𒀺𒀉𐘚𒀑𐘯𐘰𐘊𒀒𐘗𐘫𐘞𐘚
+𐘈𒀽𒀮𒀼𐘶𒀢𐘟𐘆𐘥𐘠𒀺𐘹𐘽𐘺𐘭𒀛𒀒𒀰𐘯𐘨𐘵𒀸𐘠𐘆
+𒀴𒀤𐘤𒀠𐘙𐘾𐘼𐘃𒀂𒀻𐘂𐘃𐘍𐘇𐘠𒀏𐘘𐘌𒀈𒀝𒀀
+𐘥𒀺𒀵𒀉𒀃𒀔𐘣𐘚𐘪𐘙𒀟𐘌𐘟𐘫𒀧𒀶𐘓𒀓𒀆𐘺𐘧𐘾𒀼𐘡𒀩𒀅𐘚
+𐘊𐘠𐘪𒀽𐘬𐘈𒀡𐘁𐘻𐘙𐘧𒀄𐘕𒀂𒀳𐘈𒀰𐘉𒀞𒀐𐘍𐘒𐘛𒀐𐘔
+𒀛𐘓𒀖𐘎𒀞𐘸𐘵𒀓𒀣𐘒𒀎𒀡𒀏𒀾𐘞𒀠𒀠𐘦𐘡𐘛𐘽𐘢
+𒀐𒀓𒀇𒀛𐘤𒀊𒀑𐘝𐘧𐘳𐘫𐘴𒀬𒀚𐘱𒀄𒀃𐘕𐘪𐘩𐘉𒀧𐘳𒀊𒀪
+𒀍𒀰𐘿𐘎𒀝𒀎𒀸𐘫𐘤𐘼𐘤𒀓𒀄𐘰𒀊𒀟𒀈𒀖𐘝𐘍
+POST /forget HTTP/1.1
+host: 127.0.0.1:18712
+connection: keep-alive
+content-type: application/vnd.scripture-armor; v=3
+accept: */*
+accept-language: *
+sec-fetch-mode: cors
+user-agent: node
+accept-encoding: gzip, deflate
+content-length: 1290
+
+SCRIPTURE-ARMOR v3
+{"v":3,"canary":"1c45ba24-db30-48c9-8650-dabb5d77aceb","created":"2026-10-25T09:12:10.909Z","expiry":null,"commit":"d26741f1a3c96649fb61bd94d153562b3155a9540b388b63bd9f8ff3171f7be4","sender_sign_fp":"ac459560a567c30da7ced77bc63f29e8a1aeb52ffcd2a4db9af513784a93ca54","sender_sign_pub":"XJ6dU8mdzGdFgB0sAvbehzkybfDEF0u8szqOjnXAMTk","recipient_seal_fp":"a0479aaf07024bb932cf1b14adfd7bfed423914451539627837659b532fbe8a7","armor_seed":"NzsQrMleWO+Nr604o8yDxg==","eph_pub":"0lwoH9OhPGXgUjEz-1iVEQIyg4J0kEBnoyS4Fj2yWEI","key_nonce":"Qk36/Xk0AqrcdWoK","key_ct":"fId92Akra691nv/9bjiu6lv73LAHCsUepMfwFuERNRcPapUB1K4eCX9P9leJN5tv","file_nonce":"tf2eJsfTIaFENLq5","scan_verdict":null,"scan_digest":null,"scan_report":null,"scan_override":null,"armor_tier":null,"sig":"L0ce3I8Ol2dSAt1+METIfUA1D1nFEfrcR6vJfkrVFUo1JEo/sUteS5LGBx80YVFBE5ByH9nsEZYZmUW/U3FsCQ=="}
+𐘉𒀊𐘤𒀬𒀒𒀀𐘲𐘲𒀛𐘋𐘋𐘋𐘎𐘤𒀚𐘉𐘃𐘓𐘈𐘣𐘭𐘜
+𒀁𒀒𐘹𒀤𒀚𒀲𐘹𐘖𐘶𒀍𐘨𒀊𒀷𐘁𐘨𐘛𒀊𒀂𒀚𒀐𐘑𐘚
+𐘺𐘩𐘔𒀌𐘜𐘈𐘑𒀡

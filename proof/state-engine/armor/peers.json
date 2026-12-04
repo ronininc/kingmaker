@@ -1,0 +1,12 @@
+{
+  "estate-relay": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6IkM0cllKSDhNLVFIY3h2a2pXUHF1bGQxN0cwM0ZGcWE3WkRDYmZiSXRmQzgiLCJzaWduX3B1YiI6Im5GM1FJMGNmc0pOdDc2ZUlPU3ppUUFmSnlLa3ltOG5NN3FtNEYtX1FUZnMiLCJsYWJlbCI6ImVzdGF0ZS1yZWxheSJ9",
+    "endpoint": "http://127.0.0.1:18715/"
+  },
+  "flowpeer": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6Im53Nll6RFctT3VLYmNLRkxyOEgtZFBocFV1WU9zUFpyaUw3Q2FQdXVjbnMiLCJzaWduX3B1YiI6ImU0VGF3SUFwVG1pZHo1S2hrTkJrRXVSZEpPZE5tRlhSU3huay1KUHlpTUUiLCJsYWJlbCI6ImZsb3ctcGVlciJ9",
+    "mode": "flow",
+    "flowPort": 18716,
+    "flowHost": "127.0.0.1"
+  }
+}

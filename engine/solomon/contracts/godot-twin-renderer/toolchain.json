@@ -1,0 +1,23 @@
+{
+  "$comment": "Machine-readable pin for the Solomon Twin Renderer Godot toolchain. Solomon never claims Godot is AVAILABLE from this file alone — the doctor invokes the executable, verifies the reported version against this pin, and reports a truthful status.",
+  "engine": "Godot",
+  "pinnedVersion": "4.7.stable",
+  "acceptedMajor": 4,
+  "minMinor": 3,
+  "renderer": "Forward+",
+  "captureMode": {
+    "note": "Godot 4 --headless uses a null renderer that CANNOT capture images. Real capture requires a rendering device (GPU) in a windowing session; capture runs windowed-offscreen, not --headless.",
+    "requiresRenderingDevice": true,
+    "degradedWhenNoDisplay": "MANIFEST_ONLY"
+  },
+  "executableEnvOverride": "SOLOMON_GODOT_BIN",
+  "defaultCandidates": [
+    "/Applications/Godot.app/Contents/MacOS/Godot",
+    "godot",
+    "godot4",
+    "/usr/local/bin/godot",
+    "/opt/homebrew/bin/godot"
+  ],
+  "project": "godot/solomon-twin-renderer",
+  "contractSchemaVersion": "1.0.0"
+}

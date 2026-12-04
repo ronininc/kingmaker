@@ -1,0 +1,2 @@
+{"at":"2026-10-25T10:09:34.165Z","kind":"wrap","purpose":"stranger-probe","canary":"c5bb7f1a-c977-4590-969d-fa31b718356b","to_seal_fp":"b768ca899c822b3dd9df21e5e28c9abb082b4a154bae2bff6f8818768eb19eec","digest_kind":"commit","registration":{"synced":0,"queued":1,"refused":0}}
+{"at":"2026-10-25T10:09:34.831Z","kind":"wrap","purpose":"misaddressed-probe","canary":"6f52de59-f9ad-4136-9a58-bfa4f5f72af9","to_seal_fp":"dd7699bd706016914679a8d6de77c003433beee6ed3a3535f66e9bdad7a5a37d","digest_kind":"commit","registration":{"synced":0,"queued":2,"refused":0}}

@@ -1,0 +1,3 @@
+{"mesh":1,"type":"flow-hello","from_label":"kingmaker-engine","from_sign_fp":"1f3692568dd50d497b18755f30ba9c253e416a569fb2011f7f7ccb92d4b1b5d3","from_seal_fp":"1b0ed946c8bc71b74c270b2eef9b860277bc507bde03eb86b9582d5ef0713fb6","from_sign_pub":"pNDiNTBqc2gbW1SwIATqJ7mVAQ0N5MwbrUMniIYWtl0","to_seal_fp":null,"at":"2026-10-25T10:09:31.451Z","nonce":"fce10549-84cf-4d26-b30c-5f27c65512f2","body":{"flow_id":"e32e2cd1-4b50-4af7-b019-cc9c7a0e297c","eph_pub":"sfdHQdfC2dh-wTzUwMDFUl_U0nwn-sum9Ht0GvellXc","mesh_addr":null},"sig":"M5tVD+SUvNgvZzSr7wB2qqNddJA4iYEY53LJtOkkxe5XrbKOEzaHrs4LX0bITrmnHQIvSD1X+yBXJPsXB4ubBg=="}
+{"counter":1,"body_b64":"dI16mKRyhXZe2ew7udlhBb/59BPejMsVOb0o3jWh7rky"}
+{"receipt_request":true}

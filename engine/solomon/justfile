@@ -1,0 +1,20 @@
+build:
+    npm run build:all
+
+mac:
+    npm run package:mac
+
+open-dist:
+    open "$(pwd)/desktop/dist"
+
+dev:
+    npm run dev
+
+status:
+    git status
+
+audit:
+    npm audit
+
+clean:
+    rm -rf desktop/dist

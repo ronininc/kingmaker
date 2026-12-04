@@ -1,0 +1,25 @@
+HTTP/1.1 200 OK
+content-type: application/vnd.scripture-armor; v=3
+Date: Sun, 25 Oct 2026 10:09:29 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+abe
+SCRIPTURE-ARMOR v3
+{"v":3,"canary":"1388c63c-b0bb-46dd-ab93-b1dc7bf5494d","created":"2026-10-25T10:09:30.264Z","expiry":null,"commit":"462ea18e5f741d1b3035dc14563c1446bdefe33f8e913aaa80b67bb6f889421e","sender_sign_fp":"1aa82fb3b8be459a0a03f4a9e1132ef4bbc18b6eb402a84f5138a82918579f03","sender_sign_pub":"ax46LZKSaHvuJa5ZjcrO5AuFrABkL8NWtqN_YQpS5Zg","recipient_seal_fp":"1b0ed946c8bc71b74c270b2eef9b860277bc507bde03eb86b9582d5ef0713fb6","armor_seed":"yaG79Cu+FtelWGCSPW+e3g==","eph_pub":"lfo1-EgMHfRUgee591-6wmyvkBL1uxVTvsQEFiYWiUs","key_nonce":"418m9h6vtEfcypWc","key_ct":"iu1z7sadL2UKAd2PxeQxnYOF6piV/PXfBuoMwcA68lQLC/P89ndTdT6xHu3G5P/8","file_nonce":"oRcQQlXk29uSnMuR","scan_verdict":null,"scan_digest":null,"scan_report":null,"scan_override":null,"armor_tier":null,"sig":"ob8U+nvuV+6CFqb1AGtsg3t9WqTLV9MnElGdoTI1gywQKOMFAj/eiaPGBlo8r3UfvzCeMxTcgcKYpvHUtxyvCA=="}
+𒀃𐘥𐘹𒀘𒀥𒀸𒀎𒀿𐘫𐘚𐘾𒀏𒀇𒀪𒀋𒀭𐘓𒀄𒀞𐘵𒀰𒀡𒀯𒀮
+𒀊𐘼𒀏𐘲𐘈𒀷𒀬𒀂𐘑𒀕𐘍𐘜𒀱𐘵𐘰𐘎𐘂𐘖𒀓
+𐘹𐘚𐘼𒀖𒀌𒀝𐘪𒀯𐘚𐘰𐘘𒀷𒀔𒀰𐘩𒀇𐘀𐘋𒀽𐘑𐘋𒀓𐘺𒀁𒀉𒀔𒀘𒀯𒀹𐘣𒀛
+𒀪𐘀𒀫𒀑𐘟𒀾𐘱𐘻𐘠𒀉𐘊𐘯𒀣𒀡𒀃
+𐘛𒀩𒀰𒀍𒀽𐘳𒀑𒀩𐘷𐘉𒀫𒀁𒀋𒀂𒀓𒀈𐘐𐘷𐘘𒀱𐘉𐘺
+𒀶𐘉𒀐𒀔𐘉𒀥𒀰𒀞𒀖𐘪𒀘𒀘𐘈𒀱𒀍𒀑𒀄𐘙𐘝𒀋𐘂𐘌𒀈𒀘𒀪𐘵𐘓𒀕𒀫
+𒀞𐘌𒀫𐘺𐘃𐘸𒀮𒀴𒀃𐘚𐘋𒀙𐘇𐘃𐘄𒀅𐘟𒀋𐘩𒀥𒀼𒀅𐘬
+𐘋𐘲𒀙𐘭𐘴𒀟𒀕𒀟𐘼𒀧𒀗𒀣𐘻𐘵𐘥𐘮𐘹𒀠𒀸𐘈𐘥𒀮𐘔𒀭𐘸𐘴
+𒀏𐘄𐘭𐘕𒀿𒀹𒀊𐘳𐘧𐘍𒀧𒀞𒀒𒀔𐘽𒀓𒀑𒀪𒀓𒀡𒀶𒀥𒀥𐘉𒀔𐘝𐘍𐘜
+𐘒𒀜𐘫𐘞𐘠𐘄𒀊𐘯𒀈𐘰𐘙𒀳𒀱𒀉𒀫𐘗𒀉𐘈𒀻𐘅𒀲𐘊𒀥𐘪
+𐘾𐘔𒀲𐘨𐘳𒀱𐘑𒀼𒀆𒀄𒀥𒀖𐘲𒀽𒀁𐘍𒀈𒀟𒀾𐘄𐘟𐘽𐘚𒀺
+𐘧𒀚
+
+0
+

@@ -1,0 +1,20 @@
+POST / HTTP/1.1
+host: 127.0.0.1:18715
+connection: keep-alive
+content-type: application/vnd.scripture-armor; v=3
+accept: */*
+accept-language: *
+sec-fetch-mode: cors
+user-agent: node
+accept-encoding: gzip, deflate
+content-length: 1888
+
+SCRIPTURE-ARMOR v3
+{"v":3,"canary":"3a8adf95-e6fe-4a43-82be-993641eb4eb0","created":"2026-10-25T09:12:11.774Z","expiry":null,"commit":"bc36b8b2e1532aea9054804ae8e87b8d0e74b25d358843c0374d5b3bb1b9cd4a","sender_sign_fp":"ac459560a567c30da7ced77bc63f29e8a1aeb52ffcd2a4db9af513784a93ca54","sender_sign_pub":"XJ6dU8mdzGdFgB0sAvbehzkybfDEF0u8szqOjnXAMTk","recipient_seal_fp":"fb2920c07ce49ef68d43654a0f8a20eb995e7c8d0d20af6f83bb38cf5afe1278","armor_seed":"BzzUY0JZsblOd+kMFXa0lw==","eph_pub":"vxjk58lhGi-lL2ahLfTOPngChldoVM2ANhD2ZjpYTA4","key_nonce":"1Ue0n4+zIizx86ro","key_ct":"drrbpG4M/3IyhCno8a079OKugBXuWGgeFcIL6B9vHZEjxbKgK44/COgaii9u5kNA","file_nonce":"t5yYVNNZyfEfYabL","scan_verdict":null,"scan_digest":null,"scan_report":null,"scan_override":null,"armor_tier":null,"sig":"xY8fzmns7rs3n39dcILlbwofP7jlRjyl0bH9X8KfyitdiBKfRrKP8MNFvS4MsUOXd7D8F8kMY2cWZCZcgbE1Ag=="}
+𒀥𐘃𒀡𐘖𐘐𐘩𒀆𐘣𒀅𐘝𒀪𐘮𐘵𐘨𒀩𐘾𐘈𐘮𐘱𐘙𒀋𐘫𒀵𐘌
+𐘐𐘦𒀧𐘷𒀢𒀈𒀢𐘎𐘴𒀵𒀀𒀉𐘒𐘺𐘘𐘌𐘎𐘻
+𐘭𒀟𒀂𐘺𐘄𐘉𐘐𐘐𒀄𐘀𒀢𐘙𒀧𐘼𒀅𐘗𐘰𒀺𒀤𒀫𒀛𒀭𒀤𐘽𒀞𒀦𐘩𐘦𐘍
+𐘐𐘧𒀭𐘹𒀜𒀴𐘊𒀖𒀣𒀩𒀀𐘆𐘟𒀾𐘨𐘀𒀜𒀚𐘨𒀘𒀦𐘏𐘴𐘯
+𒀋𐘞𒀞𒀳𐘠𐘬𐘝𒀹𐘉𒀀𒀊𐘸𒀀𐘝𒀼𐘁𐘮𐘱𒀀𐘸𐘗𒀅𒀯𒀹𐘅𒀦
+𒀨𒀣𐘁𒀟𒀛𐘰𐘀𐘨𐘀𒀟𒀘𐘝𒀗𒀐𐘟𒀎𒀠𐘵𒀵𐘠𐘕𐘹
+𐘪𒀷
