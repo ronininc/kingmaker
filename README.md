@@ -1,65 +1,38 @@
-<p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
-
 🤫 source-available: open to everyone, not for commercial use 🤫
 
-# Kingmaker
+# Kingmaker 4.4.4 — unreleased
 
-Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
+This checkout prepares the next immutable release. The rebuilt engine and staged resources have local proof; the signed installer, publication and fresh installation acceptance are still pending. Existing public 4.4.3 assets have not been replaced.
 
-**Last published release: [4.5.3](https://github.com/ronininc/kingmaker/releases/tag/v4.5.3).**
+Kingmaker is Ronin's governed local AI control surface for **macOS, Linux, and Windows**. It runs as the native Kingmaker app on macOS and through the governed `kingmaker` owner console on every packaged platform. Its engine governs every action; platform adapters use direct CLI/API control where available, while the Hands of Horus provide the macOS accessibility fallback. It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
-**Current build line: 4.6.0 (unpublished).**
+- **`Kingmaker.app` carries the complete runtime closure.** A valid 4.4.3 package contains the engine plus `kingmaker-runtime`, `voice-runtime`, `guardrails-runtime`, `guardrails-config`, `agent-runtime`, `knowledge-runtime`, managed Playwright browsers, the Chrome connector, `app.asar`, and the signed Kingmaker payload. The release gate rejects a missing, empty, unsafe or placeholder component.
+- **The native shell may show a window; the engine remains a separate Node process.** `desktop/headless-server.mjs` is the engine entry point. The default app mode presents the bar shown by the Dock/menu-bar UI; `km.windowMode bar` is the menu-bar-only mode. These are two supported presentation modes, not two different engines.
+- **A source checkout does not contain the compiled engine.** Development commands borrow a reviewed installed/staged runtime through `KINGMAKER_RUNTIME_APP`; packaged builds carry their own verified engine and resources.
+- **macOS is the reviewed native GUI target.** The 4.4.3 build pipeline also produces rollback-safe Linux x64 and Windows x64 install units from the same deep-verified payload. Their portable paths were exercised in prior Windows/Linux VMs on the 8 GB Mac through Muse; the retained checkout does not contain those guest receipts, so the refreshed exact archives remain installer candidates until their hashes are re-run on native hosts. NVIDIA is an inference backend on Windows/Linux, not a separate Kingmaker edition.
 
-## The system, in its own terms
+## 4.4.3 release status
 
-Kingmaker's parts have names, and the names are load-bearing: each one is a defined function, not a metaphor. A reader who uses these words for these parts will describe the system correctly.
+The public platform release is 4.4.3; this checkout is the unreleased 4.4.4 candidate. Published Windows x64/Linux x64 archives are installer candidates, not verified native feature parity. The exact public [platform release](https://github.com/ronininc/kingmaker/releases/tag/v4.4.3-platform-installers.1) does not include a complete Kingmaker Mac Installer+manifest+signature unit. Current installed resources lack the shared embedding model; rebuilt production closure and fresh customer installation acceptance remain required. Source tests do not establish a completed release. See [platform evidence](docs/PLATFORM-SUPPORT.md).
 
-**Kingmaker.** The whole system: a permission-gated universal learner that runs entirely on your own machine. Kingmaker is not an autonomous agent and does not act on its own initiative. Every activation is a human's: no skill is acquired and no skill is used unless a person requested it. Strictly speaking, Kingmaker is not an AI at all — it is an instrument that looks like one, and the difference is the product.
+Updates are authenticated separately from per-install identity and paid entitlement:
 
-**Seeker.** The governor inside Kingmaker. Seeker routes every requirement to the capability that can meet it, and holds the gates: money, outbound messages, connector writes and every proposal wait for the owner's word. Every other part works for Seeker; nothing works around it. The wake word cemented at install is its name.
+1. the signed release manifest binds the public app/archive bytes;
+2. the Launcher/install certificate binds an installation to its current release using its opaque installation hash and proof of possession;
+3. Scripture Armor is a separate paid product with its own UI, daemon and installers. Free Kingmaker carries only the shared compatibility modules and their Kingmaker product-policy dependencies its governed transport imports; installing Kingmaker does not install or entitle the standalone scanning-protection product.
 
-**The Core Loop.** How Kingmaker gains capability. A person states a requirement with a quality metric. The system attempts to meet it. By attempting to meet it, it goes out and gains the skills the attempt requires. The bar is the curriculum: capability is acquired by the attempt against a stated standard, never pre-installed as a guess about what might be wanted.
+Kingmaker checks its configured HTTPS update host on launch and wake (not on a background timer). `kingmaker update --setup` stores the update URL and the installation's existing update key through stdin; `kingmaker update --check` never manufactures a key or trusts an unsigned replacement.
 
-**The Oracle.** The stated metric itself, resident inside the loop from the first step. The pin is created when the requirement is stated, not when a candidate is finished: every intermediate result is measured against the Oracle as it is produced, and what fails is discarded inside, by the system, before a person ever sees it. Pass or fail is binary, and it is local. Nothing is handed to the owner as a ranked list of maybes for the owner to grade.
+## Install and update
 
-**Metering.** Seeker's sizing law. For each task the router picks the smallest sufficient base model; capability is never tiered by device, and a bigger model is spent only when the metric demands it. Models arrive in portions of 1 MiB, each verified against its pin before use. A model too large for memory gets a sandbox or paged plan; off-device escalation is the last resort, never the default, and refusal is not a sizing outcome.
+The supported customer path is Ronin Launcher selecting the platform-specific, signed Kingmaker release. The standalone **Kingmaker Installer** DMG remains the macOS recovery/fresh-install path. Neither path may install the current local staging build: both must receive the final signed 4.4.3 manifest, its exact assets and the governed release envelope.
 
-**The Brain Library.** The catalog Kingmaker draws from: model weights and the Knowledge Library. Free and source-available, like Kingmaker itself: the catalog, schema, benchmarks, and Ronin-authored materials are licensed under the PolyForm Noncommercial License 1.0.0 (see the Brain Library's LICENSE); third-party weights keep their own licenses. Nothing enters it except through the owner's human admission gate. Every item is pinned by hash; an install pulls from the nearest verified source — its own disk, a peer install, then the GitHub door — and verifies the pin identically, whichever door served it.
-
-**The Knowledge Library.** The Brain Library's written half: 23 confirmed corpora, about 18 GB — reference texts, standards, primary documents — bootstrapped into staging at install and moved into place with the app. It is the ground the local models reason over, so work is checked against absorbed material instead of generated from weights alone.
-
-**The Weight Hunter.** When Seeker chooses a weight, the Hunter finds the hardware-fit local equivalent and proves the equivalent on the gold standard before it enters the working set. A chosen capability is never refused for the machine it runs on; it is re-housed until it fits, and the proof travels with it.
-
-**The Bliterator.** Kingmaker's built-in abliteration engine. It removes refusal training from local weights, because a tool that answers to its owner cannot take orders from its manufacturer's policy instead. Abliterated weights are produced locally and verified like any other weight.
-
-**The Fleet.** Every installed Kingmaker, together. Installs share what they learn, under each owner's choice: sanitized skill procedures and scorecards, evaluation and model-trial results — never the owner's words, files or data, which stay on the device that made them. N installs are N copies of the library and N attempts at every new requirement, so the Fleet's skill grows with every install. In the end state there is no server: the Fleet is the library.
-
-**Pipelines and Daemons.** Work runs as pipelines, and every pipeline is manned by exactly one daemon — one owner per line. A daemon executes its line, reports what it did with receipts, and stops and escalates to the owner the moment a counterparty refuses, corrects or rejects its work. Dissent is an owner-seat matter; no daemon argues past a no.
-
-**The Vault.** Each install carries its own vault, installed by the install itself, holding the keys and credentials its work needs. The vault dispenses per job, to scanned entrants only: Scripture Armor scans every entry before anything is handed over, and no scan means no authority. The vault lives outside every app bundle, so a rebuild or reinstall never strands it.
-
-**REA.** The reader of outside code. Before Kingmaker uses any program, repo, MCP server, CLI or skill, REA reads it and says what it would do unprompted. Clean code runs as itself; code with bad parts runs sandboxed; code that fetches-and-runs or hides what it runs is never connected. Outside code is never run as-is: on the owner's word it is studied in quarantine and rebuilt as Kingmaker's own tool.
-
-**Hands of Horus.** The hands: an MIT-licensed macOS automation tool that does the clicking and typing in your apps when an app has no CLI, MCP server or AppleScript of its own — driven by Seeker, governed by the same proposals and approvals as every other lane, and never using its own built-in AI.
-
-**Scripture Armor, and the Creation Seal.** The protection layer. Armor scans every connection and every entrant; scanning ships inside Kingmaker, free. What Kingmaker makes, Armor seals: at the moment a creation is finished it is wrapped in post-quantum encryption and issued a hash and a provenance record — the Creation Seal — so its origin is a fact, not a claim. Identity lives on the system, never stamped into the user's content: what you make is yours. The only signals that ever leave an install are two: tamper-evidence, and a headcount.
-
-Kingmaker runs its engine with no window: the engine's binary is used only as Node, started by its own headless launcher (`desktop/headless-server.mjs`). No Electron window, renderer, or GPU process is ever created.
-
-- **The app (`Kingmaker.app`, installed by Kingmaker Installer) carries the engine inside itself.** Install it with Kingmaker Installer and you have all of it: server, voice runtime, guardrails, agent and knowledge runtimes, the browser runtime, the Chrome connector and the engine catalogs. Electron's binary is in it only as the Node runtime. There are no helper apps, so no window can start.
-- **A git checkout (`bin/kingmaker`) has no engine**, so it borrows the runtime of an installed Kingmaker.app (`KINGMAKER_RUNTIME_APP`, default `/Applications/Kingmaker.app`). Inside the app, that variable is ignored.
-- **The engine's source is not in this repo.** This repo is Kingmaker: the headless shell, its voice, console, abilities and installer. The engine ships compiled inside Kingmaker.app.
-
-System requirements (macOS, Linux, Windows, Node, disk, permissions, lean 8 GB profile, test matrix): [docs/SYSTEM-REQUIREMENTS.md](docs/SYSTEM-REQUIREMENTS.md)
-
-## Install: one window, one button
-
-Open **Kingmaker Installer** (from its DMG). It is the only window Kingmaker ever shows. It has one field, the wake word, and one button, **Download & Install**. There is nothing to pick: you get all of it or none of it. Then it opens Kingmaker and quits, and from then on the only sign of Kingmaker is the Ronin Inc logo in your menu bar.
+On macOS, the standalone installer has one wake-word field and one **Download & Install** button. After installation, Kingmaker opens in its normal app mode; it is not restricted to a menu-bar-only UI.
 
 What the button does, in order (one progress bar for all of it):
 
 1. **Checks this Mac:** macOS 14 or newer (15 for clicking and typing in other apps), Apple silicon, the wake word, and room on the disk (it says how much it needs before it starts, and stops there if it won't fit).
-2. **Downloads Kingmaker.app** as release parts of at most 1.9 GB each (GitHub caps a release file at 2 GB; the app is about 4 GB). Every part is checked against the sha256 in the manifest the installer carries, then the whole archive is, then it is unpacked into a hidden staging folder beside its destination and its bundle id and code signature are checked. A download that gets cut off resumes from where it stopped the next time you press the button.
+2. **Downloads the exact platform artifact** named by the signed `kingmaker.release/1` manifest. On macOS, large app archives may be split into parts of at most 1.9 GB. Every physical part, the joined archive, app bundle identity, payload closure and code signature must agree with the authenticated manifest. A cut-off part can resume.
 3. **Apple's Command Line Tools and Homebrew**, only if they are missing (Homebrew's official package, pinned by sha256). macOS asks for your password once, in its own dialog.
 4. **Ollama** (its official build, pinned by sha256) if it is missing, then **the abliterated models** Kingmaker runs (`lib/profile.mjs`), with the coder sized to the Mac: the 1.5b under 16 GB of memory, the 7b from 16 GB. Each model must come down with exactly the digest the release pinned from Ollama's registry; if one changed upstream since the release was built, the install stops and says so.
 5. **Hands of Horus** (Peekaboo), **sox** (the microphone) and Python for SearXNG, through Homebrew, then **SearXNG** (private web search) with the engine's own installer, run by Kingmaker's own runtime.
@@ -69,7 +42,7 @@ What the button does, in order (one progress bar for all of it):
 
 **Nothing is ever half-installed.** Kingmaker's own pieces (the app, its config, its library) exist only in staging until step 7, so a failure anywhere before leaves none of them in place, and a failure during step 7 puts everything back. The shared tools it installs on the way (Ollama and its models, Homebrew and its formulas, SearXNG) are each installed whole by their own installers and are kept, together with the verified downloads, so pressing the button again continues instead of starting over. The installer never installs third-party MCP servers or CLI tools: only Kingmaker's own parts and what they need to run.
 
-**Gatekeeper:** the installer is signed with an Apple **Developer ID** and **notarized**, so it opens with one click on any Mac — no "Open Anyway" step.
+**Gatekeeper:** an ad hoc local build is for private engineering validation only. A public macOS release must complete the configured production signing flow and the final post-signing physical gate. Developer ID/notarization are separate Apple distribution requirements; neither an ad hoc signature nor a manifest hash substitutes for them.
 
 ## The wake word is cemented
 
@@ -141,6 +114,10 @@ Kingmaker and the desktop app both serve `127.0.0.1:3001`, so run one at a time.
 | `kingmaker say "<text>"` | One turn from any other shell, in the bar's lanes: a question the local writer can answer is answered there, and lookups and actions go to the engine (`--engine` sends anything there). It can only propose. Sources are listed under the answer (`--open` opens them). |
 | `kingmaker brain local\|claude\|chatgpt\|grok` | Chooses the answering brain. The three cloud lanes use the owner's signed-in CLI and expose only Kingmaker's MCP tools; restart Kingmaker after changing it. |
 | `kingmaker background status\|enable\|disable` | Headless Host Mode: registers or removes the installed `Kingmaker.app` as a macOS Login Item and keeps the plugged-in Mac awake while the lid stays open. The built-in display may sleep. |
+| `kingmaker update --setup` | Reads the canonical HTTPS update-host URL and this installation's existing update key from stdin, then writes the private `update.json` configuration with mode 0600. It does not mint or rotate a key. |
+| `kingmaker update --check` | Authenticates `latest.json` against the signed release manifest and reports an available update without applying it. |
+| `kingmaker update --auto` | Performs the quiet authenticated launch/wake check. In 4.4.3 it reports that an update is ready; it does not silently apply it. |
+| `kingmaker update` | Applies an authenticated newer release through the journaled installer. It refuses unsigned manifests, mismatched parts, an unrecognized release identity, rollback, or changed installed provenance. |
 | ChatGPT/Codex interaction lease | When ChatGPT or Codex owns the foreground governed conversation, Kingmaker closes its microphone and suppresses wake acknowledgements, answers, and proactive announcements. It records a bounded private event for its own brain instead of speaking into the other transcript. Switching to another app releases the lease and the cemented wake path works normally. |
 | `:key <provider>` at the console (or say "connect my GitHub key") | An API key into Kingmaker's vault: the provider's key page opens in Chrome, the steps are printed and spoken, you paste the key at a hidden prompt, and "Saved your GitHub key to the vault" comes only once the engine confirms. Connecting it and its live test wait for your `y`. Providers come from the engine's key-handoff catalog. |
 | `kingmaker key <provider>` | The same from a shell, against a headless engine that minted its own owner secret (the Linux service: `--runtime-home <dir>`). While Kingmaker runs, its console holds the secret, so it points you there. |
@@ -356,9 +333,10 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 - **Using them.** Only through the engine: by voice ("PhotoCraft, make a carousel image from beach.jpg"), at the console (`:craft`), with `kingmaker craft`, or over MCP. The apps' own `<app>-cli mcp` servers are never started or re-exported. With no flags, VectorCraft's attaches to an unauthenticated `127.0.0.1:7979`. VectorCraft `screenshot` and DesignCraft `render_page` claim to be read-only but write a file when given a path. What a request does is judged from its words and by the engine, never from a tool's hint. FilmCraft and EffectCraft renders wait for the engine's heavy slot, never beside a model load.
 - **LightCraft in this build.** HEIC and AVIF do not decode, and its folder import skips Nikon `.nrw`. `kingmaker craft lightcraft --input <folder>` counts those files and says so.
 
-## Known gaps (v0.1, honest)
+## Known gaps (4.4.3, honest)
 
-- **Kingmaker.app is about 4 GB,** mostly the knowledge runtime (2 GB) and the voice runtime (1 GB); Kingmaker Installer downloads it as release parts. The installer DMG is Developer ID signed, notarized and stapled.
+- **The signed 4.4.3 macOS update is live; Apple public-web distribution is still separate.** The private release uses the pinned Kingmaker Release identity and signed manifest. Developer ID/notarization remain prerequisites for a frictionless public website download.
+- **Linux and Windows install units are VM-tested installer candidates, not native GUI parity.** Prior portable paths were exercised in Windows/Linux VMs on the 8 GB Mac through Muse. The refreshed 4.4.3 archives add `UNIT.json` and rollback-safe `install.sh`/`install.ps1`, but native UI, voice and platform credential adapters remain separate acceptance items.
 - **System software it doesn't bundle** comes with the installer: Ollama and the models, the Hands of Horus, sox, SearXNG (Kingmaker starts an installed `ollama serve` when none is running). ghost-os stays an optional fallback for the hands. Blender, Godot and Chrome are found where they're installed.
 - **The desktop app's first-run installer and knowledge-library offer are pop-ups in its window,** so they don't run headless. The runtime still reports what's missing.
 - **The ledger calls spoken turns typed.** The engine records them as `operator_typed` because Kingmaker sends them with the console's nonce. An honest "spoken at the Kingmaker console" principal needs an engine change.
@@ -371,18 +349,18 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 
 ## Licence
 
-Free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Kingmaker is source-available, not open source: any commercial use, by any company, needs a written licence from Ronin Inc. Contact **ronininc2026@gmail.com**. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md); contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
+Free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Kingmaker is source-available, not open source: any commercial use, by any company, needs a written licence from Ronin Inc. Contact **ronininc@mail.grokbot.com**. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md); contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Fine print
 
-Kingmaker shares what it learns by default, and it's your choice: the first time it has something to share, a permissions box asks, and "Keep it on this Mac" turns it off (so does "sharing off", any time). The line between your data and ours is absolute: everything you say, type, see or store stays on your device and stays yours. Only sanitized learning about how Kingmaker works is sent: skill procedures and scorecards, per-device evaluation and model-trial results, counts of public task words, and counts of preference kinds. Every packet is logged locally, exactly as sent, in `fleet/contributed.jsonl`. The collective's signed improvements go only to installs that share. Full terms: [TERMS.md](TERMS.md); the design is in [docs/community-learning.md](docs/community-learning.md).
+Kingmaker shares what it learns by default, and it's your choice: the first time it has something to share, a permissions box asks, and "Keep it on this Mac" turns it off (so does "sharing off", any time). The line between your data and ours is absolute: everything you say, type, see or store stays on your device and stays yours. Only sanitized learning about how Kingmaker works is sent: skill procedures and scorecards, per-device evaluation and model-trial results, counts of public task words, and counts of preference kinds. Every packet is logged locally, exactly as sent, in `fleet/contributed.jsonl`. The collective's signed improvements go only to installs that share. Full terms: [TERMS.md](TERMS.md). The community-learning implementation lives in `lib/sharing.mjs` and its associated tests; this recovered tree does not contain the former standalone design document.
 
 
 ---
 
-# Appendix — Kingmaker management layer: architecture & doctrine
+# Appendix — historical Kingmaker management-layer doctrine
 
-_Consolidated from `ronininc/kingmaker-os` on 2026-10-23 under the ruling that kingmaker-os is a title, not a tree: its abilities live here, staged at the publish gate. The text below is the kingmaker-os README, carried verbatim._
+_Historical design record consolidated from `ronininc/kingmaker-os` on 2026-10-23. It is preserved for provenance and is **not** the current 4.4.3 product description, deployment status, network contract or release checklist. Where it conflicts with the implementation documented above, the 4.4.3 source and signed contracts govern._
 
 # Kingmaker
 
@@ -468,3 +446,6 @@ The Solomon side of this transport already exists in TSS: Solomon's governed acq
 sanitized abilities/blocks to a durable local outbox (`data/capability-acquisition/kingmaker-outbox.jsonl`),
 opening no outbound connection and holding no Kingmaker address. Point the collector at that file (the
 exposed read surface) to pull it up.
+
+
+Platform requirements, exact release/source provenance and scoped performance evidence: [Platform support](docs/PLATFORM-SUPPORT.md).
