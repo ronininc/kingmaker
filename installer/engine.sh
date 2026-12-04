@@ -43,7 +43,7 @@ GUARD_INSTALLED_UPDATE=0
 WAKE=""; TERMS=""; MANIFEST="$HERE/kingmaker-manifest.json"; SOURCE=""; BASE_URL=""; PREFIX=""; WITH_TOOLS=0; NO_LAUNCH=0; INSPECT=0
 WITHOUT_LAUNCHER="${KINGMAKER_WITHOUT_LAUNCHER:-0}"
 # The pinned release-signing public key (build-installer.sh ships it beside engine.sh) and whether an unsigned release
-# is refused. The running app passes --require-signed for updates; first install may be transitional (see below).
+# is refused on first install and updates alike. --require-signed remains a compatible no-op.
 RELEASE_PUBKEY="$HERE/kingmaker-release-public.pem"; REQUIRE_SIGNED="${KINGMAKER_REQUIRE_SIGNED:-0}"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -51,7 +51,6 @@ while [ $# -gt 0 ]; do
     --guard-installed-update) GUARD_INSTALLED_UPDATE=1; shift ;;
     --manifest) MANIFEST="${2:-}"; shift 2 ;;
     --require-signed) REQUIRE_SIGNED=1; shift ;;
-    --release-pubkey) RELEASE_PUBKEY="${2:-}"; shift 2 ;;
     --source) SOURCE="${2:-}"; shift 2 ;;
     --base-url) BASE_URL="${2:-}"; shift 2 ;;
     --prefix) PREFIX="${2:-}"; shift 2 ;;
@@ -137,9 +136,8 @@ legacy_apps() { # older "Sol Ghost.app" copies (same product, same bundle id), o
 }
 cemented_word() { [ -f "$DATA/install.json" ] && plutil -extract wakeWord raw -o - "$DATA/install.json" 2>/dev/null; }
 
-# This Mac, as information for the install screen: its memory (GiB as sold) and chip. Nothing is
-# picked from these numbers — the starter set is the same on every Mac, and models beyond it are
-# chosen per task at runtime and metered in.
+# This Mac's memory (GiB as sold) and chip, shown on the install screen. The staged runtime checks
+# the exact byte count when it chooses the model store. The starter set is the same on every Mac.
 MEM_GB="$(sysctl -n hw.memsize 2>/dev/null | awk '{ printf "%d", $1 / 1073741824 + 0.5 }')"; [ -n "$MEM_GB" ] || MEM_GB=8
 CHIP="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || true)"
 
@@ -213,21 +211,12 @@ printf '\n=== %s Kingmaker %s install (prefix %s) ===\n' "$(date -u +%FT%TZ)" "$
 # with stock macOS openssl, is what a thief cannot forge without the OFFLINE private key. See lib/release-signing.mjs.
 #   - signature present + verifies  → trusted, proceed.
 #   - signature present + fails     → refuse, always (tampering, or wrong key).
-#   - signature absent              → refuse if --require-signed / KINGMAKER_REQUIRE_SIGNED=1 (updates do), else warn
-#                                      and proceed (a transitional unsigned release; real builds are always signed).
+#   - signature absent              → refuse, including first install.
 RELEASE_VERIFIED=0
 verify_release_signature() {
   local sig="$MANIFEST.sig" bin="$CACHE/.manifest.sig.bin"
-  if [ ! -s "$RELEASE_PUBKEY" ]; then
-    note "No pinned release key in this installer; cannot verify the release signature."
-    [ "$REQUIRE_SIGNED" = 1 ] && fail "A signed release was required, but this installer carries no release key to check it against."
-    return 0
-  fi
-  if [ ! -s "$sig" ]; then
-    [ "$REQUIRE_SIGNED" = 1 ] && fail "This release is not signed, and a signed release was required. Refusing it."
-    note "This release is not signed. Install it only if you got it straight from Ronin Inc."
-    return 0
-  fi
+  [ -s "$RELEASE_PUBKEY" ] || fail "No pinned release key in this installer; refusing an unverifiable release."
+  [ -s "$sig" ] || fail "This release is not signed. Refusing it."
   command -v openssl >/dev/null 2>&1 || fail "Cannot verify the release signature: openssl is not available on this Mac."
   base64 -D -i "$sig" -o "$bin" 2>>"$LOG" || base64 -d -i "$sig" -o "$bin" 2>>"$LOG" || fail "The release signature is not valid base64."
   if openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:-1 -verify "$RELEASE_PUBKEY" -signature "$bin" "$MANIFEST" >>"$LOG" 2>&1; then
@@ -724,11 +713,23 @@ else
   OLLAMA="$O_DIR/Ollama.app/Contents/Resources/ollama"
   note "Installed Ollama $(mf ollama.version) in $O_DIR."
 fi
+# Prefix proofs can supply their own disposable Ollama endpoint. A live install on
+# the 8 GB class starts the same managed card server that the app will later use.
+if [ "$TOOLS_LIVE" = 1 ] && [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -le 8589934592 ] \
+    && { [ -z "$PREFIX" ] || [ -z "${KINGMAKER_OLLAMA_URL:-}" ]; }; then
+  CARD_ENTRY="$STAGED_APP/Contents/Resources/sol-ghost/lib/kingmaker.mjs"
+  [ -f "$STAGED_APP/Contents/Resources/sol-ghost/lib/model-storage.mjs" ] \
+    || fail "This Kingmaker release has no model-card support for this Mac. Use a release with the 8 GB card layout."
+  OLLAMA_URL="$(ELECTRON_RUN_AS_NODE=1 SOL_GHOST_HOME="$DATA" KINGMAKER_OLLAMA_BIN="$OLLAMA" \
+    "$NODE_BIN" "$CARD_ENTRY" models card-ollama 2>&1)" || fail "$OLLAMA_URL"
+fi
 if ! ollama_up "$TAGS"; then
-  if [ "$TOOLS_LIVE" = 1 ] && [ -n "$OLLAMA" ]; then
+  if [ "$TOOLS_LIVE" = 1 ] && [ -n "$OLLAMA" ] && [ -z "${CARD_ENTRY:-}" ]; then
     nohup "$OLLAMA" serve >> "$CACHE/ollama-serve.log" 2>&1 &
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ollama_up "$TAGS" && break; sleep 1; done
     ollama_up "$TAGS" || fail "Ollama did not start (see $CACHE/ollama-serve.log)."
+  elif [ -n "${CARD_ENTRY:-}" ]; then
+    fail "Kingmaker's model-card Ollama stopped. Insert the card and retry."
   else
     : > "$TAGS"; note "Ollama is not answering, so the models can only be listed."
   fi
@@ -747,6 +748,11 @@ while [ "$i" -lt "$MODEL_COUNT" ]; do
   elif [ "$TOOLS_LIVE" = 0 ]; then
     note "Would pull $model$([ "$msize" -gt 0 ] && echo " ($(gb "$msize"))")$([ -n "$have" ] && echo "; this Mac has another revision")."
   else
+    if [ -n "${CARD_ENTRY:-}" ]; then
+      CARD_URL="$(ELECTRON_RUN_AS_NODE=1 SOL_GHOST_HOME="$DATA" KINGMAKER_OLLAMA_BIN="$OLLAMA" \
+        "$NODE_BIN" "$CARD_ENTRY" models card-ollama 2>&1)" || fail "$CARD_URL"
+      [ "$CARD_URL" = "$OLLAMA_URL" ] || fail "The Kingmaker model store changed during setup. Insert the card and retry."
+    fi
     : > "$CACHE/pull.err"; rm -f "$CACHE/pull.ok"
     # In the background, so Cancel (SIGTERM) stops a multi-GB pull at once instead of after it.
     ( curl -sN --max-time 7200 "$OLLAMA_URL/api/pull" -d "{\"model\":\"$model\",\"stream\":true}" 2>>"$LOG" | while IFS= read -r line; do
