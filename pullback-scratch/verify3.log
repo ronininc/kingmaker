@@ -1,0 +1,52 @@
+[10:08:45] downloading part-00
+[10:08:45] downloading part-01
+[10:08:45] downloading part-02
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T03:18:57.940-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:18:57.940Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part-01.bin",
+"status": "success"
+}
+part-01 download rc=0 bytes=524288000 expected=524288000
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T03:20:14.367-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:20:14.367Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part-02.bin",
+"status": "success"
+}
+part-02 download rc=0 bytes=524288000 expected=524288000
+{
+"bytes": 524288000,
+"mimeType": "application/x-gzip",
+"retrieved_at": {"user_local": "2026-11-15T03:20:19.330-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:20:19.330Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part-00.bin",
+"status": "success"
+}
+part-00 download rc=0 bytes=524288000 expected=524288000
+part-00 fed+deleted
+part-01 fed+deleted
+[10:20:23] downloading part-03
+part-02 fed+deleted
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T03:27:38.563-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:27:38.563Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part-03.bin",
+"status": "success"
+}
+part-03 download rc=0 bytes=524288000 expected=524288000
+part-03 fed+deleted
+[10:27:40] downloading part-04
+{
+"bytes": 491404918,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T03:34:49.321-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:34:49.321Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part-04.bin",
+"status": "success"
+}
+part-04 download rc=0 bytes=491404918 expected=491404918
+part-04 fed+deleted
+sha256sum output: 172853f9719b6597898967293c4758363fd0a2abe93449b1f7e9a4ba0529915c  -
+VERIFY3 DONE

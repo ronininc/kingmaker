@@ -1,0 +1,31 @@
+[10:35:23] downloading part-00
+{
+"bytes": 524288000,
+"mimeType": "application/x-gzip",
+"retrieved_at": {"user_local": "2026-11-15T03:39:42.009-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:39:42.009Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part.bin",
+"status": "success"
+}
+part-00 download rc=0 bytes=524288000 expected=524288000
+part-00 fed (cat rc=0); extracted so far: 1539756855 bytes
+[10:40:11] downloading part-01
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T03:46:54.277-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:46:54.277Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part.bin",
+"status": "success"
+}
+part-01 download rc=0 bytes=524288000 expected=524288000
+part-01 fed (cat rc=0); extracted so far: 2083553473 bytes
+[10:47:02] downloading part-02
+{
+"bytes": 524288000,
+"mimeType": "application/octet-stream",
+"retrieved_at": {"user_local": "2026-11-15T03:54:12.038-07:00", "user_timezone": "America/Phoenix", "utc": "2026-11-15T10:54:12.038Z"},
+"saved_file": "/home/hatch/workspace/kingmaker-452-build/pullback-scratch/part.bin",
+"status": "success"
+}
+part-02 download rc=0 bytes=524288000 expected=524288000
+part-02 fed (cat rc=0); extracted so far: 2221357761 bytes
+[10:54:23] downloading part-03

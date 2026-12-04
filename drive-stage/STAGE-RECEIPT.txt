@@ -1,0 +1,7 @@
+Kingmaker 4.5.2 Linux unit — Drive staging receipt (v2 interleaved)
+Archive: kingmaker-engine-linux-x64-4.5.2.tar.gz
+Total bytes: 2588556918
+sha256: 172853f9719b6597898967293c4758363fd0a2abe93449b1f7e9a4ba0529915c
+Chunks: 5 x <=500MiB, uploaded then deleted locally
+Drive folder id: 1eIK3D4b37FSX-HMuppVpPV5P-ZiPG3mf
+Reassemble: cat kingmaker-engine-linux-x64-4.5.2.tar.gz.part-* > kingmaker-engine-linux-x64-4.5.2.tar.gz

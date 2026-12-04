@@ -1,0 +1,8 @@
+# 4.5.2 unit overlay — files taken from the fixed TSS source (tss-452),
+# paths relative to the TSS repo root; unit target is engine/solomon/<path>.
+# From TSS fa727b4c (maturity-gate fix):
+server/src/runtime/self-readiness.ts
+server/package.json
+# From tss-452 6e1c0f9 (completion criterion, battery 17/17):
+server/src/runtime/background-task-registry.ts
+server/src/runtime/heavy-lane-async.ts
