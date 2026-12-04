@@ -351,8 +351,9 @@ final class DropBackdrop: NSVisualEffectView {
 private final class WatchDropWebView: WKWebView {
   var onWatchDrop: (String) -> Bool = { _ in false }
 
-  private func droppedWatchURL(_ sender: NSDraggingInfo) -> String? {
-    let board = sender.draggingPasteboard
+  var onWatchDropEvent: (String) -> Void = { _ in }
+
+  private func droppedWatchURL(_ board: NSPasteboard) -> String? {
     guard let urls = board.readObjects(forClasses: [NSURL.self], options: nil) as? [URL],
           urls.count == 1, let url = urls.first else { return nil }
     guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -366,12 +367,25 @@ private final class WatchDropWebView: WKWebView {
   }
 
   override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-    droppedWatchURL(sender) == nil ? super.draggingEntered(sender) : .copy
+    let accepted = droppedWatchURL(sender.draggingPasteboard) != nil
+    onWatchDropEvent(accepted ? "drag-enter accepted URL type" : "drag-enter declined URL type")
+    return accepted ? .copy : super.draggingEntered(sender)
   }
 
   override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
-    if let source = droppedWatchURL(sender) { return onWatchDrop(source) }
-    return super.performDragOperation(sender)
+    let handled = acceptWatchDrop(sender.draggingPasteboard)
+    return handled ?? super.performDragOperation(sender)
+  }
+
+  fileprivate func acceptWatchDrop(_ board: NSPasteboard) -> Bool? {
+    onWatchDropEvent("drop entry invoked")
+    guard let source = droppedWatchURL(board) else {
+      onWatchDropEvent("drop rejected during URL canonicalization")
+      return nil
+    }
+    let handled = onWatchDrop(source)
+    onWatchDropEvent(handled ? "compact watch started" : "compact watch refused")
+    return handled
   }
 }
 
@@ -3058,6 +3072,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     let web = WatchDropWebView(frame: .zero, configuration: configuration)
     web.registerForDraggedTypes([.URL])
+    web.onWatchDropEvent = { [weak self] event in self?.record("K browser drop", event) }
     web.onWatchDrop = { [weak self] source in self?.watchInCompactBrowser(source, trigger: "pane-url-drop") ?? false }
     web.navigationDelegate = self
     web.allowsMagnification = true
