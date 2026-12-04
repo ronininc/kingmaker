@@ -1,0 +1,48 @@
+{
+  "schema": "kingmaker.brain-manifest/1",
+  "manifestId": "bm-w1u-wYU6",
+  "version": 1,
+  "signer": "kingmaker",
+  "installId": "OWNER-INSTALL-ID-REPLACE-AT-SIGNING",
+  "issuedAt": 1793313811940,
+  "tools": [
+    {
+      "name": "kingmaker_office",
+      "capability": "office:read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "seats",
+              "tokens"
+            ],
+            "description": "Seats (the registry) or tokens (minted seat tokens by state). Default: seats."
+          }
+        },
+        "additionalProperties": false
+      },
+      "schemaSha256": "137b8d7a1233754ff81333700955aa05661530af6ed00191c5403c438ee6b047"
+    },
+    {
+      "name": "kingmaker_binary_identify",
+      "capability": "binary:identify",
+      "description": "Identify one local binary file — format (ELF/PE/Mach-O), architecture, compiler and linker provenance, and whether a known packer (e.g. UPX) touched it — deterministically from the file's own bytes, for REA intake triage. Read-only: the target is never executed or modified, and every detection names the in-file evidence behind it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path of the local file to identify."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      },
+      "schemaSha256": "5482911e5e9d30ed125021c41eab41301dcf578772835d7277c133cf93f682d5"
+    }
+  ]
+}

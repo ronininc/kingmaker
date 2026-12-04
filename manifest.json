@@ -1,0 +1,134 @@
+{
+  "schema": "ronin.addon/1",
+  "id": "k-office",
+  "version": "0.1.0",
+  "paid": true,
+  "sku": "addon.k-office",
+  "requires": {
+    "kingmaker": ">=4.4.0"
+  },
+  "entry": {
+    "module": "lib/register.mjs",
+    "export": "register"
+  },
+  "files": [
+    {
+      "path": "companion.json",
+      "sha256": "395df21958420e14c581910e7f894c4d48cf4dd71bb133b4f5d5cfc8f7c913f6",
+      "size": 2547
+    },
+    {
+      "path": "lib/register.mjs",
+      "sha256": "7a03ef37efdb63b69baf335ac92ad3aa891a2223430c43a31e3390567368a629",
+      "size": 3551
+    },
+    {
+      "path": "lib/tools.mjs",
+      "sha256": "1a4d0d38526a269c87f41f276c8fae9e3b0fb50d015b95df674067dd05118796",
+      "size": 2827
+    },
+    {
+      "path": "lib/access.mjs",
+      "sha256": "53e2b23c83f27eacbd4978c6fde4d0c38bb7d51d1f8b42629dacecd323a326fa",
+      "size": 4876
+    },
+    {
+      "path": "lib/entitlement.mjs",
+      "sha256": "c143103bc44c68e0faf7326f51fdc06d432413f4820d8df82487fa429a1f8271",
+      "size": 7835
+    },
+    {
+      "path": "lib/owner-grant.mjs",
+      "sha256": "2bbfb4995a68ee07e961c39a5ea3c98083888c0fb4d18d5959e6d35b7661015c",
+      "size": 6195
+    },
+    {
+      "path": "lib/install-identity.mjs",
+      "sha256": "b1774c1ac6c501c2fca35fb5a80a8e65751008ae8f6a6dc37dabef50a868d107",
+      "size": 2320
+    },
+    {
+      "path": "lib/office-secret.mjs",
+      "sha256": "3c21f6752fc592c4c8898fb784cd1f088ad730a3d4ae9c6312aa87924229f14e",
+      "size": 1604
+    },
+    {
+      "path": "lib/host-home.mjs",
+      "sha256": "a81df9e29784af7ccb5b596a731456f20176b5d144178b0bc56d9a492fb41c2e",
+      "size": 1395
+    },
+    {
+      "path": "lib/k-office.mjs",
+      "sha256": "06435b1c798c5d102436ac58c36b70c9261142f035e7734610bc1e79f6eb6f92",
+      "size": 16102
+    },
+    {
+      "path": "lib/runner.mjs",
+      "sha256": "ac5fbd7cf6b29795e4986a9687ce51e297e5dabcd6d962595bd805a0ce0385e2",
+      "size": 19376
+    },
+    {
+      "path": "lib/standing-rules.mjs",
+      "sha256": "66d4f96f0806487e7ab456865f2eb0c36d7ed857710ab3d5a834dbb8fa9c8819",
+      "size": 7208
+    },
+    {
+      "path": "lib/marketplace.mjs",
+      "sha256": "d51410b58e25c56989d394f6e359389f8accf87f5443ab1ad5bd348a5f730a6e",
+      "size": 38375
+    },
+    {
+      "path": "lib/audit-chain.mjs",
+      "sha256": "51730b6851ee00c08ae2472b7f874ea9232cae22e0e1c5913c9413d6bc700080",
+      "size": 8635
+    },
+    {
+      "path": "lib/call-bridge.mjs",
+      "sha256": "10fd60a9882bd81e12aa0d67d5bdbab1dc93d544f18c727ec7a569a5373af6e7",
+      "size": 20214
+    },
+    {
+      "path": "lib/call-client.mjs",
+      "sha256": "59dd28d47ef5f25af746b5d835640820b1d1a2ec80680a9c90f791f57aa8f278",
+      "size": 10074
+    },
+    {
+      "path": "lib/money-call.mjs",
+      "sha256": "d2fc216e99cfdb2b520fa10fcbc3ef7082faa9c237ca69824b35de41b3f2311f",
+      "size": 18614
+    },
+    {
+      "path": "lib/brain-manifest.mjs",
+      "sha256": "67b5fc00550c48e141ad17452a283cd475087028da3154ddfef2fb18caa1a863",
+      "size": 13604
+    },
+    {
+      "path": "lib/teller.mjs",
+      "sha256": "0b53616171ffdf9f9dca15295e9c6c495310c7b5c9045014dc06ffcb98932b9d",
+      "size": 13557
+    },
+    {
+      "path": "lib/market.mjs",
+      "sha256": "7af7320b4a0407d28e224b9ae09dfb2125cb335bd9e8635f9d44710a5364ed38",
+      "size": 17142
+    },
+    {
+      "path": "lib/merch.mjs",
+      "sha256": "701df43392ad6ec1a0d3631ef671e6f55a9d75132cf4e04bef6b704a381a53bf",
+      "size": 21475
+    },
+    {
+      "path": "lib/merch-catalog.mjs",
+      "sha256": "bcb840432f43e9f6d200a822f5ea710055e63908694dec1df46eb9e8025973ad",
+      "size": 8455
+    },
+    {
+      "path": "lib/ronin-install-cert-public.pem",
+      "sha256": "7be415825211f2dcf6367614c27b6b4759b66206e75b5f0a17ae39c49607ea1b",
+      "size": 178
+    }
+  ],
+  "archive": {
+    "sha256": "2e06fc4ede1da65b11814e6549939f325c0c4843dea583ab6bf3bf4b796f4651"
+  }
+}
