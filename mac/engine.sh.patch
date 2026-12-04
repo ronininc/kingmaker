@@ -1,0 +1,70 @@
+--- a/installer/engine.sh
++++ b/installer/engine.sh
+@@ -18,7 +18,11 @@
+ #                  registry digest) → Hands of Horus (Peekaboo), sox and Python via Homebrew → SearXNG
+ #   5 knowledge    the knowledge library (every confirmed corpus) into a staging folder (reused when already complete)
+ #   6 commit       Kingmaker.app, the cemented wake word (install.json + wake-word.txt, read-only) and the knowledge
+-#                  library are MOVED into place, journaled; any failure here moves everything back
++#                  library are MOVED into place, journaled; any failure here moves everything back. 4.5.2: the
++#                  `kingmaker` CLI is also linked into ~/.local/bin here and ~/.local/bin is integrated into the
++#                  zsh/bash login profiles (marker block, journaled like everything else in this step), so a
++#                  fresh Terminal resolves `kingmaker` — before 4.5.2 nothing linked the CLI out of the app
++#                  bundle and job intake needed the full Contents/Resources/sol-ghost/bin path.
+ #   7 launch       Kingmaker opens; the installer quits
+ #
+ # Kingmaker's own pieces (the app, its config, its library) are only ever moved into place at step 6, so a failure
+@@ -964,6 +968,54 @@
+ fail_at commit-config
+ ALIAS="$H/Library/Application Support/Kingmaker"
+ if [ ! -e "$ALIAS" ] && [ ! -L "$ALIAS" ]; then ln -s sol-ghost "$ALIAS" && jot created "$ALIAS"; fi
++fail_at commit-alias
++# ── 4.5.2: the `kingmaker` CLI on PATH ──
++# The installer runs as the owner (no sudo anywhere in this engine; /Applications is used only when the
++# owner can write it, else ~/Applications), so /usr/local/bin — admin-owned on a stock Mac — is the wrong
++# door. The right door is the one this product already uses in its repo install.sh: link into
++# ~/.local/bin and integrate that directory into the login profiles. macOS Terminal opens LOGIN shells:
++# zsh (the default since Catalina) reads ~/.zprofile then ~/.zshrc; bash reads ~/.bash_profile. The
++# marker block is idempotent, and every change is journaled so a commit failure rolls it back too
++# (profile backups ride the journal's "moved" kind: rollback deletes the edited file and moves the
++# backup back into its place).
++KMCLI_SRC="$TARGET_APP/Contents/Resources/sol-ghost/bin/kingmaker"
++KMCLI_DIR="$H/.local/bin"
++if [ -e "$KMCLI_SRC" ]; then
++  if [ ! -d "$KMCLI_DIR" ]; then mkdir -p "$KMCLI_DIR" || fail "Could not create $KMCLI_DIR for the kingmaker command."; jot created "$KMCLI_DIR"; fi
++  for KMCLI_NAME in kingmaker sol-ghost; do
++    KMCLI_LINK="$KMCLI_DIR/$KMCLI_NAME"
++    if [ -L "$KMCLI_LINK" ] && [ "$(readlink "$KMCLI_LINK")" = "$KMCLI_SRC" ]; then
++      : # already linked to this app — nothing to do, nothing to journal
++    elif [ -e "$KMCLI_LINK" ] || [ -L "$KMCLI_LINK" ]; then
++      mv "$KMCLI_LINK" "$STAGE/old/cli-$KMCLI_NAME" || fail "Could not move the old $KMCLI_LINK aside."
++      jot moved "$KMCLI_LINK" "$STAGE/old/cli-$KMCLI_NAME"
++      ln -s "$KMCLI_SRC" "$KMCLI_LINK" || fail "Could not link the $KMCLI_NAME command into $KMCLI_DIR."
++    else
++      ln -s "$KMCLI_SRC" "$KMCLI_LINK" || fail "Could not link the $KMCLI_NAME command into $KMCLI_DIR."
++      jot created "$KMCLI_LINK"
++    fi
++  done
++  KMCLI_MARKER='# >>> kingmaker PATH (installer) >>>'
++  KMCLI_LINE='case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac'
++  for KMCLI_PROF in .zprofile .zshrc .bash_profile; do
++    KMCLI_FILE="$H/$KMCLI_PROF"
++    # .zprofile + .zshrc are written unconditionally (zsh is the stock shell); .bash_profile only
++    # when the owner already has one (a bash user), so no stray files appear on zsh-only Macs.
++    if [ "$KMCLI_PROF" = ".bash_profile" ] && [ ! -f "$KMCLI_FILE" ] && [ ! -f "$H/.bashrc" ] && [ ! -f "$H/.bash_login" ]; then continue; fi
++    if [ -f "$KMCLI_FILE" ] && grep -qF "$KMCLI_MARKER" "$KMCLI_FILE" 2>/dev/null; then continue; fi
++    if [ -f "$KMCLI_FILE" ]; then
++      cp -p "$KMCLI_FILE" "$STAGE/old/profile$KMCLI_PROF" || fail "Could not back up $KMCLI_FILE before adding the PATH line."
++      jot moved "$KMCLI_FILE" "$STAGE/old/profile$KMCLI_PROF"
++    else
++      jot created "$KMCLI_FILE"
++    fi
++    { printf '%s\n' "$KMCLI_MARKER"; printf '%s\n' "$KMCLI_LINE"; printf '%s\n' '# <<< kingmaker PATH (installer) <<<'; } >> "$KMCLI_FILE" || fail "Could not add the PATH line to $KMCLI_FILE."
++  done
++  note "The kingmaker command is linked in ~/.local/bin — open a new Terminal and run: kingmaker job \"<what you want>\""
++else
++  note "This app bundle carries no CLI at Contents/Resources/sol-ghost/bin/kingmaker, so no kingmaker command was linked — the install itself is unaffected."
++fi
++fail_at commit-cli
+ # BEGIN installed-release receipt commit
+ # Last journaled move: rollback restores the prior receipt together with the prior app.
+ if [ -e "$DATA/installed-release.json" ]; then

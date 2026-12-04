@@ -1,0 +1,102 @@
+{
+  "homepage": "https://opencode.ai",
+  "id": "opencode",
+  "license": "mit",
+  "name": "OpenCode",
+  "note": "STAGED 2026-11-14 (linux-x64, linux-arm64, macos-arm64, windows-x64) from the official OpenCode v1.19.5 upstream CLI release assets (github.com/anomalyco/opencode/releases/tag/v1.19.5, published 2026-10-28). Every download was verified against the digest in the vendor's own release record before repack: opencode-linux-x64.tar.gz sha256 588310a336fa3b9df36b3f0225b26f679d453efaad0cf3d66c3651ef3ec1647a, opencode-linux-arm64.tar.gz sha256 fae5be262d693b7c5e562856cc473e59e741772936db0c0600ac0d5ed5bd088b, opencode-darwin-arm64.zip sha256 c1c9e62521192192ef4c3ed1355ada2144055bddb61682217e997b03c55203c1, opencode-windows-x64.zip sha256 09a6e693157f0887e504f2cf4357a8cbddc5ead5d0dffb9a269dcc47c48640f5. Only the CLI assets are carried \u2014 the desktop app builds are not the tool the conductor runs. REPACK LAYOUT: none needed \u2014 each upstream archive carries exactly one bare binary at its root (opencode / opencode.exe), which is where the catalog's bin fields point; the library zips hold that binary byte-preserved (each binary's SHA-256 re-verified inside the finished zip) plus the upstream LICENSE (MIT, Copyright (c) 2025 opencode \u2014 read from the v1.19.5 tag). Each zip is under PART_BYTES (1,900,000,000), so planParts yields exactly one part per platform (.part-aa, byte-identical to the zip). Upstream also ships baseline (pre-AVX2) and musl variants; the platform key carries one payload, so the primary glibc builds are staged \u2014 stage a baseline variant under the same key if a pre-AVX2 node joins. MACOS-X64 and WINDOWS-ARM64 are DECLARED-NOT-STAGED: the vendor assets exist (opencode-darwin-x64.zip, opencode-windows-arm64.zip) and the identical repack stages them on demand. Payloads are staged LOCALLY (opencode-brain-library-2026-11-14/payload/) until the owner uploads the parts to ronininc/weights releases tagged opencode-1.19.5-<platform> and the landed assets verify against these pins. Conducted via catalog/methods/opencode-code-task.method.md (headless `opencode run`).",
+  "platforms": {
+    "linux-arm64": {
+      "archive": "opencode-1.19.5-linux-arm64.zip",
+      "bin": "opencode",
+      "format": "zip",
+      "parts": [
+        {
+          "name": "opencode-1.19.5-linux-arm64.zip.part-aa",
+          "sha256": "e8d09cb9808b177cd026b20082aacfcaa1a6c85f431c22f91055e95e89bc1814",
+          "size": 78471431
+        }
+      ],
+      "payloadStatus": "staged",
+      "release": "opencode-1.19.5-linux-arm64",
+      "sha256": "e8d09cb9808b177cd026b20082aacfcaa1a6c85f431c22f91055e95e89bc1814",
+      "size": 78471431
+    },
+    "linux-x64": {
+      "archive": "opencode-1.19.5-linux-x64.zip",
+      "bin": "opencode",
+      "format": "zip",
+      "parts": [
+        {
+          "name": "opencode-1.19.5-linux-x64.zip.part-aa",
+          "sha256": "66601f47909a1e08ca7c59db8cb9d6a5e3c85cf892d6c185d9d058fdd28331f5",
+          "size": 79621983
+        }
+      ],
+      "payloadStatus": "staged",
+      "release": "opencode-1.19.5-linux-x64",
+      "sha256": "66601f47909a1e08ca7c59db8cb9d6a5e3c85cf892d6c185d9d058fdd28331f5",
+      "size": 79621983
+    },
+    "macos-arm64": {
+      "archive": "opencode-1.19.5-macos-arm64.zip",
+      "bin": "opencode",
+      "format": "zip",
+      "parts": [
+        {
+          "name": "opencode-1.19.5-macos-arm64.zip.part-aa",
+          "sha256": "83fdcb03dd0a310db4e8a3b2547514c1859cbb3a230fbc6a368759fd66f3fe75",
+          "size": 64240911
+        }
+      ],
+      "payloadStatus": "staged",
+      "release": "opencode-1.19.5-macos-arm64",
+      "sha256": "83fdcb03dd0a310db4e8a3b2547514c1859cbb3a230fbc6a368759fd66f3fe75",
+      "size": 64240911
+    },
+    "macos-x64": {
+      "archive": "opencode-1.19.5-macos-x64.zip",
+      "bin": "opencode",
+      "format": "zip",
+      "parts": [],
+      "payloadStatus": "declared-not-staged",
+      "release": "opencode-1.19.5-macos-x64",
+      "sha256": null,
+      "size": null
+    },
+    "windows-arm64": {
+      "archive": "opencode-1.19.5-windows-arm64.zip",
+      "bin": "opencode.exe",
+      "format": "zip",
+      "parts": [],
+      "payloadStatus": "declared-not-staged",
+      "release": "opencode-1.19.5-windows-arm64",
+      "sha256": null,
+      "size": null
+    },
+    "windows-x64": {
+      "archive": "opencode-1.19.5-windows-x64.zip",
+      "bin": "opencode.exe",
+      "format": "zip",
+      "parts": [
+        {
+          "name": "opencode-1.19.5-windows-x64.zip.part-aa",
+          "sha256": "cf097a6461dde31346a38a9a6becbae4217436bb4794cf85935929a9ff62bf95",
+          "size": 80115738
+        }
+      ],
+      "payloadStatus": "staged",
+      "release": "opencode-1.19.5-windows-x64",
+      "sha256": "cf097a6461dde31346a38a9a6becbae4217436bb4794cf85935929a9ff62bf95",
+      "size": 80115738
+    }
+  },
+  "provides": [
+    "opencode"
+  ],
+  "quality": {
+    "basis": "The fleet's designated local coding harness (MIT, anomalyco/opencode). Pinned to the vendor's current release v1.19.5 with every staged payload digest-verified against the vendor's own release record and the binary bytes re-verified inside the repack; the wiring build (2026-11-14) ran the staged linux-x64 binary headless on a real code task through the method conductor and kept the receipts.",
+    "score": 88,
+    "tier": "vetted"
+  },
+  "version": "1.19.5"
+}
