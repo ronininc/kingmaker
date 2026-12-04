@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "label": "ext-peer",
+  "created": "2026-10-25T09:29:51.698Z",
+  "seal_pub": "maDSiteaIluGTaXTnqQ9HzPnZB4PLLsEv_nwL4H7pmc",
+  "seal_priv": "qLIvWxu7nzav1hJFz0vD_ZT1tneHq2xF9AY8eF5w3Go",
+  "sign_pub": "EWpkWIiTTTpQ-q2hMNztMiuMd0_HE7hK5ODyyfHid4c",
+  "sign_priv": "kmJidWwzw3AjVHoTWbDXPSavcI5FkGZoDRIdRYJSw18"
+}

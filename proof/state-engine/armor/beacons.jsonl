@@ -1,0 +1,4 @@
+{"at":"2026-10-25T17:11:12.605Z","kind":"beacon","event":"return-unknown-canary","canary":"canary-never-sent","purpose":"proof","detail":"response names a request this install never sent"}
+{"at":"2026-10-25T17:11:12.606Z","kind":"beacon","event":"return-replay","canary":"15d4faee-b6e6-49c1-8d82-1e0bb7954cf5","purpose":"proof","detail":"this request was already answered once"}
+{"at":"2026-10-25T17:11:13.160Z","kind":"beacon","event":"egress-refused-unenrolled","mode":"refused","purpose":"gather","target":"https://api.anthropic.com/v1/messages","detail":"native policy: target-not-enrolled"}
+{"at":"2026-10-25T17:11:13.523Z","kind":"beacon","event":"kernel-egress-unaccounted","host":"203.0.113.99","port":null,"detail":"observed connect with no armor egress record — crossed the boundary without the wrap"}

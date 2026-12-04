@@ -32,7 +32,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as armor from '../../scripture-armor/armor.mjs';
-import { readProvenance, recordBeacon, identityDir } from '../../lib/armor-native.mjs';
+import { readProvenance, recordBeacon, identityDir } from '../../engine/lib/armor-native.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sha256Hex = (buf) => createHash('sha256').update(buf).digest('hex');

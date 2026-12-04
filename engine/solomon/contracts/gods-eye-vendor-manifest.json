@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "solomon-gods-eye-vendor-manifest-v1",
+  "upstream": {
+    "repository": "https://github.com/bilawalsidhu/gods-eye-view",
+    "revision": "880a672b5e16ad3e41d318801d3a5203f9201923",
+    "license": "MIT (code only)"
+  },
+  "checkoutRoot": "vendor/gods-eye",
+  "note": "Bulky vendored tree is gitignored; reproduce with `node scripts/vendor-gods-eye.mjs`. Only this manifest + the tool schema are committed.",
+  "scrub": {
+    "boundary": "personal-program / commercial-output — see server/src/runtime/gods-eye-provider.ts",
+    "excluded": [
+      {
+        "path": "src/data/local_data/telegeography_submarine_cables/",
+        "reason": "CC BY-NC-SA 3.0 (NonCommercial) — not vendored; sovereign OSM cable layer replaces it."
+      },
+      {
+        "path": "src/voice/gevRealtime.js",
+        "reason": "OpenAI Realtime voice transport — an attached untrusted brain Solomon does not adopt; only the tool schema is kept."
+      }
+    ],
+    "kept": [
+      {
+        "path": "src/voice/gevActions.js",
+        "reason": "The intent→verb tool schema, rehosted on Solomon's local voice spine."
+      }
+    ]
+  },
+  "vendoredFiles": [
+    {
+      "path": "LICENSE",
+      "bytes": 2713,
+      "sha256": "ffebc8bb68c9a25c164d4182837b32f25ab4d05db866c149a7358f0521523171"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1622,
+      "sha256": "e4479b9ec5627399d22500fe465ff342807aa13660092ade278d5df68c376733"
+    },
+    {
+      "path": "src/voice/gevActions.js",
+      "bytes": 135710,
+      "sha256": "ba76ffe7c6498e48557a4802626695b941cc87c4d45834222728dc57745462a4"
+    },
+    {
+      "path": "src/cameraVerbs.js",
+      "bytes": 55387,
+      "sha256": "4ae7b792df3556cee77631c731f4745a81659c76c369ea28ab4349788633eb1d"
+    },
+    {
+      "path": "src/annotations/annotationEngine.js",
+      "bytes": 51048,
+      "sha256": "b0c885288481abb266f0d73bbc2bfe322001fde4b78d9ab1824039901cfdf9d8"
+    },
+    {
+      "path": "src/scenes/director.js",
+      "bytes": 52474,
+      "sha256": "2c608cc34afc4fdaf02bb3e09f3c2a3ac6733317dc59a66f92c83de162a82304"
+    },
+    {
+      "path": "src/data/manager.js",
+      "bytes": 90326,
+      "sha256": "290949b2cf7d7c55d849f1a3fd2b96ee023989d91a40587c4e05d583a2061068"
+    },
+    {
+      "path": "src/data/dataCredits.js",
+      "bytes": 9359,
+      "sha256": "28aaeba4eb767e56f3fce80416b9b804b7ab8537a25c14ee14ce503dfb72d679"
+    },
+    {
+      "path": "src/hud.js",
+      "bytes": 34094,
+      "sha256": "67939317876a5694b6fd01562db63a9f3b2ddfe3e00a4c32499e3cfd18d2e187"
+    }
+  ],
+  "voiceToolVerbCount": 28
+}

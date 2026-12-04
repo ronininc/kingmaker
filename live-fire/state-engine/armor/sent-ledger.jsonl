@@ -1,0 +1,4 @@
+{"canary":"196e0bee-bb6e-4738-ae8b-ba9ca752e437","purpose":"live-fire-zen","peer":"30b3cd27be013e1ef35c1438ddcab7b2b559b7d7f32cf6517f2b282fce575fdd","at":"2026-10-25T09:29:51.730Z","answered":true,"answered_at":"2026-10-25T09:29:53.736Z"}
+{"canary":"a38bb59c-f3b5-4480-8d1d-957a148eb145","purpose":"live-fire-post","peer":"30b3cd27be013e1ef35c1438ddcab7b2b559b7d7f32cf6517f2b282fce575fdd","at":"2026-10-25T09:29:53.740Z","answered":true,"answered_at":"2026-10-25T09:29:54.984Z"}
+{"canary":"168c3aa3-35af-4902-884d-a067d98bc207","purpose":"live-fire-headers","peer":"30b3cd27be013e1ef35c1438ddcab7b2b559b7d7f32cf6517f2b282fce575fdd","at":"2026-10-25T09:29:54.988Z","answered":true,"answered_at":"2026-10-25T09:29:55.096Z"}
+{"canary":"f6d01b98-85c4-4fe8-aa43-ddecdb4e779d","purpose":"live-fire-package","peer":"6ae2a0731248fd5de1d0a7200d7c63e811ad132fdf5f770ae1fc7ed3a128cea4","at":"2026-10-25T09:29:55.401Z","answered":false}

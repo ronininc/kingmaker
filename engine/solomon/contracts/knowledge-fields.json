@@ -1,0 +1,133 @@
+{
+  "$comment": "Per-field knowledge nodes. Each field is one local corpus subdir (knowledge/sources/<subdir>/) that the governance-spine keyword classifier routes a question to (cross-lingually \u2014 a concept named in any language activates its field). Triggers NOMINATE the field; governance finalizes. Truth is per-claim cross-referenced synthesis, never source reputation. Corpora + licences live in docs/corpus-bootstrap-plan.md; downloader is scripts/solomon-bootstrap-corpus.mjs.",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "field": "software",
+      "subdir": "software",
+      "triggers": "\\b(code|coding|program|api|library|framework|compiler|protocol|standard|rfc|algorithm|regex|http|typescript|javascript|python|rust|golang)\\b",
+      "description": "Normative specs + language/framework docs \u2014 what the protocols and languages ARE, not what someone says they are.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "language",
+      "subdir": "language",
+      "languageEngine": true,
+      "triggers": "\\b(word|etymolog\\w*|root|meaning|translat\\w*|language|dialect|slang|cognate|linguistic|dictionary|define|origin of)\\b",
+      "description": "DECRYPTION engine \u2014 multiple cross-referenced dictionaries (multilingual senses, slang/attestations, etymology/roots/descendants). Decrypts unknown languages, slang, untranslatable text as confidence-scored HYPOTHESES.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "primary-documents",
+      "subdir": "primary-documents",
+      "triggers": "\\b(primary source|original document|treaty|constitution|charter|proclamation|transcript|manuscript|first-hand|contemporaneous)\\b",
+      "description": "Raw primary documents (Wikisource): treaties, constitutions, judgments, speeches \u2014 the record before it was summarized.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "religion",
+      "subdir": "religion",
+      "triggers": "\\b(myth\\w*|gods?|goddess\\w*|deit\\w*|pantheon|scripture|bible|quran|sutta|torah|gospel|verse|theolog\\w*|religio\\w*|doctrine|canon)\\b",
+      "description": "Multi-tradition scripture in ORIGINAL languages with variant apparatus intact \u2014 the contest is carried, not settled.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "classics",
+      "subdir": "classics",
+      "triggers": "\\b(greek|latin|homer|plato|aristotle|cicero|classical|antiquity|perseus|stephanus|bekker)\\b",
+      "description": "Perseus Greek/Latin primary text, pinnable to Stephanus/Bekker citation \u2014 re-verifiable, not paraphrased.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "law",
+      "subdir": "law",
+      "optional": true,
+      "triggers": "\\b(law|statute|regulation|cfr|usc|court|ruling|legal|constitution|liability|compliance|patent|copyright)\\b",
+      "description": "US federal law/regulation as promulgated (GovInfo), GPO-authenticated. OPTIONAL: source unconfirmed \u2014 not required for a complete library.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "economics",
+      "subdir": "economics",
+      "optional": true,
+      "triggers": "\\b(econom\\w*|gdp|inflation|market|sec filing|10-k|dividend|bls|world bank|financial|earnings)\\b",
+      "description": "Measured economic record + filed financials \u2014 the numbers before a vendor normalised them. OPTIONAL: source unconfirmed \u2014 not required for a complete library.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "history",
+      "subdir": "history",
+      "triggers": "\\b(history|historical|diplomat\\w*|frus|cable|declassif\\w*|war|treaty|empire|revolution|propagand\\w*|false flag)\\b",
+      "description": "Declassified diplomatic record (FRUS) \u2014 actual cables + NSC minutes. Backbone of the reality-sweep / attribution work.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "world-history",
+      "subdir": "world-history",
+      "triggers": "\\b(ancient|empire|dynasty|civilization|medieval|byzantine|nahuatl|persian|chronicle|colonial|conquest|shahnameh|florentine codex|twenty-four histories)\\b",
+      "description": "Global history in ORIGINAL languages (Classical Chinese, Persian, Nahuatl, Sanskrit) \u2014 each civilization's OWN account, for cross-civilizational reality-sweep. Translate-on-read.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "philosophy",
+      "subdir": "philosophy",
+      "triggers": "\\b(philosoph\\w*|ethic\\w*|epistemolog\\w*|metaphysic\\w*|logic|virtue|reason\\w*|wisdom|stoic\\w*|aristotl\\w*|plato\\w*|kant|nietzsch\\w*|confuci\\w*|dao\\w*|sanskrit)\\b",
+      "description": "Evidence engine's WISDOM base \u2014 logic/epistemology/ethics across East + West traditions (Standard Ebooks, First1KGreek, Kanripo, Sanskrit) so it REASONS, not just retrieves.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "engine-codegen",
+      "subdir": "engine-codegen",
+      "triggers": "\\b(refactor\\w*|architecture|design pattern|anti.?pattern|tech debt|code review|software engineer\\w*|cheat.?sheet|owasp|kubernetes|secure coding|clean code|test coverage)\\b",
+      "description": "CodeGen savant \u2014 engineering practice + dev human-failure patterns (AOSA, Google eng-practices, OWASP, SICP, 12factor). How code FAILS when humans write it.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "engine-titan",
+      "subdir": "engine-titan",
+      "triggers": "\\b(blender|godot|render\\w*|shader|vfx|animation|texture|mesh|gltf|vulkan|raytrac\\w*|pixel|game engine|3d|material|pbr|viewport)\\b",
+      "description": "Titan savant \u2014 per-media craft + the code\u2194pixel bridge (Blender/Godot docs+API, glTF, Vulkan, ray-tracing) so Titan can drive the render engines, not just describe them.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "engine-fabrication",
+      "subdir": "engine-fabrication",
+      "triggers": "\\b(cad|cnc|manufactur\\w*|fabricat\\w*|architect\\w*|structural|engineering|vitruvius|palladio|material\\w*|load.?bearing|failure analysis|construction|beam|truss|foundation|tolerance)\\b",
+      "description": "Fabrication savant \u2014 engineering\u2a2farchitecture tension + failure post-mortems (Vitruvius, Palladio, NIST/NTSB/CSB PD studies). Understands the tension to avoid the failure it produces.",
+      "authorityBias": "REFERENCE"
+    },
+    {
+      "field": "encyclopedia",
+      "triggers": "\\b(golden\\s+ratio|encyclopedi|geograph|capital\\s+of|continent|\\bplanet(s)?\\b|periodic\\s+table|\\belement(s)?\\b|chemistry|physics|biolog|mathematic|theorem|invent(ed|ion|or)|discover(ed|y)|\\bspecies\\b|galaxy|universe|scientific|general\\s+knowledge)\\b",
+      "authorityBias": "reference"
+    },
+    {
+      "field": "agentic-engineering",
+      "subdir": "agentic-engineering",
+      "triggers": "\\b(agent|agentic|sub-?agent|multi-?agent|orchestrat\\w*|delegat\\w*|claude code|claude agent sdk|codex|agent sdk|\\bmcp\\b|model context protocol|tool use|tool call\\w*|function call\\w*|prompt\\w*|context engineering|context window|harness|eval\\w*|guardrail\\w*|prompt injection|react agent|reflexion|reasoning model)\\b",
+      "description": "How to engineer LLM agents and drive Claude/Codex as governed subordinate brains \u2014 task packets, context engineering, prompting, tool/skill design, single- vs multi-agent, verification/evals, cost, security. Paraphrased primary sources; see docs/AGENTIC_ENGINEERING_DOCTRINE.md.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "design",
+      "subdir": "design",
+      "triggers": "\\b(graphic design|visual design|typograph\\w*|typeface|font|kerning|leading|colou?r (?:theory|palette|space)|layout|grid system|composition|hierarch\\w*|whitespace|brand(?:ing|mark)?|logo|identity system|style guide|design system|poster|editorial design|print design|cmyk|pantone|bezier|vector|raster|dpi|ux|ui design|wireframe|accessib\\w*|contrast ratio|wcag)\\b",
+      "description": "Graphic and visual design as a craft \u2014 typography, colour, layout, composition, hierarchy, brand identity, design systems, print and screen production. What the discipline holds to be true, not what a model guesses looks nice.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "game-design",
+      "subdir": "game-design",
+      "triggers": "\\b(game design|game mechanic\\w*|core loop|gameplay loop|level design|encounter design|game balanc\\w*|difficulty curve|progression system|economy design|player agency|onboarding|tutorialis\\w*|playtest\\w*|juice|game feel|narrative design|ludo\\w*|roguelike|metroidvania|rng|loot table|matchmaking|speedrun)\\b",
+      "description": "Game design as a discipline \u2014 mechanics, core loops, level and encounter design, balance and difficulty, progression and economy, player agency, game feel and playtesting. The reasoning behind why a system plays well, not a description of games.",
+      "authorityBias": "OFFICIAL"
+    },
+    {
+      "field": "realtime-graphics",
+      "subdir": "realtime-graphics",
+      "triggers": "\\b(polygon|mesh topolog\\w*|retopolog\\w*|uv (?:map|unwrap)\\w*|normal map|pbr|brdf|albedo|roughness|metalness|shader|glsl|hlsl|wgsl|webgpu|vulkan|rasteri[sz]\\w*|ray ?trac\\w*|path ?trac\\w*|global illumination|ambient occlusion|lod|draw call|vertex buffer|skeletal animation|rig(?:ging)?|blend shape|subdivision surface|denois\\w*|upscal\\w*|dlss|fsr|temporal antialias\\w*|taa)\\b",
+      "description": "Real-time and offline 3-D graphics \u2014 polygon modelling and topology, UVs, PBR materials and shading, shader languages, rasterisation and ray tracing, lighting, rigging and animation, LOD and draw-call budgets, denoising and neural upscaling. The engineering behind a rendered frame.",
+      "authorityBias": "OFFICIAL"
+    }
+  ]
+}

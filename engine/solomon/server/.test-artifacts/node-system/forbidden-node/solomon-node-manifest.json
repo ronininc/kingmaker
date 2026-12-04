@@ -1,0 +1,15 @@
+{
+  "nodeId": "decision-node",
+  "version": "1.0.0",
+  "displayName": "Decision Node",
+  "capabilities": [
+    "decision-summary"
+  ],
+  "permissions": [
+    "database"
+  ],
+  "compatibilityVersion": "1.4.0",
+  "runtimeHash": "5215327c08d60e2cda73f4bd309f9fa6e9bc8862563797f7d24ffbe33d9f63c2",
+  "priceModel": "PAID",
+  "executionKind": "decision"
+}

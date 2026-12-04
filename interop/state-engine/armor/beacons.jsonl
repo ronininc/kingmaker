@@ -1,0 +1,3 @@
+{"at":"2026-10-25T10:14:23.158Z","kind":"beacon","event":"egress-refused-unenrolled","mode":"refused","purpose":"interop-control","target":"https://httpbin.org/get","detail":"native policy: target-not-enrolled"}
+{"at":"2026-10-25T10:14:39.642Z","kind":"beacon","event":"return-replay","canary":"126264c6-205d-4805-bf40-d83a41752dfd","purpose":"interop-transit","detail":"this request was already answered once"}
+{"at":"2026-10-25T10:14:40.432Z","kind":"beacon","event":"return-unknown-canary","canary":"7aad57e6-92c9-4a22-be64-2592a9925edc","purpose":"interop-oracle","detail":"response names a request this install never sent"}

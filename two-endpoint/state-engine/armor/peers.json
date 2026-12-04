@@ -1,0 +1,20 @@
+{
+  "vmpeer": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6Ii1GME4tMXp5UmFTUm81ZnVkTGFiMFJPQlB2QVVJaGFaUWxMSVJMdTdSd0EiLCJzaWduX3B1YiI6IkRFYTZ1Q0VibWxvT1V6elhib1dSSHVXN2N5U09aWVBqc1dMV05RR3REVFkiLCJsYWJlbCI6InZtLXBlZXIifQ==",
+    "endpoint": "http://127.0.0.1:18741/"
+  },
+  "vmflow": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6Ii1GME4tMXp5UmFTUm81ZnVkTGFiMFJPQlB2QVVJaGFaUWxMSVJMdTdSd0EiLCJzaWduX3B1YiI6IkRFYTZ1Q0VibWxvT1V6elhib1dSSHVXN2N5U09aWVBqc1dMV05RR3REVFkiLCJsYWJlbCI6InZtLXBlZXIifQ==",
+    "mode": "flow",
+    "flowPort": 18742,
+    "flowHost": "127.0.0.1"
+  },
+  "vmrogue": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6Ii1GME4tMXp5UmFTUm81ZnVkTGFiMFJPQlB2QVVJaGFaUWxMSVJMdTdSd0EiLCJzaWduX3B1YiI6IkRFYTZ1Q0VibWxvT1V6elhib1dSSHVXN2N5U09aWVBqc1dMV05RR3REVFkiLCJsYWJlbCI6InZtLXBlZXIifQ==",
+    "endpoint": "http://127.0.0.1:18733/forge-match"
+  },
+  "vmrogueunknown": {
+    "block": "eyJ2IjoxLCJzZWFsX3B1YiI6Ii1GME4tMXp5UmFTUm81ZnVkTGFiMFJPQlB2QVVJaGFaUWxMSVJMdTdSd0EiLCJzaWduX3B1YiI6IkRFYTZ1Q0VibWxvT1V6elhib1dSSHVXN2N5U09aWVBqc1dMV05RR3REVFkiLCJsYWJlbCI6InZtLXBlZXIifQ==",
+    "endpoint": "http://127.0.0.1:18733/forge-unknown"
+  }
+}

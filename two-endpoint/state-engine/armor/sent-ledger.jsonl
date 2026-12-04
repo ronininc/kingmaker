@@ -1,0 +1,3 @@
+{"canary":"64d92199-3762-4737-bc5c-aab4774f03a7","purpose":"two-endpoint-package","peer":"3a4977ba983e4c038c5fa9639af2ae22ee9e731ed970a0cb20f8bbe10e277bdf","at":"2026-10-25T10:22:55.001Z","answered":true,"answered_at":"2026-10-25T10:22:55.964Z"}
+{"canary":"116615ba-69c1-4f2c-964b-d7c87a810909","purpose":"forge-probe","peer":"3a4977ba983e4c038c5fa9639af2ae22ee9e731ed970a0cb20f8bbe10e277bdf","at":"2026-10-25T10:22:56.634Z","answered":false}
+{"canary":"9d8db47a-0a95-46d4-adb4-10037d7a0111","purpose":"forge-probe-unknown","peer":"3a4977ba983e4c038c5fa9639af2ae22ee9e731ed970a0cb20f8bbe10e277bdf","at":"2026-10-25T10:22:57.526Z","answered":false}

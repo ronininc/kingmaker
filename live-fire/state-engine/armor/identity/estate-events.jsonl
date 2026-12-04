@@ -1,0 +1,1 @@
+{"ts":"2026-10-25T09:29:55.776Z","at":"2026-10-25T09:29:55.775Z","kind":"beacon","event":"egress-refused-unenrolled","mode":"refused","purpose":"live-fire-control","target":"https://api.github.com/zen","detail":"native policy: target-not-enrolled"}

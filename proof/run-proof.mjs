@@ -1,273 +1,277 @@
-// proof/run-proof.mjs — the 10M token proof runner: executes a workload plan (proof/workload.mjs)
-// through the tree's real seams, meters every stage, and renders the verdict against the
-// 200 tok/s target with the arithmetic shown.
+// proof/run-proof.mjs — the armor-native integration proof.
 //
-// Seams, all real exports of this tree:
-//   reflex stages → lib/decision-router.mjs DecisionRouter (Ollama /v1/systemone), the same
-//                   router the reflex layer and the pre-warm use;
-//   read/write    → Ollama /api/generate through an injectable transport (proof/transport.mjs);
-//   metering      → lib/token-meter.mjs meter() conventions: counts from the provider's own
-//                   report (prompt_eval_count / eval_count), lane + kind + model on every call.
-//                   Reflex calls carry no provider token report, so they are metered with the
-//                   payload estimate and their stages say countSource 'payload-estimate'.
+// Runs the REAL engine modules and the REAL armor library, in the
+// built tree's own layout (engine/ beside scripture-armor/), against
+// local harness endpoints standing in for the fleet front door, an
+// estate relay, a public API, and a flow peer. A TCP tap sits on the
+// fleet and relay legs: the capture files are what an observer of
+// the wire would see, and the assertions read them exactly that way.
 //
-// The verdict's honesty rule (same doctrine as the cold-start bench): PROVEN requires every
-// stage REAL and sustained ≥ target. Any simulated stage ⇒ UNMEASURED, however fast the fake
-// was — the report then lists exactly what the Mac run needs. A real run under target ⇒ FAILED.
+// Transport substitution, stated once and plainly: the fleet config
+// requires an https:// URL (production front doors are HTTPS
+// workers). The harness door is a loopback HTTP server, so the
+// engine's fetchImpl rewrites https://127.0.0.1:<tap> to http for the
+// last loopback hop only. The armor wrap being proven is identical
+// either way; TLS to a production door is orthogonal to it, and the
+// relay leg uses the same substitution for its last hop to the stub.
+//
+// Exit 0 only if every assertion passes. Output is the evidence.
 
+import fs from 'node:fs';
+import net from 'node:net';
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { DecisionRouter } from '../lib/decision-router.mjs';
-import { reflexPrewarmModel } from '../lib/model-warm.mjs';
-import { meter as treeMeter } from '../lib/token-meter.mjs';
-import { assembleReport, TARGET_TOK_S } from './report-schema.mjs';
-import { scheduledWallMs, createSimulatedSystemOneFetch } from './transport.mjs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const round1 = (n) => Math.round(n * 10) / 10;
+import * as native from '../engine/lib/armor-native.mjs';
+import { createArmorEgress } from '../engine/lib/armor-egress.mjs';
+import { fleetTransport, installSecret } from '../engine/lib/fleet-transport.mjs';
+import * as bridge from '../surface/kernel/armor-bridge.mjs';
+import * as armorLib from '../scripture-armor/armor.mjs';
+import { Flow } from '../scripture-armor/refit-net.mjs';
+import { startFleetHost } from './fleet-host.mjs';
+import { startRelay, startApiStub, API_MARKER } from './relay.mjs';
+import { startTap, readCapture } from './tap.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const P = {
+  host: 18711, tapFleet: 18712, stub: 18713, relay: 18714, tapRelay: 18715, flow: 18716, tapLegacy: 18722,
+};
+const S = {
+  engine: join(here, 'state-engine'), host: join(here, 'state-host'),
+  relay: join(here, 'state-relay'), flowpeer: join(here, 'state-flowpeer'),
+  legacy: join(here, 'state-engine-legacy'), kernel: join(here, 'state-kernel'),
+};
+for (const d of Object.values(S)) fs.rmSync(d, { recursive: true, force: true });
+
+const results = [];
+function check(label, cond, detail = '') {
+  results.push({ label, ok: !!cond, detail });
+  console.log(`${cond ? 'PASS' : 'FAIL'} — ${label}${detail ? ` :: ${detail}` : ''}`);
+}
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Pure: the verdict. Statuses: proven | failed | unmeasured | aborted. The arithmetic string
- *  is part of the verdict — a claim without its numbers is not a proof. */
-export function verdictFor({ mode, totals, targetTokS = TARGET_TOK_S, totalTokens, aborted = false }) {
-  const sustained = totals?.sustainedTokS ?? null;
-  const arith = sustained === null
-    ? 'no tokens over no wall time — nothing to divide'
-    : `${round1(sustained)} tok/s = ${totals.tokens.toLocaleString('en-US')} tokens / ${(totals.wallMs / 1000).toFixed(1)} s of stage wall`;
-  if (aborted) return { status: 'aborted', targetTokS, sustainedTokS: sustained, arithmetic: `${arith} — the run was stopped before finishing; no target claim`, reason: 'stopped by the operator' };
-  if (mode !== 'real') {
-    return { status: 'unmeasured', targetTokS, sustainedTokS: sustained, arithmetic: `${arith} — but ${mode === 'mixed' ? 'some stages were simulated' : 'every stage was simulated'}`, reason: 'harness proven, target unmeasured — the Mac run is owed (see macRun)' };
-  }
-  if (sustained !== null && sustained >= targetTokS) {
-    return { status: 'proven', targetTokS, sustainedTokS: sustained, arithmetic: `${arith} ≥ target ${targetTokS} tok/s, all stages REAL`, reason: null };
-  }
-  return { status: 'failed', targetTokS, sustainedTokS: sustained, arithmetic: `${arith} < target ${targetTokS} tok/s with all stages REAL`, reason: 'the target was missed on real measurement' };
-}
+// ---------------------------------------------------------------- setup
+native.ensureIdentity(S.engine, 'kingmaker-engine');
+const engineBlock = native.publicBlockOf(S.engine);
+const hostId = native.ensureIdentity(S.host, 'fleet-host');
+const relayId = native.ensureIdentity(S.relay, 'estate-relay');
+const flowId = native.ensureIdentity(S.flowpeer, 'flow-peer');
+const hostBlock = armorLib.publicBlock(hostId);
+const relayBlock = armorLib.publicBlock(relayId);
+const flowBlock = armorLib.publicBlock(flowId);
+check('setup: identities created and public blocks parse', (() => {
+  try { armorLib.parsePublicBlock(engineBlock); armorLib.parsePublicBlock(hostBlock); return true; } catch { return false; }
+})());
 
-/** Pure: what the Mac run needs, sized from the plan — including the honest duration math at
- *  target (10,000,000 / 200 = 50,000 s ≈ 13.9 h) and the 1M smoke run to do first. */
-export function macRunRequirements({ totalTokens, targetTokS = TARGET_TOK_S, models, baseUrl = 'http://127.0.0.1:11434' }) {
-  const seconds = totalTokens / targetTokS;
-  return {
-    baseUrl,
-    modelsToPull: [...new Set(Object.values(models).filter(Boolean))],
-    corpus: 'point --corpus at the brain-library / knowledge text directory for the real run; omit it and the seeded synthetic corpus stands in (labeled in the report)',
-    expectedSecondsAtTarget: Math.round(seconds),
-    expectedHoursAtTarget: round1(seconds / 3600),
-    smokeFirst: {
-      tokens: 1_000_000,
-      expectedMinutesAtTarget: round1(1_000_000 / targetTokS / 60),
-      command: `node scripts/run-10m-proof.mjs --tokens 1000000 --base-url ${baseUrl}`,
-    },
-    fullCommand: `node scripts/run-10m-proof.mjs --tokens ${totalTokens} --base-url ${baseUrl} --state proof-run-state.json --out proof-out`,
-    notes: [
-      'warm the seats first (--warm) so no stage pays a cold model load inside the measurement',
-      'run it on the plugged-in 8 GB M3 with the disk headroom the lean install leaves; stage walls are summed, so an interrupted run resumes with --resume instead of restarting',
-    ],
-  };
-}
+native.savePeers(S.engine, {
+  'estate-relay': { block: relayBlock, endpoint: `http://127.0.0.1:${P.tapRelay}/` },
+  flowpeer: { block: flowBlock, mode: 'flow', flowPort: P.flow, flowHost: '127.0.0.1' },
+});
 
-async function pool(items, width, fn) {
-  const results = new Array(items.length);
-  let next = 0;
-  const workers = Array.from({ length: Math.max(1, Math.min(width, items.length || 1)) }, async () => {
-    while (next < items.length) { const i = next; next += 1; results[i] = await fn(items[i], i); }
-  });
-  await Promise.all(workers);
-  return results;
-}
+const host = await startFleetHost({ state: S.host, engineBlock, port: P.host });
+await startTap({ listenPort: P.tapFleet, targetPort: P.host, captureBase: join(here, 'capture-fleet') });
+await startTap({ listenPort: P.tapLegacy, targetPort: P.host, captureBase: join(here, 'capture-legacy') });
+await startApiStub({ port: P.stub });
+await startRelay({
+  state: S.relay, engineBlock, port: P.relay,
+  fetchImpl: (url, opts) => fetch(String(url).replace('https://api.example.test', `http://127.0.0.1:${P.stub}`), opts),
+});
+await startTap({ listenPort: P.tapRelay, targetPort: P.relay, captureBase: join(here, 'capture-relay') });
 
-// The proof's reflex seat is the decision router's OWN pick — the same model the pre-warm loads
-// (reflexPrewarmModel is DecisionRouter.pickDecisionModel by definition), identical on every
-// device. There is no device class to consult: the metered-doctrine rework retired the fit table.
-const defaultReflexModel = () => reflexPrewarmModel();
+// ------------------------------------------------- B: fleet, wrapped
+const MARKER = 'PLAINTEXT-MARKER-7f3d9c';
+const HASH = sha256('proof-manifest-contents');
+const packet = {
+  installationId: 'inst-proof-1', packetId: 'pkt-proof-1', kind: 'fleet-learning',
+  payload: { marker: MARKER, manifestSha256: HASH, note: 'operational knowledge, personal data stays local' },
+};
+const fleetEnv = {
+  KINGMAKER_FLEET_URL: `https://127.0.0.1:${P.tapFleet}`,
+  KINGMAKER_FLEET_KEY: host.publicKeyPem,
+  KINGMAKER_FLEET_ARMOR_PEER: hostBlock,
+};
+const loopbackFetch = (tapPort) => (url, opts) =>
+  fetch(String(url).replace(`https://127.0.0.1:${tapPort}`, `http://127.0.0.1:${tapPort}`), opts);
 
-/**
- * Run a plan. Options:
- *   plan          buildPlan() output (required)
- *   transport     proof transport for read/write (required) — .kind labels every such stage
- *   reflex        { model?, baseUrl?, fetchImpl?, simulated? } — a real DecisionRouter is built
- *                 from it; simulated:true swaps in the simulated System One fetch
- *   models        { read, write } Ollama tags for the generative lanes
- *   concurrency   pool width for calls inside a stage (default 4)
- *   now           clock (default performance.now) — tests inject a manual clock
- *   meterSink     (default lib/token-meter.mjs meter) — called once per model call
- *   completedStages  stage rows from an earlier partial report, to resume past
- *   signal        AbortSignal — checked between stages; a stop yields an 'aborted' report
- *   onProgress    ({type, ...}) => void — stage-start / stage-done / done events for the CLI
- *   targetTokS    the target line (default 200)
- */
-export async function runProof({
-  plan,
-  transport,
-  reflex = {},
-  models = {},
-  concurrency = 4,
-  now = () => performance.now(),
-  meterSink = treeMeter,
-  completedStages = [],
-  signal = null,
-  onProgress = () => {},
-  targetTokS = TARGET_TOK_S,
-} = {}) {
-  if (!plan?.stages?.length) throw new Error('run-proof: a workload plan with stages is required');
-  if (!transport || typeof transport.generate !== 'function') throw new Error('run-proof: a transport with generate() is required');
+const fleet = fleetTransport({ state: S.engine, env: fleetEnv, fetchImpl: loopbackFetch(P.tapFleet) });
+const sent = await fleet.send(packet);
+check('B1 fleet contribute through the wrap completes', sent.ok === true && sent.armored === true, JSON.stringify(sent).slice(0, 160));
+check('B2 signed fleet receipt verified THROUGH the wrap', sent.receipt?.accepted === true);
+const forgot = await fleet.forgetRemote('inst-proof-1');
+check('B3 fleet forget through the wrap completes', forgot.ok === true && forgot.armored === true);
+await sleep(300);
+const capF = readCapture(join(here, 'capture-fleet'), '.c2s');
+check('B4 wire shows Scripture Armor packages', capF.includes('SCRIPTURE-ARMOR v3'));
+check('B5 wire does NOT show the packet plaintext marker', !capF.includes(MARKER));
+check('B6 wire does NOT show the transmitted hash in the clear', !capF.includes(HASH));
+check('B7 wire does NOT show the install proof secret', !capF.includes(installSecret(S.engine)));
+check('B8 wire body is glyph armor (PUA / Linear A / Cuneiform ranges)', [...capF].some((ch) => {
+  const cp = ch.codePointAt(0);
+  return (cp >= 0xE000 && cp <= 0xE07F) || (cp >= 0x10600 && cp <= 0x1063F) || (cp >= 0x12000 && cp <= 0x1203F);
+}));
+const provAfterFleet = native.readProvenance(S.engine);
+const fleetProv = provAfterFleet.find((r) => r.kind === 'egress' && r.purpose === 'fleet-contribute');
+check('B9 provenance: fleet leg recorded, answered by the host identity, return-matched',
+  !!fleetProv && fleetProv.mode === 'package' && fleetProv.return_match === true && fleetProv.answered_by_sign_fp === hostId.signFp,
+  fleetProv ? `answered_by=${fleetProv.answered_by_sign_fp}` : 'no record');
 
-  const reflexModel = reflex.model ?? defaultReflexModel();
-  const simReflex = reflex.simulated ? createSimulatedSystemOneFetch({ rates: reflex.rates }) : null;
-  const router = new DecisionRouter({
-    model: reflexModel,
-    baseUrl: reflex.baseUrl ?? 'http://127.0.0.1:11434',
-    fetchImpl: simReflex ? simReflex.fetchImpl : reflex.fetchImpl,
-    ...(reflex.calibration ? { calibration: reflex.calibration } : {}),
-  });
-  const readModel = models.read ?? 'proof-reader';
-  const writeModel = models.write ?? readModel;
-  const safeMeter = (j, opts) => { try { meterSink(j, opts); } catch { /* metering never breaks a run */ } };
+// ------------------------------------------------- C: legacy control
+const legacyEnv = { KINGMAKER_FLEET_URL: `https://127.0.0.1:${P.tapLegacy}`, KINGMAKER_FLEET_KEY: host.publicKeyPem };
+const legacy = fleetTransport({ state: S.legacy, env: legacyEnv, fetchImpl: loopbackFetch(P.tapLegacy) });
+const legacySent = await legacy.send(packet);
+await sleep(300);
+const capL = readCapture(join(here, 'capture-legacy'), '.c2s');
+check('C1 legacy (unenrolled) contribute still works — compatibility kept', legacySent.ok === true);
+check('C2 CONTROL: legacy wire DOES show the plaintext marker (the wrap is the difference)', capL.includes(MARKER));
 
-  const done = new Map(completedStages.map((s) => [s.id, s]));
-  const startedRealMs = Date.now();
-  const rows = [];
-  const outcomeKinds = {};
-  let decisions = 0, artifacts = 0, errors = 0;
+// --------------------------------------- D: return-match negatives
+const forged = await native.wrapEgress(S.host, Buffer.from(JSON.stringify({ in_reply_to: 'canary-never-sent', receipt: null }), 'utf8'), engineBlock, { purpose: 'proof-forged' });
+const openedForged = native.openInbound(S.engine, forged.text, { expectSenderSignFp: hostId.signFp });
+const forgedDoc = JSON.parse(openedForged.plaintext.toString('utf8'));
+const m1 = native.matchReturn(S.engine, forgedDoc.in_reply_to, { purpose: 'proof' });
+check('D1 response naming a never-sent canary is refused as a beacon', m1.ok === false && m1.error === 'return-unknown-canary');
+const realCanary = fleetProv?.canary;
+const m2 = native.matchReturn(S.engine, realCanary, { purpose: 'proof' });
+check('D2 a second answer to an answered request is refused as replay', m2.ok === false && m2.error === 'return-replay');
+check('D3 both refusals are in the beacon record', native.readBeacons(S.engine).filter((b) => b.event?.startsWith('return-')).length >= 2);
 
-  const runGenerativeStage = async (stage) => {
-    const model = stage.lane === 'write' ? writeModel : readModel;
-    const t0 = now();
-    const results = await pool(stage.calls, concurrency, async (call) => {
-      const raw0 = now();
-      const r = await transport.generate({ model, prompt: call.prompt, genTokens: call.plannedGenTokens });
-      safeMeter(r.raw ?? { prompt_eval_count: r.promptTokens, eval_count: r.generatedTokens, model }, { lane: `proof-${stage.lane}`, kind: 'turn', model });
-      artifacts += 1;
-      return { ...r, rawMs: now() - raw0 };
+// ------------------------------------------------- E: flow leg
+function startFlowEcho({ state, port }) {
+  const me = armorLib.loadIdentity(native.identityDir(state));
+  const server = net.createServer((conn) => {
+    let buf = ''; let flow = null;
+    conn.on('data', (chunk) => {
+      buf += chunk.toString('utf8'); let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx); buf = buf.slice(idx + 1);
+        if (!line.trim()) continue;
+        let msg; try { msg = JSON.parse(line); } catch { conn.destroy(); return; }
+        if (!flow) {
+          flow = new Flow(me, msg.from_sign_fp, {});
+          const acc = flow.acceptHello(msg);
+          if (!acc.ok) { conn.destroy(); return; }
+          conn.write(JSON.stringify(flow.hello()) + '\n'); continue;
+        }
+        if (msg.receipt_request) { conn.write(JSON.stringify({ receipt: flow.receipt() }) + '\n'); continue; }
+        const r = flow.receive(msg);
+        if (!r.ok) { conn.destroy(); return; }
+        const s = flow.send(Buffer.concat([Buffer.from('echo:'), r.plaintext]));
+        if (s.ok) conn.write(JSON.stringify(s.frame) + '\n');
+      }
     });
-    const wallMs = transport.kind === 'simulated'
-      ? scheduledWallMs(results.map((r) => r.durationMs ?? r.rawMs), concurrency)
-      : now() - t0;
-    const promptTokens = results.reduce((s, r) => s + r.promptTokens, 0);
-    const generatedTokens = results.reduce((s, r) => s + r.generatedTokens, 0);
-    const wall = Math.round(wallMs);
-    return {
-      row: {
-        id: stage.id, lane: stage.lane, model, kind: stage.lane, calls: results.length,
-        tokens: promptTokens + generatedTokens, promptTokens, generatedTokens,
-        wallMs: wall, tokS: wall > 0 ? ((promptTokens + generatedTokens) * 1000) / wall : null,
-        measured: transport.kind === 'real' ? 'real' : 'simulated',
-        countSource: transport.kind === 'real' ? 'provider' : 'payload-estimate',
-        source: transport.kind === 'real'
-          ? `ollama /api/generate · ${model} · provider-reported counts`
-          : `counting transport · ${plan.estimator} · simulated`,
-        error: null,
-      },
-    };
-  };
-
-  const runReflexStage = async (stage) => {
-    const t0 = now();
-    const results = await pool(stage.calls, concurrency, async (call) => {
-      const raw0 = now();
-      const outcomes = await router.decide({ state: call.state, questions: call.questions });
-      const answered = outcomes.filter((o) => o.kind !== 'transport-failed');
-      for (const o of answered) { outcomeKinds[o.kind] = (outcomeKinds[o.kind] ?? 0) + 1; }
-      decisions += answered.length;
-      if (answered.length < outcomes.length) errors += 1;
-      safeMeter({ prompt_eval_count: call.plannedPromptTokens, eval_count: answered.length, model: reflexModel }, { lane: 'proof-reflex', kind: 'router', model: reflexModel });
-      return { promptTokens: call.plannedPromptTokens, generatedTokens: answered.length, rawMs: now() - raw0 };
-    });
-    const wallMs = simReflex
-      ? scheduledWallMs(simReflex.takeDurations(), concurrency)
-      : now() - t0;
-    const promptTokens = results.reduce((s, r) => s + r.promptTokens, 0);
-    const generatedTokens = results.reduce((s, r) => s + r.generatedTokens, 0);
-    const wall = Math.round(wallMs);
-    return {
-      row: {
-        id: stage.id, lane: 'reflex', model: reflexModel, kind: 'reflex', calls: results.length,
-        tokens: promptTokens + generatedTokens, promptTokens, generatedTokens,
-        wallMs: wall, tokS: wall > 0 ? ((promptTokens + generatedTokens) * 1000) / wall : null,
-        measured: simReflex ? 'simulated' : 'real',
-        countSource: 'payload-estimate',
-        source: simReflex
-          ? `simulated systemone fetch · ${reflexModel} · payload-estimate counts · simulated`
-          : `ollama /v1/systemone · ${reflexModel} · payload-estimate counts`,
-        error: null,
-      },
-    };
-  };
-
-  let aborted = false;
-  for (const [index, stage] of plan.stages.entries()) {
-    if (done.has(stage.id)) { rows.push(done.get(stage.id)); continue; }
-    if (signal?.aborted) { aborted = true; break; }
-    onProgress({ type: 'stage-start', stage: stage.id, lane: stage.lane, index, totalStages: plan.stages.length });
-    const { row } = stage.lane === 'reflex' ? await runReflexStage(stage) : await runGenerativeStage(stage);
-    rows.push(row);
-    const cumulative = rows.reduce((s, r) => s + r.tokens, 0);
-    const wallSoFar = rows.reduce((s, r) => s + r.wallMs, 0);
-    onProgress({ type: 'stage-done', stage: row.id, lane: row.lane, row, tokens: row.tokens, cumulativeTokens: cumulative, sustainedTokS: wallSoFar > 0 ? (cumulative * 1000) / wallSoFar : null, index, totalStages: plan.stages.length });
-  }
-
-  const wallMs = rows.reduce((s, r) => s + r.wallMs, 0);
-  const mode = rows.every((r) => r.measured === 'real') ? 'real' : rows.every((r) => r.measured === 'simulated') ? 'simulated' : 'mixed';
-  const totalsPreview = { tokens: rows.reduce((s, r) => s + r.tokens, 0), wallMs, sustainedTokS: wallMs > 0 ? (rows.reduce((s, r) => s + r.tokens, 0) * 1000) / wallMs : null };
-  const verdict = verdictFor({ mode, totals: totalsPreview, targetTokS, totalTokens: plan.totalTokens, aborted });
-  const perMillion = totalsPreview.tokens > 0
-    ? { decisions: round1(decisions / (totalsPreview.tokens / 1e6)), artifacts: round1(artifacts / (totalsPreview.tokens / 1e6)) }
-    : { decisions: 0, artifacts: 0 };
-  const report = assembleReport({
-    target: { totalTokens: plan.totalTokens, sustainedTokS: targetTokS },
-    mode,
-    startedAt: new Date(startedRealMs).toISOString(),
-    finishedAt: new Date(Date.now()).toISOString(),
-    wallMs,
-    stages: rows,
-    outcomes: { decisions, decisionsByKind: outcomeKinds, artifacts, errors, perMillionTokens: perMillion, planDigest: sha256(JSON.stringify(plan.stages.map((s) => [s.id, s.plannedTokens]))) },
-    verdict,
-    macRun: macRunRequirements({ totalTokens: plan.totalTokens, targetTokS, models: { reflex: reflexModel, read: readModel, write: writeModel }, baseUrl: reflex.baseUrl ?? 'http://127.0.0.1:11434' }),
-    aborted,
+    conn.on('error', () => {});
   });
-  onProgress({ type: 'done', report });
-  return report;
+  return new Promise((res) => server.listen(port, '127.0.0.1', () => res({ server })));
+}
+await startFlowEcho({ state: S.flowpeer, port: P.flow });
+const egress = createArmorEgress({ state: S.engine, policy: 'native', relayName: 'estate-relay' });
+const fx = await egress.flowExchange('flowpeer', Buffer.from('research-payload-1'), { purpose: 'gather' });
+check('E1 flow exchange round-trips a payload', fx.replies.length >= 1 && fx.replies[0].toString() === 'echo:research-payload-1');
+check('E2 RETURN-HASH LOOP: peer chain receipt verifies against the sent chain', fx.provenance.receipt_verified === true && fx.provenance.chain_head === fx.flow.sentHead, `head=${fx.provenance.chain_head}`);
+
+const idA = armorLib.loadIdentity(native.identityDir(S.engine));
+const idB = armorLib.loadIdentity(native.identityDir(S.flowpeer));
+{
+  const a = new Flow(idA, idB.signFp, {}); const b = new Flow(idB, idA.signFp, {});
+  b.acceptHello(a.hello()); a.acceptHello(b.hello());
+  const fr = a.send(Buffer.from('secret-payload'));
+  const raw = Buffer.from(fr.frame.body_b64, 'base64'); raw[3] ^= 1;
+  const tampered = b.receive({ counter: fr.frame.counter, body_b64: raw.toString('base64') });
+  check('E3 one flipped byte kills the flow and raises its beacon', tampered.ok === false && b.beacons.length >= 1, tampered.error || '');
+}
+{
+  const a = new Flow(idA, idB.signFp, {}); const b = new Flow(idB, idA.signFp, {});
+  b.acceptHello(a.hello()); a.acceptHello(b.hello());
+  const sentFrame = a.send(Buffer.from('counted-payload'));
+  b.receive(sentFrame.frame);
+  const good = b.receipt();
+  const forgedReceipt = armorLib.signPayload(idB, { type: 'flow-receipt', body: { flow_id: b.flowId, head: '00'.repeat(32), count: a.sendCounter } });
+  check('E4 a signed receipt with the wrong chain head is refused', a.verifyReceipt(good).ok === true && a.verifyReceipt(forgedReceipt).ok === false);
 }
 
-/** The markdown summary: tiles first (the headline), then one evidence row per card — the
- *  same rows, in the same order, carrying the same source lines the UI cards will show. */
-export function renderMarkdown(report) {
-  const lines = [];
-  lines.push(`# 10M Token Proof — verdict: ${report.verdict.status.toUpperCase()}`);
-  lines.push('');
-  lines.push(`mode: ${report.mode}${report.aborted ? ' · aborted' : ''} · wall: ${(report.wallMs / 1000).toFixed(1)} s of stage wall · target: ${report.target.totalTokens.toLocaleString('en-US')} tokens at ${report.target.sustainedTokS} tok/s sustained`);
-  lines.push('');
-  lines.push('| tile | value |');
-  lines.push('| --- | --- |');
-  for (const t of report.tiles) lines.push(`| ${t.label} | ${t.value} |`);
-  lines.push('');
-  lines.push('## Evidence');
-  lines.push('');
-  lines.push('| stage | lane | tokens | tok/s | measured | source |');
-  lines.push('| --- | --- | ---: | ---: | --- | --- |');
-  for (const c of report.cards) lines.push(`| ${c.stage} | ${c.lane} | ${c.tokens.toLocaleString('en-US')} | ${c.tokS === null ? '—' : round1(c.tokS)} | ${c.measured} | ${c.source} |`);
-  lines.push('');
-  lines.push('## Lanes');
-  lines.push('');
-  lines.push('| lane | tokens | stages | tok/s |');
-  lines.push('| --- | ---: | ---: | ---: |');
-  for (const [lane, r] of Object.entries(report.lanes)) lines.push(`| ${lane} | ${r.tokens.toLocaleString('en-US')} | ${r.stages} | ${r.tokS === null ? '—' : round1(r.tokS)} |`);
-  lines.push('');
-  lines.push('## Verdict');
-  lines.push('');
-  lines.push(report.verdict.arithmetic + (report.verdict.reason ? ` — ${report.verdict.reason}` : ''));
-  lines.push('');
-  lines.push(`outcomes: ${report.outcomes.decisions.toLocaleString('en-US')} reflex decisions, ${report.outcomes.artifacts.toLocaleString('en-US')} artifacts — ${report.outcomes.perMillionTokens.decisions} decisions and ${report.outcomes.perMillionTokens.artifacts} artifacts per 1M tokens`);
-  if (report.verdict.status === 'unmeasured') {
-    lines.push('');
-    lines.push('## The Mac run this is owed');
-    lines.push('');
-    lines.push(`- models to pull: ${report.macRun.modelsToPull.join(', ') || '—'}`);
-    lines.push(`- corpus: ${report.macRun.corpus}`);
-    lines.push(`- expected at target: ${report.macRun.expectedSecondsAtTarget.toLocaleString('en-US')} s ≈ ${report.macRun.expectedHoursAtTarget} h for the full run`);
-    lines.push(`- smoke first (${report.macRun.smokeFirst.tokens.toLocaleString('en-US')} tokens, ≈${report.macRun.smokeFirst.expectedMinutesAtTarget} min at target): \`${report.macRun.smokeFirst.command}\``);
-    lines.push(`- full: \`${report.macRun.fullCommand}\``);
-    for (const n of report.macRun.notes) lines.push(`- ${n}`);
-  }
-  lines.push('');
-  return lines.join('\n');
+// --------------------------------------- F: relay leg + sensing
+const APIKEY = 'sk-proof-SECRETKEY-9e1b';
+const relayRes = await egress.fetch('https://api.example.test/v1/chat', {
+  method: 'POST', purpose: 'model-call',
+  headers: { 'x-api-key': APIKEY, 'content-type': 'application/json' },
+  body: JSON.stringify({ prompt: 'hello' }),
+});
+const relayJson = await relayRes.json();
+check('F1 public-API call completes through the estate relay', relayRes.ok === true && relayJson.marker === API_MARKER);
+check('F2 the API key crossed INSIDE the wrap (stub saw it; it was never a wire header)', relayJson.sawApiKey === true);
+await sleep(300);
+const capR = readCapture(join(here, 'capture-relay'), '.c2s') + readCapture(join(here, 'capture-relay'), '.s2c');
+check('F3 engine↔relay wire shows no API key, no prompt, no response plaintext',
+  !capR.includes(APIKEY) && !capR.includes('prompt') && !capR.includes(API_MARKER) && capR.includes('SCRIPTURE-ARMOR v3'));
+check('F4 relay provenance names the answering relay identity', relayRes.provenance.answered_by_sign_fp === relayId.signFp && relayRes.provenance.mode === 'relay');
+
+const egressNative = createArmorEgress({ state: S.engine, policy: 'native' });
+const refused = await egressNative.gather('https://api.anthropic.com/v1/messages', { purpose: 'gather' });
+check('F5 native policy refuses an unenrolled target (fail-closed, and the refusal is provenance)',
+  refused.ok === false && refused.source.mode === 'refused');
+const egressResid = createArmorEgress({
+  state: S.engine, policy: 'residual-direct',
+  fetchImpl: (url, opts) => fetch(String(url).replace('api-stub.local', '127.0.0.1:' + P.stub), opts),
+});
+const direct = await egressResid.gather('http://api-stub.local/data', { purpose: 'gather' });
+check('F6 residual-direct leg works and is NAMED unwrapped in its provenance',
+  direct.ok === true && direct.source.mode === 'direct-residual' && direct.source.unwrapped === true);
+const provAll = native.readProvenance(S.engine);
+check('F7 sensing ledger: fleet + relay + refusal all readable as source provenance',
+  provAll.some((r) => r.answered_by_sign_fp === hostId.signFp) &&
+  provAll.some((r) => r.answered_by_sign_fp === relayId.signFp) &&
+  provAll.some((r) => r.mode === 'refused'));
+
+// ------------------------------------------------- G: hashes wrapped
+const HASH2 = sha256('release-unit-manifest');
+const pub = await native.publishHashWrapped(S.engine, HASH2, hostBlock);
+const parsed = armorLib.parseScriptureFile(pub.text);
+check('G1 published hash does not appear anywhere in the package', !pub.text.includes(HASH2));
+check('G2 the visible frame carries only the keyed commitment (no checkable relation)', armorLib.frameDigestKind(parsed.frame) === 'commit', armorLib.frameDigestKind(parsed.frame));
+const openedHash = native.openInbound(S.host, pub.text, { expectSenderSignFp: native.signFpOfBlock(engineBlock) });
+check('G3 the enrolled target opens the package and recovers the hash inside', JSON.parse(openedHash.plaintext.toString('utf8')).sha256 === HASH2);
+
+// ------------------------------------------------- H: Addendum D
+const codeBytes = fs.readFileSync(join(here, '..', 'engine', 'lib', 'fleet-transport.mjs'));
+const subj = native.wrapSubject('kingmaker', codeBytes);
+check('H1 Addendum D: the armor refuses Kingmaker as a subject', subj.ok === false && /addendum-d/.test(subj.error));
+const asTraffic = await native.wrapEgress(S.engine, codeBytes, hostBlock, { purpose: 'proof-traffic' });
+check('H2 the same bytes ride fine as TRAFFIC — the armor serves Kingmaker, it does not process it', asTraffic.text.startsWith('SCRIPTURE-ARMOR'));
+check('H3 integration surface exposes no cell/govern API', Object.keys(native).filter((k) => /cell|govern/i.test(k)).length === 0);
+
+// ------------------------------------------------- I: kernel lane
+const kLog = join(S.kernel, 'kernel-events.jsonl');
+const prove = await new Promise((resolve) => {
+  execFile('sh', ['prove.sh'], {
+    cwd: join(here, '..', 'surface', 'kernel'),
+    env: { ...process.env, KINGMAKER_STATE_DIR: S.kernel, KINGMAKER_KERNEL_EVENT_LOG: kLog },
+    timeout: 60_000,
+  }, (err, stdout, stderr) => resolve({ code: err?.code ?? 0, stdout, stderr }));
+});
+console.log('--- prove.sh (kernel lane, verbatim) ---');
+console.log(prove.stdout.trim());
+if (prove.stderr.trim()) console.log('[prove.sh stderr] ' + prove.stderr.trim().split('\n').slice(0, 4).join('\n'));
+console.log(`--- prove.sh exit: ${prove.code} ---`);
+check('I1 kernel lane prove.sh ran and left its hash-chained event log', fs.existsSync(kLog), `exit=${prove.code}`);
+if (fs.existsSync(kLog)) {
+  const v = bridge.verifyKernelChain(kLog);
+  check('I2 armor bridge verifies the kernel chain', v.ok === true, `records=${v.records}`);
+  const att = bridge.attestKernelLog(S.engine, kLog);
+  const estate = (() => { try { return fs.readFileSync(join(native.identityDir(S.engine), 'estate-events.jsonl'), 'utf8'); } catch { return ''; } })();
+  check('I3 kernel load events attested into the armor estate log', att.ok === true && att.attested_now >= 1 && estate.includes('kernel-load-attested'));
+} else {
+  check('I2 armor bridge verifies the kernel chain', false, 'no kernel log produced');
+  check('I3 kernel load events attested into the armor estate log', false, 'no kernel log produced');
 }
+const audit = bridge.auditConnects(S.engine, [{ host: '127.0.0.1' }, { host: '203.0.113.99' }]);
+check('I4 kernel accounting: the wrapped fleet connect is accounted; a stranger connect beacons',
+  audit[0].accounted === true && audit[1].accounted === false &&
+  native.readBeacons(S.engine).some((b) => b.event === 'kernel-egress-unaccounted' && b.host === '203.0.113.99'));
+
+// ------------------------------------------------- summary
+const failed = results.filter((r) => !r.ok);
+console.log(`\n==== armor-native proof: ${results.length - failed.length} passed, ${failed.length} failed ====`);
+process.exit(failed.length ? 1 : 0);
