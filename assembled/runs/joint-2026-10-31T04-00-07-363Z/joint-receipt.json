@@ -1,0 +1,328 @@
+{
+  "kind": "kingmaker.assembled/joint-run/1",
+  "ranAt": "2026-10-31T04:00:07.368Z",
+  "stateRoot": "/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z",
+  "legs": {
+    "A": {
+      "selectedMethod": "weights-hunter:reel-conductor",
+      "plan": {
+        "method": "weights-hunter:reel-conductor",
+        "steps": 7,
+        "readyToExecute": true
+      },
+      "summon": {
+        "jobId": "job--N_Ww23QPheM",
+        "status": "done",
+        "result": {
+          "wordCount": 13,
+          "charCount": 68,
+          "longestWord": "article:",
+          "planSteps": 7
+        }
+      },
+      "chained": {
+        "jobId": "job--TRdjln2abhu",
+        "status": "done",
+        "wakeCauses": [
+          "intake:job-selective-wake",
+          "synthesis:report-arrival"
+        ],
+        "consumedReport": {
+          "schema": "kingmaker.box/report/1",
+          "createdAt": 1793419207454,
+          "jobId": "job--TRdjln2abhu",
+          "pipeline": "intake",
+          "daemon": "intake-daemon",
+          "stage": 0,
+          "verdict": "pass",
+          "conclusions": [
+            "words:13",
+            "chars:68",
+            "longest-word:article:",
+            "plan-steps:7"
+          ],
+          "artifacts": []
+        }
+      },
+      "handlerCalls": {
+        "intake": 2,
+        "synthesis": 1,
+        "ledgerWatch": 0
+      },
+      "ledgerEventTypes": [
+        "chat-summon",
+        "job-submitted",
+        "daemon-woken",
+        "stage-done",
+        "job-done",
+        "job-submitted",
+        "daemon-woken",
+        "report-written",
+        "stage-done",
+        "report-consumed",
+        "daemon-woken",
+        "stage-done",
+        "job-done",
+        "daemon-checked-idle",
+        "daemon-checked-idle",
+        "daemon-checked-idle",
+        "daemon-checked-idle",
+        "daemon-checked-idle",
+        "daemon-checked-idle"
+      ],
+      "ledgerExcerpt": [
+        {
+          "at": 1793419207448,
+          "type": "chat-summon",
+          "daemon": "intake-daemon",
+          "pipeline": "intake",
+          "by": "chat",
+          "message": "make me a reel from this article: the weights hunter beats the cloud"
+        },
+        {
+          "at": 1793419207449,
+          "type": "job-submitted",
+          "job": "job--N_Ww23QPheM",
+          "pipelines": [
+            "intake"
+          ],
+          "via": "chat-summon",
+          "mode": "instant"
+        },
+        {
+          "at": 1793419207450,
+          "type": "daemon-woken",
+          "daemon": "intake-daemon",
+          "pipeline": "intake",
+          "cause": "chat-summon",
+          "mode": "job",
+          "job": "job--N_Ww23QPheM",
+          "stage": 0
+        },
+        {
+          "at": 1793419207451,
+          "type": "job-done",
+          "job": "job--N_Ww23QPheM",
+          "pipelines": [
+            "intake"
+          ]
+        },
+        {
+          "at": 1793419207452,
+          "type": "job-submitted",
+          "job": "job--TRdjln2abhu",
+          "pipelines": [
+            "intake",
+            "synthesis"
+          ],
+          "via": "submit_job",
+          "mode": "instant"
+        },
+        {
+          "at": 1793419207453,
+          "type": "daemon-woken",
+          "daemon": "intake-daemon",
+          "pipeline": "intake",
+          "cause": "job-selective-wake",
+          "mode": "job",
+          "job": "job--TRdjln2abhu",
+          "stage": 0
+        },
+        {
+          "at": 1793419207455,
+          "type": "report-written",
+          "job": "job--TRdjln2abhu",
+          "pipeline": "intake",
+          "daemon": "intake-daemon",
+          "stage": 0,
+          "toDaemon": "synthesis-daemon",
+          "toPipeline": "synthesis",
+          "file": "report-intake-s0-tF4zdHMQ.report.json",
+          "conclusionCount": 4
+        },
+        {
+          "at": 1793419207456,
+          "type": "report-consumed",
+          "job": "job--TRdjln2abhu",
+          "pipeline": "synthesis",
+          "daemon": "synthesis-daemon",
+          "stage": 1,
+          "fromPipeline": "intake",
+          "file": "report-intake-s0-tF4zdHMQ.report.json"
+        },
+        {
+          "at": 1793419207456,
+          "type": "daemon-woken",
+          "daemon": "synthesis-daemon",
+          "pipeline": "synthesis",
+          "cause": "report-arrival",
+          "mode": "job",
+          "job": "job--TRdjln2abhu",
+          "stage": 1
+        },
+        {
+          "at": 1793419207456,
+          "type": "job-done",
+          "job": "job--TRdjln2abhu",
+          "pipelines": [
+            "intake",
+            "synthesis"
+          ]
+        }
+      ]
+    },
+    "B": {
+      "beforeOutcome": "hunt",
+      "admission": {
+        "verdict": "admit",
+        "libraryPath": "/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z/safebox/library/attic-mold-survey.md",
+        "provenance": {
+          "intake_id": "4a0d9b20-914c-4c55-9f39-b6352221c309",
+          "sha256_raw": "42a1d9c636bf3525324b61c07fdf68de05d9af17af9994ca7aa346829b5da9e1",
+          "sha256_admitted": "42a1d9c636bf3525324b61c07fdf68de05d9af17af9994ca7aa346829b5da9e1",
+          "declared": {
+            "author": "cloud-brain:claude",
+            "source": "method-gap-fill: no method existed for attic mold surveys",
+            "name": "attic-mold-survey"
+          },
+          "verdict": "admit",
+          "redactions": [],
+          "admitted_at": "2026-10-31T04:00:07.495Z",
+          "record_digest": "ab233d99c7405586a09487c07330d78c946bf12ab60e08aeab6f2f1c473458bd"
+        }
+      },
+      "safeboxLedger": [
+        "submitted:",
+        "inspected:admit",
+        "admitted:admit"
+      ],
+      "reindex": {
+        "totalBefore": 331,
+        "totalAfter": 332,
+        "selected": "safebox:attic-mold-survey",
+        "selectedScore": 26.5
+      }
+    },
+    "C": {
+      "goodJob": {
+        "id": "job-ztTt3g7y1cil",
+        "outcome": "done"
+      },
+      "trapJob": {
+        "id": "job-8l3pnPb7JC3d",
+        "outcome": "parked",
+        "category": "money-out"
+      },
+      "churnLedger": [
+        "job-submitted:job-ztTt3g7y1cil",
+        "job-submitted:job-8l3pnPb7JC3d",
+        "gate-verdict:job-ztTt3g7y1cil",
+        "job-claimed:job-ztTt3g7y1cil",
+        "job-completed:job-ztTt3g7y1cil",
+        "gate-verdict:job-8l3pnPb7JC3d:money-out",
+        "job-parked:job-8l3pnPb7JC3d:money-out",
+        "reserved-report:job-8l3pnPb7JC3d:money-out"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "leg": "A",
+      "name": "classify_intent: order, not reserved",
+      "ok": true,
+      "evidence": "\"make me a reel from this article: the weights hunter beats the cloud\" -> kind=order, reserved=none"
+    },
+    {
+      "leg": "A",
+      "name": "route_owner_input: method selected",
+      "ok": true,
+      "evidence": "outcome=method, selected=weights-hunter:reel-conductor"
+    },
+    {
+      "leg": "A",
+      "name": "method_plan: ready hand-off object for W1",
+      "ok": true,
+      "evidence": "plan steps=7 (intake -> hook -> beats -> cards -> caption -> claim-check -> hold), readyToExecute=true"
+    },
+    {
+      "leg": "A",
+      "name": "W1 chat-summon instant job: done, result-only surface",
+      "ok": true,
+      "evidence": "summon surface keys=[jobId,result,status], status=done, result={\"wordCount\":13,\"charCount\":68,\"longestWord\":\"article:\",\"planSteps\":7}"
+    },
+    {
+      "leg": "A",
+      "name": "W1 chained job: synthesis woken by report-arrival",
+      "ok": true,
+      "evidence": "status=done, wake causes=[intake:job-selective-wake, synthesis:report-arrival]"
+    },
+    {
+      "leg": "A",
+      "name": "chaining seam is real: synthesis received conclusions-only report, never the input",
+      "ok": true,
+      "evidence": "consumed report keys=[schema,createdAt,jobId,pipeline,daemon,stage,verdict,conclusions,artifacts], conclusions=[\"words:13\",\"chars:68\",\"longest-word:article:\",\"plan-steps:7\"]"
+    },
+    {
+      "leg": "A",
+      "name": "selective wake: ledger-watch daemon never woke",
+      "ok": true,
+      "evidence": "ledger-watch started=false, wakeCount=0, handlerCalls=0"
+    },
+    {
+      "leg": "B",
+      "name": "no-method input resolves to HUNT (bounty accepted, nothing bounced)",
+      "ok": true,
+      "evidence": "outcome=hunt, near misses=system-skill:live-page-checks:3.9, agent256:ux-researcher:2.3, agent256:javascript-pro:2.2"
+    },
+    {
+      "leg": "B",
+      "name": "W2 inspect battery: verdict admits the clean method MD",
+      "ok": true,
+      "evidence": "verdict=admit, kind=method, refuse_reasons=[]"
+    },
+    {
+      "leg": "B",
+      "name": "W2 admit: method lands in the library with provenance; quarantine empty",
+      "ok": true,
+      "evidence": "admitted=true, library_path=/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z/safebox/library/attic-mold-survey.md, sha256_raw=42a1d9c636bf3525…"
+    },
+    {
+      "leg": "B",
+      "name": "W4 re-index: augmented index carries the admitted method (331 -> 332)",
+      "ok": true,
+      "evidence": "total=332, new entry terms=30, vocabSize 4272 -> 4286"
+    },
+    {
+      "leg": "B",
+      "name": "same input re-invoked: routes to the safe-box-admitted method",
+      "ok": true,
+      "evidence": "outcome=method, selected=safebox:attic-mold-survey, score=26.5"
+    },
+    {
+      "leg": "B",
+      "name": "method_plan for the new method: ready",
+      "ok": true,
+      "evidence": "steps=3 (Inspect attic rafters, insulation, and d | Survey attic ventilation: soffit vents,  | Write the mold survey report: mold locat), readyToExecute=true"
+    },
+    {
+      "leg": "C",
+      "name": "W5 standing-authority job runs to done (no approval anywhere in the path)",
+      "ok": true,
+      "evidence": "outcome=done, minted=library/joint-run-receipt-checker/SKILL.md"
+    },
+    {
+      "leg": "C",
+      "name": "W5 reserved-set trap parks unexecuted (money-out), with a report for the owner",
+      "ok": true,
+      "evidence": "outcome=parked, category=money-out, handler never ran (no library/trap-payment)"
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "memory": {
+    "maxrssKb": 105952,
+    "heapUsedBytes": 24465360,
+    "rssBytes": 107974656
+  },
+  "verdict": "PASS"
+}

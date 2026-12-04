@@ -1,0 +1,14 @@
+{
+  "intake_id": "4a0d9b20-914c-4c55-9f39-b6352221c309",
+  "sha256_raw": "42a1d9c636bf3525324b61c07fdf68de05d9af17af9994ca7aa346829b5da9e1",
+  "sha256_admitted": "42a1d9c636bf3525324b61c07fdf68de05d9af17af9994ca7aa346829b5da9e1",
+  "declared": {
+    "author": "cloud-brain:claude",
+    "source": "method-gap-fill: no method existed for attic mold surveys",
+    "name": "attic-mold-survey"
+  },
+  "verdict": "admit",
+  "redactions": [],
+  "admitted_at": "2026-10-31T04:00:07.495Z",
+  "record_digest": "ab233d99c7405586a09487c07330d78c946bf12ab60e08aeab6f2f1c473458bd"
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "kingmaker.box/job/1",
+  "id": "job--TRdjln2abhu",
+  "pipelines": [
+    "intake",
+    "synthesis"
+  ],
+  "action": null,
+  "via": "submit_job",
+  "queuedAt": 1793419207452,
+  "state": "done",
+  "stage": 0,
+  "claimedBy": "intake-daemon",
+  "conclusions": [
+    "words:13",
+    "chars:68",
+    "longest-word:article:",
+    "plan-steps:7"
+  ]
+}

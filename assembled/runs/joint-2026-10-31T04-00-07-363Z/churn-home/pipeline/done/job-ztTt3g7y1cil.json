@@ -1,0 +1,28 @@
+{
+  "schema": "kingmaker.churn/job/1",
+  "id": "job-ztTt3g7y1cil",
+  "class": "skill-mint",
+  "spec": {
+    "name": "joint-run-receipt-checker",
+    "title": "Joint Run Receipt Checker",
+    "brief": "Verify that a finished joint run folder carries its receipt file and leg summaries before the run is counted as proven. Compare the folder listing against the run manifest line by line and flag any entry that is listed but missing, or present but unlisted."
+  },
+  "inputs": {},
+  "outputTarget": "library",
+  "state": "done",
+  "queuedAt": "2026-10-31T04:00:07.524Z",
+  "history": [
+    {
+      "at": "2026-10-31T04:00:07.542Z",
+      "event": "claimed"
+    }
+  ],
+  "claimedAt": "2026-10-31T04:00:07.542Z",
+  "result": {
+    "wrote": [
+      "/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z/churn-home/library/joint-run-receipt-checker/SKILL.md",
+      "/home/hatch/workspace/kingmaker-consolidated-build/assembled/runs/joint-2026-10-31T04-00-07-363Z/churn-home/library/joint-run-receipt-checker/skill.yaml"
+    ]
+  },
+  "settledAt": "2026-10-31T04:00:07.543Z"
+}

@@ -1,0 +1,9 @@
+{
+  "job": "job-8l3pnPb7JC3d",
+  "class": "skill-mint",
+  "category": "money-out",
+  "reason": "reserved-set signature (money-out): matched \"payment\"",
+  "parkedAt": "2026-10-31T04:00:07.544Z",
+  "outputTarget": "library",
+  "release": "drop an owner release record at releases/job-8l3pnPb7JC3d.release.json ({ job, releasedBy: \"owner\", ackCategory: \"money-out\", at }) and run release_parked — churn never executes this act itself"
+}

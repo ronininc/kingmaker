@@ -1,0 +1,16 @@
+{
+  "schema": "kingmaker.box/report/1",
+  "createdAt": 1793419207454,
+  "jobId": "job--TRdjln2abhu",
+  "pipeline": "intake",
+  "daemon": "intake-daemon",
+  "stage": 0,
+  "verdict": "pass",
+  "conclusions": [
+    "words:13",
+    "chars:68",
+    "longest-word:article:",
+    "plan-steps:7"
+  ],
+  "artifacts": []
+}

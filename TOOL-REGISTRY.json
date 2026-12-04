@@ -1,0 +1,729 @@
+{
+  "kind": "kingmaker.release/tool-registry/1",
+  "generatedAt": "2026-10-31T22:57:07.583Z",
+  "generator": "assembled/build-registry.mjs",
+  "scope": "VM-scope wiring pass: every tool from the W1–W5 manifests, the W6 module surface, and the weights-hunter feed entry, in one registry. Live registration in a running Kingmaker brain is the host (Mac) wiring pass at install — listed not-wired in WIRING-INVENTORY.md.",
+  "counts": {
+    "total": 32,
+    "w1ToW5": 21,
+    "byWorkstream": {
+      "w1-box": 5,
+      "w2-safebox": 4,
+      "w3-routing": 1,
+      "w4-colloquial": 6,
+      "w5-churn": 5,
+      "w6-family-armor": 7,
+      "w7-update-push": 3,
+      "weights-hunter": 1
+    }
+  },
+  "tools": [
+    {
+      "registryId": "w1-box:register_daemon",
+      "name": "register_daemon",
+      "workstream": "w1-box",
+      "purpose": "Add a pipeline's sole accountable daemon to the registry, with its background task descriptor and condition set.",
+      "parameters": {
+        "additionalProperties": true,
+        "properties": {
+          "background": {
+            "description": "Background task descriptor { kind, description, intervalMs? } — what the daemon does while idle under standing authority.",
+            "type": "object"
+          },
+          "conditions": {
+            "description": "Declared conditions (schedule / pipeline-state / report-arrival). Chat-summon is added by construction and cannot be disabled.",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "daemon": {
+            "type": "string"
+          },
+          "pipeline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipeline",
+          "daemon",
+          "background"
+        ],
+        "type": "object"
+      },
+      "implementation": "w1-box/src/box.mjs#Box.registerDaemon via src/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w1-box:summon",
+      "name": "summon",
+      "workstream": "w1-box",
+      "purpose": "Chat-summon a daemon: being called in chat is a condition of every daemon, by construction.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "type": "string"
+          },
+          "input": {
+            "description": "Optional job input; omit to wake the daemon for its background task only.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ref": {
+            "description": "Daemon id or pipeline id.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "type": "object"
+      },
+      "implementation": "w1-box/src/box.mjs#Box.summon via src/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w1-box:submit_job",
+      "name": "submit_job",
+      "workstream": "w1-box",
+      "purpose": "Submit a job that selectively wakes only the daemons it needs.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Optional requested action; reserved-set actions (money, keys, publishing, denylist, destructive) park the job.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input": {
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "instant",
+              "long"
+            ],
+            "type": "string"
+          },
+          "pipelines": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "stepDelayMs": {
+            "description": "Per-stage delay used to model long-running stages; state stays readable via job_state/evidence_feed while it elapses.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "pipelines"
+        ],
+        "type": "object"
+      },
+      "implementation": "w1-box/src/box.mjs#Box.submitJob via src/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w1-box:job_state",
+      "name": "job_state",
+      "workstream": "w1-box",
+      "purpose": "Read a job's real state, derived from its record and the filesystem.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      },
+      "implementation": "w1-box/src/box.mjs#Box.jobState via src/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w1-box:evidence_feed",
+      "name": "evidence_feed",
+      "workstream": "w1-box",
+      "purpose": "Read a (long) job's evidence feed: the real state surface behind the evidence wall.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "jobId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      },
+      "implementation": "w1-box/src/box.mjs#Box.evidenceFeed via src/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w2-safebox:submit_md",
+      "name": "submit_md",
+      "workstream": "w2-safebox",
+      "purpose": "Submit an untrusted markdown document (method file or task brief, authored by an attached cloud brain) into the safe-box quarantine chamber. This is the ONLY entry point for external MDs: bytes are copied into quarantine (0700/0600) under a generated intake id and hash-bound in the append-only ledger. Returns no content — callers get an intake id and the raw SHA-256 only.",
+      "parameters": {
+        "properties": {
+          "path": {
+            "description": "Filesystem path of the .md file to submit. Read once, at the boundary.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "implementation": "w2-safebox/src/cli.mjs (node src/cli.mjs --root <data-dir> <tool> [args])",
+      "returns": "{ intake_id, sha256, bytes }",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w2-safebox:inspect_report",
+      "name": "inspect_report",
+      "workstream": "w2-safebox",
+      "purpose": "Run the document REA-inspect battery inside the box over a quarantined intake (or fetch its stored report): structural/front-matter validation, embedded-instruction (prompt-injection) detection, path/link safety, size/shape limits, provenance capture. Verdict is admit | admit-with-redactions (each listed) | refuse (named reasons). The raw text never leaves the box; this returns the verdict record only.",
+      "parameters": {
+        "properties": {
+          "intake_id": {
+            "description": "Intake id returned by submit_md.",
+            "type": "string"
+          },
+          "run": {
+            "description": "true = inspect now (CLI: inspect); false = fetch stored report (CLI: inspect_report).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "intake_id"
+        ],
+        "type": "object"
+      },
+      "implementation": "w2-safebox/src/cli.mjs (node src/cli.mjs --root <data-dir> <tool> [args])",
+      "returns": "canonical verdict record (kingmaker-md-inspect/1)",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w2-safebox:admit",
+      "name": "admit",
+      "workstream": "w2-safebox",
+      "purpose": "Dispose of a quarantined intake at the gate: re-inspects from the quarantined raw, then — on admit/admit-with-redactions — lands the SANITIZED copy (method MDs into the method library with a provenance sidecar; task briefs as a sealed task package for local-weights execution) and destroys the quarantined raw. On refuse, destroys the raw and lands nothing; the refusal and its named reasons are ledgered.",
+      "parameters": {
+        "properties": {
+          "intake_id": {
+            "description": "Intake id returned by submit_md.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intake_id"
+        ],
+        "type": "object"
+      },
+      "implementation": "w2-safebox/src/cli.mjs (node src/cli.mjs --root <data-dir> <tool> [args])",
+      "returns": "{ admitted, verdict, reasons? | redactions?, library_path? | task_package_path?, provenance }",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w2-safebox:library_list",
+      "name": "library_list",
+      "workstream": "w2-safebox",
+      "purpose": "List admitted method files in the method library with their provenance records (source, raw hash, verdict, redactions, admission timestamp). Returns names and provenance only — never document bodies and never any quarantined raw.",
+      "parameters": {
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "implementation": "w2-safebox/src/cli.mjs (node src/cli.mjs --root <data-dir> <tool> [args])",
+      "returns": "[{ name, file, provenance }]",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w3-routing:route_task_fallback",
+      "name": "route_task_fallback",
+      "workstream": "w3-routing",
+      "purpose": "CRM fallback routing (W3): engage ONLY when the local Kingmaker installation reports unavailable. Classifies the task against the agents256-derived taxonomy, scores all 256 desks deterministically over their embedded definitions, and returns a route record: a dispatch package in the agents256 shape for the best-fit desk, the named generalist fallback on ambiguity, a park with a named reason for the reserved set (money out, key lifecycle/signing, public publishing, denylist calls, irreversible/destructive), or not_engaged when Kingmaker is available or its availability is unknown. Bots are routed; they never self-coordinate.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "artefact": {
+            "description": "The material under work: code, config, document, estate export, schema, dataset, or source set.",
+            "type": "string"
+          },
+          "context": {
+            "description": "Optional surrounding context: constraints, prior findings, scope notes.",
+            "type": "string"
+          },
+          "hints": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "description": "Explicit caller action classification; a reserved-set value parks the task.",
+                "type": "string"
+              },
+              "class": {
+                "description": "Explicit task class from the W3 taxonomy (see TAXONOMY.md).",
+                "type": "string"
+              },
+              "domain": {
+                "description": "Domain token naming the subject (e.g. postgres, kubernetes).",
+                "type": "string"
+              },
+              "keywords": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "task": {
+            "description": "The job to route, in free text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "implementation": "w3-routing/src/router-mcp.ts (package) -> worker/router-mcp.ts (at landing)",
+      "packageStatus": "registered in package — not live (deploy-gated; see W3-WIRING-INVENTORY.md)",
+      "proposedMount": {
+        "beside": "agents256 (worker/agents256-mcp.ts, route /mcp/agents256)",
+        "do_not_mount_on": "/mcp/kingmaker — sanitised oversight diode by design",
+        "route": "/mcp/router",
+        "scope": "router:route"
+      }
+    },
+    {
+      "registryId": "w4-colloquial:invoke_colloquial",
+      "name": "invoke_colloquial",
+      "workstream": "w4-colloquial",
+      "purpose": "Map a plain-English request (any reading level, typos, slang, no jargon) to the method that should run it. Returns exactly one of: a confident selection with the method's contract, a clarification naming the rival methods in plain words, or an honest no-method result (the W2 safe-box intake trigger). Deterministic term/synonym matching over the method index — no LLM, works offline on the 8 GB profile.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "description": "The person's request, in their own everyday words, exactly as spoken/typed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "implementation": "w4-colloquial/src/mapper.js map(request) / src/cli.js invoke",
+      "packageStatus": "manifest-ready"
+    },
+    {
+      "registryId": "w4-colloquial:method_index_build",
+      "name": "method_index_build",
+      "workstream": "w4-colloquial",
+      "purpose": "Rebuild the method index from the real method corpora (system skills, custom skills, agents256 registry, weights-hunter methods) and write a receipt with per-source counts. Run when the method library changes (including after a W2 intake adds a new method MD).",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "implementation": "w4-colloquial/src/build-index.js build() / src/cli.js build-index",
+      "packageStatus": "manifest-ready"
+    },
+    {
+      "registryId": "w4-colloquial:method_plan",
+      "name": "method_plan",
+      "workstream": "w4-colloquial",
+      "purpose": "Dry-run execution-contract harness: given a plain request and any already-known inputs, produce the selected method's ordered plan (contract steps, required inputs, missing inputs reported in plain language). Never executes — the plan is the hand-off to the W1 box/runner.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "description": "Inputs already provided, keyed by the method's declared input names.",
+            "type": "object"
+          },
+          "request": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "type": "object"
+      },
+      "implementation": "w4-colloquial/src/plan.js plan(mapResult, inputs) / src/cli.js plan",
+      "packageStatus": "manifest-ready"
+    },
+    {
+      "registryId": "w4-colloquial:classify_intent",
+      "name": "classify_intent",
+      "workstream": "w4-colloquial",
+      "purpose": "Classify an owner utterance semantically as QUESTION (with topic: todos | asks | records), ORDER, APPROVAL, or UNCLEAR — the conversation-not-command layer. Compositional feature analysis (framing, modality, subject, assent composition, reported-speech and hedge vetoes), never phrase tables: any wording that means go-ahead classifies APPROVAL. Orders also pass the reserved-set screen (money-out, key-lifecycle, public-publishing, denylist, irreversible) so a reserved act is visible at the surface before any routing.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The owner utterance, exactly as spoken/typed."
+          }
+        }
+      },
+      "implementation": "w4-colloquial/src/intent.js classifyIntent(text) / src/cli.js classify",
+      "packageStatus": "manifest-ready"
+    },
+    {
+      "registryId": "w4-colloquial:route_owner_input",
+      "name": "route_owner_input",
+      "workstream": "w4-colloquial",
+      "purpose": "The conversation surface's single entry point: classify an owner utterance and route it. Outcomes: question (answered from records, topic attached), approval (intent-approval path), unclear (nothing filed), parked-reserved (reserved screen — never mapped, never hunted), method (mapper selection; method_plan is the W1 hand-off), clarification (rival methods named in one ask), hunt (ORDER WITH NO MATCHING METHOD: the job is accepted as a bounty with its text preserved verbatim and a research request escalated in the escalation loop's shape — never a dead end, never a bounce back to the owner asking which tool to use; daemon-side hunt machinery is the W1 track).",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The owner utterance, exactly as spoken/typed."
+          }
+        }
+      },
+      "implementation": "w4-colloquial/src/invoke.js invoke(text, opts) / src/cli.js route",
+      "packageStatus": "manifest-ready"
+    },
+    {
+      "registryId": "w4-colloquial:intent_approval_record",
+      "name": "intent_approval_record",
+      "workstream": "w4-colloquial",
+      "purpose": "Mint the intent-agnostic approval release record for a parked churn job: given an owner utterance already classified APPROVAL by classify_intent and the parked job's gate category, write <churnHome>/releases/<jobId>.intent-approval.json (kind kingmaker.intent-approval/1) for W5's release_parked_intent. Fails closed at mint: refuses any utterance that is not a classified approval, and refuses EVERY reserved-set category — a spoken approval never releases a reserved act; those release only on the owner's file-drop release record via W5 release_parked.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "utterance",
+          "job",
+          "category",
+          "churnHome"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "utterance": {
+            "type": "string"
+          },
+          "job": {
+            "type": "string",
+            "description": "The parked churn job id."
+          },
+          "category": {
+            "type": "string",
+            "description": "The parked job's gate category; only ambiguous is accepted."
+          },
+          "churnHome": {
+            "type": "string"
+          }
+        }
+      },
+      "implementation": "w4-colloquial/src/approval.js dropIntentApproval(churnHome, classification, park) / src/cli.js approve",
+      "packageStatus": "manifest-ready"
+    },
+    {
+      "registryId": "w5-churn:submit_job",
+      "name": "submit_job",
+      "workstream": "w5-churn",
+      "purpose": "Queue a churn job ({ class, spec, inputs, outputTarget }) into the churn home inbox under standing authority. No approval is requested or required; the reserved-set gate runs at claim time and parks reserved work for the owner.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "class",
+          "outputTarget"
+        ],
+        "properties": {
+          "class": {
+            "type": "string",
+            "enum": [
+              "skill-mint",
+              "agent-mint",
+              "library-index",
+              "format-gate"
+            ]
+          },
+          "spec": {
+            "type": "object",
+            "description": "The job brief: mint specs carry name/title/brief (skill) or name/description/purpose (agent)."
+          },
+          "inputs": {
+            "type": "object"
+          },
+          "outputTarget": {
+            "type": "string",
+            "description": "Target inside the churn home (relative path or library name)."
+          }
+        }
+      },
+      "implementation": "w5-churn/lib/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w5-churn:job_state",
+      "name": "job_state",
+      "workstream": "w5-churn",
+      "purpose": "Read churn state: with a job id, that job and its pipeline stage; without one, every job grouped by stage (inbox/claimed/done/failed/refused/parked). Read-only.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string",
+            "description": "Optional job id."
+          }
+        }
+      },
+      "implementation": "w5-churn/lib/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w5-churn:run_churn",
+      "name": "run_churn",
+      "workstream": "w5-churn",
+      "purpose": "Run one executor drain pass over the churn home inbox: gate, claim, execute cleared jobs to done/failed, park reserved or ambiguous jobs with a report for the owner. Takes no approval input; runs unattended.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      },
+      "implementation": "w5-churn/lib/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w5-churn:release_parked",
+      "name": "release_parked",
+      "workstream": "w5-churn",
+      "purpose": "Release a parked job on an explicit owner release record (a file the owner drops at releases/<jobId>.release.json naming the job, releasedBy \"owner\", and the parked category). Release closes the job as owner-taken; churn never executes the reserved act itself.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "job"
+        ],
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "recordPath": {
+            "type": "string",
+            "description": "Optional explicit path to the owner release record."
+          }
+        }
+      },
+      "implementation": "w5-churn/lib/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w5-churn:release_parked_intent",
+      "name": "release_parked_intent",
+      "workstream": "w5-churn",
+      "purpose": "Release an AMBIGUOUS parked job on an owner intent-approval record (releases/<jobId>.intent-approval.json, minted by the W4 intent layer from a classified owner approval — any wording that means go-ahead, no hardcoded phrase). Refuses every reserved-set category: a spoken approval never releases a reserved act; those release only via release_parked. Release closes the job as owner-taken; churn never executes the act itself.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "job"
+        ],
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "recordPath": {
+            "type": "string",
+            "description": "Optional explicit path to the intent-approval record."
+          }
+        }
+      },
+      "implementation": "w5-churn/lib/tools.mjs",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w6-family-armor:family_registry_init",
+      "name": "family_registry_init",
+      "workstream": "w6-family-armor",
+      "purpose": "one signer pin per installation; second signer refused",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/family-registry.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w6-family-armor:family_validate_enrollment",
+      "name": "family_validate_enrollment",
+      "workstream": "w6-family-armor",
+      "purpose": "public identity only; private-shaped fields refused by name",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/enrollment.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w6-family-armor:family_admit",
+      "name": "family_admit",
+      "workstream": "w6-family-armor",
+      "purpose": "halts AWAITING-OWNER-SIGNATURE without an injected signer (owner tap)",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/enrollment.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w6-family-armor:family_apply_package",
+      "name": "family_apply_package",
+      "workstream": "w6-family-armor",
+      "purpose": "halts AWAITING-ARMOR-SEAL without an injected armor sealer (armor lane + owner tap)",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/apply-package.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w6-family-armor:family_record_receipt",
+      "name": "family_record_receipt",
+      "workstream": "w6-family-armor",
+      "purpose": "coverage only for the issued package at the current epoch",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/apply-package.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w6-family-armor:family_revoke",
+      "name": "family_revoke",
+      "workstream": "w6-family-armor",
+      "purpose": "revokes + advances the family epoch; list publishing halts at signing",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/revocation.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w6-family-armor:family_status",
+      "name": "family_status",
+      "workstream": "w6-family-armor",
+      "purpose": "per-device coverage + the gap list (active but behind epoch)",
+      "parameters": null,
+      "implementation": "w6-family-armor/src/apply-package.mjs",
+      "packageStatus": "wired (in package)",
+      "parameterNote": "no parameter schema declared in the W6 package manifest — named gap, carried into the inventory"
+    },
+    {
+      "registryId": "w7-update-push:update_prepare",
+      "name": "update_prepare",
+      "workstream": "w7-update-push",
+      "purpose": "Compute the update bundle (deterministic per-file manifest + digest) over the installation tree and receipt it in the install state, so the Armor scan and the owner's approval can act on the exact bytes.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceDir": {
+            "description": "The installed Kingmaker tree whose bytes form the update.",
+            "type": "string"
+          },
+          "stateDir": {
+            "description": "The installation state directory (holds the W6 family registry, releases/, and the update ledger).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stateDir",
+          "sourceDir"
+        ],
+        "type": "object"
+      },
+      "implementation": "w7-update-push/src/update-push.mjs#prepareUpdate",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w7-update-push:update_push_status",
+      "name": "update_push_status",
+      "workstream": "w7-update-push",
+      "purpose": "Read-only report of the update-push gate on this installation: owner-copy binding state (with the named refusal code when not bound), the configured push remote and branch, and pending update approvals. Safe to call on any copy.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "stateDir": {
+            "description": "The installation state directory.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stateDir"
+        ],
+        "type": "object"
+      },
+      "implementation": "w7-update-push/src/update-push.mjs#updatePushStatus",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "w7-update-push:update_push",
+      "name": "update_push",
+      "workstream": "w7-update-push",
+      "purpose": "Push the installation's own update to its GitHub repo through the full gate: (0) this installation must be the owner's copy — bound by owner-grant import to the W6-pinned signer, otherwise the call is inert and refuses by name; (1) a recorded owner approval (kingmaker.update-approval/1) naming the exact recomputed bundle digest, consumed single-use on success; (2) an injected Scripture Armor scanner's explicit green verdict over the same digest — no scanner injected halts at AWAITING-ARMOR-SCAN. The remote is install configuration set by the owner at install; the push runner and scanner are host-injected interfaces, never tool parameters.",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceDir": {
+            "description": "The installed Kingmaker tree (a git working copy of the Kingmaker line) to push.",
+            "type": "string"
+          },
+          "stateDir": {
+            "description": "The installation state directory.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stateDir",
+          "sourceDir"
+        ],
+        "type": "object"
+      },
+      "implementation": "w7-update-push/src/update-push.mjs#pushUpdate",
+      "packageStatus": "wired"
+    },
+    {
+      "registryId": "weights-hunter:kingmaker_weights_hunt",
+      "name": "kingmaker_weights_hunt",
+      "workstream": "weights-hunter",
+      "purpose": "Weights hunter: given a task id with a binding (suite + knowledge base + markdown method file), run the deterministic weight-synthesis search over the registered parents, judge every candidate as a COMBINATION (tiny brain + weights + KB + method) on the task's real suite through the local Ollama endpoint, and package the winning combination (weights GGUF + KB manifest + method manifest + unsigned pin). Adoption is the founder's tap — this tool never signs or adopts.",
+      "parameters": {
+        "properties": {
+          "taskId": {
+            "description": "Bound task id, e.g. reel-conductor or engine-ops-8gb",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      },
+      "implementation": "weights-hunter/runner.mjs (via runs/<taskId>/winner/combination.json)",
+      "packageStatus": "artifact ready — not live-wired"
+    }
+  ]
+}

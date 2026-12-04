@@ -1,0 +1,19 @@
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "42a1d9c636bf3525324b61c07fdf68de05d9af17af9994ca7aa346829b5da9e1",
+  "declared_name": "4a0d9b20-914c-4c55-9f39-b6352221c309.md",
+  "bytes": 1106,
+  "started": null,
+  "duration_ms": null,
+  "kind": "method",
+  "provenance_declared": {
+    "author": "cloud-brain:claude",
+    "source": "method-gap-fill: no method existed for attic mold surveys",
+    "name": "attic-mold-survey"
+  },
+  "findings": [],
+  "redactions": [],
+  "verdict": "admit",
+  "refuse_reasons": []
+}

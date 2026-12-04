@@ -1,0 +1,5 @@
+name: joint-run-receipt-checker
+title: "Joint Run Receipt Checker"
+description: "Verify that a finished joint run folder carries its receipt file and leg summaries before the run is counted as proven."
+category: "Kingmaker churn"
+include_in_prompt: true
