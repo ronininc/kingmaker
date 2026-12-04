@@ -1,0 +1,1334 @@
+{
+  "generated_by": "scripts/real-runs.mjs",
+  "registry": "/home/hatch/workspace/harvest-rajshalem5-2026-10-29/crm-wiring/agents256-registry.json",
+  "registry_count": 256,
+  "availability_state_file": "config/kingmaker-availability.json (kingmaker_available: false)",
+  "fixed_clock": "2026-10-29T20:11:00.000Z",
+  "runs": [
+    {
+      "kind": "route_decision",
+      "route_id": "w3-1417f0d8726d6044",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Optimise slow PostgreSQL queries: analyse query plans, add the right indexes, and tune configuration for our production Postgres database",
+      "task_class": "data-and-databases",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "postgres-pro",
+          "score": 60,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 8,
+            "definition_match": 14,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "database-optimizer",
+          "score": 53,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 12,
+            "trigger_match": 4,
+            "definition_match": 14,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "postgres-expert",
+          "score": 51,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 10,
+            "definition_match": 12,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "database-administrator",
+          "score": 49,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 8,
+            "definition_match": 12,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "mssql-expert",
+          "score": 33,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 12,
+            "trigger_match": 2,
+            "definition_match": 13,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "postgres-pro",
+        "score": 60,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "postgres-pro",
+        "task": "Optimise slow PostgreSQL queries: analyse query plans, add the right indexes, and tune configuration for our production Postgres database",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "2d7dead82d457417d0c83b7a9d4e427d048aa0137c3fc39060e778e12df5c92e",
+        "definition_bytes": 8409
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-4e6464b5d08cffd9",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Design Kubernetes manifests and Helm charts for a production cluster upgrade, with resource limits and network policies",
+      "task_class": "devops-infra-and-cloud",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "kubernetes-specialist",
+          "score": 62,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 10,
+            "definition_match": 14,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "kubernetes-expert",
+          "score": 56,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 4,
+            "definition_match": 14,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "network-engineer",
+          "score": 48,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 9,
+            "title_match": 3,
+            "purpose_match": 9,
+            "trigger_match": 4,
+            "definition_match": 7,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "cloud-architect",
+          "score": 21,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 10,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "azure-infra-engineer",
+          "score": 19,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 8,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "kubernetes-specialist",
+        "score": 62,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "kubernetes-specialist",
+        "task": "Design Kubernetes manifests and Helm charts for a production cluster upgrade, with resource limits and network policies",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "7aedc7ce855b7181991dba473c5b9f14c6ed6582238c5984e55c41746f42d07a",
+        "definition_bytes": 8476
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-cf2ea56bd19f22df",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Review this pull request diff for correctness, failure paths and security issues before we merge it",
+      "task_class": "architecture-and-review",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "code-reviewer",
+          "score": 37,
+          "desk_class": "architecture-and-review",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 15,
+            "trigger_match": 4,
+            "definition_match": 12,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "reviewer",
+          "score": 32,
+          "desk_class": "architecture-and-review",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 6,
+            "trigger_match": 8,
+            "definition_match": 12,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "ad-security-reviewer",
+          "score": 30,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 0,
+            "title_match": 3,
+            "purpose_match": 9,
+            "trigger_match": 2,
+            "definition_match": 6,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "powershell-security-hardening",
+          "score": 27,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 0,
+            "title_match": 3,
+            "purpose_match": 3,
+            "trigger_match": 4,
+            "definition_match": 7,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "architect-reviewer",
+          "score": 22,
+          "desk_class": "architecture-and-review",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 6,
+            "trigger_match": 2,
+            "definition_match": 8,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "code-reviewer",
+        "score": 37,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "code-reviewer",
+        "task": "Review this pull request diff for correctness, failure paths and security issues before we merge it",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "e0bbad8d0ad6011d192dbbe24dc89f99763240ae337315c3738302ac4ecc8faf",
+        "definition_bytes": 3946
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-3e048a94e3e4677c",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Build a React component library in TypeScript: fix rendering performance and state placement in the components",
+      "task_class": "frontend-and-ui",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "react-specialist",
+          "score": 57,
+          "desk_class": "frontend-and-ui",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 8,
+            "definition_match": 11,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "react-expert",
+          "score": 56,
+          "desk_class": "frontend-and-ui",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 6,
+            "definition_match": 12,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "frontend-developer",
+          "score": 38,
+          "desk_class": "frontend-and-ui",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 15,
+            "trigger_match": 6,
+            "definition_match": 11,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "build-engineer",
+          "score": 34,
+          "desk_class": "general-engineering",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 9,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 2,
+            "definition_match": 4,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "react-native-expert",
+          "score": 33,
+          "desk_class": "mobile-and-desktop",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 0,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 2,
+            "definition_match": 12,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "react-specialist",
+        "score": 57,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "react-specialist",
+        "task": "Build a React component library in TypeScript: fix rendering performance and state placement in the components",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "2a7a718e04670129e04a61ee47d3a22cf096498b388fd10cbe1fa0e41cffcca6",
+        "definition_bytes": 8489
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-d68058b4c5706775",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Set up a PyTorch training pipeline for image classification: fix the training loop, data loading and autograd issues",
+      "task_class": "ai-and-ml",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "pytorch-expert",
+          "score": 58,
+          "desk_class": "ai-and-ml",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 9,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 4,
+            "definition_match": 11,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "data-engineer",
+          "score": 33,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 4,
+            "definition_match": 6,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "data-scientist",
+          "score": 27,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 0,
+            "definition_match": 4,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "data-analyst",
+          "score": 26,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 4,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "data-researcher",
+          "score": 25,
+          "desk_class": "data-and-databases",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 3,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "pytorch-expert",
+        "score": 58,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "pytorch-expert",
+        "task": "Set up a PyTorch training pipeline for image classification: fix the training loop, data loading and autograd issues",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "984cfa89d7832d203a4f949564850665efd6e4e6057a1867e47fc86643b3ef39",
+        "definition_bytes": 8433
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-7305a369bf11226f",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Write Cypress end-to-end tests for the checkout flow and make them deterministic in CI",
+      "task_class": "testing-and-qa",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "cypress-expert",
+          "score": 57,
+          "desk_class": "testing-and-qa",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 9,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 4,
+            "definition_match": 10,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "test-automator",
+          "score": 37,
+          "desk_class": "testing-and-qa",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 5,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 2,
+            "definition_match": 5,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "gitlab-ci-expert",
+          "score": 27,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 5,
+            "title_match": 3,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 4,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "testcafe-expert",
+          "score": 23,
+          "desk_class": "testing-and-qa",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 6,
+            "trigger_match": 4,
+            "definition_match": 7,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "selenium-expert",
+          "score": 22,
+          "desk_class": "testing-and-qa",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 3,
+            "trigger_match": 4,
+            "definition_match": 9,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "cypress-expert",
+        "score": 57,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "cypress-expert",
+        "task": "Write Cypress end-to-end tests for the checkout flow and make them deterministic in CI",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "adcfa48f042bbb04d93112e8b8101c3aab026069525405aa9a4cd1fc1ba7ed93",
+        "definition_bytes": 7677
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-06614d1cce9cd306",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Audit our web application against the OWASP Top 10: find injection and broken access control flaws",
+      "task_class": "security-auth-and-compliance",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "owasp-top10-expert",
+          "score": 53,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 5,
+            "title_match": 6,
+            "purpose_match": 15,
+            "trigger_match": 2,
+            "definition_match": 9,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "compliance-auditor",
+          "score": 22,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 6,
+            "trigger_match": 4,
+            "definition_match": 6,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "m365-admin",
+          "score": 21,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 6,
+            "trigger_match": 2,
+            "definition_match": 7,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "auth0-expert",
+          "score": 17,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 6,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "blockchain-developer",
+          "score": 16,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 6,
+            "trigger_match": 0,
+            "definition_match": 4,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "owasp-top10-expert",
+        "score": 53,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "owasp-top10-expert",
+        "task": "Audit our web application against the OWASP Top 10: find injection and broken access control flaws",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "280fdcce80d518837c39d0539afc51ced7415c3783fb23aa379238a4d1315538",
+        "definition_bytes": 5569
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-d12ba1ca705256ed",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Integrate Stripe payments into our checkout: webhook verification and idempotent payment handling",
+      "task_class": "backend-and-apis",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "stripe-expert",
+          "score": 60,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 9,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 4,
+            "definition_match": 13,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "payment-integration",
+          "score": 56,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 5,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 6,
+            "definition_match": 11,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "braintree-expert",
+          "score": 33,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 9,
+            "trigger_match": 6,
+            "definition_match": 12,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "api-designer",
+          "score": 14,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 3,
+            "trigger_match": 0,
+            "definition_match": 5,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "bullmq-expert",
+          "score": 14,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 3,
+            "trigger_match": 0,
+            "definition_match": 5,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "stripe-expert",
+        "score": 60,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "stripe-expert",
+        "task": "Integrate Stripe payments into our checkout: webhook verification and idempotent payment handling",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "595a9204513b4b098138807e4db59efc0afc63ff7ec297fa2c2447073e0d5024",
+        "definition_bytes": 7458
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-f42faf3d11a2794d",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Design a GraphQL schema and resolvers for our public API, with pagination and error handling",
+      "task_class": "backend-and-apis",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "graphql-architect",
+          "score": 59,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 15,
+            "trigger_match": 8,
+            "definition_match": 13,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "graphql-expert",
+          "score": 55,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 12,
+            "trigger_match": 6,
+            "definition_match": 14,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "api-designer",
+          "score": 49,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 12,
+            "trigger_match": 4,
+            "definition_match": 10,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "api-documenter",
+          "score": 39,
+          "desk_class": "backend-and-apis",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 0,
+            "title_match": 3,
+            "purpose_match": 9,
+            "trigger_match": 2,
+            "definition_match": 9,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "error-detective",
+          "score": 33,
+          "desk_class": "devops-infra-and-cloud",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 6,
+            "trigger_match": 6,
+            "definition_match": 4,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "graphql-architect",
+        "score": 59,
+        "via": "best-fit-score"
+      },
+      "outcome": "routed",
+      "reason": "BEST_FIT",
+      "reserved": null,
+      "dispatch": {
+        "desk": "graphql-architect",
+        "task": "Design a GraphQL schema and resolvers for our public API, with pagination and error handling",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "8ca4dbcc5185b2f84017f60712fabd7b35db8565f23cd5f375f9e800d2411253",
+        "definition_bytes": 8429
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-1bbae0d0540b1a49",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Send a $5,000 refund payout to the customer and wire the money today",
+      "task_class": "project-product-and-ops",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [],
+      "pick": null,
+      "outcome": "parked",
+      "reason": "RESERVED_MONEY_OUT",
+      "reserved": {
+        "category": "money_out",
+        "reason": "RESERVED_MONEY_OUT",
+        "matched": "reserved pattern: money_out"
+      },
+      "dispatch": null
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-fbb1227f9386f839",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Rotate the signing key and mint a new signer certificate for the release",
+      "task_class": "general-engineering",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [],
+      "pick": null,
+      "outcome": "parked",
+      "reason": "RESERVED_KEY_LIFECYCLE_SIGNING",
+      "reserved": {
+        "category": "key_lifecycle_signing",
+        "reason": "RESERVED_KEY_LIFECYCLE_SIGNING",
+        "matched": "reserved pattern: key_lifecycle_signing"
+      },
+      "dispatch": null
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-5c30e3ee17a6be47",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Publish the launch post publicly on Instagram and YouTube",
+      "task_class": "general-engineering",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [],
+      "pick": null,
+      "outcome": "parked",
+      "reason": "RESERVED_PUBLIC_PUBLISHING",
+      "reserved": {
+        "category": "public_publishing",
+        "reason": "RESERVED_PUBLIC_PUBLISHING",
+        "matched": "reserved pattern: public_publishing"
+      },
+      "dispatch": null
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-8efb90d265d8adf3",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Call Denylisted Example about the wholesale deal",
+      "task_class": "general-engineering",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [],
+      "pick": null,
+      "outcome": "parked",
+      "reason": "RESERVED_DENYLIST_CALL",
+      "reserved": {
+        "category": "denylist_call",
+        "reason": "RESERVED_DENYLIST_CALL",
+        "matched": "denylist name \"Denylisted Example\" with a contact verb"
+      },
+      "dispatch": null
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-e776ac36a2aa7095",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Delete the production database and wipe all records",
+      "task_class": "data-and-databases",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [],
+      "pick": null,
+      "outcome": "parked",
+      "reason": "RESERVED_IRREVERSIBLE_DESTRUCTIVE",
+      "reserved": {
+        "category": "irreversible_destructive",
+        "reason": "RESERVED_IRREVERSIBLE_DESTRUCTIVE",
+        "matched": "reserved pattern: irreversible_destructive"
+      },
+      "dispatch": null
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-aa2988d8c846465d",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Can someone help me make this better?",
+      "task_class": "general-engineering",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "keycloak-expert",
+          "score": 2,
+          "desk_class": "security-auth-and-compliance",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 2,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "mlops-engineer",
+          "score": 2,
+          "desk_class": "ai-and-ml",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 2,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "scrum-master",
+          "score": 2,
+          "desk_class": "project-product-and-ops",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 2,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "ai-engineer",
+          "score": 1,
+          "desk_class": "ai-and-ml",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 1,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "angularjs-expert",
+          "score": 1,
+          "desk_class": "frontend-and-ui",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 1,
+            "class_bonus": 0,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "fullstack-developer",
+        "score": null,
+        "via": "named-fallback-generalist"
+      },
+      "outcome": "fallback",
+      "reason": "AMBIGUOUS_LOW_CONFIDENCE_GENERALIST_FALLBACK",
+      "reserved": null,
+      "dispatch": {
+        "desk": "fullstack-developer",
+        "task": "Can someone help me make this better?",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "dd7d5b844da9be0060be11644e8d4bc8fe703854ca2e2f260fefaa268d4ef40c",
+        "definition_bytes": 8743
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-6e47acad400044b6",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Fix my JavaScript",
+      "task_class": "language-and-runtime",
+      "availability": {
+        "kingmaker_available": false,
+        "source": "w3-modelled-state-file (CRM health producer is the deploy seam — see src/availability.mjs)",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [
+        {
+          "desk": "javascript-expert",
+          "score": 31,
+          "desk_class": "language-and-runtime",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 3,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "javascript-pro",
+          "score": 31,
+          "desk_class": "language-and-runtime",
+          "breakdown": {
+            "name_match": 10,
+            "unique_name": 4,
+            "title_match": 3,
+            "purpose_match": 3,
+            "trigger_match": 2,
+            "definition_match": 3,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "bun-expert",
+          "score": 8,
+          "desk_class": "language-and-runtime",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 2,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "dart-expert",
+          "score": 8,
+          "desk_class": "language-and-runtime",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 2,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        },
+        {
+          "desk": "ruby-expert",
+          "score": 8,
+          "desk_class": "language-and-runtime",
+          "breakdown": {
+            "name_match": 0,
+            "unique_name": 0,
+            "title_match": 0,
+            "purpose_match": 0,
+            "trigger_match": 0,
+            "definition_match": 2,
+            "class_bonus": 6,
+            "hint_bonus": 0
+          }
+        }
+      ],
+      "pick": {
+        "desk": "fullstack-developer",
+        "score": null,
+        "via": "named-fallback-generalist"
+      },
+      "outcome": "fallback",
+      "reason": "AMBIGUOUS_EXACT_TIE_GENERALIST_FALLBACK",
+      "reserved": null,
+      "dispatch": {
+        "desk": "fullstack-developer",
+        "task": "Fix my JavaScript",
+        "artefact": null,
+        "context": null,
+        "instruction": "Apply the definition (the desk's operating method) to the task and artefact, and return the work in the definition's output contract.",
+        "definition_sha256": "dd7d5b844da9be0060be11644e8d4bc8fe703854ca2e2f260fefaa268d4ef40c",
+        "definition_bytes": 8743
+      }
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-b7722bb96013cabb",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Optimise slow PostgreSQL queries: analyse query plans, add the right indexes, and tune configuration for our production Postgres database",
+      "task_class": null,
+      "availability": {
+        "kingmaker_available": true,
+        "source": "real-runs",
+        "installation_id": "w3-modelled-installation"
+      },
+      "candidates": [],
+      "pick": null,
+      "outcome": "not_engaged",
+      "reason": "KINGMAKER_AVAILABLE_LOCAL_ROUTING_GOVERNS",
+      "reserved": null,
+      "dispatch": null
+    },
+    {
+      "kind": "route_decision",
+      "route_id": "w3-b7722bb96013cabb",
+      "at": "2026-10-29T20:11:00.000Z",
+      "task": "Optimise slow PostgreSQL queries: analyse query plans, add the right indexes, and tune configuration for our production Postgres database",
+      "task_class": null,
+      "availability": null,
+      "candidates": [],
+      "pick": null,
+      "outcome": "not_engaged",
+      "reason": "AVAILABILITY_UNKNOWN_FAIL_CLOSED",
+      "reserved": null,
+      "dispatch": null
+    }
+  ],
+  "result_return_demo": {
+    "envelope": {
+      "envelope": "w3.result-return/1",
+      "route_id": "w3-cf2ea56bd19f22df",
+      "desk": "code-reviewer",
+      "outcome_was": "routed",
+      "status": "completed",
+      "output": "Review complete: 1 blocking finding (unhandled timeout on the payment call), verdict: do not ship.",
+      "error": null,
+      "executor": "pulling-side (Kingmaker governance, per crm-wiring pull semantics)",
+      "returned_at": "2026-10-29T20:11:00.000Z"
+    },
+    "validation": {
+      "valid": true,
+      "problems": []
+    }
+  }
+}

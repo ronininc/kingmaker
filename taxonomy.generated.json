@@ -1,0 +1,1704 @@
+{
+  "generated_from": "/home/hatch/workspace/harvest-rajshalem5-2026-10-29/crm-wiring/agents256-registry.json",
+  "registry_count": 256,
+  "classified_total": 256,
+  "classes": [
+    {
+      "id": "security-auth-and-compliance",
+      "title": "Security, auth & compliance",
+      "count": 13,
+      "via": {
+        "name-token": 8,
+        "purpose-keyword": 5
+      },
+      "members": [
+        "ad-security-reviewer",
+        "auth0-expert",
+        "blockchain-developer",
+        "compliance-auditor",
+        "dependency-manager",
+        "fullstack-developer",
+        "jwt-expert",
+        "keycloak-expert",
+        "m365-admin",
+        "oauth-oidc-expert",
+        "owasp-top10-expert",
+        "powershell-security-hardening",
+        "wordpress-master"
+      ],
+      "member_detail": [
+        {
+          "name": "owasp-top10-expert",
+          "via": "name-token",
+          "matched": "owasp"
+        },
+        {
+          "name": "blockchain-developer",
+          "via": "purpose-keyword",
+          "matched": "security"
+        },
+        {
+          "name": "wordpress-master",
+          "via": "purpose-keyword",
+          "matched": "security"
+        },
+        {
+          "name": "jwt-expert",
+          "via": "name-token",
+          "matched": "jwt"
+        },
+        {
+          "name": "oauth-oidc-expert",
+          "via": "name-token",
+          "matched": "oauth"
+        },
+        {
+          "name": "keycloak-expert",
+          "via": "name-token",
+          "matched": "keycloak"
+        },
+        {
+          "name": "auth0-expert",
+          "via": "name-token",
+          "matched": "auth0"
+        },
+        {
+          "name": "compliance-auditor",
+          "via": "name-token",
+          "matched": "compliance"
+        },
+        {
+          "name": "ad-security-reviewer",
+          "via": "name-token",
+          "matched": "security"
+        },
+        {
+          "name": "m365-admin",
+          "via": "purpose-keyword",
+          "matched": "security"
+        },
+        {
+          "name": "powershell-security-hardening",
+          "via": "name-token",
+          "matched": "security"
+        },
+        {
+          "name": "dependency-manager",
+          "via": "purpose-keyword",
+          "matched": "vulnerabilit"
+        },
+        {
+          "name": "fullstack-developer",
+          "via": "purpose-keyword",
+          "matched": "authentication"
+        }
+      ]
+    },
+    {
+      "id": "testing-and-qa",
+      "title": "Testing & QA",
+      "count": 15,
+      "via": {
+        "name-token": 13,
+        "purpose-keyword": 2
+      },
+      "members": [
+        "accessibility-tester",
+        "ava-expert",
+        "browser-debugger",
+        "cypress-expert",
+        "jasmine-expert",
+        "jest-expert",
+        "legacy-modernizer",
+        "mocha-expert",
+        "puppeteer-expert",
+        "qa-expert",
+        "quant-analyst",
+        "selenium-expert",
+        "test-automator",
+        "testcafe-expert",
+        "vitest-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "test-automator",
+          "via": "name-token",
+          "matched": "test"
+        },
+        {
+          "name": "accessibility-tester",
+          "via": "name-token",
+          "matched": "accessibility"
+        },
+        {
+          "name": "puppeteer-expert",
+          "via": "name-token",
+          "matched": "puppeteer"
+        },
+        {
+          "name": "cypress-expert",
+          "via": "name-token",
+          "matched": "cypress"
+        },
+        {
+          "name": "selenium-expert",
+          "via": "name-token",
+          "matched": "selenium"
+        },
+        {
+          "name": "vitest-expert",
+          "via": "name-token",
+          "matched": "vitest"
+        },
+        {
+          "name": "jest-expert",
+          "via": "name-token",
+          "matched": "jest"
+        },
+        {
+          "name": "legacy-modernizer",
+          "via": "purpose-keyword",
+          "matched": "testing"
+        },
+        {
+          "name": "quant-analyst",
+          "via": "purpose-keyword",
+          "matched": "testing"
+        },
+        {
+          "name": "qa-expert",
+          "via": "name-token",
+          "matched": "qa"
+        },
+        {
+          "name": "mocha-expert",
+          "via": "name-token",
+          "matched": "mocha"
+        },
+        {
+          "name": "testcafe-expert",
+          "via": "name-token",
+          "matched": "testcafe"
+        },
+        {
+          "name": "ava-expert",
+          "via": "name-token",
+          "matched": "ava"
+        },
+        {
+          "name": "browser-debugger",
+          "via": "name-token",
+          "matched": "debugger"
+        },
+        {
+          "name": "jasmine-expert",
+          "via": "name-token",
+          "matched": "jasmine"
+        }
+      ]
+    },
+    {
+      "id": "ai-and-ml",
+      "title": "AI & machine learning",
+      "count": 13,
+      "via": {
+        "name-token": 12,
+        "purpose-keyword": 1
+      },
+      "members": [
+        "ai-engineer",
+        "context-manager",
+        "langchain-expert",
+        "llm-architect",
+        "machine-learning-engineer",
+        "ml-engineer",
+        "mlops-engineer",
+        "nlp-engineer",
+        "openai-api-expert",
+        "prompt-engineer",
+        "pytorch-expert",
+        "scikit-learn-expert",
+        "tensorflow-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "llm-architect",
+          "via": "name-token",
+          "matched": "llm"
+        },
+        {
+          "name": "mlops-engineer",
+          "via": "name-token",
+          "matched": "mlops"
+        },
+        {
+          "name": "prompt-engineer",
+          "via": "name-token",
+          "matched": "prompt"
+        },
+        {
+          "name": "machine-learning-engineer",
+          "via": "name-token",
+          "matched": "machine"
+        },
+        {
+          "name": "pytorch-expert",
+          "via": "name-token",
+          "matched": "pytorch"
+        },
+        {
+          "name": "tensorflow-expert",
+          "via": "name-token",
+          "matched": "tensorflow"
+        },
+        {
+          "name": "langchain-expert",
+          "via": "name-token",
+          "matched": "langchain"
+        },
+        {
+          "name": "scikit-learn-expert",
+          "via": "name-token",
+          "matched": "scikit"
+        },
+        {
+          "name": "nlp-engineer",
+          "via": "name-token",
+          "matched": "nlp"
+        },
+        {
+          "name": "ai-engineer",
+          "via": "name-token",
+          "matched": "ai"
+        },
+        {
+          "name": "openai-api-expert",
+          "via": "name-token",
+          "matched": "openai"
+        },
+        {
+          "name": "ml-engineer",
+          "via": "name-token",
+          "matched": "ml"
+        },
+        {
+          "name": "context-manager",
+          "via": "purpose-keyword",
+          "matched": "llm"
+        }
+      ]
+    },
+    {
+      "id": "data-and-databases",
+      "title": "Data & databases",
+      "count": 33,
+      "via": {
+        "name-token": 33
+      },
+      "members": [
+        "cassandra-expert",
+        "cockroachdb-expert",
+        "data-analyst",
+        "data-engineer",
+        "data-researcher",
+        "data-scientist",
+        "database-administrator",
+        "database-optimizer",
+        "dynamodb-expert",
+        "elasticsearch-expert",
+        "elk-expert",
+        "flyway-expert",
+        "knex-expert",
+        "liquibase-expert",
+        "mariadb-expert",
+        "mongodb-expert",
+        "mongoose-expert",
+        "mssql-expert",
+        "mysql-expert",
+        "neo4j-expert",
+        "numpy-expert",
+        "opensearch-expert",
+        "pandas-expert",
+        "postgres-expert",
+        "postgres-pro",
+        "prisma-expert",
+        "redis-expert",
+        "sequelize-expert",
+        "sql-expert",
+        "sql-pro",
+        "sqlite-expert",
+        "typeorm-expert",
+        "vector-db-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "postgres-expert",
+          "via": "name-token",
+          "matched": "postgres"
+        },
+        {
+          "name": "vector-db-expert",
+          "via": "name-token",
+          "matched": "vector"
+        },
+        {
+          "name": "database-optimizer",
+          "via": "name-token",
+          "matched": "database"
+        },
+        {
+          "name": "redis-expert",
+          "via": "name-token",
+          "matched": "redis"
+        },
+        {
+          "name": "elasticsearch-expert",
+          "via": "name-token",
+          "matched": "elasticsearch"
+        },
+        {
+          "name": "data-engineer",
+          "via": "name-token",
+          "matched": "data"
+        },
+        {
+          "name": "mongodb-expert",
+          "via": "name-token",
+          "matched": "mongodb"
+        },
+        {
+          "name": "mysql-expert",
+          "via": "name-token",
+          "matched": "mysql"
+        },
+        {
+          "name": "dynamodb-expert",
+          "via": "name-token",
+          "matched": "dynamodb"
+        },
+        {
+          "name": "neo4j-expert",
+          "via": "name-token",
+          "matched": "neo4j"
+        },
+        {
+          "name": "sqlite-expert",
+          "via": "name-token",
+          "matched": "sqlite"
+        },
+        {
+          "name": "cassandra-expert",
+          "via": "name-token",
+          "matched": "cassandra"
+        },
+        {
+          "name": "data-scientist",
+          "via": "name-token",
+          "matched": "data"
+        },
+        {
+          "name": "cockroachdb-expert",
+          "via": "name-token",
+          "matched": "cockroachdb"
+        },
+        {
+          "name": "mariadb-expert",
+          "via": "name-token",
+          "matched": "mariadb"
+        },
+        {
+          "name": "sql-expert",
+          "via": "name-token",
+          "matched": "sql"
+        },
+        {
+          "name": "prisma-expert",
+          "via": "name-token",
+          "matched": "prisma"
+        },
+        {
+          "name": "mssql-expert",
+          "via": "name-token",
+          "matched": "mssql"
+        },
+        {
+          "name": "opensearch-expert",
+          "via": "name-token",
+          "matched": "opensearch"
+        },
+        {
+          "name": "pandas-expert",
+          "via": "name-token",
+          "matched": "pandas"
+        },
+        {
+          "name": "typeorm-expert",
+          "via": "name-token",
+          "matched": "typeorm"
+        },
+        {
+          "name": "knex-expert",
+          "via": "name-token",
+          "matched": "knex"
+        },
+        {
+          "name": "mongoose-expert",
+          "via": "name-token",
+          "matched": "mongoose"
+        },
+        {
+          "name": "database-administrator",
+          "via": "name-token",
+          "matched": "database"
+        },
+        {
+          "name": "elk-expert",
+          "via": "name-token",
+          "matched": "elk"
+        },
+        {
+          "name": "sequelize-expert",
+          "via": "name-token",
+          "matched": "sequelize"
+        },
+        {
+          "name": "data-analyst",
+          "via": "name-token",
+          "matched": "data"
+        },
+        {
+          "name": "flyway-expert",
+          "via": "name-token",
+          "matched": "flyway"
+        },
+        {
+          "name": "liquibase-expert",
+          "via": "name-token",
+          "matched": "liquibase"
+        },
+        {
+          "name": "numpy-expert",
+          "via": "name-token",
+          "matched": "numpy"
+        },
+        {
+          "name": "postgres-pro",
+          "via": "name-token",
+          "matched": "postgres"
+        },
+        {
+          "name": "sql-pro",
+          "via": "name-token",
+          "matched": "sql"
+        },
+        {
+          "name": "data-researcher",
+          "via": "name-token",
+          "matched": "data"
+        }
+      ]
+    },
+    {
+      "id": "devops-infra-and-cloud",
+      "title": "DevOps, infrastructure & cloud",
+      "count": 31,
+      "via": {
+        "name-token": 30,
+        "purpose-keyword": 1
+      },
+      "members": [
+        "ansible-expert",
+        "azure-infra-engineer",
+        "chaos-engineer",
+        "circleci-expert",
+        "cloud-architect",
+        "deployment-engineer",
+        "devops-engineer",
+        "devops-incident-responder",
+        "error-coordinator",
+        "error-detective",
+        "github-actions-expert",
+        "gitlab-ci-expert",
+        "grafana-expert",
+        "incident-responder",
+        "jenkins-expert",
+        "kubernetes-expert",
+        "kubernetes-specialist",
+        "loki-expert",
+        "network-engineer",
+        "opentelemetry-expert",
+        "performance-engineer",
+        "performance-monitor",
+        "platform-engineer",
+        "prometheus-expert",
+        "pulumi-expert",
+        "sre-engineer",
+        "terraform-engineer",
+        "terraform-expert",
+        "terragrunt-expert",
+        "tooling-engineer",
+        "windows-infra-admin"
+      ],
+      "member_detail": [
+        {
+          "name": "incident-responder",
+          "via": "name-token",
+          "matched": "incident"
+        },
+        {
+          "name": "kubernetes-expert",
+          "via": "name-token",
+          "matched": "kubernetes"
+        },
+        {
+          "name": "terraform-expert",
+          "via": "name-token",
+          "matched": "terraform"
+        },
+        {
+          "name": "devops-engineer",
+          "via": "name-token",
+          "matched": "devops"
+        },
+        {
+          "name": "github-actions-expert",
+          "via": "name-token",
+          "matched": "github"
+        },
+        {
+          "name": "ansible-expert",
+          "via": "name-token",
+          "matched": "ansible"
+        },
+        {
+          "name": "performance-engineer",
+          "via": "name-token",
+          "matched": "performance"
+        },
+        {
+          "name": "sre-engineer",
+          "via": "name-token",
+          "matched": "sre"
+        },
+        {
+          "name": "cloud-architect",
+          "via": "name-token",
+          "matched": "cloud"
+        },
+        {
+          "name": "prometheus-expert",
+          "via": "name-token",
+          "matched": "prometheus"
+        },
+        {
+          "name": "chaos-engineer",
+          "via": "name-token",
+          "matched": "chaos"
+        },
+        {
+          "name": "jenkins-expert",
+          "via": "name-token",
+          "matched": "jenkins"
+        },
+        {
+          "name": "platform-engineer",
+          "via": "name-token",
+          "matched": "platform"
+        },
+        {
+          "name": "opentelemetry-expert",
+          "via": "name-token",
+          "matched": "opentelemetry"
+        },
+        {
+          "name": "grafana-expert",
+          "via": "name-token",
+          "matched": "grafana"
+        },
+        {
+          "name": "pulumi-expert",
+          "via": "name-token",
+          "matched": "pulumi"
+        },
+        {
+          "name": "loki-expert",
+          "via": "name-token",
+          "matched": "loki"
+        },
+        {
+          "name": "gitlab-ci-expert",
+          "via": "name-token",
+          "matched": "gitlab"
+        },
+        {
+          "name": "network-engineer",
+          "via": "name-token",
+          "matched": "network"
+        },
+        {
+          "name": "terragrunt-expert",
+          "via": "name-token",
+          "matched": "terragrunt"
+        },
+        {
+          "name": "azure-infra-engineer",
+          "via": "name-token",
+          "matched": "azure"
+        },
+        {
+          "name": "windows-infra-admin",
+          "via": "name-token",
+          "matched": "infra"
+        },
+        {
+          "name": "circleci-expert",
+          "via": "name-token",
+          "matched": "circleci"
+        },
+        {
+          "name": "kubernetes-specialist",
+          "via": "name-token",
+          "matched": "kubernetes"
+        },
+        {
+          "name": "terraform-engineer",
+          "via": "name-token",
+          "matched": "terraform"
+        },
+        {
+          "name": "deployment-engineer",
+          "via": "name-token",
+          "matched": "deployment"
+        },
+        {
+          "name": "devops-incident-responder",
+          "via": "name-token",
+          "matched": "devops"
+        },
+        {
+          "name": "performance-monitor",
+          "via": "name-token",
+          "matched": "performance"
+        },
+        {
+          "name": "error-coordinator",
+          "via": "name-token",
+          "matched": "error"
+        },
+        {
+          "name": "error-detective",
+          "via": "name-token",
+          "matched": "error"
+        },
+        {
+          "name": "tooling-engineer",
+          "via": "purpose-keyword",
+          "matched": "infrastructure"
+        }
+      ]
+    },
+    {
+      "id": "mobile-and-desktop",
+      "title": "Mobile & desktop",
+      "count": 11,
+      "via": {
+        "name-token": 11
+      },
+      "members": [
+        "android-expert",
+        "electron-expert",
+        "electron-pro",
+        "expo-expert",
+        "flutter-expert",
+        "ios-expert",
+        "mobile-app-developer",
+        "mobile-developer",
+        "react-native-expert",
+        "swiftui-expert",
+        "tauri-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "electron-expert",
+          "via": "name-token",
+          "matched": "electron"
+        },
+        {
+          "name": "swiftui-expert",
+          "via": "name-token",
+          "matched": "swiftui"
+        },
+        {
+          "name": "tauri-expert",
+          "via": "name-token",
+          "matched": "tauri"
+        },
+        {
+          "name": "flutter-expert",
+          "via": "name-token",
+          "matched": "flutter"
+        },
+        {
+          "name": "android-expert",
+          "via": "name-token",
+          "matched": "android"
+        },
+        {
+          "name": "ios-expert",
+          "via": "name-token",
+          "matched": "ios"
+        },
+        {
+          "name": "react-native-expert",
+          "via": "name-token",
+          "matched": "native"
+        },
+        {
+          "name": "expo-expert",
+          "via": "name-token",
+          "matched": "expo"
+        },
+        {
+          "name": "mobile-app-developer",
+          "via": "name-token",
+          "matched": "mobile"
+        },
+        {
+          "name": "electron-pro",
+          "via": "name-token",
+          "matched": "electron"
+        },
+        {
+          "name": "mobile-developer",
+          "via": "name-token",
+          "matched": "mobile"
+        }
+      ]
+    },
+    {
+      "id": "frontend-and-ui",
+      "title": "Frontend & UI/UX",
+      "count": 21,
+      "via": {
+        "name-token": 21
+      },
+      "members": [
+        "angular-architect",
+        "angular-expert",
+        "angularjs-expert",
+        "astro-expert",
+        "css-expert",
+        "frontend-developer",
+        "html-expert",
+        "jquery-expert",
+        "nextjs-developer",
+        "nextjs-expert",
+        "powershell-ui-architect",
+        "react-expert",
+        "react-specialist",
+        "remix-expert",
+        "solidjs-expert",
+        "svelte-expert",
+        "tailwind-expert",
+        "ui-designer",
+        "ui-fixer",
+        "ux-researcher",
+        "vue-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "react-expert",
+          "via": "name-token",
+          "matched": "react"
+        },
+        {
+          "name": "angular-expert",
+          "via": "name-token",
+          "matched": "angular"
+        },
+        {
+          "name": "vue-expert",
+          "via": "name-token",
+          "matched": "vue"
+        },
+        {
+          "name": "svelte-expert",
+          "via": "name-token",
+          "matched": "svelte"
+        },
+        {
+          "name": "nextjs-expert",
+          "via": "name-token",
+          "matched": "nextjs"
+        },
+        {
+          "name": "css-expert",
+          "via": "name-token",
+          "matched": "css"
+        },
+        {
+          "name": "astro-expert",
+          "via": "name-token",
+          "matched": "astro"
+        },
+        {
+          "name": "tailwind-expert",
+          "via": "name-token",
+          "matched": "tailwind"
+        },
+        {
+          "name": "remix-expert",
+          "via": "name-token",
+          "matched": "remix"
+        },
+        {
+          "name": "solidjs-expert",
+          "via": "name-token",
+          "matched": "solidjs"
+        },
+        {
+          "name": "angularjs-expert",
+          "via": "name-token",
+          "matched": "angularjs"
+        },
+        {
+          "name": "jquery-expert",
+          "via": "name-token",
+          "matched": "jquery"
+        },
+        {
+          "name": "html-expert",
+          "via": "name-token",
+          "matched": "html"
+        },
+        {
+          "name": "react-specialist",
+          "via": "name-token",
+          "matched": "react"
+        },
+        {
+          "name": "ui-designer",
+          "via": "name-token",
+          "matched": "ui"
+        },
+        {
+          "name": "ux-researcher",
+          "via": "name-token",
+          "matched": "ux"
+        },
+        {
+          "name": "nextjs-developer",
+          "via": "name-token",
+          "matched": "nextjs"
+        },
+        {
+          "name": "angular-architect",
+          "via": "name-token",
+          "matched": "angular"
+        },
+        {
+          "name": "frontend-developer",
+          "via": "name-token",
+          "matched": "frontend"
+        },
+        {
+          "name": "powershell-ui-architect",
+          "via": "name-token",
+          "matched": "ui"
+        },
+        {
+          "name": "ui-fixer",
+          "via": "name-token",
+          "matched": "ui"
+        }
+      ]
+    },
+    {
+      "id": "backend-and-apis",
+      "title": "Backend & APIs",
+      "count": 42,
+      "via": {
+        "name-token": 42
+      },
+      "members": [
+        "actix-expert",
+        "api-designer",
+        "api-documenter",
+        "aspnet-core-expert",
+        "backend-developer",
+        "braintree-expert",
+        "bullmq-expert",
+        "celery-expert",
+        "django-developer",
+        "django-expert",
+        "dotnet-core-expert",
+        "dotnet-framework-4.8-expert",
+        "express-expert",
+        "fastapi-expert",
+        "fastify-expert",
+        "fiber-expert",
+        "flask-expert",
+        "gin-expert",
+        "graphql-architect",
+        "graphql-expert",
+        "grpc-expert",
+        "kafka-expert",
+        "laravel-expert",
+        "laravel-specialist",
+        "microservices-architect",
+        "nats-expert",
+        "nestjs-expert",
+        "openapi-expert",
+        "payment-integration",
+        "phoenix-expert",
+        "rabbitmq-expert",
+        "rails-expert",
+        "rest-expert",
+        "sidekiq-expert",
+        "sns-expert",
+        "spring-boot-engineer",
+        "spring-boot-expert",
+        "sqs-expert",
+        "stripe-expert",
+        "trpc-expert",
+        "websocket-engineer",
+        "websocket-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "api-designer",
+          "via": "name-token",
+          "matched": "api"
+        },
+        {
+          "name": "django-expert",
+          "via": "name-token",
+          "matched": "django"
+        },
+        {
+          "name": "fastapi-expert",
+          "via": "name-token",
+          "matched": "fastapi"
+        },
+        {
+          "name": "graphql-expert",
+          "via": "name-token",
+          "matched": "graphql"
+        },
+        {
+          "name": "kafka-expert",
+          "via": "name-token",
+          "matched": "kafka"
+        },
+        {
+          "name": "rails-expert",
+          "via": "name-token",
+          "matched": "rails"
+        },
+        {
+          "name": "spring-boot-expert",
+          "via": "name-token",
+          "matched": "spring"
+        },
+        {
+          "name": "stripe-expert",
+          "via": "name-token",
+          "matched": "stripe"
+        },
+        {
+          "name": "websocket-expert",
+          "via": "name-token",
+          "matched": "websocket"
+        },
+        {
+          "name": "express-expert",
+          "via": "name-token",
+          "matched": "express"
+        },
+        {
+          "name": "grpc-expert",
+          "via": "name-token",
+          "matched": "grpc"
+        },
+        {
+          "name": "laravel-expert",
+          "via": "name-token",
+          "matched": "laravel"
+        },
+        {
+          "name": "nestjs-expert",
+          "via": "name-token",
+          "matched": "nestjs"
+        },
+        {
+          "name": "rabbitmq-expert",
+          "via": "name-token",
+          "matched": "rabbitmq"
+        },
+        {
+          "name": "flask-expert",
+          "via": "name-token",
+          "matched": "flask"
+        },
+        {
+          "name": "gin-expert",
+          "via": "name-token",
+          "matched": "gin"
+        },
+        {
+          "name": "nats-expert",
+          "via": "name-token",
+          "matched": "nats"
+        },
+        {
+          "name": "phoenix-expert",
+          "via": "name-token",
+          "matched": "phoenix"
+        },
+        {
+          "name": "sqs-expert",
+          "via": "name-token",
+          "matched": "sqs"
+        },
+        {
+          "name": "aspnet-core-expert",
+          "via": "name-token",
+          "matched": "aspnet"
+        },
+        {
+          "name": "braintree-expert",
+          "via": "name-token",
+          "matched": "braintree"
+        },
+        {
+          "name": "celery-expert",
+          "via": "name-token",
+          "matched": "celery"
+        },
+        {
+          "name": "fastify-expert",
+          "via": "name-token",
+          "matched": "fastify"
+        },
+        {
+          "name": "actix-expert",
+          "via": "name-token",
+          "matched": "actix"
+        },
+        {
+          "name": "bullmq-expert",
+          "via": "name-token",
+          "matched": "bullmq"
+        },
+        {
+          "name": "openapi-expert",
+          "via": "name-token",
+          "matched": "openapi"
+        },
+        {
+          "name": "sns-expert",
+          "via": "name-token",
+          "matched": "sns"
+        },
+        {
+          "name": "microservices-architect",
+          "via": "name-token",
+          "matched": "microservices"
+        },
+        {
+          "name": "sidekiq-expert",
+          "via": "name-token",
+          "matched": "sidekiq"
+        },
+        {
+          "name": "fiber-expert",
+          "via": "name-token",
+          "matched": "fiber"
+        },
+        {
+          "name": "payment-integration",
+          "via": "name-token",
+          "matched": "payment"
+        },
+        {
+          "name": "trpc-expert",
+          "via": "name-token",
+          "matched": "trpc"
+        },
+        {
+          "name": "rest-expert",
+          "via": "name-token",
+          "matched": "rest"
+        },
+        {
+          "name": "backend-developer",
+          "via": "name-token",
+          "matched": "backend"
+        },
+        {
+          "name": "spring-boot-engineer",
+          "via": "name-token",
+          "matched": "spring"
+        },
+        {
+          "name": "graphql-architect",
+          "via": "name-token",
+          "matched": "graphql"
+        },
+        {
+          "name": "laravel-specialist",
+          "via": "name-token",
+          "matched": "laravel"
+        },
+        {
+          "name": "django-developer",
+          "via": "name-token",
+          "matched": "django"
+        },
+        {
+          "name": "websocket-engineer",
+          "via": "name-token",
+          "matched": "websocket"
+        },
+        {
+          "name": "dotnet-core-expert",
+          "via": "name-token",
+          "matched": "dotnet"
+        },
+        {
+          "name": "dotnet-framework-4.8-expert",
+          "via": "name-token",
+          "matched": "dotnet"
+        },
+        {
+          "name": "api-documenter",
+          "via": "name-token",
+          "matched": "api"
+        }
+      ]
+    },
+    {
+      "id": "architecture-and-review",
+      "title": "Architecture & review",
+      "count": 5,
+      "via": {
+        "role-suffix": 5
+      },
+      "members": [
+        "architect-reviewer",
+        "code-reviewer",
+        "java-architect",
+        "powershell-module-architect",
+        "reviewer"
+      ],
+      "member_detail": [
+        {
+          "name": "code-reviewer",
+          "via": "role-suffix",
+          "matched": "reviewer"
+        },
+        {
+          "name": "java-architect",
+          "via": "role-suffix",
+          "matched": "architect"
+        },
+        {
+          "name": "powershell-module-architect",
+          "via": "role-suffix",
+          "matched": "architect"
+        },
+        {
+          "name": "architect-reviewer",
+          "via": "role-suffix",
+          "matched": "architect"
+        },
+        {
+          "name": "reviewer",
+          "via": "role-suffix",
+          "matched": "reviewer"
+        }
+      ]
+    },
+    {
+      "id": "content-docs-and-research",
+      "title": "Content, docs & research",
+      "count": 7,
+      "via": {
+        "name-token": 7
+      },
+      "members": [
+        "content-marketer",
+        "docs-researcher",
+        "knowledge-synthesizer",
+        "market-researcher",
+        "search-specialist",
+        "technical-writer",
+        "trend-analyst"
+      ],
+      "member_detail": [
+        {
+          "name": "technical-writer",
+          "via": "name-token",
+          "matched": "technical"
+        },
+        {
+          "name": "market-researcher",
+          "via": "name-token",
+          "matched": "market"
+        },
+        {
+          "name": "search-specialist",
+          "via": "name-token",
+          "matched": "search"
+        },
+        {
+          "name": "docs-researcher",
+          "via": "name-token",
+          "matched": "docs"
+        },
+        {
+          "name": "content-marketer",
+          "via": "name-token",
+          "matched": "content"
+        },
+        {
+          "name": "knowledge-synthesizer",
+          "via": "name-token",
+          "matched": "knowledge"
+        },
+        {
+          "name": "trend-analyst",
+          "via": "name-token",
+          "matched": "trend"
+        }
+      ]
+    },
+    {
+      "id": "project-product-and-ops",
+      "title": "Project, product & operations",
+      "count": 14,
+      "via": {
+        "purpose-keyword": 1,
+        "name-token": 13
+      },
+      "members": [
+        "agent-installer",
+        "agent-organizer",
+        "business-analyst",
+        "customer-success-manager",
+        "fintech-engineer",
+        "git-workflow-manager",
+        "it-ops-orchestrator",
+        "multi-agent-coordinator",
+        "product-manager",
+        "project-manager",
+        "sales-engineer",
+        "scrum-master",
+        "task-distributor",
+        "workflow-orchestrator"
+      ],
+      "member_detail": [
+        {
+          "name": "fintech-engineer",
+          "via": "purpose-keyword",
+          "matched": "operations"
+        },
+        {
+          "name": "product-manager",
+          "via": "name-token",
+          "matched": "product"
+        },
+        {
+          "name": "git-workflow-manager",
+          "via": "name-token",
+          "matched": "workflow"
+        },
+        {
+          "name": "project-manager",
+          "via": "name-token",
+          "matched": "project"
+        },
+        {
+          "name": "business-analyst",
+          "via": "name-token",
+          "matched": "business"
+        },
+        {
+          "name": "sales-engineer",
+          "via": "name-token",
+          "matched": "sales"
+        },
+        {
+          "name": "multi-agent-coordinator",
+          "via": "name-token",
+          "matched": "agent"
+        },
+        {
+          "name": "scrum-master",
+          "via": "name-token",
+          "matched": "scrum"
+        },
+        {
+          "name": "workflow-orchestrator",
+          "via": "name-token",
+          "matched": "workflow"
+        },
+        {
+          "name": "agent-installer",
+          "via": "name-token",
+          "matched": "agent"
+        },
+        {
+          "name": "agent-organizer",
+          "via": "name-token",
+          "matched": "agent"
+        },
+        {
+          "name": "customer-success-manager",
+          "via": "name-token",
+          "matched": "customer"
+        },
+        {
+          "name": "it-ops-orchestrator",
+          "via": "name-token",
+          "matched": "ops"
+        },
+        {
+          "name": "task-distributor",
+          "via": "name-token",
+          "matched": "task"
+        }
+      ]
+    },
+    {
+      "id": "language-and-runtime",
+      "title": "Language & runtime experts",
+      "count": 36,
+      "via": {
+        "name-token": 36
+      },
+      "members": [
+        "bash-expert",
+        "bun-expert",
+        "c-expert",
+        "clojure-expert",
+        "cpp-expert",
+        "cpp-pro",
+        "csharp-developer",
+        "csharp-expert",
+        "dart-expert",
+        "deno-expert",
+        "elixir-expert",
+        "erlang-expert",
+        "go-expert",
+        "golang-pro",
+        "haskell-expert",
+        "java-expert",
+        "javascript-expert",
+        "javascript-pro",
+        "kotlin-expert",
+        "kotlin-specialist",
+        "lua-expert",
+        "nodejs-expert",
+        "perl-expert",
+        "php-expert",
+        "php-pro",
+        "powershell-5.1-expert",
+        "powershell-7-expert",
+        "python-expert",
+        "python-pro",
+        "ruby-expert",
+        "rust-engineer",
+        "rust-expert",
+        "scala-expert",
+        "swift-expert",
+        "typescript-expert",
+        "typescript-pro"
+      ],
+      "member_detail": [
+        {
+          "name": "rust-expert",
+          "via": "name-token",
+          "matched": "rust"
+        },
+        {
+          "name": "swift-expert",
+          "via": "name-token",
+          "matched": "swift"
+        },
+        {
+          "name": "nodejs-expert",
+          "via": "name-token",
+          "matched": "nodejs"
+        },
+        {
+          "name": "python-expert",
+          "via": "name-token",
+          "matched": "python"
+        },
+        {
+          "name": "typescript-expert",
+          "via": "name-token",
+          "matched": "typescript"
+        },
+        {
+          "name": "go-expert",
+          "via": "name-token",
+          "matched": "go"
+        },
+        {
+          "name": "java-expert",
+          "via": "name-token",
+          "matched": "java"
+        },
+        {
+          "name": "kotlin-expert",
+          "via": "name-token",
+          "matched": "kotlin"
+        },
+        {
+          "name": "php-expert",
+          "via": "name-token",
+          "matched": "php"
+        },
+        {
+          "name": "csharp-expert",
+          "via": "name-token",
+          "matched": "csharp"
+        },
+        {
+          "name": "ruby-expert",
+          "via": "name-token",
+          "matched": "ruby"
+        },
+        {
+          "name": "c-expert",
+          "via": "name-token",
+          "matched": "c"
+        },
+        {
+          "name": "elixir-expert",
+          "via": "name-token",
+          "matched": "elixir"
+        },
+        {
+          "name": "haskell-expert",
+          "via": "name-token",
+          "matched": "haskell"
+        },
+        {
+          "name": "scala-expert",
+          "via": "name-token",
+          "matched": "scala"
+        },
+        {
+          "name": "cpp-expert",
+          "via": "name-token",
+          "matched": "cpp"
+        },
+        {
+          "name": "dart-expert",
+          "via": "name-token",
+          "matched": "dart"
+        },
+        {
+          "name": "lua-expert",
+          "via": "name-token",
+          "matched": "lua"
+        },
+        {
+          "name": "perl-expert",
+          "via": "name-token",
+          "matched": "perl"
+        },
+        {
+          "name": "bash-expert",
+          "via": "name-token",
+          "matched": "bash"
+        },
+        {
+          "name": "clojure-expert",
+          "via": "name-token",
+          "matched": "clojure"
+        },
+        {
+          "name": "erlang-expert",
+          "via": "name-token",
+          "matched": "erlang"
+        },
+        {
+          "name": "powershell-7-expert",
+          "via": "name-token",
+          "matched": "powershell"
+        },
+        {
+          "name": "deno-expert",
+          "via": "name-token",
+          "matched": "deno"
+        },
+        {
+          "name": "bun-expert",
+          "via": "name-token",
+          "matched": "bun"
+        },
+        {
+          "name": "javascript-expert",
+          "via": "name-token",
+          "matched": "javascript"
+        },
+        {
+          "name": "golang-pro",
+          "via": "name-token",
+          "matched": "golang"
+        },
+        {
+          "name": "powershell-5.1-expert",
+          "via": "name-token",
+          "matched": "powershell"
+        },
+        {
+          "name": "python-pro",
+          "via": "name-token",
+          "matched": "python"
+        },
+        {
+          "name": "rust-engineer",
+          "via": "name-token",
+          "matched": "rust"
+        },
+        {
+          "name": "typescript-pro",
+          "via": "name-token",
+          "matched": "typescript"
+        },
+        {
+          "name": "php-pro",
+          "via": "name-token",
+          "matched": "php"
+        },
+        {
+          "name": "cpp-pro",
+          "via": "name-token",
+          "matched": "cpp"
+        },
+        {
+          "name": "csharp-developer",
+          "via": "name-token",
+          "matched": "csharp"
+        },
+        {
+          "name": "kotlin-specialist",
+          "via": "name-token",
+          "matched": "kotlin"
+        },
+        {
+          "name": "javascript-pro",
+          "via": "name-token",
+          "matched": "javascript"
+        }
+      ]
+    },
+    {
+      "id": "general-engineering",
+      "title": "General engineering (catch-all)",
+      "count": 15,
+      "via": {
+        "catch-all": 15
+      },
+      "members": [
+        "build-engineer",
+        "cli-developer",
+        "code-mapper",
+        "competitive-analyst",
+        "dx-optimizer",
+        "embedded-systems",
+        "game-developer",
+        "iot-engineer",
+        "legal-advisor",
+        "ocaml-expert",
+        "refactoring-specialist",
+        "risk-manager",
+        "rollup-expert",
+        "slack-expert",
+        "webpack-expert"
+      ],
+      "member_detail": [
+        {
+          "name": "game-developer",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "embedded-systems",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "iot-engineer",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "webpack-expert",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "ocaml-expert",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "legal-advisor",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "risk-manager",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "build-engineer",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "cli-developer",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "refactoring-specialist",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "competitive-analyst",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "rollup-expert",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "slack-expert",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "code-mapper",
+          "via": "catch-all",
+          "matched": null
+        },
+        {
+          "name": "dx-optimizer",
+          "via": "catch-all",
+          "matched": null
+        }
+      ]
+    }
+  ]
+}
