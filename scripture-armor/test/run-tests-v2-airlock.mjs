@@ -26,7 +26,7 @@ const NODE = process.execPath;
 const GHIDRA_HOME = path.join(os.homedir(), 'workspace', 'tools', 'ghidra');
 const JDK21 = path.join(os.homedir(), 'workspace', 'tools', 'jdk-21');
 
-let passed = 0, failed = 0;
+let passed = 0, failed = 0, blocked = 0;
 const failures = [];
 function check(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  PASS  ${name}`); }
@@ -64,6 +64,8 @@ function trustSelf(storeDir) {
   if (r.code !== 0) throw new Error(`self-trust: ${r.err}`);
 }
 function writePolicy(storeDir, policy) {
+  // The keyless airlock child inherits only PATH: pass reviewed engine paths through its scan policy.
+  policy = { ...policy, scan: { ghidra_home: process.env.SCRIPTURE_GHIDRA_HOME || null, jdk_home: process.env.JAVA_HOME || null, ...(policy.scan || {}) } };
   fs.writeFileSync(path.join(storeDir, 'policy.json'), JSON.stringify(policy, null, 2), { mode: 0o600 });
 }
 function registryOf(storeDir) {
@@ -141,8 +143,8 @@ function dockOpenStream(socket, profile) {
 // Phase 4 (FIX 1): approvals are owner acts (owner socket + token).
 function ownerRpc(socket, obj) {
   let token = '';
-  try { token = fs.readFileSync(ownerTokenPathFor(socket), 'utf8').trim(); } catch {}
-  return rpcOnce(ownerSocketFor(socket), { ...obj, owner_token: token });
+  try { token = fs.readFileSync(ownerTokenPathFor(path.dirname(socket)), 'utf8').trim(); } catch {}
+  return rpcOnce(ownerSocketFor(path.dirname(socket)), { ...obj, owner_token: token });
 }
 async function openSession(socket, profile) {
   const s = dockOpenStream(socket, profile);
@@ -381,7 +383,11 @@ async function main() {
   console.log('\n[4] IN critical binary: refused at the scan gate, sealed into quarantine, beacon fires, session closes on first strike');
   {
     const S4 = await openSession(dA.socket, 'echo');
-    const peer = startPeer(T, 'p4', S4.socketPath, [{ sendFile: badBin, lifetimeMs: 25000 }]);
+    // Peer lifetime must outlast the daemon's binary scan (Ghidra
+    // headless analysis of bad.bin measures ~65s on this host): if the
+    // peer exits first the session closes peer-gone and the in-flight
+    // crossing is discarded before its verdict lands.
+    const peer = startPeer(T, 'p4', S4.socketPath, [{ sendFile: badBin, lifetimeMs: 180000 }]);
     const rec = await waitAirlock(A, (r) => r.event === 'crossing' && r.session === S4.session && r.verdict === 'critical', 180000);
     check('critical crossing recorded with verdict critical', !!rec, JSON.stringify(rec));
     check('record carries the airlock-scan reason class', rec?.reason_class === 'airlock-scan');
@@ -522,12 +528,23 @@ async function main() {
     const pidOut = run('pgrep', ['-f', `airlock.mjs serve --session-dir ${SX.dir}`]);
     const childPid = Number((pidOut.out || '').trim().split('\n')[0]);
     check('child found for inspection', Number.isFinite(childPid) && childPid > 0);
+    if (fs.existsSync(`/proc/${childPid}/environ`) && fs.existsSync(`/proc/${childPid}/cmdline`)) {
     let environ = '';
     try { environ = fs.readFileSync(`/proc/${childPid}/environ`, 'utf8'); } catch {}
-    check('child environ contains NO reference to the daemon store', !environ.includes(A), environ.slice(0, 200));
+    check('child environ contains NO reference to the daemon store', !environ.includes(A), 'unexpected daemon-store reference');
     let cmdline = '';
     try { cmdline = fs.readFileSync(`/proc/${childPid}/cmdline`, 'utf8'); } catch {}
     check('child cmdline names only the session dir (never the store)', cmdline.includes(SX.dir) && !cmdline.includes(A));
+    } else if (process.platform === 'darwin') {
+      // Inspect only this synthetic keyless child (its spawn environment is PATH + HOME).
+      // Missing evidence stays BLOCKED; never treat an empty OS read as proof.
+      const cmd = run('/bin/ps', ['-ww', '-p', String(childPid), '-o', 'command=']);
+      const env = run('/bin/ps', ['eww', '-p', String(childPid), '-o', 'command=']);
+      if (cmd.code === 0 && cmd.out.includes(SX.dir)) check('native Mac child command line names only its session, not the daemon store', !cmd.out.includes(A));
+      else { blocked++; console.log('BLOCKED: native Mac child command-line evidence unavailable.'); }
+      if (env.code === 0 && env.out.includes(`HOME=${SX.dir}`) && env.out.includes('PATH=')) check('native Mac keyless child environment contains no daemon-store reference', !env.out.includes(A));
+      else { blocked++; console.log('BLOCKED: native Mac child environment evidence unavailable.'); }
+    } else { blocked += 2; console.log('BLOCKED: /proc environment and command-line evidence unavailable on this host; no empty-read PASS.'); }
     const names = [];
     const walk = (d) => { for (const n of fs.readdirSync(d)) { const p = path.join(d, n); names.push(n); if (fs.lstatSync(p).isDirectory()) walk(p); } };
     walk(SX.dir);
@@ -545,7 +562,7 @@ async function main() {
     for (const f of failures) console.log(`  - ${f}`);
     process.exitCode = 1;
   } else {
-    console.log('ALL AIRLOCK BATTERY CHECKS PASSED');
+    console.log(blocked ? `RUNNABLE AIRLOCK CHECKS PASSED; ${blocked} platform observations BLOCKED` : 'ALL AIRLOCK BATTERY CHECKS PASSED');
   }
 }
 

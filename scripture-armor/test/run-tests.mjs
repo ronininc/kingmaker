@@ -551,6 +551,11 @@ async function main() {
       await sleep(300);
     } finally {
       if (daemon3) await stopDaemon(daemon3);
+      // daemon3 served the SAME store: its serve rotated the shared
+      // owner token/endpoint and its shutdown removed them, leaving the
+      // main daemon's owner channel dead. Restart the main daemon so the
+      // sections below get a live owner channel again.
+      daemon = await startDaemon(sock, daemonOut, idB);
     }
 
     // ---- raw socket abuse ------------------------------------------------------
@@ -592,6 +597,9 @@ async function main() {
       winOut.includes('approval-timeout') && lateApprove.stdout.includes('no-matching-pending-request'),
       '');
     await stopDaemon(daemon2); daemon2 = null;
+    // Same owner-channel hijack as daemon3 above: restart the main
+    // daemon before the restore-hardening sections use its owner RPCs.
+    daemon = await startDaemon(sock, daemonOut, idB);
 
     // ---- restore hardening ------------------------------------------------------
     const unwrapRepoRun = async (wrappedDir, intoDir) => {

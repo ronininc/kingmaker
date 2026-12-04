@@ -11,6 +11,7 @@
 // Needs: gcc (fixtures), Ghidra + JDK (under ~/workspace/tools), UPX
 // (packed fixture; case 6 skips loudly if absent).
 
+import { legacyFixtureHome } from './legacy-v1-fixture.mjs';
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import crypto from 'node:crypto';
@@ -29,7 +30,7 @@ import { TERMS_VERSION, termsSha256 } from '../terms.mjs';
 const execFileP = promisify(execFile);
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.join(HERE, '..');
-const V1 = path.join(ROOT, '..', 'scripture-armor-standalone');
+const V1 = legacyFixtureHome(path.join(os.homedir(), 'workspace', 'scripture-armor-standalone'));
 const ARMOR = path.join(ROOT, 'armor.mjs');
 const VAULTD = path.join(ROOT, 'vaultd.mjs');
 const LAUNCH = path.join(ROOT, 'launch.mjs');
@@ -133,11 +134,11 @@ function present(socket, pkgPath, outName, purpose = null) {
 // read from the owner channel state (it is never in a socket response).
 function ownerRpc(socket, obj) {
   let token = '';
-  try { token = fs.readFileSync(ownerTokenPathFor(socket), 'utf8').trim(); } catch {}
-  return rpcOnce(ownerSocketFor(socket), { ...obj, owner_token: token });
+  try { token = fs.readFileSync(ownerTokenPathFor(path.dirname(socket)), 'utf8').trim(); } catch {}
+  return rpcOnce(ownerSocketFor(path.dirname(socket)), { ...obj, owner_token: token });
 }
 function readConfirm(socket, id) {
-  try { return JSON.parse(fs.readFileSync(ownerConfirmPathFor(socket, id), 'utf8')); } catch { return null; }
+  try { return JSON.parse(fs.readFileSync(ownerConfirmPathFor(path.dirname(socket), id), 'utf8')); } catch { return null; }
 }
 async function approveFlow(socket, pendingMsg, { dual = false } = {}) {
   const a1 = await ownerRpc(socket, { cmd: 'approve', id: pendingMsg.id });
@@ -196,7 +197,7 @@ async function main() {
       m ? `${m[1]}/${m[2]}` : (r.out + r.err).slice(-400));
   }
 
-  const T = fs.mkdtempSync(path.join(os.tmpdir(), 'sa2-battery-'));
+  const T = fs.mkdtempSync(path.join(process.env.ARMOR_TEST_WORK_ROOT || os.tmpdir(), 'sa2-battery-'));
   // ---- fixtures ------------------------------------------------------
   const BIN = path.join(T, 'bin'); fs.mkdirSync(BIN);
   const gcc = run('gcc', ['-O1', '-U_FORTIFY_SOURCE', '-D_FORTIFY_SOURCE=0', '-o', path.join(BIN, 'bad.bin'), path.join(HERE, 'fixtures-src', 'bad.c')]);
@@ -204,9 +205,13 @@ async function main() {
   if (gcc.code !== 0) throw new Error(`gcc fixture build failed: ${gcc.err}`);
   const badBin = path.join(BIN, 'bad.bin'), cleanBin = path.join(BIN, 'clean.bin');
   let packedBin = null;
-  const upxPath = fs.existsSync(path.join(os.homedir(), 'workspace', 'tools', 'upx', 'upx'))
-    ? path.join(os.homedir(), 'workspace', 'tools', 'upx', 'upx') : 'upx';
-  const upx = run(upxPath, ['-q', '--best', '-o', path.join(BIN, 'packed.bin'), badBin]);
+  const approvedUpx = process.env.ARMOR_APPROVED_UPX;
+  if (approvedUpx && sha256Hex(fs.readFileSync(approvedUpx)) !== 'ad8849794063dcaaf8c0dbcf16e66435b1d10841ed9d126d7c36ff71221bdd12') throw new Error('Owner-approved fixture packer hash mismatch');
+  const upxPath = approvedUpx || (fs.existsSync(path.join(os.homedir(), 'workspace', 'tools', 'upx', 'upx'))
+    ? path.join(os.homedir(), 'workspace', 'tools', 'upx', 'upx') : 'upx');
+  // Vendor currently disables macOS packing by default. This override produces
+  // inspection bytes only: neither original nor packed fixture is ever executed.
+  const upx = run(upxPath, [...(process.platform === 'darwin' ? ['--force-macos'] : []), '-q', '--best', '-o', path.join(BIN, 'packed.bin'), badBin]);
   if (upx.code === 0) packedBin = path.join(BIN, 'packed.bin');
 
   const S = mkStore('wrap-side');
@@ -271,7 +276,7 @@ async function main() {
     // recomputable by the report's holder (who recovers the file key),
     // never by an outsider holding only the artifact.
     check('refused report is anchored by its own frame commitment (commit == HMAC(file key, plaintext))',
-      commitFor(unsealFileKey(loadIdentity(R).sealPriv, badReportFrame), plain) === badReportFrame.commit,
+      commitFor(unsealFileKey(loadIdentity(R), badReportFrame), plain) === badReportFrame.commit,
       `commit=${badReportFrame.commit}`);
     check('report findings match the direct scan', rec.verdict === 'critical' && rec.findings.length === scanBad.findings.length);
     // The §0.3 digest binding on a WRAPPED target: the target frame's
@@ -530,10 +535,15 @@ async function main() {
       last?.ok === false && /reseal-overdue/.test(last?.error || ''), JSON.stringify(last).slice(0, 200));
   }
   // Re-seal under a sane cadence so the NEW issuance is usable.
+  // cmdReseal runs from the RECIPIENT store (its ownerRpc + loadPolicy
+  // anchor to --identity-dir, and the daemon under test is R2's), so the
+  // cadence must be on R2's policy for the reseal itself; S2 keeps its
+  // copy so later issuer-side wraps see the same environment as before.
   writePolicy(S2, { scan: { tiers: { 2: { reseal_hours: 2400 } } } });
+  writePolicy(R2, { scan: { tiers: { 2: { reseal_hours: 2400 } } } });
   let resealedPkg = null;
   {
-    const proc = spawn(NODE, [ARMOR, 'reseal', bad2Pkg, '--socket', DT.socket, '--identity-dir', S2],
+    const proc = spawn(NODE, [ARMOR, 'reseal', bad2Pkg, '--socket', DT.socket, '--identity-dir', R2],
       { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
     proc.stdout.on('data', (d) => { out += d; });
@@ -556,6 +566,7 @@ async function main() {
       await sleep(250);
     }
     const code = await exitP;
+    clearPolicy(R2); // the cadence above was for the reseal only
     resealedPkg = out.trim().split('\n').pop();
     check('reseal completes through the governed path (purpose=reseal past the deadline)',
       code === 0 && !!resealedPkg && fs.existsSync(resealedPkg), `code=${code} err=${err.slice(0, 240)}`);
