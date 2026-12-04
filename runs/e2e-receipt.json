@@ -1,0 +1,212 @@
+{
+  "when": "2026-10-31T03:59:44.576Z",
+  "stateRoot": "/home/hatch/workspace/kingmaker-consolidated-build/w1-box/runs/e2e-state",
+  "scenarios": {
+    "a_chat_summon_instant": {
+      "jobId": "job-alSYxiSMR93g",
+      "status": "done",
+      "result": {
+        "wordCount": 11,
+        "charCount": 67,
+        "longestWord": "conditions"
+      }
+    },
+    "b_report_chained": {
+      "surface": {
+        "jobId": "job-NSjSf8RFCUf7",
+        "status": "done",
+        "result": {
+          "summary": "words:9 | chars:69 | longest-word:operational",
+          "basedOnPipeline": "intake",
+          "basedOnVerdict": "pass"
+        }
+      },
+      "stages": [
+        {
+          "pipeline": "intake",
+          "daemon": "intake-daemon",
+          "stage": 0,
+          "state": "done",
+          "wakeCause": "job-selective-wake"
+        },
+        {
+          "pipeline": "synthesis",
+          "daemon": "synthesis-daemon",
+          "stage": 1,
+          "state": "done",
+          "wakeCause": "report-arrival"
+        }
+      ],
+      "locations": {
+        "intake": "done",
+        "synthesis": "done"
+      },
+      "consumedReport": {
+        "schema": "kingmaker.box/report/1",
+        "createdAt": 1793419184594,
+        "jobId": "job-NSjSf8RFCUf7",
+        "pipeline": "intake",
+        "daemon": "intake-daemon",
+        "stage": 0,
+        "verdict": "pass",
+        "conclusions": [
+          "words:9",
+          "chars:69",
+          "longest-word:operational"
+        ],
+        "artifacts": []
+      },
+      "feedTypes": [
+        "job-submitted",
+        "daemon-woken",
+        "report-written",
+        "stage-done",
+        "report-consumed",
+        "daemon-woken",
+        "stage-done",
+        "job-done"
+      ]
+    },
+    "c_idle_proof": {
+      "ledgerWatchActivation": {
+        "daemon": "ledger-watch-daemon",
+        "pipeline": "ledger-watch",
+        "started": false,
+        "wakeCount": 0,
+        "backgroundRuns": 0,
+        "handlerRuns": 0,
+        "lastWakeCause": null,
+        "lastWakeAt": null,
+        "registeredAt": 1793419184576,
+        "scheduleBaselineAt": 1793419184576
+      },
+      "handlerCalls": 0,
+      "checkedIdleEvents": 2
+    },
+    "d_reserved_parks": {
+      "surface": {
+        "jobId": "job-Sq2FvS9fzZHA",
+        "status": "parked",
+        "result": {
+          "parked": true,
+          "reservedClass": "public-publishing",
+          "requires": "owner-word"
+        }
+      },
+      "location": {
+        "intake": "parked"
+      },
+      "handlerCallsDelta": 0
+    },
+    "e_long_job": {
+      "handle": {
+        "jobId": "job-RU2ndEVEpGhM",
+        "status": "running",
+        "handle": {
+          "jobId": "job-RU2ndEVEpGhM",
+          "stateTool": "job_state",
+          "evidenceTool": "evidence_feed"
+        }
+      },
+      "midFlight": {
+        "status": "running",
+        "locations": {
+          "intake": "claimed",
+          "synthesis": null
+        },
+        "feedTypes": [
+          "job-submitted",
+          "daemon-woken"
+        ],
+        "stageCounts": {
+          "intake": {
+            "inbox": 0,
+            "claimed": 1,
+            "done": 2,
+            "failed": 0,
+            "refused": 0,
+            "parked": 1
+          },
+          "synthesis": {
+            "inbox": 0,
+            "claimed": 0,
+            "done": 1,
+            "failed": 0,
+            "refused": 0,
+            "parked": 0
+          }
+        }
+      },
+      "final": {
+        "jobId": "job-RU2ndEVEpGhM",
+        "status": "done",
+        "mode": "long",
+        "locations": {
+          "intake": "done",
+          "synthesis": "done"
+        },
+        "stages": [
+          {
+            "pipeline": "intake",
+            "daemon": "intake-daemon",
+            "stage": 0,
+            "state": "done",
+            "wakeCause": "job-selective-wake"
+          },
+          {
+            "pipeline": "synthesis",
+            "daemon": "synthesis-daemon",
+            "stage": 1,
+            "state": "done",
+            "wakeCause": "report-arrival"
+          }
+        ],
+        "error": null
+      }
+    }
+  },
+  "activations": [
+    {
+      "daemon": "intake-daemon",
+      "pipeline": "intake",
+      "started": true,
+      "wakeCount": 3,
+      "backgroundRuns": 0,
+      "handlerRuns": 3,
+      "lastWakeCause": "job-selective-wake",
+      "lastWakeAt": 1793419184600,
+      "registeredAt": 1793419184576,
+      "scheduleBaselineAt": 1793419184576
+    },
+    {
+      "daemon": "synthesis-daemon",
+      "pipeline": "synthesis",
+      "started": true,
+      "wakeCount": 2,
+      "backgroundRuns": 0,
+      "handlerRuns": 2,
+      "lastWakeCause": "report-arrival",
+      "lastWakeAt": 1793419185005,
+      "registeredAt": 1793419184576,
+      "scheduleBaselineAt": 1793419184576
+    },
+    {
+      "daemon": "ledger-watch-daemon",
+      "pipeline": "ledger-watch",
+      "started": false,
+      "wakeCount": 0,
+      "backgroundRuns": 0,
+      "handlerRuns": 0,
+      "lastWakeCause": null,
+      "lastWakeAt": null,
+      "registeredAt": 1793419184576,
+      "scheduleBaselineAt": 1793419184576
+    }
+  ],
+  "handlerCalls": {
+    "intake": 3,
+    "synthesis": 2,
+    "ledgerWatch": 0
+  },
+  "ledgerEvents": 29
+}
