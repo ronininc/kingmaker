@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { COLD_START_PHASES, createPhaseTimer, formatPhaseTable, phaseVerdict } from '../lib/cold-start.mjs';
-import { ollamaLoadBody, prewarmModel, prewarmModels, prewarmReflex, reflexPrewarmModel, runBackgroundStages, startupStagePlan } from '../lib/model-warm.mjs';
+import { macClassForGb, ollamaLoadBody, prewarmModel, prewarmModels, prewarmReflex, reflexPrewarmModel, runBackgroundStages, startupStagePlan } from '../lib/model-warm.mjs';
 import { DecisionRouter } from '../lib/decision-router.mjs';
 import { ensureResidentEngine, probeResidentEngine, stopResidentEngine } from '../lib/resident-engine.mjs';
 
@@ -47,10 +47,9 @@ const ok = (name, cond) => { assert.ok(cond, name); passed += 1; console.log(`  
 
 /* ---------------- model warm: pure pieces ---------------- */
 {
-  // There are no mac classes anymore (the metered-doctrine rework retired the bands and the
-  // fit table with them): the pre-warm seat is the router's own pick, the same on every device.
-  ok('the reflex pre-warm seat is the router\'s own pick, the same on every device (laya at this registry revision)',
-    reflexPrewarmModel() === DecisionRouter.pickDecisionModel().name && reflexPrewarmModel() === 'laya');
+  ok('mac classes follow the registry bands', macClassForGb(8) === '8gb' && macClassForGb(16) === '16gb' && macClassForGb(24) === '24gb' && macClassForGb(36) === '32gb' && macClassForGb(64) === '48gb+');
+  ok('the reflex pre-warm seat is the router\'s own pick on every shipping class (tev1 at this registry revision)',
+    ['8gb', '16gb', '24gb', '32gb', '48gb+'].every((c) => reflexPrewarmModel(c) === DecisionRouter.pickModelForMac(c).name && reflexPrewarmModel(c) === 'tev1'));
 
   const body = ollamaLoadBody('some-model');
   ok('the load body is a load: no prompt, not streamed, keep_alive held, mmap pinned',
@@ -79,7 +78,7 @@ const ok = (name, cond) => { assert.ok(cond, name); passed += 1; console.log(`  
 {
   const answering = { decide: async () => [{ kind: 'auto-proceed', questionName: 'warmup' }] };
   const warm = await prewarmReflex({ router: answering });
-  ok('a reflex warm that the endpoint answers is warm', warm.ok === true && warm.model === 'laya');
+  ok('a reflex warm that the endpoint answers is warm', warm.ok === true && warm.model === 'tev1');
   const silent = { decide: async () => [{ kind: 'transport-failed', questionName: 'warmup', reason: 'reflex layer unreachable: fetch failed' }] };
   const cold = await prewarmReflex({ router: silent });
   ok('a transport failure is a missed warm, with its reason', cold.ok === false && /did not answer|unreachable/.test(cold.error));
@@ -91,7 +90,7 @@ const ok = (name, cond) => { assert.ok(cond, name); passed += 1; console.log(`  
 {
   const plan = startupStagePlan({ brainModels: ['chat-seat', 'chat-seat', ' coder-seat '], chromeSync: true });
   ok('the blocking stages are exactly the safety two, first', JSON.stringify(plan.slice(0, 2).map((s) => s.id)) === JSON.stringify(['rules-check', 'hands-warm']) && plan.slice(0, 2).every((s) => s.mode === 'blocking'));
-  ok('reflex warm is background and names its model', plan[2].id === 'reflex-warm' && plan[2].mode === 'background' && plan[2].model === 'laya');
+  ok('reflex warm is background and names its model', plan[2].id === 'reflex-warm' && plan[2].mode === 'background' && plan[2].model === 'tev1');
   ok('brain seats are deduped background stages', JSON.stringify(plan.filter((s) => s.id.startsWith('brain-warm:')).map((s) => s.id)) === JSON.stringify(['brain-warm:chat-seat', 'brain-warm:coder-seat']));
   ok('chrome sync can be left out of the plan', !startupStagePlan({ chromeSync: false }).some((s) => s.id === 'chrome-sync'));
 

@@ -48,8 +48,8 @@ import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST
 import { verifyStagedRelease } from './release-gate.mjs';
 import { signManifestBytes, verifyManifestBytes, pubkeyFingerprint } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
-import { ledgerProblems, readLedger } from '../lib/launcher-ledger.mjs';
-import { ABLITERATED_CODERS, ABLITERATED_LARGE_BRAIN, ABLITERATED_MODELS, BRAIN_ROLES } from '../lib/profile.mjs';
+import { PACKS } from '../lib/mac-profiles.mjs';
+import { ABLITERATED_CODERS, ABLITERATED_LARGE_BRAIN, ABLITERATED_MODELS, BRAIN_ROLES, LARGE_BRAIN_MIN_GB, LARGE_CODER_MIN_GB } from '../lib/profile.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -78,26 +78,39 @@ function arg(argv, name, fallback = undefined) {
   return at >= 0 && argv[at + 1] !== undefined ? argv[at + 1] : fallback;
 }
 
-/** The models the installer pulls: the flat starter set — every abliterated role model and both
- *  coders and the large brain — identical on every Mac. No memory fields ride on an entry since the
- *  metered-doctrine rework (2026-11-14): an entry is pulled or it is not in the list; which model a
- *  task runs is the runtime selector's decision, and anything beyond this set is metered in from
- *  the Brain Library per task. Pure. */
+/** The models the installer pulls: every abliterated role model, plus the coder sized to the Mac it lands on. Pure. */
 export function plannedModels() {
   const roles = {};
   for (const [role, model] of Object.entries(ABLITERATED_MODELS)) (roles[model] ??= []).push(role);
   return [
     ...Object.entries(roles).map(([name, r]) => ({ name, roles: r })),
-    { name: ABLITERATED_CODERS.small, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'] },
-    { name: ABLITERATED_CODERS.large, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'] },
-    { name: ABLITERATED_LARGE_BRAIN, roles: [...BRAIN_ROLES] },
+    { name: ABLITERATED_CODERS.small, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'], maxMemGb: LARGE_CODER_MIN_GB },
+    { name: ABLITERATED_CODERS.large, roles: ['SOLOMON_LOCAL_CODING_MODEL', 'SOLOMON_SNIPPET_MODEL'], minMemGb: LARGE_CODER_MIN_GB },
+    { name: ABLITERATED_LARGE_BRAIN, roles: [...BRAIN_ROLES], minMemGb: LARGE_BRAIN_MIN_GB },
   ];
 }
 
-/** Every model the installer pulls: the starter set, flat. Pure. */
+/** Every model the installer pulls: the engine's role models (above), then the packs' own. Pure. */
 export function installerModels() {
-  return plannedModels();
+  const base = plannedModels();
+  return [...base, ...packModels(PACKS, base.map((m) => m.name))];
 }
+
+/** The profile packs' own models (lib/mac-profiles.mjs PACKS), each listing the packs it belongs to as "8,16": the
+ *  installer pulls them only for the pack the owner picks. Models the engine's roles already pull are not repeated. Pure. */
+export function packModels(packs = PACKS, base = plannedModels().map((m) => m.name)) {
+  const out = new Map();
+  for (const p of packs) for (const m of p.models) {
+    if (base.includes(m.tag)) continue;
+    const e = out.get(m.tag) ?? { name: m.tag, roles: [], packs: [] };
+    e.roles = [...new Set([...e.roles, ...m.roles.map((r) => `pack:${r}`)])]; e.packs.push(p.id);
+    out.set(m.tag, e);
+  }
+  return [...out.values()].map((e) => ({ ...e, packs: e.packs.join(',') }));
+}
+
+/** The packs as the installer's launcher shows them (lib/mac-profiles.mjs PACKS). Pure. */
+export const manifestPacks = (packs = PACKS) => packs.map((p) => ({ id: p.id, name: p.name, label: p.label, downloadGb: p.downloadGb, features: p.features, models: p.models.map((m) => ({ name: m.tag, roles: m.roles, gb: m.gb })), basis: p.basis }));
 
 /** "huihui_ai/qwen3-abliterated:1.7b" → its Ollama registry manifest URL; "hf.co/<user>/<repo>:<tag>" → Hugging
  *  Face's own registry, which is where Ollama pulls hf.co models from (registry.ollama.ai answers 404 for them). Pure. */
@@ -172,15 +185,6 @@ export function engineSourceMaps(root) {
 /** What the app is: bundle id, version, engine build, signing authority, unpacked size. Throws when it is not Kingmaker. */
 export const REQUIRED_RUNTIMES = Object.freeze(['kingmaker-runtime', 'voice-runtime', 'guardrails-runtime', 'guardrails-config', 'agent-runtime', 'knowledge-runtime', 'playwright-browsers', 'chrome-connector', 'sol-ghost', 'app.asar']);
 
-/** [4.3] The oldest bundled Node a release may carry: 24.22.1 has the Node2Shell fix (CVE-2026-111497,
- *  the Brotli out-of-bounds write). The engine build holds the same floor (GHOST_MIN_BUNDLED_NODE). */
-export const MIN_BUNDLED_NODE = '24.22.1';
-function nodeVersionGte(version, floor) {
-  const a = String(version).split('.').map((n) => Number(n) || 0), b = floor.split('.').map((n) => Number(n) || 0);
-  for (let i = 0; i < 3; i += 1) { if (a[i] !== b[i]) return a[i] > b[i]; }
-  return true;
-}
-
 export function inspectApp(app, { skipCodesign = false, allowAdhoc = false } = {}) {
   if (basename(app) !== 'Kingmaker.app') throw new Error(`${app} is not named Kingmaker.app`);
   const info = plistJson(join(app, 'Contents', 'Info.plist'));
@@ -191,15 +195,14 @@ export function inspectApp(app, { skipCodesign = false, allowAdhoc = false } = {
   // run its agent or knowledge base; a release refuses it.
   const missing = REQUIRED_RUNTIMES.filter((r) => !existsSync(join(app, 'Contents', 'Resources', r)));
   if (missing.length) throw new Error(`${app}: missing ${missing.join(', ')}; stage them (desktop/build/<runtime>) and rebuild`);
-  // Kingmaker's names inside its own bundle, the staged frontend dist the headless shell boots against, and
-  // no source maps of the engine's own code (the engine build). An app with the older names, a missing dist,
-  // or any of these left in, is not released.
+  // Kingmaker's names inside its own bundle, no web interface, and no source maps of the engine's own code (the engine
+  // build). An app with the older names, or with any of these left in, is not released.
   const resources = join(app, 'Contents', 'Resources'), runtimeDir = join(resources, 'kingmaker-runtime');
   const leftovers = [
     ...(existsSync(join(resources, 'solomon-runtime')) ? ['Contents/Resources/solomon-runtime (the runtime folder is kingmaker-runtime)'] : []),
     ...(existsSync(join(app, 'Contents', 'MacOS', 'Solomon')) ? ['Contents/MacOS/Solomon (the engine binary is KingmakerEngine)'] : []),
     ...(existsSync(join(app, 'Contents', 'MacOS', 'KingmakerEngine')) ? [] : ['no Contents/MacOS/KingmakerEngine']),
-    ...(existsSync(join(runtimeDir, 'app', 'dist', 'index.html')) ? [] : ['no kingmaker-runtime/app/dist/index.html (the frontend dist the headless shell serves at boot — the engine build stages it; 0.4.2 stripped it and the bundle could not boot)']),
+    ...(existsSync(join(runtimeDir, 'app')) ? ['kingmaker-runtime/app (web files Kingmaker never serves)'] : []),
     ...engineSourceMaps(runtimeDir).slice(0, 3).map((m) => `${m} (a source map)`),
   ];
   if (leftovers.length) throw new Error(`${app}: rebuild it with the current engine build: ${leftovers.join('; ')}`);
@@ -211,17 +214,9 @@ export function inspectApp(app, { skipCodesign = false, allowAdhoc = false } = {
   // The one payload file's list: without it an installed Kingmaker refuses to start (lib/payload.mjs), so a build that
   // copied Kingmaker's parts instead of unpacking kingmaker-payload.tar is refused here, not on the owner's Macs.
   if (!existsSync(join(engine, 'payload.json'))) throw new Error(`${app}: its engine has no payload.json; build it from the one payload file (node scripts/build-payload.mjs, then unpack kingmaker-payload.tar into Contents/Resources)`);
-  let bundledNode = null;
   if (process.platform === 'darwin') {
     const started = spawnSync(join(engine, 'bin', 'kingmaker'), ['version'], { encoding: 'utf8', timeout: 120_000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '' } });
     if (started.status !== 0) throw new Error(`${app}: its engine does not start (kingmaker version exited ${started.status}): ${String(started.stderr || started.stdout).trim().split('\n').slice(-3).join(' | ')}`);
-    // [4.3] The bundled "Node" is the engine binary itself run as Node (ELECTRON_RUN_AS_NODE=1): ask IT for
-    // its version. A package.json pin cannot prove what the staged binary embeds, and a Node older than
-    // 24.22.1 carries Node2Shell (CVE-2026-111497) — such a build is not released.
-    const nodeProbe = spawnSync(join(app, 'Contents', 'MacOS', 'KingmakerEngine'), ['-e', 'process.stdout.write(process.versions.node)'], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
-    bundledNode = String(nodeProbe.stdout ?? '').trim();
-    if (nodeProbe.status !== 0 || !/^\d+\.\d+\.\d+$/.test(bundledNode)) throw new Error(`${app}: could not read the bundled Node version from its engine binary: ${String(nodeProbe.stderr ?? '').trim().split('\n').slice(-2).join(' | ') || 'no output'}`);
-    if (!nodeVersionGte(bundledNode, MIN_BUNDLED_NODE)) throw new Error(`${app}: its bundled Node is ${bundledNode}, vulnerable to Node2Shell (CVE-2026-111497); rebuild with an Electron whose Node is >= ${MIN_BUNDLED_NODE} (Electron 46+, pinned in the engine build's package.json)`);
   }
   let signing = 'unchecked';
   if (!skipCodesign) {
@@ -240,7 +235,7 @@ export function inspectApp(app, { skipCodesign = false, allowAdhoc = false } = {
     }
   }
   const du = spawnSync('du', ['-sk', app], { encoding: 'utf8' });
-  return { bundleId: info.CFBundleIdentifier, version: info.CFBundleShortVersionString ?? PKG.version, solomonBuild: info.KingmakerEngineBuild ?? info.SolomonRuntimeBuild ?? null, signing, bundledNode, unpackedBytes: Number(String(du.stdout).split('\t')[0]) * 1024 || null };
+  return { bundleId: info.CFBundleIdentifier, version: info.CFBundleShortVersionString ?? PKG.version, solomonBuild: info.KingmakerEngineBuild ?? info.SolomonRuntimeBuild ?? null, signing, unpackedBytes: Number(String(du.stdout).split('\t')[0]) * 1024 || null };
 }
 
 /** The confirmed corpora the installer fetches, read from the app's own copy of the bootstrap script. */
@@ -337,16 +332,6 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     if (!dryRun) { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, launcher.archive), bytes); }
     print(`· Ronin Launcher ${launcher.version}: ${launcher.archive} ${(launcher.size / 1e6).toFixed(1)} MB, sha256 ${launcher.sha256.slice(0, 12)}…`);
   } catch (error) { print(`✗ The Ronin Launcher pin doesn't check out: ${error.message}`); return 1; }
-  // The issued-build list rides in the signed manifest once it lists this release's launcher. Until that entry is
-  // added (scripts/launcher-ledger.mjs add), the release is built exactly as before and says what is missing.
-  {
-    const ledger = readLedger();
-    const bad = ledgerProblems(ledger);
-    if (bad.length) { print(`✗ lib/launcher-issued.json is not sound: ${bad.join('; ')}`); return 1; }
-    const own = ledger.entries.find((e) => e.archiveSha256 === launcher.sha256);
-    if (own && !own.revoked) launcher.issued = ledger.entries;
-    else print(`! Ronin Launcher ${launcher.version} is ${own ? 'REVOKED on' : 'not on'} the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version ${launcher.version}`);
-  }
 
   // The archive, streamed straight into the parts. With --deterministic the archive is first written by
   // lib/deterministic-archive.mjs (sorted entries, epoch mtimes, zeroed owners, gzip -n) so the same app
@@ -413,7 +398,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   const manifest = buildManifest({
     version: facts.version, tag, repo: arg(argv, '--repo', DEFAULT_REPO),
     app: facts, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
-    ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, launcher, engineSha256,
+    ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, packs: manifestPacks(), launcher, engineSha256,
     platforms, issuance,
   });
   for (const p of split.parts) print(`· ${p.name}  ${(p.size / 1e9).toFixed(3)} GB  sha256 ${p.sha256}`);

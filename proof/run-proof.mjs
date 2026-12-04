@@ -16,8 +16,9 @@
 // was — the report then lists exactly what the Mac run needs. A real run under target ⇒ FAILED.
 
 import { createHash } from 'node:crypto';
+import { totalmem } from 'node:os';
 import { DecisionRouter } from '../lib/decision-router.mjs';
-import { reflexPrewarmModel } from '../lib/model-warm.mjs';
+import { macClassForGb } from '../lib/model-warm.mjs';
 import { meter as treeMeter } from '../lib/token-meter.mjs';
 import { assembleReport, TARGET_TOK_S } from './report-schema.mjs';
 import { scheduledWallMs, createSimulatedSystemOneFetch } from './transport.mjs';
@@ -75,10 +76,7 @@ async function pool(items, width, fn) {
   return results;
 }
 
-// The proof's reflex seat is the decision router's OWN pick — the same model the pre-warm loads
-// (reflexPrewarmModel is DecisionRouter.pickDecisionModel by definition), identical on every
-// device. There is no device class to consult: the metered-doctrine rework retired the fit table.
-const defaultReflexModel = () => reflexPrewarmModel();
+const defaultReflexModel = () => DecisionRouter.pickModelForMac(macClassForGb(totalmem() / 2 ** 30)).name;
 
 /**
  * Run a plan. Options:
