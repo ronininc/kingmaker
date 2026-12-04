@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "label": "flow-peer",
+  "created": "2026-10-25T09:12:10.808Z",
+  "seal_pub": "nw6YzDW-OuKbcKFLr8H-dPhpUuYOsPZriL7CaPuucns",
+  "seal_priv": "8A13NoQZNBL-QD1zu9CgMHFAxFZ-7b0qovLo2L6KBmM",
+  "sign_pub": "e4TawIApTmidz5KhkNBkEuRdJOdNmFXRSxnk-JPyiME",
+  "sign_priv": "kFwRoG3mrXmRPmtmyX0snXfuY1xHy4XQEo6pY2mBA6E"
+}

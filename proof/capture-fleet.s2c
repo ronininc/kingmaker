@@ -1,0 +1,36 @@
+HTTP/1.1 200 OK
+content-type: application/vnd.scripture-armor; v=3
+Date: Sun, 25 Oct 2026 09:12:10 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+75e
+SCRIPTURE-ARMOR v3
+{"v":3,"canary":"75c5b320-c3de-4621-a78e-bbcd05551454","created":"2026-10-25T09:12:10.888Z","expiry":null,"commit":"2a03b667db2d93997413837145c2440d30553d6e2f394cc66c78dddf9759fe06","sender_sign_fp":"29f3973906e830636fcf987125782dbb4f6b917705ea4e8f6ce53f36b512b31a","sender_sign_pub":"unmZf71NU6uNb-PBPxCO1N2v1eCPPBUhSN7t8rtjEhk","recipient_seal_fp":"b66f12d588689765315f1bc9b18914ee3e8057c16507efcba0ce7dc39e221345","armor_seed":"cJ3xyOT4DsHqhQwKJgSprg==","eph_pub":"ENbwlAtnMLu-iedJrFaqlh9U5My0RKSssJaTpT7ms1c","key_nonce":"TWQ56CJTLhHW807F","key_ct":"WqNXzYv+c1BUUftYpvBJ7+ZDfS/bdSqsZj0C64gZMcwcRRVhC8EAd3aBnbgjl0BZ","file_nonce":"9dxBJQ11Ad1HKJu2","scan_verdict":null,"scan_digest":null,"scan_report":null,"scan_override":null,"armor_tier":null,"sig":"HXRQvcXErDwgFn26Jw+99oFFoQ1WoscFxfYUriOFRXa5XfyrOMqdDa8olxELumftoSbTJ2PSzvr+CYAc/JFFDg=="}
+𐘘𒀼𒀤𐘻𐘷𐘫𐘬𐘃𐘢𐘂𒀼𒀾𒀭𐘔𐘊𐘝𒀪𒀪𐘍𒀒𐘓𒀟
+𐘔𒀨𒀞𒀴𒀫𒀺𒀸𐘤𒀲𒀁𐘦𒀄𐘌𒀓𐘉𒀒𐘯𒀢𒀘𒀗𐘚
+𐘪𒀟𐘚𒀨𐘢𒀆𐘵𐘈𐘟𐘈𒀥𐘞𐘳𒀳𐘨𐘄𒀤𐘷𐘪𒀹𒀣𒀽𐘰𐘡
+𒀙𐘔𐘙𒀫𒀒𐘡𒀗𐘼𐘗𐘦𐘱𒀬𒀫𒀔𒀵𐘷𒀶𐘨𐘼𐘰𐘟𐘳𐘹𐘭𒀰𐘢
+𒀰𐘩𒀋𐘝𐘊𒀁𒀩𐘈𒀷𒀠𐘦𐘏𐘁𒀏𐘼𐘫𒀬𒀰𐘷𐘕𐘢𒀚𐘎𒀣𐘱
+𐘖𐘞𒀜𒀌𐘹𐘆𒀩𐘑𐘣𒀵𒀜𒀓𐘿𐘅𒀐𒀯𐘧𒀎𒀲𐘘𐘁𐘵𒀸
+𐘺𒀑
+
+0
+
+HTTP/1.1 200 OK
+content-type: application/vnd.scripture-armor; v=3
+Date: Sun, 25 Oct 2026 09:12:10 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+4be
+SCRIPTURE-ARMOR v3
+{"v":3,"canary":"efdd8921-0fe4-4bb8-aa3b-5c7a8efbbd1a","created":"2026-10-25T09:12:10.920Z","expiry":null,"commit":"e0bb6c236e8ace16bf88ea351e722237f8d443e4329af667430281408b58c45e","sender_sign_fp":"29f3973906e830636fcf987125782dbb4f6b917705ea4e8f6ce53f36b512b31a","sender_sign_pub":"unmZf71NU6uNb-PBPxCO1N2v1eCPPBUhSN7t8rtjEhk","recipient_seal_fp":"b66f12d588689765315f1bc9b18914ee3e8057c16507efcba0ce7dc39e221345","armor_seed":"mUGX8rpJ4TJQM5FW9LcuOA==","eph_pub":"mDgMaT4f9n6Re9PAwM0NgyJt4P1HEwHK5NY4qIf2U0w","key_nonce":"yK3F824VLErBrlXY","key_ct":"eEVgBoRHB2sAH6tlZ0n/VLXhHHTgSV4Nkj39oimgajqNlMhlgQFxn8cKl8XdzfUE","file_nonce":"U4BqmSPEQ9G4ojQb","scan_verdict":null,"scan_digest":null,"scan_report":null,"scan_override":null,"armor_tier":null,"sig":"/NmpQ0acAqRjI3EKbJYDnpPArLCXlXj+TDCf/6OJsFKkQdBY+qfH9cpLY/v5YDcr/voKbI6XrqyDI1nhAvZDAA=="}
+𐘕𐘒𒀔𒀦𒀕𒀬𒀨𒀌𒀮𒀠𒀻𒀙𒀊𒀸𐘍𐘇𐘈𒀵𒀾𒀃𐘈𐘙𒀺
+𒀑𐘽𐘕𒀅𒀡𒀫𐘄𐘔𐘭𐘾𒀶𒀙𐘫𐘭𐘊𒀪𐘉𒀘𐘛𐘀𐘪𐘙𒀎
+𒀎𒀿
+
+0
+
