@@ -1,0 +1,11 @@
+{
+  "nodeId": "business-extension-node",
+  "version": "1.0.0",
+  "displayName": "Business Extension Node",
+  "capabilities": ["business-extension-summary"],
+  "permissions": ["read_upload_context", "crm_readonly"],
+  "compatibilityVersion": "1.4.0",
+  "runtimeHash": "1af9c05983bc8da1054f15835169b31d5897fbc8d0fc4c530bb5cf42124f7316",
+  "priceModel": "PAID",
+  "executionKind": "business_extension"
+}

@@ -1,0 +1,42 @@
+{
+ "q": "what is the longest river in Texas",
+ "grounded": true,
+ "passages": [
+  {
+   "source": "Colorado River (Texas) - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Colorado_River_(Texas)",
+   "register": "PLAIN",
+   "text": "It is the 11th longest river in the United States [ 5 ] and the longest river with both its source and its mouth within Texas."
+  },
+  {
+   "source": "List of rivers of Texas - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_rivers_of_Texas",
+   "register": "PLAIN",
+   "text": "The Trinity River is the longest river with its entire drainage basin in Texas ."
+  },
+  {
+   "source": "List of longest rivers of the United States by state - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_longest_rivers_of_the_United_States_by_state",
+   "register": "PLAIN",
+   "text": "The Colorado River is the longest river that is entirely within Texas."
+  },
+  {
+   "source": "List of rivers of Texas - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_rivers_of_Texas",
+   "register": "PLAIN",
+   "text": "The Comal River is the shortest river in the state of Texas and the fifth-shortest river in the United States."
+  },
+  {
+   "source": "Colorado River (Texas) - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Colorado_River_(Texas)",
+   "register": "PLAIN",
+   "text": "Flood control and use of the Colorado River is managed by two agencies established by the Texas Legislature : the Upper Colorado River Authority and the Lower Colorado River Authority ."
+  },
+  {
+   "source": "List of longest rivers of the United States - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_longest_rivers_of_the_United_States",
+   "register": "PLAIN",
+   "text": "The Mississippi drainage basin includes the Missouri and the Mississippi rivers, the two longest main-stem rivers in the United States, as well as 18 more of the rivers on this list."
+  }
+ ]
+}

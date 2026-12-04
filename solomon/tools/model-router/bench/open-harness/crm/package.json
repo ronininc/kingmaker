@@ -1,0 +1,9 @@
+{
+  "name": "solomon-crm-twin",
+  "private": true,
+  "type": "module",
+  "description": "A small CRM codebase used as the digital twin for open-harness benchmark tasks.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

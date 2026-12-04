@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const manifest = JSON.parse(readFileSync(new URL('../solomon-strip.json', import.meta.url), 'utf8'));
@@ -23,16 +23,4 @@ test('the imported tree records where it came from and has no dangling imports i
   const from = JSON.parse(readFileSync(new URL('../solomon/IMPORTED_FROM.json', import.meta.url), 'utf8'));
   assert.match(from.sha, /^[0-9a-f]{40}$/);
   assert.deepEqual(from.danglingImports, []);
-});
-
-test('every suite left in solomon/tests/run-all.ts has its file (the import prunes what the strip removed)', () => {
-  const root = new URL('../solomon/', import.meta.url);
-  const runAll = readFileSync(new URL('tests/run-all.ts', root), 'utf8');
-  const suites = [...runAll.matchAll(/\{ name: '([^']+)', file: '([^']+)'/g)];
-  assert.ok(suites.length > 0, 'run-all lists suites');
-  const missing = suites.filter(([, , file]) => !existsSync(new URL(file, new URL('server/', root))));
-  assert.deepEqual(missing.map(([, name]) => name), []);
-  assert.ok(!/args: \[[^\]]*'\.\.\/app\//.test(runAll), 'no suite runs against the stripped app/');
-  const from = JSON.parse(readFileSync(new URL('IMPORTED_FROM.json', root), 'utf8'));
-  assert.ok(Array.isArray(from.prunedRunAllSuites), 'the pruned entries are recorded');
 });

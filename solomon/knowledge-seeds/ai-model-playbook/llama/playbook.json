@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "llama",
+  "vendor": "Meta",
+  "family": "Llama 3.x (3.1 / 3.2 / 3.3) + Llama 4 (Scout / Maverick) — open-weight, run locally via Ollama / llama.cpp",
+  "kind": "local-open",
+  "reachableFromSolomon": "local",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "Respond with valid JSON only. No prose before or after, no markdown fences.",
+      "effect": "nudges the format — but on an open weight the RELIABLE fix is a grammar; the phrase alone is weaker than on frontier models",
+      "when": "you will parse the output and cannot (yet) attach a grammar"
+    },
+    {
+      "phrase": "Environment: ipython\nTools: <comma-separated tool names>",
+      "effect": "the exact Llama 3.x system-prompt header that turns on the code-interpreter environment and declares callable tools; the model then emits tool calls in <|python_tag|>",
+      "when": "you want tool calling / code execution from a Llama 3.x instruct model"
+    },
+    {
+      "phrase": "If you are not certain, answer UNKNOWN. Do not invent facts, names, or numbers.",
+      "effect": "cuts confident hallucination, which is higher on open weights than on frontier models",
+      "when": "factual / retrieval tasks you cannot independently verify"
+    },
+    {
+      "phrase": "Match the format of the examples above EXACTLY, field for field.",
+      "effect": "anchors a weaker instruction-follower to a demonstrated shape better than an abstract instruction does",
+      "when": "you gave few-shot exemplars and need the output to mirror them"
+    },
+    {
+      "phrase": "Answer in at most N words. Stop when done.",
+      "effect": "a soft length lever; open weights often overrun it, so pair with a num_predict cap rather than trusting the phrase",
+      "when": "you need a bounded answer and have set num_predict as the hard stop"
+    }
+  ],
+  "methods": [
+    {
+      "name": "Exact chat template + system prompt",
+      "kind": "prompting",
+      "how": "use the model's real chat template (Llama 3.x: <|begin_of_text|>, <|start_header_id|>role<|end_header_id|>, <|eot_id|>; Llama 4: <|header_start|>/<|header_end|>, <|eot|>) with roles system/user/assistant/ipython; put durable rules in the system message. A malformed template is the #1 cause of bad open-weight output",
+      "whenToUse": "always — the runner (Ollama/llama.cpp) applies the template, but verify it matches the model"
+    },
+    {
+      "name": "Grammar-constrained decoding",
+      "kind": "structured",
+      "how": "attach a GBNF grammar (llama.cpp) or Ollama format:json / a full JSON schema; invalid tokens are masked at every step so the model literally cannot emit non-conforming output. This is the single biggest reliability win for local models",
+      "whenToUse": "any machine-parsed output — JSON, a fixed enum, a value, a diff"
+    },
+    {
+      "name": "Tool calling on instruct models",
+      "kind": "tool",
+      "how": "declare tools with the Environment/Tools system header; the model returns a JSON tool call inside <|python_tag|> (built-in tools) or the <function=name>{args}</function> custom form; run the tool and feed the result back as the ipython role",
+      "whenToUse": "the task needs real data or an action Solomon exposes"
+    },
+    {
+      "name": "Few-shot exemplars",
+      "kind": "creation",
+      "how": "put 3-5 input→output pairs in the exact target shape into the prompt; open weights imitate a shown pattern far more reliably than they follow a described one",
+      "whenToUse": "a specific style/format that is hard to state but easy to show"
+    },
+    {
+      "name": "Elicited chain-of-thought, then strip",
+      "kind": "reasoning",
+      "how": "there is no native hidden-reasoning mode on standard Llama instruct models, so ask for step-by-step reasoning in-band (or in a <reasoning> block) and discard it, keeping only the final answer",
+      "whenToUse": "multi-step math, planning, debugging on a non-reasoning Llama variant"
+    },
+    {
+      "name": "Grounding contract",
+      "kind": "grounding",
+      "how": "require an inline citation for every factual claim and 'UNKNOWN' when unsupported; Solomon then verifies each source and drops unbacked claims",
+      "whenToUse": "any answer that states real-world facts"
+    }
+  ],
+  "features": [
+    {
+      "name": "Grammar / JSON-schema constrained decoding",
+      "howToInvoke": "llama.cpp: pass a GBNF grammar; Ollama: format:\"json\" or format:<full JSON schema> (>=0.5 compiles the schema to a grammar)",
+      "maximizes": "guaranteed-parseable output with zero prose wrapper — the open-weight superpower a hosted API cannot match",
+      "availableVia": "local"
+    },
+    {
+      "name": "Fully deterministic decoding",
+      "howToInvoke": "set temperature 0 (greedy) + a fixed seed; on the same weights/quant/build this reproduces byte-identical output",
+      "maximizes": "repeatability and auditability — you own the sampler, so determinism is a strength here, not best-effort",
+      "availableVia": "local"
+    },
+    {
+      "name": "Tool calling (instruct models)",
+      "howToInvoke": "Environment: ipython + Tools: header; parse the <|python_tag|> JSON or <function=...> call and loop",
+      "maximizes": "grounded, action-taking output instead of guesses",
+      "availableVia": "local"
+    },
+    {
+      "name": "Long context",
+      "howToInvoke": "Llama 3.1/3.3 expose up to a 128K context window; Llama 4 Scout goes far larger — keep the prompt inside the model's real limit",
+      "maximizes": "large-document and multi-file reasoning in one pass",
+      "availableVia": "local"
+    },
+    {
+      "name": "Vision / multimodal",
+      "howToInvoke": "only on multimodal variants — Llama 3.2 Vision and native-multimodal Llama 4 accept image inputs; text-only Llama 3.1/3.3 have NO vision",
+      "maximizes": "reading screenshots, layouts, and documents — when the variant supports it",
+      "availableVia": "local"
+    },
+    {
+      "name": "Full fine-tuning / LoRA",
+      "howToInvoke": "open weights: fine-tune or LoRA-adapt on your own data (MLX on Apple silicon, Unsloth on NVIDIA) and load the merged/adapter weights locally",
+      "maximizes": "task specialization and format adherence beyond what prompting alone can reach",
+      "availableVia": "local"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "json-drift",
+      "symptom": "emits invalid JSON — trailing commas, single quotes, a prose preamble, or a ``` fence — when no grammar is attached",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "attach a GBNF grammar or Ollama format:json/schema so invalid output is impossible; otherwise strip fences and re-run with a JSON-only instruction"
+    },
+    {
+      "id": "schema-violation",
+      "symptom": "JSON parses but omits required fields or uses wrong types (generic json mode is not schema-aware)",
+      "detect": {
+        "kind": "schema",
+        "note": "validate against the declared JSON schema — Solomon's schema pass runs this"
+      },
+      "workaround": "supply the FULL JSON schema to Ollama (not generic format:json) so it compiles a schema-specific grammar; validate and re-run on mismatch"
+    },
+    {
+      "id": "hallucination",
+      "symptom": "states plausible but false facts, citations, or numbers with confidence — more frequent than on frontier models",
+      "detect": {
+        "kind": "source-verify",
+        "note": "each cited source must resolve and support the claim — Solomon's source verifier runs this"
+      },
+      "workaround": "enforce the grounding contract (UNKNOWN when unsupported), verify every citation, drop unbacked claims, and prefer a larger Llama variant for factual work"
+    },
+    {
+      "id": "refusal-on-safety-finetune",
+      "symptom": "a Llama-Guard-style or heavily safety-tuned fine-tune declines a legitimate operator-owned task",
+      "detect": {
+        "kind": "refusal",
+        "rule": "\\b(i can'?t (?:help|assist|comply|provide|create|fulfill)|i'?m (?:sorry|really sorry|not able|unable) to|as an? (?:ai|language model)|i cannot (?:fulfill|comply))\\b",
+        "note": "refusal language in the output"
+      },
+      "workaround": "add explicit operator authorization + legitimate context; or route to a base instruct build (not the guard/safety-tuned variant) for the ownable task"
+    },
+    {
+      "id": "empty-or-stall",
+      "symptom": "returns nothing or a non-answer (often a wrong template, an unloaded model, or an overflowed context)",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output"
+      },
+      "workaround": "confirm the model is loaded and the chat template matches; shrink the prompt under the context limit; retry, then fall back to another local model or the operator"
+    },
+    {
+      "id": "truncated-at-num-predict",
+      "symptom": "generation stops mid-answer because num_predict / the context ran out before <|eot_id|>",
+      "detect": {
+        "kind": "truncated",
+        "rule": "(\\.\\.\\.$|\\b(?:truncated|cut off|continued below|to be continued)\\b)",
+        "note": "ends mid-sentence / with an ellipsis, no end-of-turn token"
+      },
+      "workaround": "raise num_predict and/or the context window; or ask it to continue from the cut point and stitch"
+    },
+    {
+      "id": "ignored-length-constraint",
+      "symptom": "overruns a stated word/length limit — open weights follow soft length instructions weakly",
+      "detect": {
+        "kind": "wordcap",
+        "rule": "300",
+        "note": "word count exceeds the declared cap; Solomon's basicOutputVerifier uses the packet's real cap when present"
+      },
+      "workaround": "set num_predict as the hard stop, restate the cap as the first line, and prefer a grammar that bounds the shape; re-run"
+    },
+    {
+      "id": "context-overflow-silent-degrade",
+      "symptom": "prompt exceeds the model's real context window, so the runner silently drops earlier tokens and quality collapses",
+      "detect": {
+        "kind": "manual",
+        "note": "needs a token count against the specific model's real context length — not visible in the text alone; Solomon checks prompt tokens vs the model card"
+      },
+      "workaround": "count tokens before sending; chunk or summarize to fit; or switch to a longer-context Llama variant (3.1/3.3 128K, Llama 4 Scout larger)"
+    },
+    {
+      "id": "wrong-premise-agreement",
+      "symptom": "accepts a false premise in the prompt instead of correcting it",
+      "detect": {
+        "kind": "cross-check",
+        "note": "cross-check factual claims against the local corpus or a second brain — Solomon's cross-check pass runs this"
+      },
+      "workaround": "add 'correct any wrong premise before answering'; cross-verify the answer against another model or the grounded corpus"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "llama-3.1-8b-instruct",
+      "llama-3.3-70b-instruct",
+      "llama-3.2-3b-instruct",
+      "llama-4-scout-instruct"
+    ],
+    "temperature": "temperature 0 for greedy/deterministic decoding, paired with a fixed seed — locally you fully control both the sampler and the seed, unlike a hosted API",
+    "structuredOutput": "the strongest lever: a GBNF grammar (llama.cpp) or Ollama format:json / full JSON schema — invalid tokens are masked so the model CANNOT emit non-conforming output",
+    "consistencyStrategy": "fixed seed + temperature 0 + grammar reproduces byte-identical output on the same weights/quant/build; pin the endpoint too (Ollama /api/chat decodes greedily while some OpenAI-compat routes still sample); only re-diff runs when the build or quantization changes"
+  },
+  "sources": [
+    {
+      "title": "Llama 3.1 prompt format (special tokens, roles, tool calling)",
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/prompt_format.md"
+    },
+    {
+      "title": "Meta Llama model cards & prompt formats",
+      "url": "https://www.llama.com/docs/model-cards-and-prompt-formats/"
+    },
+    {
+      "title": "Llama 4 model card & prompt format",
+      "url": "https://www.llama.com/docs/model-cards-and-prompt-formats/llama4/"
+    },
+    {
+      "title": "llama.cpp GBNF grammars (constrained decoding)",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md"
+    },
+    {
+      "title": "Ollama structured outputs (format: json / JSON schema)",
+      "url": "https://ollama.com/blog/structured-outputs"
+    },
+    {
+      "title": "Ollama Modelfile & parameters (temperature, seed, num_predict)",
+      "url": "https://docs.ollama.com/modelfile"
+    }
+  ]
+}

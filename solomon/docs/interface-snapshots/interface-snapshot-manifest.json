@@ -1,0 +1,330 @@
+{
+  "generatedBy": "solomon:interface-screenshot-gallery",
+  "generatedAt": "2026-07-10T11:08:29.728Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1100
+  },
+  "screenshots": [
+    {
+      "filename": "00-home-mission-center.png",
+      "interfaceName": "Home Mission Center",
+      "routeOrTab": "dashboard=home",
+      "selectorUsed": "[data-solomon-interface=\"home-mission-center\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Home Mission Center is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "01-solomon-operations-command-center.png",
+      "interfaceName": "Solomon Operations Command Center",
+      "routeOrTab": "dashboard=decision",
+      "selectorUsed": "[data-solomon-interface=\"operations-command-center\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Solomon Operations Command Center is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "02-merchant-operations.png",
+      "interfaceName": "Merchant Operations",
+      "routeOrTab": "dashboard=decision#merchant-operations",
+      "selectorUsed": "[data-solomon-interface=\"merchant-operations\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Merchant Operations is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "03-google-workspace-evidence.png",
+      "interfaceName": "Google Workspace Evidence",
+      "routeOrTab": "dashboard=evidence#google-workspace",
+      "selectorUsed": "[data-solomon-interface=\"google-workspace-evidence\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Google Workspace Evidence is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "04-clover-validated-dry-run-diff.png",
+      "interfaceName": "Clover Validated Dry-Run Diff",
+      "routeOrTab": "dashboard=decision#clover-diff",
+      "selectorUsed": "[data-solomon-interface=\"clover-validated-dry-run-diff\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Clover Validated Dry-Run Diff is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "05-project-twin-workspace.png",
+      "interfaceName": "Project Twin Workspace",
+      "routeOrTab": "dashboard=evidence#project-twin",
+      "selectorUsed": "[data-solomon-interface=\"project-twin-workspace\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Project Twin Workspace is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "06-back-burner-review.png",
+      "interfaceName": "Back Burner Review",
+      "routeOrTab": "dashboard=decision#back-burner",
+      "selectorUsed": "[data-solomon-interface=\"back-burner-review\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Back Burner Review is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "07-build-tree-explorer.png",
+      "interfaceName": "Build Tree Explorer",
+      "routeOrTab": "dashboard=codegen#build-tree",
+      "selectorUsed": "[data-solomon-interface=\"build-tree-explorer\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Build Tree Explorer is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "08-voice-runtime-privacy.png",
+      "interfaceName": "Voice Runtime Privacy",
+      "routeOrTab": "dashboard=settings#voice-privacy",
+      "selectorUsed": "[data-solomon-interface=\"voice-runtime-privacy\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Voice Runtime Privacy is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "09-operator-voice-loop.png",
+      "interfaceName": "Operator Voice Loop",
+      "routeOrTab": "dashboard=decision#voice-loop",
+      "selectorUsed": "[data-solomon-interface=\"operator-voice-loop\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Operator Voice Loop is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "10-governed-action-registry.png",
+      "interfaceName": "Governed Action Registry",
+      "routeOrTab": "dashboard=decision#actions",
+      "selectorUsed": "[data-solomon-interface=\"governed-action-registry\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Governed Action Registry is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "11-controlled-command-execution.png",
+      "interfaceName": "Controlled Command Execution",
+      "routeOrTab": "dashboard=decision#capacity",
+      "selectorUsed": "[data-solomon-interface=\"controlled-command-execution\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Controlled Command Execution is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "12-local-device-orchestration.png",
+      "interfaceName": "Local Device Orchestration",
+      "routeOrTab": "dashboard=settings#device",
+      "selectorUsed": "[data-solomon-interface=\"local-device-orchestration\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Local Device Orchestration is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "13-coding-workbench.png",
+      "interfaceName": "Coding Workbench",
+      "routeOrTab": "dashboard=codegen",
+      "selectorUsed": "[data-solomon-interface=\"coding-workbench\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Coding Workbench is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "14-titan-governed-workspace.png",
+      "interfaceName": "Titan Governed Workspace",
+      "routeOrTab": "dashboard=titan",
+      "selectorUsed": "[data-solomon-interface=\"titan-governed-workspace\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Titan Governed Workspace is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "15-hermes-local-voice-bridge.png",
+      "interfaceName": "Hermes Local Voice Bridge",
+      "routeOrTab": "dashboard=settings#hermes",
+      "selectorUsed": "[data-solomon-interface=\"hermes-local-voice-bridge\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Hermes Local Voice Bridge is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "16-workspace-operations-connector.png",
+      "interfaceName": "Workspace Operations Connector",
+      "routeOrTab": "dashboard=settings#workspace-connector",
+      "selectorUsed": "[data-solomon-interface=\"workspace-operations-connector\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Workspace Operations Connector is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "17-settings-connectors.png",
+      "interfaceName": "Settings Connectors",
+      "routeOrTab": "dashboard=settings#connectors",
+      "selectorUsed": "[data-solomon-interface=\"settings-connectors\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Settings Connectors is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "18-history-or-evidence-workspace.png",
+      "interfaceName": "History or Evidence Workspace",
+      "routeOrTab": "dashboard=history",
+      "selectorUsed": "[data-solomon-interface=\"history-or-evidence-workspace\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "History or Evidence Workspace is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    },
+    {
+      "filename": "19-personal-solomon-decision-console.png",
+      "interfaceName": "Personal Solomon Decision Console",
+      "routeOrTab": "dashboard=decision#personal-solomon-decision-console",
+      "selectorUsed": "[data-solomon-interface=\"personal-solomon-decision-console\"]",
+      "captured": false,
+      "captureMode": "BROWSER_CAPTURE_UNAVAILABLE",
+      "browserEngine": "unavailable",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "generatedBy": "solomon:interface-screenshot-gallery",
+      "truthBoundarySummary": "Personal Solomon Decision Console is a GitHub visual review surface only; it does not prove live connector access, Clover writes, Google writes, controlled-validation readiness, or public release readiness.",
+      "notes": "BROWSER_CAPTURE_UNAVAILABLE: Electron Chromium could not capture in this environment. /workspace/TSS/node_modules/electron/dist/electron: error while loading shared libraries: libatk-1.0.so.0: cannot open shared object file: No such file or directory"
+    }
+  ]
+}

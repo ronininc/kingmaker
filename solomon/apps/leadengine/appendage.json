@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "solomon-appendage-v1",
+  "id": "ronin-lead-engine",
+  "name": "Ronin Lead Engine",
+  "category": "lead-generation",
+  "tier": "GOVERNED_CONFIRMATION_REQUIRED",
+  "description": "Finds and qualifies real local business leads for an area + seller profile, returning a ranked, compliance-stamped lead set as XLSX/CSV.",
+  "transport": {
+    "kind": "async-job-loopback",
+    "baseUrlEnv": "LEADENGINE_BASE_URL",
+    "defaultBaseUrl": "http://127.0.0.1:8000",
+    "healthPath": "/healthz"
+  },
+  "auth": { "type": "session-cookie", "cookieName": "leadengine_session", "secretRef": "sealed:leadengine-session-secret", "entitlement": "run_credits" },
+  "standalone": true,
+  "functions": [
+    {
+      "functionId": "create-lead-run",
+      "summary": "Seed + qualify a ranked lead set for a seller profile and area.",
+      "method": "POST",
+      "path": "/runs",
+      "mode": "write",
+      "risk": "GOVERNED_CONFIRMATION_REQUIRED",
+      "input": {
+        "your_business": "string (>=4)",
+        "target": "string (>=4)",
+        "area": "string (>=2)",
+        "industry": "string?",
+        "deal_value_driver": "string?"
+      },
+      "job": {
+        "pollPath": "GET /runs/{id}",
+        "terminalStates": ["done", "error"],
+        "artifacts": ["GET /runs/{id}/leads.xlsx", "GET /runs/{id}/leads.csv"]
+      },
+      "evidence": ["run summary (industry, lead_count, coverage_notes)", "per-lead provenance (source url + ts per field)", "per-lead compliance stamp"],
+      "notes": "The FCRA compliance gate can return a legitimate BLOCKED outcome (not an error); an appendage caller must surface that as a governed refusal, never retry."
+    }
+  ]
+}

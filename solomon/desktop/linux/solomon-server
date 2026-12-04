@@ -1,0 +1,15 @@
+#!/bin/sh
+# Start the Solomon runtime headless (no window), from the installed package (/opt/Solomon).
+# solomon.service runs this; it is also safe to run by hand. Arguments pass through to
+# desktop/headless-server.mjs (--print-plan, --wait-healthy [seconds]).
+set -eu
+self=$(readlink -f -- "$0")
+resources=$(dirname -- "$(dirname -- "$self")")
+install_root=$(dirname -- "$resources")
+if [ ! -x "$install_root/solomon" ] || [ ! -f "$resources/app.asar" ]; then
+  echo "solomon-server: no Solomon install next to $self (expected $install_root/solomon and $resources/app.asar)" >&2
+  exit 78
+fi
+ELECTRON_RUN_AS_NODE=1
+export ELECTRON_RUN_AS_NODE
+exec "$install_root/solomon" "$resources/app.asar/desktop/headless-server.mjs" "$@"

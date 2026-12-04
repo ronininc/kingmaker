@@ -1,0 +1,184 @@
+{
+  "note": "Reconstructed inventory of .solomon-upstreams (the local voice/media/OSS source layer) so a fresh machine can reproduce it. Generated from this machine; regenerate with scripts. whisper.cpp (voice STT/VAD) is pinned to the v1.9.4 release commit (git ls-remote https://github.com/ggml-org/whisper.cpp 'refs/tags/v1.9.4^{}'); the --full voice bundle builds it with cmake.",
+  "counts": {
+    "repos": 31,
+    "venvs": 9,
+    "other": 2
+  },
+  "repos": [
+    {
+      "dir": "QGIS",
+      "repo": "https://github.com/qgis/QGIS.git",
+      "sha": "8c9806d840b340436bc091e0ed944783d4452fbc"
+    },
+    {
+      "dir": "WhisperLive",
+      "repo": "https://github.com/collabora/WhisperLive.git",
+      "sha": "d9459ebf2d7f5f5f0d7cb5fd01bc80827928932c"
+    },
+    {
+      "dir": "activepieces",
+      "repo": "https://github.com/activepieces/activepieces.git",
+      "sha": "07d9184432f3378f646deefdc5b9c1c5dc96c8e7"
+    },
+    {
+      "dir": "archivebox",
+      "repo": "https://github.com/ArchiveBox/ArchiveBox.git",
+      "sha": "7afd0e6cf73387bc17736fd4a1f0393ae410a0b8"
+    },
+    {
+      "dir": "cli-anything",
+      "repo": "https://github.com/HKUDS/CLI-Anything.git",
+      "sha": "34f519533bc175d2fe287ab8316b0dd99bb9cc43",
+      "license": "Apache-2.0"
+    },
+    {
+      "dir": "autogen",
+      "repo": "https://github.com/microsoft/autogen.git",
+      "sha": "027ecf0a379bcc1d09956d46d12d44a3ad9cee14"
+    },
+    {
+      "dir": "crewai",
+      "repo": "https://github.com/crewAIInc/crewAI.git",
+      "sha": "e2c8d7ca88c33c9a71ae3d935d668769105152de"
+    },
+    {
+      "dir": "dimos",
+      "repo": "https://github.com/dimensionalOS/dimos.git",
+      "sha": "29f35555284bfb0b45567fce6680efd249bb0e19"
+    },
+    {
+      "dir": "docling",
+      "repo": "https://github.com/docling-project/docling.git",
+      "sha": "bbdc862be38c5a5c8d023ccdf2c6be5005cfbe4f"
+    },
+    {
+      "dir": "dspy",
+      "repo": "https://github.com/stanfordnlp/dspy.git",
+      "sha": "c69136b29aca4c00ca6da7667f7b80783188980e"
+    },
+    {
+      "dir": "espeak-ng",
+      "repo": "https://github.com/espeak-ng/espeak-ng.git",
+      "sha": "84a37de583d0b2d4eb36b1f2cfe573c2f86c463d"
+    },
+    {
+      "dir": "faster-whisper",
+      "repo": "https://github.com/SYSTRAN/faster-whisper.git",
+      "sha": "ed9a06cd89a93e47838f564998a6c09b655d7f43"
+    },
+    {
+      "dir": "fluid-audio",
+      "repo": "https://github.com/FluidInference/FluidAudio.git",
+      "sha": "5390df9752c8fc583596018360c5fd70d6fa6c75"
+    },
+    {
+      "dir": "geodot-plugin",
+      "repo": "https://github.com/boku-ilen/geodot-plugin.git",
+      "sha": "0301e42eecc45b36503da3c02a6296bcc5dc32a8"
+    },
+    {
+      "dir": "geopandas",
+      "repo": "https://github.com/geopandas/geopandas.git",
+      "sha": "084093f41f7daa1887ca246d3e21c96d78b8d612"
+    },
+    {
+      "dir": "goose",
+      "repo": "https://github.com/block/goose.git",
+      "sha": "20bb609c68f98c856b7fcc473fd1bf140b0406f0"
+    },
+    {
+      "dir": "kokoro",
+      "repo": "https://github.com/hexgrad/kokoro.git",
+      "sha": "dfb907a02bba8152ca444717ca5d78747ccb4bec"
+    },
+    {
+      "dir": "langgraph",
+      "repo": "https://github.com/langchain-ai/langgraph.git",
+      "sha": "30c4d58db86455128e42ddec96b1ba53c553ba22"
+    },
+    {
+      "dir": "laspy",
+      "repo": "https://github.com/laspy/laspy.git",
+      "sha": "b4e14088d24e7e23f72fd9d33d61f63a9668cb74"
+    },
+    {
+      "dir": "livekit-agents",
+      "repo": "https://github.com/livekit/agents.git",
+      "sha": "ac0526fab825a1afd0fd5ef2c7f858ea0ab4c2a1"
+    },
+    {
+      "dir": "ollama-docs",
+      "repo": "https://github.com/ollama/ollama.git",
+      "sha": "4f7786d0baa9085e568c5d48135b5347daaddd8f"
+    },
+    {
+      "dir": "pipecat",
+      "repo": "https://github.com/pipecat-ai/pipecat.git",
+      "sha": "d9706519a36dad0a163b72bb2dc9ba0b139f201a"
+    },
+    {
+      "dir": "piper1-gpl",
+      "repo": "https://github.com/OHF-Voice/piper1-gpl.git",
+      "sha": "dc0003c468ea17c9601c77c89a8d86fc9b11248d"
+    },
+    {
+      "dir": "river",
+      "repo": "https://github.com/online-ml/river.git",
+      "sha": "f5a1db99765b8660d86a3f424acc68409d8f3e45"
+    },
+    {
+      "dir": "searxng",
+      "repo": "https://github.com/searxng/searxng.git",
+      "sha": "8892414dc38dd57728b7f62f33152ea80e3b305f"
+    },
+    {
+      "dir": "shapely",
+      "repo": "https://github.com/shapely/shapely.git",
+      "sha": "f14575d8fd0b6c51361c8ff35e29974c9333c1e4"
+    },
+    {
+      "dir": "sherpa-onnx",
+      "repo": "https://github.com/k2-fsa/sherpa-onnx.git",
+      "sha": "7fc2ea7725425d2df7516fdc17e6abe6bd9518d7"
+    },
+    {
+      "dir": "ten-framework",
+      "repo": "https://github.com/TEN-framework/ten-framework.git",
+      "sha": "977eb1a8b5074440c7e5781185659b335d4690a4"
+    },
+    {
+      "dir": "the-well",
+      "repo": "https://github.com/PolymathicAI/the_well.git",
+      "sha": "ad50de0e8861380d7c4d62c0503c654710f026e7"
+    },
+    {
+      "dir": "whisper.cpp",
+      "repo": "https://github.com/ggml-org/whisper.cpp.git",
+      "sha": "927cfce34f31707e17f2bff35c349632fb9e2c3a",
+      "tag": "v1.9.4",
+      "license": "MIT",
+      "build": "cmake: build/bin/whisper-cli + whisper-server (scripts/solomon-provision-all.mjs)"
+    },
+    {
+      "dir": "xstate",
+      "repo": "https://github.com/statelyai/xstate.git",
+      "sha": "345e04ce66963c2a5a2a879bb4928a1b179de7f6"
+    }
+  ],
+  "venvs": [
+    "venv-cadquery",
+    "venv-cli-anything",
+    "venv-dimos",
+    "venv-fasterwhisper",
+    "venv-kokoro",
+    "venv-kokoro-onnx",
+    "venv-nemo",
+    "venv-pipecat",
+    "venv-wake"
+  ],
+  "other_dirs": [
+    ".build-cache",
+    "models"
+  ]
+}

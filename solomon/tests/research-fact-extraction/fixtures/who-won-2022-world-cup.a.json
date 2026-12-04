@@ -1,0 +1,42 @@
+{
+ "q": "who won the 2022 world cup",
+ "grounded": true,
+ "passages": [
+  {
+   "source": "2022 Men's T20 World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_Men's_T20_World_Cup",
+   "register": "PLAIN",
+   "text": "In winning the tournament, England also became the first team to simultaneously be the existing winners of the Cricket World Cup and the T20 World Cup ."
+  },
+  {
+   "source": "2022 Men's T20 World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_Men's_T20_World_Cup",
+   "register": "PLAIN",
+   "text": "[ 22 ] [ 23 ] The United Arab Emirates won the Global Qualifier A to be placed in Group A of the T20 World Cup, [ 24 ] with Ireland placed in Group B."
+  },
+  {
+   "source": "2022 FIFA World Cup Group B - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_Group_B",
+   "register": "PLAIN",
+   "text": "England won the group, winning two games and drawing the other, while the United States won one game and drew the other two."
+  },
+  {
+   "source": "2022 FIFA World Cup - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup",
+   "register": "PLAIN",
+   "text": "[ 3 ] Argentina were crowned the champions after winning the final against the title holder France 4–2 on penalties following a 3–3 draw after extra time."
+  },
+  {
+   "source": "2022 FIFA World Cup final - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+   "register": "PLAIN",
+   "text": "They then defeated Australia 2–1 in the round of 16, the Netherlands in the quarter-final through a penalty shoot-out after a 2–2 draw in extra time, and Croatia in the semi-final 3–0."
+  },
+  {
+   "source": "2022 FIFA World Cup Group A - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_Group_A",
+   "register": "PLAIN",
+   "text": "Ecuador beat host nation Qatar 2–0 in the tournament's opening match."
+  }
+ ]
+}

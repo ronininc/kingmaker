@@ -1,0 +1,31 @@
+{
+  "_provenance": "REAL ghost-os 2.2.1 output (/opt/homebrew/bin/ghost mcp), captured 2026-10-07T04:30:16.404Z on the 8 GB M3 through Solomon's own GhostControlSession (tools/call). Perception only: nothing was clicked. Each `result` is the raw MCP tools/call result, byte for byte. The display line carries a U+200E LEFT-TO-RIGHT MARK before the 5, exactly as Calculator reports it.",
+  "ghost_read": {
+    "args": {
+      "app": "Calculator"
+    },
+    "result": {
+      "isError": false,
+      "content": [
+        {
+          "text": "{\"data\":{\"content\":\"Calculator\\nmain, SidebarNavigationSplitView\\nStandardInputView\\n‎5\\n[button] Delete\\n[button] AllClear\\n[button] Percent\\n[button] Divide\\n[button] Seven\\n[button] Eight\\n[button] Nine\\n[button] Multiply\\n[button] Four\\n[button] Five\\n[button] Six\\n[button] Subtract\\n[button] One\\n[button] Two\\n[button] Three\\n[button] Add\\n[button] Negate\\n[button] Zero\\n[button] Decimal\\n[button] Equals\\nToolbar\\n[button] Show Sidebar\\n[button] Mode: basic; unitConversion: false\\n[button] Button\\n[button] Button\\n[button] Button\",\"item_count\":30},\"success\":true}",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "ghost_context": {
+    "args": {
+      "app": "Calculator"
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"context\":{\"app\":\"Calculator\",\"window\":\"Calculator\"},\"data\":{\"app\":\"Calculator\",\"bundle_id\":\"com.apple.calculator\",\"focused_element\":{\"name\":\"Unknown\",\"role\":\"AXUnknown\"},\"interactive_elements\":[{\"name\":\"Delete\",\"role\":\"AXButton\"},{\"name\":\"AllClear\",\"role\":\"AXButton\"},{\"name\":\"Percent\",\"role\":\"AXButton\"},{\"name\":\"Divide\",\"role\":\"AXButton\"},{\"name\":\"Seven\",\"role\":\"AXButton\"},{\"name\":\"Eight\",\"role\":\"AXButton\"},{\"name\":\"Nine\",\"role\":\"AXButton\"},{\"name\":\"Multiply\",\"role\":\"AXButton\"},{\"name\":\"Four\",\"role\":\"AXButton\"},{\"name\":\"Five\",\"role\":\"AXButton\"},{\"name\":\"Six\",\"role\":\"AXButton\"},{\"name\":\"Subtract\",\"role\":\"AXButton\"},{\"name\":\"One\",\"role\":\"AXButton\"},{\"name\":\"Two\",\"role\":\"AXButton\"},{\"name\":\"Three\",\"role\":\"AXButton\"},{\"name\":\"Add\",\"role\":\"AXButton\"},{\"name\":\"Negate\",\"role\":\"AXButton\"},{\"name\":\"Zero\",\"role\":\"AXButton\"},{\"name\":\"Decimal\",\"role\":\"AXButton\"},{\"name\":\"Equals\",\"role\":\"AXButton\"},{\"name\":\"Show Sidebar\",\"role\":\"AXButton\"},{\"name\":\"Mode: basic; unitConversion: false\",\"role\":\"AXButton\"},{\"name\":\"Button\",\"role\":\"AXButton\"},{\"name\":\"Button\",\"role\":\"AXButton\"},{\"name\":\"Button\",\"role\":\"AXButton\"}],\"pid\":85589,\"window\":\"Calculator\"},\"success\":true}"
+        }
+      ],
+      "isError": false
+    }
+  }
+}

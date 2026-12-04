@@ -1,9 +1,9 @@
-// Owner voice, hermetic: the engine's REAL owner-voice modules (desktop/owner-voice/*, byte-identical to the ones
-// inside the desktop app) with a fake `security` (an in-memory Keychain) and a fake speaker sidecar. The real-model,
+// Owner voice, hermetic: Solomon's REAL owner-voice modules (desktop/owner-voice/*, byte-identical to the ones
+// inside Solomon.app) with a fake `security` (an in-memory Keychain) and a fake speaker sidecar. The real-model,
 // real-server proof is test/owner-voice.proof.mjs.
 //
-// The modules load from source (plain Node cannot read the app's asar): SOL_GHOST_OWNER_VOICE_DIR, else this checkout's
-// imported engine source (desktop/), else an engine source checkout beside it. Absent (the public repo) → these tests are skipped, never passed.
+// The modules load from a TSS checkout (plain Node cannot read the app's asar): SOL_GHOST_OWNER_VOICE_DIR, else
+// ../TSS/desktop. Absent → these tests are skipped, never passed.
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -19,14 +19,11 @@ import { DESKTOP_NONCE_HEADER, VOICE_ATTESTATION_HEADER } from '../lib/profile.m
 import { createOwnerSession, resolveVoiceAuthority, turnHeaders, turnWire, VOICE_AUTHORITIES } from '../lib/session.mjs';
 import { savedVoiceAuthority } from '../lib/cli.mjs';
 import { createUtteranceHandler, createWakeState, wavBytes } from '../lib/voice.mjs';
-import { forkLayout } from '../lib/fork.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MODULES_DIR = process.env.SOL_GHOST_OWNER_VOICE_DIR
-  || [forkLayout().desktop, process.env.KINGMAKER_ENGINE_SRC && resolve(process.env.KINGMAKER_ENGINE_SRC, 'desktop')].filter(Boolean).find((d) => existsSync(join(d, 'owner-voice', 'install.mjs')))
-  || forkLayout().desktop;
+const MODULES_DIR = process.env.SOL_GHOST_OWNER_VOICE_DIR || resolve(HERE, '..', '..', 'TSS', 'desktop');
 const HAVE_MODULES = existsSync(join(MODULES_DIR, 'owner-voice', 'install.mjs'));
-const needs = HAVE_MODULES ? {} : { skip: `the engine's owner-voice modules not found at ${MODULES_DIR}` };
+const needs = HAVE_MODULES ? {} : { skip: `Solomon's owner-voice modules not found at ${MODULES_DIR}` };
 const KEY = 'e'.repeat(64);
 
 // ── fakes ────────────────────────────────────────────────────────────────────
@@ -61,7 +58,7 @@ function fakeSecurity({ locked = false } = {}) {
   return { run, calls, items };
 }
 
-/** Speaker identity rides in the first PCM sample: 1 = owner, 2 = someone else, 3 = Kingmaker's own voice. */
+/** Speaker identity rides in the first PCM sample: 1 = owner, 2 = someone else, 3 = Solomon's own voice. */
 const SPEAKERS = { 1: 0, 2: 64, 3: 128 };
 function voiceVector(speaker, jitter = 0) {
   const v = new Array(192).fill(0.01);
@@ -97,7 +94,7 @@ const sha = (t) => createHash('sha256').update(String(t).normalize('NFC').replac
 
 async function freshOwnerVoice({ state = mkdtempSync(join(tmpdir(), 'sg-ov-')), keychain = fakeSecurity(), withConsole = false } = {}) {
   const modules = await loadOwnerVoiceModules(MODULES_DIR);
-  const seal = createKeychainSafeStorage({ run: keychain.run, service: 'Kingmaker Owner Voice (test)' });
+  const seal = createKeychainSafeStorage({ run: keychain.run, service: 'Sol Ghost Owner Voice (test)' });
   const ipc = withConsole ? createConsoleIpc() : null;
   const ov = modules.installOwnerVoice({
     ipcMain: ipc?.ipcMain, isAuthoritativeSender: ipc?.isAuthoritativeSender,
@@ -106,7 +103,7 @@ async function freshOwnerVoice({ state = mkdtempSync(join(tmpdir(), 'sg-ov-')), 
   return { ov, modules, seal, ipc, state, keychain };
 }
 
-/** Enroll the owner (speaker 1) through the engine's own guided enrollment, as `kingmaker enroll` does. */
+/** Enroll the owner (speaker 1) through Solomon's own guided enrollment, as `sol-ghost enroll` does. */
 async function enrollOwner(ctx, speaker = 1) {
   const IPC = ctx.modules.OWNER_VOICE_IPC;
   let prompt = null;
@@ -165,20 +162,20 @@ test('seal: tampering, a missing key or a locked Keychain all fail closed', () =
   assert.throws(() => locked.encryptString('x'), /KEYCHAIN_UNAVAILABLE/);
 });
 
-// ── Enrollment: typed, at the terminal, through the engine's own enrollment ──────
-test('enroll gate: only a terminal, never while Kingmaker runs', () => {
+// ── Enrollment: typed, at the terminal, through Solomon's own enrollment ─────────
+test('enroll gate: only a terminal, never while Sol Ghost runs', () => {
   const ok = { stdinTTY: true, stdoutTTY: true, ghostRunningPid: null, micTool: true, sttReady: true, speakerReady: true };
   assert.deepEqual(enrollBlockers(ok), []);
   assert.match(enrollBlockers({ ...ok, stdinTTY: false })[0], /typed by you at a terminal/);
   assert.match(enrollBlockers({ ...ok, stdoutTTY: false })[0], /typed by you at a terminal/);
-  assert.match(enrollBlockers({ ...ok, ghostRunningPid: 4242 })[0], /Kingmaker is running \(pid 4242\)/);
+  assert.match(enrollBlockers({ ...ok, ghostRunningPid: 4242 })[0], /Sol Ghost is running \(pid 4242\)/);
   const words = challengeWords();
   assert.match(words, /^[a-z]+ [a-z]+$/);
   assert.notEqual(words.split(' ')[0], words.split(' ')[1]);
-  assert.match(explainRejection('matches_self'), /Kingmaker's own voice/);
+  assert.match(explainRejection('matches_self'), /Solomon's own voice/);
 });
 
-test('enroll: the engine\'s own enrollment seals the print with the Keychain key; no audio, no plaintext on disk', needs, async () => {
+test('enroll: Solomon\'s own enrollment seals the print with the Keychain key; no audio, no plaintext on disk', needs, async () => {
   const ctx = await freshOwnerVoice({ withConsole: true });
   try {
     const r = await enrollOwner(ctx);
@@ -198,7 +195,7 @@ test('enroll: the engine\'s own enrollment seals the print with the Keychain key
   } finally { ctx.ov.dispose(); rmSync(ctx.state, { recursive: true, force: true }); }
 });
 
-test('enroll: refused for a second voice, for Kingmaker\'s own voice, and from anywhere but this console', needs, async () => {
+test('enroll: refused for a second voice, for Solomon\'s own voice, and from anywhere but this console', needs, async () => {
   const modules = await loadOwnerVoiceModules(MODULES_DIR);
   const IPC = modules.OWNER_VOICE_IPC;
   const state = mkdtempSync(join(tmpdir(), 'sg-ov-'));
@@ -213,7 +210,7 @@ test('enroll: refused for a second voice, for Kingmaker\'s own voice, and from a
     // install.mjs's own guard: any event but this console's is refused, for every channel.
     const stranger = { sender: { send() {}, isDestroyed: () => false } };
     for (const ch of [IPC.enrollStart, IPC.enrollCommit, IPC.forget]) assert.deepEqual(await registered.get(ch)(stranger), { ok: false, reason: 'UNAUTHORIZED_WINDOW' });
-    // Kingmaker's own TTS print, learned first, is rejected as a sample (matches_self); a second voice too.
+    // Solomon's own TTS print, learned first, is rejected as a sample (matches_self); a second voice too.
     ov.setSelfPrint([voiceVector(3)]);
     assert.equal((await shim.invoke(IPC.enrollStart)).ok, true);
     const prompt = () => ov.enrollment.progress().currentPrompt;
@@ -256,7 +253,7 @@ test('attest: the owner\'s utterance mints owner_match bound to the EXACT text s
   } finally { ctx.ov.dispose(); rmSync(ctx.state, { recursive: true, force: true }); }
 });
 
-test('attest: another voice, Kingmaker\'s own echo, speech over Kingmaker, too short, no print — never owner_match', needs, async () => {
+test('attest: another voice, Solomon\'s own echo, speech over Solomon, too short, no print — never owner_match', needs, async () => {
   const ctx = await freshOwnerVoice({ withConsole: true });
   try {
     await enrollOwner(ctx);
@@ -300,7 +297,7 @@ test('utterance handler: the wake phrase alone sends nothing; a command carries 
   const run = async (text) => { const u = utterance(1); heard.set(u.samples, text); await handle(u); return u; };
   await run('yes, go ahead'); // asleep: ignored, nothing analysed
   const woke = await run('Ghost, wake up.');
-  assert.deepEqual(sent, [], 'waking sends nothing to the engine, so it can never approve');
+  assert.deepEqual(sent, [], 'waking sends nothing to Solomon, so it can never approve');
   assert.deepEqual(attested, [], 'and nothing is attested for it');
   assert.deepEqual(said, ["I'm here."]);
   assert.ok(woke.samples.every((x) => x === 0), 'samples zero-filled');
@@ -340,7 +337,7 @@ test('turn headers: the nonce or an attestation, never both; the attestation onl
 
 test('voice authority: owner by default; the saved choice, then the env var, picks another', () => {
   assert.equal(resolveVoiceAuthority({}), 'owner');
-  assert.equal(resolveVoiceAuthority({}, 'verified\n'), 'verified', 'kingmaker voice verified (saved) opts in, for the app too');
+  assert.equal(resolveVoiceAuthority({}, 'verified\n'), 'verified', 'sol-ghost voice verified (saved) opts in, for the app too');
   assert.equal(resolveVoiceAuthority({ SOL_GHOST_VOICE_AUTHORITY: 'owner' }, 'verified'), 'owner', 'the env var wins');
   assert.equal(resolveVoiceAuthority({ SOL_GHOST_VOICE_AUTHORITY: 'Verified' }), 'verified');
   assert.equal(resolveVoiceAuthority({}, 'garbage'), 'owner');
@@ -378,7 +375,7 @@ test('enroll: a sentence whisper keeps mishearing is set aside, never retried fo
   };
   const enough = await run(3); // 3 accepted, then one sentence is misheard
   assert.equal(enough.r.ok, true);
-  assert.equal(enough.r.sampleCount, 3, "the engine's own minimum still decides");
+  assert.equal(enough.r.sampleCount, 3, "Solomon's own minimum still decides");
   assert.equal(enough.n, 6, '3 accepted + 3 misheard, then it finishes');
   const never = await run(0); // nothing is ever heard right
   assert.equal(never.r.ok, false);

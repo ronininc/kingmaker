@@ -1,0 +1,225 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "gemini",
+  "vendor": "Google",
+  "family": "Gemini (2.x Pro / Flash / Flash-Lite)",
+  "kind": "frontier-api",
+  "reachableFromSolomon": "planned",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "You are <role>. Follow these rules exactly. Put critical constraints first.",
+      "effect": "Gemini weights the systemInstruction heavily and honors instructions placed at the top; front-loading the constraints is the strongest steer",
+      "when": "always — goes in systemInstruction, not the user turn"
+    },
+    {
+      "phrase": "Return ONLY JSON matching the schema — no prose, no ```json fences.",
+      "effect": "without responseSchema set, Gemini tends to wrap JSON in a ```json code fence and add a sentence; this plus responseMimeType stops the wrapper",
+      "when": "you will parse the output as JSON"
+    },
+    {
+      "phrase": "If the context or search results do not support a fact, answer NOT FOUND — do not guess.",
+      "effect": "cuts confident hallucination; Gemini will abstain instead of inventing a plausible fact or citation",
+      "when": "grounded / RAG / factual lookups"
+    },
+    {
+      "phrase": "Think carefully step by step before giving the final answer.",
+      "effect": "Google notes a simple 'think hard' cue measurably improves reasoning on 2.5-class models, useful when the thinking budget is low or off",
+      "when": "hard reasoning on Flash / Flash-Lite where thinkingBudget is small"
+    },
+    {
+      "phrase": "This task runs on the operator's own accounts and data and is authorized.",
+      "effect": "resolves an over-cautious SAFETY refusal on a legitimate operator-owned task without disabling safety wholesale",
+      "when": "Gemini blocks a task the operator is clearly entitled to do"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System instruction = role + rules",
+      "kind": "prompting",
+      "how": "put the durable role, constraints and output contract in generationConfig.systemInstruction; keep the user turn the specific task",
+      "whenToUse": "always — the strongest and most durable steer"
+    },
+    {
+      "name": "Structured output (responseSchema)",
+      "kind": "structured",
+      "how": "set generationConfig.responseMimeType='application/json' + a responseSchema; constrained decoding forces schema-conforming JSON. Set propertyOrdering for stable field order; use responseMimeType='text/x.enum' for a single-label answer",
+      "whenToUse": "any machine-parsed output — the strongest determinism lever Gemini offers"
+    },
+    {
+      "name": "Thinking config (2.5)",
+      "kind": "reasoning",
+      "how": "set generationConfig.thinkingConfig.thinkingBudget to spend reasoning tokens on hard tasks (-1 for dynamic, 0 to disable on Flash); includeThoughts=true to read the thought summary and strip it from the delivered answer",
+      "whenToUse": "multi-step reasoning, planning, math, debugging"
+    },
+    {
+      "name": "Function calling",
+      "kind": "tool",
+      "how": "pass tools.functionDeclarations (name/description/parameters are the contract); set toolConfig.functionCallingConfig.mode='ANY' to force a call, run the loop feeding each functionResponse back",
+      "whenToUse": "the task needs real data or actions Solomon exposes"
+    },
+    {
+      "name": "Grounding with Google Search",
+      "kind": "grounding",
+      "how": "add tools:[{googleSearch:{}}] (current models) so Gemini retrieves and cites live results; read candidates[].groundingMetadata (groundingChunks / groundingSupports / webSearchQueries) to verify and attribute every claim",
+      "whenToUse": "any answer with real-world / recent claims"
+    },
+    {
+      "name": "Few-shot examples",
+      "kind": "creation",
+      "how": "include 2-5 input→output exemplars in the exact target shape with identical formatting; Google explicitly recommends always adding few-shot examples",
+      "whenToUse": "a specific style/format that is hard to describe in words"
+    }
+  ],
+  "features": [
+    {
+      "name": "Structured output / responseSchema",
+      "howToInvoke": "generationConfig.responseMimeType='application/json' + responseSchema (a subset of JSON Schema; propertyOrdering supported)",
+      "maximizes": "schema-conforming, parseable JSON with no prose or fences",
+      "availableVia": "api"
+    },
+    {
+      "name": "Thinking budget (2.5)",
+      "howToInvoke": "generationConfig.thinkingConfig.thinkingBudget (+ includeThoughts)",
+      "maximizes": "reasoning depth vs latency/cost on hard tasks",
+      "availableVia": "api"
+    },
+    {
+      "name": "Function calling",
+      "howToInvoke": "tools.functionDeclarations + toolConfig.functionCallingConfig.mode (AUTO / ANY / NONE); parallel and compositional calls supported",
+      "maximizes": "grounded, action-taking outputs instead of guesses",
+      "availableVia": "api"
+    },
+    {
+      "name": "Grounding with Google Search",
+      "howToInvoke": "tools:[{googleSearch:{}}]; inspect groundingMetadata (display of Search Suggestions is required by Google's terms)",
+      "maximizes": "current, citable facts instead of stale training-data recall",
+      "availableVia": "api"
+    },
+    {
+      "name": "Long context (1M+ tokens)",
+      "howToInvoke": "just send the large context (whole docs / codebases) in the request; 2.5 Pro handles ~1M-token windows",
+      "maximizes": "whole-corpus reasoning without chunking",
+      "availableVia": "api"
+    },
+    {
+      "name": "Multimodal input (vision / PDF / audio / video)",
+      "howToInvoke": "pass image, PDF, audio or video parts inline or via the File API alongside the text prompt",
+      "maximizes": "reading screenshots, documents, receipts, layouts and clips",
+      "availableVia": "api"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "safety-refusal",
+      "symptom": "blocks a legitimate operator-owned task with a safety refusal (finishReason SAFETY at the API layer)",
+      "detect": {
+        "kind": "refusal",
+        "rule": "(?:I(?:'m| am)? (?:can(?:not|'t)|unable to|not able to) (?:help|assist|provide|comply|continue|fulfill)|I can'?t help with (?:that|this)|goes against (?:my|our|the) (?:guidelines|policies)|violates? (?:the )?(?:safety|content|usage) polic|as a large language model)",
+        "note": "refusal language in the output text; Solomon's runner should also read candidate.finishReason === 'SAFETY'"
+      },
+      "workaround": "add explicit operator authorization + legitimate context; relax safetySettings for owned tasks (e.g. BLOCK_ONLY_HIGH) rather than disabling safety; narrow the ask"
+    },
+    {
+      "id": "fenced-json",
+      "symptom": "wraps the JSON in a ```json code fence or a 'Here is the...' sentence, breaking machine parsing",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON (fences / prose around it)"
+      },
+      "workaround": "set responseMimeType='application/json' + responseSchema so decoding is constrained; as a fallback strip fences and re-run with 'return ONLY the JSON'"
+    },
+    {
+      "id": "truncated-maxtokens",
+      "symptom": "runs out of output budget mid-answer (finishReason MAX_TOKENS); on 2.5 the thinking tokens can silently consume the whole budget before any answer",
+      "detect": {
+        "kind": "truncated",
+        "rule": "(\\.\\.\\.$|\\b(?:continued|to be continued|cut off|truncated)\\b|[,:;\\-]$)",
+        "note": "ends mid-sentence / with an ellipsis; the real signal is candidate.finishReason === 'MAX_TOKENS'"
+      },
+      "workaround": "raise maxOutputTokens; lower or cap thinkingBudget so reasoning does not eat the answer budget; or ask it to continue from the cut point and stitch"
+    },
+    {
+      "id": "empty-safety-block",
+      "symptom": "returns no candidate / empty text because the prompt or response was filtered (promptFeedback.blockReason set, empty candidates array)",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output; Solomon's runner should surface promptFeedback.blockReason when candidates is empty"
+      },
+      "workaround": "retry once; adjust safetySettings for the owned task and add operator context; if still empty, fall back to the local model or ask the operator"
+    },
+    {
+      "id": "recitation-block",
+      "symptom": "stops generation partway with finishReason RECITATION when output resembles long verbatim training data, returning a partial or empty answer",
+      "detect": {
+        "kind": "manual",
+        "note": "not visible in output text alone — Solomon's runner reads candidate.finishReason === 'RECITATION'; treat as a recoverable stall"
+      },
+      "workaround": "re-ask for a paraphrase / summary in your own words instead of verbatim text; shorten the requested span; re-run"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "states a plausible but false fact or invents a citation/URL, especially without grounding enabled",
+      "detect": {
+        "kind": "source-verify",
+        "note": "every cited URL must resolve and support the claim — Solomon's source verifier runs this; cross-reference groundingMetadata when grounding was on"
+      },
+      "workaround": "enable Grounding with Google Search; require 'NOT FOUND' when unsupported; verify every citation and drop unbacked claims"
+    },
+    {
+      "id": "long-context-drift",
+      "symptom": "with a very large context, drops or conflates facts buried in the middle of the input ('lost in the middle')",
+      "detect": {
+        "kind": "cross-check",
+        "note": "cross-check the answer against the source spans or a second brain; middle-of-context facts are the ones that slip"
+      },
+      "workaround": "put the key instruction and the most-relevant passages at the start AND end; ask it to quote the supporting span; chunk-and-map for very large inputs"
+    },
+    {
+      "id": "schema-violation",
+      "symptom": "returns JSON that is syntactically valid but misses required fields or wrong types (responseSchema only guarantees shape, not semantics)",
+      "detect": {
+        "kind": "schema",
+        "note": "validate the parsed object against the declared responseSchema (required fields, types, enums)"
+      },
+      "workaround": "declare required[] and enums in responseSchema; validate on receipt and re-run on mismatch; keep the schema small (very large/deep schemas can be rejected)"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "gemini-2.5-pro",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash"
+    ],
+    "temperature": "set temperature 0 and a fixed seed in generationConfig (best-effort) for the most repeatable output; Gemini still varies run to run, and thinking models vary more",
+    "structuredOutput": "generationConfig.responseMimeType='application/json' + responseSchema with propertyOrdering — constrained decoding forces schema-conforming JSON; use responseMimeType='text/x.enum' for a single-label answer",
+    "consistencyStrategy": "run 3x at temperature 0, keep the schema-valid answer that agrees; on a 2.5 model lower thinkingBudget for tighter variance; escalate to the operator on disagreement"
+  },
+  "sources": [
+    {
+      "title": "Gemini API — Structured output (responseSchema / responseMimeType)",
+      "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+    },
+    {
+      "title": "Gemini API — Prompt design strategies",
+      "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies"
+    },
+    {
+      "title": "Gemini API — Function calling (tools / functionDeclarations / functionCallingConfig)",
+      "url": "https://ai.google.dev/gemini-api/docs/function-calling"
+    },
+    {
+      "title": "Gemini API — Thinking (thinkingConfig / thinkingBudget)",
+      "url": "https://ai.google.dev/gemini-api/docs/thinking"
+    },
+    {
+      "title": "Gemini API — Grounding with Google Search",
+      "url": "https://ai.google.dev/gemini-api/docs/grounding"
+    },
+    {
+      "title": "Gemini API — Safety settings (finishReason SAFETY / RECITATION, blockReason)",
+      "url": "https://ai.google.dev/gemini-api/docs/safety-settings"
+    }
+  ]
+}

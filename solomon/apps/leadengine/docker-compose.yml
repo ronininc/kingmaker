@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8830:8830"
+    volumes:
+      - leadengine-data:/app/backend/data     # SQLite DB + generated spreadsheets
+    restart: unless-stopped
+
+  # Optional self-hosted geocoder for VOLUME use (public Nominatim is fine for dev).
+  # Heavy first-run import. Enable with:  docker compose --profile nominatim up
+  nominatim:
+    image: mediagis/nominatim:4.4
+    profiles: ["nominatim"]
+    environment:
+      PBF_URL: https://download.geofabrik.de/north-america/us/arizona-latest.osm.pbf
+      IMPORT_WIKIPEDIA: "false"
+    ports:
+      - "8081:8080"
+    volumes:
+      - nominatim-data:/var/lib/postgresql/14/main
+    shm_size: 1g
+
+volumes:
+  leadengine-data:
+  nominatim-data:

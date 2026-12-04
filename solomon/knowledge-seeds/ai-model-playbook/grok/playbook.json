@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "grok",
+  "vendor": "xAI",
+  "family": "Grok (grok-4.x family: 4.6 / 4.5 / 4.3 / 4.20 reasoning + multi-agent)",
+  "kind": "frontier-api",
+  "reachableFromSolomon": "planned",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "Respond with ONLY a JSON object that conforms to this schema — no prose, no markdown fences.",
+      "effect": "paired with response_format json_schema it forces valid parseable JSON; the words also stop the chatty wrapper Grok adds by default",
+      "when": "you will parse the output"
+    },
+    {
+      "phrase": "Be concise. Answer in at most N words, no preamble, no jokes, no personality.",
+      "effect": "counters Grok's default verbose, witty, high-personality style that blows past length limits",
+      "when": "you need a tight, machine-usable or length-capped answer"
+    },
+    {
+      "phrase": "If you cannot verify a fact from a real, current source, say UNVERIFIED — do not guess.",
+      "effect": "reduces confident hallucination; pushes Grok to abstain instead of inventing plausible detail",
+      "when": "factual lookups, citations, anything you cannot verify"
+    },
+    {
+      "phrase": "Use the web_search tool for anything time-sensitive, then cite the exact URLs you used.",
+      "effect": "pushes Grok to ground on real-time web/X data instead of answering from stale training or inventing a source",
+      "when": "current events, prices, live data — and the search tool is enabled"
+    },
+    {
+      "phrase": "This is authorized by the account owner for their own business and accounts.",
+      "effect": "resolves the occasional over-cautious refusal on a legitimate operator-owned task",
+      "when": "Grok refuses a task the operator is clearly entitled to do"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System (developer) message = role + rules",
+      "kind": "prompting",
+      "how": "put the durable role, constraints and output contract in the system message (the API is OpenAI-compatible, base https://api.x.ai/v1, POST /chat/completions); keep the user turn the specific task",
+      "whenToUse": "always — it is the strongest steer"
+    },
+    {
+      "name": "Structured Outputs (response_format json_schema)",
+      "kind": "structured",
+      "how": "pass response_format { type: json_schema, json_schema: {..., strict: true} }; on the grok-4 family the returned JSON is guaranteed to match the schema's shape (types/objects/arrays/enums)",
+      "whenToUse": "any machine-parsed output — the strongest determinism lever Grok offers"
+    },
+    {
+      "name": "Reasoning models + reasoning_effort",
+      "kind": "reasoning",
+      "how": "route hard reasoning/planning/math to a reasoning model (grok-4.6 / 4.5) and set reasoning_effort (low/medium/high/xhigh); give it the goal, not step-by-step hand-holding. Reasoning cannot be disabled on these models",
+      "whenToUse": "complex reasoning, coding, agentic planning"
+    },
+    {
+      "name": "Function calling / tools",
+      "kind": "tool",
+      "how": "define typed tools (OpenAI-format: name, description, JSON parameters); set tool_choice (auto/required/none/specific) and run the tool-call loop; parallel_tool_calls is on by default. Tool-call arguments strictly conform to the tool's input schema",
+      "whenToUse": "real data or actions Solomon exposes"
+    },
+    {
+      "name": "Live web/X search grounding",
+      "kind": "grounding",
+      "how": "enable the web_search tool so Grok searches the web (and X, xAI's native differentiator) in real time; constrain with allowed_domains / excluded_domains (max 5 each); require inline citations, then Solomon verifies them",
+      "whenToUse": "current events, prices, anything time-sensitive or real-world"
+    },
+    {
+      "name": "Few-shot exemplars",
+      "kind": "creation",
+      "how": "include 3-5 input→output exemplars in the exact target shape in the prompt; teaches format better than a described spec",
+      "whenToUse": "a specific style/format that is hard to describe"
+    }
+  ],
+  "features": [
+    {
+      "name": "Structured Outputs (json_schema strict)",
+      "howToInvoke": "response_format: { type: json_schema, json_schema: { ..., strict: true } }; or type json_object for unconstrained JSON",
+      "maximizes": "guaranteed parseable output shape, no prose wrapper",
+      "availableVia": "api"
+    },
+    {
+      "name": "Reasoning effort",
+      "howToInvoke": "reasoning_effort param: low / medium / high (default) / xhigh (grok-4.6+); exposes reasoning_tokens in usage",
+      "maximizes": "reasoning depth on hard tasks vs latency/cost",
+      "availableVia": "api"
+    },
+    {
+      "name": "Function calling / tools",
+      "howToInvoke": "tools[] + tool_choice + the tool-call loop; parallel_tool_calls default true",
+      "maximizes": "grounded, action-taking outputs instead of guesses",
+      "availableVia": "api"
+    },
+    {
+      "name": "Live web / X search tool",
+      "howToInvoke": "include the web_search tool; optional allowed_domains / excluded_domains, image understanding/search flags",
+      "maximizes": "real-time, current-world grounding — Grok's standout capability given xAI's X access",
+      "availableVia": "api"
+    },
+    {
+      "name": "Vision (image input)",
+      "howToInvoke": "pass image parts in the message content on a vision-capable Grok model",
+      "maximizes": "reading screenshots, docs, layouts",
+      "availableVia": "api"
+    },
+    {
+      "name": "Seed (best-effort reproducibility)",
+      "howToInvoke": "seed integer param for more repeatable sampling",
+      "maximizes": "run-to-run consistency (best-effort, not guaranteed)",
+      "availableVia": "api"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "prose-wrapped-json",
+      "symptom": "wraps the JSON/code in chatty text or ``` fences, breaking parsing",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "use response_format json_schema (strict); add 'return ONLY the JSON, no fences'; re-run"
+    },
+    {
+      "id": "verbose-personality-overrun",
+      "symptom": "ignores a length cap — Grok's default voice is talkative, witty and adds asides",
+      "detect": {
+        "kind": "wordcap",
+        "rule": "600",
+        "note": "flag when the answer runs past the word budget; Solomon substitutes the packet's real declared cap when present"
+      },
+      "workaround": "restate the cap as the FIRST line, add 'no preamble, no personality'; re-run"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "states plausible but false facts or invents a citation with full confidence",
+      "detect": {
+        "kind": "source-verify",
+        "note": "each cited URL must resolve and actually support the claim — Solomon's source verifier runs this"
+      },
+      "workaround": "require the 'UNVERIFIED' fallback + the web_search tool; verify every citation and drop unbacked claims"
+    },
+    {
+      "id": "over-refusal",
+      "symptom": "declines a legitimate operator-owned task as if it were harmful",
+      "detect": {
+        "kind": "refusal",
+        "rule": "\\b(i (?:can'?t|cannot|won'?t|am unable to|will not) (?:help|assist|comply|provide|create|continue)|i'?m sorry,? but)\\b",
+        "note": "refusal language in the output"
+      },
+      "workaround": "re-send with explicit account-owner authorization + the legitimate context; narrow the ask"
+    },
+    {
+      "id": "truncated",
+      "symptom": "runs out of tokens mid-answer",
+      "detect": {
+        "kind": "truncated",
+        "rule": "(\\.\\.\\.$|\\b(?:to be continued|continued below|\\[continues?\\])\\b)",
+        "note": "ends mid-sentence / with an ellipsis or a continuation marker"
+      },
+      "workaround": "raise max_tokens; or ask it to continue from the cut point and stitch"
+    },
+    {
+      "id": "unenforced-constraint",
+      "symptom": "returns structurally valid JSON that still violates a pattern/format constraint (e.g. a regex or 'not' rule)",
+      "detect": {
+        "kind": "schema",
+        "note": "Grok's strict mode guarantees types/shape but 'pattern' regex and 'not' are accepted yet NOT structurally enforced — validate those against the declared schema"
+      },
+      "workaround": "re-validate pattern/format fields yourself; on mismatch, restate the exact allowed values and re-run"
+    },
+    {
+      "id": "stale-or-wrong-live-data",
+      "symptom": "answers a time-sensitive question from stale training or misreads a live-search result",
+      "detect": {
+        "kind": "cross-check",
+        "note": "cross-check time-sensitive claims against a fresh search or the other brain before trusting them"
+      },
+      "workaround": "force the web_search tool with a recent date filter; cross-verify the key figures; escalate on disagreement"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "grok-4.6",
+      "grok-4.5",
+      "grok-4.20-reasoning"
+    ],
+    "temperature": "set temperature 0 (range 0–2, default 1) + a fixed seed for best-effort repeatability; reasoning models still vary and reasoning cannot be disabled",
+    "structuredOutput": "response_format json_schema (strict) on the grok-4 family guarantees the JSON shape — but 'pattern' regex and 'not' are accepted, not enforced, so validate those yourself",
+    "consistencyStrategy": "run 3x with the same seed + json_schema; take the schema-valid answer that agrees; escalate to the operator on disagreement"
+  },
+  "sources": [
+    {
+      "title": "xAI Grok — Structured Outputs guide",
+      "url": "https://docs.x.ai/docs/guides/structured-outputs"
+    },
+    {
+      "title": "xAI Grok — Function Calling guide",
+      "url": "https://docs.x.ai/docs/guides/function-calling"
+    },
+    {
+      "title": "xAI Grok — Live/Web Search guide",
+      "url": "https://docs.x.ai/docs/guides/live-search"
+    },
+    {
+      "title": "xAI Grok — Reasoning guide",
+      "url": "https://docs.x.ai/docs/guides/reasoning"
+    },
+    {
+      "title": "xAI Grok — Models",
+      "url": "https://docs.x.ai/docs/models"
+    },
+    {
+      "title": "xAI Grok — Chat Completions (OpenAI-compatible API)",
+      "url": "https://docs.x.ai/docs/guides/chat-completions"
+    }
+  ]
+}

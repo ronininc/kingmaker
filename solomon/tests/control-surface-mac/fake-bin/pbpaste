@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+// PATH stand-in for a macOS tool (see ../fake-ax-world.mjs). No real Mac control, no shell.
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+const here = dirname(fileURLToPath(import.meta.url));
+const { runFakeTool } = await import(join(here, '..', 'fake-ax-world.mjs'));
+const tool = basename(fileURLToPath(import.meta.url));
+let input = '';
+if (tool === 'pbcopy') { try { input = readFileSync(0, 'utf8'); } catch { input = ''; } }
+const res = runFakeTool(tool, process.argv.slice(2), input, process.env.FAKE_AX_WORLD, process.env.FAKE_AX_LOG);
+if (res.stdout) process.stdout.write(res.stdout);
+if (res.stderr) process.stderr.write(res.stderr);
+process.exit(res.code);

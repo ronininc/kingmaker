@@ -1,0 +1,66 @@
+{
+  "name": "solomon-manifest-v1",
+  "note": "Golden vector: manifest_hash = sha256(canonicalJson(sealed)). canonicalJson sorts object keys recursively (UTF-16 code-unit order), keeps array order, drops undefined, JSON-escapes like JSON.stringify. Both TSS and ronininc-crm must reproduce expected_hash and expected_canonical byte-for-byte.",
+  "sealed": {
+    "tenantId": "primary",
+    "preparedFor": "2026-10-07",
+    "expiresAt": "2026-10-08T06:59:59.999Z",
+    "senderIdentity": {
+      "unsubscribeLine": "Reply \"unsubscribe\" to opt out.",
+      "postalAddress": "7135 E Camelback Rd, Scottsdale AZ 85251",
+      "fromName": "Robbie G — Ronin"
+    },
+    "items": [
+      {
+        "itemId": "obt_a1",
+        "kind": "FIRST_TOUCH",
+        "segmentId": "hvac-metro",
+        "campaignId": "c1",
+        "contactKey": "osm:node/123",
+        "to": "owner@acme-hvac.example",
+        "mailboxId": "outreach",
+        "plannedAt": "2026-10-07T16:05:00.000Z",
+        "subject": "A question for Acme HVAC",
+        "body": "Hi Acme team,\n\nQuick one about your service calls — café-grade “quotes” included.\n\n--\nRobbie G — Ronin\n7135 E Camelback Rd, Scottsdale AZ 85251\nReply \"unsubscribe\" to opt out.",
+        "inReplyToTouchId": null,
+        "evidence": [
+          "https://acme-hvac.example/about (fetched 2026-10-06)"
+        ],
+        "receipt": {
+          "verifierChecks": 1,
+          "modelCalls": 0,
+          "leadEngineRunId": "run_1",
+          "verifierCostMicros": 2500,
+          "expected": null
+        }
+      },
+      {
+        "itemId": "obt_b2",
+        "kind": "BOOKING_REPLY",
+        "segmentId": "hvac-metro",
+        "campaignId": "c1",
+        "contactKey": "domain:bravo.example",
+        "to": "sam@bravo.example",
+        "mailboxId": "outreach",
+        "plannedAt": "2026-10-07T16:10:00.000Z",
+        "subject": "Re: A question for Bravo Plumbing",
+        "body": "Thanks Sam — here is a time: https://cal.example/robbie/20min\n\n--\nRobbie G — Ronin\n7135 E Camelback Rd, Scottsdale AZ 85251\nReply \"unsubscribe\" to opt out.",
+        "inReplyToTouchId": "obt_z9",
+        "evidence": [],
+        "receipt": {
+          "leadEngineRunId": null,
+          "verifierChecks": 0,
+          "verifierCostMicros": 0,
+          "modelCalls": 0,
+          "expected": {
+            "basis": "hvac-metro 2/9 replied",
+            "numerator": 2,
+            "denominator": 9
+          }
+        }
+      }
+    ]
+  },
+  "expected_canonical": "{\"expiresAt\":\"2026-10-08T06:59:59.999Z\",\"items\":[{\"body\":\"Hi Acme team,\\n\\nQuick one about your service calls — café-grade “quotes” included.\\n\\n--\\nRobbie G — Ronin\\n7135 E Camelback Rd, Scottsdale AZ 85251\\nReply \\\"unsubscribe\\\" to opt out.\",\"campaignId\":\"c1\",\"contactKey\":\"osm:node/123\",\"evidence\":[\"https://acme-hvac.example/about (fetched 2026-10-06)\"],\"inReplyToTouchId\":null,\"itemId\":\"obt_a1\",\"kind\":\"FIRST_TOUCH\",\"mailboxId\":\"outreach\",\"plannedAt\":\"2026-10-07T16:05:00.000Z\",\"receipt\":{\"expected\":null,\"leadEngineRunId\":\"run_1\",\"modelCalls\":0,\"verifierChecks\":1,\"verifierCostMicros\":2500},\"segmentId\":\"hvac-metro\",\"subject\":\"A question for Acme HVAC\",\"to\":\"owner@acme-hvac.example\"},{\"body\":\"Thanks Sam — here is a time: https://cal.example/robbie/20min\\n\\n--\\nRobbie G — Ronin\\n7135 E Camelback Rd, Scottsdale AZ 85251\\nReply \\\"unsubscribe\\\" to opt out.\",\"campaignId\":\"c1\",\"contactKey\":\"domain:bravo.example\",\"evidence\":[],\"inReplyToTouchId\":\"obt_z9\",\"itemId\":\"obt_b2\",\"kind\":\"BOOKING_REPLY\",\"mailboxId\":\"outreach\",\"plannedAt\":\"2026-10-07T16:10:00.000Z\",\"receipt\":{\"expected\":{\"basis\":\"hvac-metro 2/9 replied\",\"denominator\":9,\"numerator\":2},\"leadEngineRunId\":null,\"modelCalls\":0,\"verifierChecks\":0,\"verifierCostMicros\":0},\"segmentId\":\"hvac-metro\",\"subject\":\"Re: A question for Bravo Plumbing\",\"to\":\"sam@bravo.example\"}],\"preparedFor\":\"2026-10-07\",\"senderIdentity\":{\"fromName\":\"Robbie G — Ronin\",\"postalAddress\":\"7135 E Camelback Rd, Scottsdale AZ 85251\",\"unsubscribeLine\":\"Reply \\\"unsubscribe\\\" to opt out.\"},\"tenantId\":\"primary\"}",
+  "expected_hash": "9b51392a385399cf213b9394b20ed960195cdae70b467e30621fe305f4f0fe02"
+}

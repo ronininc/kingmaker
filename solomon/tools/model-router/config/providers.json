@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "notes": [
+    "Shipped catalog of providers the router knows how to reach. Nothing here is active.",
+    "A provider is used only after Robbie approves it (smr provider approve) and stores a key (smr key set).",
+    "A model is offered to a harness only after it passes the live check on his machine (smr test-model --live --yes).",
+    "Seed model figures (context windows, output caps) are conservative placeholders until discovery and the live check confirm them.",
+    "Prices are deliberately absent. Cost is taken from the provider's own usage report when it sends one, or from a price the operator sets (smr price set).",
+    "Free tiers: mark a provider whose account is on its free tier with `smr provider set <id> --billing free`. Free-tier and aggregator providers are untrusted by default and need a per-batch tap."
+  ],
+  "providers": [
+    {
+      "id": "anthropic",
+      "displayName": "Anthropic API",
+      "protocol": "anthropic-messages",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "allowedHosts": ["api.anthropic.com"],
+      "auth": { "type": "api-key", "inject": "x-api-key", "prompt": "Anthropic API key", "pattern": "^sk-ant-" },
+      "headers": { "anthropic-version": "2023-06-01" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": [
+        { "id": "claude-opus-5-5", "displayName": "Claude Opus 5.5", "contextWindow": 200000, "maxOutput": 32000, "input": ["text", "image"], "tools": true, "tags": ["frontier", "coding", "reasoning"], "priority": 1 },
+        { "id": "claude-sonnet-5-5", "displayName": "Claude Sonnet 5.5", "contextWindow": 200000, "maxOutput": 32000, "input": ["text", "image"], "tools": true, "tags": ["coding", "balanced", "vision"], "priority": 2 },
+        { "id": "claude-haiku-4-5-20251001", "displayName": "Claude Haiku 4.5", "contextWindow": 200000, "maxOutput": 32000, "input": ["text", "image"], "tools": true, "tags": ["fast", "cheap"], "priority": 5 }
+      ]
+    },
+    {
+      "id": "openai",
+      "displayName": "OpenAI API (API key, not the ChatGPT plan)",
+      "protocol": "openai-chat",
+      "responsesPassthrough": true,
+      "baseUrl": "https://api.openai.com/v1",
+      "allowedHosts": ["api.openai.com"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "OpenAI API key", "pattern": "^sk-" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "deepseek",
+      "displayName": "DeepSeek API",
+      "protocol": "openai-chat",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "allowedHosts": ["api.deepseek.com"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "DeepSeek API key", "pattern": "^sk-" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": [
+        { "id": "deepseek-chat", "displayName": "DeepSeek Chat", "contextWindow": 64000, "maxOutput": 8000, "input": ["text"], "tools": true, "tags": ["coding", "cheap"], "priority": 6 },
+        { "id": "deepseek-reasoner", "displayName": "DeepSeek Reasoner", "contextWindow": 64000, "maxOutput": 8000, "input": ["text"], "tools": true, "tags": ["reasoning", "cheap"], "priority": 7 }
+      ]
+    },
+    {
+      "id": "openrouter",
+      "displayName": "OpenRouter",
+      "protocol": "openai-chat",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "allowedHosts": ["openrouter.ai"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "OpenRouter API key", "pattern": "^sk-or-" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "groq",
+      "displayName": "Groq",
+      "protocol": "openai-chat",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "allowedHosts": ["api.groq.com"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "Groq API key", "pattern": "^gsk_" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "gemini",
+      "displayName": "Google Gemini API (OpenAI-compatible endpoint)",
+      "protocol": "openai-chat",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "allowedHosts": ["generativelanguage.googleapis.com"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "Gemini API key", "pattern": "^AIza" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "xai",
+      "displayName": "xAI API",
+      "protocol": "openai-chat",
+      "baseUrl": "https://api.x.ai/v1",
+      "allowedHosts": ["api.x.ai"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "xAI API key", "pattern": "^xai-" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "mistral",
+      "displayName": "Mistral API",
+      "protocol": "openai-chat",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "allowedHosts": ["api.mistral.ai"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "Mistral API key" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "cerebras",
+      "displayName": "Cerebras Inference",
+      "protocol": "openai-chat",
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "allowedHosts": ["api.cerebras.ai"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "Cerebras API key" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": [],
+      "notes": "Volatility check 2026-10-06 (search-index text, not a first-hand page read): no always-free tier, only a 30-day trial credit that needs a payment method on file. Stays metered."
+    },
+    {
+      "id": "nvidia",
+      "displayName": "NVIDIA NIM (build.nvidia.com)",
+      "protocol": "openai-chat",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "allowedHosts": ["integrate.api.nvidia.com"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "NVIDIA API key", "pattern": "^nvapi-" },
+      "billing": "metered",
+      "discovery": "/models",
+      "models": [],
+      "notes": "Volatility check 2026-10-06 (search-index text): a trial credit pool for research and testing; its trial terms say inputs and outputs are recorded to improve NVIDIA products. If Robbie runs it on trial credits, set --billing free so it is untrusted and needs a batch tap."
+    },
+    {
+      "id": "freellmapi",
+      "displayName": "FreeLLMAPI (self-hosted free-tier aggregator, MIT)",
+      "protocol": "openai-chat",
+      "baseUrl": "http://127.0.0.1:3001/v1",
+      "allowedHosts": ["127.0.0.1"],
+      "auth": { "type": "api-key", "inject": "bearer", "prompt": "FreeLLMAPI unified key (from its dashboard Keys page)" },
+      "billing": "free",
+      "aggregator": true,
+      "trust": "untrusted",
+      "discovery": "/models",
+      "models": [],
+      "notes": "Runs on Robbie's machine (github.com/tashfeenahmed/freellmapi, MIT, docker compose, port 3001). It relays prompts to whichever free upstream it picks, so every batch of requests through it needs Robbie's tap (smr provider batch freellmapi). Its README: personal experimentation only; each upstream's terms still apply. Volatility check 2026-10-06: repo live, MIT, self-hosted (the reel called it a closed service; it is not). Install from the cloned repo with docker compose rather than its curl-to-bash script, and turn off its default model-catalog sync from freellmapi.co (an outbound call; no prompts or keys per its README) to keep the no-telemetry rule. Upstreams: Google, NVIDIA and Mistral free tiers allow training on prompts; Cerebras has no free tier."
+    },
+    {
+      "id": "ollama",
+      "displayName": "Ollama on this machine",
+      "protocol": "openai-chat",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "allowedHosts": ["127.0.0.1"],
+      "local": true,
+      "auth": { "type": "none" },
+      "billing": "local",
+      "discovery": "/models",
+      "models": []
+    },
+    {
+      "id": "llamacpp",
+      "displayName": "llama.cpp server on this machine",
+      "protocol": "openai-chat",
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "allowedHosts": ["127.0.0.1"],
+      "local": true,
+      "auth": { "type": "none" },
+      "billing": "local",
+      "discovery": "/models",
+      "models": [],
+      "notes": "llama-server (MIT) with --jinja for tool calls. Weights stay on this machine; nothing leaves it."
+    }
+  ]
+}

@@ -1,0 +1,2543 @@
+{
+ "source": "ronininc worker /mcp/solomon tools/list (feat/solomon-drives-crm)",
+ "tools": [
+  {
+   "name": "situation_report",
+   "title": "Pipeline situation report",
+   "description": "Full CRM snapshot: contacts by status, pipeline stages with deal value, meetings, unread replies, active campaigns, revenue received, and autopilot state.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "market_forecasts",
+   "title": "Latest Kronos market forecasts",
+   "description": "The latest Kronos price forecast per symbol from the Markets room. DECISION-SUPPORT ONLY — a forecast, never a trade signal to act on automatically. Each carries the current price (close_now), the predicted close (close_pred), direction, %% move, model confidence and horizon. Returns { forecasts: [...] }. Empty when the Markets engine is switched off (the room's red button) or nothing has been forecast yet.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "limit": {
+      "default": 50,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "request_forecast",
+   "title": "Request a fresh Kronos forecast (on demand)",
+   "description": "Ask the local Kronos model to forecast a specific symbol NOW (e.g. \"SOL\", \"NVDA\"). Returns the latest cached forecast for it immediately (may be stale or empty) AND queues a fresh run on the operator's GPU box — call market_forecasts again in ~1–2 min for the updated one. DECISION-SUPPORT ONLY: it forecasts, never trades. Needs the Markets room armed (green button); returns halted when off. Deduped to one live request per symbol.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+     },
+     "asset_class": {
+      "type": "string",
+      "enum": [
+       "crypto",
+       "stock"
+      ]
+     },
+     "horizon": {
+      "type": "string",
+      "maxLength": 12
+     }
+    },
+    "required": [
+     "symbol"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_leads",
+   "title": "List recent leads",
+   "description": "Recent contacts/leads with status, source and map location (lat/lng + precision when geocoded), newest first. q searches contact names across the WHOLE CRM (case-insensitive, exact names first) — use it to find a named client instead of scanning the newest page. located_only=true returns only leads with a usable location — for plotting on a map.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "q": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "lead",
+       "active",
+       "customer",
+       "archived"
+      ]
+     },
+     "located_only": {
+      "default": false,
+      "type": "boolean"
+     },
+     "limit": {
+      "default": 25,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "get_contact",
+   "title": "Get a contact",
+   "description": "One contact with its recent activities, deals, and meetings.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "contact_id": {
+      "type": "string",
+      "maxLength": 80
+     }
+    },
+    "required": [
+     "contact_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "set_contact_status",
+   "title": "Set a contact status",
+   "description": "Move a contact between lead / active / customer / archived.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "contact_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "lead",
+       "active",
+       "customer",
+       "archived"
+      ]
+     }
+    },
+    "required": [
+     "contact_id",
+     "status"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "import_contacts",
+   "title": "Import contacts (dry run by default)",
+   "description": "Import up to 500 contacts. dry_run=true (default) writes NOTHING and returns the per-row diff: create / duplicate (matched on email or phone, with the existing id) / skipped (with reason). dry_run=false commits the creates; duplicates are never overwritten.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "records": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 120
+        },
+        "email": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "phone": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "lead",
+          "active",
+          "customer",
+          "archived"
+         ]
+        },
+        "tags": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "source": {
+         "type": "string",
+         "maxLength": 60
+        },
+        "book": {
+         "type": "string",
+         "enum": [
+          "ronin",
+          "ronin_partner",
+          "orosolu_built",
+          "orosolu_brought"
+         ]
+        }
+       }
+      }
+     },
+     "dry_run": {
+      "default": true,
+      "type": "boolean"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 60
+     }
+    },
+    "required": [
+     "records"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "capture_contact",
+   "title": "Capture one contact",
+   "description": "Add one contact, or return the existing one when it already exists (matched on email or phone). Never overwrites an existing contact.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "lead",
+       "active",
+       "customer",
+       "archived"
+      ]
+     },
+     "tags": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "book": {
+      "type": "string",
+      "enum": [
+       "ronin",
+       "ronin_partner",
+       "orosolu_built",
+       "orosolu_brought"
+      ]
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "file_clients",
+   "title": "File clients into a book",
+   "description": "Say whose client each contact is: ronin (Ronin Inc's own), ronin_partner (Ronin work a partner like Andrew brought), orosolu_built (Orosolu's client Robbie built for them), orosolu_brought (a client Robbie brought to Orosolu). Files the existing contact (matched by email, phone, then exact name) or creates it when new — never duplicates. dry_run (default true) writes nothing and returns the per-row diff; committing needs crm:write.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "entries": {
+      "minItems": 1,
+      "maxItems": 200,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 120
+        },
+        "book": {
+         "type": "string",
+         "enum": [
+          "ronin",
+          "ronin_partner",
+          "orosolu_built",
+          "orosolu_brought"
+         ]
+        },
+        "email": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "phone": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "website": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "status": {
+         "type": "string",
+         "enum": [
+          "lead",
+          "active",
+          "customer",
+          "archived"
+         ]
+        },
+        "note": {
+         "type": "string",
+         "maxLength": 200
+        }
+       },
+       "required": [
+        "name",
+        "book"
+       ]
+      }
+     },
+     "dry_run": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "entries"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "move_deal",
+   "title": "Move a deal to a pipeline stage",
+   "description": "Advance or move a deal between pipeline stages by stage id.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "deal_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "stage_id": {
+      "type": "string",
+      "maxLength": 80
+     }
+    },
+    "required": [
+     "deal_id",
+     "stage_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "add_note",
+   "title": "Add a note to a contact timeline",
+   "description": "Append a note to a contact activity timeline.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "contact_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+     }
+    },
+    "required": [
+     "contact_id",
+     "body"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "outreach_control",
+   "title": "Activate or pause a campaign",
+   "description": "Set a campaign active or paused. Activation still requires the campaign to already satisfy the sending guardrails.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "campaign_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "activate",
+       "pause"
+      ]
+     }
+    },
+    "required": [
+     "campaign_id",
+     "action"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [
+     {
+      "arg": "action",
+      "in": [
+       "pause"
+      ],
+      "gate": "auto"
+     }
+    ],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "set_autopilot",
+   "title": "Configure the pipeline autopilot",
+   "description": "Enable/disable the autopilot and set the reply-triage and auto-booking tiers (off | draft | auto).",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "reply_triage": {
+      "type": "string",
+      "enum": [
+       "off",
+       "auto"
+      ]
+     },
+     "auto_booking": {
+      "type": "string",
+      "enum": [
+       "off",
+       "draft",
+       "auto"
+      ]
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "send_booking_link",
+   "title": "Send a self-schedule booking link",
+   "description": "Email an interested lead a self-schedule link for a proposed meeting (books a Calendar + Meet invite when they pick a time).",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "meeting_id": {
+      "type": "string",
+      "maxLength": 80
+     }
+    },
+    "required": [
+     "meeting_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "run_autopilot",
+   "title": "Run one autopilot tick now",
+   "description": "Trigger an immediate autopilot pass (triage + booking) instead of waiting for the next cron.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "run_day",
+   "title": "Run the business day",
+   "description": "One command runs the day: sorts the inbox, syncs replies and governed outreach, triages replies, discovers + enriches + plots leads, hands reps their leads, plans next actions, advances wholesale deals, sources property deals, syncs eBay, and checks every engine room — the same routines the cron runs, now, in order. arm_safe (default true) first turns on the internal-only daemons. Outbound/public daemons stay as the operator set them; money and sends are never approved here. Returns one report: what ran, what is off, what waits on approval.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "arm_safe": {
+      "default": true,
+      "type": "boolean"
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "revenue_workflow_status",
+   "title": "Revenue workflow and frozen approval batch",
+   "description": "Read the Start/Stop state and the exact wholesale outreach draft batch: every draft, its delivery truth (only buyer-sheet email has an automated sender; seller letters are direct mail you send yourself), the tamper-evident manifest hash, and the exact attestation_statement the operator would make for it. Read-only; nothing is approved or sent. Show the operator the batch and the statement; the approval is theirs.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "start_revenue_workflow",
+   "title": "Start safe revenue sourcing and drafting",
+   "description": "Starts internal sourcing, analysis, and drafting. It does not authorize sends, publishing, contracts, purchases, or spend.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "stop_revenue_workflow",
+   "title": "Stop the revenue workflow",
+   "description": "Kill switch: disables controllable daemons, pauses active campaigns, and preserves all queues.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "approve_wholesale_batch",
+   "title": "Relay the operator's attested approval of the exact wholesale batch",
+   "description": "Only with a token the operator issued with wholesale:approve (granted once Solomon has proven competent) and only after the operator read the batch and said yes to the exact attestation_statement from revenue_workflow_status. Pass that statement verbatim and the manifest_hash it names. Any change to the batch rejects it. Approval sends nothing (seller letters are direct mail); it never authorizes contracts, purchases, spend, publishing, or term changes.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "manifest_hash": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+     },
+     "attestation": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 1000
+     }
+    },
+    "required": [
+     "manifest_hash",
+     "attestation"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "revenue_readiness",
+   "title": "Why is the revenue engine idle?",
+   "description": "One read of everything that gates revenue: Revenue Control Start/Stop + wholesale batch count, the daemon switchboard, machine health, deliverability gates (mailbox verifier, held recipients, bounce breaker, sender pause, allow-unverified override), Stripe readiness as Stripe itself reports it (payments.stripe_live: read-only check of the account and webhook endpoint, cached 10 minutes; stripe_configured / stripe_webhook_ready are secret presence only), Google readiness, campaigns by status with queued/held counts per paused campaign, every approval queue (counts), the deployed build, and a ranked blockers[] list {id, severity, text, fix, operator_only}. Read-only. Never returns secret values, tokens, or contact details — secret NAMES and counts only. Use it to answer \"make me money\": propose fixes for blockers, and route every operator_only one to the operator.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "daemon_switchboard",
+   "title": "Daemon switchboard",
+   "description": "Every background daemon with id, tier (safe | sends | publishes), whether it has a switch (controllable), on/off, and last run. Same data as the admin Autopilot switchboard. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "machine_health",
+   "title": "How the machine is running",
+   "description": "Health check of the CRM machine (same report Muse reads): running or stopped, armed engines and last runs, failing engines, Google connection state, sender pause, Station items waiting for review, ledger chain. Aggregate and redacted. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "set_daemon",
+   "title": "Flip one daemon switch",
+   "description": "Turn one switchable daemon on or off — exactly the switch the admin Autopilot UI flips, nothing more. Arming a sends or publishes daemon requires operator_go_ahead: true (the operator said yes). Nothing is armed while Revenue Control is Stopped. It never starts Revenue Control, never approves a batch, and every send still passes its own approvals, caps and breakers. Turning a daemon off is always allowed.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "on": {
+      "type": "boolean"
+     },
+     "operator_go_ahead": {
+      "type": "boolean",
+      "const": true
+     }
+    },
+    "required": [
+     "id",
+     "on"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [
+     {
+      "arg": "on",
+      "in": [
+       false
+      ],
+      "gate": "auto"
+     }
+    ],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_ventures",
+   "title": "List all automated ventures",
+   "description": "Factory overview: counts across blogs, campaigns (client/recruit), store, sales team, content, plus revenue — everything the machine is running.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "create_blog",
+   "title": "Spin up a new auto-blog",
+   "description": "Create a new niche blog instance in the network (its own URL, topics, and optional AdSense). It publishes daily once enabled. This is how Solomon adds a new income vertical.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "slug": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "topics": {
+      "minItems": 1,
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 80
+      }
+     },
+     "adsense_client": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "tagline": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "title",
+     "topics"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "create_blog_post",
+   "title": "Post the operator’s own article to a blog",
+   "description": "Put text the operator supplied (their own draft — Markdown, plain text, or HTML) onto a blog as a post. Saves a DRAFT by default (reviewable at /admin → Auto Blog); pass publish=true ONLY after the operator has explicitly said to publish it live on ronininc.org. A leading \"# Title\" line becomes the title when none is given.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60000,
+      "description": "The article text. Markdown or plain text (blank line = new paragraph) or HTML."
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 180
+     },
+     "format": {
+      "description": "Default auto: HTML is detected, anything else is treated as Markdown/plain text.",
+      "type": "string",
+      "enum": [
+       "auto",
+       "markdown",
+       "html"
+      ]
+     },
+     "excerpt": {
+      "description": "One-line summary for the listing + SEO; derived from the first paragraph if omitted.",
+      "type": "string",
+      "maxLength": 300
+     },
+     "topic": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "blog": {
+      "description": "Blog id or slug; default is the first blog (/blog/journal).",
+      "type": "string",
+      "maxLength": 60
+     },
+     "publish": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "body"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [
+     {
+      "arg": "publish",
+      "in": [
+       true
+      ],
+      "gate": "confirm"
+     }
+    ],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_blog_posts",
+   "title": "List a blog’s posts",
+   "description": "Posts on one blog (default: the first) with id, title, status (draft/published/archived), source (own = operator-written, manual = on-demand AI draft, auto = daily autopilot), views and URL.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "blog": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "set_blog_post_status",
+   "title": "Publish / unpublish a blog post",
+   "description": "Set a post to published (live on ronininc.org), draft, or archived (hidden). Publishing is public — only do it when the operator has said to.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "post_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "published",
+       "archived"
+      ]
+     }
+    },
+    "required": [
+     "post_id",
+     "status"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [
+     {
+      "arg": "status",
+      "in": [
+       "draft",
+       "archived"
+      ],
+      "gate": "auto"
+     }
+    ],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "acquisitions_snapshot",
+   "title": "Real-estate acquisitions overview",
+   "description": "Deal counts by stage, active cash buyers, and the underwriting settings (discount %, target fee) for the wholesaling pipeline.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "add_deal",
+   "title": "Add a property deal (Sourcing)",
+   "description": "Add a property into the acquisitions pipeline at the sourced stage.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "address": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "city": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "state": {
+      "type": "string",
+      "maxLength": 20
+     },
+     "zip": {
+      "type": "string",
+      "maxLength": 12
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 4000
+     }
+    },
+    "required": [
+     "address"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "set_deal_values",
+   "title": "Confirm a deal ARV + repairs",
+   "description": "Set the CONFIRMED ARV and repair estimate (cents) that underwriting is allowed to use. These must be operator/source-verified — never a guess.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "deal_id": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "arv_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     },
+     "repair_cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+     }
+    },
+    "required": [
+     "deal_id",
+     "arv_cents",
+     "repair_cents"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_acquisition_deals",
+   "title": "Find acquisition deals",
+   "description": "Search the acquisitions pipeline by address/city (q) and/or stage, newest first. Returns ids, address, stage, the underwriting numbers (ARV, repairs, MAO) and the no-loss guard verdict for the next obligation (ok, projected net, reasons) — no seller contact details. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "q": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "stage": {
+      "type": "string",
+      "enum": [
+       "sourced",
+       "underwriting",
+       "offer",
+       "legal",
+       "disposition",
+       "assigned",
+       "dead"
+      ]
+     },
+     "limit": {
+      "default": 10,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_campaigns",
+   "title": "List outreach campaigns",
+   "description": "Outreach campaigns with id, name, status (draft/active/paused/completed) and kind, newest first — to pick the campaign_id for outreach_control.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "active",
+       "paused",
+       "completed"
+      ]
+     },
+     "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "estimate_arv",
+   "title": "Estimate a deal ARV from comparable sales",
+   "description": "Comparable-sales ARV from free Maricopa County Assessor records: same property use, same subdivision (else ~0.4 mi), sold in the last 12 months, similar size. Returns the as-is value (median $/sq ft), the ARV (75th percentile), confidence, and the comps themselves. A PROPOSAL: it does not set the ARV used by underwriting — confirm_arv does, after the operator agrees.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "deal_id": {
+      "type": "string",
+      "maxLength": 60
+     }
+    },
+    "required": [
+     "deal_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "confirm_arv",
+   "title": "Confirm a comps ARV + repair level for underwriting",
+   "description": "The operator's confirmation step: take the deal's stored comps ARV and a repair level the operator chose (light $15, medium $35, heavy $60 per sq ft) and record them as the CONFIRMED arv/repairs underwriting uses. Run estimate_arv first.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "deal_id": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "repair_level": {
+      "type": "string",
+      "enum": [
+       "light",
+       "medium",
+       "heavy"
+      ]
+     }
+    },
+    "required": [
+     "deal_id",
+     "repair_level"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "underwrite_deal",
+   "title": "Underwrite a deal (max allowable offer)",
+   "description": "Run the deterministic MAO math (ARV × discount% − repairs − fee). Requires a confirmed ARV + repairs first.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "deal_id": {
+      "type": "string",
+      "maxLength": 60
+     }
+    },
+    "required": [
+     "deal_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "disposition_deal",
+   "title": "Disposition a deal to cash buyers",
+   "description": "Move a deal to disposition and match it against the active cash-buyer list by buy-box (city, price, beds, type).",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "deal_id": {
+      "type": "string",
+      "maxLength": 60
+     }
+    },
+    "required": [
+     "deal_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_control_signals",
+   "title": "List Kingmaker control signals",
+   "description": "List directives raised by Kingmaker (or the operator) for Solomon to apply, newest first.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "status": {
+      "default": "pending",
+      "type": "string",
+      "enum": [
+       "pending",
+       "applied",
+       "rejected",
+       "acknowledged"
+      ]
+     },
+     "limit": {
+      "default": 25,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "resolve_control_signal",
+   "title": "Resolve a Kingmaker control signal",
+   "description": "Mark a control signal applied/rejected/acknowledged after Solomon has decided on it. Solomon remains the authority; this records the governed decision.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "resolution": {
+      "type": "string",
+      "enum": [
+       "applied",
+       "rejected",
+       "acknowledged"
+      ]
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 700
+     }
+    },
+    "required": [
+     "id",
+     "resolution"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "partners_snapshot",
+   "title": "Partner / affiliate / reseller snapshot",
+   "description": "The referral program at a glance: partners with clicks/conversions, referrals by status, payouts, and external program connection state.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "create_partner",
+   "title": "Create or approve a partner",
+   "description": "Create/approve a partner and mint their referral code + link. Active partners get a code automatically.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 200,
+      "format": "email",
+      "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+     },
+     "kind": {
+      "default": "reseller",
+      "type": "string",
+      "enum": [
+       "referral",
+       "affiliate",
+       "reseller"
+      ]
+     },
+     "status": {
+      "default": "active",
+      "type": "string",
+      "enum": [
+       "pending",
+       "active",
+       "paused",
+       "rejected"
+      ]
+     },
+     "commission_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+     }
+    },
+    "required": [
+     "name",
+     "email"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "sync_partner_program",
+   "title": "Sync an external partner program",
+   "description": "Pull partners from a connected external program (PartnerStack/Impact/GoHighLevel). Only runs when that program has passed a real auth test.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "id": {
+      "type": "string",
+      "enum": [
+       "partnerstack",
+       "impact",
+       "gohighlevel"
+      ]
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "list_skills",
+   "title": "List Ronin build-recipe skills",
+   "description": "The Ronin skill library — reusable build recipes for assembling client CRMs, sites, portals and engines. Optional `q` filters by slug/name/description. Returns slug + name + one-line description. Use this to discover what capabilities exist before planning a build.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "q": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "limit": {
+      "default": 50,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "get_skill",
+   "title": "Get one skill — and its full instructions",
+   "description": "One Ronin skill by its slug: its description, where it is used (foundation stack / recipe ids / add-on packs), and its full INSTRUCTIONS — the step-by-step method the skill teaches (e.g. how to render in Blender, build a CRM tier, run a cold-email stack). Read it BEFORE doing work in that skill's area and follow it. `references` lists the skill's extra files; fetch one with get_skill_reference. Use list_skills to find the slug.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "include_instructions": {
+      "default": true,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "get_skill_reference",
+   "title": "Get one reference file of a skill",
+   "description": "One extra file a skill ships with (its `references` from get_skill, e.g. \"references/tiers.md\") — the detail its instructions point to.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     }
+    },
+    "required": [
+     "slug",
+     "path"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "recommend_stack",
+   "title": "Recommend a build stack for a goal",
+   "description": "Given a plain-language build goal (e.g. \"investor portal\", \"lead-gen dialer for a roofer\", \"dropship store\"), returns the best-matching recipe with its ORDERED skill stack, plus the foundation stack and build order — the proven mix-and-match plan to build it. Deterministic keyword match; a ranking of all recipes and whether the match is confident are included, so a weak match is honestly flagged.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "goal": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 300
+     }
+    },
+    "required": [
+     "goal"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "scan_site",
+   "title": "Scan a public website for breakage and exposure",
+   "description": "Read-only health scan of a public website, bounded to about 16 seconds. Crawls the site from its homepage and sitemap (up to max_pages same-site pages) and lists broken pages, broken assets (scripts, styles, images, video, fonts) and dead outbound links, each with the page that links to it. Then renders pages in a real browser with their JavaScript running (render: requests the scripts make that fail, uncaught script errors, console errors, and links only scripts create — checked). Also runs the passive exposure check (SPF/DMARC, HTTPS, security headers, version leaks) and the website-need probe (mobile viewport, speed, builder, ordering/booking path). truncated:true means a cap or the clock stopped a pass; only what was checked is reported. Third-party 401/403/429 are bot walls (blocked), not broken. Nothing is submitted, clicked or changed on the target. render.status is not-configured when this CRM has no Browser Run binding. Omit domain to scan this CRM's own public site.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "domain": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 253
+     },
+     "crawl": {
+      "default": true,
+      "type": "boolean"
+     },
+     "render": {
+      "default": true,
+      "type": "boolean"
+     },
+     "max_pages": {
+      "default": 40,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "solomon_work_queue",
+   "title": "Everything on the floor waiting on Solomon",
+   "description": "One read of all the work waiting on you: tasks an owner approved in a meeting (run them, then meeting_task_update), rep requests routed to you (answer with station_answer_request), and open repair tickets (claim with station_repair_claim). Each item carries its kind, id, title, detail, context and report_with — the tool + arguments that settle it. Poll this when you come onto the floor and every few minutes after. Read-only: it claims nothing.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "limit": {
+      "default": 25,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_belts",
+   "title": "Ronin Station — list belts",
+   "description": "Every Station belt — one per money engine (client pipeline, CRM factory, asset packs, Fiverr Pro, Auto Blog, Clipper, POD, Copy Trader, Car Flipper, Ronin Store, Dropshipping, Wholesale RE, Autopilot RE, eBay Flip, Content Studio, The Ronin Dispatch, Lead Engine): the engine it works, whether it is ON / OFF / PAUSED and why, its stages (built vs waiting on a connector, gates, money gates, owner steps), income type, hard lines, item counts by state, hired desks + crew, staffing gaps, the Tech's failure streak and open repair tickets, and the truthful ledger totals. Also engines without a belt (must be empty), the client-pipeline funnel and whether the governed sender has room today. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_results",
+   "title": "Ronin Station — read results",
+   "description": "Items on a belt (or one item) with their stage, state, why they were picked, the artifacts made (mockup / proposal / email with sha256), reviews, and what the governed sender did. Includes the Ready-to-review queue with each item's gate_hash — the hash an approval must match. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "belt_id": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "item_id": {
+      "type": "string",
+      "maxLength": 80
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_propose_run",
+   "title": "Ronin Station — propose a run (no work starts)",
+   "description": "PROPOSE work on any registered Station belt, even while OFF. client-pipeline: finds up to `count` never-emailed businesses and parks them as PROPOSED. crm-factory: proposes one inbound contact_id. asset-packs: proposes one pack (optional theme). Every other belt: parks one proposed batch at its first stage and reports missing connectors. Preparation only: no execution stages, switch changes, money or outbound approval. The owner must start an OFF belt in Station; after the operator says go ahead, station_start_run can advance supported stages. Needs crm:write and a token minted by an active owner.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "belt_id": {
+      "type": "string",
+      "enum": [
+       "client-pipeline",
+       "crm-factory",
+       "asset-packs",
+       "thumbnails",
+       "affiliate",
+       "clips",
+       "pod",
+       "copy-desk",
+       "cars",
+       "store",
+       "dropship",
+       "wholesale-re",
+       "autopilot-re",
+       "ebay",
+       "content-studio",
+       "newsletter",
+       "lead-engine"
+      ]
+     },
+     "count": {
+      "default": 3,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+     },
+     "contact_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "theme": {
+      "type": "string",
+      "enum": [
+       "potions",
+       "gems-loot",
+       "weapons",
+       "scifi-pickups",
+       "farm-crops",
+       "spells",
+       "tavern-food",
+       "dungeon-props"
+      ]
+     }
+    },
+    "required": [
+     "belt_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_start_run",
+   "title": "Ronin Station — start proposed work (after the operator's go-ahead)",
+   "description": "Advance proposed items on an ON belt after the operator says \"go ahead\". An OFF or PAUSED belt returns a zero-step receipt and keeps its proposal; only the owner can start the belt in Station. Runs supported internal stages and stops at review, receipt gates or missing connectors — nothing is sent. Packs hand their icons to a background Workflow and arrive at review by themselves; a pack with no comps price stops at Brief until the operator sets its price in Station. Returns a receipt per item (state, stage, note). Needs crm:write, a token minted by an active owner, and operator_go_ahead=true (only after the operator actually said so).",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "item_ids": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 80
+      }
+     },
+     "operator_go_ahead": {
+      "type": "boolean",
+      "const": true
+     }
+    },
+    "required": [
+     "item_ids",
+     "operator_go_ahead"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_approve_send",
+   "title": "Ronin Station — relay the operator's approval of one exact email",
+   "description": "Approves ONE item waiting at review, bound to the gate_hash the operator reviewed (from station_results). Only after the operator read it and said go ahead. Any change to the bytes rejects the approval. Approval hands the email to the governed sender (paced, capped, suppression + verification checked) — it never bypasses those limits. Needs crm:write + compliance_ack.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "gate_hash": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64
+     },
+     "compliance_ack": {
+      "type": "boolean",
+      "const": true
+     },
+     "rating": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "required": [
+     "item_id",
+     "gate_hash",
+     "compliance_ack"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_inbox",
+   "title": "Ronin Station — rep requests waiting for Solomon",
+   "description": "Rep intake requests routed to Solomon because he was online (the rest went to the operator's morning to-do list). Returns each request's id, who sent it, the linked contact and the request text. Calling this also marks Solomon present. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "include_answered": {
+      "default": false,
+      "type": "boolean"
+     },
+     "limit": {
+      "default": 20,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_answer_request",
+   "title": "Ronin Station — answer a rep request",
+   "description": "Record Solomon's answer to a rep request (claim + answer in one step). The answer lands on the Station COMMS and, when the request is about a contact, on that contact's timeline. This writes an internal note only — it sends nothing to anyone. Needs crm:write.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "answer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+     }
+    },
+    "required": [
+     "id",
+     "answer"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "copy_desk_status",
+   "title": "Ronin Station — PAPER copy desk status",
+   "description": "The Station copy desk: SHADOW (PAPER) trading on Kronos forecasts. Simulated fills at observed prices under hard caps — no exchange, no keys, no orders, no real money, and paper P&L never enters the Station ledger. Returns the paper account (the operator's grant, cash, equity, realized/unrealized P&L), the grant in play vs banked profit, the RED LINE (max loss since the grant, the room left for new opens with every open position counted at zero, the daily line, and whether the desk is halted — only the operator can move a line or re-arm), the shift state, the operator's benchmark beside what the desk actually did (reported only; no sizing reads it), the broker seam (fills are simulated; an Alpaca PAPER adapter is prepared but off), open positions with their marks (from later real observations only), recent closes, every recent decision (rule baseline vs Jev vs what the desk did, and why), the fee/slippage ASSUMPTIONS, the hash-chain check of the paper trade log, and which signal sources are live vs need a connector. Read-only; there is no tool that trades.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "jev_verdicts",
+   "title": "Ronin Station — Jev judge verdicts",
+   "description": "Jev (TypeSafe's typed decision model) is the Station's ADVISORY judge: it never approves a send, a listing, a price or money. Returns whether Jev is connected (without a key every desk is rule-based), its metered cost (usage.cost as reported, booked to the Station ledger in whole cents as it accrues), the first raw response shape, recent calls, and verdicts — optionally for one subject (a station item id for review pre-screens, or a forecast id for copy-desk decisions). Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "subject_ref": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "limit": {
+      "default": 30,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_repair_tickets",
+   "title": "Ronin Station — repair tickets",
+   "description": "Faults the belts' Tech desks could not fix at runtime (code faults, items that stay stuck): belt, stage, symptom, diagnosis, the evidence (run id, error, counts) and status (open → claimed → pr_ready → closed). Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "claimed",
+       "pr_ready",
+       "closed"
+      ]
+     },
+     "belt_id": {
+      "type": "string",
+      "maxLength": 40
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_repair_claim",
+   "title": "Ronin Station — claim a repair ticket",
+   "description": "Claim ONE open repair ticket for the coder on the operator's Mac (Solomon / Claude Code) before working on it. The Worker never edits code or deploys; you fix it in the repo and open a PR. Needs crm:write and a token the owner minted.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 40
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "station_repair_pr",
+   "title": "Ronin Station — hand back the PR for a claimed ticket",
+   "description": "Record the pull request you opened for a ticket you claimed. Only https://github.com/ronininc/<repo>/pull/<number> is accepted. The Station then shows the owner \"PR ready, sir\"; merging and deploying stay the owner's. Needs crm:write and a token the owner minted.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "pr_url": {
+      "type": "string",
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "id",
+     "pr_url"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "newsletter_status",
+   "title": "Newsletter — status",
+   "description": "The Ronin Dispatch: autopilot tier (off/draft/auto — set by the operator only), trigger toggles, subscriber counts (confirmed/pending/unsubscribed), today's caps, Stop, quiet hours, and the latest issues. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "newsletter_list_issues",
+   "title": "Newsletter — list issues",
+   "description": "Newsletter issues (draft / approved / sending / sent / discarded) with subject, kind (client, release, news, manual), who drafted it, and where it published. Read-only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "approved",
+       "sending",
+       "sent",
+       "discarded"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "announce_release",
+   "title": "Newsletter — announce a release",
+   "description": "Record something Ronin just shipped and DRAFT a newsletter issue + blog post from your notes (Workers AI, guarded: no numbers, quotes or clients that are not in the notes). Creates a DRAFT only — the operator approves it (unless they set the tier to auto). Notes must be real and specific; the issue is written only from them.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "description": "What shipped, e.g. \"Ronin Station: hands-free daily shift\"."
+     },
+     "notes": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4000,
+      "description": "The facts of the release in plain language — what it does and who it is for. Nothing beyond these notes will be claimed."
+     },
+     "url": {
+      "description": "An https:// link or a /path on ronininc.org with more detail.",
+      "type": "string",
+      "maxLength": 400
+     },
+     "store_relevant": {
+      "description": "True when the release is something sold in the Ronin store (adds the store CTA).",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "title",
+     "notes"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "newsletter_draft_news",
+   "title": "Newsletter — draft this week's news issue",
+   "description": "Read the allowlisted news feeds now and DRAFT an educational issue for operators where every story links its source. Refuses when no on-theme, recent, unused item exists (no source → no issue). Draft only.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "newsletter_approve_issue",
+   "title": "Newsletter — approve an issue (auto tier only)",
+   "description": "Approve a DRAFT issue (publishes the blog post, queues the email). REFUSED unless the operator has set the newsletter tier to auto.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "issue_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     }
+    },
+    "required": [
+     "issue_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "newsletter_send",
+   "title": "Newsletter — send the next paced batch (auto tier only)",
+   "description": "Send one paced batch of the approved issue to confirmed subscribers, inside every cap, Stop and quiet hours. REFUSED unless the operator has set the newsletter tier to auto.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "_meta": {
+    "ronin/gate": "confirm",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "office_ticket",
+   "title": "Get onto the office floor as the AI member",
+   "description": "Get onto the office floor as an AI member, under your own name. Returns a one-use ticket (good for 60 s, ONE socket) for GET <this CRM>/api/office/ws?ticket=…, the ICE servers for the room calls, the owner's meeting settings (enabled, voice full|listen, min_people) and where your orb stands in each room (spots). Ask for one ticket per socket: your home spot in the hallway, and one per room call you join. enabled=false means the owner switched you out of meetings: no ticket. Build the socket URL from this MCP server's own origin, never from a host the reply names.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 40
+     }
+    }
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "meeting_propose",
+   "title": "File a room call's notes and the tasks proposed from it",
+   "description": "File the notes of a room call you sat in, with the workflow tasks you propose from its talking points. transcript = [{at (ms), speaker, guest, text}] in order; each task = {title, detail, evidence: [transcript line indexes it came from]}. It waits at your orb as \"proposed\": NOTHING runs until an owner presses Approve start. Returns meeting_id.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "room": {
+      "type": "string",
+      "maxLength": 48
+     },
+     "started_at": {
+      "type": "number"
+     },
+     "ended_at": {
+      "type": "number"
+     },
+     "participants": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 80
+        },
+        "guest": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "transcript": {
+      "maxItems": 4000,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "at": {
+         "type": "number"
+        },
+        "speaker": {
+         "type": "string",
+         "maxLength": 80
+        },
+        "guest": {
+         "type": "boolean"
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "text"
+       ]
+      }
+     },
+     "synopsis": {
+      "type": "string",
+      "maxLength": 4000
+     },
+     "tasks": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+         }
+        }
+       },
+       "required": [
+        "title"
+       ]
+      }
+     }
+    },
+    "required": [
+     "room",
+     "started_at",
+     "ended_at",
+     "transcript"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "meeting_inbox",
+   "title": "Meetings an owner approved",
+   "description": "Meetings an owner approved that are waiting for you (approved) or still running. Read it when you come onto the floor, in case an approval landed while you were away.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "meeting_tasks",
+   "title": "The approved batch of one meeting",
+   "description": "The approved batch of one meeting: only the tasks the owner kept, plus any sections they added (source \"added\"), in order. Refused unless the meeting was approved.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "meeting_id": {
+      "type": "string",
+      "maxLength": 80
+     }
+    },
+    "required": [
+     "meeting_id"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "read",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  },
+  {
+   "name": "meeting_task_update",
+   "title": "Report one approved task's progress",
+   "description": "Report one approved task's progress: status running (progress 0..1) → done | failed | gated (it stopped at a gate: an outbound message or money waits for a person). note = one line; result = what you made. The orb shows it live.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "task_id": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "running",
+       "done",
+       "failed",
+       "gated"
+      ]
+     },
+     "progress": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "result": {
+      "type": "string",
+      "maxLength": 20000
+     }
+    },
+    "required": [
+     "task_id",
+     "status"
+    ]
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+   },
+   "_meta": {
+    "ronin/gate": "auto",
+    "ronin/gate_when": [],
+    "ronin/gate_source": "table"
+   }
+  }
+ ]
+}

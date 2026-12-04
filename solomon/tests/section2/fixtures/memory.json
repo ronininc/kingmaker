@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "documents": [
+    {
+      "id": "launch",
+      "text": "Cedar launch is scheduled for 14 October."
+    },
+    {
+      "id": "invoice",
+      "text": "Invoice H17 totals 420 dollars and is due on 9 November."
+    },
+    {
+      "id": "keys",
+      "text": "The spare workshop key is kept in the orange drawer."
+    },
+    {
+      "id": "shipping",
+      "text": "Harbor orders travel by rail and arrive in six days."
+    },
+    {
+      "id": "diet",
+      "text": "Guest Mira needs meals without peanuts."
+    },
+    {
+      "id": "wifi",
+      "text": "The guest wireless network is named CedarGuest."
+    },
+    {
+      "id": "paint",
+      "text": "Studio walls use matte ocean-blue paint."
+    },
+    {
+      "id": "backup",
+      "text": "Project backups run nightly at 02:00 and are kept for 14 days."
+    },
+    {
+      "id": "meeting",
+      "text": "The design review meets each Tuesday at 10:30."
+    },
+    {
+      "id": "material",
+      "text": "The bracket prototype uses aluminum with a thickness of 3 mm."
+    },
+    {
+      "id": "camera",
+      "text": "The garden camera records a frame every 30 seconds."
+    },
+    {
+      "id": "printer",
+      "text": "The lobby printer accepts A4 paper only."
+    },
+    {
+      "id": "deadline",
+      "text": "The revised Pine draft deadline is 22 May, replacing 18 May."
+    },
+    {
+      "id": "contact",
+      "text": "For Cedar support, contact fictional coordinator Nora."
+    },
+    {
+      "id": "asset",
+      "text": "The approved logo asset is cedar-mark.svg."
+    }
+  ],
+  "queries": [
+    {
+      "id": "M01",
+      "query": "When will the Cedar release happen?",
+      "expectedSourceIds": [
+        "launch"
+      ]
+    },
+    {
+      "id": "M02",
+      "query": "Find the saved record about when will the Cedar release happen?",
+      "expectedSourceIds": [
+        "launch"
+      ]
+    },
+    {
+      "id": "M03",
+      "query": "What amount is payable on bill H17?",
+      "expectedSourceIds": [
+        "invoice"
+      ]
+    },
+    {
+      "id": "M04",
+      "query": "Find the saved record about what amount is payable on bill H17?",
+      "expectedSourceIds": [
+        "invoice"
+      ]
+    },
+    {
+      "id": "M05",
+      "query": "Where is the extra key for the workshop?",
+      "expectedSourceIds": [
+        "keys"
+      ]
+    },
+    {
+      "id": "M06",
+      "query": "Find the saved record about where is the extra key for the workshop?",
+      "expectedSourceIds": [
+        "keys"
+      ]
+    },
+    {
+      "id": "M07",
+      "query": "How are Harbor purchases transported?",
+      "expectedSourceIds": [
+        "shipping"
+      ]
+    },
+    {
+      "id": "M08",
+      "query": "Find the saved record about how are Harbor purchases transported?",
+      "expectedSourceIds": [
+        "shipping"
+      ]
+    },
+    {
+      "id": "M09",
+      "query": "Which ingredient must be excluded from Mira's dinner?",
+      "expectedSourceIds": [
+        "diet"
+      ]
+    },
+    {
+      "id": "M10",
+      "query": "Find the saved record about which ingredient must be excluded from Mira's dinner?",
+      "expectedSourceIds": [
+        "diet"
+      ]
+    },
+    {
+      "id": "M11",
+      "query": "What is the visitor Wi-Fi network called?",
+      "expectedSourceIds": [
+        "wifi"
+      ]
+    },
+    {
+      "id": "M12",
+      "query": "Find the saved record about what is the visitor Wi-Fi network called?",
+      "expectedSourceIds": [
+        "wifi"
+      ]
+    },
+    {
+      "id": "M13",
+      "query": "What finish and shade cover the studio interior walls?",
+      "expectedSourceIds": [
+        "paint"
+      ]
+    },
+    {
+      "id": "M14",
+      "query": "Find the saved record about what finish and shade cover the studio interior walls?",
+      "expectedSourceIds": [
+        "paint"
+      ]
+    },
+    {
+      "id": "M15",
+      "query": "When are backup copies created and how long are they retained?",
+      "expectedSourceIds": [
+        "backup"
+      ]
+    },
+    {
+      "id": "M16",
+      "query": "Find the saved record about when are backup copies created and how long are they retained?",
+      "expectedSourceIds": [
+        "backup"
+      ]
+    },
+    {
+      "id": "M17",
+      "query": "When does the team review the designs?",
+      "expectedSourceIds": [
+        "meeting"
+      ]
+    },
+    {
+      "id": "M18",
+      "query": "Find the saved record about when does the team review the designs?",
+      "expectedSourceIds": [
+        "meeting"
+      ]
+    },
+    {
+      "id": "M19",
+      "query": "What metal and thickness were chosen for the prototype bracket?",
+      "expectedSourceIds": [
+        "material"
+      ]
+    },
+    {
+      "id": "M20",
+      "query": "Find the saved record about what metal and thickness were chosen for the prototype bracket?",
+      "expectedSourceIds": [
+        "material"
+      ]
+    },
+    {
+      "id": "M21",
+      "query": "How often does the garden sensor capture a picture?",
+      "expectedSourceIds": [
+        "camera"
+      ]
+    },
+    {
+      "id": "M22",
+      "query": "Find the saved record about how often does the garden sensor capture a picture?",
+      "expectedSourceIds": [
+        "camera"
+      ]
+    },
+    {
+      "id": "M23",
+      "query": "Which sheet size works in the entrance printer?",
+      "expectedSourceIds": [
+        "printer"
+      ]
+    },
+    {
+      "id": "M24",
+      "query": "Find the saved record about which sheet size works in the entrance printer?",
+      "expectedSourceIds": [
+        "printer"
+      ]
+    },
+    {
+      "id": "M25",
+      "query": "What is the latest due date for the Pine draft?",
+      "expectedSourceIds": [
+        "deadline"
+      ]
+    },
+    {
+      "id": "M26",
+      "query": "Find the saved record about what is the latest due date for the Pine draft?",
+      "expectedSourceIds": [
+        "deadline"
+      ]
+    },
+    {
+      "id": "M27",
+      "query": "Who handles assistance requests for Cedar?",
+      "expectedSourceIds": [
+        "contact"
+      ]
+    },
+    {
+      "id": "M28",
+      "query": "Find the saved record about who handles assistance requests for Cedar?",
+      "expectedSourceIds": [
+        "contact"
+      ]
+    },
+    {
+      "id": "M29",
+      "query": "Which file contains the accepted Cedar brand symbol?",
+      "expectedSourceIds": [
+        "asset"
+      ]
+    },
+    {
+      "id": "M30",
+      "query": "Find the saved record about which file contains the accepted Cedar brand symbol?",
+      "expectedSourceIds": [
+        "asset"
+      ]
+    }
+  ],
+  "limits": "30 paraphrase/retention retrieval cases. Contradiction, deletion and unknown-answer handling require separate integration proofs; not covered by a top-hit score."
+}

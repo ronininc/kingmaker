@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { initDb } from '../../server/src/storage/db.js';
+import { initCommandRuntimeStorage, persistEvidencePacket, persistOperationalObjects } from '../../server/src/storage/evidence-runtime.js';
+import { initDigitalTwinStorage, createDigitalTwinObject, digitalTwinFromOperationalObject, failedDigitalTwin, getDigitalTwinObject, listDigitalTwinAnchors, listDigitalTwinObjects, persistDigitalTwinObject, renderDigitalTwinSnapshot } from '../../server/src/digital_twin/digital-twin-runtime.js';
+import { createOperationalObject } from '../../server/src/operational_objects/operational-objects.js';
+import { operationalObjectsFromUploadedFile } from '../../server/src/operational_objects/upload-operational-ingestion.js';
+import { createEvidencePacket, evidenceFromOperationalObject } from '../../server/src/evidence_engine/evidence-engine.js';
+import { renderEvidenceDashboardState } from '../../server/src/evidence_dashboard/evidence-dashboard.js';
+
+function zipStore(entries: Record<string, string>): Buffer { const chunks: Buffer[] = []; for (const [name, value] of Object.entries(entries)) { const data = Buffer.from(value); const file = Buffer.from(name); const header = Buffer.alloc(30); header.writeUInt32LE(0x04034b50, 0); header.writeUInt16LE(20, 4); header.writeUInt16LE(0, 8); header.writeUInt32LE(data.length, 18); header.writeUInt32LE(data.length, 22); header.writeUInt16LE(file.length, 26); chunks.push(header, file, data); } return Buffer.concat(chunks); }
+
+const tenantId = 'primary';
+initDb(); initCommandRuntimeStorage(); initDigitalTwinStorage();
+const op = createOperationalObject({ entity_type: 'Merchant', display_name: 'Twin Cafe', source_reference: 'crm:twin', notes: 'Needs follow-up and has a revenue event.', retrieval_keywords: ['twin', 'cafe', 'follow', 'revenue'] });
+persistOperationalObjects(tenantId, [op]);
+const opTwin = digitalTwinFromOperationalObject(tenantId, op);
+assert.ok(getDigitalTwinObject(tenantId, opTwin.twin_id));
+assert.ok(listDigitalTwinAnchors(tenantId, opTwin.twin_id).length > 0);
+const dir = join(process.cwd(), 'artifacts', 'digital-twin'); mkdirSync(dir, { recursive: true });
+const xlsxPath = join(dir, 'twin.xlsx');
+writeFileSync(xlsxPath, zipStore({ 'xl/workbook.xml': '<workbook xmlns:r="x"><sheets><sheet name="Rows" r:id="rId1"/></sheets></workbook>', 'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>', 'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row><c><v>merchant</v></c><c><v>amount</v></c></row><row><c><v>Twin Cafe</v></c><c><v>900</v></c></row></sheetData></worksheet>' }));
+const rows = operationalObjectsFromUploadedFile({ id: 'twin_upload', tenantId, userId: 'test', filename: 'twin.xlsx', storedPath: xlsxPath, extension: '.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', sizeBytes: 1, sha256: 'x', uploadedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ingestionStatus: 'EXTRACTED', extractedText: null, extractedSummary: null, parseNotes: null, parserVersion: 'test', structuredMetadata: null, tags: [] });
+assert.ok(rows[0]?.source_reference.includes(':sheet:Rows:row:2'));
+const rowTwin = digitalTwinFromOperationalObject(tenantId, rows[0]!);
+const rowAnchor = rowTwin.evidence_anchors[0]!;
+const evidence = { ...evidenceFromOperationalObject(rows[0]!), twin_id: rowTwin.twin_id, anchor_id: rowAnchor.anchor_id, render_target: `/api/digital-twins/${rowTwin.twin_id}/render`, highlight_target: rowAnchor.anchor_id, retrieval_status: rowTwin.retrieval_status, render_status: rowTwin.render_status };
+const packet = createEvidencePacket({ userQuestion: 'What does the row prove?', finalConclusion: 'The row is a renderable observation, not automatic truth.', evidence: [evidence], relatedEntities: [rows[0]!.entity_id] });
+persistEvidencePacket({ tenantId, packet, conversationId: 'digital-twin-test' });
+const dashboard = renderEvidenceDashboardState(packet);
+assert.ok(packet.related_digital_twins.includes(rowTwin.twin_id));
+assert.ok(packet.highlighted_anchors.includes(rowAnchor.anchor_id));
+assert.ok(dashboard.lanes.some((lane) => lane.id === 'digital_twins'));
+assert.ok(renderDigitalTwinSnapshot(tenantId, rowTwin.twin_id, rowAnchor.anchor_id)?.surrogate_html.includes('data-highlighted'));
+const failed = failedDigitalTwin({ tenantId, sourceReference: 'https://failed.example', attemptedSource: 'https://failed.example', failureReason: 'network timeout', fallbackAttempts: ['cache lookup'] });
+assert.equal(failed.retrieval_status, 'failed');
+const sourceTwin = createDigitalTwinObject({ tenantId, objectType: 'code_file', displayName: 'sample.ts', sourceType: 'code', sourceReference: 'repo:sample.ts', content: 'export const value = 1;' });
+persistDigitalTwinObject(sourceTwin);
+assert.ok(renderDigitalTwinSnapshot(tenantId, sourceTwin.twin_id));
+assert.ok(listDigitalTwinObjects(tenantId, { limit: Number.NaN }).length > 0);
+assert.ok(listDigitalTwinObjects(tenantId, { limit: Number.POSITIVE_INFINITY }).length > 0);
+assert.equal(listDigitalTwinObjects(tenantId, { limit: 1.9 }).length, 1);
+console.log('digital-twin runtime validation passed');

@@ -1,0 +1,46 @@
+<!-- LIVE_BINDING: Kingmaker runtime/evidence/twin counts; Solomon latest EvidencePacket/RealityGraph/VerificationGraph/TimelineReplay; Titan DEFERRED/NOT_CONFIGURED/CONCEPT_ONLY; CodeGen proof manifest; Fabrication CAD_NOT_VERIFIED/MANUFACTURING_NOT_PROVEN/PHYSICAL_OUTPUT_NOT_READY. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Canonical ecosystem canvas visual validation">
+  <rect width="1280" height="720" fill="#030712"/>
+  <text x="36" y="50" fill="#e8f6ff" font-family="Arial" font-size="28" font-weight="700">CANONICAL ECOSYSTEM WORKSPACE CANVAS</text>
+  <text x="36" y="84" fill="#86c8ff" font-family="Arial" font-size="15">Kingmaker launches every subsystem; each working canvas replaces the idle emblem.</text>
+  <g transform="translate(36 126)">
+    <rect width="230" height="190" rx="16" fill="#07111f" stroke="#d8f3ff"/>
+    <text x="22" y="42" fill="#d8f3ff" font-family="Arial" font-size="18">KINGMAKER</text>
+    <text x="22" y="78" fill="#dceeff" font-family="Arial" font-size="13">Sovereign command</text>
+    <text x="22" y="106" fill="#dceeff" font-family="Arial" font-size="13">Global timeline + mission registry</text>
+    <text x="22" y="134" fill="#dceeff" font-family="Arial" font-size="13">Notifications + health</text>
+    <text x="22" y="162" fill="#dceeff" font-family="Arial" font-size="13">Operator identity</text>
+  </g>
+  <g transform="translate(286 126)">
+    <rect width="230" height="190" rx="16" fill="#07111f" stroke="#70ff9e"/>
+    <text x="22" y="42" fill="#70ff9e" font-family="Arial" font-size="18">SOLOMON</text>
+    <text x="22" y="78" fill="#dceeff" font-family="Arial" font-size="13">Decision console</text>
+    <text x="22" y="106" fill="#dceeff" font-family="Arial" font-size="13">Evidence graph board</text>
+    <text x="22" y="134" fill="#dceeff" font-family="Arial" font-size="13">Digital Twin</text>
+    <text x="22" y="162" fill="#dceeff" font-family="Arial" font-size="13">Verification + audit</text>
+  </g>
+  <g transform="translate(536 126)">
+    <rect width="230" height="190" rx="16" fill="#07111f" stroke="#d8a0ff"/>
+    <text x="22" y="42" fill="#d8a0ff" font-family="Arial" font-size="18">TITAN</text>
+    <text x="22" y="78" fill="#dceeff" font-family="Arial" font-size="13">Media construction</text>
+    <text x="22" y="106" fill="#dceeff" font-family="Arial" font-size="13">Prompt + scene graph + variations</text>
+    <text x="22" y="134" fill="#dceeff" font-family="Arial" font-size="13">Live refractor concept</text>
+    <text x="22" y="162" fill="#dceeff" font-family="Arial" font-size="13">Attach to Kingmaker</text>
+  </g>
+  <g transform="translate(786 126)">
+    <rect width="230" height="190" rx="16" fill="#07111f" stroke="#5db1ff"/>
+    <text x="22" y="42" fill="#5db1ff" font-family="Arial" font-size="18">CODEGEN</text>
+    <text x="22" y="78" fill="#dceeff" font-family="Arial" font-size="13">Repository Twin</text>
+    <text x="22" y="106" fill="#dceeff" font-family="Arial" font-size="13">Architecture Twin</text>
+    <text x="22" y="134" fill="#dceeff" font-family="Arial" font-size="13">Build pipeline</text>
+    <text x="22" y="162" fill="#dceeff" font-family="Arial" font-size="13">Proof manifest + tests</text>
+  </g>
+  <g transform="translate(1036 126)">
+    <rect width="210" height="190" rx="16" fill="#07111f" stroke="#ffd27c"/>
+    <text x="22" y="42" fill="#ffd27c" font-family="Arial" font-size="18">FABRICATION</text>
+    <text x="22" y="78" fill="#dceeff" font-family="Arial" font-size="13">Design Twin</text>
+    <text x="22" y="106" fill="#dceeff" font-family="Arial" font-size="13">Planning only</text>
+    <text x="22" y="134" fill="#dceeff" font-family="Arial" font-size="13">Simulation placeholder</text>
+    <text x="22" y="162" fill="#dceeff" font-family="Arial" font-size="13">Physical output not ready</text>
+  </g>
+</svg>

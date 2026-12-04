@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronin Inc — Reseller 50/50 Partnership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#bd9a35; --gold-lite:#e8c25e; --gold-deep:#b8860b;
+    --ronin-black:#0a0a0a; --ronin-blue:#4d9bff; --ronin-cyan:#3fe6ff; --ronin-blue-bright:#8ec2ff;
+    --partner:#0d9488; --partner-lite:#5eead4; --partner-deep:#0f766e;   /* reseller partner accent */
+    --paper:#ffffff; --smoke:#f4f2ee; --page:#faf8f3; --ink:#0a0a0a; --ink-soft:#141414; --muted:#7c776b;
+    --line:rgba(10,10,10,.10); --line-strong:rgba(10,10,10,.18);
+    --lux:'Archivo','Helvetica Neue',Arial,sans-serif; --ui:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--page); color:var(--ink); font-family:var(--ui); line-height:1.62; font-size:16px; -webkit-font-smoothing:antialiased;}
+  .doc{max-width:860px; margin:0 auto; padding:0 0 80px;}
+  .cover{
+    background:
+      radial-gradient(120% 90% at 82% -10%, rgba(120,175,255,.14), transparent 60%),
+      radial-gradient(120% 90% at 8% 0%, rgba(13,148,136,.20), transparent 58%),
+      linear-gradient(160deg, #222530 0%, #191b24 52%, #12141c 100%);
+    color:#eef0f4; padding:64px 56px 52px; position:relative; overflow:hidden; border-bottom:3px solid var(--partner);
+  }
+  .cover::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg, transparent, var(--partner-lite), transparent);}
+  .cover strong{color:#f4f5f7;}
+  .kicker{font-family:var(--lux); letter-spacing:.26em; text-transform:uppercase; font-size:11px; color:var(--partner-lite); font-weight:700; margin:0 0 22px;}
+  .cover h1{font-family:var(--lux); font-weight:800; font-size:34px; line-height:1.08; margin:0 0 8px; letter-spacing:-.01em;}
+  .cover h1 .sol{background:linear-gradient(92deg, var(--partner-lite), var(--ronin-blue-bright)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  .cover .sub{color:#c9cbd2; font-size:15px; margin:2px 0 32px; max-width:64ch;}
+  .parties{display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  .party{flex:1; min-width:210px; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:15px 17px; background:rgba(255,255,255,.03);}
+  .party .role{font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#9a9ca4; margin:0 0 5px;}
+  .party .name{font-family:var(--lux); font-weight:700; font-size:18px; margin:0;}
+  .party.partner{border-color:rgba(13,148,136,.55);} .party.partner .name{color:var(--partner-lite);}
+  .party.ronin{border-color:rgba(77,155,255,.45);} .party.ronin .name{color:var(--ronin-blue-bright);}
+  .split5050{font-family:var(--lux); font-weight:800; font-size:22px; color:var(--partner-lite); text-align:center; min-width:96px; line-height:1.2;}
+  .split5050 small{display:block; font-size:9.5px; letter-spacing:.14em; color:#9a9ca4; font-weight:600; margin-top:3px; text-transform:uppercase;}
+  .metabar{display:flex; gap:24px; flex-wrap:wrap; margin-top:28px; padding-top:18px; border-top:1px solid rgba(255,255,255,.10); font-size:12.5px; color:#b8bac2;}
+  .metabar b{color:#f4f5f7; font-weight:600;}
+  .status-chip{display:inline-block; font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#0a0a0a; background:var(--partner-lite); padding:4px 11px; border-radius:999px;}
+  .body{padding:44px 56px 0;}
+  .disclaimer{background:var(--smoke); border:1px solid var(--line-strong); border-left:4px solid var(--partner); border-radius:10px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin:0 0 8px;}
+  .disclaimer b{color:var(--partner-deep);}
+  h2{font-family:var(--lux); font-weight:700; font-size:20px; letter-spacing:-.01em; margin:40px 0 6px; padding-top:22px; border-top:1px solid var(--line);}
+  h2 .num{color:var(--partner-deep); font-weight:800; margin-right:10px;}
+  h2.noline{border-top:none; padding-top:0;}
+  p{margin:8px 0;} p.lead{color:var(--muted); margin-top:0;}
+  .clause{margin:7px 0; font-size:15px;} .clause .c{color:var(--partner-deep); font-weight:700; font-variant-numeric:tabular-nums;}
+  strong{color:#000;} ul{margin:8px 0 8px 2px; padding-left:20px;} li{margin:5px 0;} em{color:var(--muted); font-style:italic;}
+  .prot{background:var(--paper); border:1px solid var(--line-strong); border-top:3px solid var(--partner); border-radius:10px; padding:4px 20px 12px; margin:14px 0;}
+  .prot .lbl{display:inline-block; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--partner-deep); margin:14px 0 2px;}
+  .blue{border-top-color:var(--ronin-blue);} .blue .lbl{color:var(--ronin-blue);}
+  /* the one pricing rule — a single clean callout, no table */
+  .pricerule{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0 6px;}
+  .pcard{flex:1; min-width:240px; border-radius:14px; padding:20px 22px; border:1px solid var(--line-strong);}
+  .pcard.fixed{background:linear-gradient(165deg,#eefaf7,#e2f4f0); border-color:rgba(13,148,136,.45);}
+  .pcard.custom{background:linear-gradient(165deg,#f2f8ff,#eaf1fb); border-color:rgba(77,155,255,.4);}
+  .pcard .tag{font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; margin:0 0 8px;}
+  .pcard.fixed .tag{color:var(--partner-deep);} .pcard.custom .tag{color:var(--ronin-blue);}
+  .pcard .big{font-family:var(--lux); font-weight:800; font-size:26px; margin:0 0 4px; line-height:1.05;}
+  .pcard.fixed .big{color:var(--partner-deep);} .pcard.custom .big{color:#2f6fd0;}
+  .pcard p{font-size:13px; margin:6px 0 0; color:#333;}
+  .sched{background:var(--paper); border:2px solid var(--partner); border-radius:14px; padding:26px 28px; margin:18px 0;}
+  .sched h3{font-family:var(--lux); font-weight:800; font-size:18px; margin:0 0 4px; color:var(--ink);}
+  .sched .fill{display:flex; align-items:baseline; gap:10px; margin:14px 0; font-size:14px; flex-wrap:wrap;}
+  .sched .fill label{min-width:180px; color:var(--muted); font-weight:600;}
+  .sched .fill .ln{flex:1; border-bottom:1px solid var(--ink-soft); min-height:20px; min-width:120px;}
+  .sigwrap{display:flex; gap:22px; flex-wrap:wrap; margin-top:16px;}
+  .sig{flex:1; min-width:280px; border:1px solid var(--line-strong); border-radius:12px; padding:20px 22px;}
+  .sig.partner{border-top:3px solid var(--partner);} .sig.ronin{border-top:3px solid var(--ronin-blue);}
+  .sig h4{font-family:var(--lux); font-weight:700; font-size:15px; margin:0 0 18px;}
+  .sig .field{margin:16px 0 0; font-size:13px; color:var(--muted);} .sig .rule{border-bottom:1px solid var(--ink); height:20px; margin-bottom:4px;}
+  .foot{margin-top:38px; padding-top:16px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); text-align:center;} .foot b{color:var(--partner-deep);}
+  @media (max-width:620px){ .cover,.body{padding-left:26px; padding-right:26px;} .cover h1{font-size:26px;} }
+  @media print{ body{background:#fff; font-size:12px;} .cover,.pcard,.sched,.sig,.party,.status-chip,.prot{-webkit-print-color-adjust:exact; print-color-adjust:exact;} h2{page-break-after:avoid;} .pricerule,.sigwrap,.prot{page-break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <header class="cover">
+    <p class="kicker">Reseller Partnership · Per-Deal 50/50 · Confidential</p>
+    <h1><span class="sol">Ronin</span> × Partner — Build-and-Sell 50/50</h1>
+    <p class="sub">When you find someone who needs software or a system built, <strong>you sell it</strong> — priced to what the client needs and can afford — <strong>Ronin builds it</strong>, and you <strong>split the profit 50/50</strong>. A bare website is $250; everything else is custom. Per deal, no salary, no strings.</p>
+    <div class="parties">
+      <div class="party partner"><p class="role">Sells · sets the price</p><p class="name">Partner</p></div>
+      <div class="split5050">50 / 50<small>profit per deal</small></div>
+      <div class="party ronin"><p class="role">Builds · delivers</p><p class="name">Ronin Inc</p></div>
+    </div>
+    <div class="metabar">
+      <span><b>Status</b> &nbsp;<span class="status-chip">Template v0.1</span></span>
+      <span><b>Partner</b> &nbsp;____________________</span>
+      <span><b>Effective</b> &nbsp;____________, 20__</span>
+    </div>
+  </header>
+
+  <main class="body">
+    <div class="disclaimer"><b>Not legal advice.</b> A reusable plain-language template written to protect Ronin Inc. Have a licensed attorney review it once before you sign partners to it.</div>
+
+    <h2 class="noline"><span class="num">1.</span>What This Is</h2>
+    <p class="clause"><span class="c">1.1</span> A <strong>per-deal reseller partnership</strong>. When the Partner finds someone who needs software or a system built, the <strong>Partner sells the build</strong> and the <strong>client relationship</strong>; <strong>Ronin builds and delivers it</strong>; and the two <strong>split the profit 50/50</strong>. Selling and building are treated as equal halves of the work.</p>
+    <p class="clause"><span class="c">1.2</span> This is a <strong>template / term sheet</strong>. Except §8 (Confidentiality &amp; Non-Circumvention), §9 (No Guarantee; Limitation), and §10 (Indemnification), nothing binds until both sign, with at least one Deal Sheet (Appendix A) attached.</p>
+
+    <h2><span class="num">2.</span>Pricing — The Only Rule</h2>
+    <div class="pricerule">
+      <div class="pcard fixed">
+        <p class="tag">The one fixed number</p>
+        <p class="big">$250</p>
+        <p>A <strong>bare website</strong>. That's the floor and the only set price.</p>
+      </div>
+      <div class="pcard custom">
+        <p class="tag">Everything else</p>
+        <p class="big">Custom</p>
+        <p>The <strong>Partner sets the price</strong> per deal — to what the client <strong>needs and can afford</strong>. No rate card, no tiers.</p>
+      </div>
+    </div>
+    <p class="clause"><span class="c">2.1</span> There is <strong>one fixed price: a bare website is $250.</strong> Everything else is <strong>custom</strong> — the Partner prices each build to the client's needs and ability to pay. Ronin does not publish a rate card, and nothing else is pinned.</p>
+
+    <h2><span class="num">3.</span>The 50/50 Split</h2>
+    <p class="clause"><span class="c">3.1</span> Each deal's <strong>profit</strong> — what's actually collected, minus any <strong>direct out-of-pocket build costs</strong> for that specific deal (third-party fees, licenses, materials) — is split <strong>50/50: Partner 50%, Ronin 50%.</strong> Direct costs come off the top first so neither side builds or sells at a loss.</p>
+    <p class="clause"><span class="c">3.2</span> Neither side is obligated to fund the other. Ronin is never out of pocket to build; the Partner is never out of pocket to sell.</p>
+
+    <h2><span class="num">4.</span>Who Does What</h2>
+    <p class="clause"><span class="c">4.1</span> <strong>Partner:</strong> finds the client, sets the price, sells, and owns the client relationship. <strong>Ronin:</strong> builds, delivers, and stands behind the build. Ronin may <strong>decline any deal</strong> it can't or won't build; the Partner may walk from any client.</p>
+    <p class="clause"><span class="c">4.2</span> Neither may promise, on the other's behalf, anything not agreed on the Deal Sheet — no scope, timeline, or price commitments that bind the other without sign-off.</p>
+
+    <h2><span class="num">5.</span>The Client Owns Their System</h2>
+    <p class="clause"><span class="c">5.1</span> The whole point is that <strong>the client owns what they buy</strong> — their site, system, and data. On full payment, the delivered build is the client's to own and run.</p>
+    <p class="clause"><span class="c">5.2</span> <strong>Ronin keeps its own tooling.</strong> Ronin's reusable components, templates, and <strong>Solomon</strong> are never sold or transferred — only the specific commissioned build is. Neither the Partner nor the client gains any interest in Solomon or Ronin's IP.</p>
+
+    <div class="prot blue">
+      <span class="lbl">6 · If the client also needs payment processing</span>
+      <p style="font-size:14px;margin:6px 0 0">This deal is the <strong>software build</strong>. If a client also needs a <strong>payment processor</strong>, <strong>Orosolu gets first dibs</strong> under Ronin's separate partnership, and any processing economics follow <strong>that</strong> contract — <strong>not</strong> this 50/50, which covers the build only.</p>
+    </div>
+
+    <h2><span class="num">7.</span>Payment &amp; Accounting</h2>
+    <p class="clause"><span class="c">7.1</span> Whoever collects the money keeps records, shares a statement, and pays the other's 50% within <strong>[30] days</strong> of collecting — on <strong>funds actually collected</strong>, not invoices. If a client refunds or charges back, the related split is <strong>reversed</strong> and may be set off against future splits.</p>
+
+    <h2><span class="num">8.</span>Confidentiality &amp; Non-Circumvention <em>— binding · both ways</em></h2>
+    <p class="clause"><span class="c">8.1</span> Each side protects the other's confidential information and Solomon's non-public details. <strong>The Partner won't take a build direct or to another developer to cut Ronin out; Ronin won't go around the Partner to their client</strong> on a deal the Partner brought. Survives termination.</p>
+
+    <h2><span class="num">9.</span>No Guarantee · Limitation <em>— binding</em></h2>
+    <p class="clause"><span class="c">9.1</span> No guaranteed deals, volume, or income for either side — this is per-deal. Builds are delivered on the agreed scope; beyond that, <strong>"as is."</strong> To the fullest extent permitted by law, neither side is liable to the other for indirect or consequential damages, and liability on any deal will not exceed that deal's split.</p>
+
+    <h2><span class="num">10.</span>Independence &amp; Indemnification <em>— binding</em></h2>
+    <p class="clause"><span class="c">10.1</span> The parties are <strong>independent</strong> — no partnership entity, employment, or authority to bind each other; each pays its own taxes. Each <strong>indemnifies</strong> the other (and Ronin's owner, <strong>Robbie G.</strong>) for claims arising from its own conduct — the Partner for its sales claims and client dealings, Ronin for its build and workmanship.</p>
+
+    <h2><span class="num">11.</span>Term &amp; General</h2>
+    <p class="clause"><span class="c">11.1</span> Either party may end the standing partnership on <strong>[14] days'</strong> notice; deals already on a signed Deal Sheet are finished and paid out. Governed by the laws of <strong>[Arizona]</strong>. Neither may assign without the other's consent. Entire agreement; changes only in writing signed by both.</p>
+
+    <h2><span class="num">A.</span>Appendix A — Deal Sheet <em>(one per deal)</em></h2>
+    <div class="sched">
+      <h3>Deal Sheet No. ______</h3>
+      <p class="lead">Signed under, and governed by, the Ronin × Partner Reseller 50/50 Partnership.</p>
+      <div class="fill"><label>Client</label><span class="ln"></span></div>
+      <div class="fill"><label>What Ronin is building</label><span class="ln"></span></div>
+      <div class="fill"><label>Price the Partner set</label><span style="font-size:14px">$ __________ &nbsp;<span style="color:var(--muted)">(bare website = $250; else custom)</span></span></div>
+      <div class="fill"><label>Direct build costs (off top)</label><span style="font-size:14px">$ __________</span></div>
+      <div class="fill"><label>Who collects</label><span style="font-size:14px">&#9744;&nbsp;Partner &nbsp;&nbsp;&nbsp; &#9744;&nbsp;Ronin</span></div>
+      <div class="fill"><label>Client needs processing?</label><span style="font-size:14px">&#9744;&nbsp;Yes → Orosolu (§6) &nbsp;&nbsp;&nbsp; &#9744;&nbsp;No</span></div>
+      <div class="fill"><label>Effective date</label><span class="ln"></span></div>
+      <div class="sigwrap" style="margin-top:20px">
+        <div class="sig partner"><h4>PARTNER</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name / Date</div></div>
+        <div class="sig ronin"><h4>RONIN INC</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name / Date</div></div>
+      </div>
+    </div>
+
+    <h2>Signatures — Partnership</h2>
+    <div class="sigwrap">
+      <div class="sig partner"><h4>PARTNER</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name</div><div class="field"><div class="rule"></div>Date</div></div>
+      <div class="sig ronin"><h4>RONIN INC</h4><div class="rule"></div><div class="field">Signature</div><div class="field"><div class="rule"></div>Name (Robbie G.)</div><div class="field"><div class="rule"></div>Date</div></div>
+    </div>
+
+    <p class="foot">Template v0.1 — Ronin × Partner reseller 50/50. Binding only as to §8–§10 once signed. <b>Have a licensed attorney review before signing partners.</b></p>
+  </main>
+</div>
+</body>
+</html>

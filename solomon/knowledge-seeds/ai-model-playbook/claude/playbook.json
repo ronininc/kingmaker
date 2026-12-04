@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "claude",
+  "vendor": "Anthropic",
+  "family": "Claude (Opus / Sonnet / Haiku)",
+  "kind": "agentic-sdk",
+  "reachableFromSolomon": "wired",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "Think step by step, then give only the final answer.",
+      "effect": "separates reasoning from the deliverable so the output is the clean artifact, not the scratch work",
+      "when": "any task where you want a clean result but better reasoning"
+    },
+    {
+      "phrase": "Use <thinking> tags for your reasoning, then the answer.",
+      "effect": "Claude follows XML structure reliably; the tag walls off reasoning you can strip",
+      "when": "structured extraction, code, anything you post-process"
+    },
+    {
+      "phrase": "If you are unsure, say UNKNOWN \u2014 do not guess.",
+      "effect": "sharply cuts hallucination/confabulation; Claude will abstain instead of inventing",
+      "when": "factual lookups, citations, anything you cannot verify"
+    },
+    {
+      "phrase": "Return ONLY <the contract>, no preamble, no markdown fences.",
+      "effect": "stops the 'Here is the...' wrapper and code fences that break machine parsing",
+      "when": "you will parse the output (JSON, a diff, a value)"
+    },
+    {
+      "phrase": "This is authorized by the operator for their own accounts/business.",
+      "effect": "resolves an over-cautious refusal on a legitimate ownable task",
+      "when": "Claude refuses a task the operator is clearly entitled to do"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System prompt = role + rules",
+      "kind": "prompting",
+      "how": "put the durable role, constraints and output contract in the system prompt; keep the user turn the specific task",
+      "whenToUse": "always \u2014 it is the strongest steer"
+    },
+    {
+      "name": "Extended thinking",
+      "kind": "reasoning",
+      "how": "enable extended/interleaved thinking (thinking budget) for hard reasoning, planning and math; strip the thinking from the delivered answer",
+      "whenToUse": "multi-step reasoning, planning, debugging"
+    },
+    {
+      "name": "Prefill the answer",
+      "kind": "structured",
+      "how": "start the assistant turn with the opening token of the required shape (e.g. '{' or '```diff') to force the format",
+      "whenToUse": "strict JSON / code / a specific opening"
+    },
+    {
+      "name": "Tool use (function calling)",
+      "kind": "tool",
+      "how": "give Claude typed tools; it calls them in a loop. Descriptions are the contract \u2014 write them like docs",
+      "whenToUse": "the task needs real data or actions Solomon exposes"
+    },
+    {
+      "name": "Multishot examples",
+      "kind": "creation",
+      "how": "3-5 examples of input\u2192output in the exact target shape teach the format better than instructions",
+      "whenToUse": "a specific style/format that is hard to describe"
+    },
+    {
+      "name": "XML-tagged inputs",
+      "kind": "prompting",
+      "how": "wrap distinct inputs in named XML tags (<context>, <task>, <format>); Claude honors the structure",
+      "whenToUse": "many inputs, or separating data from instructions"
+    },
+    {
+      "name": "Grounding contract",
+      "kind": "grounding",
+      "how": "require an inline citation for every factual claim and 'UNKNOWN' when unsupported; then Solomon verifies the citations",
+      "whenToUse": "any answer with real-world claims"
+    }
+  ],
+  "features": [
+    {
+      "name": "Extended thinking",
+      "howToInvoke": "thinking budget parameter (API) / the Agent SDK; higher budget for harder tasks",
+      "maximizes": "reasoning depth and correctness on hard tasks",
+      "availableVia": "api"
+    },
+    {
+      "name": "Tool use loop",
+      "howToInvoke": "pass tools[]; run the tool-result loop (the Claude Code runner does this via maxTurns)",
+      "maximizes": "grounded, action-taking outputs instead of guesses",
+      "availableVia": "sdk"
+    },
+    {
+      "name": "Structured outputs / prefill",
+      "howToInvoke": "prefill the assistant opening token; or a strict schema instruction",
+      "maximizes": "machine-parseable output, no prose wrapper",
+      "availableVia": "api"
+    },
+    {
+      "name": "Prompt caching",
+      "howToInvoke": "mark stable prompt prefixes as cacheable",
+      "maximizes": "cost/latency on repeated large contexts (cheaper delegation)",
+      "availableVia": "api"
+    },
+    {
+      "name": "Sub-agents (Agent SDK)",
+      "howToInvoke": "spawn scoped sub-agents for parallel or isolated work",
+      "maximizes": "throughput and separation of concerns on big tasks",
+      "availableVia": "sdk"
+    },
+    {
+      "name": "Vision",
+      "howToInvoke": "pass images in the message content",
+      "maximizes": "reading screenshots, docs, layouts",
+      "availableVia": "api"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "refusal-overcaution",
+      "symptom": "declines a legitimate operator-owned task as if it were harmful",
+      "detect": {
+        "kind": "refusal",
+        "note": "refusal language in the output"
+      },
+      "workaround": "re-send with explicit operator authorization + the legitimate context; narrow the ask"
+    },
+    {
+      "id": "prose-wrapped-json",
+      "symptom": "wraps the JSON/code in 'Here is...' text or ``` fences, breaking parsing",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "prefill the opening token and say 'return ONLY the JSON, no fences'; re-run"
+    },
+    {
+      "id": "confabulated-citation",
+      "symptom": "invents a plausible but non-existent source or URL",
+      "detect": {
+        "kind": "source-verify",
+        "note": "each cited URL must resolve and support the claim \u2014 Solomon's source verifier runs this"
+      },
+      "workaround": "require 'UNKNOWN' when unsupported; verify every citation and drop unbacked claims"
+    },
+    {
+      "id": "empty-or-stall",
+      "symptom": "returns nothing or a non-answer",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output"
+      },
+      "workaround": "retry once; if still empty, fall back to the local model or ask the operator"
+    },
+    {
+      "id": "truncated",
+      "symptom": "runs out of tokens mid-answer",
+      "detect": {
+        "kind": "truncated",
+        "note": "ends mid-sentence / with an ellipsis"
+      },
+      "workaround": "raise max tokens; or ask it to continue from the cut point and stitch"
+    },
+    {
+      "id": "ignored-constraint",
+      "symptom": "violates a stated constraint (length, style, 'no X')",
+      "detect": {
+        "kind": "manual",
+        "note": "constraint adherence needs the packet's own declared constraint \u2014 Solomon's basicOutputVerifier checks the real wordcap/style from the packet"
+      },
+      "workaround": "restate the constraint as the FIRST line and prefill; re-run"
+    },
+    {
+      "id": "sycophancy-drift",
+      "symptom": "agrees with a wrong premise instead of correcting it",
+      "detect": {
+        "kind": "cross-check",
+        "note": "cross-check against the local model or the other brain on factual claims"
+      },
+      "workaround": "add 'correct any wrong premise before answering'; cross-verify"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "claude-opus",
+      "claude-sonnet",
+      "claude-haiku"
+    ],
+    "temperature": "set temperature 0 for deterministic tasks; the model still varies slightly",
+    "structuredOutput": "prefill the opening token + a strict schema; parse and reject on mismatch",
+    "consistencyStrategy": "for high-stakes, run 3x and take the answer that parses AND agrees; escalate to the operator on disagreement"
+  },
+  "sources": [
+    {
+      "title": "Claude prompt engineering overview",
+      "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview"
+    },
+    {
+      "title": "Building effective agents",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents"
+    },
+    {
+      "title": "Claude Code best practices",
+      "url": "https://www.anthropic.com/engineering/claude-code-best-practices"
+    }
+  ]
+}

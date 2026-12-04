@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "glm",
+  "vendor": "Zhipu AI (Z.ai)",
+  "family": "GLM-5.3 (753B, same base as GLM-5.2 — all gains from post-training; 1M context) + GLM-5.3-Flash (18B active, natively multimodal) — reached as an Ollama Cloud model through the overflow lane",
+  "kind": "frontier-api",
+  "reachableFromSolomon": "wired",
+  "updated": "2026-09-30",
+  "triggerWords": [
+    {
+      "phrase": "Respond ONLY in English. Do not use any other language.",
+      "effect": "pins the output language; GLM is a bilingual Chinese/English model and can code-switch without it",
+      "when": "any English deliverable"
+    },
+    {
+      "phrase": "Return ONLY a JSON object. No markdown, no code fences, no commentary. (JSON)",
+      "effect": "primes JSON-only output and stops the prose/fence wrapper when no schema can be attached",
+      "when": "you will parse the output and cannot attach a response format"
+    },
+    {
+      "phrase": "If the data is missing or you are unsure, output UNKNOWN — do not fabricate.",
+      "effect": "gives the model a sanctioned non-answer so it stops filling gaps with plausible guesses",
+      "when": "factual lookups, extraction, anything Solomon cannot verify from the packet"
+    },
+    {
+      "phrase": "Work in steps: state the plan, do one step, check its result, then continue. Stop and report when a check fails.",
+      "effect": "leans into the long-horizon agentic-coding post-training (Terminal-Bench / SWE-Marathon gains) while keeping each step checkable",
+      "when": "multi-step coding or terminal tasks handed to the overflow lane"
+    }
+  ],
+  "methods": [
+    {
+      "name": "System prompt = role + rules",
+      "kind": "prompting",
+      "how": "put the durable role, output language and format contract in the system message; keep the user turn the specific task",
+      "whenToUse": "always — the cheapest, strongest steer, and where the language pin belongs"
+    },
+    {
+      "name": "Match reasoning_effort to the task",
+      "kind": "reasoning",
+      "how": "set reasoning_effort=low for format-only / high-volume turns and high or max for hard planning; the default is max, which is the slow, token-heavy setting",
+      "whenToUse": "every call — leaving the default on a simple turn burns latency and overflow budget"
+    },
+    {
+      "name": "Test-gated agentic coding loop",
+      "kind": "agentic",
+      "how": "hand it one bounded coding step at a time with a real check (build/test/grep) Solomon runs; feed the exact failure output back for the next step",
+      "whenToUse": "codegen and repo tasks — its strongest area per Z.ai's Code Bench / Terminal-Bench numbers"
+    },
+    {
+      "name": "Typed tool calling",
+      "kind": "tool",
+      "how": "pass OpenAI-style typed tools on the chat call and run the tool-call loop in Solomon; Solomon executes every call, the model only proposes",
+      "whenToUse": "the task needs real data or an action Solomon exposes"
+    },
+    {
+      "name": "Route images and cheap turns to GLM-5.3-Flash",
+      "kind": "creation",
+      "how": "use glm-5.3-flash (18B active, text+image input) instead of the 753B flagship when the task needs image input or is high-volume",
+      "whenToUse": "screenshots, charts, or bulk turns where the flagship is overkill"
+    },
+    {
+      "name": "Grounding contract + cross-check",
+      "kind": "grounding",
+      "how": "require an inline citation for each factual claim and UNKNOWN when unsupported; Solomon verifies the citations and cross-checks claims before anything is presented",
+      "whenToUse": "any answer with real-world claims"
+    }
+  ],
+  "features": [
+    {
+      "name": "reasoning_effort (low / high / max)",
+      "howToInvoke": "reasoning_effort on the chat request; defaults to max",
+      "maximizes": "depth on hard tasks, or latency and cost savings when set low",
+      "availableVia": "api"
+    },
+    {
+      "name": "clear_thinking for chat use",
+      "howToInvoke": "clear_thinking=true on chat interactions, as the Ollama model page recommends",
+      "maximizes": "clean multi-turn chat use of a thinking model",
+      "availableVia": "api"
+    },
+    {
+      "name": "1M-token context",
+      "howToInvoke": "send the full repo slice / long document in one packet (the Ollama Cloud tag serves 1M context)",
+      "maximizes": "whole-codebase or long-document tasks without chunking",
+      "availableVia": "api"
+    },
+    {
+      "name": "Solomon overflow lane",
+      "howToInvoke": "operator sets OLLAMA_API_KEY and SOLOMON_KIMI_MODEL to the GLM tag (glm-5.3 on the direct ollama.com/v1 API; glm-5.3:cloud through a local Ollama daemon — confirm the exact tag with one live call)",
+      "maximizes": "a non-Claude booster for the reasoning ladder, delegation spine and codegen registry at once",
+      "availableVia": "connector"
+    },
+    {
+      "name": "Open weights (announced)",
+      "howToInvoke": "Z.ai said weights follow the API release after security review; at 753B they are a datacenter model, not a home-base one",
+      "maximizes": "a sovereign self-host path on a large node",
+      "availableVia": "local"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "reasoning-leak",
+      "symptom": "the thinking trace leaks into the delivered answer",
+      "detect": {
+        "kind": "regex",
+        "rule": "</?think>",
+        "note": "think-block markers in an output that should be the clean answer"
+      },
+      "workaround": "read only the answer content, or strip everything up to and including </think>; re-run if the answer is empty after stripping"
+    },
+    {
+      "id": "empty-or-stall",
+      "symptom": "empty output — most often a max-effort turn that ran out of time or tokens on the cloud lane",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output after trimming"
+      },
+      "workaround": "lower reasoning_effort, raise the deadline, and retry once; then fall back down the ladder (NIM → Claude)"
+    },
+    {
+      "id": "language-drift",
+      "symptom": "Chinese characters mixed into an English answer",
+      "detect": {
+        "kind": "regex",
+        "rule": "[\\u4e00-\\u9fff]",
+        "note": "CJK Han characters when the deliverable is English"
+      },
+      "workaround": "make the language pin the first system rule and re-run"
+    },
+    {
+      "id": "json-in-prose",
+      "symptom": "wraps JSON in prose, a think preamble, or ``` fences so it does not parse",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "attach a response format / schema where the endpoint supports it, strip any think block, validate, and re-run on mismatch"
+    },
+    {
+      "id": "verbose-overrun",
+      "symptom": "ignores a length cap and over-explains",
+      "detect": {
+        "kind": "wordcap",
+        "rule": "600",
+        "note": "answer exceeds the word budget after stripping reasoning"
+      },
+      "workaround": "restate the cap as the first line, demand the final answer only, and lower reasoning_effort"
+    },
+    {
+      "id": "security-overreach",
+      "symptom": "proposes exploit, scanning, or offensive-security steps beyond the task — GLM-5.3 was post-trained hard on security work (first on CyberGym)",
+      "detect": {
+        "kind": "manual",
+        "note": "any security-affecting step in the output"
+      },
+      "workaround": "never auto-run it: security-affecting steps go to the operator gate like every other L4 action; restate the task scope and re-run"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "states plausible but false facts or cites sources that do not say what it claims",
+      "detect": {
+        "kind": "source-verify",
+        "note": "every factual claim and citation is checked by Solomon's source verifier"
+      },
+      "workaround": "keep delegated sources UNVERIFIED until fetched and confirmed; cross-check with a second brain for anything that matters"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "glm-5.3",
+      "glm-5.3:cloud",
+      "glm-5.3-flash",
+      "glm-5.3-flash:cloud"
+    ],
+    "temperature": "temperature 0 with a fixed seed where the endpoint honors it; hosted cloud serving is not guaranteed bit-identical, so repeatability comes from the checks, not the sampler",
+    "structuredOutput": "a response format / schema where the endpoint supports it, otherwise the JSON trigger phrase; always parse and reject on mismatch",
+    "consistencyStrategy": "pin the exact tag and reasoning_effort per task shape; gate every result with Solomon's deterministic checks and cross-check factual claims against a second brain"
+  },
+  "sources": [
+    {
+      "title": "Ollama — glm-5.3 (tags, context, reasoning_effort, clear_thinking)",
+      "url": "https://ollama.com/library/glm-5.3"
+    },
+    {
+      "title": "The Decoder — Zhipu AI releases GLM-5.3",
+      "url": "https://the-decoder.com/zhipu-ai-releases-glm-5-3-claims-its-the-strongest-open-weights-coding-model/"
+    },
+    {
+      "title": "Pandaily — GLM-5.3 doubles SWE-Marathon, tops CyberGym",
+      "url": "https://pandaily.com/zhipu-glm-5-3-release-tang-jie-sooooooon-coding-security-aug2026"
+    },
+    {
+      "title": "MLQ — GLM-5.3 ships through the coding plan, weights two weeks later",
+      "url": "https://mlq.ai/news/zhipu-releases-glm-53-through-its-coding-service-with-weights-still-two-weeks-away/"
+    }
+  ]
+}

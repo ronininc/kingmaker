@@ -1,0 +1,30 @@
+{
+  "register": "SOLOMON_DEPENDENCY_RISK_REGISTER",
+  "updatedAt": "2026-05-02T00:00:00.000Z",
+  "entries": [
+    {
+      "package": "xlsx",
+      "vulnerability": "Known unresolved SheetJS/xlsx audit advisories in package line 0.18.x",
+      "exposurePath": "Server upload ingestion previously parsed XLS/XLSX through SheetJS",
+      "mitigation": "Removed xlsx dependency from root and server packages; XLS/XLSX uploads are cataloged only until a safer parser is approved.",
+      "status": "RESOLVED_BY_REMOVAL",
+      "releaseEffect": "NO_BLOCKER_WHEN_AUDIT_ZERO"
+    },
+    {
+      "package": "vite/esbuild",
+      "vulnerability": "Development server exposure advisories reported by npm audit",
+      "exposurePath": "App development server only; packaged app uses built static assets",
+      "mitigation": "Upgraded app Vite toolchain to an audit-clean version. Dev server remains non-release infrastructure.",
+      "status": "RESOLVED_BY_UPGRADE",
+      "releaseEffect": "NO_BLOCKER_WHEN_APP_AUDIT_ZERO"
+    },
+    {
+      "package": "electron/@xmldom-xmldom",
+      "vulnerability": "Root package audit reported Electron and transitive XML DOM advisories",
+      "exposurePath": "Desktop packaging shell and builder dependency tree",
+      "mitigation": "Upgraded Electron and applied npm audit fix for the transitive XML DOM advisory.",
+      "status": "RESOLVED_BY_UPGRADE",
+      "releaseEffect": "NO_BLOCKER_WHEN_ROOT_AUDIT_ZERO"
+    }
+  ]
+}

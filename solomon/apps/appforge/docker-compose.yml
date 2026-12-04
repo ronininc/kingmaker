@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "8090:8090"
+    volumes:
+      - appforge-data:/app/backend/data      # SQLite DB + generated app artifacts
+    restart: unless-stopped
+
+  # Optional local planner model server. Enable:  docker compose --profile model up
+  # Then set MODEL_BASE_URL=http://ollama:11434/v1 and `ollama pull qwen3-coder`.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["model"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  # Optional local BaaS (single binary, MIT). Enable:  docker compose --profile baas up
+  # Then set POCKETBASE_URL=http://pocketbase:8090 + admin creds.
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:latest
+    profiles: ["baas"]
+    ports:
+      - "8091:8090"
+    volumes:
+      - pocketbase-data:/pb_data
+
+volumes:
+  appforge-data:
+  ollama-data:
+  pocketbase-data:

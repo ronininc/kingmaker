@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Solomon standby mode visual validation">
+  <rect width="1280" height="720" fill="#01030a"/>
+  <text x="40" y="52" fill="#e8f6ff" font-family="Arial" font-size="28" font-weight="700">SOLOMON</text>
+  <text x="40" y="88" fill="#5db1ff" font-family="Arial" font-size="13">STANDBY</text>
+  <rect x="28" y="116" width="208" height="430" rx="14" fill="#07111f" stroke="#17355a"/>
+  <text x="52" y="154" fill="#86c8ff" font-family="Arial" font-size="14">LEFT NAVIGATION</text>
+  <text x="52" y="202" fill="#dceeff" font-family="Arial" font-size="14">Decision Console</text>
+  <text x="52" y="246" fill="#dceeff" font-family="Arial" font-size="14">CodeGen Workspace</text>
+  <text x="52" y="290" fill="#dceeff" font-family="Arial" font-size="14">Fabrication</text>
+  <text x="52" y="334" fill="#dceeff" font-family="Arial" font-size="14">Operations</text>
+  <circle cx="640" cy="345" r="148" fill="none" stroke="#d8f3ff" stroke-width="10"/>
+  <circle cx="640" cy="345" r="190" fill="none" stroke="#2f91ff" stroke-opacity=".24" stroke-width="2"/>
+  <text x="600" y="392" fill="#fff" font-family="Arial" font-size="128">ϟ</text>
+  <rect x="980" y="90" width="250" height="420" rx="14" fill="#07111f" stroke="#17355a"/>
+  <text x="1005" y="130" fill="#86c8ff" font-family="Arial" font-size="15">VOICE STATUS</text>
+  <text x="1005" y="190" fill="#86c8ff" font-family="Arial" font-size="15">SYSTEM HEALTH</text>
+  <text x="1005" y="250" fill="#86c8ff" font-family="Arial" font-size="15">OPERATOR</text>
+  <text x="1005" y="310" fill="#86c8ff" font-family="Arial" font-size="15">MISSION SUMMARY</text>
+  <text x="1005" y="370" fill="#86c8ff" font-family="Arial" font-size="15">RECENT ACTIVITY</text>
+</svg>

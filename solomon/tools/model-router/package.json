@@ -1,0 +1,11 @@
+{
+  "name": "solomon-model-router",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local, credential-isolating, governed model router for Codex, Claude Code and Solomon engines.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.13.0" },
+  "bin": { "smr": "bin/smr" },
+  "dependencies": {}
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "id": "openai-01",
+    "claim": "Build the first version of every step on the strongest available model so evals fix a quality ceiling, then downgrade individual steps to cheaper models only where measured accuracy still clears the target.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "evals", "delegation"],
+    "solomonApplication": "Cost control + proof gate: Solomon baselines each task class on Claude/Codex once, then routes steps to local Ollama executors only while the proof gate still passes at the baseline rate; the strong brain plans, cheaper executors run steps."
+  },
+  {
+    "id": "openai-02",
+    "claim": "Write agent instructions by converting existing procedures into small numbered steps, each tied to one concrete action or output, with explicit branches for missing information or unexpected input.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["prompting", "task-design"],
+    "solomonApplication": "Solomon's task composer turns doctrine/SOP text into action-bound numbered steps with edge-case branches before handing a packet to Claude or Codex, instead of sending a bare goal."
+  },
+  {
+    "id": "openai-03",
+    "claim": "Maximize one agent with tools first; split into multiple agents only when it fails complex conditional instructions or keeps choosing wrongly among overlapping tools, since overlap, not count, causes tool errors.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["single-agent", "multi-agent", "tool-design"],
+    "solomonApplication": "Default to one delegated session with a deduplicated, sharply named tool set; spawn subagents only after observed wrong-tool or ignored-branch failures in the trace."
+  },
+  {
+    "id": "openai-04",
+    "claim": "Choose a manager pattern (specialists invoked as tools, control retained) when one agent must own the user interaction and synthesis; use handoffs only when specialists should fully take over.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "delegation"],
+    "solomonApplication": "Proof gate + evidence surface: Solomon is always the manager — Claude and Codex are invoked as tools whose outputs land in Solomon's proof gate and evidence surface for verification and synthesis; no handoff ever transfers the operator session."
+  },
+  {
+    "id": "openai-05",
+    "claim": "Score each tool's danger from its write reach, how easily its effects can be undone, the permissions it needs and the money it can move; dangerous calls or repeated failures should halt for review or human escalation.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["security", "human-in-loop", "tool-design"],
+    "solomonApplication": "Mirrors the veto/warn doctrine: every tool exposed to a subordinate brain carries a risk tier; high-risk routes through the evidence-square confirm, and N failed proof-gate retries park the task for the operator."
+  },
+  {
+    "id": "openai-06",
+    "claim": "Run a fast, cheap model as a blocking input guardrail so its tripwire fires before the expensive agent starts, preventing any paid tokens or tool execution when input is rejected.",
+    "source": { "title": "OpenAI Agents SDK — Guardrails", "url": "https://openai.github.io/openai-agents-python/guardrails/", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "security"],
+    "solomonApplication": "Egress gate + cost control: local qwen pre-screens every delegation packet for injection or off-scope content before the egress gate (assertOutboundChannelAllowed) releases it to Claude/Codex; a trip aborts at zero paid tokens, layered over regex and length rules."
+  },
+  {
+    "id": "openai-07",
+    "claim": "Orchestrate in code (structured outputs, chaining, evaluator loops, parallel gather) for predictable speed, cost and quality, and use LLM-driven orchestration only for genuinely open-ended tasks.",
+    "source": { "title": "OpenAI Agents SDK — Orchestrating multiple agents", "url": "https://openai.github.io/openai-agents-python/multi_agent/", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["multi-agent", "cost-compute", "verification"],
+    "solomonApplication": "Solomon's Conductor stays deterministic: brains are steps in a coded pipeline, and the proof gate is the evaluator in a worker-evaluator loop that repeats until PASS or the budget is exhausted."
+  },
+  {
+    "id": "openai-08",
+    "claim": "Cap each run with a turn limit and a controlled fallback output, and configure unknown-tool and tool-error cases to return recoverable messages to the model instead of crashing the run.",
+    "source": { "title": "OpenAI Agents SDK — Running agents", "url": "https://openai.github.io/openai-agents-python/running_agents/", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "verification"],
+    "solomonApplication": "Cost control + tool contract: every delegation packet carries max turns and a defined fallback result; tool failures return to the brain as recoverable errors and count toward the retry threshold that parks the task for the operator."
+  },
+  {
+    "id": "openai-09",
+    "claim": "Trace every run as spans covering model generations, tool calls, handoffs and guardrails, group related runs with a shared group ID, and switch off sensitive input/output capture by configuration.",
+    "source": { "title": "OpenAI Agents SDK — Tracing", "url": "https://openai.github.io/openai-agents-python/tracing/", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "security"],
+    "solomonApplication": "Solomon's governed trace records each subordinate-brain call as spans keyed by tenant/conversation, with sensitive-data capture off so tenant content never leaves the trace boundary."
+  },
+  {
+    "id": "openai-10",
+    "claim": "Expose under roughly twenty tools per turn, constrain arguments with strict schemas and enumerated values, fold calls that always follow each other into one tool, and supply from code any argument the system already knows.",
+    "source": { "title": "Function calling — OpenAI API docs", "url": "https://developers.openai.com/api/docs/guides/function-calling", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design"],
+    "solomonApplication": "Per delegation Solomon exposes a curated sub-20 tool surface with strict schemas, deferring rare tools behind tool search, and pre-fills arguments it already knows from its own state."
+  },
+  {
+    "id": "openai-11",
+    "claim": "Reasoning models respond best to short, direct instructions with delimited sections; start zero-shot and add examples only for complex output formats, and skip 'think step by step' prompts, which OpenAI says can sometimes hurt.",
+    "source": { "title": "Reasoning best practices — OpenAI API docs", "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["prompting", "context-engineering"],
+    "solomonApplication": "Task packet: Solomon's prompt composer branches on model class — terse zero-shot packets with clear delimiters and only the most relevant context for reasoning models (Codex, o-series), few-shot examples only for non-reasoning local executors."
+  },
+  {
+    "id": "openai-12",
+    "claim": "Control GPT-5's agentic eagerness explicitly through reasoning_effort, tool-call budgets with an escape hatch, or persistence instructions, and remove contradictory instructions, which burn reasoning tokens on reconciliation.",
+    "source": { "title": "GPT-5 prompting guide — OpenAI Cookbook", "url": "https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["prompting", "cost-compute"],
+    "solomonApplication": "Every delegation states effort level, maximum tool calls and stop conditions, and Solomon lints the composed prompt for contradictory rules before sending it to Codex."
+  },
+  {
+    "id": "openai-13",
+    "claim": "Passing prior reasoning back across tool calls via previous_response_id raised GPT-5's Tau-Bench Retail score from 73.9% to 78.2% by sparing it from reconstructing its plan after every tool result.",
+    "source": { "title": "GPT-5 prompting guide — OpenAI Cookbook", "url": "https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["context-engineering", "cost-compute"],
+    "solomonApplication": "Context budget + cost control: Solomon's openai-frontier provider already calls /v1/responses; any tool loop it runs there must thread previous_response_id and reasoning items across every tool round instead of rebuilding the packet each turn."
+  },
+  {
+    "id": "openai-14",
+    "claim": "For Codex, remove instructions demanding upfront plans, preambles or status updates because they cause premature stopping; use medium effort interactively, high or xhigh for hard tasks, and compaction for multi-hour runs.",
+    "source": { "title": "Codex Prompting Guide — OpenAI Cookbook", "url": "https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "prompting", "cost-compute"],
+    "solomonApplication": "Solomon's Codex adapter strips plan-first and status-update boilerplate from packets, sets effort by task class, and compacts rather than restarting long sessions."
+  },
+  {
+    "id": "openai-15",
+    "claim": "Steer Codex to prefer dedicated tools (rg, read_file, apply_patch) over raw shell, batch independent reads and searches in parallel, and stop and summarize if it keeps re-editing files without progress.",
+    "source": { "title": "Codex Prompting Guide — OpenAI Cookbook", "url": "https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "tool-design"],
+    "solomonApplication": "Tool contract + proof gate: expose structured search/read/patch tools instead of bare shell, allow parallel read batches, and let Solomon's watchdog abort a Codex run when the same files churn with no proof-gate movement."
+  },
+  {
+    "id": "openai-16",
+    "claim": "Codex loads AGENTS.md from ~/.codex then from repository root down to the working directory, override files first, concatenated so nearer files win, capped at 32 KiB by default.",
+    "source": { "title": "AGENTS.md — Codex docs", "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "context-engineering"],
+    "solomonApplication": "Solomon keeps a root AGENTS.md of repo norms and test commands plus nested overrides per engine directory under the byte cap, and verifies loading with a 'summarize your instructions' probe."
+  },
+  {
+    "id": "openai-17",
+    "claim": "OpenAI's own engineers find Codex most reliable on hour-scale changes of a few hundred lines, described the way one would write an issue: concrete files, named components, example diffs and a pointer to existing code to imitate.",
+    "source": { "title": "How OpenAI uses Codex", "url": "https://cdn.openai.com/pdf/6a2631dc-783e-479b-b1a4-af0cfbd38630/how-openai-uses-codex.pdf", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "task-design", "delegation"],
+    "solomonApplication": "Solomon's composer chunks work into hour-sized units with exemplar paths attached; for hard chunks it runs Best-of-N attempts and lets the proof gate pick or merge the winners."
+  },
+  {
+    "id": "openai-18",
+    "claim": "A good Codex packet states the outcome wanted, where the code lives or how to reproduce the bug, what must stay untouched, and the check proving success; ask for a plan first when unsure.",
+    "source": { "title": "Prompting — Codex docs", "url": "https://learn.chatgpt.com/docs/prompting", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "task-design", "verification"],
+    "solomonApplication": "Solomon's delegation packet schema is behavior + repro + constraints + verification command, with a plan-only pre-round whenever Solomon's own confidence in the approach is low."
+  },
+  {
+    "id": "openai-19",
+    "claim": "Codex subagents run in isolated context windows and return summaries, keeping noisy exploration out of the main thread; use them for read-heavy work, avoid parallel writes, and expect higher token cost.",
+    "source": { "title": "Subagents — Codex docs", "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "multi-agent", "context-engineering", "cost-compute"],
+    "solomonApplication": "Context budget + cost control: Solomon fans out read-only investigation to Codex subagents under a concurrency cap that keeps their summaries in the main packet, and serializes all writes through one thread so parallel edits never conflict."
+  },
+  {
+    "id": "openai-20",
+    "claim": "Automate Codex with codex exec, streaming JSON events, enforcing a final-output JSON schema, and writing the last message to a file, while never exposing API keys as job-level environment variables around untrusted code.",
+    "source": { "title": "Non-interactive mode — Codex docs", "url": "https://learn.chatgpt.com/docs/non-interactive-mode", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "delegation", "verification", "security"],
+    "solomonApplication": "Solomon invokes codex exec with --json and --output-schema so results parse deterministically into proof-gate inputs, injecting credentials per invocation from the vault."
+  },
+  {
+    "id": "openai-21",
+    "claim": "Codex separates a sandbox (what it can touch) from an approval policy (when it asks); the recommended default is workspace-write with on-request approval, network off, and cloud agents run offline after setup.",
+    "source": { "title": "Agent approvals and security — Codex docs", "url": "https://learn.chatgpt.com/docs/agent-approvals-security", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "security"],
+    "solomonApplication": "Egress gate + tool contract: Solomon runs Codex under workspace-write with network denied unless the egress gate allowlists a host, never full-access outside an isolated runner, and marks MCP write tools approve-mode."
+  },
+  {
+    "id": "openai-22",
+    "claim": "Codex skills load only name and description until selected (capped near 2% of context or 8,000 characters), so front-load trigger words and scope, give each skill one job, and prefer instructions over scripts.",
+    "source": { "title": "Build skills — Codex docs", "url": "https://learn.chatgpt.com/docs/build-skills", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["mcp-skills", "codex-specific"],
+    "solomonApplication": "Skills Solomon distills must carry a one-line front-loaded trigger description and a single job so they still match after truncation in a large skill set."
+  },
+  {
+    "id": "openai-23",
+    "claim": "For multi-hour Codex work keep a living plan file with checkbox progress, a decision log, surprises with evidence, exact commands, and behavior-phrased acceptance criteria so work can resume from the file alone.",
+    "source": { "title": "Using PLANS.md for multi-hour problem solving — OpenAI Cookbook", "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["codex-specific", "task-design", "memory", "verification"],
+    "solomonApplication": "Solomon's HANDOFF/PLANS artifact is the resumable state for long Codex runs; its acceptance commands become proof-gate checks that Solomon executes itself rather than trusting the brain's claim."
+  },
+  {
+    "id": "openai-24",
+    "claim": "Evaluate from day one: mine development logs, domain-expert cases, synthetic data and adversarial inputs for test sets, and trust an LLM judge only once its pass/fail-with-reasoning verdicts consistently agree with human labels.",
+    "source": { "title": "Evaluation best practices — OpenAI API docs", "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification"],
+    "solomonApplication": "Solomon's turn/gap logs seed eval sets; proof gates use exit codes and string checks first, and a brain-as-judge is trusted only after its verdicts match operator verdicts on a labeled sample."
+  }
+]

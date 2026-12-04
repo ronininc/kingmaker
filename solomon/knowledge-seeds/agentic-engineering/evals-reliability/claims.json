@@ -1,0 +1,242 @@
+[
+  {
+    "id": "anthropic-evals-01",
+    "claim": "Start an agent eval suite with roughly 20-50 tasks harvested from real failures, bug trackers, and support queues, and specify each so that independent expert reviewers could not disagree on whether a run passed.",
+    "source": { "title": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "org": "Anthropic", "author": "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe", "date": "2026-01-09", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification", "task-design"],
+    "solomonApplication": "Solomon's proof gate logs every failed Claude/Codex delegation of a new task class into a 20-50 case seed suite with two-expert-unambiguous pass criteria; distillation of delegation prompts waits until that suite exists."
+  },
+  {
+    "id": "anthropic-evals-02",
+    "claim": "Report pass^k (all k trials succeed) rather than pass@k when consistency matters, because pass@k rewards a single lucky success while users expect reliable behavior every time.",
+    "source": { "title": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "org": "Anthropic", "author": "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe", "date": "2026-01-09", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification", "human-in-loop"],
+    "solomonApplication": "Solomon's proof gate raises a task class to a higher autonomy tier only on pass^k across repeated runs of the same task packet; pass@k is accepted solely for exploratory one-shot research."
+  },
+  {
+    "id": "anthropic-evals-03",
+    "claim": "Capability evals start with low pass rates and, once near 100%, graduate into a regression suite that runs on every agent change and model upgrade; rising scores near saturation understate real gains.",
+    "source": { "title": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "org": "Anthropic", "author": "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe", "date": "2026-01-09", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification"],
+    "solomonApplication": "Solomon's proof gate promotes solved delegate tasks into a regression suite that runs before any Claude/Codex version swap or delegation-prompt edit, and retires saturated suites so near-100% scores stop masking real gains."
+  },
+  {
+    "id": "anthropic-evals-04",
+    "claim": "Grade final outcomes rather than a prescribed tool-call sequence, run every trial from a clean isolated environment, and prove each task solvable with a reference solution before trusting its failures.",
+    "source": { "title": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "org": "Anthropic", "author": "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe", "date": "2026-01-09", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification", "coding-agents"],
+    "solomonApplication": "Solomon's proof gate checks end state (tests pass, file exists, DB row written) not the delegate's path, starts each run in a fresh worktree or sandbox, and every task packet carries a reference solution proving it solvable."
+  },
+  {
+    "id": "anthropic-evals-05",
+    "claim": "Read many trial transcripts routinely to separate genuine agent mistakes from grader bugs, give LLM graders an explicit 'Unknown' option, and judge each rubric dimension with its own isolated judge call.",
+    "source": { "title": "Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "org": "Anthropic", "author": "Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, Jiri De Jonghe", "date": "2026-01-09", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification"],
+    "solomonApplication": "When a Claude/Codex result fails Solomon's proof gate, the full transcript lands on the evidence surface for operator audit, and the local judge scores one rubric dimension per call with an explicit Unknown abstain option."
+  },
+  {
+    "id": "anthropic-tests-01",
+    "claim": "Prefer many automatically graded test cases over few hand-graded ones, mirror the real task distribution including edge cases, hold out a final validation set, and grade with a different model than the one being evaluated.",
+    "source": { "title": "Develop test cases (Claude Platform docs)", "url": "https://platform.claude.com/docs/en/docs/test-and-evaluate/develop-tests", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "claude-specific"],
+    "solomonApplication": "Solomon's proof-gate judge is never the delegate model; the eval set samples real delegation history including edge cases, with a held-out slice reserved for final validation before a routing or prompt change ships."
+  },
+  {
+    "id": "anthropic-multi-01",
+    "claim": "Agents consume roughly 4x the tokens of a chat turn and multi-agent systems about 15x, so multi-agent orchestration only pays off when task value covers that cost; coding tasks needing shared context fit poorly.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "multi-agent", "single-agent"],
+    "solomonApplication": "Solomon's cost control defaults each task packet to one delegate and budgets parallel subagents only for high-value, parallelizable research, never for tightly coupled code edits that need shared context."
+  },
+  {
+    "id": "anthropic-multi-02",
+    "claim": "Anthropic's orchestrator prompt encodes tiered budgets (one agent and 3-10 calls for lookups; 2-4 subagents at 10-15 calls for comparisons; 10+ subagents for deep research) and parallel tool calls cut research time up to 90%.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["delegation", "cost-compute", "task-design", "multi-agent"],
+    "solomonApplication": "Solomon's task packet carries a tool-call and subagent budget per complexity tier as a cost-control field, and instructs delegates to issue independent tool calls in parallel."
+  },
+  {
+    "id": "anthropic-multi-04",
+    "claim": "Long-running agents need resumption from the failure point instead of restarts, production tracing of decision patterns rather than content, and rainbow deployments that keep old and new versions running during rollout.",
+    "source": { "title": "How we built our multi-agent research system", "url": "https://www.anthropic.com/engineering/multi-agent-research-system", "org": "Anthropic", "author": "Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford", "date": "2025-06-13", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "cost-compute", "multi-agent", "memory"],
+    "solomonApplication": "Solomon checkpoints each task packet's plan so a crashed Claude/Codex run resumes mid-task, records tool-call structure (not content) on the evidence surface, and rolls delegation-prompt changes out gradually beside the old version."
+  },
+  {
+    "id": "anthropic-agents-01",
+    "claim": "Choose the simplest system that works: a single LLM call with retrieval and examples often suffices, workflows suit predictable well-defined tasks, and autonomous agents trade higher cost and latency for flexibility on open-ended tasks.",
+    "source": { "title": "Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "org": "Anthropic", "author": "Erik Schluntz, Barry Zhang", "date": "2024-12-19", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["single-agent", "task-design", "cost-compute", "delegation"],
+    "solomonApplication": "Solomon's task composer tags each packet as single call, workflow, or agent before delegating, routing to Claude Code/Codex agents only when steps cannot be predetermined, as a cost-control decision."
+  },
+  {
+    "id": "openai-guide-01",
+    "claim": "Build agents only for nuanced judgment, unmaintainable rulesets, or unstructured-data work; maximize one agent by adding tools incrementally and split into multiple agents only when prompts sprawl with conditionals or tool selection degrades.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "date": "2025", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["single-agent", "multi-agent", "task-design", "tool-design"],
+    "solomonApplication": "Solomon's task composer rejects agent delegation when deterministic code solves the job, and keeps one delegate per packet until the tool contract grows confusing or the prompt sprawls with conditionals, which triggers a split."
+  },
+  {
+    "id": "openai-guide-02",
+    "claim": "Hand off to a human once an agent blows through its retry or action caps, and keep a person in the loop for consequential moves like issuing refunds, cancelling orders, or moving money until the agent has earned trust.",
+    "source": { "title": "A practical guide to building agents", "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf", "org": "OpenAI", "date": "2025", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["human-in-loop", "security", "delegation"],
+    "solomonApplication": "Solomon's task packet carries a retry and action cap per delegate; exceeding it escalates to the operator, and the egress gate forces confirm-before-commit for money or irreversible side effects, matching the veto doctrine."
+  },
+  {
+    "id": "openai-evals-01",
+    "claim": "Assemble eval datasets from production feedback, expert-written answers, and historical logs covering typical, edge, and adversarial inputs, run evals on every change, and add tool-selection and handoff-accuracy metrics for agentic architectures.",
+    "source": { "title": "Evaluation best practices", "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification", "codex-specific"],
+    "solomonApplication": "Solomon's proof-gate eval store blends real delegation logs with operator-labeled and adversarial cases, runs on every change, and scores tool-choice and handoff correctness for multi-step Claude/Codex delegations."
+  },
+  {
+    "id": "openai-evals-02",
+    "claim": "For LLM judges, start with the strongest model, prefer pairwise or pass/fail over fine-grained scores, supply reference answers, require reasoning before the verdict, control position and verbosity bias, and scale only after agreement with humans.",
+    "source": { "title": "Evaluation best practices", "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "verification"],
+    "solomonApplication": "Solomon's proof gate keeps the local judge advisory until its pairwise or pass/fail verdicts, made with reference answers and reasoning-first, agree with operator verdicts on a sample; only then may it certify a result."
+  },
+  {
+    "id": "swebench-01",
+    "claim": "OpenAI's annotators discarded 68.3% of sampled SWE-bench tasks for vague issues, unfair tests, or setup problems; GPT-4o rose from 16% to 33.2% on the verified set, and GPT-4's SWE-bench Lite score ranged 2.7%-28.3% by scaffold.",
+    "source": { "title": "Introducing SWE-bench Verified", "url": "https://openai.com/index/introducing-swe-bench-verified/", "org": "OpenAI", "date": "2024-08-13 (updated 2025-02-24)", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["evals", "coding-agents", "tool-design"],
+    "solomonApplication": "Before Solomon's proof gate concludes a Claude/Codex delegate underperforms, it checks the task packet's spec and tests aren't rejecting valid solutions, and re-runs the regression suite whenever the harness or scaffold changes."
+  },
+  {
+    "id": "taubench-01",
+    "claim": "Tau-bench scores an agent by diffing the final database against an annotated goal state while an LLM plays the user; GPT-4o solved under 50% of tasks and its retail pass^8 fell below 25%.",
+    "source": { "title": "tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains", "url": "https://arxiv.org/abs/2406.12045", "org": "Sierra", "author": "Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan", "date": "2024-06-17", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["evals", "verification", "human-in-loop"],
+    "solomonApplication": "Solomon's proof gate grades delegated business actions by the end state of its local SQLite node, re-runs the same task packet under varied operator phrasings, and requires pass^k before the autonomy tier permits unattended execution."
+  },
+  {
+    "id": "gaia-01",
+    "claim": "GAIA's design of questions easy for humans with one unambiguous short answer, exact-match grading, answers absent from pretraining text, and zero-shot setup yields cheap reproducible evals; humans scored 92% versus 15% for GPT-4 with plugins.",
+    "source": { "title": "GAIA: a benchmark for General AI Assistants", "url": "https://arxiv.org/abs/2311.12983", "org": "Meta FAIR (US-led; co-authors from Hugging Face and AutoGPT)", "author": "Gregoire Mialon, Clementine Fourrier, Craig Swift, Thomas Wolf, Yann LeCun, Thomas Scialom", "date": "2023-11-21", "country": "US (with non-US co-authors)" },
+    "credibility": "ACADEMIC",
+    "topics": ["evals", "tool-design"],
+    "solomonApplication": "Solomon writes its tool-use proof-gate cases as questions with one short verifiable answer absent from any local corpus, so grading is exact-match, deterministic, and immune to memorization."
+  },
+  {
+    "id": "bfcl-01",
+    "claim": "BFCL checks function calls by AST comparison of names, parameters, and types when execution isn't feasible, adds executable checks with tolerances, and includes relevance-detection cases where the correct answer is calling no tool.",
+    "source": { "title": "Berkeley Function Calling Leaderboard", "url": "https://gorilla.cs.berkeley.edu/blogs/8_berkeley_function_calling_leaderboard.html", "org": "UC Berkeley (Gorilla / Sky Computing Lab)", "author": "Fanjia Yan, Huanzhi Mao, Charlie Cheng-Jie Ji, Tianjun Zhang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez", "date": "2024-08-19", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["tool-design", "evals", "mcp-skills"],
+    "solomonApplication": "Solomon's tool contract verifier checks delegate calls by AST (name, parameters, types) with tolerance-based executable checks, and every tool eval includes abstain cases where the correct answer is calling no tool."
+  },
+  {
+    "id": "bfcl-02",
+    "claim": "Multi-turn tool evaluation should compare backend state after each turn and accept responses containing the ground truth as a subset; models mainly fail on implicit prerequisite steps, acting without inspecting state, and over-planning.",
+    "source": { "title": "BFCL V3: Multi-Turn & Multi-Step Function Calling", "url": "https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html", "org": "UC Berkeley (Gorilla / Sky Computing Lab)", "author": "Huanzhi Mao, Fanjia Yan, Charlie Cheng-Jie Ji, et al.", "date": "2024-09-19 (updated 2024-12-10)", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["evals", "tool-design", "verification"],
+    "solomonApplication": "Solomon's proof gate snapshots backend state after each turn of a multi-step delegation and accepts ground-truth subsets, and every task packet requires a read/inspect step before any mutating tool call."
+  },
+  {
+    "id": "langsmith-01",
+    "claim": "Turn any observed production failure into a dataset example so it becomes a permanent regression test, and sample online evaluators on live traffic with filters to control evaluation cost.",
+    "source": { "title": "LangSmith Evaluation", "url": "https://docs.langchain.com/langsmith/evaluation", "org": "LangChain", "country": "US" },
+    "credibility": "PRACTITIONER",
+    "topics": ["evals", "verification", "cost-compute"],
+    "solomonApplication": "Every Claude/Codex output rejected by Solomon's proof gate is appended to the regression dataset, and online judge checks on live delegations run on a sampled, filtered fraction as a cost-control bound."
+  },
+  {
+    "id": "anthropic-cache-01",
+    "claim": "Claude prompt-cache reads cost 10% of input price (2.5% on Fable/Mythos 5.1), 5-minute writes 125%, and caching follows tools then system then messages order, so changing tool definitions, thinking config, or effort invalidates everything after it.",
+    "source": { "title": "Prompt caching (Claude Platform docs)", "url": "https://platform.claude.com/docs/en/docs/build-with-claude/prompt-caching", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "claude-specific", "context-engineering"],
+    "solomonApplication": "Solomon's context budget freezes tool schemas, system prompt, and effort for the life of a delegation session, orders stable content first, and varies only the trailing task-packet messages so cache reads stay at the discounted rate."
+  },
+  {
+    "id": "anthropic-effort-01",
+    "claim": "Claude's effort setting (low through max) governs every output token, so low effort yields leaner tool use suited to subagents, and Anthropic advises dropping below the high default only after evals confirm no quality loss.",
+    "source": { "title": "Effort (Claude Platform docs)", "url": "https://platform.claude.com/docs/en/build-with-claude/effort", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "claude-specific", "delegation"],
+    "solomonApplication": "Solomon's cost control sets Claude effort per task-packet tier, low for mechanical subtasks and subagents, high or xhigh for architectural coding, after an effort sweep on the proof-gate eval set shows where quality holds."
+  },
+  {
+    "id": "anthropic-batch-01",
+    "claim": "Anthropic's Batches API charges 50% of standard token prices, usually finishes within an hour with a 24-hour ceiling, and stacks with prompt caching on a best-effort basis, making it the right lane for large eval runs.",
+    "source": { "title": "Batch processing (Claude Platform docs)", "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "evals", "claude-specific"],
+    "solomonApplication": "Solomon's cost control routes nightly regression suites and offline judge grading through the Claude Batches API with the 1-hour cache TTL, reserving real-time calls for live delegations."
+  },
+  {
+    "id": "openai-latency-01",
+    "claim": "Cut cost and latency by using smaller models with richer few-shot prompts, requesting brief outputs and short JSON keys, pruning retrieved context, merging sequential steps into one call, parallelizing independent calls, and hard-coding constrained outputs instead of invoking an LLM.",
+    "source": { "title": "Latency optimization", "url": "https://developers.openai.com/api/docs/guides/latency-optimization", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "prompting", "task-design"],
+    "solomonApplication": "Solomon's task composer pre-computes confirmations and refusals deterministically instead of invoking a model, merges chained prompts into one call, parallelizes independent calls, and asks delegates for terse structured replies as cost control."
+  },
+  {
+    "id": "openai-model-01",
+    "claim": "Establish accuracy first on the strongest available model, then try cheaper or distilled models against the same evals and keep whichever still passes, fixing cost and latency ceilings before testing if those constraints are strict.",
+    "source": { "title": "Model selection", "url": "https://developers.openai.com/api/docs/guides/model-selection", "org": "OpenAI", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "evals", "delegation"],
+    "solomonApplication": "Solomon's proof gate establishes a Claude/Codex baseline per task class, then runs local models against the same suite, and cost control routes to the cheapest option that still passes within preset cost and latency thresholds."
+  },
+  {
+    "id": "routellm-01",
+    "claim": "A router trained on preference data sent only 14% of MT-Bench queries to GPT-4 while keeping 95% of its quality (85% cost cut), and transferred to a Claude 3 Opus/Llama 3 8B pair without retraining.",
+    "source": { "title": "RouteLLM: An Open-Source Framework for Cost-Effective LLM Routing", "url": "https://lmsys.org/blog/2024-07-01-routellm/", "org": "LMSYS Org / UC Berkeley", "author": "Isaac Ong, Amjad Almahairi, Vincent Wu, Wei-Lin Chiang, Tianhao Wu, Joseph E. Gonzalez, M Waleed Kadous, Ion Stoica", "date": "2024-07-01", "country": "US" },
+    "credibility": "ACADEMIC",
+    "topics": ["cost-compute", "delegation"],
+    "solomonApplication": "Solomon's inference ladder routes local-first and escalates to Claude/Codex through a learned difficulty router, with cost control measuring quality retention on the proof-gate suite before widening local routing."
+  },
+  {
+    "id": "anthropic-tools-01",
+    "claim": "Make tools return lazy detail: expose a response_format switch (concise about 72 tokens versus detailed about 206), paginate and truncate with steering hints, and track per-tool runtime, call counts, token consumption, and errors in evals.",
+    "source": { "title": "Writing effective tools for agents, with agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "org": "Anthropic", "author": "Ken Aizawa", "date": "2025-09-11", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["tool-design", "cost-compute", "evals", "mcp-skills"],
+    "solomonApplication": "Solomon's tool contract defaults MCP and tool responses to concise mode with an explicit detailed switch and pagination hints, and tool evals report tokens consumed, runtime, and errors per successful task for cost control."
+  },
+  {
+    "id": "claudecode-01",
+    "claim": "Hand Claude Code an executable pass/fail signal (test suite, build status, screenshot comparison), gate the stop on it through /goal or a Stop hook or a fresh-context reviewer subagent, and require shown proof rather than claimed success.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["verification", "coding-agents", "claude-specific", "delegation"],
+    "solomonApplication": "Every task packet Solomon hands Claude Code ships an executable pass/fail check enforced via a Stop hook or goal condition, and Solomon's proof gate re-runs that check independently in fresh context before accepting the result."
+  },
+  {
+    "id": "claudecode-02",
+    "claim": "Control Claude Code cost with model tiering (Sonnet default, Opus for architecture, Haiku subagents), hooks that pre-filter verbose output, CLAUDE.md under 200 lines with workflows moved to skills, CLI tools over MCP, and /clear between tasks.",
+    "source": { "title": "Manage costs effectively (Claude Code docs)", "url": "https://code.claude.com/docs/en/costs", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "claude-specific", "context-engineering", "mcp-skills"],
+    "solomonApplication": "Solomon's delegation profile per task packet picks the Claude model tier, injects an instruction file under 200 lines with workflows moved to skills, prefers CLI tools over MCP, and hooks prefilter test and log output before it enters the context budget."
+  },
+  {
+    "id": "claudecode-03",
+    "claim": "Skip planning when the change fits one sentence, restart with a better prompt after two failed corrections instead of piling on fixes, and tell adversarial review subagents to report only correctness gaps to avoid over-engineering.",
+    "source": { "title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices", "org": "Anthropic", "country": "US" },
+    "credibility": "PRIMARY",
+    "topics": ["cost-compute", "coding-agents", "claude-specific", "task-design"],
+    "solomonApplication": "Solomon's retry policy re-composes the task packet after two failed delegate attempts rather than appending corrections, skips a planning phase when the change fits one sentence, and scopes review subagents to correctness gaps only."
+  }
+]

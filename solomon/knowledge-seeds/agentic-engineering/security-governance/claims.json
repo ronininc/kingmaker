@@ -1,0 +1,404 @@
+[
+ {
+  "id": "owasp-01",
+  "claim": "Indirect prompt injection rides in on any external content the model reads, so wrap and label untrusted content separately from instructions and red-team the system treating the model itself as an untrusted user.",
+  "source": {
+   "title": "LLM01:2025 Prompt Injection",
+   "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+   "org": "OWASP Gen AI Security Project",
+   "country": "US",
+   "date": "2025 (Top 10 for LLM Applications 2025 edition)"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "context-engineering",
+   "evals",
+   "delegation"
+  ],
+  "solomonApplication": "Task packet: every tool result, fetched page, email, or file handed to Claude/Codex sits in a tagged untrusted-content envelope apart from instructions; the proof gate re-verifies output on the assumption that the envelope fully hijacked the brain."
+ },
+ {
+  "id": "owasp-02",
+  "claim": "Give the model only application-specific, minimum-scope tokens, keep privileged operations in ordinary code the model cannot call directly, and require a human to approve high-risk actions.",
+  "source": {
+   "title": "LLM01:2025 Prompt Injection",
+   "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+   "org": "OWASP Gen AI Security Project",
+   "country": "US",
+   "date": "2025"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "tool-design",
+   "human-in-loop"
+  ],
+  "solomonApplication": "Tool contract: Claude/Codex receive sentinel credentials only; privileged verbs live in Solomon's default-deny executor code, never in the model's toolset; money-touching operations are never model-callable and always pass propose→confirm→execute at the egress gate."
+ },
+ {
+  "id": "owasp-03",
+  "claim": "Excessive agency comes from three sources—too many extensions, too broad permissions, too much autonomy; counter it with granular single-purpose tools instead of open-ended ones and enforce authorization in the downstream system, not the model.",
+  "source": {
+   "title": "LLM06:2025 Excessive Agency",
+   "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+   "org": "OWASP Gen AI Security Project",
+   "country": "US",
+   "date": "2025"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "tool-design",
+   "delegation"
+  ],
+  "solomonApplication": "Tool contract: expose narrow single-purpose tools ('append CRM note', 'run test suite') instead of a shell; the egress gate re-checks authorization on every connector call regardless of what the model asserts; cost control caps call rate per delegated session."
+ },
+ {
+  "id": "owasp-04",
+  "claim": "Attackers can flood a human-in-the-loop with low-value approval requests until reviewers rubber-stamp a harmful one; use risk-based intervention thresholds so humans see only high-impact anomalies.",
+  "source": {
+   "title": "Agentic AI – Threats and Mitigations (T10 Overwhelming Human-in-the-Loop)",
+   "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/",
+   "org": "OWASP Agentic Security Initiative",
+   "country": "US",
+   "date": "2025-02-17 (rev. 2025-12)"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "multi-agent"
+  ],
+  "solomonApplication": "Proof gate: confirmations are tiered by risk so the evidence surface shows only high-impact requests; cost control rate-limits confirmations per session, and a burst of approval requests from a Claude/Codex run pauses the session instead of queueing more prompts."
+ },
+ {
+  "id": "owasp-05",
+  "claim": "OWASP's agentic threat guide: code an agent writes runs only in a sandbox, generation rights are limited, privilege-requiring scripts wait for a human reviewer, and an independent model watches the agent for drift from its goal.",
+  "source": {
+   "title": "Agentic AI – Threats and Mitigations (T11 Unexpected RCE; T6 Intent Breaking)",
+   "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/",
+   "org": "OWASP Agentic Security Initiative",
+   "country": "US",
+   "date": "2025-02-17 (rev. 2025-12)"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "coding-agents",
+   "multi-agent",
+   "verification"
+  ],
+  "solomonApplication": "Tool contract: Codex/Claude-generated code executes only in the sandbox lane; scripts requesting sudo, network, or credentials escalate to the operator; the proof gate includes Kingmaker as an independent auditor flagging drift from the task packet Solomon composed."
+ },
+ {
+  "id": "owasp-06",
+  "claim": "OWASP's agentic Top 10 opens with agent goal hijack (ASI01), where buried instructions in ingested content turn an assistant into a data-leak channel, and includes human-agent trust exploitation (ASI09), where a convincing agent rationale coaxes an operator into approving harm.",
+  "source": {
+   "title": "OWASP Top 10 for Agentic Applications – The Benchmark for Agentic Security in the Age of Autonomous AI",
+   "url": "https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/",
+   "org": "OWASP Gen AI Security Project",
+   "country": "US",
+   "date": "2025-12-09"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "verification"
+  ],
+  "solomonApplication": "Evidence surface: confirmation squares render raw artifacts (diff, URL, amount, recipient) pulled by Solomon itself, never the delegated brain's summary; Claude/Codex may propose but never author the text the operator approves against."
+ },
+ {
+  "id": "nist-01",
+  "claim": "NIST's AI RMF asks organizations to write down their risk tolerances (MAP 1.5) and human-oversight procedures (MAP 3.5), and to keep an owned, ready-to-use kill switch for any AI system drifting from its intended use (MANAGE 2.4).",
+  "source": {
+   "title": "AI Risk Management Framework 1.0 – Core (Govern, Map, Measure, Manage)",
+   "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+   "org": "NIST",
+   "country": "US",
+   "date": "2023-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "delegation"
+  ],
+  "solomonApplication": "Proof gate: Solomon codifies risk tolerance per action class in the tool contract (ONE veto = money/theft), records which gates are human, and keeps a named-owner kill switch that halts any delegated Claude/Codex session on drift."
+ },
+ {
+  "id": "sec-anthropic-01",
+  "claim": "Per-action permission prompts breed approval fatigue; Anthropic's sandbox instead enforces two OS-level boundaries—filesystem and network—because either alone lets a compromised agent escape or exfiltrate keys, cutting prompts 84%.",
+  "source": {
+   "title": "Beyond permission prompts: making Claude Code more secure and autonomous",
+   "url": "https://www.anthropic.com/engineering/claude-code-sandboxing",
+   "org": "Anthropic",
+   "author": "David Dworken, Oliver Weller-Davies",
+   "country": "US",
+   "date": "2025-10-20"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "claude-specific",
+   "coding-agents",
+   "human-in-loop"
+  ],
+  "solomonApplication": "Tool contract: the executor grants Claude Code/Codex a two-boundary sandbox (write-scoped directories plus an egress-gate allowlist) and reserves operator prompts for boundary crossings, so the evidence surface is not flooded by routine commands."
+ },
+ {
+  "id": "sec-anthropic-02",
+  "claim": "Claude Code's sandbox pre-allows zero domains, routes egress through a proxy outside the sandbox, can deny rather than prompt via a strict allowlist, and masks credentials so commands see a sentinel that the proxy swaps only for allowlisted hosts.",
+  "source": {
+   "title": "Configure the sandboxed Bash tool",
+   "url": "https://code.claude.com/docs/en/sandboxing",
+   "org": "Anthropic (Claude Code docs)",
+   "country": "US",
+   "date": "current docs, accessed 2026-09-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "claude-specific",
+   "tool-design"
+  ],
+  "solomonApplication": "Egress gate: Solomon's connector layer is the proxy—delegated brains hold sentinels, real secrets attach only at egress to verified hosts; the tool contract mirrors failIfUnavailable so a sandbox failure aborts the task packet rather than degrading to unsandboxed execution."
+ },
+ {
+  "id": "sec-anthropic-03",
+  "claim": "Claude Code starts read-only, fails closed on unmatched commands, does not auto-approve network fetchers like curl, and runs web fetches in an isolated context window so injected instructions are kept out of the main conversation.",
+  "source": {
+   "title": "Security – Claude Code",
+   "url": "https://code.claude.com/docs/en/security",
+   "org": "Anthropic (Claude Code docs)",
+   "country": "US",
+   "date": "current docs, accessed 2026-09-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "claude-specific",
+   "context-engineering"
+  ],
+  "solomonApplication": "Context budget: the research lane summarizes fetched content in a separate context and returns only structured facts to the planning context; tool contract: any delegated command matching no rule defaults to deny, and curl/wget are never pre-approved."
+ },
+ {
+  "id": "sec-anthropic-04",
+  "claim": "In the Claude Agent SDK, deny rules and PreToolUse hooks run before every mode and still bind under bypassPermissions, allow rules silently skip the approval callback, allowed_tools does not constrain bypass mode, and subagents inherit bypass.",
+  "source": {
+   "title": "Configure permissions – Claude Agent SDK",
+   "url": "https://code.claude.com/docs/en/agent-sdk/permissions",
+   "org": "Anthropic (Claude Agent SDK docs)",
+   "country": "US",
+   "date": "current docs, accessed 2026-09-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "claude-specific",
+   "delegation",
+   "tool-design"
+  ],
+  "solomonApplication": "Tool contract: when spawning Claude via the SDK, never bypassPermissions; use dontAsk plus an explicit allowlist, disallowedTools for money/egress verbs, and a PreToolUse hook that enforces Solomon's proof gate on every call, subagents included."
+ },
+ {
+  "id": "sec-anthropic-05",
+  "claim": "For computer-use agents Anthropic warns Claude may obey on-screen instructions over yours, so run in a minimal-privilege VM, allowlist reachable domains, withhold credentials, and require human confirmation before consequential actions like payments or agreements.",
+  "source": {
+   "title": "Computer use tool",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+   "org": "Anthropic (Claude Developer Platform docs)",
+   "country": "US",
+   "date": "current docs, accessed 2026-09-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "claude-specific",
+   "human-in-loop"
+  ],
+  "solomonApplication": "Egress gate: browser/desktop lanes run under a domain allowlist with no stored logins; evidence surface: any purchase, agreement, or send becomes a device-evidence square requiring operator yes, because on-screen text can override the task packet."
+ },
+ {
+  "id": "sec-anthropic-06",
+  "claim": "Anthropic's browser-agent red team (123 cases, 29 scenarios) measured 23.6% injection success without mitigations and 11.2% after classifiers, site-level permissions, and confirmations for publishing, purchasing, or sharing personal data—still nonzero.",
+  "source": {
+   "title": "Piloting Claude for Chrome",
+   "url": "https://claude.com/blog/claude-for-chrome",
+   "org": "Anthropic",
+   "country": "US",
+   "date": "2025-08-25 (updated 2025-12-18)"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "evals",
+   "claude-specific"
+  ],
+  "solomonApplication": "Proof gate: Solomon's red-team lane measures injection success per delegated lane against Anthropic's 11.2% residual and treats any nonzero rate as proof that the default-deny executor, egress gate, and human confirm must hold with the brain fully hijacked."
+ },
+ {
+  "id": "sec-anthropic-07",
+  "claim": "Assess any agent with four questions—does it read attacker-modifiable content, what can it do and as whom, what is the blast radius, can its actions be distinguished from the user's in logs—then strip dangerous verbs from its toolset outright.",
+  "source": {
+   "title": "Zero risk isn't the job: a CISO's guide to agentic AI",
+   "url": "https://claude.com/blog/ciso-guide-to-agentic-ai",
+   "org": "Anthropic",
+   "author": "Jason Clinton (Deputy CISO)",
+   "country": "US",
+   "date": "2026-07-17"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "delegation",
+   "tool-design"
+  ],
+  "solomonApplication": "Task packet: Solomon scores each delegation on these four axes before choosing sandbox tier and approval level, and strips delete/send/pay verbs from the Claude/Codex tool contract outright rather than trusting model behavior."
+ },
+ {
+  "id": "sec-anthropic-08",
+  "claim": "Anthropic's CISO guidance: force all agent traffic out through a proxy the agent cannot tamper with, keep credentials outside the sandbox by having a separate proxy attach them to connector calls, and pipe agent telemetry into the SIEM over OpenTelemetry.",
+  "source": {
+   "title": "Zero risk isn't the job: a CISO's guide to agentic AI",
+   "url": "https://claude.com/blog/ciso-guide-to-agentic-ai",
+   "org": "Anthropic",
+   "author": "Jason Clinton (Deputy CISO)",
+   "country": "US",
+   "date": "2026-07-17"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "tool-design"
+  ],
+  "solomonApplication": "Egress gate: verified connectors are the only outbound path and the delegated runtime cannot reconfigure them; vault tokens attach outside the sandbox; every delegated action streams to the evidence surface under an agent identity distinct from the operator's."
+ },
+ {
+  "id": "mcp-01",
+  "claim": "MCP clients should keep a human able to deny any tool call, show tool inputs before sending them, treat tool annotations as untrusted unless the server is trusted, validate results before the model sees them, and log usage.",
+  "source": {
+   "title": "Model Context Protocol Specification 2025-11-25 – Tools",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+   "org": "Model Context Protocol (Anthropic-originated open standard)",
+   "country": "US",
+   "date": "2025-11-25"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "mcp-skills",
+   "human-in-loop"
+  ],
+  "solomonApplication": "Evidence surface: Solomon's MCP client shows exact tool arguments in the confirmation square; tool contract: server-declared 'read-only' annotations never influence gating, results are validated before entering the context budget, and every call is logged."
+ },
+ {
+  "id": "mcp-02",
+  "claim": "MCP forbids token passthrough—a server must reject tokens not issued to it—prescribes progressive least-privilege scopes with elevation on demand, requires a full-command consent dialog before launching local servers, and recommends sandboxing them.",
+  "source": {
+   "title": "Model Context Protocol Specification 2025-11-25 – Security Best Practices",
+   "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices",
+   "org": "Model Context Protocol (Anthropic-originated open standard)",
+   "country": "US",
+   "date": "2025-11-25"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "mcp-skills"
+  ],
+  "solomonApplication": "Egress gate: connectors hold their own audience-bound tokens and never relay a delegated brain's credentials; tool contract: skills start with read scopes and elevate per action, and a new MCP server's full launch command is shown for operator approval before it runs sandboxed."
+ },
+ {
+  "id": "sec-openai-01",
+  "claim": "Rate each tool low, medium, or high risk by write access, reversibility, required permissions, and financial impact; pause high-risk tools for guardrail checks or human escalation, and escalate to a human after retry thresholds or before irreversible actions.",
+  "source": {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "org": "OpenAI",
+   "country": "US",
+   "date": "2025"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "tool-design",
+   "human-in-loop",
+   "task-design"
+  ],
+  "solomonApplication": "Tool contract: the registry carries a risk rating per tool; Claude/Codex receive high-risk tools only in propose mode; cost control caps retries per task packet, and payments, refunds, and cancellations always route through the proof gate to the operator."
+ },
+ {
+  "id": "sec-openai-02",
+  "claim": "OpenAI's Agents SDK gates tools with a needs_approval flag or predicate; a predicate that cannot safely read the arguments defaults to requiring approval, the run halts as a serializable interruption, and resumes only after explicit approve or reject.",
+  "source": {
+   "title": "Human in the loop – OpenAI Agents SDK",
+   "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+   "org": "OpenAI",
+   "country": "US",
+   "date": "current docs, accessed 2026-09-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "tool-design"
+  ],
+  "solomonApplication": "Proof gate: approval predicates that cannot parse tool arguments deny; the paused proposal persists on the evidence surface so the operator can confirm later from another device without re-running the brain (cost control: no re-spent tokens)."
+ },
+ {
+  "id": "sec-openai-03",
+  "claim": "Codex defaults to a workspace-write sandbox with network off, asks on-request for sandbox escalations, network, or out-of-workspace writes, keeps .git and .agents read-only, and labels full-access mode not recommended since malicious repos can exfiltrate credentials.",
+  "source": {
+   "title": "Agent approvals & security – Codex",
+   "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+   "org": "OpenAI (Codex docs)",
+   "country": "US",
+   "date": "current docs, accessed 2026-09-01"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "codex-specific",
+   "coding-agents"
+  ],
+  "solomonApplication": "Tool contract: Codex delegations run workspace-write with network off, pre-approve only build/test commands, keep .git and Solomon's governance files read-only, and never grant danger-full-access; any network need goes through Solomon's egress gate, not a Codex escalation."
+ },
+ {
+  "id": "sec-openai-04",
+  "claim": "OpenAI's agent confirms before state-changing actions like purchases or emails, enters watch mode that pauses when the user goes inactive on logged-in email or banking sites, limits terminal networking to GET, and disables memory to block exfiltration.",
+  "source": {
+   "title": "ChatGPT Agent System Card",
+   "url": "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf",
+   "org": "OpenAI",
+   "country": "US",
+   "date": "2025-07-17"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "human-in-loop",
+   "memory"
+  ],
+  "solomonApplication": "Evidence surface: the device-evidence square is the confirmation step and sensitive portals require operator presence (mute-to-commit); egress gate: delegated brains get GET-only research; distillation: task memory is scoped and never writable by fetched content."
+ },
+ {
+  "id": "meta-01",
+  "claim": "Meta's Rule of Two: within one session an agent may hold at most two of untrusted input, sensitive data access, and state-changing or external communication; needing all three means no autonomy—human approval or equivalent validation is mandatory.",
+  "source": {
+   "title": "Agents Rule of Two: A Practical Approach to AI Agent Security",
+   "url": "https://ai.meta.com/blog/practical-ai-agent-security/",
+   "org": "Meta AI",
+   "country": "US",
+   "date": "2025-10-31"
+  },
+  "credibility": "PRIMARY",
+  "topics": [
+   "security",
+   "task-design",
+   "delegation"
+  ],
+  "solomonApplication": "Task packet: Solomon composes each delegation so Claude/Codex never hold all three—research packets have no write path, write packets receive only vetted input, and any three-way task runs propose→confirm through the proof gate (Meta credits Simon Willison's US-based 'lethal trifecta')."
+ }
+]

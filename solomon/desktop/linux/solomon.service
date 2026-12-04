@@ -1,0 +1,45 @@
+# Solomon runtime, headless, as a system service (the always-on home base).
+# Installed by /opt/Solomon/resources/linux/install-server.sh; edit settings in /etc/solomon/solomon.env.
+#   journalctl -u solomon -f        logs
+#   systemctl status solomon        state
+[Unit]
+Description=Solomon runtime (headless home base)
+Documentation=file:///opt/Solomon/resources/linux/README.md
+After=network-online.target ollama.service
+Wants=network-online.target ollama.service
+
+[Service]
+Type=exec
+User=solomon
+Group=solomon
+# GPU nodes (/dev/dri/renderD*, /dev/kfd): install-server.sh adds the solomon user to the render and video
+# groups that exist, and systemd applies the user's own groups. (SupplementaryGroups= would fail the whole
+# unit with 216/GROUP on a host that has no "render" group.)
+StateDirectory=solomon
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/solomon
+Environment=HOME=/var/lib/solomon
+EnvironmentFile=-/etc/solomon/solomon.env
+ExecStart=/opt/Solomon/resources/linux/solomon-server
+# "active" means /api/health answered ok, not just that the process exists.
+ExecStartPost=/opt/Solomon/resources/linux/solomon-server --wait-healthy 300
+TimeoutStartSec=330
+Restart=always
+RestartSec=5
+# 78 = a missing bundle piece or a bad setting; restarting cannot fix it.
+RestartPreventExitStatus=78
+KillMode=mixed
+TimeoutStopSec=30
+LimitNOFILE=65536
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

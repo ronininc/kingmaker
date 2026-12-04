@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {once} from 'node:events';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const root=mkdtempSync(join(tmpdir(),'solomon-completion-'));
+process.env.SOLOMON_DATA_DIR=root;
+process.env.NODE_ENV='test';
+let reply:Record<string,unknown>={};
+let requestBody:any;
+const server=http.createServer((req,res)=>{
+ const chunks:Buffer[]=[];
+ req.on('data',chunk=>chunks.push(chunk));
+ req.on('end',()=>{
+  res.setHeader('Content-Type','application/json');
+  if(req.url==='/api/tags')return res.end(JSON.stringify({models:[{name:'qwen3:0.6b',size:500000000}]}));
+  requestBody=JSON.parse(Buffer.concat(chunks).toString());
+  res.end(JSON.stringify(reply));
+ });
+});
+server.listen(0,'127.0.0.1');
+await once(server,'listening');
+process.env.SOLOMON_OLLAMA_ENDPOINT=`http://127.0.0.1:${(server.address() as any).port}`;
+try {
+ const {prepareLocalHelperWork,localWorkHasCompleteOutput,localOutputContainsPlaceholders}=await import('../../server/src/runtime/local-first-helper.js');
+ const {runOllamaLocalReasoning}=await import('../../server/src/runtime/ollama-local-provider.js');
+ const plan={goal:'Explain in two sentences why verified local work must survive a cloud outage.',acceptanceCriteria:[]};
+ reply={done:true,done_reason:'stop',response:'Keep completed local work. Cloud availability does not invalidate it.',load_duration:1000000,prompt_eval_duration:2000000,eval_duration:3000000,eval_count:12};
+ const complete=await prepareLocalHelperWork(undefined,plan);
+ assert.equal(complete.status,'DRAFT');
+ assert.equal(localWorkHasCompleteOutput(complete),true);
+ assert.deepEqual(complete.timing,{loadMs:1,promptMs:2,generationMs:3,tokens:12});
+ assert.match(requestBody.prompt,/Honor the requested format/);
+ assert.doesNotMatch(requestBody.prompt,/25 words/);
+ assert.equal(requestBody.options.num_predict,128);
+ assert.equal(localOutputContainsPlaceholders('[Lead 1] - [Source] ... 100 entries'),true);
+ assert.equal(localWorkHasCompleteOutput({...complete,output:'[Lead 1] - [Source] ... 100 entries'}),false);
+ reply={done:true,done_reason:'stop',response:'[Lead 1] - [Source] ... 100 entries'};
+ const placeholder=await prepareLocalHelperWork(undefined,plan);
+ assert.equal(placeholder.status,'PARTIAL');
+ assert.equal(localWorkHasCompleteOutput(placeholder),false);
+ assert.match(placeholder.error!,/template placeholders/);
+ reply={done:true,done_reason:'length',response:'An incomplete explanation because'};
+ const partial=await prepareLocalHelperWork(undefined,plan);
+ assert.equal(partial.status,'PARTIAL');
+ assert.equal(partial.output,reply.response);
+ assert.equal(localWorkHasCompleteOutput(partial),false);
+ assert.match(partial.error!,/incomplete/);
+ reply={response:'Unconfirmed text'};
+ assert.equal((await prepareLocalHelperWork(undefined,plan)).status,'PARTIAL');
+ reply={done:false,response:'Not finished'};
+ assert.equal((await runOllamaLocalReasoning('test',{model:'qwen3:0.6b'})).ok,false);
+ reply={done:true,done_reason:'stop',response:''};
+ assert.equal((await prepareLocalHelperWork(undefined,plan)).status,'UNAVAILABLE');
+ console.log('PASS: real HTTP provider preserves timing, enforces output budget, distinguishes complete/truncated/unconfirmed/empty output; only complete drafts count as completed local work. Model responses are simulated.');
+} finally {
+ server.close();
+ rmSync(root,{recursive:true,force:true});
+}

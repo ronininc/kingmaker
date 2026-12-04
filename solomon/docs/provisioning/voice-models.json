@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "solomon-voice-models-v2",
+  "note": "Voice/speech model files solomon-build-voice-runtime.mjs stages. Source of truth for scripts/solomon-provision-voice-models.mjs (npm run solomon:provision-voice-models), which the --full voice bundle runs BEFORE the runtime build. Every download is ATOMIC (<dest>.download, renamed only after the byte count and the pinned hash/magic check pass) and every existing file is RE-VERIFIED on each run (a truncated or corrupt file is re-downloaded, never reported present); an extracted archive model is re-checked against the size + sha256 of each requiredFile recorded at extraction (<dest>/.solomon-extracted.json), so a truncated extracted file is re-provisioned too. The provisioner exits 1 while any required model is missing. Each URL is env-overridable (overrideEnv). root 'upstream' = ${SOLOMON_UPSTREAM_ROOT:-.solomon-upstreams}, root 'models' = ${SOLOMON_MODEL_ROOT:-.solomon-models} (contract C2). Hashes: sha256+size were measured from the GitHub release assets on 2026-09-29; the two Hugging Face files could not be fetched from the machine that wrote this manifest (huggingface.co unreachable there), so whisper base carries the SHA-1 whisper.cpp v1.9.4 publishes in models/README.md and the Silero VAD carries only the ggml file-magic check. faster-whisper weights (the optional faster-whisper lane) are not auto-provisioned.",
+  "models": [
+    {
+      "id": "wake-kws",
+      "label": "Wake KWS model (sherpa-onnx gigaspeech)",
+      "kind": "wake",
+      "required": true,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2",
+      "overrideEnv": "SOLOMON_KWS_MODEL_URL",
+      "source": "k2-fsa/sherpa-onnx GitHub release (kws-models)",
+      "root": "upstream",
+      "dest": "models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01",
+      "archive": "tar.bz2",
+      "sha256": "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a",
+      "size": 17626723,
+      "requiredFiles": [
+        "encoder-epoch-12-avg-2-chunk-16-left-64.onnx",
+        "decoder-epoch-12-avg-2-chunk-16-left-64.onnx",
+        "joiner-epoch-12-avg-2-chunk-16-left-64.onnx",
+        "tokens.txt",
+        "bpe.model",
+        "keywords.txt"
+      ]
+    },
+    {
+      "id": "kokoro-model",
+      "label": "Kokoro TTS model (kokoro-v1.0.onnx)",
+      "kind": "tts",
+      "required": true,
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+      "overrideEnv": "SOLOMON_KOKORO_ONNX_MODEL_URL",
+      "source": "thewh1teagle/kokoro-onnx GitHub release model-files-v1.0 (Kokoro-82M, Apache-2.0)",
+      "root": "upstream",
+      "dest": "models/kokoro/kokoro-v1.0.onnx",
+      "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+      "size": 325532387
+    },
+    {
+      "id": "kokoro-voices",
+      "label": "Kokoro voices (voices-v1.0.bin)",
+      "kind": "tts",
+      "required": true,
+      "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+      "overrideEnv": "SOLOMON_KOKORO_ONNX_VOICES_URL",
+      "source": "thewh1teagle/kokoro-onnx GitHub release model-files-v1.0",
+      "root": "upstream",
+      "dest": "models/kokoro/voices-v1.0.bin",
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+      "size": 28214398
+    },
+    {
+      "id": "speaker-id",
+      "label": "Speaker-id model (3D-Speaker CAM++ zh_en advanced)",
+      "kind": "speaker",
+      "required": false,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx",
+      "overrideEnv": "SOLOMON_SPEAKER_MODEL_URL",
+      "source": "k2-fsa/sherpa-onnx GitHub release (speaker-recongition-models), the bilingual zh_en CAM++ matching modelId 3dspeaker-campplus-sv-zh-en (older provisioning saved the zh-CN-only 3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx under this name); optional personalization — the voice build stages no speaker-id without it",
+      "root": "models",
+      "dest": "speaker-id/speaker-embedding-campplus-zh-en.onnx",
+      "sha256": "aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2",
+      "size": 28281164,
+      "provenance": true,
+      "overrideUnpinned": true,
+      "replaceNote": "owners enrolled on the old file must re-enroll"
+    },
+    {
+      "id": "whisper-base",
+      "label": "Whisper STT base model (whisper.cpp ggml-base.bin)",
+      "kind": "stt",
+      "required": true,
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin",
+      "overrideEnv": "SOLOMON_WHISPER_BASE_URL",
+      "source": "ggerganov/whisper.cpp models (Hugging Face)",
+      "root": "models",
+      "dest": "whisper-cpp/ggml-base.bin",
+      "sha1": "465707469ff3a37a2b9b8d8f89f2f99de7299dac",
+      "sha1Source": "whisper.cpp v1.9.4 (927cfce3) models/README.md 'Available models' table",
+      "magic": "6c6d6767"
+    },
+    {
+      "id": "silero-vad",
+      "label": "Silero VAD model (whisper.cpp ggml-silero-v5.1.2.bin)",
+      "kind": "vad",
+      "required": true,
+      "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin",
+      "overrideEnv": "SOLOMON_VAD_MODEL_URL",
+      "source": "ggml-org/whisper-vad (Hugging Face) — the file whisper.cpp v1.9.4 models/download-vad-model.sh fetches",
+      "root": "models",
+      "dest": "whisper-cpp/ggml-silero-v5.1.2.bin",
+      "magic": "6c6d6767"
+    }
+  ]
+}

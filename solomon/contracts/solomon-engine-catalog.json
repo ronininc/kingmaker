@@ -1,0 +1,399 @@
+{
+  "schemaVersion": "solomon-engine-catalog-v1",
+  "defaultProfile": "DEFAULT_FULL",
+  "profiles": {
+    "DEFAULT_FULL": {
+      "label": "Full Solomon",
+      "description": "Installs every Solomon capability compatible with the device. This is the default for customer installations."
+    },
+    "ADVANCED_CUSTOM": {
+      "label": "Advanced custom installation",
+      "description": "Allows a technical operator to omit optional heavyweight capabilities. Solomon's governed core cannot be removed."
+    }
+  },
+  "engines": [
+    {
+      "id": "core.governance",
+      "label": "Governance and Truth Envelope",
+      "domain": "CORE",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "core.evidence",
+      "label": "Evidence and Digital Memory",
+      "domain": "CORE",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "core.orchestration",
+      "label": "Governed Workflow Orchestration",
+      "domain": "CORE",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "core.connectors",
+      "label": "Connector and Skill Runtime",
+      "domain": "CONNECTORS",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "internet.native",
+      "label": "Native Internet and Research",
+      "domain": "RESEARCH",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "codegen.solomon",
+      "label": "CodeGen",
+      "domain": "CODEGEN",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "voice.local",
+      "label": "Local Voice Runtime",
+      "domain": "VOICE",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "STAGED_RESOURCE",
+      "fallbackEngineId": "voice.system"
+    },
+    {
+      "id": "voice.system",
+      "label": "System Voice Fallback",
+      "domain": "VOICE",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "guardrails.nemo",
+      "label": "NeMo Guardrails",
+      "domain": "SECURITY",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "STAGED_RESOURCE",
+      "fallbackEngineId": "core.governance"
+    },
+    {
+      "id": "reasoning.ollama",
+      "label": "Local Model Runtime",
+      "domain": "REASONING",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 8,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "core.governance"
+    },
+    {
+      "id": "browser.playwright",
+      "label": "Native Browser Automation",
+      "domain": "RESEARCH",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "STAGED_RESOURCE",
+      "fallbackEngineId": "internet.native"
+    },
+    {
+      "id": "spatial.babylon",
+      "label": "Babylon Spatial Showroom",
+      "domain": "SPATIAL",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "titan.stack",
+      "label": "Titan Stack Coordinator",
+      "domain": "TITAN_STACK",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "spatial.godot",
+      "label": "Titan Stack — Godot Interactive Runtime",
+      "domain": "TITAN_STACK",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 8,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "spatial.babylon"
+    },
+    {
+      "id": "spatial.open3d",
+      "label": "Open3D Spatial Augmentation",
+      "domain": "SPATIAL",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 8,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "spatial.babylon"
+    },
+    {
+      "id": "spatial.dimos",
+      "label": "DIMOS Device and Scene Runtime",
+      "domain": "SPATIAL",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "linux"],
+      "minimumMemoryGb": 8,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "spatial.babylon"
+    },
+    {
+      "id": "spatial.gods-eye",
+      "label": "God's Eye Real-Earth Evidence Globe (keyless 2-D canvas)",
+      "domain": "SPATIAL",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "sources": [
+        { "repository": "https://github.com/bilawalsidhu/gods-eye-view", "revision": "880a672b5e16ad3e41d318801d3a5203f9201923" }
+      ],
+      "license": "MIT (code); real-Earth render surface — complementary to spatial.godot (synthetic worlds)",
+      "fallbackEngineId": "spatial.babylon"
+    },
+    {
+      "id": "titan.blender",
+      "label": "Titan Stack — Blender Production",
+      "domain": "TITAN_STACK",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 16,
+      "requiresGpu": true,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "spatial.babylon"
+    },
+    {
+      "id": "video.sovereign",
+      "label": "Solomon Sovereign Video Engine",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "video.ltx",
+      "label": "LTX-Video Open-Weights Adapter",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 8,
+      "requiresGpu": true,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "sources": [
+        { "repository": "https://github.com/Lightricks/LTX-Video", "revision": "4b2d053057623ddd4d0a1d3e9cd28890e9ef487f" },
+        { "repository": "https://github.com/Comfy-Org/ComfyUI", "revision": "6e36e12970952bca210387c99b941c0bc5390b6f" },
+        { "repository": "https://github.com/city96/ComfyUI-GGUF", "revision": "6ea2651e7df66d7585f6ffee804b20e92fb38b8a" }
+      ],
+      "profiles": [
+        { "id": "ltx-video-2b-quantized", "tier": "PREVIEW", "minimumMemoryGb": 8, "defaultDelivery": "4K_WITH_1080P_FALLBACK", "truthfulQualityLabel": "UPSCALED_RESOLUTION_ONLY" },
+        { "id": "ltx-video-2b-distilled", "tier": "BALANCED", "minimumMemoryGb": 32 },
+        { "id": "ltx-video", "tier": "FINAL", "minimumMemoryGb": 64, "minimumGpuMemoryGb": 32 }
+      ],
+      "fallbackEngineId": "video.sovereign"
+    },
+    {
+      "id": "video.wan-vace",
+      "label": "Wan2.1 VACE Controlled Video Adapter",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["win32", "linux"],
+      "minimumMemoryGb": 16,
+      "requiresGpu": true,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "sources": [
+        { "repository": "https://github.com/Wan-Video/Wan2.1", "revision": "9737cba9c1c3c4d04b33fcad41c111989865d315" }
+      ],
+      "profiles": [
+        { "id": "wan-vace-1.3b", "tier": "BALANCED", "minimumGpuMemoryGb": 8 },
+        { "id": "wan-vace-14b", "tier": "FINAL", "minimumGpuMemoryGb": 16 }
+      ],
+      "fallbackEngineId": "video.ltx"
+    },
+    {
+      "id": "video.cogvideox",
+      "label": "CogVideoX-Fun Open-Weights Adapter",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["win32", "linux"],
+      "minimumMemoryGb": 24,
+      "requiresGpu": true,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "video.ltx"
+    },
+    {
+      "id": "video.animatediff-controlnet",
+      "label": "AnimateDiff and ControlNet Video Adapter",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 16,
+      "requiresGpu": true,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "video.ltx"
+    },
+    {
+      "id": "intelligence.openaleph",
+      "label": "OpenAleph Investigative Data and Entity Graph",
+      "domain": "INTELLIGENCE",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 8,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "core.evidence"
+    },
+    {
+      "id": "intelligence.gods-eye",
+      "label": "God's Eye Geospatial Intelligence",
+      "domain": "INTELLIGENCE",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "sources": [
+        { "repository": "https://github.com/bilawalsidhu/gods-eye-view", "revision": "880a672b5e16ad3e41d318801d3a5203f9201923" }
+      ],
+      "license": "MIT (code); bundled data retains third-party terms — output boundary enforced by gods-eye-provider.ts",
+      "fallbackEngineId": "internet.native"
+    },
+    {
+      "id": "titan.ffmpeg",
+      "label": "Titan FFmpeg Media Pipeline",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "titan.comfyui",
+      "label": "Titan Diffusion Graph Runtime",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 16,
+      "requiresGpu": true,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "titan.blender"
+    },
+    {
+      "id": "animation.opentoonz",
+      "label": "OpenToonz 2-D Animation (game-art sprites)",
+      "domain": "MEDIA",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "fabrication.openscad",
+      "label": "OpenSCAD Fabrication",
+      "domain": "FABRICATION",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 4,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "fabrication.manifold"
+    },
+    {
+      "id": "fabrication.manifold",
+      "label": "Manifold CSG (manifold-3d WASM, in-process)",
+      "domain": "FABRICATION",
+      "ownership": "SOLOMON_CORE",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": null
+    },
+    {
+      "id": "fabrication.freecad",
+      "label": "FreeCAD Engineering",
+      "domain": "FABRICATION",
+      "ownership": "SOLOMON_MANAGED",
+      "required": false,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 8,
+      "installKind": "MANAGED_HOST_RUNTIME",
+      "fallbackEngineId": "fabrication.openscad"
+    },
+    {
+      "id": "device.native-control",
+      "label": "Native Device Orchestration",
+      "domain": "DEVICE",
+      "ownership": "SOLOMON_CORE",
+      "required": true,
+      "platforms": ["darwin", "win32", "linux"],
+      "minimumMemoryGb": 2,
+      "installKind": "BUNDLED",
+      "fallbackEngineId": null
+    }
+  ]
+}

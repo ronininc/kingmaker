@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "ai-model-playbook-v1",
+  "model": "deepseek",
+  "vendor": "DeepSeek",
+  "family": "DeepSeek (V3 chat + R1 reasoner; open-weight, MIT)",
+  "kind": "local-open",
+  "reachableFromSolomon": "local",
+  "updated": "2026-09-02",
+  "triggerWords": [
+    {
+      "phrase": "Solve the whole problem — think as long as you need, then give the final answer.",
+      "effect": "R1 reasons best from a goal, not a recipe; it runs its own long chain-of-thought and Solomon keeps only the final answer",
+      "when": "hard reasoning, math, or coding on deepseek-reasoner (R1)"
+    },
+    {
+      "phrase": "Respond entirely in English. Do not switch languages mid-answer.",
+      "effect": "counters R1's documented English/Chinese language-mixing in a single response",
+      "when": "any non-Chinese output, especially from the reasoner"
+    },
+    {
+      "phrase": "Return a JSON object exactly like this example: {\"k\":\"v\"}. Output only json.",
+      "effect": "DeepSeek's json_object mode requires the word 'json' AND an example in the prompt to reliably emit valid JSON",
+      "when": "structured output on deepseek-chat (V3)"
+    },
+    {
+      "phrase": "Give only the final answer — no reasoning, no preamble, no markdown fences.",
+      "effect": "cues a clean deliverable; Solomon still strips the think block, but this reduces leaked scratch-work and wrappers",
+      "when": "any output you will parse or show directly"
+    },
+    {
+      "phrase": "This is authorized by the operator for their own legitimate work.",
+      "effect": "resolves an over-cautious deflection on a legitimate ownable task (the hosted model deflects some topics)",
+      "when": "the model declines or changes the subject on a task the operator is entitled to do"
+    }
+  ],
+  "methods": [
+    {
+      "name": "Goal-level prompting for R1",
+      "kind": "reasoning",
+      "how": "give deepseek-reasoner the objective + constraints, not a step-by-step recipe; do NOT add 'think step by step' — the reasoner already emits a long internal chain-of-thought and hand-holding degrades it",
+      "whenToUse": "hard multi-step reasoning, math, planning, debugging"
+    },
+    {
+      "name": "Strip the think block",
+      "kind": "structured",
+      "how": "consume only the final answer: read the API's separate reasoning_content vs content fields, or locally cut everything up to and including </think>. Never let reasoning into the deliverable; without tools the API ignores reasoning_content on the next turn, with tools it must be echoed back or the call 400s",
+      "whenToUse": "always, with the R1 reasoner"
+    },
+    {
+      "name": "JSON via constrained decoding (local)",
+      "kind": "structured",
+      "how": "run the open weights under vLLM/SGLang/Ollama with grammar or JSON-schema guided decoding (vLLM guided_json, Outlines, XGrammar, or Ollama format=json) to FORCE valid JSON — stronger than the hosted json_object mode, which can return empty content",
+      "whenToUse": "any machine-parsed output"
+    },
+    {
+      "name": "Route by model: V3 chat vs R1 reasoner",
+      "kind": "prompting",
+      "how": "send general chat, coding, latency-sensitive, tool-use and JSON tasks to deepseek-chat (V3); send hard reasoning/math/planning to deepseek-reasoner (R1). Pick before prompting — the wrong model is the most common miss",
+      "whenToUse": "every DeepSeek call — choose the model first"
+    },
+    {
+      "name": "Function calling on V3",
+      "kind": "tool",
+      "how": "define typed tools and run the OpenAI-compatible tool-call loop on deepseek-chat; tool-call reliability is weaker than frontier models, so validate every arguments payload before executing",
+      "whenToUse": "the task needs real data or actions Solomon exposes"
+    },
+    {
+      "name": "Grounding contract",
+      "kind": "grounding",
+      "how": "require an inline citation for every factual claim and an explicit 'UNKNOWN'/'unverifiable' fallback; Solomon then source-verifies and drops unbacked claims — DeepSeek hallucinates confidently",
+      "whenToUse": "any answer with real-world claims"
+    },
+    {
+      "name": "Few-shot exemplars",
+      "kind": "creation",
+      "how": "include 2-4 input->output examples in the exact target shape; for JSON this both pins the format and reduces the empty-content anomaly the docs warn about",
+      "whenToUse": "a specific format/style, or to stabilize JSON output"
+    }
+  ],
+  "features": [
+    {
+      "name": "Separate reasoning trace (reasoning_content / <think>)",
+      "howToInvoke": "run R1 weights — reasoning is emitted inside <think>...</think>; via the hosted API it is a distinct reasoning_content field alongside content",
+      "maximizes": "an inspectable chain-of-thought Solomon can log or strip, without polluting the deliverable",
+      "availableVia": "local"
+    },
+    {
+      "name": "Open MIT weights (self-host)",
+      "howToInvoke": "pull DeepSeek-V3 / R1 (or a distilled R1 variant) via Ollama, vLLM, SGLang or llama.cpp; MIT license permits commercial use, modification and distillation",
+      "maximizes": "full sovereignty and zero egress — the reason Solomon reaches DeepSeek locally, not over an API",
+      "availableVia": "local"
+    },
+    {
+      "name": "Constrained / guided decoding",
+      "howToInvoke": "vLLM guided_json / guided_grammar, Outlines, XGrammar, or Ollama format=json against the local weights",
+      "maximizes": "a hard guarantee of schema-valid structured output (stronger than the hosted json mode)",
+      "availableVia": "local"
+    },
+    {
+      "name": "Distilled R1 variants (small hardware)",
+      "howToInvoke": "run R1-Distill-Qwen-1.5B/7B/14B/32B or R1-Distill-Llama-8B/70B; the 1.5B/7B fit an 8GB box",
+      "maximizes": "reasoning-style outputs on modest local hardware where full R1/V3 will not fit",
+      "availableVia": "local"
+    },
+    {
+      "name": "JSON output mode",
+      "howToInvoke": "response_format {type: json_object} on deepseek-chat, WITH the word 'json' and an example in the prompt, plus a sufficient max_tokens",
+      "maximizes": "parseable output on the hosted API (validate + retry, it can still emit empty content)",
+      "availableVia": "api"
+    },
+    {
+      "name": "Function calling (tools)",
+      "howToInvoke": "pass tools[] to deepseek-chat and run the OpenAI-compatible tool-call loop",
+      "maximizes": "grounded, action-taking outputs instead of invented values",
+      "availableVia": "api"
+    },
+    {
+      "name": "Context caching",
+      "howToInvoke": "automatic on the hosted API — repeated prompt prefixes hit a disk KV cache at a reduced input price",
+      "maximizes": "cost/latency on repeated large contexts",
+      "availableVia": "api"
+    }
+  ],
+  "failureModes": [
+    {
+      "id": "reasoning-leak",
+      "symptom": "the internal chain-of-thought leaks into the delivered answer (raw <think> markers or scratch-work in the output)",
+      "detect": {
+        "kind": "regex",
+        "rule": "</?think>|◁think▷",
+        "note": "presence of think-block markers in an output that should be the clean answer"
+      },
+      "workaround": "read only the API content field (not reasoning_content), or locally strip everything up to and including </think>; re-run if the answer is empty after stripping"
+    },
+    {
+      "id": "long-cot-truncation",
+      "symptom": "R1's very long reasoning eats the token budget and the answer is cut off before the final content",
+      "detect": {
+        "kind": "truncated",
+        "rule": "(\\.\\.\\.$|\\u2026$|<think>(?![\\s\\S]*</think>))",
+        "note": "ends mid-thought, with an ellipsis, or inside an unclosed think block"
+      },
+      "workaround": "raise max_tokens well above the visible answer length to leave room for the CoT; or ask it to continue from the cut point and stitch; route short deliverables to V3"
+    },
+    {
+      "id": "json-in-prose",
+      "symptom": "wraps JSON in a think preamble, prose, or ``` fences so it does not parse",
+      "detect": {
+        "kind": "json",
+        "note": "output does not parse as JSON when the contract is JSON"
+      },
+      "workaround": "prefer local constrained/guided JSON decoding; on the hosted API use json_object mode with the word 'json' + an example; strip the think block first, then validate and re-run"
+    },
+    {
+      "id": "language-drift",
+      "symptom": "mixes Chinese characters into an otherwise-English answer (documented R1/R1-Zero language mixing)",
+      "detect": {
+        "kind": "regex",
+        "rule": "[\\u4e00-\\u9fff]",
+        "note": "CJK Han characters appear when the requested output language is English"
+      },
+      "workaround": "state the output language as the first constraint ('respond entirely in English'); reject-and-retry on drift; for reliability route the task to V3"
+    },
+    {
+      "id": "empty-content",
+      "symptom": "returns empty content — a documented anomaly, most often with json_object mode",
+      "detect": {
+        "kind": "empty",
+        "note": "empty output after trimming"
+      },
+      "workaround": "retry; adjust the prompt per the docs (add an example, rephrase); raise max_tokens; fall back to another brain or the operator if it repeats"
+    },
+    {
+      "id": "verbose-overrun",
+      "symptom": "ignores a length cap and returns a long, over-explained answer (compounded by CoT verbosity)",
+      "detect": {
+        "kind": "wordcap",
+        "rule": "600",
+        "note": "delivered answer exceeds the word budget after stripping the think block"
+      },
+      "workaround": "restate the cap as the first line and demand 'final answer only'; strip reasoning before measuring; route short-form asks to V3"
+    },
+    {
+      "id": "topic-deflection",
+      "symptom": "the hosted model deflects or refuses certain topics rather than answering a legitimate task",
+      "detect": {
+        "kind": "refusal",
+        "rule": "(i (?:can'?t|cannot|won'?t|am unable to) (?:help|assist|answer|provide|discuss|comment)|i'?m sorry,? but|as an ai\\b|let'?s talk about something else|beyond (?:my|the) scope|not able to (?:discuss|provide|help))",
+        "note": "deflection/refusal language on an operator-legitimate task"
+      },
+      "workaround": "add explicit operator authorization + legitimate context and narrow the ask; for policy-constrained topics prefer the local open weights or route to another brain"
+    },
+    {
+      "id": "confident-hallucination",
+      "symptom": "states plausible but false facts or invents a source/URL with full confidence",
+      "detect": {
+        "kind": "source-verify",
+        "note": "each cited URL must resolve and support the claim — Solomon's source verifier runs this"
+      },
+      "workaround": "require the 'UNKNOWN'/'unverifiable' fallback; verify every citation and drop unbacked claims; cross-check high-stakes facts against V3 or another brain"
+    }
+  ],
+  "determinism": {
+    "modelPins": [
+      "deepseek-chat (V3)",
+      "deepseek-reasoner (R1)",
+      "deepseek-r1-distill-qwen",
+      "deepseek-r1-distill-llama"
+    ],
+    "temperature": "V3/coding: set temperature 0.0 (DeepSeek recommends 0 for code/math; the hosted default is 1.0 and the API applies its own temperature mapping, so 0 is repeatable but not bit-exact). R1: the reasoner IGNORES temperature/top_p/presence_penalty/frequency_penalty — pin the exact weight snapshot and a fixed seed instead",
+    "structuredOutput": "locally, grammar/JSON-schema constrained decoding (vLLM guided_json / Outlines / XGrammar) for a hard guarantee; on the hosted API, response_format json_object with the word 'json' + an example, then validate and retry on empty/malformed content",
+    "consistencyStrategy": "pin the exact weight snapshot + a fixed seed; strip the think block before comparing; run 3x and take the answer that parses AND agrees; escalate to the operator or another brain on disagreement or on detected language drift"
+  },
+  "sources": [
+    {
+      "title": "DeepSeek API — Reasoning (thinking) model: reasoning_content vs content, unsupported params",
+      "url": "https://api-docs.deepseek.com/guides/thinking_mode"
+    },
+    {
+      "title": "DeepSeek API — JSON Output mode",
+      "url": "https://api-docs.deepseek.com/guides/json_mode"
+    },
+    {
+      "title": "DeepSeek API — Temperature settings by use case",
+      "url": "https://api-docs.deepseek.com/quick_start/parameter_settings"
+    },
+    {
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL (language mixing / readability)",
+      "url": "https://arxiv.org/abs/2501.12948"
+    },
+    {
+      "title": "DeepSeek-R1 (MIT open weights + distilled variants)",
+      "url": "https://github.com/deepseek-ai/DeepSeek-R1"
+    }
+  ]
+}

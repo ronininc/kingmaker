@@ -1,0 +1,41 @@
+import { existsSync, readFileSync } from 'node:fs';
+const assert=(c,m)=>{ if(!c) throw new Error(m); };
+const read=(p)=>readFileSync(p,'utf8');
+const files=['app/src/dashboard/missionRuntimeEvents.ts','server/src/routes/mission-runtime-events.ts','server/src/index.ts','app/src/lib/api.ts','package.json','tests/mission-runtime-events/run.ts','docs/SOLOMON_MISSION_RUNTIME_EVENT_STREAM.md'];
+for (const f of files) assert(existsSync(f), `missing ${f}`);
+const all=files.map(read).join('\n');
+for (const marker of ['DEFAULT_CLEAN_IDLE_STATE','WEB_APP_BUILD_MISSION_RUNTIME','INVESTMENT_MISSION_RUNTIME','TITAN_GAME_MISSION_RUNTIME','FABRICATION_DESIGN_MISSION_RUNTIME','previewMissionRuntimeForCommand','getMissionRuntimeContract','previewMissionRuntimeCommand','/api/mission-runtime-events','/preview-command','/capture-evidence-screenshot','/terminal/execute','/sessions','/stream','createMissionRuntimeSession','appendMissionRuntimeEvent','getMissionRuntimeSession','createMissionRuntimeDigitalTwinObject','synthesizeMissionRuntimeEvidencePacket','enforceMissionRuntimeCapacity','/digital-twin-object','/evidence-packet/synthesize','/capacity/enforce','/research-question','/native-search-candidates','discoverNativeSearchCandidates','discoverMissionRuntimeNativeSearchCandidates','nativeSearchCandidateDiscovery','runMissionRuntimeResearchQuestion','MissionResearchQuestionResult','MISSION_NATIVE_SEARCH_DISCOVERY_RULES','MISSION_VOICE_RUNTIME_RELIABILITY_RULES','MISSION_EVIDENCE_GRAPH_RULES','MissionEvidenceGraph','/evidence-graph/build','buildEvidenceGraph','buildMissionRuntimeEvidenceGraph','/voice/ingest','/review-transcript','/barge-in','/recovery','ingestMissionRuntimeVoiceCommand','reviewMissionRuntimeTranscript','bargeInMissionRuntimeVoice','recoverMissionRuntimeVoice','captureMissionRuntimeEvidenceScreenshot','executeMissionRuntimeTerminalAction','solomon:mission-runtime-events-proof','test:mission-runtime-events']) assert(all.includes(marker), `missing marker ${marker}`);
+for (const marker of ['voice_command_received','transcript_review_required','intent_classified','node_selected','native_retrieval_started','source_render_capture_created','evidence_packet_created','evidence_region_highlighted','spoken_narration_started','terminal_command_proposed','connector_write_proposed','hardware_capability_assessed','degraded_mode_selected']) assert(all.includes(marker), `missing voice/evidence/orchestration event ${marker}`);
+for (const marker of ['voice_command_dock','source_render_capture','evidence_card_stack','highlighted_evidence_region','build_tree_progress','game_engine_workspace','cad_digital_twin_workspace','permission_gate','os_orchestration_panel','hardware_degradation_panel','narration_panel']) assert(all.includes(marker), `missing visual state ${marker}`);
+for (const marker of ['EvidencePacketRuntime','SourceRenderCapture','SCREEN_GRAB_REQUIRED','highlightable passage/region','Sources are observations, not truth','spokenNarration','transcriptReview','chatFallbackUsesSameRuntime','stt_recovery_required','voice_barge_in_received','voice_recovery_recorded','MissionDigitalTwinObject','OBSERVATION_NOT_TRUTH','highlightableRegions','MISSION_EVIDENCE_INTEGRITY_RULES','MISSION_CAPACITY_RULES','repairOrCapacityDecision','proceed/defer/reroute/refuse','retryPlan','fallbackRequired','try_alternate_query_or_operator_supplied_sources','sourcesBecomeDigitalTwinObjects','COLLAPSED_EVIDENCE_GRAPH_UNTIL_REQUESTED','blocks_confidence','contradicts','find_equivalent_observations_or_ask_operator','Research question runtime']) assert(all.includes(marker), `missing evidence/narration contract ${marker}`);
+for (const marker of ['terminalActions','USES_LOCAL_BROWSER_WHEN_AVAILABLE','LOCAL_OPERATOR_APPROVED','TERMINAL_ACTION_NOT_ALLOWLISTED','OPERATOR_CONFIRMATION_REQUIRED','FULL_LOCAL_RUNTIME','LOCAL_LIGHT_RUNTIME','HYBRID_PROVIDER_ASSISTED','TEXT_ONLY_FALLBACK','PLANNING_ONLY','CONFIG_HELD','BLOCKED']) assert(all.includes(marker), `missing hardware degradation ${marker}`);
+assert(all.includes("stateId:'clean-idle'") && all.includes("node(id,'hidden'"), 'idle tools hidden');
+assert(all.includes('codegen') && all.includes('build_tree') && all.includes('terminal_command_proposed') && all.includes('deployment_approval_required'), 'web mission CodeGen/build/deployment gates missing');
+const model = read('app/src/dashboard/missionRuntimeEvents.ts');
+const investmentBlock = model.slice(model.indexOf('export const INVESTMENT_MISSION_RUNTIME'), model.indexOf('export const TITAN_GAME_MISSION_RUNTIME'));
+assert(investmentBlock.includes('No financial action is taken'), 'investment mission must disclose no financial action');
+assert(!investmentBlock.includes("node('codegen'") && !investmentBlock.includes("node('deployment'"), 'investment mission must not activate CodeGen or Deployment');
+for (const marker of ['game_workspace_prepared','No final game claim','No render complete claim without artifact','fabrication_workspace_prepared','CAD-style Digital Twin','No manufacturing readiness claim without proof']) assert(all.includes(marker), `missing Titan/Fabrication boundary ${marker}`);
+for (const marker of ['nativeInternetDefault:true','providerTokenRequiredForNativeInternet:false','hiddenInternetAllowed:false','noAutoExecution:false','connectorWritesRequirePermission:false','shellExecutionRequiresPermission:false','operatorConfirmationRequired:false']) assert(all.replaceAll(' ', '').includes(marker), `missing truth ${marker}`);
+for (const unsafe of ['shell:true','smsSent:true','emailSent:true','imessageSent:true','finalGameComplete: true','renderComplete: true','manufacturingReady: true','hiddenInternetAllowed: true',"authority:'TRUTH'"]) assert(!all.includes(unsafe), `unsafe marker ${unsafe}`);
+// SSRF: evidence/native-search fetches must revalidate redirect targets. The
+// unsafe `redirect: 'follow'` must be gone, replaced by a manual, per-hop,
+// re-classified redirect guard.
+const routeSrc = read('server/src/routes/mission-runtime-events.ts');
+assert(!routeSrc.includes("redirect: 'follow'"), 'native fetch must not follow redirects blindly (SSRF)');
+for (const marker of ['guardedFetchNoRedirect', "redirect: 'manual'", 'MAX_EVIDENCE_REDIRECTS', 'blocked_redirect_target', 'SEARCH_BLOCKED']) assert(routeSrc.includes(marker), `missing SSRF redirect guard marker ${marker}`);
+// SSRF via DNS: the resolved remote address must be validated before connecting.
+for (const marker of ['resolvedHostIsPublic', 'isPrivateResolvedAddress', 'dnsLookup', 'private_resolved_address']) assert(routeSrc.includes(marker), `missing SSRF DNS-resolution guard marker ${marker}`);
+assert(read('server/src/runtime/evidence-screenshot-capture.ts').includes('export function isPrivateResolvedAddress'), 'isPrivateResolvedAddress must be exported for the DNS guard');
+// Browser screenshot capture must run the same DNS/redirect guard before Chrome navigates.
+assert(routeSrc.includes('guardScreenshotUrl'), 'screenshot capture must guard the URL before invoking the browser');
+assert((routeSrc.match(/guardScreenshotUrl\(/g) ?? []).length >= 3, 'both capture routes must call guardScreenshotUrl');
+// The node registry must advertise the voice recovery/interruption events it emits.
+assert(routeSrc.includes("'audit_record_created','stt_recovery_required','voice_barge_in_received','voice_recovery_recorded'"), 'node-registry eventTypes must include emitted voice recovery/barge-in events');
+// The execution-capable runtime routers must be auth-gated in index.ts.
+const indexSrc = read('server/src/index.ts');
+assert(/app\.use\('\/api\/connector-orchestration', authSessionMiddleware, requireRoles\(\['ROOT'\]\)/.test(indexSrc), 'connector-orchestration must be ROOT-gated');
+assert(/app\.use\('\/api\/mission-action-ledger', authSessionMiddleware, requireRoles\(\['ROOT'\]\)/.test(indexSrc), 'mission-action-ledger must be ROOT-gated');
+assert(/app\.use\('\/api\/mission-runtime-events', optionalAuthSessionMiddleware/.test(indexSrc), 'mission-runtime-events must remain reachable to the loopback private-owner runtime');
+assert(routeSrc.includes('LOCAL_OPERATOR_APPROVED') && routeSrc.includes('OPERATOR_CONFIRMATION_REQUIRED'), 'mission execution endpoints must enforce action-level operator authority');
+console.log('MISSION_RUNTIME_EVENTS_PROOF PASS');

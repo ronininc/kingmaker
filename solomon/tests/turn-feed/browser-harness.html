@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>feed check</title>
+<body style="background:#0a0e18;color:#c0caf5;font:13px ui-monospace,Menlo,monospace">
+<h3 id="state">connecting</h3><div id="rows"></div>
+<script>
+const es = new EventSource('/api/conversation/feed/browserdemo?tenantId=primary');
+es.addEventListener('open', () => document.getElementById('state').textContent = 'live');
+es.addEventListener('turn', (ev) => {
+  const e = JSON.parse(ev.data);
+  const d = document.createElement('div');
+  d.className = 'row';
+  d.textContent = `${e.at.slice(11,19)} | ${e.phase} | ${e.engine||'-'} | ${e.detail.slice(0,60)}`;
+  document.getElementById('rows').appendChild(d);
+});
+es.addEventListener('error', () => document.getElementById('state').textContent = 'offline');
+</script></body>

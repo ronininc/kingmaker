@@ -1,17 +1,17 @@
 // OWNER-VOICE AUTHORITY PROOF — real models, real authority, nothing faked between the mic and the broker.
 //
 //   audio      Apple `say` voices stand in for people (no human is recorded): Daniel = the owner, Karen =
-//              someone else, the default `say` voice = Kingmaker itself (the voice it speaks with).
+//              someone else, the default `say` voice = Solomon itself (the voice Sol Ghost speaks with).
 //   Sol Ghost  its real pipeline: segmenter (speechMs), whisper.cpp via stdin, the CAM++ sidecar from
 //              Solomon.app, the utterance handler (wake state), the mint for the exact text sent.
-//   engine     its real owner-voice modules (desktop/owner-voice/*: guided enrollment, the sealed store, the
+//   Solomon    its real owner-voice modules (desktop/owner-voice/*: guided enrollment, the sealed store, the
 //              gate, solvox2) sealed by Sol Ghost's Keychain sealer in a THROWAWAY Keychain item (deleted at
 //              the end), and its real authority: resolveTurnPrincipal → PrincipalVerifier (rule a) → the turn
 //              interceptor → the ActionBroker, on a scratch SQLite. Not the HTTP route itself.
 //
 // Run:   npm run proof:owner-voice
-//        (= node --experimental-sqlite with tsx from the engine source checkout's server/node_modules)
-// Needs: an engine source checkout (KINGMAKER_ENGINE_SRC) and Solomon.app's voice runtime. Absent → exit 2 (SKIP,
+//        (= node --experimental-sqlite ../TSS/server/node_modules/tsx/dist/cli.mjs test/owner-voice.proof.mjs)
+// Needs: a TSS checkout (SOL_GHOST_TSS, default ../TSS) and Solomon.app's voice runtime. Absent → exit 2 (SKIP,
 // never a PASS). Exit 0 only when every check holds.
 
 import { randomBytes } from 'node:crypto';
@@ -25,10 +25,9 @@ import { embedUtterance, learnSelfPrint, newUtteranceId, openOwnerVoice, ownerVo
 import { resolvePaths } from '../lib/paths.mjs';
 import { turnHeaders, turnWire } from '../lib/session.mjs';
 import { createSegmenter, createUtteranceHandler, createWakeState, transcribe } from '../lib/voice.mjs';
-import { forkLayout } from '../lib/fork.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ENGINE_SRC = (process.env.KINGMAKER_ENGINE_SRC ? resolve(process.env.KINGMAKER_ENGINE_SRC) : forkLayout().root);
+const TSS = resolve(process.env.SOL_GHOST_TSS || join(HERE, '..', '..', 'TSS'));
 const OWNER = process.env.SOL_GHOST_PROOF_OWNER_VOICE || 'Daniel';
 const OTHER = process.env.SOL_GHOST_PROOF_OTHER_VOICE || 'Karen';
 const T = 'primary';
@@ -38,7 +37,7 @@ const state = mkdtempSync(join(tmpdir(), 'sol-ghost-proof-'));
 const blankState = mkdtempSync(join(tmpdir(), 'sol-ghost-proof-blank-'));
 const paths = resolvePaths({ ...process.env, SOL_GHOST_HOME: state });
 function skip(reason) { console.log(`SKIP owner-voice proof: ${reason}`); process.exit(2); }
-if (!existsSync(join(ENGINE_SRC, 'desktop', 'owner-voice', 'install.mjs'))) skip(`no engine source checkout at ${ENGINE_SRC}`);
+if (!existsSync(join(TSS, 'desktop', 'owner-voice', 'install.mjs'))) skip(`no TSS checkout at ${TSS}`);
 for (const p of [paths.voice.whisper, paths.voice.sttModel, paths.voice.speaker, paths.voice.speakerModel]) if (!existsSync(p)) skip(`missing ${p}`);
 
 const results = [];
@@ -49,19 +48,19 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  — ${detail}` : ''}`);
 }
 
-// ── the engine's authority spine on a scratch database ──────────────────────────
+// ── Solomon's authority spine on a scratch database ─────────────────────────────
 process.env.NODE_ENV = 'test';
 const KEY = randomBytes(32).toString('hex');
 process.env.SOLOMON_VOICE_ATTESTATION_KEY = KEY; // this launch's key, as Sol Ghost hands it to the backend
 process.env.SOLOMON_DESKTOP_CONTROL_NONCE = randomBytes(32).toString('hex');
-const setup = await import(`${ENGINE_SRC}/tests/meta-governance/setup.ts`);
+const setup = await import(`${TSS}/tests/meta-governance/setup.ts`);
 setup.initMetaGovernanceTestRuntime('sol-ghost-owner-voice-proof-');
 await setup.bootstrapMetaGovernanceStorage();
-const C = await import(`${ENGINE_SRC}/server/src/runtime/control-surface/contracts.ts`);
-const { registerAuthoritySpine } = await import(`${ENGINE_SRC}/server/src/runtime/control-surface/authority/register.ts`);
-const { fixtureDescriptor } = await import(`${ENGINE_SRC}/server/src/runtime/control-surface/authority/effect-model.ts`);
-const { resolveTurnPrincipal } = await import(`${ENGINE_SRC}/server/src/runtime/control-surface/integration/principal.ts`);
-const { createTurnInterceptor } = await import(`${ENGINE_SRC}/server/src/runtime/control-surface/integration/interceptor.ts`);
+const C = await import(`${TSS}/server/src/runtime/control-surface/contracts.ts`);
+const { registerAuthoritySpine } = await import(`${TSS}/server/src/runtime/control-surface/authority/register.ts`);
+const { fixtureDescriptor } = await import(`${TSS}/server/src/runtime/control-surface/authority/effect-model.ts`);
+const { resolveTurnPrincipal } = await import(`${TSS}/server/src/runtime/control-surface/integration/principal.ts`);
+const { createTurnInterceptor } = await import(`${TSS}/server/src/runtime/control-surface/integration/interceptor.ts`);
 const spine = registerAuthoritySpine({ env: process.env, startTimers: false });
 const interceptor = createTurnInterceptor();
 const runs = [];
@@ -93,9 +92,9 @@ async function serverTurn({ text, attestation, conversationId, voiceAuthority = 
 const service = `Sol Ghost Owner Voice (proof ${process.pid})`;
 const seal = createKeychainSafeStorage({ service });
 const ipc = createConsoleIpc();
-const owner = await openOwnerVoice({ paths, attestationKeyHex: KEY, ipcMain: ipc.ipcMain, isAuthoritativeSender: ipc.isAuthoritativeSender, modulesDir: join(ENGINE_SRC, 'desktop'), safeStorage: seal, log: () => {} });
+const owner = await openOwnerVoice({ paths, attestationKeyHex: KEY, ipcMain: ipc.ipcMain, isAuthoritativeSender: ipc.isAuthoritativeSender, modulesDir: join(TSS, 'desktop'), safeStorage: seal, log: () => {} });
 const blankSeal = createKeychainSafeStorage({ service: `${service} blank` });
-const blank = await openOwnerVoice({ paths: { ...paths, state: blankState }, attestationKeyHex: KEY, modulesDir: join(ENGINE_SRC, 'desktop'), safeStorage: blankSeal });
+const blank = await openOwnerVoice({ paths: { ...paths, state: blankState }, attestationKeyHex: KEY, modulesDir: join(TSS, 'desktop'), safeStorage: blankSeal });
 const IPC = owner.modules.OWNER_VOICE_IPC;
 
 /** `say` audio → Sol Ghost's own segmenter (as the mic loop feeds it) → {samples, speechMs}. */
@@ -143,7 +142,7 @@ try {
   const warm = await owner.ov.supervisor.warm({ timeoutMs: 90_000 });
   check('speaker model (CAM++) loads from Solomon.app', warm.ok, JSON.stringify(warm));
   const self = await learnSelfPrint(owner.ov);
-  check("Kingmaker's own voice learned as the anti-print", self.ok, `${self.samples ?? 0} samples`);
+  check("Solomon's own voice learned as the anti-print", self.ok, `${self.samples ?? 0} samples`);
   let prompt = null;
   const enrolled = await runEnrollment({
     ov: owner.ov, ipc, channels: IPC,
@@ -152,7 +151,7 @@ try {
     embed: (samples) => embedUtterance(owner.ov, samples, { timeoutMs: 20_000 }),
     out: (line) => console.log(line),
   });
-  check(`owner (${OWNER}) enrolled through the engine's guided enrollment`, enrolled.ok, JSON.stringify({ samples: enrolled.sampleCount, mean: enrolled.meanPairwise, min: enrolled.minPairwise, reason: enrolled.reason }));
+  check(`owner (${OWNER}) enrolled through Solomon's guided enrollment`, enrolled.ok, JSON.stringify({ samples: enrolled.sampleCount, mean: enrolled.meanPairwise, min: enrolled.minPairwise, reason: enrolled.reason }));
   check('the print is sealed with the Keychain key (sgv1, not JSON)', (await import('node:fs')).readFileSync(join(state, 'owner-voice', 'owner.sealed')).subarray(0, 4).toString() === 'sgv1');
 
   const wake = createWakeState({ idleMs: 600_000 });
@@ -160,7 +159,7 @@ try {
   // ── 5a. The wake phrase alone never approves: it is never even sent ───────────────
   const pWake = await propose('c-wake', 'wake');
   const w = await speak(owner.ov, wake, 'Ghost, wake up.', OWNER);
-  check('wake phrase alone (owner voice): nothing sent to the engine', w.step.action === 'wake' && w.sent === null, `action=${w.step.action}`);
+  check('wake phrase alone (owner voice): nothing sent to Solomon', w.step.action === 'wake' && w.sent === null, `action=${w.step.action}`);
   check('wake phrase alone: the proposal is still waiting', statusOf(pWake) === 'PENDING', statusOf(pWake));
 
   // ── 1. The owner's attested yes confirms ──────────────────────────────────────
@@ -191,16 +190,16 @@ try {
   check(`another speaker (${OTHER}): the gate says owner_mismatch`, other.decision?.reason === 'owner_mismatch', `similarity ${other.decision?.similarity} < ${other.decision?.threshold}`);
   check('another speaker: server keeps it unverified, nothing confirmed', t2b.principal.kind === 'unverified_voice' && statusOf(pOther) === 'PENDING', `${t2b.principal.kind}/${t2b.principal.reason}, ${statusOf(pOther)}`);
 
-  // ── 4. Kingmaker's own TTS echo cannot (the anti-print), nor the owner over Kingmaker ─
+  // ── 4. Solomon's own TTS echo cannot (the anti-print), nor the owner over Solomon ────
   const pEcho = await propose('c-echo', 'echo');
   const echo = await speak(owner.ov, wake, 'Yes, go ahead.', undefined);
   const t4 = await serverTurn({ text: echo.sent.text, attestation: echo.sent.attestation, conversationId: 'c-echo' });
-  check("Kingmaker's own voice: the gate says self_echo", echo.decision?.reason === 'self_echo', `self-similarity ${echo.decision?.selfSimilarity}, owner similarity ${echo.decision?.similarity}`);
-  check("Kingmaker's own voice: server keeps it unverified, nothing confirmed", t4.principal.kind === 'unverified_voice' && statusOf(pEcho) === 'PENDING', `${t4.principal.kind}/${t4.principal.reason}, ${statusOf(pEcho)}`);
+  check("Solomon's own voice: the gate says self_echo", echo.decision?.reason === 'self_echo', `self-similarity ${echo.decision?.selfSimilarity}, owner similarity ${echo.decision?.similarity}`);
+  check("Solomon's own voice: server keeps it unverified, nothing confirmed", t4.principal.kind === 'unverified_voice' && statusOf(pEcho) === 'PENDING', `${t4.principal.kind}/${t4.principal.reason}, ${statusOf(pEcho)}`);
   const pOver = await propose('c-over', 'over');
   const over = await speak(owner.ov, wake, 'Yes, go ahead.', OWNER, { overlap: true });
   const t4b = await serverTurn({ text: over.sent.text, attestation: over.sent.attestation, conversationId: 'c-over' });
-  check('owner speaking over Kingmaker: captured_during_narration, nothing confirmed', over.decision?.reason === 'captured_during_narration' && t4b.principal.kind === 'unverified_voice' && statusOf(pOver) === 'PENDING', `${over.decision?.reason} → ${t4b.principal.kind}/${t4b.principal.reason}, ${statusOf(pOver)}`);
+  check('owner speaking over Solomon: captured_during_narration, nothing confirmed', over.decision?.reason === 'captured_during_narration' && t4b.principal.kind === 'unverified_voice' && statusOf(pOver) === 'PENDING', `${over.decision?.reason} → ${t4b.principal.kind}/${t4b.principal.reason}, ${statusOf(pOver)}`);
 
   // ── 5b. Even attested as the owner, the wake phrase is not a yes ──────────────────
   const wakeTok = await (async () => {

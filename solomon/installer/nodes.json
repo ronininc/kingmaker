@@ -1,0 +1,599 @@
+{
+  "schema": "solomon.installer-nodes/v1",
+  "updated": "2026-09-29",
+  "note": "First-run node installer manifest. Every node is offered in its own pop-up (Install / Skip); nothing installs without that click. sha256 values were computed on 2026-09-28 from the copies the shipped voice runtime was built from (desktop/build/voice-runtime/checksums.json agrees); they have NOT been cross-checked against a publisher-signed list. \"PENDING\" = no checksum could be computed offline — the installer refuses to trust such a file silently and says so in that node's pop-up. Ollama models carry the sha256 of the model manifest served by registry.ollama.ai (fetched 2026-09-29; identical to the digests `ollama list` shows on the operator's Mac). Open-source programs (Ollama, Blender, Godot, OpenSCAD, FreeCAD) are pinned versions downloaded from the publisher's official release URL, checked against the publisher's own checksum file (checksumSource), and installed without admin rights into ~/Library/Application Support/Solomon/tools/<tool>/<version>/; a system install always wins. Options are ranked per device: exactly one Recommended, anything too large disabled with the reason. No keys, tokens or credentials belong in this file — keys are added only through the API-key handoff into the encrypted vault.",
+  "vars": {
+    "modelRoot": "SOLOMON_MODEL_ROOT or ~/.solomon/models — where the voice-runtime build (scripts/solomon-build-voice-runtime.mjs) reads models",
+    "upstreamRoot": "SOLOMON_UPSTREAM_ROOT or ~/.solomon/upstreams",
+    "voiceRuntime": "the packaged voice runtime (Contents/Resources/voice-runtime) or desktop/build/voice-runtime in dev",
+    "fluidModels": "SOLOMON_KOKORO_ANE_MODEL_ROOT or ~/.cache/fluidaudio/Models",
+    "scripts": "the runtime scripts directory",
+    "tmp": "an installer temp directory"
+  },
+  "nodes": [
+    {
+      "id": "voice",
+      "name": "Voice",
+      "bond": "voice",
+      "what": "Wake word, speech recognition (Whisper), Solomon's voice (Kokoro on the Neural Engine) and speaker recognition — all on this Mac, nothing streamed out.",
+      "licence": "MIT (whisper.cpp models, Silero VAD) · Apache-2.0 (sherpa-onnx wake + CAM++ speaker, Kokoro-82M)",
+      "source": "huggingface.co/ggerganov/whisper.cpp · huggingface.co/ggml-org/whisper-vad · github.com/k2-fsa/sherpa-onnx · huggingface.co/FluidInference/kokoro-82m-coreml",
+      "sizeBytes": 319245000,
+      "steps": [
+        {
+          "id": "whisper-base",
+          "kind": "download",
+          "label": "Whisper speech model (ggml-base, whisper-server)",
+          "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin",
+          "bytes": 147951465,
+          "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+          "licence": "MIT",
+          "dest": "${modelRoot}/whisper-cpp/ggml-base.bin",
+          "bundled": [
+            "${voiceRuntime}/models/stt/ggml-base.bin"
+          ]
+        },
+        {
+          "id": "silero-vad",
+          "kind": "download",
+          "label": "Voice-activity model (Silero v5.1.2)",
+          "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin",
+          "bytes": 885098,
+          "sha256": "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf",
+          "licence": "MIT",
+          "dest": "${modelRoot}/whisper-cpp/ggml-silero-v5.1.2.bin",
+          "bundled": [
+            "${voiceRuntime}/models/vad/ggml-silero-v5.1.2.bin"
+          ]
+        },
+        {
+          "id": "wake-kws",
+          "kind": "download",
+          "label": "Wake-word model (sherpa-onnx KWS zipformer gigaspeech 3.3M)",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2",
+          "bytes": 17626723,
+          "sha256": "f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a",
+          "licence": "Apache-2.0",
+          "dest": "${upstreamRoot}/models/kws-gigaspeech.tar.bz2",
+          "extract": {
+            "format": "tar.bz2",
+            "to": "${upstreamRoot}/models"
+          },
+          "bundled": [
+            "${voiceRuntime}/models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
+          ]
+        },
+        {
+          "id": "speaker-campplus",
+          "kind": "download",
+          "label": "Speaker model (3D-Speaker CAM++)",
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx",
+          "bytes": 28281164,
+          "sha256": "aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2",
+          "licence": "Apache-2.0",
+          "dest": "${modelRoot}/speaker-id/speaker-embedding-campplus-zh-en.onnx",
+          "bundled": [
+            "${voiceRuntime}/models/speaker-id/speaker-embedding-campplus-zh-en.onnx"
+          ]
+        },
+        {
+          "id": "kokoro-coreml",
+          "kind": "tool",
+          "label": "Kokoro-82M CoreML voice (FluidAudio, Neural Engine)",
+          "tool": "fluidaudiocli",
+          "args": [
+            "tts",
+            "Solomon online.",
+            "--output",
+            "${tmp}/kokoro-probe.wav"
+          ],
+          "bytes": 124500000,
+          "sha256": "PENDING",
+          "verification": "FluidAudio downloads the CoreML package from Hugging Face itself; no pinned per-file checksum exists offline. The pop-up says so and the step needs an explicit \"Install unverified\".",
+          "licence": "Apache-2.0",
+          "source": "https://huggingface.co/FluidInference/kokoro-82m-coreml",
+          "present": [
+            "${fluidModels}/kokoro-82m-coreml",
+            "${fluidModels}/kokoro"
+          ],
+          "bytesApprox": true
+        }
+      ]
+    },
+    {
+      "id": "brain",
+      "name": "Local brain",
+      "bond": "brain",
+      "what": "Solomon's on-device reasoning model, served by Ollama. If Ollama isn't on this Mac, Solomon downloads the official Ollama release and runs it without admin rights. Pick one or more models — the one best suited to this Mac is marked Recommended.",
+      "licence": "MIT (Ollama) · per model below",
+      "source": "github.com/ollama/ollama (v0.34.4) · registry.ollama.ai",
+      "sizeBytes": 682696074,
+      "steps": [
+        {
+          "id": "ollama-runtime",
+          "kind": "program",
+          "tool": "ollama",
+          "label": "Ollama runtime",
+          "version": "0.34.4",
+          "url": "https://github.com/ollama/ollama/releases/download/v0.34.4/ollama-darwin.tgz",
+          "bytes": 160042307,
+          "sha256": "e9c8fddaab5f48f47f2c4ae3d23d0732f5182417125353faeed2188e34a22799",
+          "checksumSource": "https://github.com/ollama/ollama/releases/download/v0.34.4/sha256sum.txt",
+          "format": "tgz",
+          "binaryName": "ollama",
+          "licence": "MIT",
+          "onlyIfChoiceKind": "ollama-model",
+          "requires": {
+            "minDiskBytes": 600000000
+          },
+          "note": "standalone CLI/server — runs without admin rights; Solomon serves it on 127.0.0.1:11434 only when no system Ollama is running"
+        },
+        {
+          "id": "model",
+          "kind": "choice",
+          "label": "Reasoning model",
+          "options": [
+            {
+              "id": "qwen3-0.6b",
+              "kind": "ollama-model",
+              "model": "qwen3:0.6b",
+              "label": "qwen3:0.6b",
+              "bytes": 522653767,
+              "sha256": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 8
+              },
+              "note": "voice + classify; the 8 GB default",
+              "recommendRamGB": [
+                0,
+                12
+              ]
+            },
+            {
+              "id": "qwen3-1.7b",
+              "kind": "ollama-model",
+              "model": "qwen3:1.7b",
+              "label": "qwen3:1.7b",
+              "bytes": 1359293444,
+              "sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 8
+              },
+              "note": "better summaries; optional on 8 GB",
+              "recommendRamGB": null
+            },
+            {
+              "id": "qwen3-4b",
+              "kind": "ollama-model",
+              "model": "qwen3:4b",
+              "label": "qwen3:4b",
+              "bytes": 2497293931,
+              "sha256": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 12
+              },
+              "note": "16 GB class",
+              "recommendRamGB": [
+                12,
+                24
+              ]
+            },
+            {
+              "id": "qwen3-8b",
+              "kind": "ollama-model",
+              "model": "qwen3:8b",
+              "label": "qwen3:8b",
+              "bytes": 5225388164,
+              "sha256": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 16
+              },
+              "note": "24 GB class reasoning",
+              "recommendRamGB": [
+                24,
+                32
+              ]
+            },
+            {
+              "id": "qwen3-14b",
+              "kind": "ollama-model",
+              "model": "qwen3:14b",
+              "label": "qwen3:14b",
+              "bytes": 9276198565,
+              "sha256": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 24
+              },
+              "note": "32 GB+ reasoning",
+              "recommendRamGB": [
+                32,
+                100000
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge base",
+      "bond": "knowledge",
+      "what": "Solomon's offline library — full-text search shards (SQLite FTS) built on this Mac from public-domain and openly licensed corpora. Pick the sections you want. An existing library is scanned first and kept when it is sound.",
+      "licence": "Public domain / open licences — per corpus, listed in scripts/solomon-bootstrap-corpus.mjs",
+      "source": "Project Gutenberg, archive.org, Wikimedia dumps, kaikki.org and others (scripts/solomon-bootstrap-corpus.mjs)",
+      "sizeBytes": 39000000000,
+      "sizeNote": "about 39 GB downloaded + extracted working set; the finished index is about 11 GB",
+      "steps": [
+        {
+          "id": "library",
+          "kind": "knowledge",
+          "label": "Knowledge library (download → extract → index)",
+          "sha256": "PENDING",
+          "verification": "Shards are built locally, so there is no publisher checksum; npm run kb:verify checks structure (quick_check, FTS rows, leftovers, unknown files) against installer/kb-manifest.json.",
+          "manifest": "installer/kb-manifest.json"
+        }
+      ]
+    },
+    {
+      "id": "gods-eye",
+      "name": "God's Eye console",
+      "bond": "eyes",
+      "what": "The 3D/4D world console Solomon drives for places, maps and live feeds — pinned open-source upstream plus Solomon's bridge patch.",
+      "licence": "MIT (code) · fetched data keeps its own terms (TeleGeography cables CC BY-NC-SA)",
+      "source": "https://github.com/bilawalsidhu/gods-eye-view @ 880a672b5e16ad3e41d318801d3a5203f9201923",
+      "sizeBytes": 450000000,
+      "sizeApprox": true,
+      "steps": [
+        {
+          "id": "gods-eye-setup",
+          "kind": "script",
+          "label": "Clone the pinned upstream, apply the Solomon patch, install",
+          "script": "gods-eye-setup.mjs",
+          "args": [],
+          "sha256": "GIT_PINNED",
+          "verification": "git checks out the pinned commit 880a672b…; git content-addresses every object, so a tampered clone cannot check out that commit."
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "bond": "eyes",
+      "what": "A private SearXNG meta-search running natively on loopback (no Docker, ~76 MB resident) so research reaches the web without a tracking search API.",
+      "licence": "AGPL-3.0 (SearXNG — run locally, unmodified; no code copied into Solomon)",
+      "source": "https://github.com/searxng/searxng @ 12f8b6515ca77c3c3bc1498584950ef5daca1433",
+      "sizeBytes": 145000000,
+      "sizeApprox": true,
+      "steps": [
+        {
+          "id": "searxng-venv",
+          "kind": "script",
+          "label": "Create the SearXNG checkout + Python venv",
+          "script": "solomon-searxng-native-setup.mjs",
+          "args": [],
+          "sha256": "GIT_PINNED",
+          "verification": "git checks out the pinned commit; Python packages come from PyPI over TLS without per-package hash pinning (said in the pop-up)."
+        },
+        {
+          "id": "searxng-start",
+          "kind": "script",
+          "label": "Start it on loopback and prove it answers",
+          "script": "solomon-bootstrap-sovereign-services.mjs",
+          "args": [
+            "--start"
+          ],
+          "sha256": "NONE_NEEDED"
+        }
+      ]
+    },
+    {
+      "id": "titan",
+      "name": "Titan (Blender + Godot)",
+      "bond": "hands",
+      "what": "3D scenes, renders and game builds. Solomon downloads the official Blender / Godot releases and installs them without admin rights — or uses the copies already on this Mac.",
+      "licence": "GPL-3.0-or-later (Blender) · MIT (Godot)",
+      "source": "download.blender.org · github.com/godotengine/godot",
+      "sizeBytes": 346286611,
+      "steps": [
+        {
+          "id": "programs",
+          "kind": "choice",
+          "label": "Programs",
+          "options": [
+            {
+              "id": "blender-5.2.2-arm64",
+              "kind": "program",
+              "tool": "blender",
+              "label": "Blender 5.2.2 (Apple silicon)",
+              "version": "5.2.2",
+              "url": "https://download.blender.org/release/Blender5.2/blender-5.2.2-macos-arm64.dmg",
+              "bytes": 346286611,
+              "sha256": "dc4125399b8bfefe283cc1624d6cfc7809d1cac20ace51072127eb371f31f210",
+              "checksumSource": "https://download.blender.org/release/Blender5.2/blender-5.2.2.sha256",
+              "format": "dmg",
+              "app": "Blender.app",
+              "binary": "Blender.app/Contents/MacOS/Blender",
+              "licence": "GPL-3.0-or-later",
+              "requires": {
+                "arch": [
+                  "arm64"
+                ],
+                "minRamGB": 8,
+                "minDiskBytes": 2000000000
+              },
+              "recommendRamGB": [
+                0,
+                100000
+              ],
+              "note": "renders + scene building (Titan)"
+            },
+            {
+              "id": "blender-4.5.14-x64",
+              "kind": "program",
+              "tool": "blender",
+              "label": "Blender 4.5.14 LTS (Intel)",
+              "version": "4.5.14",
+              "url": "https://download.blender.org/release/Blender4.5/blender-4.5.14-macos-x64.dmg",
+              "bytes": 340090796,
+              "sha256": "613e73339e97bd113adeeb28d9155beeacf2df7119ee4dbd6bdce234843645f6",
+              "checksumSource": "https://download.blender.org/release/Blender4.5/blender-4.5.14.sha256",
+              "format": "dmg",
+              "app": "Blender.app",
+              "binary": "Blender.app/Contents/MacOS/Blender",
+              "licence": "GPL-3.0-or-later",
+              "requires": {
+                "arch": [
+                  "x64"
+                ],
+                "minRamGB": 8,
+                "minDiskBytes": 2000000000
+              },
+              "recommendRamGB": [
+                0,
+                100000
+              ],
+              "note": "Blender 5.x ships no Intel build; 4.5 LTS is the last"
+            },
+            {
+              "id": "godot-4.7.2",
+              "kind": "program",
+              "tool": "godot",
+              "label": "Godot 4.7.2 (universal)",
+              "version": "4.7.2-stable",
+              "url": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip",
+              "bytes": 170622178,
+              "sha512": "38aa16e5bba2083941fc5b3e54be0089bd4cc35e32415f5b9fd9a8a6a7b9818255d44532ea8ef94b5aef56c4b407c2d634fa4f657e4ebe681ebbf59b7bac69ca",
+              "checksumSource": "https://github.com/godotengine/godot/releases/download/4.7.2-stable/SHA512-SUMS.txt",
+              "format": "zip",
+              "app": "Godot.app",
+              "binary": "Godot.app/Contents/MacOS/Godot",
+              "licence": "MIT",
+              "requires": {
+                "minRamGB": 8,
+                "minDiskBytes": 600000000
+              },
+              "note": "game builds + fly-throughs; the publisher publishes SHA-512 (verified as such)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fabrication",
+      "name": "Fabrication (FreeCAD / OpenSCAD)",
+      "bond": "hands",
+      "what": "CAD for things you can print or cut. Solomon downloads the official FreeCAD / OpenSCAD releases and installs them without admin rights — or uses the copies already on this Mac.",
+      "licence": "LGPL-2.0-or-later (FreeCAD) · GPL-2.0-or-later (OpenSCAD)",
+      "source": "github.com/FreeCAD/FreeCAD · files.openscad.org",
+      "sizeBytes": 28770738,
+      "steps": [
+        {
+          "id": "cad",
+          "kind": "choice",
+          "label": "CAD programs",
+          "options": [
+            {
+              "id": "freecad-1.1.4-arm64",
+              "kind": "program",
+              "tool": "freecad",
+              "label": "FreeCAD 1.1.4 (Apple silicon)",
+              "version": "1.1.4",
+              "url": "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-macOS-arm64-py311.dmg",
+              "bytes": 649760538,
+              "sha256": "071343b4abb70492b75c973f41eaf1d2528f9b9c7ea018d22a4f46ae14d27ac0",
+              "checksumSource": "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-macOS-arm64-py311.dmg-SHA256.txt",
+              "format": "dmg",
+              "app": "FreeCAD.app",
+              "binary": "FreeCAD.app/Contents/Resources/bin/freecadcmd",
+              "licence": "LGPL-2.0-or-later",
+              "requires": {
+                "arch": [
+                  "arm64"
+                ],
+                "minRamGB": 8,
+                "minDiskBytes": 2500000000
+              },
+              "recommendRamGB": [
+                16,
+                100000
+              ],
+              "note": "parametric CAD (fabrication's first choice)"
+            },
+            {
+              "id": "freecad-1.1.4-x64",
+              "kind": "program",
+              "tool": "freecad",
+              "label": "FreeCAD 1.1.4 (Intel)",
+              "version": "1.1.4",
+              "url": "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-macOS-x86_64-py311.dmg",
+              "bytes": 720059196,
+              "sha256": "e173d0dcf47a5166b59cbb33adccf54cd751eb9ceaa2c86486230d0d079648c1",
+              "checksumSource": "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-macOS-x86_64-py311.dmg-SHA256.txt",
+              "format": "dmg",
+              "app": "FreeCAD.app",
+              "binary": "FreeCAD.app/Contents/Resources/bin/freecadcmd",
+              "licence": "LGPL-2.0-or-later",
+              "requires": {
+                "arch": [
+                  "x64"
+                ],
+                "minRamGB": 8,
+                "minDiskBytes": 2500000000
+              },
+              "recommendRamGB": [
+                16,
+                100000
+              ]
+            },
+            {
+              "id": "openscad-2021.01",
+              "kind": "program",
+              "tool": "openscad",
+              "label": "OpenSCAD 2021.01",
+              "version": "2021.01",
+              "url": "https://files.openscad.org/OpenSCAD-2021.01.dmg",
+              "bytes": 28770738,
+              "sha256": "4e4568e19992636ba497c04bc2238399c92314fcb7bf75dc3632aa623ca3635e",
+              "checksumSource": "https://files.openscad.org/OpenSCAD-2021.01.dmg.sha256",
+              "format": "dmg",
+              "app": "OpenSCAD.app",
+              "binary": "OpenSCAD.app/Contents/MacOS/OpenSCAD",
+              "licence": "GPL-2.0-or-later",
+              "requires": {
+                "rosetta": true,
+                "minRamGB": 4,
+                "minDiskBytes": 150000000
+              },
+              "recommendRamGB": [
+                0,
+                100000
+              ],
+              "note": "last stable release; an Intel build (runs under Rosetta 2 on Apple silicon)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codegen",
+      "name": "CodeGen",
+      "bond": "hands",
+      "what": "The local coding model Solomon writes code with (Ollama is installed the same way if needed). The licence matters for client work.",
+      "licence": "per model below",
+      "source": "registry.ollama.ai",
+      "sizeBytes": 1997354777,
+      "steps": [
+        {
+          "id": "ollama-runtime",
+          "kind": "program",
+          "tool": "ollama",
+          "label": "Ollama runtime",
+          "version": "0.34.4",
+          "url": "https://github.com/ollama/ollama/releases/download/v0.34.4/ollama-darwin.tgz",
+          "bytes": 160042307,
+          "sha256": "e9c8fddaab5f48f47f2c4ae3d23d0732f5182417125353faeed2188e34a22799",
+          "checksumSource": "https://github.com/ollama/ollama/releases/download/v0.34.4/sha256sum.txt",
+          "format": "tgz",
+          "binaryName": "ollama",
+          "licence": "MIT",
+          "onlyIfChoiceKind": "ollama-model",
+          "requires": {
+            "minDiskBytes": 600000000
+          },
+          "note": "standalone CLI/server — runs without admin rights; Solomon serves it on 127.0.0.1:11434 only when no system Ollama is running"
+        },
+        {
+          "id": "coder",
+          "kind": "choice",
+          "label": "Coding model",
+          "options": [
+            {
+              "id": "granite-code-3b",
+              "kind": "ollama-model",
+              "model": "granite-code:3b",
+              "label": "granite-code:3b",
+              "bytes": 1997354777,
+              "sha256": "becc94fe18760be2de6f1c8b0a5ce3656bcf1f3a6b8a2e48519098fa214a149b",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 8
+              },
+              "note": "permissive — safe for client deliverables",
+              "recommendRamGB": [
+                0,
+                12
+              ]
+            },
+            {
+              "id": "qwen2.5-coder-1.5b",
+              "kind": "ollama-model",
+              "model": "qwen2.5-coder:1.5b",
+              "label": "qwen2.5-coder:1.5b",
+              "bytes": 986062089,
+              "sha256": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 8
+              },
+              "note": "fast completions, boilerplate",
+              "recommendRamGB": null
+            },
+            {
+              "id": "qwen2.5-coder-3b",
+              "kind": "ollama-model",
+              "model": "qwen2.5-coder:3b",
+              "label": "qwen2.5-coder:3b",
+              "bytes": 1929912626,
+              "sha256": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+              "licence": "Qwen Research (non-commercial)",
+              "requires": {
+                "minRamGB": 8
+              },
+              "note": "strongest 3B coder — keep out of client deliverables",
+              "recommendRamGB": null
+            },
+            {
+              "id": "qwen2.5-coder-7b",
+              "kind": "ollama-model",
+              "model": "qwen2.5-coder:7b",
+              "label": "qwen2.5-coder:7b",
+              "bytes": 4683087561,
+              "sha256": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 12
+              },
+              "note": "16 GB class coder",
+              "recommendRamGB": [
+                12,
+                24
+              ]
+            },
+            {
+              "id": "qwen2.5-coder-14b",
+              "kind": "ollama-model",
+              "model": "qwen2.5-coder:14b",
+              "label": "qwen2.5-coder:14b",
+              "bytes": 8988124298,
+              "sha256": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+              "licence": "Apache-2.0",
+              "requires": {
+                "minRamGB": 24
+              },
+              "note": "24–32 GB+ coder",
+              "recommendRamGB": [
+                24,
+                100000
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
