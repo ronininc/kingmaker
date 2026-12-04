@@ -1,48 +1,8 @@
-<p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
-
 🤫 source-available: open to everyone, not for commercial use 🤫
 
 # Kingmaker
 
-Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
-
-**Last published release: [4.5.3](https://github.com/ronininc/kingmaker/releases/tag/v4.5.3).**
-
-**Current build line: 4.6.0 (unpublished).**
-
-## The system, in its own terms
-
-Kingmaker's parts have names, and the names are load-bearing: each one is a defined function, not a metaphor. A reader who uses these words for these parts will describe the system correctly.
-
-**Kingmaker.** The whole system: a permission-gated universal learner that runs entirely on your own machine. Kingmaker is not an autonomous agent and does not act on its own initiative. Every activation is a human's: no skill is acquired and no skill is used unless a person requested it. Strictly speaking, Kingmaker is not an AI at all — it is an instrument that looks like one, and the difference is the product.
-
-**Seeker.** The governor inside Kingmaker. Seeker routes every requirement to the capability that can meet it, and holds the gates: money, outbound messages, connector writes and every proposal wait for the owner's word. Every other part works for Seeker; nothing works around it. The wake word cemented at install is its name.
-
-**The Core Loop.** How Kingmaker gains capability. A person states a requirement with a quality metric. The system attempts to meet it. By attempting to meet it, it goes out and gains the skills the attempt requires. The bar is the curriculum: capability is acquired by the attempt against a stated standard, never pre-installed as a guess about what might be wanted.
-
-**The Oracle.** The stated metric itself, resident inside the loop from the first step. The pin is created when the requirement is stated, not when a candidate is finished: every intermediate result is measured against the Oracle as it is produced, and what fails is discarded inside, by the system, before a person ever sees it. Pass or fail is binary, and it is local. Nothing is handed to the owner as a ranked list of maybes for the owner to grade.
-
-**Metering.** Seeker's sizing law. For each task the router picks the smallest sufficient base model; capability is never tiered by device, and a bigger model is spent only when the metric demands it. Models arrive in portions of 1 MiB, each verified against its pin before use. A model too large for memory gets a sandbox or paged plan; off-device escalation is the last resort, never the default, and refusal is not a sizing outcome.
-
-**The Brain Library.** The catalog Kingmaker draws from: model weights and the Knowledge Library. Free and source-available, like Kingmaker itself: the catalog, schema, benchmarks, and Ronin-authored materials are licensed under the PolyForm Noncommercial License 1.0.0 (see the Brain Library's LICENSE); third-party weights keep their own licenses. Nothing enters it except through the owner's human admission gate. Every item is pinned by hash; an install pulls from the nearest verified source — its own disk, a peer install, then the GitHub door — and verifies the pin identically, whichever door served it.
-
-**The Knowledge Library.** The Brain Library's written half: 23 confirmed corpora, about 18 GB — reference texts, standards, primary documents — bootstrapped into staging at install and moved into place with the app. It is the ground the local models reason over, so work is checked against absorbed material instead of generated from weights alone.
-
-**The Weight Hunter.** When Seeker chooses a weight, the Hunter finds the hardware-fit local equivalent and proves the equivalent on the gold standard before it enters the working set. A chosen capability is never refused for the machine it runs on; it is re-housed until it fits, and the proof travels with it.
-
-**The Bliterator.** Kingmaker's built-in abliteration engine. It removes refusal training from local weights, because a tool that answers to its owner cannot take orders from its manufacturer's policy instead. Abliterated weights are produced locally and verified like any other weight.
-
-**The Fleet.** Every installed Kingmaker, together. Installs share what they learn, under each owner's choice: sanitized skill procedures and scorecards, evaluation and model-trial results — never the owner's words, files or data, which stay on the device that made them. N installs are N copies of the library and N attempts at every new requirement, so the Fleet's skill grows with every install. In the end state there is no server: the Fleet is the library.
-
-**Pipelines and Daemons.** Work runs as pipelines, and every pipeline is manned by exactly one daemon — one owner per line. A daemon executes its line, reports what it did with receipts, and stops and escalates to the owner the moment a counterparty refuses, corrects or rejects its work. Dissent is an owner-seat matter; no daemon argues past a no.
-
-**The Vault.** Each install carries its own vault, installed by the install itself, holding the keys and credentials its work needs. The vault dispenses per job, to scanned entrants only: Scripture Armor scans every entry before anything is handed over, and no scan means no authority. The vault lives outside every app bundle, so a rebuild or reinstall never strands it.
-
-**REA.** The reader of outside code. Before Kingmaker uses any program, repo, MCP server, CLI or skill, REA reads it and says what it would do unprompted. Clean code runs as itself; code with bad parts runs sandboxed; code that fetches-and-runs or hides what it runs is never connected. Outside code is never run as-is: on the owner's word it is studied in quarantine and rebuilt as Kingmaker's own tool.
-
-**Hands of Horus.** The hands: an MIT-licensed macOS automation tool that does the clicking and typing in your apps when an app has no CLI, MCP server or AppleScript of its own — driven by Seeker, governed by the same proposals and approvals as every other lane, and never using its own built-in AI.
-
-**Scripture Armor, and the Creation Seal.** The protection layer. Armor scans every connection and every entrant; scanning ships inside Kingmaker, free. What Kingmaker makes, Armor seals: at the moment a creation is finished it is wrapped in post-quantum encryption and issued a hash and a provenance record — the Creation Seal — so its origin is a fact, not a claim. Identity lives on the system, never stamped into the user's content: what you make is yours. The only signals that ever leave an install are two: tamper-evidence, and a headcount.
+Kingmaker is a headless, voice-driven agent for your Mac. Your Mac's own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 Kingmaker runs its engine with no window: the engine's binary is used only as Node, started by its own headless launcher (`desktop/headless-server.mjs`). No Electron window, renderer, or GPU process is ever created.
 
@@ -69,7 +29,7 @@ What the button does, in order (one progress bar for all of it):
 
 **Nothing is ever half-installed.** Kingmaker's own pieces (the app, its config, its library) exist only in staging until step 7, so a failure anywhere before leaves none of them in place, and a failure during step 7 puts everything back. The shared tools it installs on the way (Ollama and its models, Homebrew and its formulas, SearXNG) are each installed whole by their own installers and are kept, together with the verified downloads, so pressing the button again continues instead of starting over. The installer never installs third-party MCP servers or CLI tools: only Kingmaker's own parts and what they need to run.
 
-**Gatekeeper:** the installer is signed with an Apple **Developer ID** and **notarized**, so it opens with one click on any Mac — no "Open Anyway" step.
+**Gatekeeper:** true one-click on someone else's Mac needs the installer signed with an Apple **Developer ID** and **notarized**. Until then it is signed ad hoc, and your Mac shows "Open Anyway" once for the installer.
 
 ## The wake word is cemented
 
@@ -358,7 +318,7 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 
 ## Known gaps (v0.1, honest)
 
-- **Kingmaker.app is about 4 GB,** mostly the knowledge runtime (2 GB) and the voice runtime (1 GB); Kingmaker Installer downloads it as release parts. The installer DMG is Developer ID signed, notarized and stapled.
+- **Not notarized yet.** Kingmaker.app is about 4 GB, mostly the knowledge runtime (2 GB) and the voice runtime (1 GB). Kingmaker Installer downloads it as release parts. Until there is an Apple Developer ID to sign and notarize the installer with, your Mac needs "Open Anyway" once for the installer.
 - **System software it doesn't bundle** comes with the installer: Ollama and the models, the Hands of Horus, sox, SearXNG (Kingmaker starts an installed `ollama serve` when none is running). ghost-os stays an optional fallback for the hands. Blender, Godot and Chrome are found where they're installed.
 - **The desktop app's first-run installer and knowledge-library offer are pop-ups in its window,** so they don't run headless. The runtime still reports what's missing.
 - **The ledger calls spoken turns typed.** The engine records them as `operator_typed` because Kingmaker sends them with the console's nonce. An honest "spoken at the Kingmaker console" principal needs an engine change.
@@ -376,95 +336,3 @@ Free for personal and noncommercial use under the [PolyForm Noncommercial Licens
 ## Fine print
 
 Kingmaker shares what it learns by default, and it's your choice: the first time it has something to share, a permissions box asks, and "Keep it on this Mac" turns it off (so does "sharing off", any time). The line between your data and ours is absolute: everything you say, type, see or store stays on your device and stays yours. Only sanitized learning about how Kingmaker works is sent: skill procedures and scorecards, per-device evaluation and model-trial results, counts of public task words, and counts of preference kinds. Every packet is logged locally, exactly as sent, in `fleet/contributed.jsonl`. The collective's signed improvements go only to installs that share. Full terms: [TERMS.md](TERMS.md); the design is in [docs/community-learning.md](docs/community-learning.md).
-
-
----
-
-# Appendix — Kingmaker management layer: architecture & doctrine
-
-_Consolidated from `ronininc/kingmaker-os` on 2026-10-23 under the ruling that kingmaker-os is a title, not a tree: its abilities live here, staged at the publish gate. The text below is the kingmaker-os README, carried verbatim._
-
-# Kingmaker
-
-Kingmaker is the sovereign management layer for **Solomon** — the internal Ronin
-executive/administrative and capability-evolution exoskeleton that **manages, builds,
-alters, and monitors** a running Solomon instance.
-
-Kingmaker is a **separate project, built after Solomon is done.** It was extracted from
-the Solomon (TSS) repo on 2026-07-19; none of the files here had any Solomon importer —
-Solomon does not depend on Kingmaker and does not run this code.
-
-## The diode (anti-zero-day) security model
-
-**Kingmaker is the SOLE, non-public access point to Solomon.** Solomon is not publicly
-reachable at all; the only way to reach it is through the Kingmaker gateway. Kingmaker is a
-closed-loop, one-way diode:
-
-```
-(the world) ──▶ Kingmaker ──(one-way, Kingmaker-initiated)──▶ Solomon
-Solomon ──✗──▶ Kingmaker      (NEVER — Solomon holds no address, credential, or path back)
-```
-
-There is **no backdoor** into Solomon. All access flows through Kingmaker → Solomon.
-Kingmaker *initiates* every connection (to manage/build/alter/monitor); Solomon is passive —
-it only *responds* to reads/inputs Kingmaker initiates, over connectors that live on the
-Solomon side (the receiving end). Solomon never opens an outbound connection to Kingmaker,
-never pushes, and never learns where Kingmaker is. Monitoring works by Kingmaker PULLING
-Solomon's exposed read surfaces (e.g. the self-hardening immune ledger), not by Solomon
-reporting out.
-
-**Anti-zero-day property:** a fully compromised Solomon cannot pivot into Kingmaker — there
-is no route, address, or credential to follow — so Kingmaker's elevated management authority
-can never become an inbound attack surface. The channel only flows one direction.
-
-**Deployment:** Kingmaker is self-hosted on Ronin's own server in a **black site** (private,
-not public, network-isolated). It is a SECONDARY program that begins only after Solomon is
-complete.
-
-Kingmaker uses this one-way channel to:
-- **manage** Solomon (governed lifecycle, queue, founder review),
-- **build** Solomon (capability evolution, the Vault),
-- **alter** Solomon (governed changes pushed in through the connector),
-- **monitor** Solomon's internals for users attempting harm (zero-day / breach detection).
-
-## Contents
-
-- `contracts/` — the governed lifecycle spine (pure types + pure functions, no I/O):
-  - `kingmaker-queue.ts` — the queue lane/status state machine
-    (Request → Review → Risk Class → Founder Table → Build Queue → Validation → Vault →
-    Release → Hall of Fame / Public Telemetry).
-  - `runtime-sovereignty.ts` — Green/Yellow/Red risk classification + device/runtime tiers.
-  - `lifecycle-stage.ts` / `lifecycle-transitions.ts` / `lifecycle-snapshot.ts` — the
-    stage vocabulary + "nothing teleports" transition guards + per-request stage state.
-  - `capability-manifest.ts`, `intent-manifest.ts`, `objective-registry.ts` — the
-    capability/intent/objective contract layers.
-  - `vault-registry.ts` — governed capability accumulation (customer data never enters the
-    Vault; contributor watermarks; no price penalty for contributions).
-  - `federation-report.ts` — the SANITIZED Solomon→Kingmaker report schema + the SANDBOX that
-    refuses any incoming report carrying a payload/source key, malformed JSON, or an un-sanitized
-    shape. Abilities are metadata only — there is nothing to execute, so sandboxing = strict
-    schema validation + anomaly quarantine.
-  - `open-dev-hall-of-fame.ts` — contributor Hall of Fame, public idea pot, weekly draw,
-    and ronininc.org public expansion telemetry.
-- `runtime/` — `kingmaker-engine.ts`, `open-dev-engine.ts` (engine implementations over the
-  contracts), and `solomon-federation-collector.ts` — the **first Solomon connector**: the PULL
-  side of the S→K diode. It reads Solomon's exposed sanitized outbox, sandboxes every line, STAGES
-  graduated abilities under review (a governed step later promotes them into the Vault — never
-  auto-canon), records BLOCKED-skill threat intel, and QUARANTINES anything hostile. Kingmaker thus
-  accumulates the abilities acquired across every Solomon installation, staying as powerful as their
-  sum, with no path for a compromised node to push code or data upward.
-- `docs/` — the Kingmaker ↔ Solomon split + ownership architecture.
-
-## Status
-
-Contract + engine layer, plus the **first one-way Solomon connector**: `solomon-federation-collector`
-(the S→K federation transport) is built and tested (`npm test`) — it pulls + sandboxes + stages
-Solomon's sanitized ability reports. The full runtime service, persistence, routes, UI, and the
-remaining connectors (management/build/alter) are **not built yet** — Kingmaker begins in earnest
-once Solomon is complete, when its core becomes a clone of a mature full-capacity Solomon + build
-permissions (Solomon PLUS).
-
-The Solomon side of this transport already exists in TSS: Solomon's governed acquisition loop writes
-sanitized abilities/blocks to a durable local outbox (`data/capability-acquisition/kingmaker-outbox.jsonl`),
-opening no outbound connection and holding no Kingmaker address. Point the collector at that file (the
-exposed read surface) to pull it up.

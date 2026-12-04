@@ -21,3 +21,12 @@ update-host/.wrangler/
 # Offline release-signing private key — must never be committed (lib/release-signing.mjs)
 *-release-private.pem
 kingmaker-release-private.pem
+node_modules/
+target/
+dist/
+build/
+__pycache__/
+*.pyc
+venv/
+.venv/
+.DS_Store
