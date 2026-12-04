@@ -1,0 +1,65 @@
+{
+ "dispatch": {
+  "estateInProgramLane": "refused by construction (vet §2.4)",
+  "executorDesignation": "candidate — whether Strix supersedes or shares the slot with Shannon is owner question 1 in the vet report, still open",
+  "lanes": [
+   "owner",
+   "program"
+  ],
+  "posture": "refuses by default; a pass authorizes, it does not execute (dispatched: false) — execution lives on the Kingmaker host lane behind this gate",
+  "requiresSignedManifest": true,
+  "seam": "shannon_restricted_lane",
+  "submissions": "never — findings land as sealed artifacts; any submission or PR is Robbie's tap, outside the executor",
+  "tapGated": true,
+  "seamNote": "The executor slot behind the CRM gate; the gate returns this seam name and currently has no executor behind it (vet section 2.1)."
+ },
+ "governedSurface": {
+  "buffs": [
+   "B1 telemetry pinned OFF: wrapper sets STRIX_TELEMETRY=0 in a sealed run env; egress deny makes PostHog/Scarf unreachable regardless",
+   "B2 scoped egress enforced by the network, not the tool: signed-scope targets + approved LLM endpoint + optional Ronin-hosted interactsh; everything else denied",
+   "B3 no curl|bash, no self-update: install only from the Armor-sealed digest-pinned artifact; strix --update refused",
+   "B4 sandbox image pinned by digest (upstream floats kalilinux/kali-rolling:latest and go install @latest)",
+   "B5 credential shim: target credentials injected at runtime (env/file mount), never in --instruction text; logs redacted before handoff; touched credentials treated as burned",
+   "B6 throwaway HOME per run (contains ~/.strix/cli-config.json persistence), wiped at surrender",
+   "B7 budget caps set by the gate (turns / cost / wall-clock), not the tool defaults (500 turns, reasoning high)",
+   "B8 cloud mode and ChatGPT-subscription auth refused at the wrapper and unreachable by egress",
+   "B9 interactsh self-hosted or disabled — no OOB callbacks to public servers",
+   "B10 sandbox root CA never leaves the container; never installed into any host trust store",
+   "B11 MCP config vault-issued per task with allowed_tools filters; runtime copy read-only",
+   "B12 gate-compiled, Armor-signed run manifest is the sole source of targets; wrapper refuses any target not on it",
+   "B13 sealed artifact handoff into LB's hash-chained audit is the dispatch-completion condition",
+   "B14 mid-run kill switch (LITTLEBROTHER_KILL / LB_KILL) wired to container kill, not just next-dispatch refusal",
+   "B15 self-targeting block (vet §2.4): Armor-sealed estate identifier set, gate refusal above scope authorization in the program lane, resolution-time matching, host-side egress DROP, audited refusals"
+  ],
+  "perTaskVault": "apply → Armor scan of sealed artifact hashes → checkout (LLM endpoint or per-task key, grey-box creds via shim, MCP config; no GitHub token by default) → surrender with container destroyed, HOME wiped, touched creds burned to Armor rotation"
+ },
+ "id": "lb-plugin-strix",
+ "kind": "plugin",
+ "license": "Apache-2.0",
+ "licensePosture": {
+  "class": "clean",
+  "distribution": "Plugin registration + governed wrapper only. The tool itself arrives as an Armor-sealed, digest-pinned artifact through Cage intake; updates are re-vet + re-seal events. Modification is license-permitted (Apache-2.0) but no fork is required — all changes are wrapper/config-level.",
+  "solomon": "NEVER — offensive executor; Kingmaker / Little Brother lane only."
+ },
+ "name": "Strix — autonomous pentest agent (Little Brother plugin)",
+ "pluginOf": "littlebrother",
+ "role": "Active executor candidate behind the Little Brother scope gate: autonomous web/API pentest (recon → exploitation → validated PoC + patch diff) against signed-scope targets only.",
+ "status": "REGISTERED as a plugin in this build copy 2026-11-05. Binary NOT downloaded; dispatch still gated on owner acts (LB deploy + littlebrother seat mint, model policy, estate-set ratification — vet report open questions).",
+ "upstream": {
+  "licenseBlobSha": "65c4e8f5 (LICENSE, 11,345 bytes, read in full at vet)",
+  "maturity": "Development Status 3 – Alpha (pyproject classifier at vet)",
+  "package": "strix-agent (PyPI)",
+  "repo": "usestrix/strix",
+  "starsAtVet": 73785,
+  "url": "https://github.com/usestrix/strix",
+  "versionAtVet": "1.7.0"
+ },
+ "vetting": {
+  "rejectedRegister": "checked 2026-11-04 and 2026-11-05 — no entry",
+  "report": "~/workspace/strix-vet-fit-2026-11-04.md",
+  "verdict": "ADOPT-WITH-CHANGES",
+  "vetted": "2026-11-04"
+ },
+ "admissionClass": "OWNER-SLATED PRELOAD",
+ "admissionNote": "Slated by the owner himself (endorsement / Shannon decision / red-tool doctrine, 2026-10-30 to 2026-11-04). Proceeded as ordered under the owner amendment of 2026-11-05 03:19 MST; not a community submission, so the community admission pipeline does not gate it."
+}

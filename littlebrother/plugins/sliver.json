@@ -1,0 +1,52 @@
+{
+ "dispatch": {
+  "estateInProgramLane": "refused by construction — implants/listeners aimed at estate hosts from the program lane are refused before scope authorization; owner-lane estate work requires Robbie's directly signed scope",
+  "lanes": [
+   "owner",
+   "program"
+  ],
+  "note": "A C2 server is a standing capability, not a per-run tool: the governed build keeps NO server running outside a dispatched operation window.",
+  "posture": "refuses by default; no listener exists outside a dispatched, in-window engagement",
+  "requiresSignedManifest": true,
+  "seam": "lb_adversary_emulation",
+  "tapGated": true
+ },
+ "governedSurface": {
+  "buffs": [
+   "L1 external-instrument lane only: unmodified upstream binary as a separate process; no Sliver code in this tree; plugin registration + wrapper are Ronin own code",
+   "L2 operator certificates generated per engagement from the vault (Sliver's multiplayer model is mTLS operator configs — no shared standing operator)",
+   "L3 listeners (HTTPS/DNS/WireGuard/mTLS) created only from the signed manifest's listener set, bound for the engagement window, destroyed at surrender",
+   "L4 implant generation confined to manifest-named hosts and engagement expiry; generated implants are sealed artifacts, hash-recorded in the audit before any deployment",
+   "L5 server data dir is per-engagement and wiped at surrender (no standing implant/session database)",
+   "L6 mid-run kill: listeners down + server stop under LITTLEBROTHER_KILL"
+  ]
+ },
+ "id": "lb-plugin-sliver",
+ "kind": "plugin",
+ "license": "GPL-3.0",
+ "licensePosture": {
+  "class": "copyleft",
+  "distribution": "NEVER vendored into the Kingmaker build. GPL-3.0 copyleft reaches distributed combined works; the lawful lane (same pattern as Shannon's AGPL lane) is the unmodified tool run as a separate operator-side instrument behind the gate. Running the unmodified program is unrestricted by the license; distribution of a combined work is what the registration avoids by construction.",
+  "solomon": "NEVER — C2 framework; Kingmaker / Little Brother lane only."
+ },
+ "name": "Sliver — adversary emulation / C2 framework (Little Brother plugin)",
+ "pluginOf": "littlebrother",
+ "role": "C2 seat for estate chaos-testing: generated implants + listeners prove whether the estate detects, contains, and attributes a live command-and-control channel — the network-level adversary path CALDERA's on-host operations don't cover.",
+ "status": "REGISTERED as a plugin in this build copy 2026-11-05, restricted lane (external instrument). Binary NOT downloaded; dispatch gated on owner acts (LB deploy + seat mint, estate-set ratification).",
+ "upstream": {
+  "language": "Go",
+  "licenseFile": "LICENSE, 35,148 bytes — full GNU GPL v3 text, verified from the file itself via the GitHub API 2026-11-05 (SPDX detection concurs: GPL-3.0)",
+  "pushedAt": "2026-11-04",
+  "repo": "BishopFox/sliver",
+  "starsAtVet": 12232,
+  "url": "https://github.com/BishopFox/sliver"
+ },
+ "vetting": {
+  "readCoverage": "LICENSE file in full (API), repo metadata. Defaults characterized from the project's documented operator model (per-operator generated mTLS configs; no shipped default password found in the record read); NOT a full code audit — stated plainly per playbook. A config-level defaults audit is a pre-first-run requirement, recorded in the report's gap list.",
+  "rejectedRegister": "checked 2026-11-05 — no entry",
+  "verdict": "ADOPT-WITH-CHANGES — restricted lane (external instrument only)",
+  "vetted": "2026-11-05 (this run; evidence folded into ~/workspace/little-brother-plugins-2026-11-05/REPORT.md)"
+ },
+ "admissionClass": "OWNER-SLATED PRELOAD",
+ "admissionNote": "Slated by the owner himself (endorsement / Shannon decision / red-tool doctrine, 2026-10-30 to 2026-11-04). Proceeded as ordered under the owner amendment of 2026-11-05 03:19 MST; not a community submission, so the community admission pipeline does not gate it."
+}
