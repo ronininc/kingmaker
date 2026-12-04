@@ -1,0 +1,739 @@
+{
+  "repo": "ronininc/TSS",
+  "ref": "origin/main",
+  "sha": "47482a2e59de0bc49a1ad7938a5464710ca401bd",
+  "importedAt": "2026-10-24T06:16:58.000Z",
+  "removed": [
+    {
+      "path": "app/",
+      "why": "the React UI (the Machine board and every window surface)"
+    },
+    {
+      "path": "desktop/main.mjs",
+      "why": "the Electron window shell (windows, tray, IPC, renderer wiring)"
+    },
+    {
+      "path": "desktop/preload.mjs",
+      "why": "the renderer bridge"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "the window UI lock; it does not apply to a UI-less Solomon"
+    },
+    {
+      "path": ".claude/",
+      "why": "agent tooling for the TSS repo, not part of Solomon"
+    },
+    {
+      "path": ".claude-plugin/",
+      "why": "the TSS repo's Claude Code plugin marketplace, not part of Solomon"
+    },
+    {
+      "path": "plugins/",
+      "why": "Claude Code plugins for the TSS repo (the Muse council drives the Ronin CRM), not part of Solomon"
+    },
+    {
+      "path": ".github/",
+      "why": "TSS CI"
+    },
+    {
+      "path": "reports/",
+      "why": "dated working reports"
+    },
+    {
+      "path": "hermes-wrapper/",
+      "why": "Hermes appendage, No-Go"
+    }
+  ],
+  "removedTests": [
+    "acceptance-harness-gate",
+    "active-speaker-visual",
+    "addressee-context",
+    "agent-claims-corpus",
+    "agent-grammar-corpus",
+    "alibaba-dropshipping-operator",
+    "ambient-route-wiring",
+    "answer-evidence",
+    "app-turn-abort",
+    "autofix",
+    "backend-adopt-nonce",
+    "backend-link",
+    "backend-readiness",
+    "background-task-events",
+    "basemap",
+    "briefing-machine",
+    "browser-local-capture",
+    "browser-local-voice",
+    "camera-addressing",
+    "camera-capture-source",
+    "camera-enable-permission",
+    "canonical-audio-path",
+    "canonical-solomon-ui-graph",
+    "capability-gap-discovery",
+    "capability-search-lane",
+    "capture-endpointing",
+    "child-env-secret-scrub",
+    "cockpit-source-events",
+    "codegen-live-boxes",
+    "command-composer-spellcheck",
+    "comms-autopilot-voice",
+    "companion-answer-quality",
+    "concurrent-turn-tiles",
+    "connector-ui-truth",
+    "connector-workflow",
+    "console-control-surface",
+    "control-source-snapshots",
+    "conversation-turn-classifier",
+    "core-link",
+    "crm-bridge",
+    "crm-wall-source",
+    "dashboard-box-view",
+    "decision-console-shapeshift",
+    "decision-console-ux-routing",
+    "deployment-posture",
+    "deps-toolchain-hygiene",
+    "desktop-nonce-injection",
+    "desktop-shell-controls",
+    "desktop-shell-runtime",
+    "dev-launch-tcc-attribution",
+    "disk-report",
+    "engine-activation-graph",
+    "engine-pick",
+    "engine-preference",
+    "engine-startstop",
+    "env-loading-scope",
+    "events-not-polling",
+    "evidence-dossier",
+    "evidence-panel-live-source",
+    "evidence-pin",
+    "evidence-reader-machine",
+    "evidence-reading-lease",
+    "evidence-stage-inspect-loop",
+    "evidence-synthesis-narration",
+    "feature-readiness-gate",
+    "feature-watch",
+    "feeds-synthesis",
+    "fresh-install-first-run",
+    "gesture-box-resolver",
+    "get-record",
+    "ghost-drives-chrome",
+    "ghost-package",
+    "gods-eye-fresh-install",
+    "gods-eye-geospatial",
+    "gods-eye-layer-source",
+    "gods-eye-projection",
+    "gods-eye-source-events",
+    "grounded-evidence-workspace",
+    "headless-voice-commands",
+    "home-runtime-showroom",
+    "identity-wake-word-lease",
+    "install-docs-truth",
+    "install-script-path-safety",
+    "installer-programs",
+    "launch-contract",
+    "lead-source-render",
+    "live-web-browse-governance",
+    "live-web-workspace",
+    "local-brain-events",
+    "local-flagship-pilot-contract",
+    "login-mode-feeds",
+    "m0-foundation-checks",
+    "mac-fresh-install-audit",
+    "mac-microphone-boundary",
+    "machine-back-button",
+    "machine-board-fit",
+    "main-adopt-identity",
+    "narration-playback",
+    "narration-source",
+    "native-grounding-lane",
+    "onboarding-permission-plan",
+    "one-device-voice",
+    "operator-status-events",
+    "outbound-batch-view",
+    "outbound-wire-contract",
+    "own-backend-adopt",
+    "owner-runtime-preflight",
+    "owner-voice-enrollment",
+    "owner-voice-status-events",
+    "packaged-module-closure",
+    "packaged-speech-closure",
+    "pairing-qr",
+    "passive-presence",
+    "place-intel",
+    "prewake-live-crm",
+    "renderer-voice-unification",
+    "resident-stt",
+    "revenue-operator",
+    "runtime-health-events",
+    "runtime-profile",
+    "runtime-resources-events",
+    "self-repair-port",
+    "session-source-convergence",
+    "shared-reference-library",
+    "shell-accent",
+    "solomon-console-command-routing",
+    "source-portal",
+    "spatial-occlusion-2d-honesty",
+    "startup-health-narration-ack",
+    "terse-answer-contract",
+    "theme-voice-command",
+    "titan-spatial-pane",
+    "titan-surfaces",
+    "titan-takeover",
+    "turn-watchdog-stale-guard",
+    "venom-boot",
+    "vision-tracking",
+    "voice-arming",
+    "voice-display-receipt",
+    "voice-dock",
+    "voice-fresh-install-ux",
+    "voice-hands-free-loop",
+    "voice-input",
+    "voice-lifecycle-fence",
+    "voice-personality-settings",
+    "voice-poll-backoff",
+    "voice-presentation-runtime",
+    "voice-runtime-checksums",
+    "voice-runtime-invariant",
+    "voice-spoken-rail",
+    "voice-startup-policy",
+    "voice-transcript-proof",
+    "voice-turn-view",
+    "voice-turn-workflow",
+    "wake-keywords",
+    "workflow-album",
+    "workflow-album-events",
+    "workflow-feed",
+    "workflow-map-open",
+    "workflow-map-progress",
+    "workspace-command-bridge"
+  ],
+  "prunedRunAllSuites": [
+    {
+      "name": "LOCAL-BRAIN-EXTERNAL",
+      "why": "file removed: ../tests/local-brain-events/external.ts"
+    },
+    {
+      "name": "LOCAL-BRAIN-EVENTS",
+      "why": "file removed: ../tests/local-brain-events/run.ts"
+    },
+    {
+      "name": "NARRATION-SOURCE",
+      "why": "file removed: ../tests/narration-source/run.ts"
+    },
+    {
+      "name": "NARRATION-SOURCE-CLIENT",
+      "why": "file removed: ../tests/narration-source/client.ts"
+    },
+    {
+      "name": "GET-RECORD",
+      "why": "file removed: ../tests/get-record/run.ts"
+    },
+    {
+      "name": "TITAN-SURFACES",
+      "why": "file removed: ../tests/titan-surfaces/run.ts"
+    },
+    {
+      "name": "DASHBOARD-BOX-VIEW",
+      "why": "file removed: ../tests/dashboard-box-view/run.ts"
+    },
+    {
+      "name": "VOICE-INPUT",
+      "why": "file removed: ../tests/voice-input/run.ts"
+    },
+    {
+      "name": "VOICE-TURN-VIEW",
+      "why": "file removed: ../tests/voice-turn-view/run.ts"
+    },
+    {
+      "name": "AUTOFIX",
+      "why": "file removed: ../tests/autofix/run.ts"
+    },
+    {
+      "name": "CONNECTOR-UI-TRUTH",
+      "why": "file removed: ../tests/connector-ui-truth/run.ts"
+    },
+    {
+      "name": "GROUNDED-EVIDENCE-WORKSPACE",
+      "why": "file removed: ../tests/grounded-evidence-workspace/run.ts"
+    },
+    {
+      "name": "SHELL-ACCENT",
+      "why": "file removed: ../tests/shell-accent/run.ts"
+    },
+    {
+      "name": "VOICE-DOCK",
+      "why": "file removed: ../tests/voice-dock/run.ts"
+    },
+    {
+      "name": "VOICE-RUNTIME-INVARIANT",
+      "why": "file removed: ../tests/voice-runtime-invariant/run.ts"
+    },
+    {
+      "name": "VOICE-LIFECYCLE-FENCE",
+      "why": "file removed: ../tests/voice-lifecycle-fence/run.ts"
+    },
+    {
+      "name": "PASSIVE-PRESENCE",
+      "why": "file removed: ../tests/passive-presence/run.ts"
+    },
+    {
+      "name": "MAC-MICROPHONE-BOUNDARY",
+      "why": "file removed: ../tests/mac-microphone-boundary/run.ts"
+    },
+    {
+      "name": "PACKAGED-MODULE-CLOSURE",
+      "why": "file removed: ../tests/packaged-module-closure/run.ts"
+    },
+    {
+      "name": "PACKAGED-SPEECH-CLOSURE",
+      "why": "file removed: ../tests/packaged-speech-closure/run.ts"
+    },
+    {
+      "name": "CANONICAL-AUDIO-PATH",
+      "why": "file removed: ../tests/canonical-audio-path/run.ts"
+    },
+    {
+      "name": "ACCEPTANCE-HARNESS-GATE",
+      "why": "file removed: ../tests/acceptance-harness-gate/run.ts"
+    },
+    {
+      "name": "DEPLOYMENT-POSTURE",
+      "why": "file removed: ../tests/deployment-posture/run.ts"
+    },
+    {
+      "name": "VOICE-PERSONALITY-SETTINGS",
+      "why": "file removed: ../tests/voice-personality-settings/run.ts"
+    },
+    {
+      "name": "CAMERA-ENABLE-PERMISSION",
+      "why": "file removed: ../tests/camera-enable-permission/run.ts"
+    },
+    {
+      "name": "ACTIVE-SPEAKER-VISUAL",
+      "why": "file removed: ../tests/active-speaker-visual/run.ts"
+    },
+    {
+      "name": "SELF-REPAIR-PORT",
+      "why": "file removed: ../tests/self-repair-port/run.ts"
+    },
+    {
+      "name": "MAIN-ADOPT-IDENTITY",
+      "why": "file removed: ../tests/main-adopt-identity/run.ts"
+    },
+    {
+      "name": "TURN-WATCHDOG-STALE-GUARD",
+      "why": "file removed: ../tests/turn-watchdog-stale-guard/run.ts"
+    },
+    {
+      "name": "BACKEND-ADOPT-NONCE",
+      "why": "file removed: ../tests/backend-adopt-nonce/run.ts"
+    },
+    {
+      "name": "APP-TURN-ABORT",
+      "why": "file removed: ../tests/app-turn-abort/run.ts"
+    },
+    {
+      "name": "LEAD-SOURCE-RENDER",
+      "why": "file removed: ../tests/lead-source-render/run.ts"
+    },
+    {
+      "name": "WORKSPACE-COMMAND-BRIDGE",
+      "why": "file removed: ../tests/workspace-command-bridge/run.ts"
+    },
+    {
+      "name": "GESTURE-BOX-RESOLVER",
+      "why": "file removed: ../tests/gesture-box-resolver/run.ts"
+    },
+    {
+      "name": "EVIDENCE-STAGE-INSPECT-LOOP",
+      "why": "file removed: ../tests/evidence-stage-inspect-loop/run.ts"
+    },
+    {
+      "name": "EVIDENCE-PANEL-LIVE-SOURCE",
+      "why": "file removed: ../tests/evidence-panel-live-source/run.ts"
+    },
+    {
+      "name": "FEATURE-READINESS-GATE",
+      "why": "file removed: ../tests/feature-readiness-gate/run.ts"
+    },
+    {
+      "name": "CAPABILITY-SEARCH-LANE",
+      "why": "file removed: ../tests/capability-search-lane/run.ts"
+    },
+    {
+      "name": "CAPABILITY-GAP-DISCOVERY",
+      "why": "file removed: ../tests/capability-gap-discovery/run.ts"
+    },
+    {
+      "name": "COMPANION-ANSWER-QUALITY",
+      "why": "file removed: ../tests/companion-answer-quality/run.ts"
+    },
+    {
+      "name": "ENGINE-STARTSTOP",
+      "why": "file removed: ../tests/engine-startstop/run.ts"
+    },
+    {
+      "name": "GODS-EYE-GEOSPATIAL",
+      "why": "file removed: ../tests/gods-eye-geospatial/run.ts"
+    },
+    {
+      "name": "SPATIAL-OCCLUSION-2D-HONESTY",
+      "why": "file removed: ../tests/spatial-occlusion-2d-honesty/run.ts"
+    },
+    {
+      "name": "SOURCE-PORTAL",
+      "why": "file removed: ../tests/source-portal/run.ts"
+    },
+    {
+      "name": "EVIDENCE-CAPTURE-HIGHLIGHT",
+      "why": "args use removed path: app/tsconfig.json"
+    },
+    {
+      "name": "REVENUE-OPERATOR",
+      "why": "file removed: ../tests/revenue-operator/run.ts"
+    },
+    {
+      "name": "BROWSER-LOCAL-CAPTURE",
+      "why": "file removed: ../tests/browser-local-capture/run.ts"
+    },
+    {
+      "name": "COMMAND-COMPOSER-SPELLCHECK",
+      "why": "file removed: ../tests/command-composer-spellcheck/run.mjs"
+    },
+    {
+      "name": "VOICE-RUNTIME-CHECKSUMS",
+      "why": "file removed: ../tests/voice-runtime-checksums/run.mjs"
+    },
+    {
+      "name": "CONNECTOR-WORKFLOW",
+      "why": "file removed: ../tests/connector-workflow/run.ts"
+    },
+    {
+      "name": "NARRATION-PLAYBACK",
+      "why": "file removed: ../tests/narration-playback/run.ts"
+    },
+    {
+      "name": "SHARED-REFERENCE-LIBRARY",
+      "why": "file removed: ../tests/shared-reference-library/run.mjs"
+    },
+    {
+      "name": "DISK-REPORT",
+      "why": "file removed: ../tests/disk-report/run.ts"
+    },
+    {
+      "name": "EVIDENCE-SYNTHESIS-NARRATION",
+      "why": "file removed: ../tests/evidence-synthesis-narration/run.ts"
+    },
+    {
+      "name": "GODS-EYE-FRESH-INSTALL",
+      "why": "file removed: ../tests/gods-eye-fresh-install/run.ts"
+    },
+    {
+      "name": "PAIRING-QR",
+      "why": "file removed: ../tests/pairing-qr/run.ts"
+    },
+    {
+      "name": "WORKFLOW-FEED",
+      "why": "file removed: ../tests/workflow-feed/run.ts"
+    },
+    {
+      "name": "DEPS-TOOLCHAIN-HYGIENE",
+      "why": "file removed: ../tests/deps-toolchain-hygiene/run.ts"
+    },
+    {
+      "name": "ENV-LOADING-SCOPE",
+      "why": "file removed: ../tests/env-loading-scope/run.ts"
+    },
+    {
+      "name": "TITAN-SPATIAL-PANE",
+      "why": "file removed: ../tests/titan-spatial-pane/run.ts"
+    },
+    {
+      "name": "LOGIN-MODE-FEEDS",
+      "why": "file removed: ../tests/login-mode-feeds/run.ts"
+    },
+    {
+      "name": "RUNTIME-PROFILE",
+      "why": "file removed: ../tests/runtime-profile/run.ts"
+    },
+    {
+      "name": "OWNER-VOICE-ENROLLMENT",
+      "why": "file removed: ../tests/owner-voice-enrollment/run.ts"
+    },
+    {
+      "name": "RENDERER-VOICE-UNIFICATION",
+      "why": "file removed: ../tests/renderer-voice-unification/run.ts"
+    },
+    {
+      "name": "CONSOLE-CONTROL-SURFACE",
+      "why": "file removed: ../tests/console-control-surface/run.ts"
+    },
+    {
+      "name": "CONSOLE-CONTROL-SURFACE-BROWSER",
+      "why": "file removed: ../tests/console-control-surface/browser.ts"
+    },
+    {
+      "name": "AGENT-CLAIMS-CORPUS",
+      "why": "file removed: ../tests/agent-claims-corpus/run.ts"
+    },
+    {
+      "name": "AGENT-GRAMMAR-CORPUS",
+      "why": "file removed: ../tests/agent-grammar-corpus/run.ts"
+    },
+    {
+      "name": "VOICE-HANDS-FREE-LOOP",
+      "why": "file removed: ../tests/voice-hands-free-loop/run.ts"
+    },
+    {
+      "name": "WAKE-KEYWORDS",
+      "why": "file removed: ../tests/wake-keywords/run.ts"
+    },
+    {
+      "name": "WAKE-KEYWORDS-REAL-KWS",
+      "why": "file removed: ../tests/wake-keywords/real-kws.ts"
+    },
+    {
+      "name": "IDENTITY-WAKE-WORD-LEASE",
+      "why": "file removed: ../tests/identity-wake-word-lease/run.ts"
+    },
+    {
+      "name": "IDENTITY-WAKE-WORD-LEASE-REAL-KWS",
+      "why": "file removed: ../tests/identity-wake-word-lease/real-kws.ts"
+    },
+    {
+      "name": "IDENTITY-WAKE-WORD-LEASE-SHORT-NAME-KWS",
+      "why": "file removed: ../tests/identity-wake-word-lease/short-name-kws.ts"
+    },
+    {
+      "name": "DESKTOP-SHELL-CONTROLS",
+      "why": "file removed: ../tests/desktop-shell-controls/run.ts"
+    },
+    {
+      "name": "DESKTOP-NONCE-INJECTION",
+      "why": "file removed: ../tests/desktop-nonce-injection/run.ts"
+    },
+    {
+      "name": "CHILD-ENV-SECRET-SCRUB",
+      "why": "file removed: ../tests/child-env-secret-scrub/run.ts"
+    },
+    {
+      "name": "DESKTOP-SHELL-RUNTIME",
+      "why": "file removed: ../tests/desktop-shell-runtime/run.ts"
+    },
+    {
+      "name": "PREWAKE-LIVE-CRM",
+      "why": "file removed: ../tests/prewake-live-crm/run.ts"
+    },
+    {
+      "name": "INSTALL-SCRIPT-PATH-SAFETY",
+      "why": "file removed: ../tests/install-script-path-safety/run.ts"
+    },
+    {
+      "name": "MAC-FRESH-INSTALL-AUDIT",
+      "why": "file removed: ../tests/mac-fresh-install-audit/run.ts"
+    },
+    {
+      "name": "INSTALL-DOCS-TRUTH",
+      "why": "file removed: ../tests/install-docs-truth/run.ts"
+    },
+    {
+      "name": "FRESH-INSTALL-FIRST-RUN",
+      "why": "file removed: ../tests/fresh-install-first-run/run.ts"
+    },
+    {
+      "name": "DEV-LAUNCH-TCC-ATTRIBUTION",
+      "why": "file removed: ../tests/dev-launch-tcc-attribution/run.ts"
+    },
+    {
+      "name": "VOICE-FRESH-INSTALL-UX",
+      "why": "file removed: ../tests/voice-fresh-install-ux/run.ts"
+    },
+    {
+      "name": "BACKEND-READINESS",
+      "why": "file removed: ../tests/backend-readiness/run.mjs"
+    },
+    {
+      "name": "BACKGROUND-TASK-EVENTS",
+      "why": "file removed: ../tests/background-task-events/run.ts"
+    },
+    {
+      "name": "CAMERA-CAPTURE-SOURCE",
+      "why": "file removed: ../tests/camera-capture-source/run.ts"
+    },
+    {
+      "name": "CAMERA-CAPTURE-CLIENT",
+      "why": "file removed: ../tests/camera-capture-source/client.ts"
+    },
+    {
+      "name": "GODS-EYE-LAYER-SOURCE",
+      "why": "file removed: ../tests/gods-eye-layer-source/run.ts"
+    },
+    {
+      "name": "GODS-EYE-SOURCE-EVENTS",
+      "why": "file removed: ../tests/gods-eye-source-events/run.ts"
+    },
+    {
+      "name": "SESSION-SOURCE-CONVERGENCE",
+      "why": "file removed: ../tests/session-source-convergence/run.ts"
+    },
+    {
+      "name": "SESSION-SOURCE-NATIVE",
+      "why": "file removed: ../tests/session-source-convergence/native.ts"
+    },
+    {
+      "name": "BASEMAP",
+      "why": "file removed: ../tests/basemap/run.ts"
+    },
+    {
+      "name": "COMMS-AUTOPILOT-VOICE",
+      "why": "file removed: ../tests/comms-autopilot-voice/run.ts"
+    },
+    {
+      "name": "CRM-BRIDGE",
+      "why": "file removed: ../tests/crm-bridge/run.ts"
+    },
+    {
+      "name": "ENGINE-PREFERENCE",
+      "why": "file removed: ../tests/engine-preference/run.ts"
+    },
+    {
+      "name": "EVENTS-NOT-POLLING",
+      "why": "file removed: ../tests/events-not-polling/run.ts"
+    },
+    {
+      "name": "OPERATOR-STATUS-EVENTS",
+      "why": "file removed: ../tests/operator-status-events/run.ts"
+    },
+    {
+      "name": "RUNTIME-HEALTH-EVENTS",
+      "why": "file removed: ../tests/runtime-health-events/run.ts"
+    },
+    {
+      "name": "EVIDENCE-PIN",
+      "why": "file removed: ../tests/evidence-pin/run.ts"
+    },
+    {
+      "name": "VOICE-DISPLAY-RECEIPT",
+      "why": "file removed: ../tests/voice-display-receipt/run.ts"
+    },
+    {
+      "name": "CONCURRENT-TURN-TILES",
+      "why": "file removed: ../tests/concurrent-turn-tiles/run.ts"
+    },
+    {
+      "name": "WORKFLOW-MAP-PROGRESS",
+      "why": "file removed: ../tests/workflow-map-progress/run.ts"
+    },
+    {
+      "name": "WORKFLOW-MAP-OPEN",
+      "why": "file removed: ../tests/workflow-map-open/run.ts"
+    },
+    {
+      "name": "VOICE-TURN-WORKFLOW",
+      "why": "file removed: ../tests/voice-turn-workflow/run.ts"
+    },
+    {
+      "name": "MACHINE-BACK-BUTTON",
+      "why": "file removed: ../tests/machine-back-button/run.ts"
+    },
+    {
+      "name": "BACKEND-LINK",
+      "why": "file removed: ../tests/backend-link/run.mjs"
+    },
+    {
+      "name": "CORE-LINK",
+      "why": "file removed: ../tests/core-link/run.ts"
+    },
+    {
+      "name": "MACHINE-BOARD-FIT",
+      "why": "file removed: ../tests/machine-board-fit/run.ts"
+    },
+    {
+      "name": "EVIDENCE-READER-MACHINE",
+      "why": "file removed: ../tests/evidence-reader-machine/run.ts"
+    },
+    {
+      "name": "EVIDENCE-READING-LEASE",
+      "why": "file removed: ../tests/evidence-reading-lease/run.mjs"
+    },
+    {
+      "name": "CODEGEN-LIVE-BOXES",
+      "why": "file removed: ../tests/codegen-live-boxes/run.ts"
+    },
+    {
+      "name": "TITAN-TAKEOVER",
+      "why": "file removed: ../tests/titan-takeover/run.ts"
+    },
+    {
+      "name": "BRIEFING-MACHINE",
+      "why": "file removed: ../tests/briefing-machine/run.ts"
+    },
+    {
+      "name": "ENGINE-PICK",
+      "why": "file removed: ../tests/engine-pick/run.ts"
+    },
+    {
+      "name": "FEEDS-SYNTHESIS",
+      "why": "file removed: ../tests/feeds-synthesis/run.ts"
+    },
+    {
+      "name": "GODS-EYE-PROJECTION",
+      "why": "file removed: ../tests/gods-eye-projection/run.ts"
+    },
+    {
+      "name": "INSTALLER-PROGRAMS",
+      "why": "file removed: ../tests/installer-programs/run.mjs"
+    },
+    {
+      "name": "LAUNCH-CONTRACT",
+      "why": "file removed: ../tests/launch-contract/run.mjs"
+    },
+    {
+      "name": "LIVE-WEB-BROWSE-GOVERNANCE",
+      "why": "file removed: ../tests/live-web-browse-governance/run.mjs"
+    },
+    {
+      "name": "ONE-DEVICE-VOICE",
+      "why": "file removed: ../tests/one-device-voice/run.mjs"
+    },
+    {
+      "name": "OWN-BACKEND-ADOPT",
+      "why": "file removed: ../tests/own-backend-adopt/run.mjs"
+    },
+    {
+      "name": "PLACE-INTEL",
+      "why": "file removed: ../tests/place-intel/run.ts"
+    },
+    {
+      "name": "STARTUP-HEALTH-NARRATION-ACK",
+      "why": "file removed: ../tests/startup-health-narration-ack/run.ts"
+    },
+    {
+      "name": "THEME-VOICE-COMMAND",
+      "why": "file removed: ../tests/theme-voice-command/run.ts"
+    },
+    {
+      "name": "VENOM-BOOT",
+      "why": "file removed: ../tests/venom-boot/run.ts"
+    },
+    {
+      "name": "VOICE-ARMING",
+      "why": "file removed: ../tests/voice-arming/run.ts"
+    },
+    {
+      "name": "VOICE-STARTUP-POLICY",
+      "why": "file removed: ../tests/voice-startup-policy/run.ts"
+    },
+    {
+      "name": "VOICE-POLL-BACKOFF",
+      "why": "file removed: ../tests/voice-poll-backoff/run.ts"
+    },
+    {
+      "name": "WORKFLOW-ALBUM",
+      "why": "file removed: ../tests/workflow-album/run.ts"
+    }
+  ],
+  "danglingImports": [],
+  "note": "Full import at TSS 715566a33 (origin/main). Ported on top, file-for-file, from TSS PR ronininc/TSS#425 (feat/one-crm-key, 6a85da624: the ronin-crm slot takes the Kingmaker master key ronin_admin_, and seats with no token of their own fall back to it), with ronin-seats.ts keeping Kingmaker's CRM transport lock. Re-import from TSS origin/main after #425 merges. Then 87accd23f (same PR: approvals and the desk take the master key from ronininc-crm #346; the older-CRM alert names #346). Refresh 2026-10-24: re-imported from TSS origin/main @ 47482a2e59 (62 files: server/src, server manifests, root/docs/scripts/desktop, apps env templates, tests). The CRM transport-lock family was hand-diffed and HELD on the private side: runtime/ronin-seats.ts, runtime/crm-key-connect.ts, runtime/api-key-handoff.ts, connectors/api-key-handoff-catalog.ts, routes/crm-spine.ts, runtime/ronin-crm-mcp.ts and the four lock test suites (crm-spine-routes, ronin-crm, ronin-crm-vault-handoff, ronin-seats-home-crm) still carry Kingmaker's transport lock, which upstream TSS does not have; runtime/crm-transport-lock.ts unchanged. tests/run-all.ts refreshed; tests/run-all-status.ts, tests/run-acceptance.ts, tests/restart-approve-proof.ts probed identical to upstream. The 3 generated appforge build-output files were not imported."
+}

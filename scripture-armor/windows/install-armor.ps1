@@ -77,7 +77,7 @@ if ($env:SCRIPTURE_ARMOR_DESIGNATED_HOST -eq '1') { $DesignatedHost = $true }
 
 $owner = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 $ownerHome = $env:USERPROFILE
-$identityDir = $null
+$identityDir = Join-Path $ownerHome '.scripture-armor'
 
 function Test-Admin {
   $p = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -113,9 +113,6 @@ if ($nodeMajor -lt 24) {
 }
 Write-Host "node: v$nodeVer - OK"
 Write-Host "repo: $repo"
-$productPaths = (& $nodeExe (Join-Path $repo 'product-paths.mjs') --home $ownerHome | ConvertFrom-Json)
-if ($LASTEXITCODE -ne 0) { throw "Invalid product identity policy" }
-$identityDir = $productPaths.identityDir
 
 # --- identity --------------------------------------------------------------
 Push-Location $repo
@@ -125,7 +122,7 @@ try {
   } else {
     Write-Host "creating identity at $identityDir`:"
   }
-  & $nodeExe armor.mjs identity --identity-dir $identityDir
+  & $nodeExe armor.mjs identity
   if ($LASTEXITCODE -ne 0) { throw "armor.mjs identity failed (exit $LASTEXITCODE)" }
 } finally { Pop-Location }
 Write-Host ''
@@ -133,8 +130,8 @@ Write-Host 'Your public identity block is printed above by the identity command.
 Write-Host ''
 
 # --- daemon registration -----------------------------------------------------
-$taskBoot = if ($productPaths.product -eq 'kingmaker') { 'KingmakerScriptureArmorVaultd' } else { 'ScriptureArmorVaultd' }
-$taskLogon = $taskBoot + 'Logon'
+$taskBoot  = 'ScriptureArmorVaultd'
+$taskLogon = 'ScriptureArmorVaultdLogon'
 $vaultdPath = Join-Path $repo 'vaultd.mjs'
 $socketPath = Join-Path $identityDir 'vaultd.sock'
 $taskArgs = "`"$vaultdPath`" serve --identity-dir `"$identityDir`" --socket `"$socketPath`""

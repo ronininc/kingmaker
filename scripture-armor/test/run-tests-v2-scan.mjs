@@ -29,7 +29,26 @@ import { TERMS_VERSION, termsSha256 } from '../terms.mjs';
 const execFileP = promisify(execFile);
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.join(HERE, '..');
-const V1 = path.join(ROOT, '..', 'scripture-armor-standalone');
+// The v1 (standalone) tree this battery interops against. Resolution
+// mirrors scan.mjs's platform seam: an explicit env pin wins, then the
+// historical in-tree sibling (a layout where the standalone checkout
+// sits beside this tree), then this development sandbox's workspace
+// location. The merged tree ships WITHOUT the sibling — the v1 tree is
+// a separate checkout, not a payload part — so on this machine the
+// sandbox location is the one that resolves; where nothing resolves,
+// V1 keeps the historical sibling path and the v1 checks fail with
+// the same MODULE_NOT_FOUND they always produced there.
+const V1 = (() => {
+  const candidates = [
+    process.env.SCRIPTURE_ARMOR_V1_HOME,
+    path.join(ROOT, '..', 'scripture-armor-standalone'),
+    path.join(os.homedir(), 'workspace', 'scripture-armor-standalone'),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    try { if (fs.existsSync(path.join(c, 'armor.mjs'))) return c; } catch {}
+  }
+  return candidates[1];
+})();
 const ARMOR = path.join(ROOT, 'armor.mjs');
 const VAULTD = path.join(ROOT, 'vaultd.mjs');
 const LAUNCH = path.join(ROOT, 'launch.mjs');
@@ -271,7 +290,7 @@ async function main() {
     // recomputable by the report's holder (who recovers the file key),
     // never by an outsider holding only the artifact.
     check('refused report is anchored by its own frame commitment (commit == HMAC(file key, plaintext))',
-      commitFor(unsealFileKey(loadIdentity(R).sealPriv, badReportFrame), plain) === badReportFrame.commit,
+      commitFor(unsealFileKey(loadIdentity(R), badReportFrame), plain) === badReportFrame.commit,
       `commit=${badReportFrame.commit}`);
     check('report findings match the direct scan', rec.verdict === 'critical' && rec.findings.length === scanBad.findings.length);
     // The §0.3 digest binding on a WRAPPED target: the target frame's

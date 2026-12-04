@@ -96,6 +96,9 @@ if [ -z "$OWNER_HOME" ]; then
   fi
 fi
 OWNER_UID="$(id -u "$OWNER_USER" 2>/dev/null || echo "")"
+if [ -z "$IDENTITY_DIR" ]; then
+  IDENTITY_DIR="$OWNER_HOME/.scripture-armor"
+fi
 
 if [ -z "$NODE_BIN" ]; then
   NODE_BIN="$(command -v node 2>/dev/null || true)"
@@ -110,11 +113,7 @@ if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
   exit 1
 fi
 
-IDENTITY_DEFAULT="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --field identityDir)"
-IDENTITY_DIR="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --check "${IDENTITY_DIR:-$IDENTITY_DEFAULT}")"
-SERVICE_NAME="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --field serviceName)"
-UNIT_NAME="$SERVICE_NAME.service"
-LOG_PATH="$OWNER_HOME/.local/state/$SERVICE_NAME/vaultd.log"
+LOG_PATH="$OWNER_HOME/.local/state/scripture-armor/vaultd.log"
 PATH_VALUE="$(dirname "$NODE_BIN"):/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 sed_escape() {
