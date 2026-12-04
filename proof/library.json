@@ -1,0 +1,2951 @@
+{
+ "schema": "kingmaker.brain-library/1",
+ "repo": "ronininc/kingmaker-brain-library",
+ "license": "LicenseRef-Ronin-Paid",
+ "updatedAt": "2026-11-08T01:35:26.000Z",
+ "source": "ronininc/Kingmaker sol-ghost 989be97",
+ "devices": [
+  {
+   "id": "m1-8gb",
+   "chip": "M1",
+   "ramGb": 8,
+   "bandwidthGBs": 68,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 8,
+   "pack": "8"
+  },
+  {
+   "id": "m1-16gb",
+   "chip": "M1",
+   "ramGb": 16,
+   "bandwidthGBs": 68,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m1-pro-16gb",
+   "chip": "M1 Pro",
+   "ramGb": 16,
+   "bandwidthGBs": 200,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m1-pro-32gb",
+   "chip": "M1 Pro",
+   "ramGb": 32,
+   "bandwidthGBs": 200,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m1-max-32gb",
+   "chip": "M1 Max",
+   "ramGb": 32,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m1-max-64gb",
+   "chip": "M1 Max",
+   "ramGb": 64,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m1-ultra-64gb",
+   "chip": "M1 Ultra",
+   "ramGb": 64,
+   "bandwidthGBs": 800,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m1-ultra-128gb",
+   "chip": "M1 Ultra",
+   "ramGb": 128,
+   "bandwidthGBs": 800,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m2-8gb",
+   "chip": "M2",
+   "ramGb": 8,
+   "bandwidthGBs": 100,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 8,
+   "pack": "8"
+  },
+  {
+   "id": "m2-16gb",
+   "chip": "M2",
+   "ramGb": 16,
+   "bandwidthGBs": 100,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m2-24gb",
+   "chip": "M2",
+   "ramGb": 24,
+   "bandwidthGBs": 100,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 24,
+   "pack": "24"
+  },
+  {
+   "id": "m2-pro-16gb",
+   "chip": "M2 Pro",
+   "ramGb": 16,
+   "bandwidthGBs": 200,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m2-pro-32gb",
+   "chip": "M2 Pro",
+   "ramGb": 32,
+   "bandwidthGBs": 200,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m2-max-32gb",
+   "chip": "M2 Max",
+   "ramGb": 32,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m2-max-64gb",
+   "chip": "M2 Max",
+   "ramGb": 64,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m2-max-96gb",
+   "chip": "M2 Max",
+   "ramGb": 96,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m2-ultra-64gb",
+   "chip": "M2 Ultra",
+   "ramGb": 64,
+   "bandwidthGBs": 800,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m2-ultra-128gb",
+   "chip": "M2 Ultra",
+   "ramGb": 128,
+   "bandwidthGBs": 800,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m2-ultra-192gb",
+   "chip": "M2 Ultra",
+   "ramGb": 192,
+   "bandwidthGBs": 800,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m3-8gb",
+   "chip": "M3",
+   "ramGb": 8,
+   "bandwidthGBs": 100,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 8,
+   "pack": "8"
+  },
+  {
+   "id": "m3-16gb",
+   "chip": "M3",
+   "ramGb": 16,
+   "bandwidthGBs": 100,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m3-24gb",
+   "chip": "M3",
+   "ramGb": 24,
+   "bandwidthGBs": 100,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 24,
+   "pack": "24"
+  },
+  {
+   "id": "m3-pro-18gb",
+   "chip": "M3 Pro",
+   "ramGb": 18,
+   "bandwidthGBs": 150,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m3-pro-36gb",
+   "chip": "M3 Pro",
+   "ramGb": 36,
+   "bandwidthGBs": 150,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m3-max-36gb",
+   "chip": "M3 Max",
+   "ramGb": 36,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m3-max-48gb",
+   "chip": "M3 Max",
+   "ramGb": 48,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 48,
+   "pack": "48"
+  },
+  {
+   "id": "m3-max-64gb",
+   "chip": "M3 Max",
+   "ramGb": 64,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m3-max-96gb",
+   "chip": "M3 Max",
+   "ramGb": 96,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m3-max-128gb",
+   "chip": "M3 Max",
+   "ramGb": 128,
+   "bandwidthGBs": 400,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m3-ultra-96gb",
+   "chip": "M3 Ultra",
+   "ramGb": 96,
+   "bandwidthGBs": 819,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m3-ultra-256gb",
+   "chip": "M3 Ultra",
+   "ramGb": 256,
+   "bandwidthGBs": 819,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m3-ultra-512gb",
+   "chip": "M3 Ultra",
+   "ramGb": 512,
+   "bandwidthGBs": 819,
+   "macs": "Mac Studio, Mac Pro",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m4-16gb",
+   "chip": "M4",
+   "ramGb": 16,
+   "bandwidthGBs": 120,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m4-24gb",
+   "chip": "M4",
+   "ramGb": 24,
+   "bandwidthGBs": 120,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 24,
+   "pack": "24"
+  },
+  {
+   "id": "m4-32gb",
+   "chip": "M4",
+   "ramGb": 32,
+   "bandwidthGBs": 120,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m4-pro-24gb",
+   "chip": "M4 Pro",
+   "ramGb": 24,
+   "bandwidthGBs": 273,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 24,
+   "pack": "24"
+  },
+  {
+   "id": "m4-pro-48gb",
+   "chip": "M4 Pro",
+   "ramGb": 48,
+   "bandwidthGBs": 273,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 48,
+   "pack": "48"
+  },
+  {
+   "id": "m4-pro-64gb",
+   "chip": "M4 Pro",
+   "ramGb": 64,
+   "bandwidthGBs": 273,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m4-max-36gb",
+   "chip": "M4 Max",
+   "ramGb": 36,
+   "bandwidthGBs": 546,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m4-max-48gb",
+   "chip": "M4 Max",
+   "ramGb": 48,
+   "bandwidthGBs": 546,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 48,
+   "pack": "48"
+  },
+  {
+   "id": "m4-max-64gb",
+   "chip": "M4 Max",
+   "ramGb": 64,
+   "bandwidthGBs": 546,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m4-max-128gb",
+   "chip": "M4 Max",
+   "ramGb": 128,
+   "bandwidthGBs": 546,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m5-16gb",
+   "chip": "M5",
+   "ramGb": 16,
+   "bandwidthGBs": 153,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 16,
+   "pack": "16"
+  },
+  {
+   "id": "m5-24gb",
+   "chip": "M5",
+   "ramGb": 24,
+   "bandwidthGBs": 153,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 24,
+   "pack": "24"
+  },
+  {
+   "id": "m5-32gb",
+   "chip": "M5",
+   "ramGb": 32,
+   "bandwidthGBs": 153,
+   "macs": "MacBook Air, MacBook Pro 13/14, Mac mini, iMac",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m5-pro-24gb",
+   "chip": "M5 Pro",
+   "ramGb": 24,
+   "bandwidthGBs": 307,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 24,
+   "pack": "24"
+  },
+  {
+   "id": "m5-pro-48gb",
+   "chip": "M5 Pro",
+   "ramGb": 48,
+   "bandwidthGBs": 307,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 48,
+   "pack": "48"
+  },
+  {
+   "id": "m5-pro-64gb",
+   "chip": "M5 Pro",
+   "ramGb": 64,
+   "bandwidthGBs": 307,
+   "macs": "MacBook Pro 14/16, Mac mini",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m5-max-36gb",
+   "chip": "M5 Max",
+   "ramGb": 36,
+   "bandwidthGBs": 614,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 32,
+   "pack": "32"
+  },
+  {
+   "id": "m5-max-48gb",
+   "chip": "M5 Max",
+   "ramGb": 48,
+   "bandwidthGBs": 614,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 48,
+   "pack": "48"
+  },
+  {
+   "id": "m5-max-64gb",
+   "chip": "M5 Max",
+   "ramGb": 64,
+   "bandwidthGBs": 614,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  },
+  {
+   "id": "m5-max-128gb",
+   "chip": "M5 Max",
+   "ramGb": 128,
+   "bandwidthGBs": 614,
+   "macs": "MacBook Pro 14/16, Mac Studio",
+   "class": 64,
+   "pack": "64"
+  }
+ ],
+ "classes": [
+  {
+   "class": 8,
+   "pack": "8 GB \u00b7 Lean",
+   "label": "8 GB standard (M1/M2/M3 base)",
+   "roles": {
+    "router": "hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M",
+    "writer": "hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M",
+    "coder": "huihui_ai/qwen2.5-coder-abliterate:1.5b",
+    "vision": "huihui_ai/qwen3.5-abliterated:2b",
+    "reasoning": "hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M"
+   },
+   "maxResidentGb": 3.3,
+   "context": 4096,
+   "concurrent": 1,
+   "voice": "off",
+   "pictures": false,
+   "downloadGb": 5.2,
+   "basis": "measured: 8 GB simulation on an M5 Pro (4.8 GiB GPU budget, as the real M3 reports) + the 2026-10-09 real 8 GB M3 run; the real 8 GB M3 bench is pending",
+   "status": "measured",
+   "measuredOn": [
+    "m5-pro-24gb-as-8gb.json",
+    "vm/m5-pro-virtual-8gb.json"
+   ]
+  },
+  {
+   "class": 16,
+   "pack": "16 GB \u00b7 Standard",
+   "label": "16 GB (and 18 GB M3 Pro)",
+   "roles": {
+    "router": "huihui_ai/qwen3-abliterated:1.7b",
+    "writer": "huihui_ai/qwen3-abliterated:8b",
+    "coder": "huihui_ai/qwen2.5-coder-abliterate:7b",
+    "vision": "huihui_ai/qwen3.5-abliterated:4b",
+    "reasoning": "huihui_ai/qwen3-abliterated:8b"
+   },
+   "maxResidentGb": 7.5,
+   "context": 8192,
+   "concurrent": 2,
+   "voice": "on",
+   "pictures": false,
+   "downloadGb": 14.1,
+   "basis": "measured on the M5 Pro 24 GB (each model's footprint at 16k, larger than at the 8k this profile uses); not run on a 16 GB Mac",
+   "status": "measured",
+   "measuredOn": [
+    "vm/m5-pro-virtual-16gb.json"
+   ]
+  },
+  {
+   "class": 24,
+   "pack": "24 GB \u00b7 Full",
+   "label": "24 GB (M2/M3/M4/M5, M4/M5 Pro)",
+   "roles": {
+    "router": "huihui_ai/qwen3-abliterated:1.7b",
+    "writer": "huihui_ai/qwen3-abliterated:8b",
+    "coder": "huihui_ai/qwen2.5-coder-abliterate:7b",
+    "vision": "huihui_ai/qwen3.5-abliterated:4b",
+    "reasoning": "hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M"
+   },
+   "maxResidentGb": 8.5,
+   "context": 8192,
+   "concurrent": 2,
+   "voice": "on",
+   "pictures": true,
+   "downloadGb": 21.5,
+   "basis": "measured on the M5 Pro 24 GB (catalog/bench/m5-pro-24gb.json), budget set from the whole-stack soak",
+   "status": "measured",
+   "measuredOn": [
+    "m5-pro-24gb.json"
+   ]
+  },
+  {
+   "class": 32,
+   "pack": "32 GB \u00b7 Pro",
+   "label": "32 GB (and 36 GB M3 Pro / M4 Max / M5 Max)",
+   "roles": {
+    "router": "huihui_ai/qwen3-abliterated:1.7b",
+    "writer": "hf.co/mradermacher/Qwen3.8-9B-heretic-uncensored-i1-GGUF:i1-Q4_K_M",
+    "coder": "hf.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF:i1-IQ3_M",
+    "vision": "huihui_ai/qwen3.5-abliterated:4b",
+    "reasoning": "hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS"
+   },
+   "maxResidentGb": 18,
+   "context": 32768,
+   "concurrent": 3,
+   "voice": "on",
+   "pictures": true,
+   "downloadGb": 38.6,
+   "basis": "estimate: models measured on the 24 GB M5 Pro, sized by their measured footprint; not run on a 32 GB Mac",
+   "status": "estimate",
+   "measuredOn": []
+  },
+  {
+   "class": 48,
+   "pack": "48 GB \u00b7 Studio",
+   "label": "48 GB (M3 Max, M4 Pro/Max, M5 Pro/Max)",
+   "roles": {
+    "router": "huihui_ai/qwen3-abliterated:1.7b",
+    "writer": "hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS",
+    "coder": "hf.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF:i1-IQ3_M",
+    "vision": "huihui_ai/qwen3.5-abliterated:4b",
+    "reasoning": "hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS"
+   },
+   "maxResidentGb": 26,
+   "context": 32768,
+   "concurrent": 3,
+   "voice": "on",
+   "pictures": true,
+   "downloadGb": 33,
+   "basis": "estimate: models measured on the 24 GB M5 Pro, sized by their measured footprint; not run on a 48 GB Mac",
+   "status": "estimate",
+   "measuredOn": []
+  },
+  {
+   "class": 64,
+   "pack": "64 GB \u00b7 Max",
+   "label": "64 GB and up (Max, Ultra, Studio)",
+   "roles": {
+    "router": "huihui_ai/qwen3-abliterated:1.7b",
+    "writer": "hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS",
+    "coder": "hf.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF:i1-IQ3_M",
+    "vision": "gemma4:e4b",
+    "reasoning": "hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS"
+   },
+   "maxResidentGb": 40,
+   "context": 65536,
+   "concurrent": 4,
+   "voice": "on",
+   "pictures": true,
+   "downloadGb": 36.3,
+   "basis": "estimate: models measured on the 24 GB M5 Pro, sized by their measured footprint; not run on a 64 GB Mac",
+   "status": "estimate",
+   "measuredOn": []
+  }
+ ],
+ "models": [
+  {
+   "tag": "gemma4:e4b",
+   "slug": "gemma4-e4b",
+   "from": "ollama gemma4:e4b",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "audio",
+    "tools",
+    "thinking"
+   ],
+   "picks": [
+    {
+     "class": 64,
+     "role": "vision"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 61.3,
+     "loadS": 3.58,
+     "holdsGb": 6.96,
+     "tools": 94,
+     "nativeTools": 83,
+     "route": 100,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M",
+   "slug": "mradermacher-huihui-granite-4.1-3b-abliterated-i1-gguf-i1-q4-k-m",
+   "from": "huihui-ai/Huihui-granite-4.1-3b-abliterated",
+   "base": "ibm-granite/granite-4.1-3b",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "picks": [
+    {
+     "class": 8,
+     "role": "router"
+    },
+    {
+     "class": 8,
+     "role": "writer"
+    },
+    {
+     "class": 8,
+     "role": "reasoning"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 97,
+     "loadS": 1.09,
+     "holdsGb": 2.53,
+     "tools": 89,
+     "nativeTools": 78,
+     "route": 92,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "vm/m5-pro-virtual-16gb.json",
+     "context": 8192,
+     "tokS": 7.1,
+     "loadS": 4.65,
+     "holdsGb": 4.87,
+     "tools": 89,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 16,
+     "simulatedAsGb": null
+    },
+    {
+     "file": "vm/m5-pro-virtual-8gb.json",
+     "context": 4096,
+     "tokS": 6.1,
+     "loadS": 3.67,
+     "holdsGb": 4.17,
+     "tools": 89,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 4.17 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 8,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M",
+    "release": "model-mradermacher-huihui-granite-4.1-3b-abliterated-i1-gguf-i1-q4-k-m",
+    "gguf": "mradermacher-huihui-granite-4.1-3b-abliterated-i1-gguf-i1-q4-k-m.gguf",
+    "sha256": "d8038445e83ebbf59d374ad0dd997865eb37ecde6459df676b85fadbee06a6d1",
+    "size": 2099502912,
+    "license": "apache-2.0",
+    "from": "huihui-ai/Huihui-granite-4.1-3b-abliterated",
+    "base": "ibm-granite/granite-4.1-3b",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "mradermacher-huihui-granite-4.1-3b-abliterated-i1-gguf-i1-q4-k-m.gguf.part-000",
+      "size": 1900000000,
+      "sha256": "e963ce94ab8d7b6641da869ff11a602daf0439f7f9937bdc9474bfd30efed0f8"
+     },
+     {
+      "name": "mradermacher-huihui-granite-4.1-3b-abliterated-i1-gguf-i1-q4-k-m.gguf.part-001",
+      "size": 199502912,
+      "sha256": "2b087bb0e01a97752380e420061cc4392edd56c0c4fc93f92f5f7c7a206b9ade"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "hf.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF:i1-IQ3_M",
+   "slug": "mradermacher-qwen3-coder-30b-a3b-instruct-heretic-i1-gguf-i1-iq3-m",
+   "from": "mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": null,
+   "picks": [
+    {
+     "class": 32,
+     "role": "coder"
+    },
+    {
+     "class": 48,
+     "role": "coder"
+    },
+    {
+     "class": 64,
+     "role": "coder"
+    }
+   ],
+   "status": "pick",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS",
+   "slug": "mradermacher-qwen3.6-27b-heretic-i1-gguf-i1-iq4-xs",
+   "from": "mradermacher/Qwen3.6-27B-heretic-i1-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": null,
+   "picks": [
+    {
+     "class": 32,
+     "role": "reasoning"
+    },
+    {
+     "class": 48,
+     "role": "writer"
+    },
+    {
+     "class": 48,
+     "role": "reasoning"
+    },
+    {
+     "class": 64,
+     "role": "writer"
+    },
+    {
+     "class": 64,
+     "role": "reasoning"
+    }
+   ],
+   "status": "pick",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Qwen3.8-9B-heretic-uncensored-i1-GGUF:i1-Q4_K_M",
+   "slug": "mradermacher-qwen3.8-9b-heretic-uncensored-i1-gguf-i1-q4-k-m",
+   "from": "rohit267/Qwen3.8-9B-heretic-uncensored",
+   "base": "Qwen3.8-9B",
+   "license": null,
+   "kind": "heretic",
+   "redistributable": false,
+   "note": "No licence on its model card: listed and measured, weights not republished.",
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [
+    {
+     "class": 32,
+     "role": "writer"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 42.5,
+     "loadS": 1.75,
+     "holdsGb": 10.43,
+     "tools": 94,
+     "nativeTools": 83,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 10.43 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M",
+   "slug": "trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m",
+   "from": "TrevorJS/gemma-4-12B-it-uncensored",
+   "base": "Gemma 4 12B",
+   "license": "apache-2.0",
+   "kind": "uncensored",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [
+    {
+     "class": 24,
+     "role": "reasoning"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 32.7,
+     "loadS": 4.16,
+     "holdsGb": 8.39,
+     "tools": 100,
+     "nativeTools": 67,
+     "route": 100,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M",
+    "release": "model-trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m",
+    "gguf": "trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m.gguf",
+    "sha256": "6f78e675eddd0f1ec8079ba4f66193880e14dfcb42002b6bd72c18ad7c365494",
+    "size": 7381382208,
+    "license": "apache-2.0",
+    "from": "TrevorJS/gemma-4-12B-it-uncensored",
+    "base": "Gemma 4 12B",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m.gguf.part-000",
+      "size": 1900000000,
+      "sha256": "f6a20d384f7d5c5041896e392b8de95ccdd4324aa456345518c3e95649ae4df8"
+     },
+     {
+      "name": "trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m.gguf.part-001",
+      "size": 1900000000,
+      "sha256": "45738c80903ceaadd6dc51c3513275a9328e9f07c7672db355aec5626df4becc"
+     },
+     {
+      "name": "trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m.gguf.part-002",
+      "size": 1900000000,
+      "sha256": "a0954685eef879b4f2b5bf605b748752d643d3af6c8e3b47f12c10a78e8a1214"
+     },
+     {
+      "name": "trevorjs-gemma-4-12b-it-uncensored-gguf-q4-k-m.gguf.part-003",
+      "size": 1681382208,
+      "sha256": "5daed68ba29b005d3081c05b18fa97bcb507fcf2aa2adc4c5a7535cb9a6b98cb"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "huihui_ai/qwen2.5-coder-abliterate:1.5b",
+   "slug": "huihui-ai-qwen2.5-coder-abliterate-1.5b",
+   "from": "ollama huihui_ai/qwen2.5-coder-abliterate (the Hugging Face repo is gone)",
+   "base": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "insert"
+   ],
+   "picks": [
+    {
+     "class": 8,
+     "role": "coder"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 182.3,
+     "loadS": 0.88,
+     "holdsGb": 1.31,
+     "tools": 50,
+     "nativeTools": 28,
+     "route": 83,
+     "write": 33,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "vm/m5-pro-virtual-8gb.json",
+     "context": 4096,
+     "tokS": 8.8,
+     "loadS": 1.93,
+     "holdsGb": 2.1,
+     "tools": 50,
+     "nativeTools": 28,
+     "route": 83,
+     "write": 0,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 8,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "huihui_ai/qwen2.5-coder-abliterate:1.5b",
+    "release": "model-huihui-ai-qwen2.5-coder-abliterate-1.5b",
+    "gguf": "huihui-ai-qwen2.5-coder-abliterate-1.5b.gguf",
+    "sha256": "4f3f998aec583f3499649a004f86c89ca57b0121b0d88451535dcef6b6e668ac",
+    "size": 1117321376,
+    "license": "apache-2.0",
+    "from": "ollama huihui_ai/qwen2.5-coder-abliterate (the Hugging Face repo is gone)",
+    "base": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "huihui-ai-qwen2.5-coder-abliterate-1.5b.gguf.part-000",
+      "size": 1117321376,
+      "sha256": "4f3f998aec583f3499649a004f86c89ca57b0121b0d88451535dcef6b6e668ac"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "huihui_ai/qwen2.5-coder-abliterate:7b",
+   "slug": "huihui-ai-qwen2.5-coder-abliterate-7b",
+   "from": "ollama huihui_ai/qwen2.5-coder-abliterate (the Hugging Face repo is gone)",
+   "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "insert"
+   ],
+   "picks": [
+    {
+     "class": 16,
+     "role": "coder"
+    },
+    {
+     "class": 24,
+     "role": "coder"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 56.7,
+     "loadS": 1.39,
+     "holdsGb": 5.43,
+     "tools": 94,
+     "nativeTools": 28,
+     "route": 100,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    },
+    {
+     "file": "vm/m5-pro-virtual-16gb.json",
+     "context": 8192,
+     "tokS": 6.1,
+     "loadS": 11.58,
+     "holdsGb": 8.78,
+     "tools": 94,
+     "nativeTools": 28,
+     "route": 100,
+     "write": 67,
+     "fits": false,
+     "why": "holds 8.78 GB > 7.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 16,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "huihui_ai/qwen2.5-coder-abliterate:7b",
+    "release": "model-huihui-ai-qwen2.5-coder-abliterate-7b",
+    "gguf": "huihui-ai-qwen2.5-coder-abliterate-7b.gguf",
+    "sha256": "3f77a775700ba9f211e46a69538e15ab9324609e02c7bd395a994c5d1c4139f6",
+    "size": 4683074080,
+    "license": "apache-2.0",
+    "from": "ollama huihui_ai/qwen2.5-coder-abliterate (the Hugging Face repo is gone)",
+    "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "huihui-ai-qwen2.5-coder-abliterate-7b.gguf.part-000",
+      "size": 1900000000,
+      "sha256": "063acc5b519afc86f574a4f51175b40077972b8e9cd933f0cb4f3d9836a618b3"
+     },
+     {
+      "name": "huihui-ai-qwen2.5-coder-abliterate-7b.gguf.part-001",
+      "size": 1900000000,
+      "sha256": "9e926cdc3ac43df007cb6360f66ca1164c86f549e3c92e6aaa4e26deea8bddac"
+     },
+     {
+      "name": "huihui-ai-qwen2.5-coder-abliterate-7b.gguf.part-002",
+      "size": 883074080,
+      "sha256": "34171e6c25b4a273fbc72cc67f4ba917117887cc77bea5596cda084adc74c046"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "huihui_ai/qwen3-abliterated:1.7b",
+   "slug": "huihui-ai-qwen3-abliterated-1.7b",
+   "from": "huihui-ai/Qwen3-1.7B-abliterated",
+   "base": "Qwen/Qwen3-1.7B",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [
+    {
+     "class": 16,
+     "role": "router"
+    },
+    {
+     "class": 24,
+     "role": "router"
+    },
+    {
+     "class": 32,
+     "role": "router"
+    },
+    {
+     "class": 48,
+     "role": "router"
+    },
+    {
+     "class": 64,
+     "role": "router"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 178.8,
+     "loadS": 0.88,
+     "holdsGb": 1.84,
+     "tools": 83,
+     "nativeTools": 89,
+     "route": 75,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 183.7,
+     "loadS": 0.92,
+     "holdsGb": 3.25,
+     "tools": 83,
+     "nativeTools": 89,
+     "route": 75,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    },
+    {
+     "file": "vm/m5-pro-virtual-16gb.json",
+     "context": 8192,
+     "tokS": 5.7,
+     "loadS": 6.83,
+     "holdsGb": 3.44,
+     "tools": 78,
+     "nativeTools": 89,
+     "route": 75,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 16,
+     "simulatedAsGb": null
+    },
+    {
+     "file": "vm/m5-pro-virtual-8gb.json",
+     "context": 4096,
+     "tokS": 9.6,
+     "loadS": 2.44,
+     "holdsGb": 3.01,
+     "tools": 78,
+     "nativeTools": 89,
+     "route": 75,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 8,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "huihui_ai/qwen3-abliterated:1.7b",
+    "release": "model-huihui-ai-qwen3-abliterated-1.7b",
+    "gguf": "huihui-ai-qwen3-abliterated-1.7b.gguf",
+    "sha256": "11e56b54062941d7c415ddb083375eb227004b3c23134d340d0cd9c334b73662",
+    "size": 1107404448,
+    "license": "apache-2.0",
+    "from": "huihui-ai/Qwen3-1.7B-abliterated",
+    "base": "Qwen/Qwen3-1.7B",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "huihui-ai-qwen3-abliterated-1.7b.gguf.part-000",
+      "size": 1107404448,
+      "sha256": "11e56b54062941d7c415ddb083375eb227004b3c23134d340d0cd9c334b73662"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "huihui_ai/qwen3-abliterated:8b",
+   "slug": "huihui-ai-qwen3-abliterated-8b",
+   "from": "huihui-ai/Qwen3-8B-abliterated",
+   "base": "Qwen/Qwen3-8B",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [
+    {
+     "class": 16,
+     "role": "writer"
+    },
+    {
+     "class": 16,
+     "role": "reasoning"
+    },
+    {
+     "class": 24,
+     "role": "writer"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 52.6,
+     "loadS": 1.93,
+     "holdsGb": 7.29,
+     "tools": 100,
+     "nativeTools": 89,
+     "route": 92,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    },
+    {
+     "file": "vm/m5-pro-virtual-16gb.json",
+     "context": 8192,
+     "tokS": 5.1,
+     "loadS": 23.25,
+     "holdsGb": 10.15,
+     "tools": 100,
+     "nativeTools": 89,
+     "route": 83,
+     "write": 100,
+     "fits": false,
+     "why": "holds 10.15 GB > 7.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 16,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "huihui_ai/qwen3-abliterated:8b",
+    "release": "model-huihui-ai-qwen3-abliterated-8b",
+    "gguf": "huihui-ai-qwen3-abliterated-8b.gguf",
+    "sha256": "6da140c19a3625dc4e98e57a2d87cab5b5613854402f1f389def4540037541ab",
+    "size": 5027779392,
+    "license": "apache-2.0",
+    "from": "huihui-ai/Qwen3-8B-abliterated",
+    "base": "Qwen/Qwen3-8B",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "huihui-ai-qwen3-abliterated-8b.gguf.part-000",
+      "size": 1900000000,
+      "sha256": "3b95e3590d4d71a1be86b5de1b963fa5b13cc6ee9f8e38640bf454fd83a6838f"
+     },
+     {
+      "name": "huihui-ai-qwen3-abliterated-8b.gguf.part-001",
+      "size": 1900000000,
+      "sha256": "bba19804a2407fbefed3e59bc2b45ecb489b87295ba745688322662c62d04c71"
+     },
+     {
+      "name": "huihui-ai-qwen3-abliterated-8b.gguf.part-002",
+      "size": 1227779392,
+      "sha256": "ec55d4b42c798438e26a0ce3faa2e4a794ec14074dd601bb1a6212ba0767aa1d"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "huihui_ai/qwen3.5-abliterated:2b",
+   "slug": "huihui-ai-qwen3.5-abliterated-2b",
+   "from": "huihui-ai/Huihui-Qwen3.5-2B-abliterated",
+   "base": "Qwen/Qwen3.5-2B",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "picks": [
+    {
+     "class": 8,
+     "role": "vision"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 129.9,
+     "loadS": 1.75,
+     "holdsGb": 2.99,
+     "tools": 83,
+     "nativeTools": 94,
+     "route": 58,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "vm/m5-pro-virtual-8gb.json",
+     "context": 4096,
+     "tokS": 0,
+     "loadS": 3.8,
+     "holdsGb": 2.78,
+     "tools": 28,
+     "nativeTools": 28,
+     "route": 0,
+     "write": 0,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 8,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "huihui_ai/qwen3.5-abliterated:2b",
+    "release": "model-huihui-ai-qwen3.5-abliterated-2b",
+    "gguf": "huihui-ai-qwen3.5-abliterated-2b.gguf",
+    "sha256": "4ecac2ba3fd000cf4638ce65dbffacbd8062c2c87a24a75559af421341adb4b2",
+    "size": 1945311744,
+    "license": "apache-2.0",
+    "from": "huihui-ai/Huihui-Qwen3.5-2B-abliterated",
+    "base": "Qwen/Qwen3.5-2B",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "huihui-ai-qwen3.5-abliterated-2b.gguf.part-000",
+      "size": 1900000000,
+      "sha256": "ca063ccf0978b31baf752c4760b775068c026e8ad3c2581e1e91a7b8e156a8ba"
+     },
+     {
+      "name": "huihui-ai-qwen3.5-abliterated-2b.gguf.part-001",
+      "size": 45311744,
+      "sha256": "780f548d9f5efec10927c092fecaa998a1b7751511f8f5163b215413c1817e38"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "huihui_ai/qwen3.5-abliterated:4b",
+   "slug": "huihui-ai-qwen3.5-abliterated-4b",
+   "from": "huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+   "base": "Qwen/Qwen3.5-4B",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "picks": [
+    {
+     "class": 16,
+     "role": "vision"
+    },
+    {
+     "class": 24,
+     "role": "vision"
+    },
+    {
+     "class": 32,
+     "role": "vision"
+    },
+    {
+     "class": 48,
+     "role": "vision"
+    }
+   ],
+   "status": "pick",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 68.7,
+     "loadS": 2.26,
+     "holdsGb": 3.68,
+     "tools": 83,
+     "nativeTools": 83,
+     "route": 75,
+     "write": 33,
+     "fits": false,
+     "why": "holds 3.68 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 65.6,
+     "loadS": 2.02,
+     "holdsGb": 4.13,
+     "tools": 83,
+     "nativeTools": 83,
+     "route": 75,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    },
+    {
+     "file": "vm/m5-pro-virtual-16gb.json",
+     "context": 8192,
+     "tokS": 6.2,
+     "loadS": 7.91,
+     "holdsGb": 7.14,
+     "tools": 28,
+     "nativeTools": 28,
+     "route": 0,
+     "write": 0,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 16,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": {
+    "tag": "huihui_ai/qwen3.5-abliterated:4b",
+    "release": "model-huihui-ai-qwen3.5-abliterated-4b",
+    "gguf": "huihui-ai-qwen3.5-abliterated-4b.gguf",
+    "sha256": "460a1ec4580a90414bd43796cd71e845b063a0f565449a9cdf6f0397f843c37e",
+    "size": 3315321536,
+    "license": "apache-2.0",
+    "from": "huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+    "base": "Qwen/Qwen3.5-4B",
+    "modelfile": "Modelfile",
+    "parts": [
+     {
+      "name": "huihui-ai-qwen3.5-abliterated-4b.gguf.part-000",
+      "size": 1900000000,
+      "sha256": "883d3437be1b65e1192ef54292fdbda4c20e59002292dab5f459421553b57107"
+     },
+     {
+      "name": "huihui-ai-qwen3.5-abliterated-4b.gguf.part-001",
+      "size": 1415321536,
+      "sha256": "bc7537008405c9216430f3a6de8bf22356bde18b04206da35b56cb80dcb3c150"
+     }
+    ]
+   }
+  },
+  {
+   "tag": "gemma3:4b",
+   "slug": "gemma3-4b",
+   "from": "ollama gemma3:4b",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 81.5,
+     "loadS": 2.08,
+     "holdsGb": 3.97,
+     "tools": 94,
+     "nativeTools": 0,
+     "route": 83,
+     "write": 100,
+     "fits": false,
+     "why": "holds 3.97 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "gemma4:e2b",
+   "slug": "gemma4-e2b",
+   "from": "ollama gemma4:e2b",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "audio",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 93,
+     "loadS": 3.09,
+     "holdsGb": 4.7,
+     "tools": 100,
+     "nativeTools": 100,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 4.7 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "granite4.1:3b",
+   "slug": "granite4.1-3b",
+   "from": "ollama library granite4.1:3b",
+   "base": "ibm-granite/granite-4.1-3b",
+   "license": "apache-2.0",
+   "kind": "stock",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 98.2,
+     "loadS": 1.09,
+     "holdsGb": 2.51,
+     "tools": 89,
+     "nativeTools": 94,
+     "route": 92,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "vm/m5-pro-virtual-8gb.json",
+     "context": 4096,
+     "tokS": 6.8,
+     "loadS": 3.66,
+     "holdsGb": 4.44,
+     "tools": 89,
+     "nativeTools": 94,
+     "route": 92,
+     "write": 100,
+     "fits": false,
+     "why": "holds 4.44 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 8,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/Abiray/Huihui-Ministral-3B-Instruct-2512-abliterated-GGUF:Q4_K_M",
+   "slug": "abiray-huihui-ministral-3b-instruct-2512-abliterated-gguf-q4-k-m",
+   "from": "Abiray/Huihui-Ministral-3B-Instruct-2512-abliterated-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 97.7,
+     "loadS": 1.16,
+     "holdsGb": 2.6,
+     "tools": 72,
+     "nativeTools": 72,
+     "route": 92,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/bartowski/Dolphin3.0-Llama3.1-8B-GGUF:Q8_0",
+   "slug": "bartowski-dolphin3.0-llama3.1-8b-gguf-q8-0",
+   "from": "bartowski/Dolphin3.0-Llama3.1-8B-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 31.6,
+     "loadS": 3.45,
+     "holdsGb": 10.16,
+     "tools": 94,
+     "nativeTools": 0,
+     "route": 83,
+     "write": 100,
+     "fits": false,
+     "why": "holds 10.8 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/gemma-4-26B-A4B-it-uncensored-i1-GGUF:i1-IQ3_M",
+   "slug": "mradermacher-gemma-4-26b-a4b-it-uncensored-i1-gguf-i1-iq3-m",
+   "from": "mradermacher/gemma-4-26B-A4B-it-uncensored-i1-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 71.6,
+     "loadS": 8.11,
+     "holdsGb": 12.44,
+     "tools": 83,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 12.82 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/gemma-4-26B-A4B-it-uncensored-i1-GGUF:i1-IQ4_XS",
+   "slug": "mradermacher-gemma-4-26b-a4b-it-uncensored-i1-gguf-i1-iq4-xs",
+   "from": "mradermacher/gemma-4-26B-A4B-it-uncensored-i1-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 70.6,
+     "loadS": 8.63,
+     "holdsGb": 14.09,
+     "tools": 83,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 14.34 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF:Q4_K_M",
+   "slug": "mradermacher-huihui-qwen3-14b-abliterated-v2-gguf-q4-k-m",
+   "from": "mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 28.1,
+     "loadS": 4.39,
+     "holdsGb": 5.95,
+     "tools": 100,
+     "nativeTools": 0,
+     "route": 100,
+     "write": 0,
+     "fits": false,
+     "why": "holds 11.97 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF:Q5_K_M",
+   "slug": "mradermacher-huihui-qwen3-14b-abliterated-v2-gguf-q5-k-m",
+   "from": "mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 25.4,
+     "loadS": 3.88,
+     "holdsGb": 12.52,
+     "tools": 100,
+     "nativeTools": 0,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 12.8 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF:Q6_K",
+   "slug": "mradermacher-meta-llama-3.1-8b-instruct-abliterated-gguf-q6-k",
+   "from": "mradermacher/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 42,
+     "loadS": 1.68,
+     "holdsGb": 8.57,
+     "tools": 67,
+     "nativeTools": 0,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 8.98 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/TrevorJS/gemma-4-E2B-it-uncensored-GGUF:Q4_K_M",
+   "slug": "trevorjs-gemma-4-e2b-it-uncensored-gguf-q4-k-m",
+   "from": "TrevorJS/gemma-4-E2B-it-uncensored-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 104.5,
+     "loadS": 2.08,
+     "holdsGb": 3.71,
+     "tools": 83,
+     "nativeTools": 100,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 3.71 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/TrevorJS/gemma-4-E4B-it-uncensored-GGUF:Q4_K_M",
+   "slug": "trevorjs-gemma-4-e4b-it-uncensored-gguf-q4-k-m",
+   "from": "TrevorJS/gemma-4-E4B-it-uncensored-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 62.4,
+     "loadS": 2.58,
+     "holdsGb": 6.33,
+     "tools": 83,
+     "nativeTools": 94,
+     "route": 92,
+     "write": 100,
+     "fits": false,
+     "why": "holds 6.33 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 66.2,
+     "loadS": 2.57,
+     "holdsGb": 6.41,
+     "tools": 83,
+     "nativeTools": 94,
+     "route": 92,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/TrevorJS/gemma-4-E4B-it-uncensored-GGUF:Q8_0",
+   "slug": "trevorjs-gemma-4-e4b-it-uncensored-gguf-q8-0",
+   "from": "TrevorJS/gemma-4-E4B-it-uncensored-GGUF",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 45.7,
+     "loadS": 1.83,
+     "holdsGb": 8.02,
+     "tools": 78,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/deepseek-r1-abliterated:14b",
+   "slug": "huihui-ai-deepseek-r1-abliterated-14b",
+   "from": "ollama huihui_ai/deepseek-r1-abliterated:14b",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 28,
+     "loadS": 3.15,
+     "holdsGb": 11.56,
+     "tools": 28,
+     "nativeTools": 28,
+     "route": 0,
+     "write": 100,
+     "fits": false,
+     "why": "holds 12.33 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/deepseek-r1-abliterated:8b",
+   "slug": "huihui-ai-deepseek-r1-abliterated-8b",
+   "from": "ollama huihui_ai/deepseek-r1-abliterated:8b",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 52.3,
+     "loadS": 2.41,
+     "holdsGb": 7.42,
+     "tools": 28,
+     "nativeTools": 28,
+     "route": 0,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/llama3.2-abliterate:3b",
+   "slug": "huihui-ai-llama3.2-abliterate-3b",
+   "from": "ollama huihui_ai/llama3.2-abliterate:3b",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 109.9,
+     "loadS": 1.41,
+     "holdsGb": 3.01,
+     "tools": 72,
+     "nativeTools": 50,
+     "route": 92,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/qwen3-abliterated:0.6b",
+   "slug": "huihui-ai-qwen3-abliterated-0.6b",
+   "from": "huihui-ai/Qwen3-0.6B-abliterated",
+   "base": "Qwen/Qwen3-0.6B",
+   "license": "apache-2.0",
+   "kind": "abliterated",
+   "redistributable": true,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 339.4,
+     "loadS": 0.88,
+     "holdsGb": 1.29,
+     "tools": 61,
+     "nativeTools": 50,
+     "route": 67,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    },
+    {
+     "file": "vm/m5-pro-virtual-8gb.json",
+     "context": 4096,
+     "tokS": 9.5,
+     "loadS": 1.41,
+     "holdsGb": 1.63,
+     "tools": 56,
+     "nativeTools": 50,
+     "route": 67,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro (Virtual)",
+     "ramGb": 8,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/qwen3-abliterated:14b",
+   "slug": "huihui-ai-qwen3-abliterated-14b",
+   "from": "ollama huihui_ai/qwen3-abliterated:14b",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 30,
+     "loadS": 3.39,
+     "holdsGb": 11.05,
+     "tools": 100,
+     "nativeTools": 94,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 11.82 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/qwen3-abliterated:4b",
+   "slug": "huihui-ai-qwen3-abliterated-4b",
+   "from": "ollama huihui_ai/qwen3-abliterated:4b",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 91.4,
+     "loadS": 1.13,
+     "holdsGb": 3.31,
+     "tools": 78,
+     "nativeTools": 83,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 3.31 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "huihui_ai/qwen3.5-abliterated:0.8b",
+   "slug": "huihui-ai-qwen3.5-abliterated-0.8b",
+   "from": "ollama huihui_ai/qwen3.5-abliterated:0.8b",
+   "base": null,
+   "license": null,
+   "kind": "abliterated",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 166.7,
+     "loadS": 1.24,
+     "holdsGb": 2.27,
+     "tools": 67,
+     "nativeTools": 61,
+     "route": 50,
+     "write": 67,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/gemma-4-31b-it-heretic.i1-iq3_m",
+   "slug": "local-gemma-4-31b-it-heretic.i1-iq3-m",
+   "from": "ollama local/gemma-4-31b-it-heretic.i1-iq3_m",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 12.1,
+     "loadS": 6.26,
+     "holdsGb": 15.9,
+     "tools": 100,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 15.9 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/gemma-4-e4b-it-ultra-uncensored-heretic-q4_k_m",
+   "slug": "local-gemma-4-e4b-it-ultra-uncensored-heretic-q4-k-m",
+   "from": "ollama local/gemma-4-e4b-it-ultra-uncensored-heretic-q4_k_m",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 64.6,
+     "loadS": 2.09,
+     "holdsGb": 5.21,
+     "tools": 94,
+     "nativeTools": 89,
+     "route": 100,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/qwen3-coder-30b-a3b-instruct-heretic.i1-iq3_m",
+   "slug": "local-qwen3-coder-30b-a3b-instruct-heretic.i1-iq3-m",
+   "from": "ollama local/qwen3-coder-30b-a3b-instruct-heretic.i1-iq3_m",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 86.5,
+     "loadS": 5.43,
+     "holdsGb": 5.23,
+     "tools": 89,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 15.22 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/qwen3.5-4b-heretic.i1-q4_k_m",
+   "slug": "local-qwen3.5-4b-heretic.i1-q4-k-m",
+   "from": "ollama local/qwen3.5-4b-heretic.i1-q4_k_m",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 66.8,
+     "loadS": 0.95,
+     "holdsGb": 5.34,
+     "tools": 83,
+     "nativeTools": 83,
+     "route": 100,
+     "write": 67,
+     "fits": false,
+     "why": "holds 5.34 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/qwen3.6-27b-heretic.i1-iq4_xs",
+   "slug": "local-qwen3.6-27b-heretic.i1-iq4-xs",
+   "from": "ollama local/qwen3.6-27b-heretic.i1-iq4_xs",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 12.4,
+     "loadS": 5.85,
+     "holdsGb": 14.75,
+     "tools": 94,
+     "nativeTools": 89,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 15.79 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/qwen3.8-9b-heretic-uncensored.i1-q4_k_m",
+   "slug": "local-qwen3.8-9b-heretic-uncensored.i1-q4-k-m",
+   "from": "ollama local/qwen3.8-9b-heretic-uncensored.i1-q4_k_m",
+   "base": null,
+   "license": null,
+   "kind": "uncensored",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 43.6,
+     "loadS": 1.71,
+     "holdsGb": 6.41,
+     "tools": 94,
+     "nativeTools": 83,
+     "route": 100,
+     "write": 100,
+     "fits": true,
+     "why": null,
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "local/rvn-iq4_xs-mtp",
+   "slug": "local-rvn-iq4-xs-mtp",
+   "from": "ollama local/rvn-iq4_xs-mtp",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "tools",
+    "thinking",
+    "completion"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb.json",
+     "context": 16384,
+     "tokS": 15.5,
+     "loadS": 5.54,
+     "holdsGb": 9.47,
+     "tools": 100,
+     "nativeTools": 78,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 16.36 GB > 8.5 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": null
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "ministral-3:3b",
+   "slug": "ministral-3-3b",
+   "from": "ollama ministral-3:3b",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 91.1,
+     "loadS": 1.93,
+     "holdsGb": 3.62,
+     "tools": 83,
+     "nativeTools": 72,
+     "route": 100,
+     "write": 67,
+     "fits": false,
+     "why": "holds 3.62 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "qwen3.5:4b",
+   "slug": "qwen3.5-4b",
+   "from": "ollama qwen3.5:4b",
+   "base": null,
+   "license": null,
+   "kind": "stock",
+   "redistributable": false,
+   "note": null,
+   "capabilities": [
+    "completion",
+    "vision",
+    "tools",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [
+    {
+     "file": "m5-pro-24gb-as-8gb.json",
+     "context": 4096,
+     "tokS": 67.8,
+     "loadS": 2.2,
+     "holdsGb": 3.7,
+     "tools": 89,
+     "nativeTools": 94,
+     "route": 100,
+     "write": 100,
+     "fits": false,
+     "why": "holds 3.7 GB > 3.3 GB",
+     "error": null,
+     "host": "Apple M5 Pro",
+     "ramGb": 24,
+     "simulatedAsGb": 8
+    }
+   ],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/webAI-Official/TwIL-8B:Q4_K_M",
+   "slug": "webai-twil-8b-q4-k-m",
+   "from": "webAI-Official/TwIL-8B",
+   "base": "ibm-granite/granite-4.2-8b",
+   "license": "webai-non-commercial-1.0",
+   "kind": "stock",
+   "redistributable": false,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker base brain (option; not yet measured locally). Vendor model-card scores (webAI self-run; no independent reproduction yet): LiveCodeBench 81.6 = 93% of the best published frontier score (Claude Opus 4.8 87.8, GPT-5.5 85.3, Grok 4.3 84.5); MATH-500 98.2; AIME 2025 88.3; IFBench ahead of Qwen3.5-9B by 9.9; knowledge rows weak (GPQA Diamond 70.2, HLE 12.6). Headline code and instruction scores are measured on the verbose variant: this entry's artifact is TwIL-8B-Q4_K_M-verbose.gguf (5,347,917,248 bytes); the balanced variant shares the repo and is unrun on those rows. Weights not mirrored: webAI Non-Commercial licence, intake via Hugging Bay + owner verification before any pull. Tool-calling unmeasured.",
+   "capabilities": [
+    "completion",
+    "thinking"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Arete-27B-i1-GGUF:i1-IQ4_XS",
+   "slug": "mradermacher-arete-27b-i1-gguf-i1-iq4-xs",
+   "from": "mradermacher/Arete-27B-i1-GGUF",
+   "base": "Qwen/Qwen3.8-27B",
+   "license": "apache-2.0",
+   "kind": "heretic",
+   "redistributable": true,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker heretic-line candidate (option; not yet measured locally). Nous Research Arete-27B (released 2026-11-06): full-parameter SFT of Qwen/Qwen3.8-27B, language weights only, vision tower frozen; supervised fine-tuning only (about 52.8M tokens, 28,886 examples, teacher Inkling; training data published as NousResearch/arete-data-pairs), post-trained to counter CCP-framed answers across seven categories (freedom of expression, state ideology, state versus free market, education, data privacy and surveillance, democracy, environmental policy). Vendor eval (Nous-run Propaganda_Eval, 803 prompts judged by Grok 4.7 against Nous's rubric; fully published, no independent reproduction yet): fact mean 2.32 to 2.98, any-propaganda 22% to 0.9%; capability parity on Nous's own bench within noise; 27% of eval answers still scored zero-fact. Apache-2.0 on derivative and base. This entry's artifact is the mradermacher i1-IQ4_XS GGUF (15,082,508,128 bytes); the official repo is safetensors-only. Owner ruling 2026-11-07: intake is Heretic abliteration (input-side) - the Nous post-training is retained as context/provenance only and holds no authority under Kingmaker governance. Weights not mirrored: intake via Hugging Bay + owner verification before any pull. Tool-calling unmeasured.",
+   "capabilities": [
+    "completion",
+    "thinking",
+    "vision"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/gpt-oss-20b-i1-GGUF:i1-IQ4_XS",
+   "slug": "mradermacher-gpt-oss-20b-i1-gguf-i1-iq4-xs",
+   "from": "mradermacher/gpt-oss-20b-i1-GGUF",
+   "base": "openai/gpt-oss-20b",
+   "license": "apache-2.0",
+   "kind": "stock",
+   "redistributable": true,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker stock candidate (option; not yet measured locally). OpenAI gpt-oss-20b: 20.9B-parameter MoE (3.6B active), native MXFP4, Apache-2.0 with a LICENSE file in the repo. The card states function calling and tool use and chain-of-thought reasoning (card-stated; locally unmeasured). This entry's artifact is the mradermacher i1-IQ4_XS GGUF (12,096,480,512 bytes), matching the native MXFP4 footprint (about 12.1 GB). Contests class 32 reasoning/agent: challenges the Qwen3.6-27B heretic pick, whose own entry carries no bench and no weights. Weights not mirrored: intake via Hugging Bay + owner verification before any pull.",
+   "capabilities": [
+    "completion",
+    "thinking",
+    "tools"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Qwen3.8-27B-i1-GGUF:i1-IQ4_XS",
+   "slug": "mradermacher-qwen3.8-27b-i1-gguf-i1-iq4-xs",
+   "from": "mradermacher/Qwen3.8-27B-i1-GGUF",
+   "base": "Qwen/Qwen3.8-27B",
+   "license": "apache-2.0",
+   "kind": "stock",
+   "redistributable": true,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker stock candidate (option; not yet measured locally). Stock Qwen/Qwen3.8-27B: 27.8B dense, natively multimodal (card pipeline image-text-to-text), Apache-2.0 with a LICENSE file in the repo. The card states tool use (card-stated; locally unmeasured). This entry's artifact is the mradermacher i1-IQ4_XS GGUF (15,309,039,584 bytes), the same quant family as the Arete-27B entry so the derivative and its stock base bench comparably. This is the missing stock base of the library's flagship line: Arete-27B is a post-train of this exact model. Contests classes 32/48 writer, reasoning and vision: challenges the Qwen3.6-27B heretic picks and the Qwen3.5-abliterated-4B vision monoculture. Weights not mirrored: intake via Hugging Bay + owner verification before any pull.",
+   "capabilities": [
+    "completion",
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/MiMo-V2.6-Distill-Qwen-9B-i1-GGUF:i1-Q4_K_M",
+   "slug": "mradermacher-mimo-v2.6-distill-qwen-9b-i1-gguf-i1-q4-k-m",
+   "from": "mradermacher/MiMo-V2.6-Distill-Qwen-9B-i1-GGUF",
+   "base": "Qwen/Qwen3.5-9B",
+   "license": "mit",
+   "kind": "stock",
+   "redistributable": false,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker stock candidate (option; not yet measured locally). XiaomiMiMo MiMo-V2.6-Distill-Qwen-9B: 9.41B, an SFT distill of Qwen/Qwen3.5-9B, multimodal (card pipeline image-text-to-text); the card carries a tool-use tag and states thinking (card-stated; locally unmeasured). LICENCE FLAG: the card metadata declares MIT but the repo contains NO LICENSE file (verified against the repo tree on 2026-11-07), so the licence is unproven at the source and this entry is marked redistributable: false until the licence is proven from the repo itself; the base Qwen3.5-9B is Apache-2.0. Vendor figures (Xiaomi): SWE-Pro 44.6 versus the base model's 32.0. This entry's artifact is the mradermacher i1-Q4_K_M GGUF (5,629,106,144 bytes). Contests classes 16/24 writer and coder: challenges the Qwen3-abliterated-8B writer pick and the 2024-vintage Qwen2.5-Coder-7B coder pick. Weights not mirrored: intake via Hugging Bay + owner verification before any pull.",
+   "capabilities": [
+    "completion",
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/mradermacher/Muse-Glimmer-30B-i1-GGUF:i1-IQ4_XS",
+   "slug": "mradermacher-muse-glimmer-30b-i1-gguf-i1-iq4-xs",
+   "from": "mradermacher/Muse-Glimmer-30B-i1-GGUF",
+   "base": "meta-models/Muse-Glimmer-30B",
+   "license": "apache-2.0",
+   "kind": "stock",
+   "redistributable": true,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker stock candidate (option; not yet measured locally). Meta Muse Glimmer 30B (meta-models/Muse-Glimmer-30B): 29.6B dense with a vision encoder, agent-tuned with tool-loop and failure-recovery training; the card states function calling and tool use (card-stated; locally unmeasured) and multimodal input. Apache-2.0 with a LICENSE file in the repo. This entry's artifact is the mradermacher i1-IQ4_XS GGUF (15,218,433,344 bytes), sized to sit inside class 32's resident budget as well as class 48; the i1-Q4_K_M build is 16,935,295,296 bytes. Contests classes 32/48 writer, reasoning and vision: challenges the Qwen3.8-9B heretic writer pick and the Qwen3.5-abliterated-4B vision monoculture. Weights not mirrored: intake via Hugging Bay + owner verification before any pull.",
+   "capabilities": [
+    "completion",
+    "thinking",
+    "tools",
+    "vision"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  },
+  {
+   "tag": "hf.co/bartowski/RecursiveSI_flint-GGUF:IQ4_XS",
+   "slug": "bartowski-recursivesi-flint-gguf-iq4-xs",
+   "from": "bartowski/RecursiveSI_flint-GGUF",
+   "base": "RecursiveSI/flint",
+   "license": "apache-2.0",
+   "kind": "stock",
+   "redistributable": true,
+   "note": "Owner-listed 2026-11-07 as a Kingmaker stock candidate (option; not yet measured locally). RecursiveSI Flint 40B: 39.8B-parameter MoE (2.5B active), a coding-agent specialist; the card states tool use (card-stated; locally unmeasured). Apache-2.0 with a LICENSE file in the repo. No mradermacher stock build exists, so this entry's artifact is the bartowski IQ4_XS GGUF (22,446,290,144 bytes), sized to fit class 48's resident budget; the bartowski Q4_K_M build (25,346,651,360 bytes) sits at or over that budget and is class-64-safe only. Contests class 48 coder (class 64 safe): challenges the Qwen3-Coder-30B heretic pick, whose own entry carries no bench and no weights. Weights not mirrored: intake via Hugging Bay + owner verification before any pull.",
+   "capabilities": [
+    "completion",
+    "tools"
+   ],
+   "picks": [],
+   "status": "option",
+   "bench": [],
+   "weights": null
+  }
+ ],
+ "bigOptions": [
+  {
+   "tag": "DeepSeek-V4.1-Flash-UNCENSORED",
+   "kind": "abliterated",
+   "license": "mit",
+   "base": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "from": "dealignai/DeepSeek-V4.1-Flash-UNCENSORED-FP8",
+   "gguf": "Adolphsson/DeepSeek-V4.1-Flash-UNCENSORED-GGUF",
+   "params": "763B total, ~16B active per token (MoE)",
+   "context": "1M tokens",
+   "forRamGb": [
+    512
+   ],
+   "files": [
+    {
+     "quant": "Q2_K",
+     "gb": 270.6
+    },
+    {
+     "quant": "Q3_K_M",
+     "gb": 351.7
+    },
+    {
+     "quant": "Q4_K_M",
+     "gb": 426.1
+    },
+    {
+     "quant": "Q8_0",
+     "gb": 508
+    },
+    {
+     "quant": "mmproj-BF16 (vision projector)",
+     "gb": 1
+    }
+   ],
+   "runtime": "Not Ollama: antirez's ds4 engine, or a llama.cpp build with DeepSeek V4/V4.1 support.",
+   "note": "Weight-level abliteration. For a 512 GB Mac (M3 Ultra Mac Studio): Q4_K_M (426 GB) is the largest that leaves room for macOS; Q8_0 (508 GB) does not fit.",
+   "slug": "deepseek-v4.1-flash-uncensored",
+   "status": "option",
+   "basis": "estimate",
+   "redistributable": false,
+   "weights": null,
+   "links": [
+    "https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-UNCENSORED-FP8",
+    "https://huggingface.co/Adolphsson/DeepSeek-V4.1-Flash-UNCENSORED-GGUF"
+   ]
+  },
+  {
+   "tag": "Huihui-DeepSeek-V4-Flash-abliterated",
+   "kind": "abliterated",
+   "license": "mit",
+   "base": "deepseek-ai/DeepSeek-V4-Flash",
+   "from": "huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-ds4-GGUF",
+   "gguf": "huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-ds4-GGUF",
+   "params": "DeepSeek V4 Flash (MoE)",
+   "context": null,
+   "forRamGb": [
+    192,
+    256
+   ],
+   "files": [
+    {
+     "quant": "ds4-Q2",
+     "gb": 86.7
+    },
+    {
+     "quant": "Q2_K",
+     "gb": 99.7
+    },
+    {
+     "quant": "Q4_K",
+     "gb": 164.6
+    },
+    {
+     "quant": "MTP draft (speculative decoding)",
+     "gb": 3.8
+    }
+   ],
+   "runtime": "Not Ollama: antirez's ds4 engine, or a llama.cpp build with DeepSeek V4 support.",
+   "note": "For 192\u2013256 GB Macs (M2 Ultra 192 GB, M3 Ultra 256 GB): ds4-Q2 or Q4_K.",
+   "slug": "huihui-deepseek-v4-flash-abliterated",
+   "status": "option",
+   "basis": "estimate",
+   "redistributable": false,
+   "weights": null,
+   "links": [
+    "https://huggingface.co/huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-ds4-GGUF"
+   ]
+  },
+  {
+   "tag": "Kimi-K3",
+   "kind": "stock",
+   "license": "kimi-k3",
+   "base": "moonshotai/Kimi-K3",
+   "from": "moonshotai/Kimi-K3",
+   "gguf": "unsloth/Kimi-K3-GGUF",
+   "params": "2.8T total, ~104B active per token (MoE: 896 experts, 16 + 2 shared); multimodal (MoonViT-V2)",
+   "context": "1M tokens",
+   "forRamGb": [
+    512
+   ],
+   "files": [
+    {
+     "quant": "UD-Q1_0 (community, Unsloth)",
+     "gb": 466
+    },
+    {
+     "quant": "UD-Q8_K_XL (full)",
+     "gb": 1560
+    }
+   ],
+   "runtime": "Not Ollama: a llama.cpp or vLLM build with Kimi K3 support; Moonshot suggests ~64 accelerators to serve.",
+   "note": "Custom \"Kimi K3 License\": open-weight, not open source (resale / revenue-share terms), so a pointer only \u2014 weights are never republished here. No abliterated build exists yet. The smallest quant (466 GB) nominally fits a 512 GB M3 Ultra but leaves too little for macOS and a real 1M-token context; the intended home is the owner's planned NVIDIA DGX Spark + M5 Studio rig. Weights released 2026-07-27.",
+   "slug": "kimi-k3",
+   "status": "option",
+   "basis": "estimate",
+   "redistributable": false,
+   "weights": null,
+   "links": [
+    "https://huggingface.co/moonshotai/Kimi-K3",
+    "https://huggingface.co/unsloth/Kimi-K3-GGUF"
+   ]
+  },
+  {
+   "tag": "penclaw-GLM-5.3-abliterated",
+   "kind": "abliterated",
+   "license": "mit",
+   "base": "zai-org/GLM-5.3",
+   "from": "audnai/penclaw-GLM-5.3-abliterated",
+   "params": "753B total (MoE); active count unverified",
+   "context": null,
+   "forRamGb": [
+    512
+   ],
+   "files": [
+    {
+     "quant": "FP8 safetensors, per variant (3 variants in repo: iter11_dense29_a1.4, iter12_max58_a1.4, iter4_span15_a1.4)",
+     "gb": 755.7
+    },
+    {
+     "quant": "INT4 (third-party estimate)",
+     "gb": 411
+    }
+   ],
+   "runtime": "Not Ollama, not any Mac: vLLM/SGLang-class serving on datacenter GPUs (INT4 still needs ~411 GB VRAM). No machine in the current fleet can hold it.",
+   "note": "Two repos. The reel's audnai/penclaw-GLM-5.3-abliterated-for-offensive-cyber was DISABLED by Hugging Face under its Content Policy (HF commit e8e68a646dce5bda37533d9e0074a3cb2d4be28c; file downloads return 401). The sibling audnai/penclaw-GLM-5.3-abliterated SURVIVES \u2014 not disabled, 1,703 downloads, HF commit 027ae98a6f9dc37093b26759d7b8dbbfed9a97f8, last modified 2026-09-02 \u2014 but is manually gated: the author approves each download, so the bytes are not freely fetchable. Hugging Bay catalogs the sibling (artifact hf-model-audnai-penclaw-glm-5-3-abliterated; its pin matches HF) but hosts 0 files for it as of 2026-10-21. Whole family ~2.27 TB across variants. Sourcing paths when wanted: HF access request through the author's gate, or a Hugging Bay ingest request. Card license MIT (disabled repo); sibling license unrecorded upstream. Flagged by @hatsunama, reel Dd9B5RbR11F.",
+   "slug": "penclaw-glm-5.3-abliterated",
+   "status": "option",
+   "basis": "estimate",
+   "redistributable": false,
+   "weights": null,
+   "links": [
+    "https://huggingface.co/audnai/penclaw-GLM-5.3-abliterated-for-offensive-cyber",
+    "https://huggingface.co/audnai/penclaw-GLM-5.3-abliterated",
+    "https://huggingbay.xyz"
+   ]
+  }
+ ],
+ "applications": [
+  {
+   "id": "moneyprinterturbo",
+   "name": "MoneyPrinterTurbo",
+   "version": "1.3.9+ronin.0824212",
+   "kind": "local-web-app",
+   "summary": "Generate short videos from a topic, script, local media, or configured AI providers.",
+   "license": "MIT",
+   "source": "https://github.com/harry0703/MoneyPrinterTurbo",
+   "sourceCommit": "0824212",
+   "upstreamCommit": "c8dbf96e9dfee43b30f7c3f440175d6bd4de61de",
+   "release": "app-moneyprinterturbo-0824212",
+   "asset": "moneyprinterturbo-0824212.tar.gz",
+   "size": 140312751,
+   "sha256": "10ecedc4f5cf7ab94dda8defc7a5c9b087e8e8912339ec49047e956061bb877e",
+   "root": "MoneyPrinterTurbo-0824212",
+   "python": "3.11",
+   "install": ["uv", "python", "install", "3.11", "&&", "uv", "sync", "--frozen", "--python", "3.11"],
+   "use": { "command": "sh", "args": ["webui.sh"], "url": "http://127.0.0.1:8510" },
+   "credentials": "Provider credentials are optional and stay in the application config; Kingmaker never bundles them."
+  }
+ ],
+ "bench": [
+  "m5-pro-24gb-as-8gb.json",
+  "m5-pro-24gb.json",
+  "vm/m5-pro-virtual-16gb.json",
+  "vm/m5-pro-virtual-8gb.json"
+ ]
+}

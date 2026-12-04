@@ -1,0 +1,21 @@
+═══ 1 — LIST through the app entry (access layer) ═══
+Brain Library (ronininc/kingmaker-brain-library), updated 2026-11-05. This Mac: ? 8 GB → 8 (estimate).
+  writer    fixture-brain:1b  (weights in the library)
+Showing 1 active role assignments for this hardware, not the whole catalog. Brain Library: 1 regular models + 0 large-system options. Use: kingmaker models library all
+exit=0
+
+═══ 2 — PORTION through the app entry (puller portion seam) ═══
+✓ fixture-brain-1b part-000 bytes 10000000..10004095: streamed 4096 bytes through the puller, SHA-256 a6910d5f2b4e9bb786055d4f3f768b3321a60cb531244dee621e14f826b5c9c8, written to /tmp/app-stream-demo-wUfqpq/slice.bin.
+exit=0
+slice byte-identical to part[10000000..10004095]: true
+range requests so far: 1 (10000000-10004095)
+
+═══ 3 — PULL through the app entry (puller resumable streaming) ═══
+↓ part-000 (0.02 GB)… ✓ (streamed in segments, SHA-256 verified)
+ollama-stub: create create
+✓ fixture-brain:1b is in Ollama (SHA-256 f7cad786a594… matches the library). The file stays in /tmp/app-stream-demo-wUfqpq/state/models/library/fixture-brain-1b.
+exit=0
+assembled GGUF present: true · bytes 17000000 · sha256 matches catalog: true
+pull moved the part in 3 range segment(s): 0-8388607, 8388608-16777215, 16777216-16999999
+
+DEMO COMPLETE — fixture-grade: the live private-repo leg awaits the GitHub lane (scripts/streaming-puller-proof.mjs).

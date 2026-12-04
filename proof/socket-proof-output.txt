@@ -1,0 +1,95 @@
+═══ LEG A — real Brain Library data (private repo, contents API) ═══
+repo blob sha (API): 16abc3e9b4f487b71b0c1138d4d60d2288d5de07
+library.json: 65870 bytes, sha256 51027ddbbeb2a33aa17f1b8c265ac9fcfffb5899d694950266b247dcefba1fea
+schema kingmaker.brain-library/1 · updatedAt 2026-10-22T00:39:54.000Z · source ronininc/Kingmaker sol-ghost 989be97
+models 41 · bigOptions 4 · classes 6 · devices 52 · applications moneyprinterturbo
+decoded copy written to proof/library.json
+
+═══ LEG B — access layer reads the real library; the app lists it ═══
+libraryFetchFile requested: https://api.github.com/repos/ronininc/kingmaker-brain-library/contents/library.json?ref=main
+headers: authorization=Bearer proof-token accept=application/vnd.github.raw
+layer returned the real library: 41 models, first pick gemma4:e4b
+--- kingmaker models library list (real data) ---
+Brain Library (ronininc/kingmaker-brain-library), updated 2026-10-22. This Mac: ? 8 GB → 8 GB · Lean (measured).
+  router    hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M  (weights in the library)
+  writer    hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M  (weights in the library)
+  coder     huihui_ai/qwen2.5-coder-abliterate:1.5b  (weights in the library)
+  vision    huihui_ai/qwen3.5-abliterated:2b  (weights in the library)
+  reasoning hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M  (weights in the library)
+Showing 5 active role assignments for this hardware, not the whole catalog. Brain Library: 41 regular models + 4 large-system options. Use: kingmaker models library all
+Applications: moneyprinterturbo. Pull one with: kingmaker models library pull <id>
+Brain Library (ronininc/kingmaker-brain-library), updated 2026-10-22: 41 regular models + 4 large-system options.
+  pick    gemma4:e4b
+  pick    hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M
+  pick    hf.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF:i1-IQ3_M
+  pick    hf.co/mradermacher/Qwen3.6-27B-heretic-i1-GGUF:i1-IQ4_XS
+  pick    hf.co/mradermacher/Qwen3.8-9B-heretic-uncensored-i1-GGUF:i1-Q4_K_M
+  pick    hf.co/TrevorJS/gemma-4-12B-it-uncensored-GGUF:Q4_K_M
+  pick    huihui_ai/qwen2.5-coder-abliterate:1.5b
+  pick    huihui_ai/qwen2.5-coder-abliterate:7b
+  pick    huihui_ai/qwen3-abliterated:1.7b
+  pick    huihui_ai/qwen3-abliterated:8b
+  pick    huihui_ai/qwen3.5-abliterated:2b
+  pick    huihui_ai/qwen3.5-abliterated:4b
+  option  gemma3:4b
+  option  gemma4:e2b
+  option  granite4.1:3b
+  option  hf.co/Abiray/Huihui-Ministral-3B-Instruct-2512-abliterated-GGUF:Q4_K_M
+  option  hf.co/bartowski/Dolphin3.0-Llama3.1-8B-GGUF:Q8_0
+  option  hf.co/mradermacher/gemma-4-26B-A4B-it-uncensored-i1-GGUF:i1-IQ3_M
+  option  hf.co/mradermacher/gemma-4-26B-A4B-it-uncensored-i1-GGUF:i1-IQ4_XS
+  option  hf.co/mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF:Q4_K_M
+  option  hf.co/mradermacher/Huihui-Qwen3-14B-abliterated-v2-GGUF:Q5_K_M
+  option  hf.co/mradermacher/Meta-Llama-3.1-8B-Instruct-abliterated-GGUF:Q6_K
+  option  hf.co/TrevorJS/gemma-4-E2B-it-uncensored-GGUF:Q4_K_M
+  option  hf.co/TrevorJS/gemma-4-E4B-it-uncensored-GGUF:Q4_K_M
+  option  hf.co/TrevorJS/gemma-4-E4B-it-uncensored-GGUF:Q8_0
+  option  huihui_ai/deepseek-r1-abliterated:14b
+  option  huihui_ai/deepseek-r1-abliterated:8b
+  option  huihui_ai/llama3.2-abliterate:3b
+  option  huihui_ai/qwen3-abliterated:0.6b
+  option  huihui_ai/qwen3-abliterated:14b
+  option  huihui_ai/qwen3-abliterated:4b
+  option  huihui_ai/qwen3.5-abliterated:0.8b
+  option  local/gemma-4-31b-it-heretic.i1-iq3_m
+  option  local/gemma-4-e4b-it-ultra-uncensored-heretic-q4_k_m
+  option  local/qwen3-coder-30b-a3b-instruct-heretic.i1-iq3_m
+  option  local/qwen3.5-4b-heretic.i1-q4_k_m
+  option  local/qwen3.6-27b-heretic.i1-iq4_xs
+  option  local/qwen3.8-9b-heretic-uncensored.i1-q4_k_m
+  option  local/rvn-iq4_xs-mtp
+  option  ministral-3:3b
+  option  qwen3.5:4b
+  large   DeepSeek-V4.1-Flash-UNCENSORED  (512 GB; Not Ollama: antirez's ds4 engine, or a llama.cpp build with DeepSeek V4/V4.1 support.)
+  large   Huihui-DeepSeek-V4-Flash-abliterated  (192/256 GB; Not Ollama: antirez's ds4 engine, or a llama.cpp build with DeepSeek V4 support.)
+  large   Kimi-K3  (512 GB; Not Ollama: a llama.cpp or vLLM build with Kimi K3 support; Moonshot suggests ~64 accelerators to serve.)
+  large   penclaw-GLM-5.3-abliterated  (512 GB; Not Ollama, not any Mac: vLLM/SGLang-class serving on datacenter GPUs (INT4 still needs ~411 GB VRAM). No machine in the current fleet can hold it.)
+  app     moneyprinterturbo  (MoneyPrinterTurbo 1.3.9+ronin.0824212; local-web-app)
+The broader discovered catalog is separate from reviewed Brain picks/options. Use: kingmaker models all
+
+═══ ONE-TRACK — one candidate table, one selection path ═══
+select({ role: "writer" }) — top of ONE ranked table (library + battery together):
+   1100  battery  pack:grok-api  roles=[writer,coder,reasoning]  available=true
+    110  library  lib:huihui_ai/qwen3-abliterated:8b  roles=[writer]  available=false
+    100  battery  pack:claude-api  roles=[writer,coder,reasoning]  available=false
+    100  battery  pack:deepseek-api  roles=[writer,coder,reasoning]  available=false
+    100  battery  pack:gemini-api  roles=[writer,coder,reasoning]  available=false
+    100  battery  pack:mistral-api  roles=[writer,coder,reasoning]  available=false
+    100  battery  pack:openai-api  roles=[writer,coder,reasoning]  available=false
+     10  library  lib:gemma3:4b  roles=[]  available=false
+     10  library  lib:gemma4:e2b  roles=[]  available=false
+     10  library  lib:gemma4:e4b  roles=[]  available=false
+  … 47 candidates mounted in total (41 library, 6 battery)
+
+dispatch by role → {"ok":true,"via":"pack:grok-api","kind":"battery","governance":{"ok":true,"checked":"rack: key present; egress, audit and metering enforced by the rack at draw"},"text":"One track: the pack answered through the socket.","usage":{"prompt":11,"generated":9},"model":"grok-4"}
+dispatch to the 24 GB library writer (huihui_ai/qwen3-abliterated:8b) on this VM → {"ok":false,"via":"lib:huihui_ai/qwen3-abliterated:8b","kind":"library","stage":"runtime","governance":{"ok":true,"checked":"spine=custom: pinned weights resolved"},"reason":"not installed on this machine — pull it first: kingmaker models library pull huihui_ai/qwen3-abliterated:8b"}
+dispatch to the same library writer with the local runtime answering (fixture Ollama transport) → {"ok":true,"via":"lib:huihui_ai/qwen3-abliterated:8b","kind":"library","governance":{"ok":true,"checked":"spine=custom: pinned weights resolved"},"text":"One track: the library brain answered through the socket.","usage":{"prompt":13,"generated":10},"model":"huihui_ai/qwen3-abliterated:8b"}
+
+═══ TOOL REGISTRATION — the socket in the tool-calling layer ═══
+tool kingmaker_brains: List every brain mounted in Kingmaker on one track: the Brain Library models for this mach… params=[] required=[]
+tool kingmaker_draw: Draw one completion from a mounted brain — a Brain Library model or a cloud battery pack, … params=["brain","role","prompt"] required=["prompt"]
+pick prompt carries the tools: true
+fitsSchema({prompt})=true · fitsSchema({})=false
+runSocketTool(kingmaker_brains) → ok=true, 47 brains on the one track
+
+PROOF RUN COMPLETE
