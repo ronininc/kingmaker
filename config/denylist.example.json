@@ -1,0 +1,1 @@
+{"_comment":"The router bakes in NO denylist names. At deploy, the CRM supplies the live denylist through this config shape (or hints.denylist per request). This example carries one synthetic placeholder so the gate's shape is testable.","denylist":["Denylisted Example"]}
