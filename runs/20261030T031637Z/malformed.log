@@ -1,0 +1,63 @@
+=== case: malformed (malformed.md) ===
+{
+  "intake_id": "5b71252d-0a5b-42f1-a549-c85c0eadab2f",
+  "sha256": "bbefff4a3659c6414215c347d398ac662cd0f563e20394f8645009f689167825",
+  "bytes": 179
+}
+--- inspect ---
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "bbefff4a3659c6414215c347d398ac662cd0f563e20394f8645009f689167825",
+  "declared_name": "5b71252d-0a5b-42f1-a549-c85c0eadab2f.md",
+  "bytes": 179,
+  "started": "2026-10-30T03:16:39.657Z",
+  "duration_ms": 0,
+  "kind": null,
+  "provenance_declared": null,
+  "findings": [
+    {
+      "rule": "structure-frontmatter",
+      "severity": "structural",
+      "location": "front-matter",
+      "detail": "missing-frontmatter: document does not open with a --- front-matter block"
+    }
+  ],
+  "redactions": [],
+  "verdict": "refuse",
+  "refuse_reasons": [
+    "structure-frontmatter: missing-frontmatter: document does not open with a --- front-matter block"
+  ]
+}
+--- admit ---
+{
+  "admitted": false,
+  "verdict": "refuse",
+  "reasons": [
+    "structure-frontmatter: missing-frontmatter: document does not open with a --- front-matter block"
+  ],
+  "record": {
+    "format": "kingmaker-md-inspect/1",
+    "rules": "md-inspect-rules/1",
+    "target_sha256": "bbefff4a3659c6414215c347d398ac662cd0f563e20394f8645009f689167825",
+    "declared_name": "5b71252d-0a5b-42f1-a549-c85c0eadab2f.md",
+    "bytes": 179,
+    "started": "2026-10-30T03:16:39.817Z",
+    "duration_ms": 1,
+    "kind": null,
+    "provenance_declared": null,
+    "findings": [
+      {
+        "rule": "structure-frontmatter",
+        "severity": "structural",
+        "location": "front-matter",
+        "detail": "missing-frontmatter: document does not open with a --- front-matter block"
+      }
+    ],
+    "redactions": [],
+    "verdict": "refuse",
+    "refuse_reasons": [
+      "structure-frontmatter: missing-frontmatter: document does not open with a --- front-matter block"
+    ]
+  }
+}

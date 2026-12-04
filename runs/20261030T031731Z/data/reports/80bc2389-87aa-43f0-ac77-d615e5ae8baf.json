@@ -1,0 +1,19 @@
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+  "declared_name": "80bc2389-87aa-43f0-ac77-d615e5ae8baf.md",
+  "bytes": 533,
+  "started": null,
+  "duration_ms": null,
+  "kind": "brief",
+  "provenance_declared": {
+    "author": "cloud-brain:claude",
+    "source": "crm-task: discovery call follow-up",
+    "name": "summarize-intake-call"
+  },
+  "findings": [],
+  "redactions": [],
+  "verdict": "admit",
+  "refuse_reasons": []
+}

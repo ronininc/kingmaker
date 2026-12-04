@@ -1,0 +1,48 @@
+=== case: brief (brief.md) ===
+{
+  "intake_id": "25f69ef3-6c4d-47c6-877d-8a27ee1831ad",
+  "sha256": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+  "bytes": 533
+}
+--- inspect ---
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+  "declared_name": "25f69ef3-6c4d-47c6-877d-8a27ee1831ad.md",
+  "bytes": 533,
+  "started": "2026-10-30T03:16:40.871Z",
+  "duration_ms": 4,
+  "kind": "brief",
+  "provenance_declared": {
+    "author": "cloud-brain:claude",
+    "source": "crm-task: discovery call follow-up",
+    "name": "summarize-intake-call"
+  },
+  "findings": [],
+  "redactions": [],
+  "verdict": "admit",
+  "refuse_reasons": []
+}
+--- admit ---
+{
+  "admitted": true,
+  "verdict": "admit",
+  "redactions": [],
+  "kind": "brief",
+  "task_package_path": "/home/hatch/workspace/kingmaker-consolidated-build/w2-safebox/runs/20261030T031637Z/data/tasks/25f69ef3-6c4d-47c6-877d-8a27ee1831ad.task.json",
+  "provenance": {
+    "intake_id": "25f69ef3-6c4d-47c6-877d-8a27ee1831ad",
+    "sha256_raw": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+    "sha256_admitted": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+    "declared": {
+      "author": "cloud-brain:claude",
+      "source": "crm-task: discovery call follow-up",
+      "name": "summarize-intake-call"
+    },
+    "verdict": "admit",
+    "redactions": [],
+    "admitted_at": "2026-10-30T03:16:41.056Z",
+    "record_digest": "82dd4a500385b2609b10ffc5758b44f5dcad8b9cf0a436259faae913687af280"
+  }
+}

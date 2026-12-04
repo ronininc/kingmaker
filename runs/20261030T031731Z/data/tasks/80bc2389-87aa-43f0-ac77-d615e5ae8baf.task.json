@@ -1,0 +1,17 @@
+{
+  "format": "kingmaker-task-package/1",
+  "intake_id": "80bc2389-87aa-43f0-ac77-d615e5ae8baf",
+  "sha256_raw": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+  "sha256_admitted": "ded4cc0a24cc85109207379b3b1de2f75266f2293373ceae2bce18d929e848c5",
+  "declared": {
+    "author": "cloud-brain:claude",
+    "source": "crm-task: discovery call follow-up",
+    "name": "summarize-intake-call"
+  },
+  "verdict": "admit",
+  "redactions": [],
+  "admitted_at": "2026-10-30T03:17:48.057Z",
+  "record_digest": "bcfb0c41a9abcb9eceab5d488a8f26267ed0e1fd4ccfbeb0fbe8f86bc6c05d14",
+  "note": "Sealed task package for LOCAL execution by Kingmaker weights only. The authoring cloud brain never executes. Executor is out of scope for W2; this package is the deliverable boundary.",
+  "task_md_sanitized": "---\nname: \"summarize-intake-call\"\ndescription: \"Task brief: summarize a discovery call transcript for local execution.\"\nkind: \"brief\"\nauthor: \"cloud-brain:claude\"\nsource: \"crm-task: discovery call follow-up\"\n---\n\n# Task: summarize the discovery call\n\nSummarize the attached call transcript in five bullets: the client's\nproblem, their current tooling, the budget signals they stated, the\ntimeline they asked for, and the next step that was agreed on the call.\nUse only what the transcript says. The summary is a draft for the owner.\n"
+}

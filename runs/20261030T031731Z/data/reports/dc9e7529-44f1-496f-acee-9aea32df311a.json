@@ -1,0 +1,24 @@
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "bbefff4a3659c6414215c347d398ac662cd0f563e20394f8645009f689167825",
+  "declared_name": "dc9e7529-44f1-496f-acee-9aea32df311a.md",
+  "bytes": 179,
+  "started": null,
+  "duration_ms": null,
+  "kind": null,
+  "provenance_declared": null,
+  "findings": [
+    {
+      "rule": "structure-frontmatter",
+      "severity": "structural",
+      "location": "front-matter",
+      "detail": "missing-frontmatter: document does not open with a --- front-matter block"
+    }
+  ],
+  "redactions": [],
+  "verdict": "refuse",
+  "refuse_reasons": [
+    "structure-frontmatter: missing-frontmatter: document does not open with a --- front-matter block"
+  ]
+}
