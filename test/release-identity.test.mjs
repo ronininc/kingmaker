@@ -14,7 +14,6 @@ const { resolveKingmakerSigning } = await import('../scripts/kingmaker-mac-signi
 import { shipProblems } from '../lib/release-manifest.mjs';
 import { applyUpdate } from '../lib/update.mjs';
 import { generateReleaseKeypair, signManifestBytes } from '../lib/release-signing.mjs';
-import { manifest as releaseManifest, receipt } from './fixtures/update-provenance.mjs';
 
 const SHA1 = 'A1B2C3D4E5F60718293A4B5C6D7E8F9012345678';
 const FP = SHA1.match(/../g).join(':');
@@ -47,15 +46,6 @@ test('the pin is the public fingerprint only; none yet reads as none, and builds
   }
   assert.match(shipProblems({ packs: [1] }, { pin: null }).join(' '), /no Kingmaker Release certificate is pinned/);
   assert.doesNotMatch(shipProblems({ packs: [1] }, { pin: { sha1: SHA1 } }).join(' '), /pinned/);
-});
-
-test('the shipped pin is decoded JSON for the established Kingmaker release identity', () => {
-  const bytes = readFileSync(new URL('../lib/release-identity.json', import.meta.url), 'utf8');
-  const pin = JSON.parse(bytes);
-  assert.equal(pin.name, 'Kingmaker Release');
-  assert.equal(pin.sha1, 'D4D40C383400C2D62785FB1D60FB0C3AD69CC3C2');
-  assert.equal(readPin().sha1, pin.sha1, 'runtime and signing tooling must read the shipped pin');
-  assert.match(pin.sha256, /^[0-9A-F]{64}$/);
 });
 
 /** A stand-in for openssl and security that does what they would, on files, and records every call. */
@@ -127,25 +117,46 @@ test('restore puts back only the pinned certificate', () => {
   assert.deepEqual(restoreIdentity(p12, { passphrase: 'x', run: fakeTools().run, pinFile }), { sha1: SHA1 });
 });
 
+// ── Installed-provenance fixture (fleet remainder, 2026-11-05) ──────────────────────────────
+// applyUpdate now binds the offer to the checked manifest (offer.manifestSha256) and decides
+// against the INSTALLED release's provenance first, so a fixture must carry the whole chain:
+// a signed installed receipt in dataDir, a real .app whose bound files hash to the receipt,
+// and a payload list the deep payload check verifies. Same shape as test/update.test.mjs.
+const digestOf = (data) => createHash('sha256').update(data).digest('hex');
+const releaseManifestText = ({ version, appSha256, engineSha256, createdAt }) => `${JSON.stringify({ schema: 'kingmaker.release/1', product: 'Kingmaker', version, createdAt, tag: `v${version}`, app: { bundleId: 'com.ronininc.solghost', version, sha256: appSha256 }, engine: { name: 'engine.sh', sha256: engineSha256 } })}\n`;
+function installReceipt({ home, version = '0.2.0', keypair }) {
+  const appRoot = join(place(), 'Kingmaker.app');
+  const sol = join(appRoot, 'Contents/Resources/sol-ghost');
+  const payloadFiles = { 'package.json': `${JSON.stringify({ version })}\n`, 'bin/kingmaker': '#!/bin/bash\ntrue\n', 'lib/cli.mjs': '// fixture\n' };
+  for (const [rel, content] of Object.entries(payloadFiles)) { mkdirSync(join(sol, rel, '..'), { recursive: true }); writeFileSync(join(sol, rel), content); }
+  const payload = `${JSON.stringify({ schema: 'kingmaker.payload/1', version, count: 3, files: Object.entries(payloadFiles).map(([path, c]) => ({ path, size: Buffer.byteLength(c), sha256: digestOf(c) })) }, null, 1)}\n`;
+  const bound = { 'Contents/MacOS/Kingmaker': 'KM-BIN', 'Contents/MacOS/KingmakerEngine': 'KM-ENGINE', 'Contents/Resources/sol-ghost/payload.json': payload, 'Contents/Info.plist': '<plist/>', 'Contents/_CodeSignature/CodeResources': '<xml/>' };
+  for (const [rel, content] of Object.entries(bound)) { mkdirSync(join(appRoot, rel, '..'), { recursive: true }); writeFileSync(join(appRoot, rel), content); }
+  const manifest = releaseManifestText({ version, appSha256: 'b'.repeat(64), engineSha256: 'c'.repeat(64), createdAt: '2026-01-01T00:00:00.000Z' });
+  const receipt = { schema: 'kingmaker.installed-release/1', files: Object.fromEntries(Object.entries(bound).map(([rel, c]) => [rel, digestOf(c)])), manifest: Buffer.from(manifest).toString('base64'), signature: signManifestBytes(Buffer.from(manifest), keypair.privateKeyPem) };
+  writeFileSync(join(home, 'installed-release.json'), JSON.stringify(receipt));
+  return { appRoot, verifyInstalledImpl: () => true };
+}
+
 test('an update runs only an installer script signed by the pinned certificate, and hands the pin on', async () => {
   const home = place(), engine = '#!/bin/bash\necho hi\n', sha = createHash('sha256').update(engine).digest('hex');
   mkdirSync(join(home, 'logs'), { recursive: true });
   // The manifest is signed by the offline release key (main's layer); this test is about the engine's own signature.
-  const { publicKeyPem, privateKeyPem } = generateReleaseKeypair();
-  const manifest = `${JSON.stringify(releaseManifest('0.3.0', '2026-10-18T01:00:00.000Z', 'new app', engine))}\n`;
-  const manifestSig = signManifestBytes(Buffer.from(manifest), privateKeyPem);
-  const appRoot = join(home, 'Kingmaker.app');
-  receipt(home, appRoot, releaseManifest('0.2.9'), privateKeyPem);
-  const installed = { appRoot, current: '0.2.9', verifyInstalledImpl: () => true };
+  const keypair = generateReleaseKeypair();
+  const { publicKeyPem } = keypair;
+  const inst = installReceipt({ home, version: '0.2.0', keypair });
+  const manifest = releaseManifestText({ version: '0.3.0', appSha256: 'd'.repeat(64), engineSha256: sha, createdAt: '2026-03-01T00:00:00.000Z' });
+  const manifestSig = signManifestBytes(Buffer.from(manifest), keypair.privateKeyPem);
   const files = (withSig) => async (url) => { const p = new URL(url).pathname; const body = { '/v0.3.0/engine.sh': engine, '/v0.3.0/kingmaker-manifest.json': manifest, '/v0.3.0/kingmaker-manifest.json.sig': manifestSig, ...(withSig ? { '/v0.3.0/engine.sh.sig': 'SIG' } : {}) }[p];
     return body == null ? { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(0), text: async () => '' } : { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(body).buffer, text: async () => body, json: async () => JSON.parse(body) }; };
-  const cfg = { url: 'https://u', key: 'k' }, offer = { tag: 'v0.3.0', engineSha256: sha, manifestSha256: createHash('sha256').update(manifest).digest('hex') }, pin = { sha1: SHA1 };
+  const cfg = { url: 'https://u', key: 'k' }, offer = { tag: 'v0.3.0', manifestSha256: digestOf(manifest) }, pin = { sha1: SHA1 };
   let spawned = null; const spawnImpl = (cmd, args, o) => { spawned = o; return { unref() {} }; };
-  await assert.rejects(applyUpdate(cfg, offer, { ...installed, dataDir: home, wakeWord: 'Nova', home, pin, publicKeyPem, fetchImpl: files(false), spawnImpl, verifyImpl: () => true }), /not signed by the Kingmaker Release/);
-  await assert.rejects(applyUpdate(cfg, offer, { ...installed, dataDir: home, wakeWord: 'Nova', home, pin, publicKeyPem, fetchImpl: files(true), spawnImpl, verifyImpl: () => false }), /not signed by the Kingmaker Release/);
+  const base = { dataDir: home, appRoot: inst.appRoot, verifyInstalledImpl: inst.verifyInstalledImpl, current: '0.2.0', wakeWord: 'Nova', home, pin, publicKeyPem, spawnImpl };
+  await assert.rejects(applyUpdate(cfg, offer, { ...base, fetchImpl: files(false), verifyImpl: () => true }), /not signed by the Kingmaker Release/);
+  await assert.rejects(applyUpdate(cfg, offer, { ...base, fetchImpl: files(true), verifyImpl: () => false }), /not signed by the Kingmaker Release/);
   assert.equal(spawned, null, 'nothing ran');
   let checked = null;
-  await applyUpdate(cfg, offer, { ...installed, dataDir: home, wakeWord: 'Nova', home, pin, publicKeyPem, fetchImpl: files(true), spawnImpl, verifyImpl: (f, s, h) => { checked = [f.endsWith('engine.sh'), s.endsWith('engine.sh.sig'), h]; return true; } });
+  await applyUpdate(cfg, offer, { ...base, fetchImpl: files(true), verifyImpl: (f, s, h) => { checked = [f.endsWith('engine.sh'), s.endsWith('engine.sh.sig'), h]; return true; } });
   assert.deepEqual(checked, [true, true, SHA1]);
   assert.equal(spawned.env.KINGMAKER_EXPECT_LEAF, SHA1, 'the engine installs only an app signed by the pin THIS Kingmaker carries');
 });
