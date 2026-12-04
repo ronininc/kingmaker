@@ -1,0 +1,61 @@
+{
+ "dispatch": {
+  "estateInProgramLane": "refused by construction",
+  "hardLimits": [
+   "OSS edition is WHITE-BOX ONLY (requires target source, -r); black-box is paid Pro — not adopted",
+   "exploitation is ON by default upstream and mutative — barred from autonomous use against any third party; vendor's own guidance: do not run against production systems",
+   "URL/method RoE constraints upstream are prompt-soft (only code_path avoids are hard-enforced) — the gate, not the tool, is the control",
+   "every output is an LB evidence record { ok, source, outlet, date, data, verified: false } until the pipeline's own verification gate promotes it"
+  ],
+  "lanes": [
+   "owner",
+   "program"
+  ],
+  "posture": "refuses by default; tap-gated, full-only capability class (same class as LB's full methods) — outside LB's public method set",
+  "requiresProgramScopeConfig": "a run requires (a) the founder tap token AND (b) a loaded program-scope config (published scope + rules rendered as Shannon avoid/RoE config + rate caps). No config, no run. A program that bans automated testing is refused at intake regardless of the tap.",
+  "requiresSignedManifest": true,
+  "seam": "shannon_restricted_lane",
+  "seats": [
+   "analysis (primary): exploit: \"false\" over source legitimately held (open-source bounty programs, own code); candidates enter the pipeline as unverified evidence records",
+   "calibration: full mode (exploitation on) ONLY against owned or deliberately-vulnerable lab targets",
+   "study: RoE discipline, in-band-only rule, verdict taxonomy, report shape — ideas port, code does not"
+  ],
+  "tapGated": true
+ },
+ "governedSurface": {
+  "buffs": [
+   "S1 analysis seat is the default and the only third-party-facing seat; exploit: \"false\" pinned in the gate-issued config",
+   "S2 full mode confined to the calibration seat (owned/lab targets named in a signed scope)",
+   "S3 keys vault-side per task, never in tool config; provider cyber-verification cleared by the operator before first run",
+   "S4 harvested code treated as hostile input (vendor-named prompt-injection risk): no credentials or scope authority inside the agent context beyond the loaded program config",
+   "S5 outputs written as LB evidence records into the run folder and LB's hash-chained audit; verified:false until the pipeline gate promotes"
+  ]
+ },
+ "id": "lb-plugin-shannon",
+ "kind": "plugin",
+ "license": "AGPL-3.0",
+ "licensePosture": {
+  "class": "copyleft-network",
+  "distribution": "NEVER vendored, never forked into the build, never offered as a service (AGPL network clause). Plugin registration points at the UNMODIFIED upstream tool run operator-side as a separate instrument. The registration and gate code are Ronin own code; no Shannon code is copied into this tree.",
+  "solomon": "NEVER — Solomon does not pen-test."
+ },
+ "name": "Shannon — autonomous white-box pentester (Little Brother plugin)",
+ "pluginOf": "littlebrother",
+ "role": "White-box AI pentester for web apps/APIs (source-mounted recon → five vuln classes + SAST → exploitation-verified findings). The 'no exploit, no report' discipline is the pipeline verification-gate template.",
+ "status": "REGISTERED as a plugin in this build copy 2026-11-05. Tool NOT downloaded and NOT vendored (AGPL); dispatch gated on the same owner acts as the lane itself (LB deploy + seat mint).",
+ "upstream": {
+  "package": "@keygraph/shannon (npm)",
+  "repo": "KeygraphHQ/shannon",
+  "starsAtVet": "~49.5k",
+  "url": "https://github.com/KeygraphHQ/shannon",
+  "versionAtVet": "v3.5.0 era (HEAD at vetting time)"
+ },
+ "vetting": {
+  "rejectedRegister": "checked 2026-10-30 and 2026-11-05 — no entry",
+  "report": "~/workspace/bug-bounty-pipeline/SHANNON-VETTING.md",
+  "verdict": "ADOPT-WITH-CHANGES — restricted lane, study-grade",
+  "vetted": "2026-10-30"
+ },
+ "admissionClass": "OWNER-SLATED PRELOAD",
+ "admissionNote": "Slated by the owner himself (endorsement / Shannon decision / red-tool doctrine, 2026-10-30 to 2026-11-04). Proceeded as ordered under the owner amendment of 2026-11-05 03:19 MST; not a community submission, so the community admission pipeline does not gate it."
+}

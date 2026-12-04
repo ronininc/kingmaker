@@ -1,0 +1,54 @@
+{
+ "dispatch": {
+  "estateInProgramLane": "refused by construction — an operation whose target set intersects the estate is refused in the program lane before scope authorization; owner-lane estate emulation requires Robbie's directly signed scope",
+  "lanes": [
+   "owner",
+   "program"
+  ],
+  "note": "CALDERA runs agents ON target hosts — the highest-blast-radius plugin in this set. Agents are deployed only to hosts named in the signed manifest; an operation is compiled from the manifest, never free-handed.",
+  "posture": "refuses by default; server starts only inside a dispatched operation window and is torn down at surrender",
+  "requiresSignedManifest": true,
+  "seam": "lb_adversary_emulation",
+  "tapGated": true
+ },
+ "governedSurface": {
+  "buffs": [
+   "C1 EVERY shipped default credential replaced by vault-issued values in a sealed per-engagement config: api_key_blue (BLUEADMIN123), api_key_red (ADMIN123), encryption_key (ADMIN123), red/blue user passwords (admin), FTP contact user/password (caldera_user/caldera), SSH tunnel password (s4ndc4t!) — evidence: conf/default.yml at master, read in full at vet",
+   "C2 loopback bind by default (upstream binds 0.0.0.0:8888 and 0.0.0.0 on all contact services); any wider bind is gate-opened per operation only",
+   "C3 plugin subset pinned by manifest (upstream default set: access, atomic, compass, debrief, fieldmanual, manx, response, sandcat, stockpile, training); no plugin loads outside the pinned subset",
+   "C4 crypt_salt set from the vault (upstream ships REPLACE_WITH_RANDOM_VALUE placeholder discipline — enforced, not assumed)",
+   "C5 exfil_dir and reports_dir confined to the run's sealed artifact area; operation results hand off as LB evidence records into the hash-chained audit",
+   "C6 agents (sandcat) deployed only to signed-scope hosts; agent binaries are Armor-sealed artifacts, hash-verified at dispatch",
+   "C7 mid-run kill: server stop + agent cleanup is part of the surrender path (LITTLEBROTHER_KILL)"
+  ],
+  "defaultsEvidence": "conf/default.yml (master) read in full 2026-11-05 via the repo itself"
+ },
+ "id": "lb-plugin-caldera",
+ "kind": "plugin",
+ "license": "Apache-2.0",
+ "licensePosture": {
+  "class": "clean",
+  "distribution": "Plugin registration + governed wrapper only; the platform itself arrives as a sealed pinned artifact through Cage intake. Modification is license-permitted (Apache-2.0); all required changes are config-level (sealed local config), no fork required.",
+  "solomon": "NEVER — adversary emulation; Kingmaker / Little Brother lane only."
+ },
+ "name": "MITRE CALDERA — automated adversary emulation platform (Little Brother plugin)",
+ "pluginOf": "littlebrother",
+ "role": "Adversary emulation against Robbie's own estate (the triage's most-aligned use): ATT&CK-mapped operations with agents on estate hosts, proving what an attacker with a foothold can chain — the chaos-test seat for endpoint-level attack paths.",
+ "status": "REGISTERED as a plugin in this build copy 2026-11-05, on the strength of the vetting run of the same day (below). Platform NOT downloaded; dispatch gated on owner acts (LB deploy + seat mint, estate-set ratification).",
+ "upstream": {
+  "formerHome": "mitre/caldera (project transferred; now Apache Software Foundation)",
+  "licenseFile": "LICENSE, 10,172 bytes — canonical Apache-2.0 text, verified from the file itself via the GitHub API 2026-11-05 (SPDX detection concurs)",
+  "pushedAt": "2026-10-12",
+  "repo": "apache/caldera",
+  "starsAtVet": 7494,
+  "url": "https://github.com/apache/caldera"
+ },
+ "vetting": {
+  "readCoverage": "LICENSE file in full (API), repo metadata, conf/default.yml in full. NOT a full code audit — stated plainly per playbook.",
+  "rejectedRegister": "checked 2026-11-05 — no entry",
+  "verdict": "ADOPT-WITH-CHANGES",
+  "vetted": "2026-11-05 (this run; evidence folded into ~/workspace/little-brother-plugins-2026-11-05/REPORT.md)"
+ },
+ "admissionClass": "OWNER-SLATED PRELOAD",
+ "admissionNote": "Slated by the owner himself (endorsement / Shannon decision / red-tool doctrine, 2026-10-30 to 2026-11-04). Proceeded as ordered under the owner amendment of 2026-11-05 03:19 MST; not a community submission, so the community admission pipeline does not gate it."
+}

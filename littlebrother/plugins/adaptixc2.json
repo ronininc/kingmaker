@@ -1,0 +1,52 @@
+{
+ "dispatch": {
+  "estateInProgramLane": "refused by construction — agents/listeners aimed at estate hosts from the program lane are refused before scope authorization; owner-lane estate work requires Robbie's directly signed scope",
+  "lanes": [
+   "owner",
+   "program"
+  ],
+  "maturityCaution": "Project created 2024-08-21 — the youngest in this set. Registration is deliberately the most restrictive in the set: no extender loads until the allowlist exists.",
+  "posture": "refuses by default; teamserver runs only inside a dispatched operation window",
+  "requiresSignedManifest": true,
+  "seam": "lb_adversary_emulation",
+  "tapGated": true
+ },
+ "governedSurface": {
+  "buffs": [
+   "A1 external-instrument lane only: unmodified upstream build as a separate process; no AdaptixC2 code in this tree",
+   "A2 EXTENDER ALLOWLIST: Adaptix's power is its extender ecosystem (third-party agent/listener modules) — only Armor-scanned, hash-pinned extenders on a gate-issued allowlist may load; an unlisted extender is refused at registration",
+   "A3 teamserver password and operator accounts are vault-issued per engagement (never a documented example value, never standing)",
+   "A4 listeners created only from the signed manifest's listener set, destroyed at surrender; server profile is gate-compiled, not operator-edited",
+   "A5 agent payloads generated per engagement are sealed artifacts, hash-recorded before deployment",
+   "A6 mid-run kill: teamserver stop + listener teardown under LITTLEBROTHER_KILL"
+  ]
+ },
+ "id": "lb-plugin-adaptixc2",
+ "kind": "plugin",
+ "license": "GPL-3.0",
+ "licensePosture": {
+  "class": "copyleft",
+  "distribution": "NEVER vendored into the Kingmaker build (GPL-3.0 copyleft, same reasoning as Sliver). Unmodified, separate-process, operator-side instrument behind the gate; the registration and gate code are Ronin own code.",
+  "solomon": "NEVER — C2 framework; Kingmaker / Little Brother lane only."
+ },
+ "name": "AdaptixC2 — modular red-team / C2 framework (Little Brother plugin)",
+ "pluginOf": "littlebrother",
+ "role": "Second C2 seat: a modular, extensible framework whose extender model tests the estate against a different implant/listener family than Sliver's — diversity of the attacking arsenal is the point of the collection.",
+ "status": "REGISTERED as a plugin in this build copy 2026-11-05, restricted lane (external instrument) with the set's strictest registration posture. Binary NOT downloaded; dispatch gated on owner acts (LB deploy + seat mint, estate-set ratification) and on the extender allowlist existing.",
+ "upstream": {
+  "language": "C++",
+  "licenseFile": "LICENSE, 35,149 bytes — full GNU GPL v3 text, verified from the file itself via the GitHub API 2026-11-05 (SPDX detection concurs: GPL-3.0)",
+  "pushedAt": "2026-11-01",
+  "repo": "Adaptix-Framework/AdaptixC2",
+  "starsAtVet": 3836,
+  "url": "https://github.com/Adaptix-Framework/AdaptixC2"
+ },
+ "vetting": {
+  "readCoverage": "LICENSE file in full (API), repo metadata. Defaults scan PARTIAL: the teamserver credential model is operator-set per the project's documentation; a config-level defaults audit (profile defaults, example values in shipped profiles) is a pre-first-run requirement, recorded in the report's gap list. NOT a full code audit — stated plainly per playbook.",
+  "rejectedRegister": "checked 2026-11-05 — no entry",
+  "verdict": "ADOPT-WITH-CHANGES — restricted lane (external instrument only), strictest posture in the set",
+  "vetted": "2026-11-05 (this run; evidence folded into ~/workspace/little-brother-plugins-2026-11-05/REPORT.md)"
+ },
+ "admissionClass": "OWNER-SLATED PRELOAD",
+ "admissionNote": "Slated by the owner himself (endorsement / Shannon decision / red-tool doctrine, 2026-10-30 to 2026-11-04). Proceeded as ordered under the owner amendment of 2026-11-05 03:19 MST; not a community submission, so the community admission pipeline does not gate it."
+}

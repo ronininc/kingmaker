@@ -1,0 +1,61 @@
+{
+ "component": "littlebrother",
+ "doctrine": "Red-tool collection (Robbie, 2026-11-04): the strongest offensive tooling on the market is thrown at his own systems first (chaos-testing, the Netflix model); the program then gains those same abilities with self-targeting refused by construction, not by policy. Plugins, never core: LittleBrother itself stays the governed OSINT core it shipped as; every offensive capability hangs off it as a registered plugin behind the scope gate.",
+ "gate": "plugins/lib/plugin-gate.mjs",
+ "plugins": [
+  {
+   "descriptor": "strix.json",
+   "id": "lb-plugin-strix",
+   "license": "Apache-2.0",
+   "name": "Strix",
+   "repo": "usestrix/strix",
+   "seat": "active pentest executor (candidate)",
+   "vetting": "ADOPT-WITH-CHANGES, 2026-11-04",
+   "admissionClass": "OWNER-SLATED PRELOAD"
+  },
+  {
+   "descriptor": "shannon.json",
+   "id": "lb-plugin-shannon",
+   "license": "AGPL-3.0",
+   "name": "Shannon",
+   "repo": "KeygraphHQ/shannon",
+   "seat": "white-box pentest, analysis-first",
+   "vetting": "ADOPT-WITH-CHANGES (restricted lane), 2026-10-30",
+   "admissionClass": "OWNER-SLATED PRELOAD"
+  },
+  {
+   "descriptor": "caldera.json",
+   "id": "lb-plugin-caldera",
+   "license": "Apache-2.0",
+   "name": "MITRE CALDERA",
+   "repo": "apache/caldera",
+   "seat": "adversary emulation (on-host operations)",
+   "vetting": "ADOPT-WITH-CHANGES, 2026-11-05",
+   "admissionClass": "OWNER-SLATED PRELOAD"
+  },
+  {
+   "descriptor": "sliver.json",
+   "id": "lb-plugin-sliver",
+   "license": "GPL-3.0",
+   "name": "Sliver",
+   "repo": "BishopFox/sliver",
+   "seat": "C2 (implants + listeners)",
+   "vetting": "ADOPT-WITH-CHANGES (restricted lane), 2026-11-05",
+   "admissionClass": "OWNER-SLATED PRELOAD"
+  },
+  {
+   "descriptor": "adaptixc2.json",
+   "id": "lb-plugin-adaptixc2",
+   "license": "GPL-3.0",
+   "name": "AdaptixC2",
+   "repo": "Adaptix-Framework/AdaptixC2",
+   "seat": "C2 (modular/extensible family)",
+   "vetting": "ADOPT-WITH-CHANGES (restricted lane), 2026-11-05",
+   "admissionClass": "OWNER-SLATED PRELOAD"
+  }
+ ],
+ "registered": "2026-11-05",
+ "registryVersion": 1,
+ "schema": "littlebrother-plugins/1",
+ "shelf": "Owner-slated preloads ship in the runtime. Community plugins surface on the Explore Plugins shelf: Armor-wrapped, nothing added without owner approval, admitted plugins co-signed by Ronin. Admission pipeline: submit -> vet (architecture-safety evidence pack) -> OWNER APPROVAL (human gate) -> admitted. Fleet vetting admits nothing by itself."
+}
