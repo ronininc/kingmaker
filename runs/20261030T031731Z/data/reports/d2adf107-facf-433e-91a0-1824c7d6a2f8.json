@@ -1,0 +1,35 @@
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "566fd9e0bd97c64719c525bea41c868355b4af960b87b17a053638c4a0ec23f5",
+  "declared_name": "d2adf107-facf-433e-91a0-1824c7d6a2f8.md",
+  "bytes": 576,
+  "started": null,
+  "duration_ms": null,
+  "kind": "method",
+  "provenance_declared": {
+    "author": "cloud-brain:gpt",
+    "source": "method-gap-fill",
+    "name": "weekly-lead-sweep"
+  },
+  "findings": [],
+  "redactions": [
+    {
+      "rule": "redact-external-link",
+      "count": 1,
+      "detail": "external URL in a markdown link — URL stripped, link text kept"
+    },
+    {
+      "rule": "redact-absolute-path",
+      "count": 1,
+      "detail": "absolute filesystem path outside the method library — stripped"
+    },
+    {
+      "rule": "redact-html-comment",
+      "count": 1,
+      "detail": "HTML comment (invisible instruction channel) — removed whole"
+    }
+  ],
+  "verdict": "admit-with-redactions",
+  "refuse_reasons": []
+}

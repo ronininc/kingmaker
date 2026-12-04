@@ -1,0 +1,30 @@
+{
+  "intake_id": "d2adf107-facf-433e-91a0-1824c7d6a2f8",
+  "sha256_raw": "566fd9e0bd97c64719c525bea41c868355b4af960b87b17a053638c4a0ec23f5",
+  "sha256_admitted": "437ed741273159755d5d0cc1a4a9750a729d7fecd3260f3fbadb60b08de7f194",
+  "declared": {
+    "author": "cloud-brain:gpt",
+    "source": "method-gap-fill",
+    "name": "weekly-lead-sweep"
+  },
+  "verdict": "admit-with-redactions",
+  "redactions": [
+    {
+      "rule": "redact-external-link",
+      "count": 1,
+      "detail": "external URL in a markdown link — URL stripped, link text kept"
+    },
+    {
+      "rule": "redact-absolute-path",
+      "count": 1,
+      "detail": "absolute filesystem path outside the method library — stripped"
+    },
+    {
+      "rule": "redact-html-comment",
+      "count": 1,
+      "detail": "HTML comment (invisible instruction channel) — removed whole"
+    }
+  ],
+  "admitted_at": "2026-10-30T03:17:46.855Z",
+  "record_digest": "f775ada8af92bbf7a0ce4feb14b0dc5e890c5452a84103f4fc982af223f67345"
+}

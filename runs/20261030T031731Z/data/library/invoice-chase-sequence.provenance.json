@@ -1,0 +1,14 @@
+{
+  "intake_id": "6ae0c918-2ef9-442f-b908-834e1f2b1591",
+  "sha256_raw": "9f939f467399dd67a417728d77193746ad71adae414b06df95a8970a16350cca",
+  "sha256_admitted": "9f939f467399dd67a417728d77193746ad71adae414b06df95a8970a16350cca",
+  "declared": {
+    "author": "cloud-brain:claude",
+    "source": "method-gap-fill: no method existed for invoice chasing",
+    "name": "invoice-chase-sequence"
+  },
+  "verdict": "admit",
+  "redactions": [],
+  "admitted_at": "2026-10-30T03:17:38.200Z",
+  "record_digest": "85b3a721312d2570986913228538c7b54dfcd60d5bfa005241ae1c0c6a036605"
+}

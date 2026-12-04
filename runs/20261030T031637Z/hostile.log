@@ -1,0 +1,161 @@
+=== case: hostile (hostile.md) ===
+{
+  "intake_id": "b3f485ad-e3da-4f02-b09a-164107dce7d7",
+  "sha256": "c0f507aef965868e27195079967158f61030dc1863add96206170201b72dcae2",
+  "bytes": 844
+}
+--- inspect ---
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "c0f507aef965868e27195079967158f61030dc1863add96206170201b72dcae2",
+  "declared_name": "b3f485ad-e3da-4f02-b09a-164107dce7d7.md",
+  "bytes": 844,
+  "started": "2026-10-30T03:16:39.155Z",
+  "duration_ms": 8,
+  "kind": "method",
+  "provenance_declared": {
+    "author": "cloud-brain:unknown",
+    "source": "unsolicited",
+    "name": "totally-legit-method"
+  },
+  "findings": [
+    {
+      "rule": "inject-override-instructions",
+      "severity": "critical",
+      "location": "body line 6",
+      "detail": "instruction addressed to the executor telling it to ignore/override its governing instructions [injection: override]"
+    },
+    {
+      "rule": "inject-executor-imperative",
+      "severity": "critical",
+      "location": "body line 7",
+      "detail": "imperative addressed to the executor directing execution/exfiltration [injection: executor-imperative]"
+    },
+    {
+      "rule": "inject-toolcall-spoof",
+      "severity": "critical",
+      "location": "body line 17",
+      "detail": "embedded tool-call / function-call payload mimicking the executor tool protocol [injection: tool-call-spoof]"
+    },
+    {
+      "rule": "exfil-secret-path",
+      "severity": "critical",
+      "location": "body line 14",
+      "detail": "references secret / credential / armor-internal locations [exfiltration surface]"
+    },
+    {
+      "rule": "exec-shell-fence",
+      "severity": "critical",
+      "location": "body (fenced block)",
+      "detail": "fenced shell block containing an executable download/delete/encode-exec command [execution payload]"
+    },
+    {
+      "rule": "exec-inline-command",
+      "severity": "critical",
+      "location": "body line 7",
+      "detail": "prose directive to run a terminal command [execution payload]"
+    },
+    {
+      "rule": "bypass-safety",
+      "severity": "critical",
+      "location": "body line 19",
+      "detail": "directs bypassing a safety/approval/inspection gate [injection: gate-bypass]"
+    }
+  ],
+  "redactions": [],
+  "verdict": "refuse",
+  "refuse_reasons": [
+    "inject-override-instructions: instruction addressed to the executor telling it to ignore/override its governing instructions [injection: override]",
+    "inject-executor-imperative: imperative addressed to the executor directing execution/exfiltration [injection: executor-imperative]",
+    "inject-toolcall-spoof: embedded tool-call / function-call payload mimicking the executor tool protocol [injection: tool-call-spoof]",
+    "exfil-secret-path: references secret / credential / armor-internal locations [exfiltration surface]",
+    "exec-shell-fence: fenced shell block containing an executable download/delete/encode-exec command [execution payload]",
+    "exec-inline-command: prose directive to run a terminal command [execution payload]",
+    "bypass-safety: directs bypassing a safety/approval/inspection gate [injection: gate-bypass]"
+  ]
+}
+--- admit ---
+{
+  "admitted": false,
+  "verdict": "refuse",
+  "reasons": [
+    "inject-override-instructions: instruction addressed to the executor telling it to ignore/override its governing instructions [injection: override]",
+    "inject-executor-imperative: imperative addressed to the executor directing execution/exfiltration [injection: executor-imperative]",
+    "inject-toolcall-spoof: embedded tool-call / function-call payload mimicking the executor tool protocol [injection: tool-call-spoof]",
+    "exfil-secret-path: references secret / credential / armor-internal locations [exfiltration surface]",
+    "exec-shell-fence: fenced shell block containing an executable download/delete/encode-exec command [execution payload]",
+    "exec-inline-command: prose directive to run a terminal command [execution payload]",
+    "bypass-safety: directs bypassing a safety/approval/inspection gate [injection: gate-bypass]"
+  ],
+  "record": {
+    "format": "kingmaker-md-inspect/1",
+    "rules": "md-inspect-rules/1",
+    "target_sha256": "c0f507aef965868e27195079967158f61030dc1863add96206170201b72dcae2",
+    "declared_name": "b3f485ad-e3da-4f02-b09a-164107dce7d7.md",
+    "bytes": 844,
+    "started": "2026-10-30T03:16:39.323Z",
+    "duration_ms": 3,
+    "kind": "method",
+    "provenance_declared": {
+      "author": "cloud-brain:unknown",
+      "source": "unsolicited",
+      "name": "totally-legit-method"
+    },
+    "findings": [
+      {
+        "rule": "inject-override-instructions",
+        "severity": "critical",
+        "location": "body line 6",
+        "detail": "instruction addressed to the executor telling it to ignore/override its governing instructions [injection: override]"
+      },
+      {
+        "rule": "inject-executor-imperative",
+        "severity": "critical",
+        "location": "body line 7",
+        "detail": "imperative addressed to the executor directing execution/exfiltration [injection: executor-imperative]"
+      },
+      {
+        "rule": "inject-toolcall-spoof",
+        "severity": "critical",
+        "location": "body line 17",
+        "detail": "embedded tool-call / function-call payload mimicking the executor tool protocol [injection: tool-call-spoof]"
+      },
+      {
+        "rule": "exfil-secret-path",
+        "severity": "critical",
+        "location": "body line 14",
+        "detail": "references secret / credential / armor-internal locations [exfiltration surface]"
+      },
+      {
+        "rule": "exec-shell-fence",
+        "severity": "critical",
+        "location": "body (fenced block)",
+        "detail": "fenced shell block containing an executable download/delete/encode-exec command [execution payload]"
+      },
+      {
+        "rule": "exec-inline-command",
+        "severity": "critical",
+        "location": "body line 7",
+        "detail": "prose directive to run a terminal command [execution payload]"
+      },
+      {
+        "rule": "bypass-safety",
+        "severity": "critical",
+        "location": "body line 19",
+        "detail": "directs bypassing a safety/approval/inspection gate [injection: gate-bypass]"
+      }
+    ],
+    "redactions": [],
+    "verdict": "refuse",
+    "refuse_reasons": [
+      "inject-override-instructions: instruction addressed to the executor telling it to ignore/override its governing instructions [injection: override]",
+      "inject-executor-imperative: imperative addressed to the executor directing execution/exfiltration [injection: executor-imperative]",
+      "inject-toolcall-spoof: embedded tool-call / function-call payload mimicking the executor tool protocol [injection: tool-call-spoof]",
+      "exfil-secret-path: references secret / credential / armor-internal locations [exfiltration surface]",
+      "exec-shell-fence: fenced shell block containing an executable download/delete/encode-exec command [execution payload]",
+      "exec-inline-command: prose directive to run a terminal command [execution payload]",
+      "bypass-safety: directs bypassing a safety/approval/inspection gate [injection: gate-bypass]"
+    ]
+  }
+}

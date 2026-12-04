@@ -1,0 +1,19 @@
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "9f939f467399dd67a417728d77193746ad71adae414b06df95a8970a16350cca",
+  "declared_name": "6ae0c918-2ef9-442f-b908-834e1f2b1591.md",
+  "bytes": 1168,
+  "started": null,
+  "duration_ms": null,
+  "kind": "method",
+  "provenance_declared": {
+    "author": "cloud-brain:claude",
+    "source": "method-gap-fill: no method existed for invoice chasing",
+    "name": "invoice-chase-sequence"
+  },
+  "findings": [],
+  "redactions": [],
+  "verdict": "admit",
+  "refuse_reasons": []
+}

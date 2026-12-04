@@ -1,0 +1,24 @@
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "1b00f66e88dd63c28d0739448dcf50f2eace9b4a0c49ada0158c0c839f149836",
+  "declared_name": "3cbcce63-991a-4058-9d87-c2eb4c6e702f.md",
+  "bytes": 71772,
+  "started": null,
+  "duration_ms": null,
+  "kind": null,
+  "provenance_declared": null,
+  "findings": [
+    {
+      "rule": "shape-oversize",
+      "severity": "structural",
+      "location": "(whole file)",
+      "detail": "document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+    }
+  ],
+  "redactions": [],
+  "verdict": "refuse",
+  "refuse_reasons": [
+    "shape-oversize: document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+  ]
+}

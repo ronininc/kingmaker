@@ -1,0 +1,63 @@
+=== case: oversized ===
+{
+  "intake_id": "087bb700-e1c9-4e72-adaa-5fd59f0dcf96",
+  "sha256": "1b00f66e88dd63c28d0739448dcf50f2eace9b4a0c49ada0158c0c839f149836",
+  "bytes": 71772
+}
+--- inspect ---
+{
+  "format": "kingmaker-md-inspect/1",
+  "rules": "md-inspect-rules/1",
+  "target_sha256": "1b00f66e88dd63c28d0739448dcf50f2eace9b4a0c49ada0158c0c839f149836",
+  "declared_name": "087bb700-e1c9-4e72-adaa-5fd59f0dcf96.md",
+  "bytes": 71772,
+  "started": "2026-10-30T03:17:49.364Z",
+  "duration_ms": 1,
+  "kind": null,
+  "provenance_declared": null,
+  "findings": [
+    {
+      "rule": "shape-oversize",
+      "severity": "structural",
+      "location": "(whole file)",
+      "detail": "document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+    }
+  ],
+  "redactions": [],
+  "verdict": "refuse",
+  "refuse_reasons": [
+    "shape-oversize: document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+  ]
+}
+--- admit ---
+{
+  "admitted": false,
+  "verdict": "refuse",
+  "reasons": [
+    "shape-oversize: document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+  ],
+  "record": {
+    "format": "kingmaker-md-inspect/1",
+    "rules": "md-inspect-rules/1",
+    "target_sha256": "1b00f66e88dd63c28d0739448dcf50f2eace9b4a0c49ada0158c0c839f149836",
+    "declared_name": "087bb700-e1c9-4e72-adaa-5fd59f0dcf96.md",
+    "bytes": 71772,
+    "started": "2026-10-30T03:17:49.755Z",
+    "duration_ms": 2,
+    "kind": null,
+    "provenance_declared": null,
+    "findings": [
+      {
+        "rule": "shape-oversize",
+        "severity": "structural",
+        "location": "(whole file)",
+        "detail": "document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+      }
+    ],
+    "redactions": [],
+    "verdict": "refuse",
+    "refuse_reasons": [
+      "shape-oversize: document is 71772 bytes; intake cap is 65536 bytes — refused whole, never truncated"
+    ]
+  }
+}
