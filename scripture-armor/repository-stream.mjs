@@ -60,7 +60,7 @@ export async function streamInspectFile(filePath, name) {
       let location = f.location;
       const m = /:(\d+)$/.exec(location || '');
       if (m) location = location.slice(0, m.index) + ':' + (batchStartLine + Number(m[1]) - 1);
-      findings.push({rule: f.rule, severity: f.severity, title: String(f.rule).replace(/[-_]+/g, ' '), basis: f.basis, location, detail: f.detail, excerpt: f.excerpt});
+      findings.push({rule: f.rule, severity: f.severity, title: String(f.rule).replace(/[-_]+/g, ' '), basis: f.basis, location, detail: f.detail, excerpt: f.excerpt, ...(f.explanation ? {explanation: f.explanation} : {})});
     }
     if (/(?:fetch\s*\(|axios|https?\.request|requests\.(?:post|put)|urllib|socket\.connect|curl\s|wget\s)/.test(batch)) hasNet = true;
     if (/(?:readFileSync|createReadStream|os\.environ|process\.env|glob\.|readdirSync|os\.walk)/.test(batch)) hasBulkRead = true;
