@@ -85,33 +85,6 @@ export const DEFAULT_POLICY = {
     max_violations: 3,
     profiles: {}, // {name: {classes: [...], plaintext_code: bool, serves: canary|null}}
   },
-  // Addendum M (the refit) — every mechanism below is INERT unless
-  // `enabled` is true, so a store without refit policy behaves exactly
-  // as shipped v2 (the regression batteries run that way). Fields:
-  //   anchor_addr / anchor_sign_fp — the M.1 anchor peer (mesh address
-  //     + identity) that countersigns this daemon's registry chain head.
-  //   anchor_vault_sign_fp — on an anchor-role daemon, the vault peer
-  //     whose heads it will countersign (absent = any address-book peer).
-  //   legacy_window_until — M.3: ISO instant the legacy (v1/v2 frame)
-  //     re-seal window closes; after it, legacy frames are dead.
-  //   signed_owner_acts — M.4/M.13: owner approvals require a nonce-
-  //     bound signature over the pending digest (owner-act.json holds
-  //     the registered owner key); the confirm-file path is superseded.
-  //   hard_hosts — M.5: [{addr, sign_fp}] estate HARD-cell hosts that
-  //     executable activations route to when this host has no KVM.
-  //   budgets — M.19: per-peer per-epoch caps enforced at the gates.
-  //   mesh_skew_s — M.20: estate-time acceptance window (seconds).
-  refit: {
-    enabled: false,
-    anchor_addr: null,
-    anchor_sign_fp: null,
-    anchor_vault_sign_fp: null,
-    legacy_window_until: null,
-    signed_owner_acts: false,
-    hard_hosts: [],
-    budgets: { register_per_peer_epoch: 1000, pending_per_origin: 100 },
-    mesh_skew_s: 120,
-  },
 };
 
 function mergePolicy(base, over) {
@@ -120,7 +93,6 @@ function mergePolicy(base, over) {
     cell: { ...base.cell },
     airlock: { ...base.airlock, profiles: { ...base.airlock.profiles } },
     estate: { ...base.estate, tier3: [...(base.estate?.tier3 || [])] },
-    refit: { ...base.refit, budgets: { ...base.refit.budgets }, hard_hosts: [...(base.refit.hard_hosts || [])] },
   };
   if (over && typeof over === 'object') {
     if (over.scan) {
@@ -141,13 +113,6 @@ function mergePolicy(base, over) {
       for (const [k, v] of Object.entries(over.airlock)) {
         if (k === 'profiles' && v && typeof v === 'object') Object.assign(out.airlock.profiles, v);
         else out.airlock[k] = v;
-      }
-    }
-    if (over.refit && typeof over.refit === 'object') {
-      for (const [k, v] of Object.entries(over.refit)) {
-        if (k === 'budgets' && v && typeof v === 'object') Object.assign(out.refit.budgets, v);
-        else if (k === 'hard_hosts' && Array.isArray(v)) out.refit.hard_hosts = v;
-        else out.refit[k] = v;
       }
     }
   }
@@ -610,6 +575,14 @@ export async function runGhidraExporter(targetAbs, { policy, storeDir }) {
       throw e;
     }
     const obs = JSON.parse(fs.readFileSync(obsPath, 'utf8'));
+    if (obs?.format !== 'scripture-scan-obs/1' || !Number.isSafeInteger(obs.functions_count) || obs.functions_count < 0
+      || !['imports', 'call_paths', 'sections'].every((key) => Array.isArray(obs[key]))
+      || !Number.isSafeInteger(obs.decompile?.attempted) || !Number.isSafeInteger(obs.decompile?.failed)
+      || obs.decompile.attempted < 0 || obs.decompile.failed < 0 || obs.decompile.failed > obs.decompile.attempted) {
+      const error = new Error('GHIDRA_INVALID_OBSERVATIONS: exporter returned an incomplete or inconsistent analysis record; binary scan refused');
+      error.code = 'GHIDRA_INVALID_OBSERVATIONS';
+      throw error;
+    }
     return { obs, engineVersion: ghidraVersion(gh.home), ghidraHome: gh.home };
   } finally {
     try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
@@ -652,13 +625,13 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
   // finding, and its severity takes the worst literal-ness seen.)
   const pathSeen = new Set();
   for (const p of obs.call_paths || []) {
-    const pkey = `${p.from?.name}->${p.via}->${p.sink}:${p.arg_literal ? 'lit' : 'nonlit'}`;
+    const pkey = `${p.from?.addr || p.from?.name}->${p.sink_site?.addr || p.via}->${p.sink}:${p.arg_literal === true ? 'lit' : 'nonlit'}`;
     if (pathSeen.has(pkey)) continue;
     pathSeen.add(pkey);
     const sink = p.sink;
     const fromName = p.from?.name || '(entry)';
     if (EXEC_SINKS.has(sink)) {
-      if (p.arg_literal) {
+      if (p.arg_literal === true && p.argument_evidence === 'unique-call-text') {
         push({
           rule: 'sink-reachability', severity: 'low', basis: 'path-heuristic',
           location: `${fromName} -> ${sink}${p.sink_site?.addr ? ` @ ${p.sink_site.addr}` : ''}`,
@@ -667,9 +640,9 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
         });
       } else {
         push({
-          rule: 'sink-reachability', severity: 'critical', basis: 'path-heuristic',
+          rule: 'sink-reachability', severity: p.arg_literal === false && p.argument_evidence === 'unique-call-text' ? 'critical' : 'high', basis: 'path-heuristic',
           location: `${fromName} -> ${sink}${p.sink_site?.addr ? ` @ ${p.sink_site.addr}` : ''}`,
-          detail: `call path from ${fromName} (entry/input-touching) to command-exec sink ${sink}; decompiler excerpt at the sink shows a NON-literal argument — the classic command-injection shape (candidate: reachability is heuristic, argument control is not proven)`,
+          detail: p.arg_literal !== false || p.argument_evidence !== 'unique-call-text' ? `call path from ${fromName} to command-exec sink ${sink}; per-call argument evidence is UNKNOWN, so no literal safety claim is made` : `call path from ${fromName} (entry/input-touching) to command-exec sink ${sink}; decompiler excerpt at the sink shows a NON-literal argument — the classic command-injection shape (candidate: reachability is heuristic, argument control is not proven)`,
           ...(p.sink_site?.excerpt ? { excerpt: p.sink_site.excerpt } : {}),
         });
       }
@@ -711,6 +684,10 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
       });
     }
   }
+  if (obs.fid_status === 'not-performed') push({
+    rule: 'library-identification-status', severity: 'info', basis: 'inventory',
+    location: '(whole file)', detail: 'Function-ID library matching was not performed; an empty match list is not evidence that no known library is present',
+  });
   // Known-library matches from Function-ID names (exporter may supply).
   for (const f of obs.fid_matches || []) {
     const flagged = flaggedLibs.some((x) => String(f.name || '').toLowerCase().includes(x.toLowerCase()));
@@ -728,9 +705,24 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
   if (upx) reasons.push(`packer section name ${upx.name} (UPX-class packing)`);
   const hotExec = (obs.sections || []).find((s) => s.exec && typeof s.entropy === 'number' && s.entropy >= 7.2);
   if (hotExec) reasons.push(`high-entropy executable region ${hotExec.name} (entropy ${hotExec.entropy.toFixed(2)})`);
+  if (!Number.isSafeInteger(obs.functions_count) || obs.functions_count <= 0) {
+    reasons.push('no analyzed functions were reported');
+  }
+  const coverage = obs.coverage;
+  const coverageKeys = ['paths_total', 'paths_omitted', 'sites_total', 'sites_omitted', 'decompile_eligible', 'decompile_omitted'];
+  if (!coverage || coverageKeys.some(k => !Number.isSafeInteger(coverage[k]) || coverage[k] < 0)
+      || coverage.paths_total !== (obs.call_paths || []).length + coverage.paths_omitted
+      || coverage.sites_total !== (obs.call_sites || []).length + coverage.sites_omitted) {
+    reasons.push('missing or malformed observation coverage counters');
+  } else if (coverage.paths_omitted || coverage.sites_omitted || coverage.decompile_omitted) {
+    reasons.push(`observation caps omitted ${coverage.paths_omitted} paths, ${coverage.sites_omitted} sites, ${coverage.decompile_omitted} decompilations`);
+  }
+  if ((obs.call_paths || []).some(p => typeof p.arg_literal !== 'boolean' || p.argument_evidence !== 'unique-call-text')) reasons.push('per-call argument evidence is unknown or unsupported');
   const dec = obs.decompile || {};
-  if (dec.attempted >= 4 && dec.failed / dec.attempted > 0.25) {
-    reasons.push(`decompiler failed on ${dec.failed}/${dec.attempted} attempted functions (>25%)`);
+  if (!Number.isSafeInteger(dec.attempted) || dec.attempted < 0 || !Number.isSafeInteger(dec.failed) || dec.failed < 0 || dec.failed > dec.attempted
+      || (coverage && Number.isSafeInteger(coverage.decompile_eligible) && coverage.decompile_eligible !== dec.attempted + coverage.decompile_omitted)) reasons.push('missing or inconsistent decompiler coverage');
+  if (dec.failed > 0) {
+    reasons.push(`decompiler failed on ${dec.failed}/${dec.attempted} attempted functions; incomplete analysis cannot earn full confidence`);
   }
   if (reasons.length) {
     confidence = 'low';
@@ -742,11 +734,51 @@ export function normalizeBinaryFindings(obs, targetSha, storeDir) {
   return { findings, confidence };
 }
 
+// UPX v10+ non-DOS pack-header layout/checksum, reviewed against pinned upstream
+// src/packhead.cpp. This identifies packed-analysis limits, not malicious behavior.
+export function upxMachOHeaderEvidence(bytes, fileSize = bytes.length) {
+  if (!Buffer.isBuffer(bytes) || bytes.length < 32) return null;
+  const magic = bytes.readUInt32LE(0);
+  if (![0xfeedface, 0xfeedfacf, 0xcefaedfe, 0xcffaedfe].includes(magic)) return null;
+  const formats = new Set([29, 32, 34, 37, 131, 139]);
+  let cursor = 0;
+  while ((cursor = bytes.indexOf('UPX!', cursor)) >= 0) {
+    const at = cursor++;
+    if (at + 32 > bytes.length) continue;
+    const h = bytes.subarray(at, at + 32), version = h[4], format = h[5];
+    if (version < 10 || version > 13 || !formats.has(format) || h[6] < 2 || h[6] > 14 || (h[7] & 15) < 1 || (h[7] & 15) > 10) continue;
+    let checksum = 0; for (let i = 4; i < 31; i++) checksum += h[i];
+    if (checksum % 251 !== h[31]) continue;
+    const big = format >= 128;
+    const uLen = big ? h.readUInt32BE(8) : h.readUInt32LE(16);
+    const cLen = big ? h.readUInt32BE(12) : h.readUInt32LE(20);
+    const original = big ? h.readUInt32BE(24) : h.readUInt32LE(24);
+    if (uLen < 2 || cLen < 2 || cLen >= uLen || cLen > fileSize || original < uLen) continue;
+    return { offset: at, version, format, compressedBytes: cLen, unpackedBytes: uLen, originalBytes: original };
+  }
+  return null;
+}
+function packedMachOEvidence(file) {
+  const fd = fs.openSync(file, 'r');
+  try { const size = fs.fstatSync(fd).size, bytes = Buffer.alloc(Math.min(size, 4 * 1024 * 1024));
+    const count = fs.readSync(fd, bytes, 0, bytes.length, 0);
+    return upxMachOHeaderEvidence(bytes.subarray(0, count), size);
+  } finally { fs.closeSync(fd); }
+}
+
 export async function scanBinaryFile(targetAbs, { policy, storeDir, targetSha }) {
   const started = new Date().toISOString();
   const t0 = Date.now();
   const { obs, engineVersion } = await runGhidraExporter(targetAbs, { policy, storeDir });
-  const { findings, confidence } = normalizeBinaryFindings(obs, targetSha, storeDir);
+  const normalized = normalizeBinaryFindings(obs, targetSha, storeDir);
+  const findings = normalized.findings;
+  const packed = packedMachOEvidence(targetAbs);
+  let confidence = normalized.confidence;
+  if (packed) {
+    confidence = 'low';
+    findings.push({ rule: 'static-analysis-limited', severity: 'info', basis: 'pattern', location: `UPX pack header @ ${packed.offset}`,
+      detail: `checksum-valid UPX v${packed.version} Mach-O format ${packed.format} pack header (${packed.compressedBytes}/${packed.unpackedBytes} compressed/unpacked bytes); packed content is not unpacked or analyzed here — cannot earn pass from loader-stub analysis` });
+  }
   const { counts, verdict, risk } = computeVerdictRisk(findings, confidence);
   return {
     format: 'scripture-armor-scan/1', target_sha256: targetSha, target_class: 'binary',
