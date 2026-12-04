@@ -355,9 +355,14 @@ private final class WatchDropWebView: WKWebView {
     let board = sender.draggingPasteboard
     guard let urls = board.readObjects(forClasses: [NSURL.self], options: nil) as? [URL],
           urls.count == 1, let url = urls.first else { return nil }
-    let source = url.absoluteString
-    return source.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#,
-                        options: .regularExpression) != nil ? source : nil
+    guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          parts.scheme == "https", parts.host == "www.youtube.com", parts.path == "/watch",
+          parts.user == nil, parts.password == nil, parts.port == nil, parts.fragment == nil,
+          let query = parts.queryItems, query.allSatisfy({ ["v", "pp"].contains($0.name) }) else { return nil }
+    let ids = query.filter { $0.name == "v" }.compactMap(\.value)
+    guard query.filter({ $0.name == "v" }).count == 1, let id = ids.first,
+          id.range(of: #"^[A-Za-z0-9_-]{11}$"#, options: .regularExpression) != nil else { return nil }
+    return "https://www.youtube.com/watch?v=" + id
   }
 
   override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
