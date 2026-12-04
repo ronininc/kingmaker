@@ -14,7 +14,7 @@ try {
   const bytes=fs.readFileSync(input);const parsed=inspectAgnostic(bytes,name),findings=[];
   for(const item of parsed.texts){
     const report=scanSourceText(item.text,item.name,crypto.createHash('sha256').update(item.text).digest('hex'));
-    for(const f of report.findings)if(findings.length<100)findings.push({rule:f.rule,severity:f.severity,title:f.rule.replace(/[-_]+/g,' '),basis:f.basis,location:f.location,detail:f.detail,excerpt:f.excerpt});
+    for(const f of report.findings)if(findings.length<100)findings.push({rule:f.rule,severity:f.severity,title:f.rule.replace(/[-_]+/g,' '),basis:f.basis,location:f.location,detail:f.detail,excerpt:f.excerpt,...(f.explanation?{explanation:f.explanation}:{})});
   }
   let rea=null;
   const here=path.dirname(fileURLToPath(import.meta.url));
