@@ -85,6 +85,9 @@ if [ -z "$OWNER_HOME" ]; then
   fi
 fi
 OWNER_UID="$(id -u "$OWNER_USER" 2>/dev/null || echo "")"
+if [ -z "$IDENTITY_DIR" ]; then
+  IDENTITY_DIR="$OWNER_HOME/.scripture-armor"
+fi
 
 if [ -z "$NODE_BIN" ]; then
   NODE_BIN="$(command -v node 2>/dev/null || true)"
@@ -99,11 +102,7 @@ if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
   exit 1
 fi
 
-IDENTITY_DEFAULT="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --field identityDir)"
-IDENTITY_DIR="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --check "${IDENTITY_DIR:-$IDENTITY_DEFAULT}")"
-SERVICE_NAME="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --field serviceName)"
-LABEL="$("$NODE_BIN" "$REPO_DIR/product-paths.mjs" --home "$OWNER_HOME" --field serviceLabel)"
-LOG_PATH="$OWNER_HOME/Library/Logs/$SERVICE_NAME.launchd.log"
+LOG_PATH="$OWNER_HOME/Library/Logs/scripture-vaultd.launchd.log"
 PATH_VALUE="$(dirname "$NODE_BIN"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 xml_escape() {
@@ -125,7 +124,6 @@ fi
 TMP_PLIST="$(mktemp /tmp/scripture-vaultd-plist.XXXXXX)"
 trap 'rm -f "$TMP_PLIST"' EXIT
 sed \
-  -e "s|__LABEL__|$(esc "$LABEL")|g" \
   -e "s|__USERNAME_ENTRY__|$(sed_escape "$USERNAME_ENTRY_RAW")|g" \
   -e "s|__NODE_BIN__|$(esc "$NODE_BIN")|g" \
   -e "s|__REPO_DIR__|$(esc "$REPO_DIR")|g" \

@@ -1,0 +1,20 @@
+﻿SOLOMON RELEASE DISCIPLINE
+
+PROD / CUSTOMER BUILD:
+C:\Users\robbi\Desktop\GREEN - SOLOMON DEV TREE
+
+DEV / ACTIVE WORK:
+C:\Users\robbi\Desktop\SOLOMON_DEV_NEXT
+
+RELEASE ARCHIVE:
+C:\Users\robbi\Desktop\SOLOMON_RELEASES
+
+RULES:
+1. Never work directly inside PROD unless preparing a release.
+2. All coding happens in SOLOMON_DEV_NEXT.
+3. Customer installers only come from SOLOMON_RELEASES.
+4. Website downloads only receive files copied from SOLOMON_RELEASES.
+5. No customer device auto-updates unless the released manifest points to the new package.
+6. Dev builds cannot overwrite customer builds.
+7. Before release: build, package, launch, health-check, merchant-scale-test.
+8. Only after passing tests, copy installer into SOLOMON_RELEASES and upload that to the site.

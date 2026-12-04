@@ -1,0 +1,5 @@
+{
+  "note": "Fingerprint of extensions/solomon-google-browser at this manifest version. Change a file → bump the version → run scripts/solomon-extension-version-guard.mjs --write.",
+  "version": "0.4.0",
+  "treeHash": "377cd90c3f813360ea267f790f0d866d86147d9a49da251092c8876e3f579c53"
+}

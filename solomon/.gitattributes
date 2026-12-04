@@ -1,0 +1,42 @@
+# Line endings are pinned so a Git for Windows checkout (core.autocrlf=true by default) and a
+# GitHub "Download ZIP" both produce working scripts. The repository itself stores LF.
+* text=auto
+
+# POSIX shell scripts must stay LF on every OS (bash fails on CRLF: "set: pipefail: invalid option name").
+*.sh    text eol=lf
+install.sh text eol=lf
+
+# Windows command scripts must be CRLF (cmd.exe label/GOTO scanning, PowerShell signing).
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# Node packs are installed only when their runtime file's sha256 matches the manifest's runtimeHash
+# (server/src/runtime/node-packs.ts), so they must be byte-identical on every OS: never convert.
+# Under text=auto a Windows checkout rewrote index.mjs with CRLF and every node install failed closed.
+node-packs/** -text
+
+# The Chrome connector is fingerprinted at build time (desktop/chrome-extension-update.mjs) and against its
+# committed version lock (scripts/solomon-extension-version-guard.mjs): byte-identical on every OS, never convert.
+extensions/solomon-google-browser/** -text
+
+# Binary assets: never convert, never diff as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.icns  binary
+*.webp  binary
+*.wav   binary
+*.mp3   binary
+*.mp4   binary
+*.xlsx  binary
+*.docx  binary
+*.pdf   binary
+*.zip   binary
+*.onnx  binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
