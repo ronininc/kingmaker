@@ -3044,7 +3044,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
                        options: .regularExpression) != nil else {
       return refuse("source is not a canonical YouTube watch URL")
     }
-    let reuseEngineTab = trigger == "engine-url-intake" && browserView?.url == url
+    let reuseEngineTab = trigger == "engine-url-intake" && browserView?.url?.scheme == url.scheme &&
+      browserView?.url?.host == url.host
     guard reuseEngineTab || browserViews.count < 8 else { return refuse("browser window limit reached") }
     compactWatch = url
     navigateKBrowser(source, newWindow: !reuseEngineTab)
