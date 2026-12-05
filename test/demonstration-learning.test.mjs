@@ -54,6 +54,29 @@ test('sends verified PNG frames only to loopback and requires a complete streame
   }), /DEMONSTRATION_FRAME_EVIDENCE_INVALID/);
 });
 
+test('compiles vision evidence through local Open JEV and applies the same observation check', async () => {
+  const compiler = { name: 'open-jev-2b:q4', digest: hash('compiler') };
+  const transcript = [{ timestamp: '0:05', text: 'Create a cube' }];
+  const result = await observeLocalDemonstration({
+    decoded: { ...decoded, transcript },
+    model: model.name,
+    fetchImpl: async (url, init) => {
+      assert.equal(new URL(url).origin, 'http://127.0.0.1:11434');
+      if (url.endsWith('/tags')) return Response.json({ models: [{ name: model.name, digest: model.sha256, capabilities: ['vision'] }, compiler] });
+      const request = JSON.parse(init.body);
+      if (request.model === compiler.name) {
+        assert.equal(request.messages[1].images, undefined);
+        assert.deepEqual(JSON.parse(request.messages[1].content).transcript, transcript);
+        return Response.json({ model: compiler.name, done: true, done_reason: 'stop', message: { content: JSON.stringify(observation) } });
+      }
+      const raw = { ...observation, procedure: [{ frame: 9, action: 'Create a cube' }] };
+      return new Response(JSON.stringify({ model: model.name, done: true, done_reason: 'stop', message: { content: JSON.stringify(raw) } }));
+    },
+  });
+  assert.equal(result.compiler.sha256, compiler.digest);
+  assert.equal(result.observation.blenderWorkflow.operations[0].kind, 'cube');
+});
+
 test('writes a fleet-format draft and never registers a mismatched replication', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'kingmaker-learn-demo-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
