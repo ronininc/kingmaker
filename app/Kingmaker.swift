@@ -793,6 +793,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let connList = NSStackView()
   private var hasLog = false
   var onTurn: (String) -> Void = { _ in }       // base64 JSON for `typed-turn`
+  var onCompactLearning: (String) -> Bool = { _ in false }
   var onCommand: (String) -> Void = { _ in }    // a raw control line: voice-out on|off, power on|off, stop
   var onWake: () -> Void = {}
 
@@ -2992,6 +2993,39 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       } catch { if !Task.isCancelled { reply(nil) } }
     }
   }
+  private func compactLearningFrame(_ image: NSImage, seconds: Double) -> [String: Any]? {
+    guard let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+          let context = CGContext(data: nil, width: 320, height: 180, bitsPerComponent: 8,
+                                  bytesPerRow: 320 * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+          let bytes = context.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+    context.draw(source, in: CGRect(x: 0, y: 0, width: 320, height: 180))
+    var pixels = Data(capacity: 320 * 180 * 3)
+    for index in stride(from: 0, to: 320 * 180 * 4, by: 4) {
+      pixels.append(bytes.advanced(by: index), count: 3)
+    }
+    let digest = SHA256.hash(data: pixels).map { String(format: "%02x", $0) }.joined()
+    return ["timestampMs": Int((seconds * 1000).rounded()), "rgb": pixels.base64EncodedString(), "sha256": digest]
+  }
+
+  private func submitCompactLearning(_ receipt: [String: Any], frames: [[String: Any]]) throws -> String {
+    let id = UUID().uuidString.lowercased()
+    let directory = Self.nativeStateURL.appendingPathComponent("compact-watch", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                           attributes: [.posixPermissions: 0o700])
+    let file = directory.appendingPathComponent(id + ".json")
+    var payload = receipt
+    payload["frames"] = frames
+    let bytes = try JSONSerialization.data(withJSONObject: payload)
+    try bytes.write(to: file, options: .atomic)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+    guard onCompactLearning(id) else {
+      throw NSError(domain: "Kingmaker.CompactLearning", code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: "Engine unavailable. Watch input retained as \(id)."])
+    }
+    return id
+  }
+
   @discardableResult
   func watchInCompactBrowser(_ source: String, trigger: String = "owner-chat") -> Bool {
     func refuse(_ reason: String) -> Bool {
@@ -3033,6 +3067,9 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       do {
         var start: Double?
         var sample: [String: Any]?
+        var learningFrames: [[String: Any]] = []
+        var nextLearningSample = 0
+        let learningTimes: [Double] = [5, 12]
         for _ in 0..<150 {
           try await Task.sleep(for: .milliseconds(250))
           guard compact() else { finish("WATCH_COMPACT_PANE_LOST"); return }
@@ -3064,6 +3101,19 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
           receipt["title"] = title; receipt["durationSeconds"] = duration
           receipt["playbackRange"] = [start ?? t, t]
           if t >= 22 && t - (start ?? t) >= 0.5 { sample = state; break }
+          if trigger == "pane-url-drop", nextLearningSample < learningTimes.count, t >= learningTimes[nextLearningSample],
+             let x = state["x"] as? Double, let y = state["y"] as? Double,
+             let w = state["w"] as? Double, let h = state["h"] as? Double {
+            nextLearningSample += 1
+            let zoom = web.pageZoom
+            let rect = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
+            if rect.width >= 32 && rect.height >= 32 {
+              let settings = WKSnapshotConfiguration()
+              settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
+              if let snapshot = try? await web.takeSnapshot(configuration: settings),
+                 let frame = self.compactLearningFrame(snapshot, seconds: t) { learningFrames.append(frame) }
+            }
+          }
         }
         guard let sample, let time = sample["time"] as? Double, time <= 23.5,
               let x = sample["x"] as? Double, let y = sample["y"] as? Double,
@@ -3158,6 +3208,14 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
             receipt["transcript"] = captions
             receipt["result"] = receipt["title"]
             receipt["watched"] = true
+            if trigger == "pane-url-drop" {
+              if let frame = self.compactLearningFrame(image, seconds: time) { learningFrames.append(frame) }
+              do {
+                receipt["learningInput"] = try self.submitCompactLearning(receipt, frames: learningFrames)
+              } catch {
+                receipt["learningHandoffError"] = error.localizedDescription
+              }
+            }
             finish(); return
           }
         }
@@ -5288,6 +5346,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       self?.toCli("typed-turn \(line)")
     }
     b.onCommand = { [weak self] line in self?.toCli(line) }
+    b.onCompactLearning = { [weak self] id in self?.toCli("compact-watch-intake \(id)") ?? false }
     b.onKeySeal = { [weak self] b64 in self?.toCli("key-seal \(b64)") }
     b.onWake = { [weak self] in self?.requestWake(source: "bar mic") }
     b.onQuit = { [weak self] in self?.quitGhost() }

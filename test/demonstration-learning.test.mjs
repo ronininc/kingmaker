@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { learnDecodedDemonstration, observeLocalDemonstration } from '../lib/demonstration-learning.mjs';
+import { intakeDemonstration } from '../lib/demonstration-intake.mjs';
 import { parseMethodFile } from '../lib/method-conductor.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -86,4 +87,51 @@ test('writes a fleet-format draft and never registers a mismatched replication',
   });
   assert.equal(verified.state, 'acquired');
   assert.match(await readFile(join(userStore, 'index.json'), 'utf8'), /independent replication verified/);
+});
+
+test('compact watch intake passes pinned pixels and timestamped captions to the local learner', async t => {
+  const state = await mkdtemp(join(tmpdir(), 'kingmaker-compact-intake-'));
+  t.after(() => rm(state, { recursive: true, force: true }));
+  const id = randomUUID();
+  const dir = join(state, 'compact-watch');
+  await mkdir(dir);
+  const evidence = {
+    watched: true, trigger: 'pane-url-drop', source: 'https://www.youtube.com/watch?v=Y99L5YC-Uw0',
+    result: 'Fixture scene', durationSeconds: 30,
+    transcript: [{ timestamp: '0:05', text: 'A mesh appears' }],
+    frames: [{ timestampMs: 5000, rgb: pixels.toString('base64'), sha256: hash(pixels) }],
+  };
+  const file = join(dir, id + '.json');
+  await writeFile(file, JSON.stringify(evidence));
+  const reference = { compactWatchId: id };
+  const options = { reference, runtimeHome: state, state };
+  const name = process.env.KINGMAKER_LEARNER_VISION_MODEL || 'huihui_ai/qwen3.5-abliterated:2b';
+  const mockedFetch = t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(new URL(url).origin, 'http://127.0.0.1:11434');
+    if (url.endsWith('/tags')) return Response.json({ models: [{ name, digest: model.sha256, capabilities: ['vision'] }] });
+    const request = JSON.parse(init.body);
+    assert.equal(request.model, name);
+    assert.match(request.messages[0].content, /0:05.*A mesh appears/);
+    assert.equal(request.messages[0].images.length, 1);
+    const { blenderWorkflow, blenderOutcome, outcomeFrame, ...draft } = observation;
+    return new Response([
+      JSON.stringify({ model: name, message: { content: JSON.stringify(draft) } }),
+      JSON.stringify({ model: name, done: true, done_reason: 'stop' }),
+    ].join('\n'));
+  });
+
+  evidence.frames[0].sha256 = 'f'.repeat(64);
+  await writeFile(file, JSON.stringify(evidence));
+  await assert.rejects(intakeDemonstration(options), /COMPACT_WATCH_FRAME_PIN_MISMATCH/);
+  assert.equal(mockedFetch.mock.callCount(), 0);
+
+  evidence.frames[0].sha256 = hash(pixels);
+  await writeFile(file, JSON.stringify(evidence));
+  const receipt = await intakeDemonstration(options);
+  assert.equal(receipt.watched, true);
+  assert.equal(receipt.transcriptRows, 1);
+  assert.equal(receipt.state, 'unverified-draft');
+  assert.equal(receipt.replication, 'not-run');
+  assert.match(await readFile(receipt.methodPath, 'utf8'), /Fixture shape/);
+  assert.equal(mockedFetch.mock.callCount(), 2);
 });
