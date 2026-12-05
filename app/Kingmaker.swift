@@ -427,6 +427,7 @@ enum PastedMedia {
 
 /// A list that reads top-down (the sidebar's chats).
 final class FlippedView: NSView { override var isFlipped: Bool { true } }
+final class ChatRowButton: NSButton {}
 
 // ── THE SETUP SCREEN (lib/flow.mjs: @@ghost flow) ─────────────────────────────────────────────────────────────────────
 // The owner's words at the top, one card per step under them with its caption, and a line from the words to each card.
@@ -718,6 +719,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private var creationPreviewGeneration = UUID()
 
   private var selecting = false
+  private var chatDragOrigin: NSPoint?
+  private let chatDragBand = CALayer()
   private var marked = Set<String>()                // chat ids, "project:<name>", artifact paths, connector ids
   private let selectBar = NSView(), selectCount = NSTextField(labelWithString: ""), selectDelete = NSButton(), selectMove = NSButton(), selectPin = NSButton()
   private var skillPanel: NSPanel?
@@ -1114,7 +1117,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     func row(_ c: BarChat) {
       let current = chatIndex.map { $0 < chats.count && chats[$0].id == c.id } ?? false
-      let b = NSButton(title: "", target: self, action: #selector(openChat(_:)))
+      let b = ChatRowButton(title: "", target: self, action: #selector(openChat(_:)))
+      let drag = NSPanGestureRecognizer(target: self, action: #selector(selectChatsByDragging(_:)))
+      drag.delaysPrimaryMouseButtonEvents = true
+      b.addGestureRecognizer(drag)
       b.identifier = NSUserInterfaceItemIdentifier(c.id); b.isBordered = false; b.bezelStyle = .regularSquare; b.alignment = .left
       b.attributedTitle = NSAttributedString(string: c.title.isEmpty ? "Chat" : c.title, attributes: [.font: NSFont.systemFont(ofSize: 12.5), .foregroundColor: NSColor.white.withAlphaComponent(current ? 0.95 : 0.7)])
       (b.cell as? NSButtonCell)?.lineBreakMode = .byTruncatingTail
@@ -1320,11 +1326,56 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
 
   // ── Select: many at once ──
+  @objc private func selectChatsByDragging(_ drag: NSPanGestureRecognizer) {
+    guard sideTab == 0 else { return }
+    let point = drag.location(in: sideList)
+    if drag.state == .began {
+      let offset = drag.translation(in: sideList)
+      chatDragOrigin = NSPoint(x: point.x - offset.x, y: point.y - offset.y)
+      sideList.wantsLayer = true
+      chatDragBand.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.12).cgColor
+      chatDragBand.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.7).cgColor
+      chatDragBand.borderWidth = 1
+      sideList.layer?.addSublayer(chatDragBand)
+    }
+    guard let origin = chatDragOrigin else { return }
+    if drag.state == .cancelled || drag.state == .failed {
+      chatDragOrigin = nil
+      chatDragBand.removeFromSuperlayer()
+      drawChats()
+      return
+    }
+    let band = NSRect(x: min(origin.x, point.x), y: min(origin.y, point.y),
+                      width: max(1, abs(origin.x - point.x)), height: max(1, abs(origin.y - point.y)))
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    chatDragBand.frame = band
+    let rows = sideList.subviews.compactMap { $0 as? ChatRowButton }
+    let crossed = Set(rows.filter { $0.frame.intersects(band) }.compactMap { $0.identifier?.rawValue })
+    for row in rows {
+      let selected = row.identifier.map { crossed.contains($0.rawValue) } ?? false
+      row.layer?.backgroundColor = selected ? NSColor.controlAccentColor.withAlphaComponent(0.30).cgColor : NSColor.clear.cgColor
+    }
+    CATransaction.commit()
+    if drag.state == .ended {
+      chatDragOrigin = nil
+      chatDragBand.removeFromSuperlayer()
+      marked = crossed
+      if !crossed.isEmpty { selecting = true }
+      refreshSelectionToggle()
+      refreshMarks()
+      drawChats()
+      layout()
+    }
+  }
   @objc private func toggleSelecting() {
     selecting.toggle(); marked = []
+    refreshSelectionToggle()
+    refreshMarks(); drawChats(); layout()
+  }
+  private func refreshSelectionToggle() {
     selectToggle.image = NSImage(systemSymbolName: selecting ? "checkmark.circle.fill" : "checkmark.circle", accessibilityDescription: "Select")?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium))
     selectToggle.contentTintColor = selecting ? .controlAccentColor : NSColor.white.withAlphaComponent(0.6)
-    refreshMarks(); drawChats(); layout()
   }
   @objc private func markTapped(_ b: NSButton) { if let id = b.identifier?.rawValue { toggleMark(id) } }
   private func toggleMark(_ id: String) { if marked.contains(id) { marked.remove(id) } else { marked.insert(id) }; refreshMarks(); drawChats() }
@@ -1348,7 +1399,9 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       let open = chatIndex.flatMap { $0 < chats.count ? chats[$0].id : nil }
       chats.removeAll { ids.contains($0.id) }
       for p in projs { projects.removeAll { $0 == p }; projectSettings.removeValue(forKey: p); for j in chats.indices where chats[j].project == p { chats[j].project = nil } }
-      saveChats(); saveProjects(); saveProjectSettings(); marked = []; refreshMarks()
+      saveChats()
+      if !projs.isEmpty { saveProjects(); saveProjectSettings() }
+      marked = []; refreshMarks()
       if let o = open, ids.contains(o) { newChat() } else { chatIndex = open.flatMap { o in chats.firstIndex { $0.id == o } }; drawChats() }
     }
   }
