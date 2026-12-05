@@ -3222,7 +3222,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
                 }.filter { $0.seconds <= duration - 1 }
                 let action = rows.lastIndex {
                   $0.text.range(of: #"\b(?:now apply|apply this|apply the|confirm the|commit the)\b"#,
-                                options: .caseInsensitive) != nil
+                                options: [.regularExpression, .caseInsensitive]) != nil
                 }
                 let midpoint = rows.firstIndex { $0.seconds >= duration / 2 }
                 let selected = action ?? midpoint
