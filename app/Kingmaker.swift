@@ -3108,7 +3108,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
           try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: still.path)
           receipt["frameFile"] = still.path
         }
-        for _ in 0..<30 {
+        receipt["transcriptSurface"] = "presented WKWebView page DOM"
+        var openedTranscript = false
+        var transcriptReads: [[String: Any]] = []
+        for attempt in 1...30 {
           try await Task.sleep(for: .milliseconds(500))
           guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
           let read = try await web.callAsyncJavaScript("""
@@ -3126,18 +3129,32 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
             const expand = controls.find(b => visible(b) && b.closest('#description, #description-inline-expander, #below, ytd-text-inline-expander')
               && matches(b, /^(?:show more(?: of the description)?|…more|more)$/i));
             const control = !rows.length && (transcriptButton || expand);
+            let action = null;
             if (control && !control.hasAttribute('data-km-watch-clicked')) {
               control.setAttribute('data-km-watch-clicked', '');
               control.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
               control.click();
+              action = transcriptButton ? 'open-transcript' : 'expand-description';
             }
-            return {transcript, transcriptButton:!!transcriptButton, descriptionExpand:!!expand, rows:rows.length};
+            return {transcript, action, transcriptButton:!!transcriptButton, descriptionExpand:!!expand, rows:rows.length};
             """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
           receipt["transcriptButton"] = read?["transcriptButton"]
           receipt["transcriptRows"] = read?["rows"]
           receipt["descriptionExpand"] = read?["descriptionExpand"]
-          let captions = read?["transcript"] as? [[String: String]]
-          if let captions, !captions.isEmpty {
+          let captions = read?["transcript"] as? [[String: String]] ?? []
+          let action = read?["action"] as? String
+          if action == "open-transcript" { openedTranscript = true }
+          var observation: [String: Any] = [
+            "attempt": attempt,
+            "status": read == nil ? "invalid-response" : captions.isEmpty ? "empty" : "rows",
+            "domRows": read?["rows"] as? Int ?? 0,
+            "timestampedRows": captions.count,
+            "waitingAfterOpen": openedTranscript && captions.isEmpty,
+          ]
+          if let action { observation["action"] = action }
+          transcriptReads.append(observation)
+          receipt["transcriptReads"] = transcriptReads
+          if !captions.isEmpty {
             receipt["transcript"] = captions
             receipt["result"] = receipt["title"]
             receipt["watched"] = true
@@ -3147,6 +3164,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         finish("WATCH_TIMESTAMPED_TRANSCRIPT_UNAVAILABLE")
       } catch {
         receipt["error"] = error.localizedDescription
+        if receipt["transcriptSurface"] != nil { receipt["transcriptStatus"] = "error" }
         finish("WATCH_COMPACT_WKWEBVIEW_API_FAILED")
       }
     }
