@@ -9,6 +9,29 @@ else:
     bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
 scene=bpy.context.scene
 if len(scene.objects)>256: raise ValueError('Project exceeds object budget')
+
+def subdivide(obj, levels):
+    if obj.modifiers or obj.data.users != 1:
+        raise ValueError('Subdivision requires a unique mesh with no existing modifiers')
+    mesh = obj.data
+    vertices, edges, corners = len(mesh.vertices), len(mesh.edges), len(mesh.loops)
+    if not corners or any(polygon.loop_total < 3 for polygon in mesh.polygons):
+        raise ValueError('Subdivision requires polygonal faces')
+    faces = len(mesh.polygons)
+    for _ in range(levels):
+        vertices, edges, faces = vertices + edges + faces, 2 * edges + corners, corners
+        corners = 4 * faces
+    other_meshes = {item.data for item in scene.objects if item.type == 'MESH' and item.data != mesh}
+    work = vertices + edges + corners
+    work += sum(len(item.vertices) + len(item.edges) + len(item.loops) for item in other_meshes)
+    if work > 2_000_000 or max(vertices, faces) > 500_000:
+        raise ValueError('Subdivision exceeds the mesh growth budget')
+    modifier = obj.modifiers.new('Workflow subdivision', 'SUBSURF')
+    modifier.levels = levels
+    with bpy.context.temp_override(object=obj, active_object=obj):
+        if bpy.ops.object.modifier_apply(modifier=modifier.name) != {'FINISHED'}:
+            raise ValueError('Subdivision could not be applied')
+
 for op in plan['operations']:
     action=op['op']; name=op.get('id')
     if action in ['create','light','import-glb'] and bpy.data.objects.get(name): raise ValueError('Duplicate object id: '+name)
@@ -22,7 +45,7 @@ for op in plan['operations']:
     elif action=='create':
         {'cube':bpy.ops.mesh.primitive_cube_add,'sphere':bpy.ops.mesh.primitive_uv_sphere_add,'cylinder':bpy.ops.mesh.primitive_cylinder_add}[op['kind']]()
         obj=bpy.context.object; obj.name=name; obj.location=op['position']; obj.scale=op['scale']
-    elif action in ['transform','material','bevel']:
+    elif action in ['transform','material','bevel','subdivide','shade']:
         obj=bpy.data.objects.get(name)
         if obj is None or obj.type!='MESH': raise ValueError('Expected existing mesh: '+name)
         if action=='transform':
@@ -32,8 +55,13 @@ for op in plan['operations']:
             bsdf=material.node_tree.nodes.get('Principled BSDF'); bsdf.inputs['Base Color'].default_value=(*op['color'],1)
             bsdf.inputs['Roughness'].default_value=op['roughness']; bsdf.inputs['Metallic'].default_value=op['metallic']
             obj.data.materials.clear(); obj.data.materials.append(material)
-        else:
+        elif action=='bevel':
             mod=obj.modifiers.new('Workflow bevel','BEVEL'); mod.width=op['width']; mod.segments=op['segments']
+        elif action=='subdivide':
+            subdivide(obj, op['levels'])
+        else:
+            for polygon in obj.data.polygons:
+                polygon.use_smooth = op['mode'] == 'smooth'
     elif action=='camera':
         obj=scene.camera
         if obj is None:
