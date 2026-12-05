@@ -2916,13 +2916,28 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   @discardableResult
   func watchInCompactBrowser(_ source: String, trigger: String = "owner-chat") -> Bool {
-    guard compactWatch == nil, panel.isVisible, !panel.isMiniaturized, !outputCollapsed,
-          let url = URL(string: source), url.absoluteString == source,
-          source.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#, options: .regularExpression) != nil,
-          browserViews.count < 8 else { return false }
+    func refuse(_ reason: String) -> Bool {
+      record("K browser watch", "\(trigger) refused: \(reason)")
+      return false
+    }
+    guard compactWatch == nil else { return refuse("watch already active") }
+    guard panel.isVisible else { return refuse("panel is hidden") }
+    guard !panel.isMiniaturized else { return refuse("panel is minimized") }
+    guard !outputCollapsed else { return refuse("output is collapsed") }
+    guard let url = URL(string: source), url.absoluteString == source else {
+      return refuse("invalid source URL")
+    }
+    guard source.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#,
+                       options: .regularExpression) != nil else {
+      return refuse("source is not a canonical YouTube watch URL")
+    }
+    guard browserViews.count < 8 else { return refuse("browser window limit reached") }
     compactWatch = url
     navigateKBrowser(source, newWindow: true)
-    guard let web = browserView else { compactWatch = nil; return false }
+    guard let web = browserView else {
+      compactWatch = nil
+      return refuse("browser view unavailable after navigation")
+    }
     Task { @MainActor [weak self, weak web] in
       guard let self, let web else { return }
       defer { self.compactWatch = nil; self.layout() }
