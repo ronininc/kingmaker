@@ -3118,23 +3118,24 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
               timestamp:n.querySelector('.segment-timestamp, .ytAttributedStringTimestamp')?.innerText.trim() ?? n.innerText.match(/^\\s*([0-9]+(?::[0-9]{2})+)/)?.[1],
               text:n.querySelector('.segment-text')?.innerText.trim() ?? n.innerText.replace(/^\\s*[0-9]+(?::[0-9]{2})+\\s*/, '').trim()
             })).filter(c=>/^[0-9]+(:[0-9]{2})+$/.test(c.timestamp||'') && c.text);
-            const controls=[...document.querySelectorAll('button, [role="button"], tp-yt-paper-button')];
-            const label=b=>b.getAttribute('aria-label')?.trim() || b.textContent.trim();
-            const transcriptButton=controls.find(b=>/^show transcript$/i.test(label(b)) && b.getClientRects().length);
-            if (!rows.length && transcriptButton && !transcriptButton.dataset.kmWatchClicked) {
-              transcriptButton.dataset.kmWatchClicked='true'; transcriptButton.click();
+            const controls=[...document.querySelectorAll('button, [role="button"], tp-yt-paper-button, #expand')];
+            const visible = element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+            const matches = (element, name) => [element.innerText, element.getAttribute('aria-label'), element.title]
+              .some(label => name.test((label || '').trim()));
+            const transcriptButton = controls.find(b => visible(b) && matches(b, /^show transcript\\b/i));
+            const expand = controls.find(b => visible(b) && b.closest('#description, #description-inline-expander, #below, ytd-text-inline-expander')
+              && matches(b, /^(?:show more(?: of the description)?|…more|more)$/i));
+            const control = !rows.length && (transcriptButton || expand);
+            if (control && !control.hasAttribute('data-km-watch-clicked')) {
+              control.setAttribute('data-km-watch-clicked', '');
+              control.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+              control.click();
             }
-            if (!rows.length && !transcriptButton) {
-              const expand=document.querySelector('#description-inline-expander #expand, ytd-text-inline-expander #expand') ??
-                controls.find(b=>/^(show more|…more|more)$/i.test(label(b)) && b.closest('#description, #description-inline-expander, #below'));
-              if (expand && !expand.dataset.kmWatchClicked) {
-                expand.dataset.kmWatchClicked='true'; expand.click();
-              }
-            }
-            return {transcript, transcriptButton:!!transcriptButton, rows:rows.length};
+            return {transcript, transcriptButton:!!transcriptButton, descriptionExpand:!!expand, rows:rows.length};
             """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
           receipt["transcriptButton"] = read?["transcriptButton"]
           receipt["transcriptRows"] = read?["rows"]
+          receipt["descriptionExpand"] = read?["descriptionExpand"]
           let captions = read?["transcript"] as? [[String: String]]
           if let captions, !captions.isEmpty {
             receipt["transcript"] = captions
