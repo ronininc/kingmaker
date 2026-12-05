@@ -3072,7 +3072,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         var sample: [String: Any]?
         var learningFrames: [[String: Any]] = []
         var nextLearningSample = 0
-        let learningTimes: [Double] = trigger == "engine-url-intake" ? [5] : [5, 12]
+        let learningTimes: [Double] = [5]
         for _ in 0..<150 {
           try await Task.sleep(for: .milliseconds(250))
           guard compact() else { finish("WATCH_COMPACT_PANE_LOST"); return }
@@ -3213,35 +3213,60 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
             receipt["watched"] = true
             if wantsLearning {
               if let frame = self.compactLearningFrame(image, seconds: time) { learningFrames.append(frame) }
-              if trigger == "engine-url-intake", let duration = receipt["durationSeconds"] as? Double,
-                 duration * 0.77 > time + 1 {
-                let late = try? await web.callAsyncJavaScript("""
-                  const video = document.querySelector('#movie_player video');
-                  if (!video || !Number.isFinite(video.duration)) return null;
-                  video.muted = true;
-                  video.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-                  video.currentTime = target;
-                  void video.play().catch(() => {});
-                  for (let i = 0; i < 24; i++) {
-                    if (!video.seeking && Math.abs(video.currentTime-target)<2 && video.readyState>=2) break;
-                    await new Promise(resolve => setTimeout(resolve, 250));
-                  }
-                  video.pause();
-                  if (video.seeking || Math.abs(video.currentTime-target)>2 || video.readyState<2) return null;
-                  const r=video.getBoundingClientRect();
-                  return {t:video.currentTime,x:r.x,y:r.y,w:r.width,h:r.height};
-                  """, arguments: ["target": duration * 0.77], in: nil, contentWorld: .defaultClient) as? [String: Double]
-                if let late, let t = late["t"], let x = late["x"], let y = late["y"],
-                   let w = late["w"], let h = late["h"], compact(), web.url == url {
-                  let rect = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
-                  if rect.width >= 32 && rect.height >= 32 {
-                    let settings = WKSnapshotConfiguration()
-                    settings.afterScreenUpdates = true
-                    settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
-                    if let snapshot = try? await web.takeSnapshot(configuration: settings),
-                       let frame = self.compactLearningFrame(snapshot, seconds: t) { learningFrames.append(frame) }
-                  }
+              if let duration = receipt["durationSeconds"] as? Double {
+                let rows = captions.compactMap { row -> (seconds: Double, timestamp: String, text: String)? in
+                  guard let timestamp = row["timestamp"], let text = row["text"] else { return nil }
+                  let components = timestamp.split(separator: ":").compactMap { Double($0) }
+                  guard components.count >= 2 else { return nil }
+                  return (components.reduce(0) { $0 * 60 + $1 }, timestamp, text)
+                }.filter { $0.seconds <= duration - 1 }
+                let action = rows.lastIndex {
+                  $0.text.range(of: #"\b(?:now apply|apply this|apply the|confirm the|commit the)\b"#,
+                                options: .caseInsensitive) != nil
                 }
+                let midpoint = rows.firstIndex { $0.seconds >= duration / 2 }
+                let selected = action ?? midpoint
+                let indexes = Set([selected, selected.flatMap { rows.indices.contains($0 + 1) ? $0 + 1 : nil },
+                                   rows.indices.last].compactMap { $0 })
+                let targets = indexes.sorted().map { rows[$0] }.filter { $0.seconds > time + 1 }
+                receipt["learningTargetCaptions"] = targets.map { $0.timestamp }
+                var next = 0
+                let deadline = Date().addingTimeInterval(max(0, duration - time) + 35)
+                while next < targets.count && Date() < deadline {
+                  try await Task.sleep(for: .milliseconds(250))
+                  guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
+                  let playback = try await web.callAsyncJavaScript("""
+                    const player = document.querySelector('#movie_player');
+                    const video = player?.querySelector('video');
+                    if (!video || player.classList.contains('ad-showing')) return null;
+                    if (video.paused && !video.ended) {
+                      video.muted = true;
+                      void video.play().catch(() => {});
+                    }
+                    if (video.currentTime < target || video.readyState < 2) return null;
+                    video.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+                    const r = video.getBoundingClientRect();
+                    return {t:video.currentTime,x:r.x,y:r.y,w:r.width,h:r.height};
+                    """, arguments: ["target": targets[next].seconds], in: nil, contentWorld: .defaultClient) as? [String: Any]
+                  guard let playback, let t = playback["t"] as? Double,
+                        let x = playback["x"] as? Double, let y = playback["y"] as? Double,
+                        let w = playback["w"] as? Double, let h = playback["h"] as? Double else { continue }
+                  let rect = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
+                  guard rect.width >= 32, rect.height >= 32 else { continue }
+                  let settings = WKSnapshotConfiguration()
+                  settings.afterScreenUpdates = true
+                  settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
+                  guard let snapshot = try? await web.takeSnapshot(configuration: settings),
+                        let frame = self.compactLearningFrame(snapshot, seconds: t) else { continue }
+                  learningFrames.append(frame)
+                  next += 1
+                }
+                if next != targets.count || (duration > time + 10 && targets.isEmpty) {
+                  receipt["learningFrameTimesMs"] = learningFrames.compactMap { $0["timestampMs"] as? Int }
+                  receipt["watched"] = false
+                  finish("WATCH_TRANSCRIPT_FRAME_COVERAGE_INCOMPLETE"); return
+                }
+                _ = try? await web.evaluateJavaScript("document.querySelector('#movie_player video')?.pause()")
               }
 
               receipt["learningFrameTimesMs"] = learningFrames.compactMap { $0["timestampMs"] as? Int }
