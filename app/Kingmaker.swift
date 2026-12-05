@@ -621,7 +621,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   static let width: CGFloat = 680
   // Resizable from any edge or corner, from a small corner bar up to the whole screen; the size and place the owner picks are kept.
   let panel = KeyPanel(contentRect: NSRect(x: 0, y: 0, width: KingmakerBar.width, height: 120), styleMask: kingmakerWindowMode() == "bar" ? [.borderless, .nonactivatingPanel, .resizable] : [.borderless, .resizable], backing: .buffered, defer: false)
-  static let minSize = NSSize(width: 420, height: 170)
+  static let minSize = NSSize(width: 690, height: 410)
   private let backdrop = DropBackdrop(frame: .zero)
   private let composer = NSView()
   private let scroll = NSScrollView()
@@ -657,7 +657,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   static let customizeMinWidth: CGFloat = 900
   private let minimize = NSButton()
   private let fill = NSButton()                     // fill the screen / back to the size before
-  private var sized: NSSize? = KingmakerBar.d.string(forKey: "km.size").flatMap { KingmakerBar.size($0) }   // nil: the bar fits its talk
+  private var sized: NSSize?
+  private var restoredLaunchFrame = false
   private var beforeFill: NSRect?
   private var beforeSized: NSSize?
   // THE SIDEBAR: New chat, New project, then Pinned, each project with its chats, then Recent (newest first). The chats are
@@ -695,7 +696,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private var browserView: WKWebView? {
     browserViews.indices.contains(browserSelection) ? browserViews[browserSelection] : nil
   }
-  private var browserShown = KingmakerBar.d.bool(forKey: "km.browserShown")
+  private var browserShown = KingmakerBar.d.object(forKey: "km.browserShown") as? Bool ?? true
   private var outputCollapsed = false
   private let outputHeading = NSTextField(labelWithString: "Output")
   private let outputName = NSTextField(labelWithString: "Select a deliverable in chat")
@@ -2088,26 +2089,50 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     show()
     if !on { append(who: "", "Kingmaker is off on this Mac (still working for the CRM). Type /on or click On below to turn it back on.") }
   }
+  private func launchFrame(on screen: NSScreen) -> NSRect {
+    let visible = screen.visibleFrame
+    if let size = KingmakerBar.d.string(forKey: "km.size").flatMap(Self.size),
+       let origin = KingmakerBar.d.string(forKey: "km.origin").flatMap(Self.size),
+       size.width >= KingmakerBar.minSize.width + (sideShown ? navigationWidth : 0),
+       size.height >= KingmakerBar.minSize.height {
+      let saved = NSRect(x: origin.width, y: origin.height, width: size.width, height: size.height)
+      if NSScreen.screens.contains(where: { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(saved) }) {
+        return saved
+      }
+    }
+    // Reference measured at 1385 × 731 pt on a 1512 × 887 pt visible desktop.
+    let width = max(KingmakerBar.minSize.width + (sideShown ? navigationWidth : 0), (visible.width * 1385 / 1512).rounded())
+    let height = max(KingmakerBar.minSize.height, (visible.height * 731 / 887).rounded())
+    return fitChatFrame(NSRect(x: visible.minX + (visible.width * 58 / 1512).rounded(),
+                               y: visible.minY + (visible.height * 86 / 887).rounded(),
+                               width: width, height: height), on: screen)
+  }
+  private func fitChatFrame(_ frame: NSRect, on screen: NSScreen) -> NSRect {
+    let visible = screen.visibleFrame
+    var fitted = frame
+    fitted.size.width = min(fitted.width, visible.width)
+    fitted.size.height = min(fitted.height, visible.height)
+    fitted.origin.x = min(max(fitted.minX, visible.minX), visible.maxX - fitted.width)
+    fitted.origin.y = min(max(fitted.minY, visible.minY), visible.maxY - fitted.height)
+    return fitted
+  }
   func show() {
     loadPrograms(); loadModels(); askCrmSkills()
     if sideTab == 1 { onCommand("artifacts") }   // the Artifacts tab is fresh whenever the bar opens on it
     let pointer = NSEvent.mouseLocation
     let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }) ?? NSScreen.main ?? NSScreen.screens[0]
-    layout()
-    let vf = screen.visibleFrame, f = panel.frame
-    // Where the owner left it (moved or resized), while that is still on a screen; else the chosen position.
-    if let o = KingmakerBar.d.string(forKey: "km.origin").flatMap({ KingmakerBar.size($0) }).map({ NSPoint(x: $0.width, y: $0.height) }),
-       NSScreen.screens.contains(where: { $0.visibleFrame.intersects(NSRect(origin: o, size: f.size)) }) {
-      panel.setFrameOrigin(o)
-    } else {
-      let pos = KingmakerBar.d.string(forKey: "km.position") ?? "top"
-      let topY = pos == "middle" ? vf.midY + f.height / 2 : pos == "bottom" ? vf.minY + f.height + 40 : vf.maxY - vf.height * 0.2
-      panel.setFrameTopLeftPoint(NSPoint(x: vf.midX - f.width / 2, y: topY))
+    if !restoredLaunchFrame {
+      restoredLaunchFrame = true
+      let frame = launchFrame(on: screen)
+      sized = frame.size
+      panel.setFrame(frame, display: false)
     }
-    // Left full screen (the + or a restart): still the whole display, above the menu bar.
-    if isMaxed || (sized.map { abs($0.width - screen.frame.width) < 4 && abs($0.height - screen.frame.height) < 4 } ?? false) {
-      fullScreenLevel(true); panel.setFrame(screen.frame, display: true)
-    } else { fullScreenLevel(false) }
+    layout()
+    if !isMaxed {
+      fullScreenLevel(false)
+      panel.setFrame(fitChatFrame(panel.frame, on: screen), display: true)
+    }
+    if browserShown { _ = ensureBrowser(); layout() }
     NSApp.activate(ignoringOtherApps: true)
     panel.makeKeyAndOrderFront(nil)
     panel.makeFirstResponder(field)
@@ -4347,7 +4372,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     // The sidebar (when shown and the bar is wide enough) takes the left; the conversation the rest.
     let sideOn = sideShown && (sized?.width ?? .greatestFiniteMagnitude) >= 600
     let s: CGFloat = sideOn ? navigationWidth : 0
-    let W = max(KingmakerBar.minSize.width + 270 + s, sized?.width ?? (KingmakerBar.width + 300 + s))
+    let screen = panel.screen ?? NSScreen.main
+    let minimumWidth = KingmakerBar.minSize.width + s
+    let maximumWidth = screen.map { isMaxed ? $0.frame.width : $0.visibleFrame.width } ?? .greatestFiniteMagnitude
+    let W = min(maximumWidth, max(minimumWidth, sized?.width ?? (KingmakerBar.width + 300 + s)))
+    panel.minSize = NSSize(width: min(minimumWidth, maximumWidth), height: KingmakerBar.minSize.height)
     let requested = compactWatch != nil ? 270 : (outputExpanded ? max(outputWidth, 420) : outputWidth)
     let paneWidth: CGFloat = outputCollapsed ? 0 : min(requested, max(270, W - s - 390))
     let chatX = s + (outputOnLeft ? paneWidth : 0)
@@ -4372,9 +4401,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     // The setup screen takes the conversation's place (as tall as it needs, up to 560, when the bar fits its talk).
     var flowH: CGFloat = 0
     if flowShown, let f = flowData { flowH = flowView.show(f, width: w - pad * 2 - 4); if sized == nil { logH = min(560, flowH) } }
-    let h = max(410, fixedH + (logH > 0 ? logH + 10 : 0))
-    let top = panel.frame.maxY
-    panel.setFrame(NSRect(x: panel.frame.minX, y: top - h, width: W, height: h), display: true)
+    let maxHeight = screen.map { isMaxed ? $0.frame.height : $0.visibleFrame.height } ?? .greatestFiniteMagnitude
+    let h = min(maxHeight, max(KingmakerBar.minSize.height, sized == nil ? 480 : 0, fixedH + (logH > 0 ? logH + 10 : 0)))
+    let frame = NSRect(x: panel.frame.minX, y: panel.frame.maxY - h, width: W, height: h)
+    let fitted = screen.map { panel.isVisible && !isMaxed && !panel.inLiveResize ? fitChatFrame(frame, on: $0) : frame } ?? frame
+    panel.setFrame(fitted, display: true)
     backdrop.frame = NSRect(x: 0, y: 0, width: W, height: h)
     blackFill.frame = backdrop.bounds
     let outputHeight = h - headerH - 24
@@ -5270,6 +5301,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     }
     glow?.show(.booting)
     render()
+    if kingmakerWindowMode() == "window" && !headlessHostMode { bar.show() }
     launch()
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
       self?.sendInteractionOwner()
