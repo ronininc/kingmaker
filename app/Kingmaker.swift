@@ -3044,9 +3044,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
                        options: .regularExpression) != nil else {
       return refuse("source is not a canonical YouTube watch URL")
     }
-    guard browserViews.count < 8 else { return refuse("browser window limit reached") }
+    let reuseEngineTab = trigger == "engine-url-intake" && browserView?.url == url
+    guard reuseEngineTab || browserViews.count < 8 else { return refuse("browser window limit reached") }
     compactWatch = url
-    navigateKBrowser(source, newWindow: true)
+    navigateKBrowser(source, newWindow: !reuseEngineTab)
     guard let web = browserView else {
       compactWatch = nil
       return refuse("browser view unavailable after navigation")
@@ -3216,14 +3217,16 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
                 let late = try? await web.callAsyncJavaScript("""
                   const video = document.querySelector('#movie_player video');
                   if (!video || !Number.isFinite(video.duration)) return null;
-                  video.pause();
+                  video.muted = true;
                   video.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-                  await new Promise(resolve => {
-                    const timer = setTimeout(resolve, 4500);
-                    video.addEventListener('seeked', () => { clearTimeout(timer); resolve(); }, {once:true});
-                    video.currentTime = target;
-                  });
-                  if (video.seeking || Math.abs(video.currentTime-target)>1 || video.readyState<2) return null;
+                  video.currentTime = target;
+                  void video.play().catch(() => {});
+                  for (let i = 0; i < 24; i++) {
+                    if (!video.seeking && Math.abs(video.currentTime-target)<2 && video.readyState>=2) break;
+                    await new Promise(resolve => setTimeout(resolve, 250));
+                  }
+                  video.pause();
+                  if (video.seeking || Math.abs(video.currentTime-target)>2 || video.readyState<2) return null;
                   const r=video.getBoundingClientRect();
                   return {t:video.currentTime,x:r.x,y:r.y,w:r.width,h:r.height};
                   """, arguments: ["target": duration * 0.77], in: nil, contentWorld: .defaultClient) as? [String: Double]
@@ -3240,6 +3243,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
                 }
               }
 
+              receipt["learningFrameTimesMs"] = learningFrames.compactMap { $0["timestampMs"] as? Int }
               do {
                 receipt["learningInput"] = try self.submitCompactLearning(receipt, frames: learningFrames)
               } catch {
