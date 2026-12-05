@@ -137,4 +137,11 @@ test('compact watch intake passes pinned pixels and timestamped captions to the 
   assert.equal(receipt.replication, 'not-run');
   assert.match(await readFile(receipt.methodPath, 'utf8'), /Fixture shape/);
   assert.equal(mockedFetch.mock.callCount(), 2);
+
+  const engineId = randomUUID();
+  await writeFile(join(dir, engineId + '.json'), JSON.stringify({ ...evidence, trigger: 'engine-url-intake' }));
+  const engineReceipt = await intakeDemonstration({ ...options, reference: { compactWatchId: engineId } });
+  assert.equal(engineReceipt.watched, true);
+  assert.equal(engineReceipt.trigger, 'engine-url-intake');
+  assert.equal(mockedFetch.mock.callCount(), 4);
 });
