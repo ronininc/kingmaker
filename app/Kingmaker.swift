@@ -3032,6 +3032,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       record("K browser watch", "\(trigger) refused: \(reason)")
       return false
     }
+    let wantsLearning = trigger == "pane-url-drop" || trigger == "engine-url-intake"
     guard compactWatch == nil else { return refuse("watch already active") }
     guard panel.isVisible else { return refuse("panel is hidden") }
     guard !panel.isMiniaturized else { return refuse("panel is minimized") }
@@ -3101,7 +3102,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
           receipt["title"] = title; receipt["durationSeconds"] = duration
           receipt["playbackRange"] = [start ?? t, t]
           if t >= 22 && t - (start ?? t) >= 0.5 { sample = state; break }
-          if trigger == "pane-url-drop", nextLearningSample < learningTimes.count, t >= learningTimes[nextLearningSample],
+          if wantsLearning, nextLearningSample < learningTimes.count, t >= learningTimes[nextLearningSample],
              let x = state["x"] as? Double, let y = state["y"] as? Double,
              let w = state["w"] as? Double, let h = state["h"] as? Double {
             nextLearningSample += 1
@@ -3208,7 +3209,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
             receipt["transcript"] = captions
             receipt["result"] = receipt["title"]
             receipt["watched"] = true
-            if trigger == "pane-url-drop" {
+            if wantsLearning {
               if let frame = self.compactLearningFrame(image, seconds: time) { learningFrames.append(frame) }
               do {
                 receipt["learningInput"] = try self.submitCompactLearning(receipt, frames: learningFrames)
@@ -5782,6 +5783,9 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if let task = obj["kBrowserTask"] as? [String: Any],
            let id = obj["requestId"] as? String, id == bar.browserRequestId {
           bar.receiveBrowserTask(task)
+        }
+        if let learn = obj["kBrowserCompactLearn"] as? String {
+          bar.watchInCompactBrowser(learn, trigger: "engine-url-intake")
         }
         if let watch = obj["kBrowserCompactWatch"] as? String { bar.watchInCompactBrowser(watch) }
         if let destination = obj["kBrowserNavigate"] as? String,
