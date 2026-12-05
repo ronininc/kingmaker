@@ -64,6 +64,7 @@ test('a release signed with the pinned Kingmaker Release certificate is official
   const pin = readPin();
   if (pin) assert.ok(RONIN_SIGNERS.includes(pin.sha1), 'the shipped pin is a Ronin signer');
   assert.deepEqual(signersFor({ sha1: 'A'.repeat(40) }), ['A'.repeat(40), '4B14A5E4B8B51526A3668C5A97AE82BE8BA0F6D7']);
+  assert.ok(signersFor({ sha1: 'A'.repeat(40), alsoAccepted: [{ sha1: 'B'.repeat(40) }] }).includes('B'.repeat(40)));
   assert.deepEqual(signersFor(null), ['4B14A5E4B8B51526A3668C5A97AE82BE8BA0F6D7']);
   assert.match(requirement(signersFor({ sha1: 'A'.repeat(40) })), /certificate leaf = H"a{40}" or certificate leaf = H"4b14/);
 });
