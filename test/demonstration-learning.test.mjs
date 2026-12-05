@@ -86,6 +86,9 @@ test('writes a fleet-format draft and never registers a mismatched replication',
     },
   });
   assert.equal(verified.state, 'acquired');
+  const registered = parseMethodFile(await readFile(verified.methodPath, 'utf8'));
+  assert.equal(registered.steps[0].type, 'replicate-blender');
+  assert.equal(registered.steps[1].template, '{{answer.artifactPath}}');
   assert.match(await readFile(join(userStore, 'index.json'), 'utf8'), /independent replication verified/);
 });
 
