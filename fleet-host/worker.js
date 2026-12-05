@@ -11,6 +11,7 @@
 // fresh CRM consent linkage; this ingress does not itself grant paid benefits.
 import {createFleetConsentAuthority,createFleetConsentAuthorityForFixture} from './consent-authority.mjs';
 import {validateReusableSkillPacket} from '../lib/reusable-skill-catalog.mjs';
+import { TWIN_RETENTION_DOMAIN, validTwinReports, validTwinRetentionRecord } from '../lib/twin-retention-policy.mjs';
 import { canonicalJson } from '../vendor/fleet/fleet-packet.mjs';
 
 export const MAX_BODY = 256 * 1024;
@@ -60,7 +61,7 @@ function makeWorker(authorize){return {
 
       if(request.method==='POST'&&url.pathname==='/challenge'){
         let body;try{body=await readBoundedJson(request,2048);}catch(e){return json(e.message==='too large'?413:400,{error:'invalid challenge body'});}
-        if(Object.keys(body).sort().join(',')!=='certDigest,operation,requestHash'||!['contribute','bundle'].includes(body.operation)||![body.requestHash,body.certDigest].every(v=>/^[a-f0-9]{64}$/.test(v||'')))return json(400,{error:'bad challenge'});
+        if(Object.keys(body).sort().join(',')!=='certDigest,operation,requestHash'||!['contribute','bundle','twin-retain','twin-readback'].includes(body.operation)||![body.requestHash,body.certDigest].every(v=>/^[a-f0-9]{64}$/.test(v||'')))return json(400,{error:'bad challenge'});
         const targetKey=await sha256(String(env.FLEET_PUBLIC_KEY).trim()),nonce=hex(crypto.getRandomValues(new Uint8Array(32)));
         const decision=await coordinate(env,install,proof,'challenge',undefined,{}, {challenge:{...body,targetKey,nonce}});
         return decision.status===200?json(200,{schema:'kingmaker.fleet-challenge/1',audience:'kingmaker.fleet-ingress/1',fleetInstallId:install,...body,targetKey,nonce,expiresAt:decision.expiresAt}):json(decision.status,{error:decision.error});
@@ -96,6 +97,43 @@ function makeWorker(authorize){return {
         const issuedAt=Date.now(),methods=decision.methods;
         const doc={schema:'kingmaker.fleet-bundle/1',installationId:install,nonce,issuedAt,expiresAt:issuedAt+60000,catalogHash:await sha256(canonicalJson(methods)),methods};
         return json(200,{doc,signature:await signFleet(env.FLEET_SIGNING_KEY,'kingmaker.fleet-bundle/1',doc)});
+      }
+      if (request.method === 'POST' && ['/twin-retain', '/twin-readback'].includes(url.pathname)) {
+        const operation = url.pathname.slice(1);
+        let body;
+        try { body = await readBoundedJson(request, 16384); }
+        catch { return json(400, { error: 'invalid twin retention body' }); }
+        if (Object.keys(body ?? {}).sort().join(',') !== 'authorization,payload') {
+          return json(400, { error: 'invalid twin retention fields' });
+        }
+        const payload = body.payload;
+        const retaining = operation === 'twin-retain';
+        if (retaining ? (!validTwinReports(payload)) : (!payload || Object.keys(payload).join(',') !== 'nonce' || !PROOF_RE.test(payload.nonce ?? ''))) {
+          return json(400, { error: 'invalid twin retention payload' });
+        }
+        let authority;
+        try { authority = await authorize({ env, authorization: body.authorization, fleetInstallId: install, proof }); }
+        catch { return json(403, { error: 'current bound fleet consent required' }); }
+        const records = [];
+        if (retaining) {
+          if (!env.FLEET_MESH?.acceptTwinEgress) return json(503, { error: 'trusted mesh egress authority unavailable' });
+          for (const report of payload) {
+            const reportSha256 = await sha256(canonicalJson(report));
+            const accepted = await env.FLEET_MESH.acceptTwinEgress({ install, report, reportSha256 });
+            const item = { report, reportSha256, meshReceipt: accepted?.receiptId };
+            if (accepted?.accepted !== true || accepted.reportSha256 !== reportSha256 || !validTwinRetentionRecord(item)) {
+              return json(422, { error: 'mesh egress acceptance required', method: report.method });
+            }
+            records.push(item);
+          }
+        }
+        const decision = await coordinate(env, install, proof, operation, records, authority, {
+          requestHash: await sha256(canonicalJson(payload)), targetKey: await sha256(String(env.FLEET_PUBLIC_KEY).trim()),
+        });
+        if (decision.status !== 200) return json(decision.status, { error: decision.error });
+        const doc = { schema: TWIN_RETENTION_DOMAIN, installationId: install, nonce: authority.nonce,
+          records: decision.records };
+        return json(200, { doc, signature: await signFleet(env.FLEET_SIGNING_KEY, TWIN_RETENTION_DOMAIN, doc) });
       }
       if(request.method==='POST'&&url.pathname==='/forget'){
         const decision=await coordinate(env,install,proof,'forget');
