@@ -1,0 +1,66 @@
+{
+  "schema": "kingmaker.openmontage-staged-source/1",
+  "baseRevision": "08e2151fa02de28a5d6a312b3d575692bf147ad7",
+  "files": [
+    {
+      "path": ".agents/skills/bfl-api/references/code-examples/curl-examples.sh",
+      "sha256": "886b53e5fc18160f20a8361d9a17f307ca78159b2f8688fd2c821cc84485d999"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/bgm.mjs",
+      "sha256": "1efaa4390e16b45f2c8f8a30babfe2e93ab3995c953f4f1db48af92b570e3a6e"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/heygen.mjs",
+      "sha256": "faa42cf7edc6a8ed77eee6e79314a3494348b4b25edb58217ae282a15c9344bd"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/sfx.mjs",
+      "sha256": "cc7f94b0eb44d5416119ee59e3664834ec99c644faacbcce8660bad9be0fdb3a"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/tts.mjs",
+      "sha256": "e4b7b1a0bd24dd1a276a184da7fd1d00ae2c6b11acedd824375aed060fd0aacc"
+    },
+    {
+      "path": ".agents/skills/media-use/scripts/eval.mjs",
+      "sha256": "181cb1bcdaf7489cf205b5710007740b50c29901d26ddc1682949abc6b5084d0"
+    },
+    {
+      "path": ".agents/skills/media-use/scripts/resolve.mjs",
+      "sha256": "6c977d3ee27e832c51e057090024a5c0dc7fe2d1798d0ac31694612d58f44f89"
+    },
+    {
+      "path": ".agents/skills/motion-graphics/categories/maps/bake-basemap.mjs",
+      "sha256": "338f36c3c841ac3406212d28c365201d86d15524c3afaa6969cac73615aa3326"
+    },
+    {
+      "path": ".agents/skills/motion-graphics/grounding/locate.mjs",
+      "sha256": "abda33fb7b632692801f524a4025c09022b6dfb897584f76a81411519d142539"
+    },
+    {
+      "path": ".claude/skills/bfl-api/references/code-examples/curl-examples.sh",
+      "sha256": "886b53e5fc18160f20a8361d9a17f307ca78159b2f8688fd2c821cc84485d999"
+    },
+    {
+      "path": "backlot/__main__.py",
+      "sha256": "e4ed3f30289a85d34d9a9281aa6c570da24953e10092de0bf7da4e6ad87d379b"
+    },
+    {
+      "path": "ink-theater/mocap/add-motion.mjs",
+      "sha256": "11b720f33efaebb9f298f44a910066880026c91387a08c6e54dee0926663576c"
+    },
+    {
+      "path": "scripts/backlot_screenshot_stage.py",
+      "sha256": "502242ca0fc64c03a46be933281472e070ca8975a73a743f2cfa739cb09cd0cb"
+    },
+    {
+      "path": "tests/backlot/test_ui_bug_bash.py",
+      "sha256": "41123b62658f5990954d5b5911242645496346b0369976e9c84a3f242ef5aafc"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "c81f711b516a314cb78bc671f23d81bef4b3a6534e0be57c89d44015f57a82e4"
+    }
+  ]
+}
