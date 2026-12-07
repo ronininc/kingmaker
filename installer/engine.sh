@@ -5,7 +5,7 @@
 #   engine.sh --wake-word "Kingmaker"                  install on this Mac (what the installer runs)
 #   engine.sh --inspect                                what is installed, as one JSON line (the installer's first call)
 #   engine.sh --wake-word W --prefix DIR [--source D]  dry run: the app, its config and data go under DIR; the shared
-#                                                      tools (Ollama, models, Homebrew, SearXNG, the knowledge library)
+#                                                      tools (Ollama, Homebrew, SearXNG, the knowledge library; models are inventory-only)
 #                                                      are only checked, never installed
 #
 # What it does, in order (each download is resumable and sha256-verified; see the README "Installer" section):
@@ -14,15 +14,15 @@
 #                  staging folder beside the target → the app's bundle id and code signature checked
 #   3 prerequisites Apple's Command Line Tools and Homebrew when missing (official package, sha256-pinned; macOS asks
 #                  for your password once, in its own dialog)
-#   4 tools        Ollama (official build, sha256-pinned) → the abliterated models (each checked against its pinned
-#                  registry digest) → Hands of Horus (Peekaboo), sox and Python via Homebrew → SearXNG
-#   5 knowledge    the knowledge library (every confirmed corpus) into a staging folder (reused when already complete)
+#   4 tools        Ollama (official build, sha256-pinned) → inventory existing model digests (no weight downloads)
+#                  → Hands of Horus (Peekaboo), sox and Python via Homebrew → SearXNG
+#   5 knowledge    inventory existing corpora and receipts in place; no bootstrap or corpus downloads
 #   6 commit       Kingmaker.app, the cemented wake word (install.json + wake-word.txt, read-only) and the knowledge
 #                  library are MOVED into place, journaled; any failure here moves everything back
 #   7 launch       Kingmaker opens; the installer quits
 #
 # Kingmaker's own pieces (the app, its config, its library) are only ever moved into place at step 6, so a failure
-# anywhere leaves none of them half-installed. Shared tools installed on the way (Ollama, the models, Homebrew formulas,
+# anywhere leaves none of them half-installed. Shared tools installed on the way (Ollama, Homebrew formulas,
 # SearXNG) are each installed whole by their own installer and kept, with the verified download cache, so pressing the
 # button again picks up where it stopped. The bundle id stays com.ronininc.solghost (macOS permissions carry over) and
 # the data folder stays ~/Library/Application Support/sol-ghost (vault, knowledge index).
@@ -41,9 +41,8 @@ if [ -n "${KINGMAKER_PATH:-}" ]; then export PATH="$KINGMAKER_PATH"; else export
 
 GUARD_INSTALLED_UPDATE=0
 WAKE=""; TERMS=""; MANIFEST="$HERE/kingmaker-manifest.json"; SOURCE=""; BASE_URL=""; PREFIX=""; WITH_TOOLS=0; NO_LAUNCH=0; INSPECT=0
-WITHOUT_LAUNCHER="${KINGMAKER_WITHOUT_LAUNCHER:-0}"
 # The pinned release-signing public key (build-installer.sh ships it beside engine.sh) and whether an unsigned release
-# is refused. The running app passes --require-signed for updates; first install may be transitional (see below).
+# is refused on first install and updates alike. --require-signed remains a compatible no-op.
 RELEASE_PUBKEY="$HERE/kingmaker-release-public.pem"; REQUIRE_SIGNED="${KINGMAKER_REQUIRE_SIGNED:-0}"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -51,13 +50,11 @@ while [ $# -gt 0 ]; do
     --guard-installed-update) GUARD_INSTALLED_UPDATE=1; shift ;;
     --manifest) MANIFEST="${2:-}"; shift 2 ;;
     --require-signed) REQUIRE_SIGNED=1; shift ;;
-    --release-pubkey) RELEASE_PUBKEY="${2:-}"; shift 2 ;;
     --source) SOURCE="${2:-}"; shift 2 ;;
     --base-url) BASE_URL="${2:-}"; shift 2 ;;
     --prefix) PREFIX="${2:-}"; shift 2 ;;
     --with-tools) WITH_TOOLS=1; shift ;;
     --no-launch) NO_LAUNCH=1; shift ;;
-    --without-launcher) WITHOUT_LAUNCHER=1; shift ;; # install Kingmaker undocked: the Ronin Launcher is neither fetched nor placed
     --inspect) INSPECT=1; shift ;;
     --terms-accepted) TERMS="${2:-}"; shift 2 ;; # sha256 of the TERMS.md the install screen showed (the terms hook)
     *) echo "engine.sh: unknown argument $1" >&2; exit 2 ;;
@@ -92,6 +89,44 @@ mfn() { local v; v="$(mf "$1")" || { echo 0; return; }; case "$v" in ''|*[!0-9]*
 
 fsize() { stat -f %z "$1" 2>/dev/null || echo 0; }
 sha256() { shasum -a 256 "$1" 2>/dev/null | awk '{print $1}'; }
+
+# ── the signing pin ─────────────────────────────────────────────────────────────────────────────────────────────
+# The certificates a Kingmaker may be signed by (lib/release-identity.mjs): the pin this installer carries
+# (release-identity.json beside engine.sh — its primary sha1 plus any alsoAccepted entries; dual-accept since
+# the Developer ID repair release, owner's ruling 2026-11-28: the Kingmaker Release certificate and the
+# Developer ID certificate are both Ronin Inc.'s) and, on an update, the leaf of the Kingmaker already on this
+# Mac (KINGMAKER_EXPECT_LEAF, handed down by lib/update.mjs — never taken from the download). Prints the
+# codesign requirement naming the bundle and ANY of those leaves; with exactly one leaf it prints the
+# historical single-leaf form. Prints nothing when no sound pin exists (callers then skip, or refuse).
+KM_PINS=""
+_pin_add() {
+  local u
+  case "$1" in *[!0-9A-Fa-f]*|"") return 0 ;; *) [ ${#1} -eq 40 ] || return 0 ;; esac
+  u="$(printf '%s' "$1" | tr 'a-f' 'A-F')"
+  case " $KM_PINS " in *" $u "*) return 0 ;; esac
+  KM_PINS="${KM_PINS:+$KM_PINS }$u"
+}
+pin_requirement() {
+  local p i extra req n
+  KM_PINS=""
+  _pin_add "${KINGMAKER_EXPECT_LEAF:-}"
+  _pin_add "$(plutil -extract sha1 raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
+  i=0
+  while :; do
+    extra="$(plutil -extract "alsoAccepted.$i.sha1" raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
+    [ -n "$extra" ] || break
+    _pin_add "$extra"
+    i=$((i + 1))
+  done
+  [ -n "$KM_PINS" ] || return 0
+  req=""; n=0
+  for p in $KM_PINS; do
+    n=$((n + 1))
+    if [ -z "$req" ]; then req="certificate leaf = H\"$p\""; else req="$req or certificate leaf = H\"$p\""; fi
+  done
+  [ "$n" -gt 1 ] && req="($req)"
+  printf 'identifier "com.ronininc.solghost" and %s' "$req"
+}
 
 # ── where things go ──────────────────────────────────────────────────────────────────────────────────────────────
 REAL_HOME="$HOME"
@@ -138,8 +173,7 @@ legacy_apps() { # older "Sol Ghost.app" copies (same product, same bundle id), o
 cemented_word() { [ -f "$DATA/install.json" ] && plutil -extract wakeWord raw -o - "$DATA/install.json" 2>/dev/null; }
 
 # This Mac, as information for the install screen: its memory (GiB as sold) and chip. Nothing is
-# picked from these numbers — the starter set is the same on every Mac, and models beyond it are
-# chosen per task at runtime and metered in.
+# picked from these numbers. Model pins are available options; installation downloads no weights.
 MEM_GB="$(sysctl -n hw.memsize 2>/dev/null | awk '{ printf "%d", $1 / 1073741824 + 0.5 }')"; [ -n "$MEM_GB" ] || MEM_GB=8
 CHIP="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || true)"
 
@@ -171,11 +205,11 @@ rollback() {
   rm -f "$JOURNAL"
 }
 cleanup() {
-  # The background step and its children (curl inside a pull, git/curl under the knowledge bootstrap).
+  # Stop any active release/tool transfer and its children.
   [ -n "$BG_PID" ] && { pkill -TERM -P "$BG_PID" 2>/dev/null; kill "$BG_PID" 2>/dev/null; }
   [ -n "$AUTH_HEADER" ] && rm -f "$AUTH_HEADER"
   [ -n "${GH_HDR:-}" ] && rm -f "$GH_HDR"
-  rm -rf "$STAGE/unpack" "$STAGE/ollama" "$STAGE/launcher" "$STAGE/old" "$STAGE/whole.fifo" "$DSTAGE/config"
+  rm -rf "$STAGE/unpack" "$STAGE/ollama" "$STAGE/launcher" "$STAGE/old" "$STAGE/whole.fifo" "$STAGE/model-availability.json" "$STAGE/knowledge-availability.json" "$DSTAGE/config"
   [ "$LOCKED" = 1 ] && rm -rf "$STAGE/lock"
   rmdir "$STAGE" 2>/dev/null
   true
@@ -213,21 +247,12 @@ printf '\n=== %s Kingmaker %s install (prefix %s) ===\n' "$(date -u +%FT%TZ)" "$
 # with stock macOS openssl, is what a thief cannot forge without the OFFLINE private key. See lib/release-signing.mjs.
 #   - signature present + verifies  → trusted, proceed.
 #   - signature present + fails     → refuse, always (tampering, or wrong key).
-#   - signature absent              → refuse if --require-signed / KINGMAKER_REQUIRE_SIGNED=1 (updates do), else warn
-#                                      and proceed (a transitional unsigned release; real builds are always signed).
+#   - signature absent              → refuse, including first install.
 RELEASE_VERIFIED=0
 verify_release_signature() {
   local sig="$MANIFEST.sig" bin="$CACHE/.manifest.sig.bin"
-  if [ ! -s "$RELEASE_PUBKEY" ]; then
-    note "No pinned release key in this installer; cannot verify the release signature."
-    [ "$REQUIRE_SIGNED" = 1 ] && fail "A signed release was required, but this installer carries no release key to check it against."
-    return 0
-  fi
-  if [ ! -s "$sig" ]; then
-    [ "$REQUIRE_SIGNED" = 1 ] && fail "This release is not signed, and a signed release was required. Refusing it."
-    note "This release is not signed. Install it only if you got it straight from Ronin Inc."
-    return 0
-  fi
+  [ -s "$RELEASE_PUBKEY" ] || fail "No pinned release key in this installer; refusing an unverifiable release."
+  [ -s "$sig" ] || fail "This release is not signed. Refusing it."
   command -v openssl >/dev/null 2>&1 || fail "Cannot verify the release signature: openssl is not available on this Mac."
   base64 -D -i "$sig" -o "$bin" 2>>"$LOG" || base64 -d -i "$sig" -o "$bin" 2>>"$LOG" || fail "The release signature is not valid base64."
   if openssl dgst -sha256 -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:-1 -verify "$RELEASE_PUBKEY" -signature "$bin" "$MANIFEST" >>"$LOG" 2>&1; then
@@ -323,24 +348,6 @@ installed_digest() { # installed_digest <tags.json> <model name> → its digest,
   done
   return 1
 }
-model_wanted() { # model_wanted <index>: every model in the manifest is pulled — the manifest's list IS
-  # the starter set, identical on every Mac. Nothing is sized or filtered by this Mac's memory: what a
-  # task runs is picked at runtime, and models beyond the starter set are metered in per task.
-  return 0
-}
-receipts_complete() { # receipts_complete <sources dir>: every confirmed corpus has its receipt and its files
-  local n i id field
-  n="$(mfn knowledge.corpora)"; [ "$n" -ge 1 ] || return 1
-  i=0
-  while [ "$i" -lt "$n" ]; do
-    id="$(mf "knowledge.corpora.$i.id")"; field="$(mf "knowledge.corpora.$i.field")"
-    [ -f "$1/.receipts/$id.json" ] || return 1
-    [ -n "$(ls -A "$1/$field/$id" 2>/dev/null)" ] || return 1
-    i=$((i + 1))
-  done
-  return 0
-}
-
 # Room: what is still to download and unpack, plus 2 GB.
 CACHED=0; i=0
 while [ "$i" -lt "$PART_COUNT" ]; do
@@ -349,11 +356,7 @@ while [ "$i" -lt "$PART_COUNT" ]; do
   i=$((i + 1))
 done
 NEED=$((ARCHIVE_SIZE - CACHED + UNPACKED + 2000000000))
-KNOW_REUSE=""
-# Kingmaker's library is its own (operator 2026-10-13): a windowed desktop app's ~/.solomon library is never counted as Kingmaker's.
-if receipts_complete "$KNOW_TARGET"; then KNOW_REUSE="$KNOW_TARGET"; fi
-if [ -z "$KNOW_REUSE" ] && receipts_complete "$SYS_HOME/.solomon/knowledge/sources"; then note "A desktop app on the same engine keeps a knowledge library on this Mac (~/.solomon/knowledge). Kingmaker does not read it; Kingmaker keeps its own library under its data folder."; fi
-if [ -z "$KNOW_REUSE" ] && [ "$TOOLS_LIVE" = 1 ]; then NEED=$((NEED + $(mfn knowledge.totalMB) * 1048576)); fi
+# Existing corpora are inventoried later; no corpus bytes enter installation sizing.
 if [ "$TOOLS_LIVE" = 1 ] && ! find_ollama >/dev/null; then NEED=$((NEED + 2 * $(mfn ollama.size))); fi
 FREE=$(( $(df -k "$APPS" | awk 'NR==2 {print $4}') * 1024 ))
 if [ "$FREE" -lt "$NEED" ]; then
@@ -473,7 +476,7 @@ github_fetch() {
 
 # fetch <dest> <sha256> <size> <url|file> <auth 0|1> <bytes already counted> <bytes in this phase>
 # Resumable and verified: a cut-off transfer is resumed from where it stopped (curl -C -, a Range request), up to 4
-# times; a complete file whose sha256 is wrong is thrown away and fetched again once. The file lands at <dest> only
+# times. A complete file whose SHA-256 is wrong is refused. The file lands at <dest> only
 # when its size and sha256 match; a half-done <dest>.partial is kept for the next press of the button.
 # A failed fetch also reports WHY, so callers can name the real cause instead of blaming the sha256 for a download
 # that never arrived: FETCH_KIND is sha|http|conn|short|range, FETCH_HTTP the last HTTP status curl saw (""
@@ -481,12 +484,16 @@ github_fetch() {
 FETCH_KIND=""; FETCH_HTTP=""; FETCH_CAUSE=""
 host_of() { case "$1" in *://*) local h="${1#*://}"; printf '%s' "${h%%/*}" ;; /*) printf 'the local source folder' ;; *) printf '%s' "$1" ;; esac }
 fetch() {
-  local dest="$1" sha="$2" size="$3" src="$4" auth="$5" before="$6" total="$7" part rc have bad=0 short=0
+  local dest="$1" sha="$2" size="$3" src="$4" auth="$5" before="$6" total="$7" part rc have short=0
   FETCH_KIND=""; FETCH_HTTP=""; FETCH_CAUSE=""
-  if [ -f "$dest" ] && [ "$(cat "$dest.ok" 2>/dev/null)" = "$sha" ] && [ "$(fsize "$dest")" = "$size" ]; then return 0; fi
+  if [ -f "$dest" ] && [ "$(cat "$dest.ok" 2>/dev/null)" = "$sha" ]; then
+    if [ "$(fsize "$dest")" = "$size" ] && [ "$(sha256 "$dest")" = "$sha" ]; then return 0; fi
+    FETCH_KIND="sha"; FETCH_CAUSE="the cached file no longer matches its signed pin"
+    return 1
+  fi
   rm -f "$dest" "$dest.ok"
   part="$dest.partial"
-  while [ "$bad" -lt 2 ] && [ "$short" -lt 4 ]; do
+  while [ "$short" -lt 4 ]; do
     have="$(fsize "$part")"; [ "$have" -gt "$size" ] && { rm -f "$part"; have=0; }
     if [ "$have" -lt "$size" ]; then
       rm -f "$part.httpcode"
@@ -508,9 +515,9 @@ fetch() {
     have="$(fsize "$part")"
     if [ "$have" = "$size" ]; then
       [ "$(sha256 "$part")" = "$sha" ] && { rm -f "$part.httpcode"; mv "$part" "$dest" && echo "$sha" > "$dest.ok" && return 0; }
-      echo "sha256 mismatch for $(basename "$dest"); fetching it again" >> "$LOG"
       FETCH_KIND="sha"; FETCH_CAUSE="it downloaded in full from $(host_of "$src") but the sha256 did not match"
-      rm -f "$part"; bad=$((bad + 1))
+      echo "sha256 mismatch for $(basename "$dest"); external injection refused" >> "$LOG"
+      return 1
     else
       echo "transfer of $(basename "$dest") stopped at $have of $size bytes; resuming" >> "$LOG"
       case "$FETCH_HTTP" in
@@ -539,7 +546,9 @@ while [ "$i" -lt "$PART_COUNT" ]; do
   PHASE_LABEL="Downloading Kingmaker (part $((i + 1)) of $PART_COUNT)"
   if ! fetch "$CACHE/parts/$name" "$sha" "$size" "$src" "$auth" "$DONE_BYTES" "$ARCHIVE_SIZE"; then
     first_kind="$FETCH_KIND"; first_cause="$FETCH_CAUSE"
-    if [ "$primary" = "update" ]; then
+    if [ "$first_kind" = "sha" ]; then
+      fail "External injection refused for $name: $first_cause."
+    elif [ "$primary" = "update" ]; then
       # The update host could not serve this part (a stale update key, or a release the host does not carry):
       # fall back to the GitHub release before declaring the part failed. The update key is left exactly as it
       # was — the failover is noted in the log and on screen, never silent, and nothing on this Mac is rewritten.
@@ -549,10 +558,9 @@ while [ "$i" -lt "$PART_COUNT" ]; do
         note "GitHub served $name after the update host failed ($first_cause). The update key on this Mac may be stale; it was not changed."
         echo "failover: GitHub served $name after the update host failed ($first_cause)" >> "$LOG"
       else
+        [ "$FETCH_KIND" != "sha" ] || fail "External injection refused for $name: $FETCH_CAUSE."
         fail "Part $name failed to download ($first_cause); the GitHub fallback also failed ($FETCH_CAUSE). The verified parts are kept: press Download & Install again to resume."
       fi
-    elif [ "$first_kind" = "sha" ]; then
-      fail "Part $name downloaded in full, twice, but did not match its sha256. The verified parts are kept: press Download & Install again to resume."
     elif [ "$primary" = "github" ] && [ -z "$TOKEN" ] && [ "$FETCH_HTTP" = "404" ]; then
       fail "Could not download $name (404): the release is not public, or it is private and this Mac needs a GitHub sign-in (gh auth login)."
     else
@@ -599,79 +607,65 @@ xattr -dr com.apple.quarantine "$STAGED_APP" 2>/dev/null
 GOT_ID="$(plutil -extract CFBundleIdentifier raw -o - "$STAGED_APP/Contents/Info.plist" 2>/dev/null)"
 [ "$GOT_ID" = "$BUNDLE_ID" ] || fail "The unpacked app's bundle id is $GOT_ID, not $BUNDLE_ID."
 codesign --verify --deep --strict "$STAGED_APP" >>"$LOG" 2>&1 || fail "The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict)."
-# The pinned Kingmaker Release certificate (lib/release-identity.mjs): only an app signed by exactly it is installed.
-# An update brings the pin from the Kingmaker already on this Mac (KINGMAKER_EXPECT_LEAF), never from the download; a
-# first install from the one this installer carries. A copy signed by anyone else never lands, and never inherits the
-# owner's permissions.
-PIN="${KINGMAKER_EXPECT_LEAF:-}"
-[ -n "$PIN" ] || PIN="$(plutil -extract sha1 raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
-case "$PIN" in *[!0-9A-Fa-f]*|"") PIN="" ;; *) [ ${#PIN} -eq 40 ] || PIN="" ;; esac
-if [ -n "$PIN" ]; then
-  /usr/bin/codesign --verify --deep --strict -R="identifier \"com.ronininc.solghost\" and certificate leaf = H\"$PIN\"" "$STAGED_APP" >>"$LOG" 2>&1 \
-    || fail "This Kingmaker.app is not signed by Ronin Inc.'s Kingmaker Release certificate, so it was not installed. Download Kingmaker again from ronininc.org."
-  note "Kingmaker.app is signed by the Kingmaker Release certificate."
+# The pinned signing certificates (lib/release-identity.mjs, pin_requirement above): only an app signed by
+# one of them is installed. An update brings the pin from the Kingmaker already on this Mac
+# (KINGMAKER_EXPECT_LEAF), never from the download; a first install from the ones this installer carries.
+# A copy signed by anyone else never lands, and never inherits the owner's permissions.
+PIN_REQ="$(pin_requirement)"
+if [ -n "$PIN_REQ" ]; then
+  /usr/bin/codesign --verify --deep --strict -R="$PIN_REQ" "$STAGED_APP" >>"$LOG" 2>&1 \
+    || fail "This Kingmaker.app is not signed by a pinned Ronin Inc. signing certificate, so it was not installed. Download Kingmaker again from ronininc.org."
+  note "Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."
 fi
 NODE_BIN="$STAGED_APP/Contents/MacOS/KingmakerEngine"; [ -x "$NODE_BIN" ] || NODE_BIN="$STAGED_APP/Contents/MacOS/Solomon"   # before 0.3.0
 progress 1 "code signature valid"
 note "Kingmaker.app unpacked into staging and verified (bundle id $GOT_ID, signature valid)."
 fail_at unpack
 
-# The Ronin Launcher: required with every release that pins it (an older release without a pin installs without it).
-# Same source as the parts, sha256 and size checked, its signature checked, staged beside Kingmaker.app. Never opened.
+# Stage the pinned Launcher before committing either application.
 LAUNCHER_STAGED=""
 L_ARCHIVE="$(mf launcher.archive)"
-# UNDOCKED (owner's choice: --without-launcher or KINGMAKER_WITHOUT_LAUNCHER=1). Kingmaker is free and runs on its own;
-# the launcher docks to it, never the other way round. Undocked skips the launcher entirely — nothing is fetched,
-# nothing in Applications is touched. It is never a fallback: a launcher that fails its checks below still fails
-# the install, because a release carrying a launcher that is not the pinned one is a release not to trust.
-# The choice is written down so a later "kingmaker update" keeps it (lib/update.mjs reads this file and passes
-# --without-launcher). An install that takes the launcher clears it.
-LAUNCHER_CHOICE="$DATA/launcher-choice"
-if [ "$WITHOUT_LAUNCHER" = 1 ]; then
-  note "Installing Kingmaker undocked: the Ronin Launcher is not part of this install. It can be added later."
-  mkdir -p "$DATA" 2>/dev/null || true
-  printf 'without\n' > "$LAUNCHER_CHOICE" 2>/dev/null || true
-elif [ -n "$L_ARCHIVE" ]; then
-  rm -f "$LAUNCHER_CHOICE" 2>/dev/null || true
-  case "$L_ARCHIVE" in *.zip) ;; *) fail "The release's Ronin Launcher pin is not a zip." ;; esac
-  case "$L_ARCHIVE" in */*|.*) fail "The release manifest has a bad Ronin Launcher name." ;; esac
-  L_SHA="$(mf launcher.sha256)"; L_SIZE="$(mfn launcher.size)"; L_URL="$(mf launcher.url)"; auth=0; lprimary="github"
-  if [ -n "$SOURCE" ]; then src="$(cd "$SOURCE" && pwd -P)/$L_ARCHIVE"; lprimary="folder"
-  elif [ -n "$L_URL" ] && [ "$L_URL" != "null" ]; then src="$L_URL"; lprimary="url"
-  elif [ -n "$BASE_URL" ]; then src="${BASE_URL%/}/$L_ARCHIVE"; [ -n "$AUTH_HEADER" ] && auth=1; lprimary="update"
-  elif [ -n "$TOKEN" ]; then id="$(asset_id "$L_ARCHIVE")" || fail "Release $TAG has no asset $L_ARCHIVE."; src="$GITHUB_API/repos/$REPO/releases/assets/$id"; auth=1
-  else src="https://github.com/$REPO/releases/download/$TAG/$L_ARCHIVE"; fi
-  phase 55 0 "Getting the Ronin Launcher"   # a small zip: the bar holds where it is
-  if ! fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$src" "$auth" 0 "$L_SIZE"; then
-    l_kind="$FETCH_KIND"; l_cause="$FETCH_CAUSE"
-    if [ "$lprimary" = "update" ]; then
-      # Same ladder, same fallback as the parts: the update host could not serve the Launcher, so GitHub does.
-      note "The update host could not serve the Ronin Launcher ($l_cause); trying the GitHub release."
-      echo "update host failed for $L_ARCHIVE ($l_cause); falling back to GitHub" >> "$LOG"
-      if github_fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$L_ARCHIVE" 0 "$L_SIZE"; then
-        note "GitHub served the Ronin Launcher after the update host failed ($l_cause). The update key on this Mac may be stale; it was not changed."
-        echo "failover: GitHub served $L_ARCHIVE after the update host failed ($l_cause)" >> "$LOG"
-      else
-        fail "The Ronin Launcher failed to download ($l_cause); the GitHub fallback also failed ($FETCH_CAUSE). It's a required part of Kingmaker; press Download & Install again."
-      fi
-    elif [ "$l_kind" = "sha" ]; then
-      fail "The Ronin Launcher downloaded in full, twice, but did not match its sha256. It's a required part of Kingmaker; press Download & Install again."
+[ -n "$L_ARCHIVE" ] && [ "$L_ARCHIVE" != "null" ] || fail "This release must pin a Ronin Launcher archive."
+case "$L_ARCHIVE" in *.zip) ;; *) fail "The release's Ronin Launcher pin is not a zip." ;; esac
+case "$L_ARCHIVE" in */*|.*) fail "The release manifest has a bad Ronin Launcher name." ;; esac
+L_SHA="$(mf launcher.sha256)"; L_SIZE="$(mfn launcher.size)"; L_BUNDLE="$(mf launcher.bundleId)"
+[[ "$L_SHA" =~ ^[a-f0-9]{64}$ ]] && [ "$L_SIZE" -gt 0 ] && [ -n "$L_BUNDLE" ] && [ "$L_BUNDLE" != "null" ] \
+  || fail "The release's Ronin Launcher pin is incomplete."
+L_URL="$(mf launcher.url)"; auth=0; lprimary="github"
+if [ -n "$SOURCE" ]; then src="$(cd "$SOURCE" && pwd -P)/$L_ARCHIVE"; lprimary="folder"
+elif [ -n "$L_URL" ] && [ "$L_URL" != "null" ]; then src="$L_URL"; lprimary="url"
+elif [ -n "$BASE_URL" ]; then src="${BASE_URL%/}/$L_ARCHIVE"; [ -n "$AUTH_HEADER" ] && auth=1; lprimary="update"
+elif [ -n "$TOKEN" ]; then id="$(asset_id "$L_ARCHIVE")" || fail "Release $TAG has no asset $L_ARCHIVE."; src="$GITHUB_API/repos/$REPO/releases/assets/$id"; auth=1
+else src="https://github.com/$REPO/releases/download/$TAG/$L_ARCHIVE"; fi
+phase 55 0 "Getting the Ronin Launcher"   # a small zip: the bar holds where it is
+if ! fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$src" "$auth" 0 "$L_SIZE"; then
+  l_kind="$FETCH_KIND"; l_cause="$FETCH_CAUSE"
+  if [ "$l_kind" = "sha" ]; then
+    fail "External injection refused for Ronin Launcher: $l_cause."
+  elif [ "$lprimary" = "update" ]; then
+    # Same ladder, same fallback as the parts: the update host could not serve the Launcher, so GitHub does.
+    note "The update host could not serve the Ronin Launcher ($l_cause); trying the GitHub release."
+    echo "update host failed for $L_ARCHIVE ($l_cause); falling back to GitHub" >> "$LOG"
+    if github_fetch "$CACHE/Ronin-Launcher.zip" "$L_SHA" "$L_SIZE" "$L_ARCHIVE" 0 "$L_SIZE"; then
+      note "GitHub served the Ronin Launcher after the update host failed ($l_cause). The update key on this Mac may be stale; it was not changed."
+      echo "failover: GitHub served $L_ARCHIVE after the update host failed ($l_cause)" >> "$LOG"
     else
-      fail "The Ronin Launcher failed to download ($l_cause). It's a required part of Kingmaker; press Download & Install again."
+      [ "$FETCH_KIND" != "sha" ] || fail "External injection refused for Ronin Launcher: $FETCH_CAUSE."
+      fail "The Ronin Launcher failed to download ($l_cause); the GitHub fallback also failed ($FETCH_CAUSE). It's a required part of Kingmaker; press Download & Install again."
     fi
+  else
+    fail "The Ronin Launcher failed to download ($l_cause). It's a required part of Kingmaker; press Download & Install again."
   fi
-  rm -rf "$STAGE/launcher"; mkdir -p "$STAGE/launcher"
-  ditto -x -k "$CACHE/Ronin-Launcher.zip" "$STAGE/launcher" 2>>"$LOG" || fail "Unpacking the Ronin Launcher failed."
-  LAUNCHER_STAGED="$STAGE/launcher/Ronin Launcher.app"
-  [ -d "$LAUNCHER_STAGED" ] || fail "The Ronin Launcher zip does not contain Ronin Launcher.app."
-  L_ID="$(plutil -extract CFBundleIdentifier raw -o - "$LAUNCHER_STAGED/Contents/Info.plist" 2>/dev/null)"
-  [ "$L_ID" = "$(mf launcher.bundleId)" ] || fail "The Ronin Launcher's bundle id is $L_ID, not $(mf launcher.bundleId)."
-  xattr -dr com.apple.quarantine "$LAUNCHER_STAGED" 2>/dev/null
-  codesign --verify --deep --strict "$LAUNCHER_STAGED" >>"$LOG" 2>&1 || fail "Ronin Launcher.app fails its code signature check."
-  note "Ronin Launcher $(mf launcher.version) verified and staged."
-else
-  note "This release predates the Ronin Launcher; installing Kingmaker without it."
 fi
+rm -rf "$STAGE/launcher"; mkdir -p "$STAGE/launcher"
+ditto -x -k "$CACHE/Ronin-Launcher.zip" "$STAGE/launcher" 2>>"$LOG" || fail "Unpacking the Ronin Launcher failed."
+LAUNCHER_STAGED="$STAGE/launcher/Ronin Launcher.app"
+[ -d "$LAUNCHER_STAGED" ] || fail "The Ronin Launcher zip does not contain Ronin Launcher.app."
+L_ID="$(plutil -extract CFBundleIdentifier raw -o - "$LAUNCHER_STAGED/Contents/Info.plist" 2>/dev/null)"
+[ "$L_ID" = "$L_BUNDLE" ] || fail "The Ronin Launcher's bundle id is $L_ID, not $L_BUNDLE."
+xattr -dr com.apple.quarantine "$LAUNCHER_STAGED" 2>/dev/null
+codesign --verify --deep --strict "$LAUNCHER_STAGED" >>"$LOG" 2>&1 || fail "Ronin Launcher.app fails its code signature check."
+note "Ronin Launcher $(mf launcher.version) verified and staged."
 fail_at launcher
 
 # ── 3 prerequisites: Command Line Tools + Homebrew ───────────────────────────────────────────────────────────────
@@ -724,49 +718,52 @@ else
   OLLAMA="$O_DIR/Ollama.app/Contents/Resources/ollama"
   note "Installed Ollama $(mf ollama.version) in $O_DIR."
 fi
+# Prefix proofs can supply their own disposable Ollama endpoint. A live install on
+# a configured 8 GB card starts the same managed server that the app will later use.
+if [ "$TOOLS_LIVE" = 1 ] && [ -n "${KINGMAKER_MODEL_CARD:-}" ] && [ "$(sysctl -n hw.memsize 2>/dev/null || echo 0)" -le 8589934592 ] \
+    && { [ -z "$PREFIX" ] || [ -z "${KINGMAKER_OLLAMA_URL:-}" ]; }; then
+  CARD_ENTRY="$STAGED_APP/Contents/Resources/sol-ghost/lib/kingmaker.mjs"
+  [ -f "$STAGED_APP/Contents/Resources/sol-ghost/lib/model-storage.mjs" ] \
+    || fail "This Kingmaker release has no model-card support for this Mac. Use a release with the 8 GB card layout."
+  OLLAMA_URL="$(ELECTRON_RUN_AS_NODE=1 SOL_GHOST_HOME="$DATA" KINGMAKER_OLLAMA_BIN="$OLLAMA" \
+    "$NODE_BIN" "$CARD_ENTRY" models card-ollama 2>&1)" || fail "$OLLAMA_URL"
+fi
 if ! ollama_up "$TAGS"; then
-  if [ "$TOOLS_LIVE" = 1 ] && [ -n "$OLLAMA" ]; then
+  if [ "$TOOLS_LIVE" = 1 ] && [ -n "$OLLAMA" ] && [ -z "${CARD_ENTRY:-}" ]; then
     nohup "$OLLAMA" serve >> "$CACHE/ollama-serve.log" 2>&1 &
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ollama_up "$TAGS" && break; sleep 1; done
     ollama_up "$TAGS" || fail "Ollama did not start (see $CACHE/ollama-serve.log)."
+  elif [ -n "${CARD_ENTRY:-}" ]; then
+    fail "Kingmaker's model-card Ollama stopped. Insert the card and retry."
   else
     : > "$TAGS"; note "Ollama is not answering, so the models can only be listed."
   fi
 fi
 fail_at ollama
 
-phase 64 16 "Getting the models"
-MODEL_COUNT="$(mfn models)"; i=0
+phase 64 16 "Checking available models (no downloads)"
+MODEL_COUNT="$(mfn models)"; i=0; MODEL_AVAILABLE=0
+MODEL_STATUS="$STAGE/model-availability.json"
+printf '{"schema":"kingmaker.model-availability/v1","downloadPolicy":"disabled","models":[' > "$MODEL_STATUS"
 while [ "$i" -lt "$MODEL_COUNT" ]; do
-  model="$(mf "models.$i.name")"; pin="$(mf "models.$i.digest")"; msize="$(mfn "models.$i.size")"
-  if ! model_wanted "$i"; then i=$((i + 1)); continue; fi
-  PHASE_LABEL="Getting the models"
+  model="$(mf "models.$i.name")"; pin="$(mf "models.$i.digest")"
   have="$(installed_digest "$TAGS" "$model")"
-  if [ -n "$have" ] && { [ -z "$pin" ] || [ "$have" = "$pin" ]; }; then
-    note "$model is here$([ -n "$pin" ] && echo ", digest matches the release's pin")."
-  elif [ "$TOOLS_LIVE" = 0 ]; then
-    note "Would pull $model$([ "$msize" -gt 0 ] && echo " ($(gb "$msize"))")$([ -n "$have" ] && echo "; this Mac has another revision")."
+  state="missing"
+  if [ -n "$have" ] && [ -n "$pin" ] && [ "$have" = "$pin" ]; then
+    state="available"; MODEL_AVAILABLE=$((MODEL_AVAILABLE + 1))
+    note "$model is here, digest matches the release's pin."
   else
-    : > "$CACHE/pull.err"; rm -f "$CACHE/pull.ok"
-    # In the background, so Cancel (SIGTERM) stops a multi-GB pull at once instead of after it.
-    ( curl -sN --max-time 7200 "$OLLAMA_URL/api/pull" -d "{\"model\":\"$model\",\"stream\":true}" 2>>"$LOG" | while IFS= read -r line; do
-      case "$line" in *'"error"'*) printf '%s\n' "$line" >> "$CACHE/pull.err" ;; esac
-      case "$line" in *'"status":"success"'*) touch "$CACHE/pull.ok" ;; esac
-      t="$(printf '%s' "$line" | sed -n 's/.*"total":\([0-9]*\).*/\1/p')"; c="$(printf '%s' "$line" | sed -n 's/.*"completed":\([0-9]*\).*/\1/p')"
-      [ -n "$t" ] && [ -n "$c" ] && [ "$t" -gt 0 ] && progress "$(awk -v i="$i" -v n="$MODEL_COUNT" -v c="$c" -v t="$t" 'BEGIN { print (i + c / t) / n }')" "$model: $(gb "$c") of $(gb "$t")"
-    done ) &
-    BG_PID=$!; wait "$BG_PID"; BG_PID=""
-    [ -f "$CACHE/pull.ok" ] || fail "Pulling $model failed: $(head -c 300 "$CACHE/pull.err")"
-    ollama_up "$TAGS" || fail "Ollama stopped answering after pulling $model."
-    have="$(installed_digest "$TAGS" "$model")"
-    if [ -n "$pin" ] && [ "$have" != "$pin" ]; then
-      fail "$model came down as ${have:0:12}…, not the ${pin:0:12}… this release was built and tested with (it changed upstream). A newer release pins the new one."
-    fi
-    note "Pulled $model ($([ -n "$pin" ] && echo "digest matches the pin" || echo "digest ${have:0:12}…, unpinned"))."
+    [ -z "$have" ] || state="digest-mismatch"
+    [ -n "$pin" ] || state="unpinned"
+    note "$model is unavailable ($state). No model weights downloaded; configure inference or explicitly provision a verified model separately."
   fi
+  [ "$i" = 0 ] || printf ',' >> "$MODEL_STATUS"
+  printf '{"name":%s,"status":%s,"expectedDigest":%s,"installedDigest":%s}' "$(json_str "$model")" "$(json_str "$state")" "$(json_str "$pin")" "$(json_str "$have")" >> "$MODEL_STATUS"
   progress "$(awk -v i="$i" -v n="$MODEL_COUNT" 'BEGIN { print (i + 1) / n }')"
   i=$((i + 1))
 done
+printf '],"availableCount":%s,"checkedAt":%s}\n' "$MODEL_AVAILABLE" "$(json_str "$(date -u +%FT%TZ)")" >> "$MODEL_STATUS"
+note "Inference inventory: $MODEL_AVAILABLE pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer."
 fail_at models
 
 phase 80 5 "Getting Hands of Horus, sox and Python"
@@ -832,30 +829,27 @@ fi
 fail_at tailscale
 
 # ── 5 the knowledge library ──────────────────────────────────────────────────────────────────────────────────────
-phase 88 9 "Getting the knowledge library"
-KNOW_SCRIPT="$STAGED_APP/$(mf knowledge.script)"
-KNOW_STAGED=0
-[ -n "$(mf knowledge.script)" ] && [ -f "$KNOW_SCRIPT" ] || fail "This Kingmaker.app carries no knowledge library installer."
-if [ -n "$KNOW_REUSE" ]; then note "The knowledge library is already complete ($KNOW_REUSE): every confirmed corpus has its receipt."
-elif [ "$TOOLS_LIVE" = 0 ]; then
-  out="$(SOLOMON_CORPUS_DIR="$KNOW_STAGE" HOME="$SYS_HOME" ELECTRON_RUN_AS_NODE=1 "$NODE_BIN" "$KNOW_SCRIPT" --dry-run 2>&1)" || fail "The knowledge library installer did not run under Kingmaker's own runtime."
-  note "Would fetch $(mfn knowledge.corpora) confirmed corpora ($(mfn knowledge.totalMB) MB): $(printf '%s' "$out" | grep -c '▸') planned by the bundled bootstrap (dry run)."
-  rm -rf "$DSTAGE/knowledge"
-else
-  mkdir -p "$KNOW_STAGE"
-  SOLOMON_CORPUS_DIR="$KNOW_STAGE" HOME="$SYS_HOME" ELECTRON_RUN_AS_NODE=1 "$NODE_BIN" "$KNOW_SCRIPT" >> "$LOG" 2>&1 &
-  BG_PID=$!
-  total="$(mfn knowledge.corpora)"
-  while kill -0 "$BG_PID" 2>/dev/null; do
-    done_n="$(ls "$KNOW_STAGE/.receipts" 2>/dev/null | grep -c '\.json$')"
-    progress "$(awk -v d="$done_n" -v t="$total" 'BEGIN { print (t > 0) ? d / t : 0 }')" "$done_n of $total corpora"
-    sleep 1
-  done
-  wait "$BG_PID"; BG_PID=""
-  receipts_complete "$KNOW_STAGE" || fail "The knowledge library is not complete (a corpus failed to download). What came down is kept: press Download & Install again to resume."
-  KNOW_STAGED=1
-  note "The knowledge library is complete in staging ($total corpora)."
-fi
+phase 88 9 "Checking existing knowledge (no downloads)"
+KNOW_STATUS="$STAGE/knowledge-availability.json"
+total="$(mfn knowledge.corpora)"; i=0; present=0
+printf '{"schema":"kingmaker.knowledge-availability/v1","downloadPolicy":"disabled","contentVerification":"not-performed","corpora":[' > "$KNOW_STATUS"
+while [ "$i" -lt "$total" ]; do
+  id="$(mf "knowledge.corpora.$i.id")"; field="$(mf "knowledge.corpora.$i.field")"
+  state="unavailable"
+  # Receipts indicate a previous provision, not a fresh content-integrity or retrieval proof.
+  receipt="$KNOW_TARGET/.receipts/$id.json"
+  if [ -f "$receipt" ] && [ "$(plutil -extract id raw -o - "$receipt" 2>/dev/null)" = "$id" ] && [ -n "$(ls -A "$KNOW_TARGET/$field/$id" 2>/dev/null)" ]; then
+    state="present-with-receipt"; present=$((present + 1))
+    note "$id: existing corpus and matching receipt left in place; content not reverified."
+  else
+    note "$id: unavailable. No corpus downloaded; provision requested sources separately."
+  fi
+  [ "$i" = 0 ] || printf ',' >> "$KNOW_STATUS"
+  printf '{"id":%s,"field":%s,"status":%s}' "$(json_str "$id")" "$(json_str "$field")" "$(json_str "$state")" >> "$KNOW_STATUS"
+  i=$((i + 1))
+done
+printf '],"presentCount":%s,"checkedAt":%s}\n' "$present" "$(json_str "$(date -u +%FT%TZ)")" >> "$KNOW_STATUS"
+note "Knowledge inventory: $present of $total registered corpora present with receipts. Automatic corpus downloads disabled. Retrieval and streamed capability are not verified by installation."
 fail_at knowledge
 
 # ── 6 commit: everything Kingmaker owns moves into place, journaled ──────────────────────────────────────────────
@@ -903,7 +897,12 @@ if [ "$GUARD_INSTALLED_UPDATE" = 1 ]; then
   expected_real="$(cd "${KINGMAKER_UPDATE_EXPECTED_APP:-}" 2>/dev/null && pwd -P)" || fail "Update unconfirmed: approved app path is unavailable."
   [ -n "${KINGMAKER_UPDATE_EXPECTED_APP:-}" ] && [ "$target_real" = "$expected_real" ] || fail "Update unconfirmed: installed app path changed."
   [ -n "${KINGMAKER_EXPECT_LEAF:-}" ] || fail "Update unconfirmed: missing installed signature pin."
-  /usr/bin/codesign --verify --deep --strict -R="identifier \"com.ronininc.solghost\" and certificate leaf = H\"$KINGMAKER_EXPECT_LEAF\"" "$TARGET_APP" >>"$LOG" 2>&1 || fail "Update unconfirmed: installed bundle seal changed."
+  # The installed app must still be signed by a pinned certificate: the leaf the update brought from it
+  # (KINGMAKER_EXPECT_LEAF) or any pin this installer carries — after the Developer ID repair an installed
+  # Kingmaker may carry either certificate. The receipt and file hashes below bind its exact bytes.
+  GUARD_REQ="$(pin_requirement)"
+  [ -n "$GUARD_REQ" ] || fail "Update unconfirmed: missing installed signature pin."
+  /usr/bin/codesign --verify --deep --strict -R="$GUARD_REQ" "$TARGET_APP" >>"$LOG" 2>&1 || fail "Update unconfirmed: installed bundle seal changed."
   [ -f "$DATA/installed-release.json" ] && [ "$(sha256 "$DATA/installed-release.json")" = "${KINGMAKER_UPDATE_EXPECTED_RECEIPT:-}" ] || fail "Update unconfirmed: installed receipt changed."
   expected="${KINGMAKER_UPDATE_EXPECTED_FILES:-}"
   set -f
@@ -948,11 +947,6 @@ if [ -n "$LAUNCHER_STAGED" ]; then
   mv "$LAUNCHER_STAGED" "$L_TARGET" || fail "Could not move Ronin Launcher.app into $APPS."; jot moved "$LAUNCHER_STAGED" "$L_TARGET"
 fi
 fail_at commit-launcher
-if [ "$KNOW_STAGED" = 1 ]; then
-  if [ -d "$KNOW_TARGET" ]; then mv "$KNOW_TARGET" "$STAGE/old/knowledge-sources" || fail "Could not move the old knowledge folder aside."; jot moved "$KNOW_TARGET" "$STAGE/old/knowledge-sources"; fi
-  if [ ! -d "$(dirname "$KNOW_TARGET")" ]; then mkdir -p "$(dirname "$KNOW_TARGET")" && jot created "$(dirname "$KNOW_TARGET")"; fi
-  mv "$KNOW_STAGE" "$KNOW_TARGET" || fail "Could not move the knowledge library into place."; jot moved "$KNOW_STAGE" "$KNOW_TARGET"
-fi
 fail_at commit-knowledge
 if [ "$KEEP_CONFIG" = 0 ]; then
   if [ ! -d "$DATA" ]; then mkdir -p "$DATA" && jot created "$DATA"; fi
@@ -961,6 +955,15 @@ if [ "$KEEP_CONFIG" = 0 ]; then
     mv "$DSTAGE/config/$f" "$DATA/$f" || fail "Could not write $f."; jot moved "$DSTAGE/config/$f" "$DATA/$f"
   done
 fi
+# Inventories are advisory; rollback restores each prior inventory independently.
+for inventory in model-availability knowledge-availability; do
+  if [ -e "$DATA/$inventory.json" ]; then
+    mv "$DATA/$inventory.json" "$STAGE/old/$inventory.json" || fail "Could not preserve $inventory."
+    jot moved "$DATA/$inventory.json" "$STAGE/old/$inventory.json"
+  fi
+  mv "$STAGE/$inventory.json" "$DATA/$inventory.json" || fail "Could not commit $inventory."
+  jot moved "$STAGE/$inventory.json" "$DATA/$inventory.json"
+done
 fail_at commit-config
 ALIAS="$H/Library/Application Support/Kingmaker"
 if [ ! -e "$ALIAS" ] && [ ! -L "$ALIAS" ]; then ln -s sol-ghost "$ALIAS" && jot created "$ALIAS"; fi
@@ -1008,6 +1011,9 @@ fi
 # ── 7 launch ─────────────────────────────────────────────────────────────────────────────────────────────────────
 LAUNCHED=false
 if [ -z "$PREFIX" ] && [ "$NO_LAUNCH" = 0 ]; then
+  phase 99 0 "Preparing Screen Recording permissions"
+  codesign --verify --deep --strict "$TARGET_APP" >>"$LOG" 2>&1 || fail "Kingmaker's installed signature failed before permission setup."
+  "$TARGET_APP/Contents/MacOS/Kingmaker" --prepare-screen-recording >>"$LOG" 2>&1 || fail "Kingmaker could not open its permission setup."
   open "$TARGET_APP" >>"$LOG" 2>&1 && LAUNCHED=true
 fi
 phase 100 0 "Kingmaker is installed"

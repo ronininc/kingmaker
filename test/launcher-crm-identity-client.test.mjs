@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createInstallCertificateStatusProviderForFixture, createLauncherCrmIdentityClient, createProductionLauncherIdentityReporter, launcherIdentityCanonicalJson, verifyLauncherReportInputs, verifyLauncherReportInputsForFixture } from '../lib/launcher-crm-identity-client.mjs';
 import { pubkeyFingerprint, signManifestBytes } from '../lib/release-signing.mjs';
-import { createIdentity, signPayload } from '../scripture-armor/armor.mjs';
-import { ARMOR_KEM_SKIP } from './helpers/host-tool-skips.mjs';
+import { armor, armorFns } from '../lib/armor-connection.mjs';
+const { createIdentity, signPayload } = armorFns(armor, ['createIdentity', 'signPayload']);
+import { ARMOR_KEM_SKIP, ARMOR_SKIP } from './helpers/host-tool-skips.mjs';
 
 const reportKeys = generateKeyPairSync('ed25519');
 const certKeys = generateKeyPairSync('ec', { namedCurve: 'P-256' });
@@ -70,10 +71,10 @@ test('forged labels, certificates, digests, tags and app bytes cannot create ver
   assert.throws(() => verifyLauncherReportInputsForFixture(raw, { ...trust, releasePublicKeyPem: substituted.publicKey.export({ format: 'pem', type: 'spki' }) }), /RELEASE_KEY_MISMATCH|MANIFEST_NOT_VERIFIED/);
 });
 
-test('paid profile requires a genuine challenge-bound Armor proof', { skip: ARMOR_KEM_SKIP }, async (t) => {
+test('paid profile requires a genuine challenge-bound Armor proof', { skip: ARMOR_KEM_SKIP || ARMOR_SKIP }, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'launcher-crm-armor-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
   const armor = createIdentity(join(dir, 'identity'), 'fixture'); const expected = { senderSignFp: armor.signFp, keyTypes };
-  const proof = signPayload(armor, { type: 'kingmaker.install-proof/1', nonce: 'challenge-value-1234', at: new Date(1000000).toISOString(), body: { schema: 'kingmaker.install-proof/1', challenge: 'challenge-value-1234', issuedAt: 1000000, ...install } });
+  const proof = signPayload(armor, { type: 'kingmaker.install-proof/1', nonce: 'challenge-value-1234', at: new Date(1000000).toISOString(), body: { schema: 'kingmaker.install-proof/1', keyTypes, challenge: 'challenge-value-1234', issuedAt: 1000000, ...install } });
   const f = fixture(expected); const p = (await f.client.report({ verified: verified(), kingmakerProof: proof })).payload;
   assert.equal(p.identityProfile, 'paid-armor'); assert.deepEqual(p.armorKeyTypes, keyTypes);
   const forged = structuredClone(proof); forged.body.releaseTag = 'v9.9.9';
@@ -81,12 +82,12 @@ test('paid profile requires a genuine challenge-bound Armor proof', { skip: ARMO
   await assert.rejects(() => fixture().client.report({ verified: verified(), kingmakerProof: proof }), /PAID_ARMOR_TRUST_NOT_CONFIGURED/);
 });
 
-test('certificate and paid Armor revocation are derived from current providers', { skip: ARMOR_KEM_SKIP }, async () => {
+test('certificate and paid Armor revocation are derived from current providers', { skip: ARMOR_KEM_SKIP || ARMOR_SKIP }, async () => {
   await assert.rejects(() => fixture(null, { checkInstallCertificateStatus: async () => ({ current: true, revoked: true, installId: install.installId, keySha: install.keySha, releaseTag: install.releaseTag }) }).client.report({ verified: verified() }), /CERTIFICATE_STATUS_INVALID/);
   await assert.rejects(() => fixture(null, { checkInstallCertificateStatus: async () => null }).client.report({ verified: verified() }), /CERTIFICATE_STATUS_INVALID/);
   const dir = mkdtempSync(join(tmpdir(), 'launcher-crm-revoked-')); const armor = createIdentity(join(dir, 'identity'), 'fixture');
   const expected = { senderSignFp: armor.signFp, keyTypes };
-  const proof = signPayload(armor, { type: 'kingmaker.install-proof/1', nonce: 'challenge-value-1234', at: new Date(1000000).toISOString(), body: { schema: 'kingmaker.install-proof/1', challenge: 'challenge-value-1234', issuedAt: 1000000, ...install } });
+  const proof = signPayload(armor, { type: 'kingmaker.install-proof/1', nonce: 'challenge-value-1234', at: new Date(1000000).toISOString(), body: { schema: 'kingmaker.install-proof/1', keyTypes, challenge: 'challenge-value-1234', issuedAt: 1000000, ...install } });
   await assert.rejects(() => fixture(expected, { checkArmorRevocation: async () => true }).client.report({ verified: verified(), kingmakerProof: proof }), /ARMOR_IDENTITY_REVOKED/);
   rmSync(dir, { recursive: true, force: true });
 });
@@ -105,7 +106,7 @@ test('signed certificate status is nonce, tuple, freshness and issuer bound', as
   const provider = (envelope) => createInstallCertificateStatusProviderForFixture({ baseUrl: 'https://status.invalid', bearer: updateBearer,
     now: () => at, nonceFactory: () => nonce, fetchImpl: async (url) => { seenUrl = String(url); return new Response(JSON.stringify(envelope), { status: 200 }); } }, trust.installCertPublicKeyPem);
   assert.deepEqual(await provider(status())({ installCertificate: cert, ...install }), { current: true, revoked: false, installId: install.installId, keySha: install.keySha, releaseTag: install.releaseTag });
-  assert.match(seenUrl, /cert-status/); assert.match(seenUrl, new RegExp(`nonce=${nonce}`));
+  assert.match(seenUrl, /install-cert-status/); assert.equal(new URL(seenUrl).search, '');
   await assert.rejects(() => provider(status({ issuer: 'attacker' }))({ installCertificate: cert, ...install }), /UNTRUSTED/);
   await assert.rejects(() => provider(status({ complete: false }))({ installCertificate: cert, ...install }), /UNTRUSTED/);
   await assert.rejects(() => provider(status({ expiresAt: at }))({ installCertificate: cert, ...install }), /UNTRUSTED/);
@@ -118,6 +119,6 @@ test('fixture trust and caller-selected Armor pins cannot enter production compo
   assert.throws(() => createLauncherCrmIdentityClient({ baseUrl: 'https://crm.invalid', bearerToken: 'fixture-token', applicationId: 'app', memberId: 'member', providerRegistrationId: 'reg', provider: 'launcher', providerPublicJwk: reportKeys.publicKey.export({ format: 'jwk' }), expectedArmorIdentity: { senderSignFp: 'attacker', keyTypes }, checkInstallCertificateStatus: async () => ({ current: true }), signReport: async () => ({ keyId: 'k', value: 'v' }), fetchImpl: async () => { throw new Error('SHOULD_NOT_FETCH'); } }), /STATUS_AUTHORITY_UNAVAILABLE/);
   assert.throws(() => createProductionLauncherIdentityReporter({ fixtureMode: true }), /TRUST_OVERRIDE_FORBIDDEN/);
   assert.throws(() => createProductionLauncherIdentityReporter({ expectedArmorIdentity: { senderSignFp: 'attacker' } }), /TRUST_OVERRIDE_FORBIDDEN/);
-  assert.throws(() => createProductionLauncherIdentityReporter({ installCertificateStatusProvider: async () => ({ current: true, revoked: false }) }), /INSTALL_STATUS_ORIGIN_UNAVAILABLE/);
-  assert.throws(() => createProductionLauncherIdentityReporter({}), /INSTALL_STATUS_ORIGIN_UNAVAILABLE/);
+  assert.throws(() => createProductionLauncherIdentityReporter({ installCertificateStatusProvider: async () => ({ current: true, revoked: false }) }), /INSTALL_STATUS_CONFIG_INVALID/);
+  assert.throws(() => createProductionLauncherIdentityReporter({}), /INSTALL_STATUS_CONFIG_INVALID/);
 });

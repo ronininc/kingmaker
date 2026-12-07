@@ -1,0 +1,482 @@
+{
+  "workerSha256": "164367815929c10b89af636abc6043471737414d3efc3dac6c12a39e61a25802",
+  "scanReceiptSha256": "42915621079892dfe8cda502bec7fb17e58e1ebf40b542a36be0584df3dd068b",
+  "entries": [
+    {
+      "index": 0,
+      "rule": "dangerous-import",
+      "location": "import: accept",
+      "basis": "Prior stdio worker has the same import; current worker remains stdio-only with a governed proxy.",
+      "disposition": "Previously dispositioned browser capability import."
+    },
+    {
+      "index": 1,
+      "rule": "dangerous-import",
+      "location": "import: bind",
+      "basis": "Prior stdio worker has the same import; current worker remains stdio-only with a governed proxy.",
+      "disposition": "Previously dispositioned browser capability import."
+    },
+    {
+      "index": 2,
+      "rule": "dangerous-import",
+      "location": "import: connect",
+      "basis": "Prior stdio worker has the same import; current worker remains stdio-only with a governed proxy.",
+      "disposition": "Previously dispositioned browser capability import."
+    },
+    {
+      "index": 3,
+      "rule": "dangerous-import",
+      "location": "import: socket",
+      "basis": "Prior stdio worker has the same import; current worker remains stdio-only with a governed proxy.",
+      "disposition": "Previously dispositioned browser capability import."
+    },
+    {
+      "index": 4,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017474ac",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 5,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017474e4",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 6,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017474f0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 7,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017474fc",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 8,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017473a4",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 9,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017473e4",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 10,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017473f0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 11,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017473fc",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 12,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcat @ 101763f58",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcat and link-map function _uprv_getDefaultLocaleID_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 13,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 101763e14",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _uprv_getDefaultLocaleID_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 14,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a22bc",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 15,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a23e8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 16,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a3ba8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 17,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a3bb8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 18,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a3c90",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 19,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a3ca0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 20,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 10179ff64",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _ures_copyResb_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 21,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 10179ff74",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _ures_copyResb_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 22,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a5218",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL10init_entryPKcS0_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 23,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a4960",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 24,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a4a24",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 25,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a4c68",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 26,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a4fd8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 27,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 101737e78",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _T_CString_integerToString_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 28,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a008c",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 29,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a00ac",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 30,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a4094",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 31,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a409c",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 32,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a412c",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 33,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017a4188",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 34,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 101788808",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __Z25ulocimp_forLanguageTag_77PKciRN6icu_778ByteSinkEPiR10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 35,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 1017639d0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _u_setDataDirectory_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 36,
+      "rule": "sink-reachability",
+      "location": "FUN_10167a344 -> strcpy @ 10177a680",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL19udata_cacheDataItemPKcP11UDataMemoryP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 37,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcat @ 101732d34",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcat and link-map function __ZN6icu_7713BreakIterator12makeInstanceERKNS_6LocaleEiR10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 38,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcat @ 101732e90",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcat and link-map function __ZN6icu_7713BreakIterator12makeInstanceERKNS_6LocaleEiR10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 39,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017473a4",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 40,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017473e4",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 41,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017473f0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 42,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017473fc",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSERKS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 43,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017474ac",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 44,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017474e4",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 45,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017474f0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 46,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017474fc",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN6icu_776LocaleaSEOS0_; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 47,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a22bc",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 48,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a23e8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 49,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a3ba8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 50,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a3bb8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 51,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a3c90",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 52,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a3ca0",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 53,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a008c",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 54,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a00ac",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 55,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcat @ 101763f58",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcat and link-map function _uprv_getDefaultLocaleID_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 56,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 101763e14",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _uprv_getDefaultLocaleID_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 57,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 10179ff64",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _ures_copyResb_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 58,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 10179ff74",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _ures_copyResb_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 59,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a5218",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL10init_entryPKcS0_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 60,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a4960",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 61,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a4a24",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 62,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a4c68",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 63,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a4fd8",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 64,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 101737e78",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function _T_CString_integerToString_77; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 65,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a4094",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 66,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a409c",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    },
+    {
+      "index": 67,
+      "rule": "sink-reachability",
+      "location": "FUN_10101f768 -> strcpy @ 1017a412c",
+      "basis": "jit-worker-35-sink-disposition.json: matching strcpy and link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode; link-map __text matched signed bytes.",
+      "disposition": "Prior ICU sink disposition applies, with c993c30 retained."
+    }
+  ]
+}

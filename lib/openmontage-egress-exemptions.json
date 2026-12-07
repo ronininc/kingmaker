@@ -1,0 +1,909 @@
+{
+  "schema": "kingmaker.openmontage-egress-exemptions/1",
+  "entries": [
+    {
+      "path": "lib/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "lib/providers/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "schemas/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "schemas/checkpoints/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "schemas/pipelines/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "schemas/tools/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/contracts/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/eval/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/eval/replay_harness/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/pipelines/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/styles/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tests/tools/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tools/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "tools/publishers/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Verified zero-byte Python package marker",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "ink-theater/examples/mocap-figure/clips.js",
+      "sha256": "f6bc186fb37e0a6ab347b17dd220459f4b0e57890253207ae570b0032826c71d",
+      "reason": "Entire payload is one assignment of parsed motion capture JSON; the two files are byte-identical",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": "ink-theater/mocap/clips.js",
+      "sha256": "f6bc186fb37e0a6ab347b17dd220459f4b0e57890253207ae570b0032826c71d",
+      "reason": "Entire payload is one assignment of parsed motion capture JSON; the two files are byte-identical",
+      "rules": [
+        "MESH_SOURCE_SIZE_REFUSED"
+      ]
+    },
+    {
+      "path": ".agents/skills/remotion-to-hyperframes/scripts/render_diff.sh",
+      "sha256": "516be1130a6edbe5927106905349bafba3d8ff1a99b3f0e0394b6d0ecf7a223b",
+      "reason": "Shell eval match is an explanatory comment",
+      "rules": [
+        "src-shell-eval"
+      ]
+    },
+    {
+      "path": ".agents/skills/remotion-to-hyperframes/scripts/tests/smoke.sh",
+      "sha256": "9a51cadfe9b6fe645096fc2e05d80849c6985abd3a92bd27cb985b3cdd3ce7b0",
+      "reason": "Shell eval match is in the smoke test description",
+      "rules": [
+        "src-shell-eval"
+      ]
+    },
+    {
+      "path": "tests/backlot/test_server.py",
+      "sha256": "d09caa89affdd7833a736faf5736fd79def054c74c49724caaa1726714f94acc",
+      "reason": "Shell eval match is a test module docstring",
+      "rules": [
+        "src-shell-eval"
+      ]
+    },
+    {
+      "path": "tests/backlot/test_visual_eval.py",
+      "sha256": "01820b9e74f60e2db92b8beaa4ce312ff2ca83506d98f982a5a175ff5257e6b8",
+      "reason": "Shell eval match is an image comparison test module docstring",
+      "rules": [
+        "src-shell-eval"
+      ]
+    },
+    {
+      "path": "lib/clip_embedder.py",
+      "sha256": "fb4770aa99a83c4d3d063482a72cd1a4f41ab3137a19d42642c7520ef0c3dd65",
+      "reason": "PyTorch model.eval() switches inference mode",
+      "rules": [
+        "src-eval-call",
+        "src-py-eval-exec"
+      ]
+    },
+    {
+      "path": "tools/graphics/math_animate.py",
+      "sha256": "a6c870167a1db13d283a01c999e1411fc206b6fbcbfc06aeef7d443fd54103ef",
+      "reason": "Direct eval syntax is cited in a comment describing the AST rejection",
+      "rules": [
+        "src-eval-call",
+        "src-py-eval-exec"
+      ]
+    },
+    {
+      "path": ".agents/skills/media-use/scripts/lib/probe.test.mjs",
+      "sha256": "e34bb14a3120cafe43776ff6ea60077080560d3d1c26a45ccb80fce65560b1fe",
+      "reason": "Interpolated exec illustration appears in a regression-test comment; execution uses the probe under test",
+      "rules": [
+        "src-child-process-exec-interp"
+      ]
+    },
+    {
+      "path": ".agents/skills/music-to-video/scripts/lib/storyboard.mjs",
+      "sha256": "351d22701a115165b99695fbba880caf652dce92d436815236a430db2da94039",
+      "reason": "RegExp .exec() matches heading and duration text",
+      "rules": [
+        "src-py-eval-exec"
+      ]
+    },
+    {
+      "path": ".agents/skills/website-to-video/scripts/w2h-verify.mjs",
+      "sha256": "079deae7eeb36912eade293c2e25ccdba8c5f36c78164c67e441c646c90306bd",
+      "reason": "RegExp .exec() iterates local storyboard and markup matches",
+      "rules": [
+        "src-py-eval-exec"
+      ]
+    },
+    {
+      "path": "scripts/backlot_visual_eval.py",
+      "sha256": "29b8e7f899511b05b303912b418435f0a7e78c9a830d8328ea7a0a0b61325f7d",
+      "rules": [
+        "src-shell-eval",
+        "behavior-covert-exfiltration",
+        "source-composite-critical"
+      ],
+      "reason": "Docstring and allowlisted loopback helper pattern matches; offline Chromium screenshots and interaction passed, direct external request and external redirect blocked on these exact source bytes."
+    },
+    {
+      "path": ".agents/skills/music-to-video/references/motion-primitives/assets/gsap.min.js",
+      "sha256": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "rules": [
+        "src-py-eval-exec"
+      ],
+      "reason": "All three exec calls are regexp matching on receivers ut, at and nt in the animation parser. Exact vendored asset bytes only."
+    },
+    {
+      "path": ".agents/skills/music-to-video/scripts/validate-plan.mjs",
+      "sha256": "c0883b116ea0030a94cecac826e1bf464f92622166813032f75163cb261d0b6f",
+      "rules": [
+        "src-py-eval-exec"
+      ],
+      "reason": "GROUP_HEAD.exec parses a storyboard header with a regular expression. It never interprets a string as executable code."
+    },
+    {
+      "path": "tests/tools/test_math_animate_safety.py",
+      "sha256": "3ebe407077dfe3100207b96ea05d6cd5fa95cd5f7c42f16641eae232070fc77d",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "The network and environment tokens occur in inert test strings. The execution tests replace the subprocess with a rejecting stub or a fake result."
+    },
+    {
+      "path": ".agents/skills/media-use/scripts/eval.mjs",
+      "sha256": "181cb1bcdaf7489cf205b5710007740b50c29901d26ddc1682949abc6b5084d0",
+      "rules": [
+        "src-child-process",
+        "src-shell-eval"
+      ],
+      "reason": "A fixed macOS sandbox executable denies network before it launches the current Node interpreter and adjacent resolver with explicit offline argv, bounded time, and a minimal environment. The matching eval words label the report in prose and HTML; the actual child invocation uses executable plus argument vector.",
+      "ruleReasons": {
+        "src-child-process": "A fixed macOS sandbox executable denies network before it launches the current Node interpreter and adjacent resolver with explicit offline argv, bounded time, and a minimal environment.",
+        "src-shell-eval": "The matching eval words label the report in prose and HTML; the actual child invocation uses executable plus argument vector."
+      }
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "c81f711b516a314cb78bc671f23d81bef4b3a6534e0be57c89d44015f57a82e4",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "The pytest fixture reads a single explicit live-test opt-in, blocks non-loopback connections by default, and has no provider call, credential collection or upload of its own. Only AF_UNIX socket methods accept Unix socket paths. The TCP helper requires a structured address. The fixture is process-local and live tests still require operator opt-in.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "The pytest fixture reads a single explicit live-test opt-in, blocks non-loopback connections by default, and has no provider call, credential collection or upload of its own. Only AF_UNIX socket methods accept Unix socket paths. The TCP helper requires a structured address. The fixture is process-local and live tests still require operator opt-in."
+      }
+    },
+    {
+      "path": ".agents/skills/bfl-api/references/code-examples/typescript-client.ts",
+      "sha256": "fb5995bc9e0a357ddd4d9952a279fb5bd5e785328d3247ad97113edb23719bee",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Black Forest Labs (BFL). This executable TypeScript reference shows the authenticated image-job submit and poll flow and retrieves the resulting image. Those requests are the reference example’s function.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Black Forest Labs (BFL). This executable TypeScript reference shows the authenticated image-job submit and poll flow and retrieves the resulting image. Those requests are the reference example’s function."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/bgm.mjs",
+      "sha256": "1efaa4390e16b45f2c8f8a30babfe2e93ab3995c953f4f1db48af92b570e3a6e",
+      "rules": [
+        "src-child-process",
+        "src-eval-call",
+        "src-py-eval-exec"
+      ],
+      "reason": "Google Lyria and HeyGen provide music generation and music-library retrieval. The module also supports local MusicGen for background music. Isolated Python probes installed dependencies. Local MusicGen runs fixed Python code with separately supplied arguments, and the Lyria route runs the adjacent recipe for provider music generation. The fixed MusicGen program calls model.eval() to select PyTorch inference mode. User input is passed as data through argv.",
+      "ruleReasons": {
+        "src-child-process": "Isolated Python probes installed dependencies. Local MusicGen runs fixed Python code with separately supplied arguments, and the Lyria route runs the adjacent recipe for provider music generation.",
+        "src-eval-call": "The fixed MusicGen program calls model.eval() to select PyTorch inference mode. User input is passed as data through argv.",
+        "src-py-eval-exec": "The fixed MusicGen program calls model.eval() to select PyTorch inference mode. User input is passed as data through argv."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/heygen.mjs",
+      "sha256": "faa42cf7edc6a8ed77eee6e79314a3494348b4b25edb58217ae282a15c9344bd",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "HeyGen. Authenticated sound-library lookup and provider-returned audio downloads supply the background music and effects selected by HyperFrames. API requests use allowlisted paths and downloads use bounded writes to project audio outputs.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "HeyGen. Authenticated sound-library lookup and provider-returned audio downloads supply the background music and effects selected by HyperFrames. API requests use allowlisted paths and downloads use bounded writes to project audio outputs."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": ".agents/skills/hyperframes-media/scripts/lib/tts.mjs",
+      "sha256": "e4b7b1a0bd24dd1a276a184da7fd1d00ae2c6b11acedd824375aed060fd0aacc",
+      "rules": [
+        "behavior-covert-exfiltration",
+        "src-child-process"
+      ],
+      "reason": "HeyGen and ElevenLabs synthesize narration, with local Kokoro as an alternative. Provider credentials and request text are used for speech synthesis and the generated audio is retrieved for the project.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "HeyGen and ElevenLabs synthesize narration, with local Kokoro as an alternative. Provider credentials and request text are used for speech synthesis and the generated audio is retrieved for the project.",
+        "src-child-process": "The child executes the project-installed HyperFrames TTS entry or local Python and media binaries for narration and timing. The local invocations use bounded execution and constrained executable paths."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": ".agents/skills/motion-graphics/categories/maps/bake-basemap.mjs",
+      "sha256": "338f36c3c841ac3406212d28c365201d86d15524c3afaa6969cac73615aa3326",
+      "rules": [
+        "behavior-covert-exfiltration",
+        "src-child-process"
+      ],
+      "reason": "ArcGIS and CARTO supply map tiles. jsDelivr supplies pinned MapLibre, TopoJSON and world-atlas assets. The renderer uses these resources to bake a map animation for the requested viewport. Custom tile templates remain caller inputs.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "ArcGIS and CARTO supply map tiles. jsDelivr supplies pinned MapLibre, TopoJSON and world-atlas assets. The renderer uses these resources to bake a map animation for the requested viewport. Custom tile templates remain caller inputs.",
+        "src-child-process": "Chromium renders the map frames and fixed-location FFmpeg encodes them under a time bound. Both subprocesses are required to render the requested animation."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": ".agents/skills/motion-graphics/grounding/locate.mjs",
+      "sha256": "abda33fb7b632692801f524a4025c09022b6dfb897584f76a81411519d142539",
+      "rules": [
+        "behavior-covert-exfiltration",
+        "src-child-process"
+      ],
+      "reason": "Google Gemini. The optional auto command sends the operator-selected image and target description to Gemini for bounding-box detection. Local grid, crop and mark commands use FFmpeg.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Google Gemini. The optional auto command sends the operator-selected image and target description to Gemini for bounding-box detection. Local grid, crop and mark commands use FFmpeg.",
+        "src-child-process": "Fixed-location ffprobe reads image dimensions and FFmpeg draws overlays or crops. Inputs must be regular local files, file-only input protocols are enforced, and both commands have timeouts."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": ".claude/skills/bfl-api/references/code-examples/typescript-client.ts",
+      "sha256": "fb5995bc9e0a357ddd4d9952a279fb5bd5e785328d3247ad97113edb23719bee",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Black Forest Labs (BFL). This separately packaged reference path demonstrates authenticated image generation and downloads its result. Its identical content is approved at this path independently.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Black Forest Labs (BFL). This separately packaged reference path demonstrates authenticated image generation and downloads its result. Its identical content is approved at this path independently."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "ink-theater/mocap/add-motion.mjs",
+      "sha256": "11b720f33efaebb9f298f44a910066880026c91387a08c6e54dee0926663576c",
+      "rules": [
+        "behavior-covert-exfiltration",
+        "src-child-process"
+      ],
+      "reason": "GitHub raw content hosts the CMU motion library. The importer also accepts a caller-selected HTTPS BVH URL. These downloads supply motion data for conversion into Ink Theater clips.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "GitHub raw content hosts the CMU motion library. The importer also accepts a caller-selected HTTPS BVH URL. These downloads supply motion data for conversion into Ink Theater clips.",
+        "src-child-process": "The bounded current Node executable runs the adjacent offline BVH converter with explicit arguments and an empty environment to produce a clip."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tests/contracts/test_kling_official_core.py",
+      "sha256": "8f916d4638c774a184ab5b90c8c54bb2a4cac7c50cd29133bdd833c08e758494",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Kling official documentation. The opt-in live snapshot check reads the public API documentation to compare its published build identifier against the fixture. The request is part of the explicitly enabled contract check.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Kling official documentation. The opt-in live snapshot check reads the public API documentation to compare its published build identifier against the fixture. The request is part of the explicitly enabled contract check."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/_comfyui/client.py",
+      "sha256": "864817b815aeac519f500397bbf4c87e8295ad548c943fc75806ee652de7d239",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "ComfyUI. The HTTP and WebSocket client submits workflows, retrieves artifacts and tracks execution on the configured instance. Its endpoint can be operator-configured.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "ComfyUI. The HTTP and WebSocket client submits workflows, retrieves artifacts and tracks execution on the configured instance. Its endpoint can be operator-configured."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/_kling/client.py",
+      "sha256": "7036d56d1c1096ae9d5400195aa3cec46f1044c39c58229ca286741bfa24581b",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Kling. The authenticated client submits API calls and retrieves results for Kling media workflows. The endpoint can be operator-configured.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Kling. The authenticated client submits API calls and retrieves results for Kling media workflows. The endpoint can be operator-configured."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/analysis/azure_stt.py",
+      "sha256": "7d25f9fe4fe7ccc91253edd7ba6258ab4c4bcafb7e1596b2cd0b6be2da9da0ba",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Azure Speech transcription and configurable endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Azure Speech transcription and configurable endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/analysis/dashscope_asr.py",
+      "sha256": "cc74dd42867ff8cae7c2731c568f85ce0d025628c03365b8b66d54eef34815ad",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "DashScope transcription submit and result polling with audio URLs. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "DashScope transcription submit and result polling with audio URLs. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/atlas_client.py",
+      "sha256": "a9ea2e0ac1f7eba3157c44851b529ccd3bafcb9be1f106706610863594b845c1",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Atlas Cloud authenticated model requests and result retrieval. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Atlas Cloud authenticated model requests and result retrieval. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/azure_tts.py",
+      "sha256": "b50246fc896e9e7ac7a36ee61088b2a4782a6dd1bb3a670c51928135ffa1f215",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Azure Speech synthesis and configurable TTS endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Azure Speech synthesis and configurable TTS endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/dashscope_tts.py",
+      "sha256": "92df68f5fd1084bf13f41094d4e05ac52a6efcbb8d0e1072e7c2612986117cc8",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "DashScope authenticated speech synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "DashScope authenticated speech synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/doubao_tts.py",
+      "sha256": "e36c896c3d369ef9c8740e4cf75661707b4edf6075fc1404a3a6d87968ede199",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "ByteDance authenticated asynchronous speech synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "ByteDance authenticated asynchronous speech synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/elevenlabs_tts.py",
+      "sha256": "2fb5b746093146f68649c519990c631bd6431cd1051028e87696bfc62a093601",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "ElevenLabs authenticated text submission for synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "ElevenLabs authenticated text submission for synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/fal_elevenlabs_music.py",
+      "sha256": "69c63dff77977ed42185aa8b7643997b647bf7bf082cf0274ca47afb43a9fe11",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated ElevenLabs music generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated ElevenLabs music generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/fal_elevenlabs_tts.py",
+      "sha256": "32e4a5f6d1475b1113cdbe4a64809521bb82ea250160f6902c4ecad8fe4a909d",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated ElevenLabs synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated ElevenLabs synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/fish_audio_tts.py",
+      "sha256": "fc90ad832ab2c9c5e0dac1db90b01bb157711447871fe2dd614954f29cff97be",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Fish Audio authenticated synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Fish Audio authenticated synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/freesound_music.py",
+      "sha256": "f5161b902d4b4ae9da91b6bc6b71d6e66164b89bb9bd47b9debc7b820e9edaaa",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Freesound authenticated search and asset retrieval. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Freesound authenticated search and asset retrieval. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/google_tts.py",
+      "sha256": "5d1303088ef6459dbe828e8096b5e4d36d6e6a9246445929c057912f8d28c8c7",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Google authenticated text submission for synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Google authenticated text submission for synthesis. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/music_gen.py",
+      "sha256": "c2d4eef8b11a97ae580ea1cfc68a1caa3263dc3af853bf730f5d031dd3c3bbda",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "ElevenLabs authenticated music generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "ElevenLabs authenticated music generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/audio/suno_music.py",
+      "sha256": "3624e2b4a5087c438f1a82b6d9f052df505b2fbcb44e8dfddcf4ace7556d2920",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Suno authenticated music job submission. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Suno authenticated music job submission. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/atlas_3d.py",
+      "sha256": "ca1639b7c9b09a4e874a531df64eb117d0dc189eacf9e2104acbca9e956da788",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Atlas authenticated 3D generation and result polling. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Atlas authenticated 3D generation and result polling. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/dashscope_image.py",
+      "sha256": "31a06e2189a02540b0d43ce1a1be780ec5f35ea44d4e1238c18b74d5332c3d09",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "DashScope authenticated image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "DashScope authenticated image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/fal_3d.py",
+      "sha256": "122af2ace37f5cd28a95095ba66836b25d1b161728fc0d888c72e96b2032e627",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated 3D generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated 3D generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/flux_image.py",
+      "sha256": "3ec319049ecd3d63b00fc324588794de1a4d68b744a0dfc20ec9f12f367ba462",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated FLUX image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated FLUX image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/google_imagen.py",
+      "sha256": "b1b1151e777adf2b382a2cf0f3e5dcd67c94e51d3f8e6a3ce925579ac514c1cd",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Google Vertex and Gemini authenticated image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Google Vertex and Gemini authenticated image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/grok_image.py",
+      "sha256": "f14e9407da2673c33ab2d4a38a7f5b9c73ee88e82279a1fc8b390edb87302e88",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "xAI authenticated image generation and edits. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "xAI authenticated image generation and edits. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/hunyuan_image.py",
+      "sha256": "7141b33d5a56b6403ca1e19cf5f5a17cda35f4a9f92c2c15ff1f66e6ac6a28cb",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Tencent TokenHub authenticated image submission. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Tencent TokenHub authenticated image submission. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/image_gen.py",
+      "sha256": "bd3d79aa14f4dd7fcd4e54fb6f997d52df6ee44fb8aa9752793d588567bc1fa2",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "OpenAI and fal authenticated image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "OpenAI and fal authenticated image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/minimax_image.py",
+      "sha256": "daa9f2a66c9d5b19664046d04ed4343167f7c01bf94cc4db67484220e4138678",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "MiniMax authenticated image generation and configurable endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "MiniMax authenticated image generation and configurable endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/recraft_image.py",
+      "sha256": "e2025ba769130e56c9fed2b9b8e782ff9f602d92b45267b775a820b323f785dd",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated Recraft image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated Recraft image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/graphics/seedream_image.py",
+      "sha256": "05a0a834877c5c347a45c3a91404d35ce2798052b875b218eca2354667454eab",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated Seedream image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated Seedream image generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/_shared.py",
+      "sha256": "9723fba4d537e6217309c7a9a0f1915947a44bbb2d6a724ef6ea8c06e418204f",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "HeyGen, fal and Modal. The shared video helpers submit jobs, upload selected media, poll status and retrieve outputs. Provider-returned URLs support asset upload and download for those workflows.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "HeyGen, fal and Modal. The shared video helpers submit jobs, upload selected media, poll status and retrieve outputs. Provider-returned URLs support asset upload and download for those workflows."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/gemini_omni_fal.py",
+      "sha256": "8ad0735268fbfcd4fab97d08edc11283f615376f08d378d7015bfe47b4b8884b",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated Gemini Omni generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated Gemini Omni generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/gemini_omni_video.py",
+      "sha256": "51a9ca571813b81a28cd2ed0aa98127f0e890d01bd2238938cf7411a0e456d2a",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Google authenticated video generation and file upload. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Google authenticated video generation and file upload. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/grok_video.py",
+      "sha256": "f310d2bd6e41837acd7e866e98522c69ca3130b6212a7c14427b41551756614f",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "xAI authenticated video generation and polling. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "xAI authenticated video generation and polling. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/higgsfield_video.py",
+      "sha256": "3ed47702fa2a0d7de8da7f8a545d726649d946300bbdad3fb3ace18c41a2817d",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Higgsfield authenticated generation and provider-returned status URL. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Higgsfield authenticated generation and provider-returned status URL. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/hunyuan_cloud_video.py",
+      "sha256": "72ff3f7d5ccb2fc7333c155e9fb576bb1e7df924d6b0a739b59ff8c5b374c6f3",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Tencent TokenHub authenticated video submission and polling. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Tencent TokenHub authenticated video submission and polling. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/jimeng_video.py",
+      "sha256": "4fa4c28a072a043dc6cbcb210f013acf1aa8e154749de38dba6bbbe5fbdbf06a",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Volcengine signed video submission and polling. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Volcengine signed video submission and polling. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/kling_video.py",
+      "sha256": "dbc3082467229bd8fa5f7e219b1f68d9f516720b735b26926e535f769a53d358",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated Kling video submission. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated Kling video submission. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/minimax_fal_video.py",
+      "sha256": "43493881d494f1cf1ecfa3b7a8a57b5cbfc5c1933d6668e46af50f32efbf42c2",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated MiniMax generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated MiniMax generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/minimax_video.py",
+      "sha256": "787a1618424a2591cf9ffca8092be6fe3e8c4c7c55191ee2e95d6276e04d35b7",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "MiniMax authenticated generation with configurable region. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "MiniMax authenticated generation with configurable region. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/runway_video.py",
+      "sha256": "81e5bbee920804b3562604517f5b6a6006f9d7ac724689bb010ffd1e7aed46c1",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Runway authenticated video submission and task polling. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Runway authenticated video submission and task polling. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/seedance_ark.py",
+      "sha256": "642e7455701175e82c6e00f0a5d5837fa2a7388ed2755425ca74cdbee6e8fb26",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Ark authenticated Seedance requests with configurable endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Ark authenticated Seedance requests with configurable endpoint. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/seedance_replicate.py",
+      "sha256": "4bbaa22b756c5b65e6bfad254c955295574e170c71cc4eee7bae65ad0019e969",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Replicate authenticated Seedance prediction submission. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Replicate authenticated Seedance prediction submission. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/seedance_video.py",
+      "sha256": "64ea4f6de0befa7a4ab97f05b4c8a87025bf7133afb760a9bc1b02bda78f753a",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "fal authenticated Seedance video submission. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "fal authenticated Seedance video submission. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/stock_sources/unsplash.py",
+      "sha256": "544d84475716b5c110c753f5833dbc41dea22342989f701a4df03b38deeeacb3",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Unsplash authenticated stock search and image retrieval. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Unsplash authenticated stock search and image retrieval. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    },
+    {
+      "path": "tools/video/veo_video.py",
+      "sha256": "27d69e3c208436da5422cfb0616f9f7dc1fd0a9407223dfbb4830b77439456ec",
+      "rules": [
+        "behavior-covert-exfiltration"
+      ],
+      "reason": "Google and fal authenticated Veo video generation. These requests implement the selected tool’s media or transcription operation and retrieve its result.",
+      "ruleReasons": {
+        "behavior-covert-exfiltration": "Google and fal authenticated Veo video generation. These requests implement the selected tool’s media or transcription operation and retrieve its result."
+      },
+      "authority": "Robbie, 2026-12-06 20:03, finish all the blockers"
+    }
+  ]
+}

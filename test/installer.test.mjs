@@ -1,12 +1,12 @@
 // Kingmaker Installer: the release payload (parts ≤ 1.9 GB + manifest, every sha256 pinned), the install engine
 // (installer/engine.sh) driven end to end against a local server, all-or-nothing staging, the cemented wake word,
 // resumable downloads, and the private-repo token path. macOS only (codesign, plutil, bsdtar).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildFixtureRelease, fakeTools, isDir, isFile, runEngine, serveRelease } from './fixtures/installer-fixtures.mjs';
+import { buildFixtureRelease, fakeTools, isDir, isFile, runEngine, serveRelease, signFixtureManifest } from './fixtures/installer-fixtures.mjs';
 import { spawnSync } from 'node:child_process';
 import { buildManifest, launcherProblems, macosBelow, MAX_PART_BYTES, manifestProblems, MIN_MACOS, partName, shipProblems, splitStream, verifyParts } from '../lib/release-manifest.mjs';
 import { installerModels, plannedModels, registryManifestUrl, tailscalePin } from '../scripts/release-parts.mjs';
@@ -20,12 +20,16 @@ const opts = { skip: !mac && 'macOS only', timeout: 120_000 };
 let shared;
 const release = async () => (shared ??= await buildFixtureRelease());
 
+const ownedWorlds = new Set();
+after(() => { for (const dir of ownedWorlds) rmSync(dir, { recursive: true, force: true }); });
+
 /** A hermetic world for one engine run: its own prefix, HOME, PATH (fake tools, no Homebrew) and Ollama URL. */
 function world({ tools = {} } = {}) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'km-world-')));
+  ownedWorlds.add(root);
   const home = join(root, 'real-home');
   mkdirSync(home, { recursive: true });
-  const PATH = fakeTools(join(root, 'bin'), { 'xcode-select': 'echo /Library/Developer/CommandLineTools', ollama: 'exit 0', peekaboo: 'exit 0', sox: 'exit 0', 'python3.12': 'exit 0', brew: `echo "brew $*" >> "${join(root, 'brew.calls')}"`, ...tools });
+  const PATH = fakeTools(join(root, 'bin'), { 'xcode-select': 'echo /Library/Developer/CommandLineTools', curl: 'for arg in "$@"; do case "$arg" in http://127.0.0.1:*|http://localhost:*) ;; http:*|https:*) echo "fixture refuses external network" >&2; exit 22;; esac; done; exec /usr/bin/curl "$@"', ollama: 'exit 0', peekaboo: 'exit 0', sox: 'exit 0', 'python3.12': 'exit 0', brew: `echo "brew $*" >> "${join(root, 'brew.calls')}"`, ...tools });
   return { root, prefix: join(root, 'prefix'), home, env: { HOME: home, KINGMAKER_PATH: PATH, KINGMAKER_OLLAMA_URL: 'http://127.0.0.1:9/none' } };
 }
 const appIn = (w) => join(w.prefix, 'Applications', 'Kingmaker.app');
@@ -79,16 +83,16 @@ test('manifest rules: 1.9 GB per part at most, the parts must add up, digests ar
 test('release pins: the abliterated models plus both coders, flat — no memory fields size a model to a Mac; registry URLs', () => {
   const models = plannedModels();
   assert.ok(models.some((m) => m.name === 'huihui_ai/qwen3-abliterated:1.7b' && m.roles.includes('SOLOMON_OLLAMA_MODEL')));
-  assert.deepEqual(models.filter((m) => /coder/.test(m.name)).map((m) => m.name), ['huihui_ai/qwen2.5-coder-abliterate:1.5b', 'huihui_ai/qwen2.5-coder-abliterate:7b'], 'both coders ship on every Mac now');
+  assert.deepEqual(models.filter((m) => /coder/.test(m.name)).map((m) => m.name), ['huihui_ai/qwen2.5-coder-abliterate:1.5b', 'huihui_ai/qwen2.5-coder-abliterate:7b'], 'both coder options remain in the registry');
   for (const m of models) assert.deepEqual(Object.keys(m).sort(), ['name', 'roles'], `${m.name}: an entry is a name and its roles — no minMemGb, maxMemGb or packs gate it`);
   assert.equal(registryManifestUrl('huihui_ai/qwen3-abliterated:0.6b'), 'https://registry.ollama.ai/v2/huihui_ai/qwen3-abliterated/manifests/0.6b');
   assert.equal(registryManifestUrl('qwen3'), 'https://registry.ollama.ai/v2/library/qwen3/manifests/latest');
   assert.equal(registryManifestUrl('hf.co/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF:i1-Q4_K_M'), 'https://hf.co/v2/mradermacher/Huihui-granite-4.1-3b-abliterated-i1-GGUF/manifests/i1-Q4_K_M', 'hf.co models pin from Hugging Face');
 });
 
-test('the starter set is flat: the installer pulls the planned models, nothing pack-shaped rides along', () => {
+test('the starter set is flat: registry retains planned model options without expanding the list', () => {
   const all = installerModels();
-  assert.deepEqual(all, plannedModels(), 'the installer pulls exactly the planned set — no pack union on top');
+  assert.deepEqual(all, plannedModels(), 'registry lists exactly the planned options — no pack union on top');
   assert.equal(new Set(all.map((m) => m.name)).size, all.length, 'no model twice');
   for (const m of all) assert.ok(!('packs' in m) && !('minMemGb' in m) && !('maxMemGb' in m), `${m.name}: nothing about it is conditional on a Mac`);
 });
@@ -117,9 +121,9 @@ test('dry run into a temp prefix: downloads, verifies, unpacks, commits the app 
     assert.deepEqual(readdirSync(w.home), [], 'the real HOME is never written in a dry run');
     const pcts = run.events.filter((e) => e.t === 'progress').map((e) => e.pct);
     assert.ok(pcts.every((p, i) => i === 0 || p >= pcts[i - 1] - 0.01) && pcts.at(-1) === 100, 'one progress bar, never going backwards, ending at 100');
-    assert.match(run.out, /Would pull huihui_ai\/qwen3-abliterated:1\.7b/, 'the tools are only checked in a dry run');
+    assert.match(run.out, /huihui_ai\/qwen3-abliterated:1\.7b is unavailable/, 'the tools are only checked in a dry run');
     assert.match(run.out, /SearXNG: would: clone SearXNG/, 'SearXNG\'s installer ran in dry-run mode, under the app\'s own runtime');
-    assert.match(run.out, /Would fetch 2 confirmed corpora/, 'the knowledge bootstrap ran in dry-run mode');
+    assert.match(run.out, /Automatic corpus downloads disabled/, 'no knowledge bootstrap even in dry run');
     assert.equal(srv.seen.filter((s) => s.url.includes('.part')).length, r.manifest.parts.length, 'each part fetched once');
     const inspect = await runEngine(['--inspect', '--prefix', w.prefix, '--manifest', r.manifestFile], w.env);
     const { memGb, chip, freeGb, ...facts } = JSON.parse(inspect.out);
@@ -138,7 +142,7 @@ test('a part that does not match its sha256 fails the install: nothing is in pla
   try {
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], w.env);
     assert.equal(run.code, 1);
-    assert.match(run.failed.message, new RegExp(`Part ${bad.replace(/\./g, '\\.')} did not download or did not match its sha256, twice`));
+    assert.match(run.failed.message, new RegExp(`Part ${bad.replace(/\./g, '\\.')} failed to download .*sha256 did not match`));
     assert.equal(run.failed.nothingInstalled, true);
     assert.equal(existsSync(appIn(w)), false, 'no Kingmaker.app');
     assert.equal(existsSync(join(dataIn(w), 'install.json')), false, 'no install.json');
@@ -291,6 +295,7 @@ test('with a Kingmaker Release certificate pinned, an app signed by anything els
 
 test('an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment', opts, async () => {
   const r = await release(), m = r.manifest;
+  const why = (changes = {}, options = {}) => shipProblems({ ...m, ...changes }, { pkgVersion: m.version, enroll, ...options }).join("; ");
   const enroll = { url: 'https://updates.example.com', code: 'c0de' };
   assert.ok(!('packs' in m), 'the manifest carries no capability-pack table (the metered-doctrine rework)');
   assert.deepEqual(shipProblems(m, { pkgVersion: m.version, enroll }), [], 'a packless release-parts.mjs manifest of this version, with enrollment, ships');
@@ -305,8 +310,8 @@ test('an installer ships only when it can: the launcher, the macOS floor, this v
   const out = mkdtempSync(join(tmpdir(), 'km-ship-'));
   const b = spawnSync('/bin/sh', [new URL('../scripts/build-installer.sh', import.meta.url).pathname, '--manifest', r.manifestFile, '--out', out],
     { encoding: 'utf8', env: { ...process.env, KINGMAKER_ENROLL_URL: '', KINGMAKER_ENROLL_CODE: '' } });
-  assert.equal(b.status, 3, b.stdout + b.stderr);
-  assert.match(b.stderr, /never get an update/); assert.match(b.stderr, /no DMG was built/);
+  assert.equal(b.status, 2, b.stdout + b.stderr);
+  assert.match(b.stderr, /manifest detached signature missing or invalid/, 'fixture key must never be accepted as the production release key');
   assert.deepEqual(readdirSync(out), []);
 });
 
@@ -316,7 +321,7 @@ test('a tool that needs a newer macOS than this Mac is left out, said plainly, a
   // This Mac is older than the tool needs: the manifest asks for macOS 99.
   // A copy: the fixture release is shared by every test here.
   const m = JSON.parse(readFileSync(r.manifestFile, 'utf8')); m.brew[0].minMacos = '99.0';
-  const manifestFile = join(mkdtempSync(join(tmpdir(), 'km-newer-')), 'kingmaker-manifest.json'); writeFileSync(manifestFile, JSON.stringify(m));
+  const manifestFile = join(mkdtempSync(join(tmpdir(), 'km-newer-')), 'kingmaker-manifest.json'); writeFileSync(manifestFile, JSON.stringify(m)); signFixtureManifest(manifestFile);
   const installed = new Map(m.models.map((x) => [x.name, x.digest]));
   const ollama = (req, res) => {
     if (req.url === '/api/tags') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ models: [...installed].map(([name, digest]) => ({ name, digest })) })); }
@@ -339,57 +344,63 @@ test('a tool that needs a newer macOS than this Mac is left out, said plainly, a
   } finally { await srv.close(); }
 });
 
-test('with the tools live (fakes): missing models are pulled and must match their pinned digest; a missing formula is brewed', opts, async () => {
+test('with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable', opts, async () => {
   const r = await release();
   const installed = new Map([['huihui_ai/qwen3-abliterated:1.7b', 'a'.repeat(64)]]);
-  let serveDigest = (name) => r.manifest.models.find((m) => m.name === name)?.digest;
+  let pulls = 0;
   const ollama = (req, res) => {
     if (req.url === '/api/tags') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ models: [...installed].map(([name, digest]) => ({ name, digest })) })); }
-    if (req.url === '/api/pull') {
-      let body = '';
-      req.on('data', (d) => { body += d; });
-      req.on('end', () => {
-        const { model } = JSON.parse(body);
-        res.write(`${JSON.stringify({ status: 'pulling manifest' })}\n`);
-        res.write(`${JSON.stringify({ status: 'pulling abc', total: 100, completed: 50 })}\n`);
-        res.write(`${JSON.stringify({ status: 'pulling abc', total: 100, completed: 100 })}\n`);
-        installed.set(model, serveDigest(model));
-        res.end(`${JSON.stringify({ status: 'success' })}\n`);
-      });
-      return undefined;
-    }
-    res.statusCode = 404; return res.end();
+    if (req.url === '/api/pull') { pulls++; res.statusCode=500; return res.end('unexpected model download'); }
+    res.statusCode=404; return res.end();
   };
   const srv = await serveRelease(r.out, { ollama });
   try {
     const w = world();
     rmSync(join(w.root, 'bin', 'peekaboo'));
-    const env = { ...w.env, KINGMAKER_OLLAMA_URL: srv.url };
+    const env = { ...w.env, KINGMAKER_OLLAMA_URL: srv.url, KM_FAKE_BOOTSTRAP_CALLS:join(w.root,'bootstrap.calls') };
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--with-tools', '--base-url', srv.url, '--manifest', r.manifestFile], env);
     assert.equal(run.code, 0, run.out);
     assert.match(run.out, /huihui_ai\/qwen3-abliterated:1\.7b is here, digest matches the release's pin/);
-    assert.match(run.out, /Pulled huihui_ai\/qwen3-abliterated:0\.6b \(digest matches the pin\)/);
-    assert.ok(installed.has('huihui_ai/qwen2.5-coder-abliterate:1.5b') !== installed.has('huihui_ai/qwen2.5-coder-abliterate:7b'), 'exactly one coder, sized to this Mac');
+    assert.match(run.out, /No model weights downloaded/);
+    assert.equal(pulls, 0);
+    const inventory=JSON.parse(readFileSync(join(dataIn(w),'model-availability.json')));
+    assert.equal(inventory.downloadPolicy,'disabled');
+    assert.equal(inventory.availableCount,1);
+    assert.ok(inventory.models.some(m=>m.status==='missing'));
+    assert.deepEqual([...installed.keys()], ['huihui_ai/qwen3-abliterated:1.7b'], 'no additional weights installed');
     assert.match(readFileSync(join(w.root, 'brew.calls'), 'utf8'), /^brew install openclaw\/tap\/peekaboo$/m, 'the missing Hands of Horus came from Homebrew');
     assert.ok(isFile(join(w.prefix, 'home', 'Library', 'Application Support', 'solomon-desktop', 'services', 'searxng-native', 'commit.txt')), 'SearXNG set up');
-    assert.ok(isFile(join(dataIn(w), 'runtime', 'data', 'knowledge', 'sources', '.receipts', 'kaikki-multilingual.json')), 'the knowledge library moved into place');
-    // A model that changed upstream since the release was built is refused, and nothing lands.
+    assert.equal(existsSync(join(w.root,'bootstrap.calls')),false,'bootstrap never invoked');
+    assert.equal(existsSync(join(dataIn(w),'runtime','data','knowledge','sources')),false,'no corpus files created');
+    assert.equal(JSON.parse(readFileSync(join(dataIn(w),'knowledge-availability.json'))).presentCount,0);
+    // A local wrong digest is unavailable, never silently replaced or counted as usable.
     installed.clear();
-    serveDigest = () => 'f'.repeat(64);
+    installed.set('huihui_ai/qwen3-abliterated:1.7b','f'.repeat(64));
     const w2 = world();
     const drift = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w2.prefix, '--with-tools', '--base-url', srv.url, '--manifest', r.manifestFile], { ...w2.env, KINGMAKER_OLLAMA_URL: srv.url });
-    assert.equal(drift.code, 1);
-    assert.match(drift.failed.message, /changed upstream/);
-    assert.equal(existsSync(appIn(w2)), false);
-    // A corpus that fails to download: nothing lands, what came down is kept for the next press.
+    assert.equal(drift.code, 0, drift.out);
+    assert.equal(pulls,0);
+    const driftInventory=JSON.parse(readFileSync(join(dataIn(w2),'model-availability.json')));
+    assert.equal(driftInventory.availableCount,0);
+    assert.ok(driftInventory.models.some(m=>m.status==='digest-mismatch'));
+    assert.match(drift.out,/configure inference/);
+    // Existing corpus data and matching receipts remain in place; incomplete data is not invented.
     const w3 = world();
-    serveDigest = (name) => r.manifest.models.find((m) => m.name === name)?.digest;
-    const partial = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w3.prefix, '--with-tools', '--base-url', srv.url, '--manifest', r.manifestFile], { ...w3.env, KINGMAKER_OLLAMA_URL: srv.url, KM_FAKE_CORPUS_FAIL: 'kaikki-multilingual' });
-    assert.equal(partial.code, 1);
-    assert.match(partial.failed.message, /knowledge library is not complete/);
-    assert.equal(existsSync(appIn(w3)), false);
-    assert.ok(isFile(join(dataIn(w3), '.install-staging', 'knowledge', 'sources', '.receipts', 'spec-standards.json')), 'the corpus that did come down is kept in staging');
-    assert.equal(existsSync(join(dataIn(w3), 'runtime')), false, 'and nothing is in the live data folder');
+    const sources=join(dataIn(w3),'runtime','data','knowledge','sources');
+    mkdirSync(join(sources,'.receipts'),{recursive:true});
+    mkdirSync(join(sources,'software','spec-standards'),{recursive:true});
+    writeFileSync(join(sources,'software','spec-standards','data.txt'),'existing owner corpus');
+    writeFileSync(join(sources,'.receipts','spec-standards.json'),JSON.stringify({id:'spec-standards'}));
+    const reused = await runEngine(['--wake-word','Kingmaker','--prefix',w3.prefix,'--with-tools','--base-url',srv.url,'--manifest',r.manifestFile], {...w3.env,KINGMAKER_OLLAMA_URL:srv.url,KM_FAKE_BOOTSTRAP_CALLS:join(w3.root,'bootstrap.calls'),KM_FAKE_CORPUS_FAIL:'kaikki-multilingual'});
+    assert.equal(reused.code,0,reused.out);
+    assert.equal(existsSync(join(w3.root,'bootstrap.calls')),false);
+    assert.equal(readFileSync(join(sources,'software','spec-standards','data.txt'),'utf8'),'existing owner corpus');
+    const knowledge=JSON.parse(readFileSync(join(dataIn(w3),'knowledge-availability.json')));
+    assert.equal(knowledge.presentCount,1);
+    assert.equal(knowledge.contentVerification,'not-performed');
+    assert.ok(knowledge.corpora.some(c=>c.id==='kaikki-multilingual'&&c.status==='unavailable'));
+    assert.equal(pulls,0);
+
   } finally { await srv.close(); }
 });
 
@@ -436,7 +447,7 @@ test('the Ronin Launcher installs beside Kingmaker (required): placed after veri
   try {
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w2.prefix, '--base-url', bad.url, '--manifest', r.manifestFile], w2.env);
     assert.equal(run.code, 1);
-    assert.match(run.failed.message, /Ronin Launcher did not download or did not match its sha256/);
+    assert.match(run.failed.message, /External injection refused for Ronin Launcher:.*sha256 did not match/);
     assert.equal(existsSync(appIn(w2)), false, 'no Kingmaker.app either: it is a required part');
     assert.equal(existsSync(join(w2.prefix, 'Applications', 'Ronin Launcher.app')), false);
   } finally { await bad.close(); }
@@ -445,29 +456,13 @@ test('the Ronin Launcher installs beside Kingmaker (required): placed after veri
   assert.throws(() => buildManifest({ ...withoutPin, app: { bundleId: r.manifest.app.bundleId }, archive: { name: r.manifest.app.archive, size: r.manifest.app.size, sha256: r.manifest.app.sha256 } }), /Ronin Launcher is a required part/);
 });
 
-test('Kingmaker installs undocked when the owner asks; a Mac App Store launcher already here is left alone', opts, async () => {
+test('the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher', opts, async () => {
   const r = await release();
-  // Undocked: nothing about the launcher is fetched — not even from a server whose launcher zip is corrupt — and
-  // nothing is placed. Kingmaker itself installs whole.
-  const bad = await serveRelease(r.out, { corrupt: { [r.manifest.launcher.archive]: true } });
-  const w = world();
-  try {
-    const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', bad.url, '--manifest', r.manifestFile, '--without-launcher'], w.env);
-    assert.equal(run.code, 0, run.out);
-    assert.ok(existsSync(appIn(w)), 'Kingmaker.app is installed');
-    assert.equal(existsSync(join(w.prefix, 'Applications', 'Ronin Launcher.app')), false, 'no launcher was placed');
-    assert.match(run.out, /Installing Kingmaker undocked/);
-    assert.equal(readFileSync(join(dataIn(w), 'launcher-choice'), 'utf8').trim(), 'without', 'the choice is written down for later updates');
-  } finally { await bad.close(); }
-  // The environment switch is the same choice.
   const ok = await serveRelease(r.out);
-  const w2 = world();
-  try {
-    const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w2.prefix, '--base-url', ok.url, '--manifest', r.manifestFile], { ...w2.env, KINGMAKER_WITHOUT_LAUNCHER: '1' });
-    assert.equal(run.code, 0, run.out);
-    assert.equal(existsSync(join(w2.prefix, 'Applications', 'Ronin Launcher.app')), false);
-  } finally { /* ok is reused below */ }
-  // A Mac App Store copy already in Applications: the release's launcher is still verified, but not placed over it.
+  const w = world();
+  const refused = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', ok.url, '--manifest', r.manifestFile, '--without-launcher'], w.env);
+  assert.equal(refused.code, 2);
+  assert.equal(existsSync(appIn(w)), false);
   const w3 = world();
   try {
     const mas = join(w3.prefix, 'Applications', 'Ronin Launcher.app');
@@ -502,4 +497,32 @@ test('Tailscale is pinned from its own stable index, its package hashed and chec
   const pin = await tailscalePin({ fetcher: host(good), base: 'https://pkgs.example/stable' });
   assert.deepEqual(pin, { version: '1.104.1', name: 'Tailscale-1.104.1-macos.pkg', url: 'https://pkgs.example/stable/Tailscale-1.104.1-macos.pkg', sha256: good, size: pkg.length });
   await assert.rejects(tailscalePin({ fetcher: host('0'.repeat(64)), base: 'https://pkgs.example/stable' }), /does not match/);
+});
+
+
+test('fixture engine still rejects unsigned and tampered manifests before downloading', opts, async () => {
+  const r = await release();
+  for (const kind of ['unsigned', 'tampered']) {
+    const w = world();
+    const file = join(w.root, 'kingmaker-manifest.json');
+    writeFileSync(file, readFileSync(r.manifestFile));
+    if (kind === 'tampered') {
+      signFixtureManifest(file);
+      writeFileSync(file, readFileSync(file, 'utf8') + ' ');
+    }
+    const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--manifest', file], w.env);
+    assert.equal(run.code, 1);
+    assert.match(run.failed.message, kind === 'unsigned' ? /not signed/ : /signature does NOT match/);
+    assert.equal(existsSync(appIn(w)), false);
+  }
+});
+
+// Installer code cannot silently regress into weight downloads behind --with-tools.
+test('installer contains no model pull route and documents inventory-only inference', () => {
+  const script=readFileSync(new URL('../installer/engine.sh',import.meta.url),'utf8');
+  assert.doesNotMatch(script,/\/api\/pull/);
+  assert.match(script,/downloadPolicy.*disabled/);
+  assert.match(script,/weight streaming is not verified/);
+  assert.doesNotMatch(script,/\"\$NODE_BIN\" \"\$KNOW_SCRIPT\"/);
+  assert.doesNotMatch(script,/NEED=.*knowledge.totalMB/);
 });

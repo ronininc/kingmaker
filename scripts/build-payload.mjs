@@ -6,11 +6,12 @@
 //
 //   node scripts/build-payload.mjs [--out <dir>]          → <dir>/kingmaker-payload.tar (+ .sha256), default dist/payload
 //
+// macOS resolver builds supply the admitted inputs via KINGMAKER_RESOLVER_PAYLOAD_INPUTS.
 // Before it says done it unpacks its own tar into a scratch folder, checks every file against the list, and runs the
 // unpacked `kingmaker version`: a payload that doesn't start is never handed on.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,11 +20,28 @@ import { buildManifest, checkPayload, PAYLOAD_FILE, PAYLOAD_PARTS, payloadFiles,
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PAYLOAD_TAR = 'kingmaker-payload.tar';
 
-export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload') } = {}) {
-  const files = payloadFiles(root);
+export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
+  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS } = {}) {
+  const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
+  if (resolverInputs) {
+    const lock = JSON.parse(readFileSync(join(ROOT, 'scripts/macos-resolver-payload-lock.json'), 'utf8'));
+    for (const [file, expected] of Object.entries(lock)) {
+      const input = join(resolverInputs, file);
+      const actual = createHash('sha256').update(readFileSync(input)).digest('hex');
+      if (actual !== expected) throw new Error(`resolver payload input hash mismatch: ${file}`);
+      sources.set(file, input);
+    }
+    const daemon = 'native/mesh-sentinel/daemon.mjs';
+    sources.set(daemon, join(root, daemon));
+  }
+  const files = [...sources.keys()].sort();
   rmSync(out, { recursive: true, force: true });
   const stage = join(out, 'stage', 'sol-ghost');
-  for (const f of files) { mkdirSync(dirname(join(stage, f)), { recursive: true }); cpSync(join(root, f), join(stage, f), { preserveTimestamps: true, verbatimSymlinks: true }); }
+  for (const f of files) { mkdirSync(dirname(join(stage, f)), { recursive: true }); cpSync(sources.get(f), join(stage, f), { preserveTimestamps: true, verbatimSymlinks: true });
+    // Staging explicitly requires executable entry points. Git can preserve a
+    // shebang file as0644, so normalize only the private output copy.
+    const target=join(stage,f);if(f==='bin/kingmaker'||readFileSync(target).subarray(0,2).toString()==='#!')chmodSync(target,0o755);
+  }
   writeFileSync(join(stage, PAYLOAD_FILE), buildManifest(stage, { files }));
   const tar = join(out, PAYLOAD_TAR);
   execFileSync('tar', ['-cf', tar, '-C', join(out, 'stage'), 'sol-ghost'], { env: { ...process.env, COPYFILE_DISABLE: '1' } });

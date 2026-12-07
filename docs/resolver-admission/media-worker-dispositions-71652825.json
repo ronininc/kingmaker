@@ -1,0 +1,482 @@
+{
+  "workerSha256": "71652825b16f81ed299cf8ad11dad780d90638be1c63f43608610d31422870fe",
+  "scanReceiptSha256": "b2f75532df5ac59a5d3e1414d46ec909a17e060f2b5e82f466bde9785f46b57f",
+  "entries": [
+    {
+      "index": 0,
+      "rule": "dangerous-import",
+      "location": "import: accept",
+      "basis": "rebuild-d75d8e0d347066a38a2c3bdbd5f11ec01ce3b3e7706202b64899ccdd035776ce.scan.json: same browser-engine import inventory; feature graph excludes CDP and MCP HTTP and the signed entry point runs stdio MCP with an explicit governed proxy.",
+      "disposition": "Bound browser-engine capability inventory; no additional listening mode."
+    },
+    {
+      "index": 1,
+      "rule": "dangerous-import",
+      "location": "import: bind",
+      "basis": "rebuild-d75d8e0d347066a38a2c3bdbd5f11ec01ce3b3e7706202b64899ccdd035776ce.scan.json: same browser-engine import inventory; feature graph excludes CDP and MCP HTTP and the signed entry point runs stdio MCP with an explicit governed proxy.",
+      "disposition": "Bound browser-engine capability inventory; no additional listening mode."
+    },
+    {
+      "index": 2,
+      "rule": "dangerous-import",
+      "location": "import: connect",
+      "basis": "rebuild-d75d8e0d347066a38a2c3bdbd5f11ec01ce3b3e7706202b64899ccdd035776ce.scan.json: same browser-engine import inventory; feature graph excludes CDP and MCP HTTP and the signed entry point runs stdio MCP with an explicit governed proxy.",
+      "disposition": "Bound browser-engine capability inventory; no additional listening mode."
+    },
+    {
+      "index": 3,
+      "rule": "dangerous-import",
+      "location": "import: socket",
+      "basis": "rebuild-d75d8e0d347066a38a2c3bdbd5f11ec01ce3b3e7706202b64899ccdd035776ce.scan.json: same browser-engine import inventory; feature graph excludes CDP and MCP HTTP and the signed entry point runs stdio MCP with an explicit governed proxy.",
+      "disposition": "Bound browser-engine capability inventory; no additional listening mode."
+    },
+    {
+      "index": 4,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcat @ 101731ff4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_7713BreakIterator12makeInstanceERKNS_6LocaleEiR10UErrorCode and sink strcat; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 5,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcat @ 101732150",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_7713BreakIterator12makeInstanceERKNS_6LocaleEiR10UErrorCode and sink strcat; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 6,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 10174676c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 7,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017467a4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 8,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017467b0",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 9,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017467bc",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 10,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 101746664",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 11,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017466a4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 12,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017466b0",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 13,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017466bc",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 14,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a157c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 15,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a16a8",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 16,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 10179f34c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 17,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 10179f36c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 18,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a2e68",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 19,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a2e78",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 20,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a2f50",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 21,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a2f60",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 22,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017630d4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _uprv_getDefaultLocaleID_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 23,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcat @ 101763218",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _uprv_getDefaultLocaleID_77 and sink strcat; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 24,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 101787ac8",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __Z25ulocimp_forLanguageTag_77PKciRN6icu_778ByteSinkEPiR10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 25,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 10179f224",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _ures_copyResb_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 26,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 10179f234",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _ures_copyResb_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 27,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a3c20",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 28,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a3ce4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 29,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a3f28",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 30,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a4298",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 31,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a44d8",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL10init_entryPKcS0_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 32,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a3354",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 33,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a335c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 34,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a33ec",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 35,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 1017a3448",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 36,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 101737138",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _T_CString_integerToString_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 37,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 101762c90",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _u_setDataDirectory_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 38,
+      "rule": "sink-reachability",
+      "location": "FUN_100a6a3c8 -> strcpy @ 101779940",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL19udata_cacheDataItemPKcP11UDataMemoryP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 39,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcat @ 101731ff4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_7713BreakIterator12makeInstanceERKNS_6LocaleEiR10UErrorCode and sink strcat; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 40,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcat @ 101732150",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_7713BreakIterator12makeInstanceERKNS_6LocaleEiR10UErrorCode and sink strcat; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 41,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 10174676c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 42,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017467a4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 43,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017467b0",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 44,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017467bc",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSEOS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 45,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 101746664",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 46,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017466a4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 47,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017466b0",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 48,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017466bc",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN6icu_776LocaleaSERKS0_ and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 49,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a157c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 50,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a16a8",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17ures_openWithTypeP15UResourceBundlePKcS2_12UResOpenTypeP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 51,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 10179f34c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 52,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 10179f36c",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL18ures_appendResPathP15UResourceBundlePKciP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 53,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a2e68",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 54,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a2e78",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 55,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a2f50",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 56,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a2f60",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_116init_resb_resultEP18UResourceDataEntryjPKciS1_S3_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 57,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017630d4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _uprv_getDefaultLocaleID_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 58,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcat @ 101763218",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _uprv_getDefaultLocaleID_77 and sink strcat; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 59,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 101787ac8",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __Z25ulocimp_forLanguageTag_77PKciRN6icu_778ByteSinkEPiR10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 60,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 10179f224",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _ures_copyResb_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 61,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 10179f234",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function _ures_copyResb_77 and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 62,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a3c20",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 63,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a3ce4",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 64,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a3f28",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 65,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a4298",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL17findFirstExistingPKcPcS0_12UResOpenTypePaS3_S3_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 66,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a44d8",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZL10init_entryPKcS0_P10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    },
+    {
+      "index": 67,
+      "rule": "sink-reachability",
+      "location": "FUN_100a49658 -> strcpy @ 1017a3354",
+      "basis": "jit-worker-35-sink-disposition.json: link-map function __ZN12_GLOBAL__N_130getAliasTargetAsResourceBundleERK12ResourceDatajPKciP18UResourceDataEntryS4_iP15UResourceBundleP10UErrorCode and sink strcpy; signed __text matches attribution relink; same V8 tree carries c993c30.",
+      "disposition": "Prior ICU function and sink disposition applies; currency bounds fix retained."
+    }
+  ]
+}

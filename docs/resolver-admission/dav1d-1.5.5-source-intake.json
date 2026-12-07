@@ -1,0 +1,10 @@
+{
+  "version": "1.5.5",
+  "source": "https://download.videolan.org/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz",
+  "sourceSha256": "ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e",
+  "architecture": "aarch64-apple-darwin",
+  "license": "BSD-2-Clause",
+  "buildDylib": "/Users/robbiebrown/Documents/Codex/2026-11-15/kingmaker-451-fixes/recovery-4.6.0/build-scratch/dav1d-intake.Zty1ig/install/lib/libdav1d.7.dylib",
+  "buildDylibSha256": "72f1719a9e38166e8f287462cf33d877207f42345a6f37f7200cabdd4fc22d3a",
+  "status": "built-pending-worker-integration-and-intake-scan"
+}

@@ -1,16 +1,33 @@
 // Test fixtures for the installer: a tiny ad-hoc-signed Kingmaker.app (with stand-ins for the bundled corpus and
 // SearXNG installers and for Electron-as-Node), a release built from it by the real scripts/release-parts.mjs, a local
 // HTTP server for the parts (Range-aware, with fault switches), and a runner for installer/engine.sh.
+import { after } from 'node:test';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync, copyFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-export const ENGINE = join(ROOT, 'installer', 'engine.sh');
+import { generateReleaseKeypair, signManifestBytes } from '../../lib/release-signing.mjs';
+import { verifyStagedRelease } from '../../scripts/release-gate.mjs';
+const fixtureKeys = generateReleaseKeypair();
+const ownedFixtureDirs = new Set();
+after(() => { for (const dir of ownedFixtureDirs) rmSync(dir, { recursive: true, force: true }); });
+const fixtureEngineDir = mkdtempSync(join(tmpdir(), 'km-fixture-engine-'));
+ownedFixtureDirs.add(fixtureEngineDir);
+copyFileSync(join(ROOT, 'installer', 'engine.sh'), join(fixtureEngineDir, 'engine.sh'));
+chmodSync(join(fixtureEngineDir, 'engine.sh'), 0o755);
+writeFileSync(join(fixtureEngineDir, 'kingmaker-release-public.pem'), fixtureKeys.publicKeyPem);
+export const ENGINE = join(fixtureEngineDir, 'engine.sh');
+
+/** Sign only a manifest intentionally authored by this test, never in runEngine. */
+export function signFixtureManifest(file) {
+  writeFileSync(`${file}.sig`, signManifestBytes(readFileSync(file), fixtureKeys.privateKeyPem));
+}
+
 
 const CORPUS = `// stand-in for the engine's bootstrap-corpus script (same contract: TIER1, receipts, --dry-run)
 import { mkdirSync, writeFileSync, realpathSync } from 'node:fs';
@@ -23,6 +40,7 @@ export const TIER1 = [
 ];
 const direct = (() => { try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; } })();
 if (direct) {
+  if(process.env.KM_FAKE_BOOTSTRAP_CALLS)writeFileSync(process.env.KM_FAKE_BOOTSTRAP_CALLS,'called');
   const dir = process.env.SOLOMON_CORPUS_DIR;
   for (const e of TIER1.filter((x) => x.confirmed)) {
     console.log('  ▸ ' + e.id + ' [' + e.field + ']');
@@ -53,6 +71,8 @@ export function makeFixtureApp(parent, { version = '0.2.0', padBytes = 300_000, 
   const c = join(app, 'Contents');
   mkdirSync(join(c, 'MacOS'), { recursive: true });
   mkdirSync(join(c, 'Resources', 'kingmaker-runtime', 'scripts'), { recursive: true });
+  mkdirSync(join(c, 'Resources', 'kingmaker-runtime', 'app', 'dist'), { recursive: true });
+  writeFileSync(join(c, 'Resources', 'kingmaker-runtime', 'app', 'dist', 'index.html'), '<!doctype html><title>Fixture frontend</title>');
   // Stand-ins for every runtime a release requires (release-parts REQUIRED_RUNTIMES); the release refuses an app without them.
   for (const r of ['voice-runtime', 'guardrails-runtime', 'guardrails-config', 'agent-runtime', 'knowledge-runtime', 'playwright-browsers', 'chrome-connector', 'sol-ghost', 'app.asar']) {
     mkdirSync(join(c, 'Resources', r), { recursive: true });
@@ -121,7 +141,7 @@ export function makeFixtureLauncher(parent) {
   const z = spawnSync('ditto', ['-c', '-k', '--keepParent', app, zip], { encoding: 'utf8' });
   if (z.status !== 0) throw new Error(`zip the fixture launcher: ${z.stderr}`);
   const bytes = readFileSync(zip);
-  const pin = { name: 'Ronin Launcher.app', bundleId: 'org.ronininc.launcher', version: '0.1.0', archive: basename(zip), format: 'zip', url: null, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), required: true };
+  const pin = { sourceRepo: 'ronininc/Kingmaker', sourceCommit: 'a'.repeat(40), name: 'Ronin Launcher.app', bundleId: 'org.ronininc.launcher', version: '0.1.0', archive: basename(zip), format: 'zip', url: null, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), required: true };
   const pinFile = join(parent, 'ronin-launcher-pin.json');
   writeFileSync(pinFile, JSON.stringify(pin, null, 2));
   return pinFile;
@@ -129,6 +149,7 @@ export function makeFixtureLauncher(parent) {
 
 export async function buildFixtureRelease({ partSize = 100_000, padBytes = 300_000, models = FIXTURE_MODELS, pins = null } = {}) {
   const work = mkdtempSync(join(tmpdir(), 'km-release-'));
+  ownedFixtureDirs.add(work);
   const app = makeFixtureApp(join(work, 'build'), { padBytes });
   const out = join(work, 'release');
   const pinsFile = join(work, 'pins.json');
@@ -137,9 +158,17 @@ export async function buildFixtureRelease({ partSize = 100_000, padBytes = 300_0
   const launcherPin = makeFixtureLauncher(join(work, 'launcher'));
   const lines = [];
   const { main } = await import('../../scripts/release-parts.mjs');
-  const code = await main({ argv: ['--app', app, '--out', out, '--part-size', String(partSize), '--offline', '--pins', pinsFile, '--level', '1', '--launcher', launcherPin], env: { ...process.env, KINGMAKER_ALLOW_ADHOC: '1' }, out: (l) => lines.push(l), offlineDigests: async () => models });
+  const code = await main({ argv: ['--tree-repo', 'ronininc/Kingmaker', '--tree-commit', 'a'.repeat(40), '--app', app, '--out', out, '--part-size', String(partSize), '--offline', '--pins', pinsFile, '--level', '1', '--launcher', launcherPin], env: { ...process.env, KINGMAKER_ALLOW_ADHOC: '1' }, out: (l) => lines.push(l), offlineDigests: async () => models,
+    // Fixture-only dependency injection: real part hashes/tree/provenance checks;
+    // synthetic certificate probe. No production env/CLI can select this probe.
+    stagedVerifier: (args) => verifyStagedRelease({ ...args, pin: 'A'.repeat(40), probe: {
+      strictOk: true, pinVerified: true, verifiedPin: 'A'.repeat(40), detailsText: 'Authority=Fixture Certificate\nIdentifier=com.ronininc.solghost\nflags=0x10000(runtime)',
+      requirementText: 'designated => certificate leaf = H"' + 'A'.repeat(40) + '"',
+    } }),
+  });
   if (code !== 0) throw new Error(`release-parts exited ${code}:\n${lines.join('\n')}`);
   const manifest = JSON.parse(readFileSync(join(out, 'kingmaker-manifest.json'), 'utf8'));
+  writeFileSync(join(out, 'kingmaker-manifest.json.sig'), signManifestBytes(readFileSync(join(out, 'kingmaker-manifest.json')), fixtureKeys.privateKeyPem));
   return { work, app, out, manifest, lines, manifestFile: join(out, 'kingmaker-manifest.json') };
 }
 

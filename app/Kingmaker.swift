@@ -26,6 +26,7 @@
 // click-through, never focused, gone after a few seconds or when it sleeps; nothing is recorded.
 
 import AppKit
+import Security
 import ApplicationServices
 import ImageIO
 import QuartzCore
@@ -34,11 +35,54 @@ import Darwin
 import Carbon.HIToolbox
 import Contacts
 import AVFoundation
+import AVKit
+import PDFKit
+import WebKit
+import CryptoKit
+
+final class CreationVideoController: NSViewController {
+  override func viewDidDisappear() {
+    super.viewDidDisappear()
+    (view as? AVPlayerView)?.player?.pause()
+  }
+}
+// Native creation links never execute arbitrary files or load remote resources.
+struct CreationArtifact {
+  let url: URL
+  let root: URL
+  let sha256: String
+  let bytes: Int
+  let kind: String
+  func verifiedURL() -> URL? {
+    guard url.isFileURL, url.host == nil || url.host == "" || url.host == "localhost",
+          bytes > 0, bytes <= 256 * 1024 * 1024,
+          sha256.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else { return nil }
+    let base = root.standardizedFileURL.resolvingSymlinksInPath()
+    let file = url.standardizedFileURL.resolvingSymlinksInPath()
+    guard file.path.hasPrefix(base.path + "/"), file.path != base.path,
+          let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+          values.isRegularFile == true, values.fileSize == bytes,
+          let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+    defer { try? handle.close() }
+    var hash = SHA256()
+    do {
+      var count = 0
+      while let chunk = try handle.read(upToCount: 1024 * 1024), !chunk.isEmpty {
+        count += chunk.count
+        guard count <= bytes else { return nil }
+        hash.update(data: chunk)
+      }
+      guard count == bytes, hash.finalize().map({ String(format: "%02x", $0) }).joined() == sha256 else { return nil }
+      return file
+    } catch { return nil }
+  }
+}
+
 
 // UI-only state/geometry: no engine, approvals, or routing decisions.
 func barActivityText(_ state: String, busy: Bool) -> String {
   if state == "thinking" && !busy { return "" }
-  return ["thinking": "Working…", "speaking": "Speaking…", "hearing": "Listening…", "waiting": "Waiting for your word", "down": "Not running", "starting": "Starting…"][state] ?? ""
+  return ["thinking": "Time estimate unavailable · no step count", "speaking": "Speaking…", "hearing": "Listening…", "waiting": "Waiting for your word", "down": "Not running", "starting": "Starting…"][state] ?? ""
 }
 func approvalViewportFrame(composer: NSRect, bounds: NSRect, document: NSSize) -> NSRect {
   let y = composer.maxY + 12
@@ -303,6 +347,48 @@ final class DropBackdrop: NSVisualEffectView {
   }
 }
 
+/// Web URL drops are handled by the owner pane rather than by the page.
+private final class WatchDropWebView: WKWebView {
+  var onWatchDrop: (String) -> Bool = { _ in false }
+
+  var onWatchDropEvent: (String) -> Void = { _ in }
+
+  private func droppedWatchURL(_ board: NSPasteboard) -> String? {
+    guard let urls = board.readObjects(forClasses: [NSURL.self], options: nil) as? [URL],
+          urls.count == 1, let url = urls.first else { return nil }
+    guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          parts.scheme == "https", parts.host == "www.youtube.com", parts.path == "/watch",
+          parts.user == nil, parts.password == nil, parts.port == nil, parts.fragment == nil,
+          let query = parts.queryItems, query.allSatisfy({ ["v", "pp"].contains($0.name) }) else { return nil }
+    let ids = query.filter { $0.name == "v" }.compactMap(\.value)
+    guard query.filter({ $0.name == "v" }).count == 1, let id = ids.first,
+          id.range(of: #"^[A-Za-z0-9_-]{11}$"#, options: .regularExpression) != nil else { return nil }
+    return "https://www.youtube.com/watch?v=" + id
+  }
+
+  override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+    let accepted = droppedWatchURL(sender.draggingPasteboard) != nil
+    onWatchDropEvent(accepted ? "drag-enter accepted URL type" : "drag-enter declined URL type")
+    return accepted ? .copy : super.draggingEntered(sender)
+  }
+
+  override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+    let handled = acceptWatchDrop(sender.draggingPasteboard)
+    return handled ?? super.performDragOperation(sender)
+  }
+
+  fileprivate func acceptWatchDrop(_ board: NSPasteboard) -> Bool? {
+    onWatchDropEvent("drop entry invoked")
+    guard let source = droppedWatchURL(board) else {
+      onWatchDropEvent("drop rejected during URL canonicalization")
+      return nil
+    }
+    let handled = onWatchDrop(source)
+    onWatchDropEvent(handled ? "compact watch started" : "compact watch refused")
+    return handled
+  }
+}
+
 /// What a paste or a drop carries, as files the bar can attach: copied files (Finder: documents, images, video, audio)
 /// as they are; an image, video or audio clip copied as data (a screenshot to the clipboard, Copy Image in Chrome) is
 /// saved first, 0600, in ~/Library/Application Support/sol-ghost/pasted. Plain text is left to the text box.
@@ -341,6 +427,7 @@ enum PastedMedia {
 
 /// A list that reads top-down (the sidebar's chats).
 final class FlippedView: NSView { override var isFlipped: Bool { true } }
+final class ChatRowButton: NSButton {}
 
 // ── THE SETUP SCREEN (lib/flow.mjs: @@ghost flow) ─────────────────────────────────────────────────────────────────────
 // The owner's words at the top, one card per step under them with its caption, and a line from the words to each card.
@@ -476,6 +563,22 @@ final class FlowView: NSView {
 /// A chat in the sidebar. `pinned` and `project` are optional so chats.json files written before them still load.
 struct BarChat: Codable { var id: String; var title: String; var at: Double; var lines: [[String]]; var pinned: Bool? = nil; var project: String? = nil }
 
+struct ChatArtifact: Codable {
+  let name: String
+  let ext: String
+  let kind: String
+  static func kindFor(_ ext: String) -> String {
+    switch ext {
+    case "mp4", "mov", "m4v": return "Video"
+    case "png", "jpg", "jpeg", "webp", "heic": return "Image"
+    case "mp3", "wav", "m4a", "aiff": return "Audio"
+    case "zip": return "ZIP"
+    case "md", "txt", "pdf", "json", "csv", "docx": return "Document"
+    default: return "File"
+    }
+  }
+}
+
 final class KeyPanel: NSPanel {
   /// ⌘V goes here first: true when it attached what was copied (files, an image, video, audio).
   var onPaste: () -> Bool = { false }
@@ -503,12 +606,23 @@ final class KeyPanel: NSPanel {
   override var canBecomeMain: Bool { kingmakerWindowMode() != "bar" }
 }
 
-final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTextViewDelegate {
+private final class WindowDragLabel: NSTextField {
+  override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
+}
+private final class OutputDivider: NSView {
+  override var mouseDownCanMoveWindow: Bool { false }
+  var onDrag: (CGFloat) -> Void = { _ in }
+  override func resetCursorRects() { addCursorRect(bounds, cursor: .resizeLeftRight) }
+  override func mouseDown(with event: NSEvent) {}
+  override func mouseDragged(with event: NSEvent) { onDrag(event.deltaX) }
+}
+
+final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTextViewDelegate, WKNavigationDelegate {
   struct Pick { let kind: String; let title: String; let detail: String; let value: String; var path: String? = nil }
   static let width: CGFloat = 680
   // Resizable from any edge or corner, from a small corner bar up to the whole screen; the size and place the owner picks are kept.
   let panel = KeyPanel(contentRect: NSRect(x: 0, y: 0, width: KingmakerBar.width, height: 120), styleMask: kingmakerWindowMode() == "bar" ? [.borderless, .nonactivatingPanel, .resizable] : [.borderless, .resizable], backing: .buffered, defer: false)
-  static let minSize = NSSize(width: 420, height: 170)
+  static let minSize = NSSize(width: 690, height: 410)
   private let backdrop = DropBackdrop(frame: .zero)
   private let composer = NSView()
   private let scroll = NSScrollView()
@@ -520,7 +634,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let modelPopup = NSPopUpButton(frame: .zero, pullsDown: false)
   private let statusLabel = NSTextField(labelWithString: "")
   private let blackFill = NSView()                      // the Black look: a solid black sheet under everything
-  private let titleLabel = NSTextField(labelWithString: "Kingmaker")
+  private let titleLabel = WindowDragLabel(labelWithString: "Kingmaker")
   private let gear = NSButton()
   /// The first-run tour while it shows (lib/first-run.mjs, @@ghost tour).
   private var tourCtl: TourController?
@@ -544,7 +658,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   static let customizeMinWidth: CGFloat = 900
   private let minimize = NSButton()
   private let fill = NSButton()                     // fill the screen / back to the size before
-  private var sized: NSSize? = KingmakerBar.d.string(forKey: "km.size").flatMap { KingmakerBar.size($0) }   // nil: the bar fits its talk
+  private var sized: NSSize?
+  private var restoredLaunchFrame = false
   private var beforeFill: NSRect?
   private var beforeSized: NSSize?
   // THE SIDEBAR: New chat, New project, then Pinned, each project with its chats, then Recent (newest first). The chats are
@@ -556,7 +671,56 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let sideTabs = NSSegmentedControl(), selectToggle = NSButton()
   private var sideTab = min(3, max(0, KingmakerBar.d.integer(forKey: "km.sideTab")))
   private var artifacts: [[String: Any]] = []
+  private var creationLinks: [String: CreationArtifact] = [:]
+  private var creationNodes: [String: String] = [:]
+  private var creationPopover: NSPopover?
+  private let outputPane = NSView()
+  private let proportionsButton = NSButton(title: "Proportions", target: nil, action: nil)
+  private var proportionsPopover: NSPopover?
+  private var navigationWidth = KingmakerBar.d.object(forKey: "km.navigationWidth") == nil ? KingmakerBar.sideW : max(170, KingmakerBar.d.double(forKey: "km.navigationWidth"))
+  private let outputDivider = OutputDivider()
+  private let outputSideButton = NSButton(title: "Move left", target: nil, action: nil)
+  private var outputOnLeft = KingmakerBar.d.bool(forKey: "km.outputLeft")
+  private var outputWidth = max(270, KingmakerBar.d.double(forKey: "km.outputWidth"))
+  private var browserStoreIds: [UUID] = []
+  private var browserTasks: [String: Task<Void, Never>] = [:]
+  private var restoredBrowserWindows = false
+  private let browserToggle = NSButton(title: "K browser", target: nil, action: nil)
+  private let outputToggle = NSButton(title: "Hide output", target: nil, action: nil)
+  private let browserAddress = NSTextField()
+  private let browserStatus = NSTextField(labelWithString: "")
+  private let browserTabs = NSPopUpButton(frame: .zero, pullsDown: false)
+  private let addBrowserTab = NSButton(title: "+", target: nil, action: nil)
+  private let closeBrowserTab = NSButton(title: "×", target: nil, action: nil)
+  private var browserViews: [WKWebView] = []
+  private var browserSelection = 0
+  private var browserView: WKWebView? {
+    browserViews.indices.contains(browserSelection) ? browserViews[browserSelection] : nil
+  }
+  private var browserShown = KingmakerBar.d.object(forKey: "km.browserShown") as? Bool ?? true
+  private var outputCollapsed = false
+  private let outputHeading = NSTextField(labelWithString: "Output")
+  private let outputName = NSTextField(labelWithString: "Select a deliverable in chat")
+  private let outputHost = NSView()
+  private let outputEngine = NSTextField(labelWithString: "Engine: Open JEV routing")
+  private let outputDownload = NSButton(title: "Save", target: nil, action: nil)
+  private let outputExpand = NSButton(title: "Expand", target: nil, action: nil)
+  private let outputKinds = [("Document", "doc.text"), ("Image", "photo"), ("Video", "video"), ("Data", "tablecells"), ("Design", "square.and.pencil"), ("Audio", "waveform")]
+  private var outputButtons: [NSButton] = []
+  private var nextOutput: String?
+  private var outputHandle: String?
+  private var outputExpanded = false
+  private var compactWatch: URL?
+  private var pendingAttachmentHandles: [String] = []
+  private let attachmentStrip = NSStackView()
+  private var chatPlayer: AVPlayerView?
+  private var lastVideoHandles: [String] = []
+  private var creationPlayer: AVPlayer?
+  private var creationPreviewGeneration = UUID()
+
   private var selecting = false
+  private var chatDragOrigin: NSPoint?
+  private let chatDragBand = CALayer()
   private var marked = Set<String>()                // chat ids, "project:<name>", artifact paths, connector ids
   private let selectBar = NSView(), selectCount = NSTextField(labelWithString: ""), selectDelete = NSButton(), selectMove = NSButton(), selectPin = NSButton()
   private var skillPanel: NSPanel?
@@ -592,7 +756,17 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private var picks: [Pick] = []
   private var selected = -1
   private var searchWork: DispatchWorkItem?
-  private var queued: [String] = []
+  private struct QueuedRequest {
+    let id: String
+    let line: String
+    let identity: Data
+    let label: String
+    let outputKind: String?
+    let engine: String
+  }
+  private var queued: [QueuedRequest] = []
+  private var runningRequest: QueuedRequest?
+  private var statusNotice = ""
   private var transportReady = true
   private var activeRequestId: String?
   private var requestChats: [String: String] = [:]
@@ -610,6 +784,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private var crmSkillsOn: Bool { KingmakerBar.d.string(forKey: "km.crmSkills") == "on" }
   // CONNECTORS (lib/connectors.mjs): what Kingmaker can use besides its own tools, each inspected by REA first.
   private var connectors: [[String: Any]] = []
+  private var fleetSkills: [[String: Any]] = []
+  private var fleetSkillsProblem: String?
   private var connectorsPanel: NSPanel?
   private var connectorsView: NSView?
   private let connKind = NSPopUpButton(frame: .zero, pullsDown: false), connName = NSTextField(), connTarget = NSTextField()
@@ -617,6 +793,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let connList = NSStackView()
   private var hasLog = false
   var onTurn: (String) -> Void = { _ in }       // base64 JSON for `typed-turn`
+  var onCompactLearning: (String) -> Bool = { _ in false }
   var onCommand: (String) -> Void = { _ in }    // a raw control line: voice-out on|off, power on|off, stop
   var onWake: () -> Void = {}
 
@@ -630,7 +807,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     let asWindow = kingmakerWindowMode() != "bar"
     panel.level = asWindow ? .normal : .floating; panel.hidesOnDeactivate = false; panel.isReleasedWhenClosed = false
     panel.collectionBehavior = asWindow ? [.fullScreenPrimary] : [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]   // window: one Space + Cmd-Tab; bar: floats on all Spaces
-    panel.isMovableByWindowBackground = true
+    panel.isMovableByWindowBackground = false
     panel.minSize = KingmakerBar.minSize
     panel.delegate = self
     // One rounded glass sheet, like the current macOS panels (Spotlight, the Claude composer).
@@ -665,7 +842,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       b.target = self; b.action = action; b.toolTip = label; b.setAccessibilityLabel(label)
     }
     symbol(plus, "plus", "Choose a folder or attach a file", #selector(plusMenu(_:)), size: 16)
-    symbol(stop, "stop.circle", "Stop", #selector(stopTapped))
+    symbol(stop, "stop.circle", "Stop / Queue", #selector(stopTapped))
     symbol(mic, "mic", "Dictate into the box (⌥-click: talk to Kingmaker)", #selector(micTapped))
     // ↵ at the right end: the same as Return (⌘- or ⌥-click queues it, like ⌘↵); dim while the box is empty.
     symbol(sendButton, "return", "Send (↵) · ⌘↵ to queue", #selector(sendTapped), size: 15)
@@ -715,8 +892,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     side.wantsLayer = true; side.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.035).cgColor
     sideScroll.documentView = sideList; sideScroll.drawsBackground = false; sideScroll.hasVerticalScroller = true; sideScroll.autohidesScrollers = true
     sideScroll.scrollerStyle = .overlay; sideScroll.borderType = .noBorder
-    sideTabs.segmentStyle = .separated; sideTabs.trackingMode = .selectOne; sideTabs.segmentCount = 4
-    for (i, (sym, tip)) in [("bubble.left.and.bubble.right", UI.t("Chats and projects")), ("photo.on.rectangle.angled", UI.t("Artifacts: what Kingmaker made")), ("wand.and.stars", UI.t("Skills")), ("puzzlepiece.extension", UI.t("Plugins and connectors"))].enumerated() {
+    sideTabs.segmentStyle = .separated; sideTabs.trackingMode = .selectOne; sideTabs.segmentCount = 5
+    for (i, (sym, tip)) in [("bubble.left.and.bubble.right", UI.t("Chats and projects")), ("photo.on.rectangle.angled", UI.t("Artifacts: what Kingmaker made")), ("wand.and.stars", UI.t("My Tools")), ("person.3", UI.t("Fleet Skills")), ("puzzlepiece.extension", UI.t("Plugins and connectors"))].enumerated() {
       sideTabs.setImage(NSImage(systemSymbolName: sym, accessibilityDescription: tip)?.withSymbolConfiguration(.init(pointSize: 11, weight: .medium)), forSegment: i)
       sideTabs.setToolTip(tip, forSegment: i); sideTabs.setWidth(32, forSegment: i)
     }
@@ -751,9 +928,57 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     for v in [keyLabel, keyField, keySave, keyCancel, keyPage] as [NSView] { keyStrip.addSubview(v) }
     keyStrip.isHidden = true
     panel.onPaste = { [weak self] in self?.pasteMedia() ?? false }
-    for v in [blackFill, side, scroll, picksBox, composer, keyStrip, folderButton, muteButton, powerButton, commandsButton, modelPopup, statusLabel, titleLabel, gear, customizeButton, minimize, fill, sideToggle, swapButton, flowScroll, flowClose, sheetHost, sheetClose] as [NSView] { backdrop.addSubview(v) }
+    outputPane.wantsLayer = true
+    outputPane.layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.35).cgColor
+    outputPane.layer?.cornerRadius = 10
+    outputHeading.font = .systemFont(ofSize: 14, weight: .semibold)
+    outputName.lineBreakMode = .byTruncatingMiddle
+    outputEngine.font = .systemFont(ofSize: 11)
+    outputEngine.textColor = .secondaryLabelColor
+    proportionsButton.target = self
+    proportionsButton.action = #selector(showProportions)
+    proportionsButton.setAccessibilityLabel("Window and pane proportions")
+    outputSideButton.target = self
+    outputSideButton.action = #selector(moveOutputPane)
+    outputDivider.wantsLayer = true
+    outputDivider.layer?.backgroundColor = NSColor.separatorColor.cgColor
+    outputDivider.onDrag = { [weak self] delta in self?.resizeOutput(by: delta) }
+    browserToggle.target = self
+    browserToggle.action = #selector(toggleBrowser)
+    outputToggle.target = self
+    outputToggle.action = #selector(toggleOutputPane)
+    browserAddress.placeholderString = "Address or search"
+    browserAddress.target = self
+    browserAddress.action = #selector(submitBrowserAddress)
+    browserTabs.target = self
+    browserTabs.action = #selector(selectBrowserWindow)
+    browserTabs.setAccessibilityLabel("K browser windows")
+    addBrowserTab.target = self
+    addBrowserTab.action = #selector(addBrowserWindow)
+    addBrowserTab.setAccessibilityLabel("New K browser window")
+    closeBrowserTab.target = self
+    closeBrowserTab.action = #selector(closeBrowserWindow)
+    closeBrowserTab.setAccessibilityLabel("Close K browser window")
+    browserStatus.font = .systemFont(ofSize: 11)
+    browserStatus.lineBreakMode = .byTruncatingTail
+    outputDownload.target = self
+    outputDownload.action = #selector(saveOutput)
+    outputExpand.target = self
+    outputExpand.action = #selector(expandOutput)
+    for (kind, icon) in outputKinds {
+      let button = NSButton(image: NSImage(systemSymbolName: icon, accessibilityDescription: kind) ?? NSImage(), target: self, action: #selector(selectOutput(_:)))
+      button.identifier = NSUserInterfaceItemIdentifier(kind)
+      button.toolTip = kind
+      button.setAccessibilityLabel(kind)
+      button.setButtonType(.pushOnPushOff)
+      outputButtons.append(button)
+      outputPane.addSubview(button)
+    }
+    for view in [outputHeading, outputName, outputEngine, outputHost, outputDownload, outputExpand, outputSideButton, browserToggle, browserAddress, browserStatus, browserTabs, addBrowserTab, closeBrowserTab] { outputPane.addSubview(view) }
+    for v in [blackFill, side, scroll, outputPane, outputDivider, outputToggle, proportionsButton, picksBox, composer, keyStrip, folderButton, muteButton, powerButton, commandsButton, modelPopup, statusLabel, titleLabel, gear, customizeButton, minimize, fill, sideToggle, swapButton, flowScroll, flowClose, sheetHost, sheetClose] as [NSView] { backdrop.addSubview(v) }
     drawChats()
     panel.onMinimize = { [weak self] in self?.hide() }
+    if browserShown { restoreBrowserWindows() }
     applyLook(); refreshFooter(); loadModels(); loadPrograms(); layout()
   }
 
@@ -817,7 +1042,13 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
 
   // ── the sidebar: New chat and the past chats ──
-  private static let chatsURL = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support/sol-ghost/chats.json")
+  private static let nativeStateURL: URL = {
+    if let profile = try? bundledNativeRuntimeProfile() {
+      return URL(fileURLWithPath: profile.state, isDirectory: true)
+    }
+    return URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support/sol-ghost")
+  }()
+  private static let chatsURL = nativeStateURL.appendingPathComponent("chats.json")
   static func loadChats() -> [BarChat] { (try? JSONDecoder().decode([BarChat].self, from: Data(contentsOf: chatsURL))) ?? [] }
   private func saveChats() {
     guard let data = try? JSONEncoder().encode(chats) else { return }
@@ -825,13 +1056,14 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: KingmakerBar.chatsURL.path)
   }
   /// Every line shown goes into the chat being written (a note before anything was asked doesn't start one).
+  private func ensureChat(_ text: String) {
+    guard chatIndex == nil, !staging else { return }
+    chats.insert(BarChat(id: UUID().uuidString, title: String(text.replacingOccurrences(of: "\n", with: " ").prefix(60)), at: Date().timeIntervalSince1970, lines: [], project: newChatProject), at: 0)
+    chatIndex = 0; newChatProject = nil
+  }
   private func remember(_ who: String, _ text: String) {
     if staging { return }   // an ad's stage chat is never saved
-    if chatIndex == nil {
-      if who.isEmpty { return }
-      chats.insert(BarChat(id: UUID().uuidString, title: String(text.replacingOccurrences(of: "\n", with: " ").prefix(60)), at: Date().timeIntervalSince1970, lines: [], project: newChatProject), at: 0)
-      chatIndex = 0; newChatProject = nil
-    }
+    if !who.isEmpty { ensureChat(text) }
     guard let i = chatIndex, i < chats.count else { return }
     var c = chats.remove(at: i)
     c.lines.append([who, String(text.prefix(8000))]); if c.lines.count > 400 { c.lines.removeFirst(c.lines.count - 400) }
@@ -846,7 +1078,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private func drawChats() {
     sideList.subviews.forEach { $0.removeFromSuperview() }
     if sideTab != 0 { drawTab(); return }
-    let bw = KingmakerBar.sideW - 16
+    let bw = navigationWidth - 16
     var y: CGFloat = 0
     func header(_ title: String, project: String? = nil) {
       let l = NSTextField(labelWithString: title.uppercased())
@@ -886,7 +1118,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     func row(_ c: BarChat) {
       let current = chatIndex.map { $0 < chats.count && chats[$0].id == c.id } ?? false
-      let b = NSButton(title: "", target: self, action: #selector(openChat(_:)))
+      let b = ChatRowButton(title: "", target: self, action: #selector(openChat(_:)))
+      let drag = NSPanGestureRecognizer(target: self, action: #selector(selectChatsByDragging(_:)))
+      drag.delaysPrimaryMouseButtonEvents = true
+      b.addGestureRecognizer(drag)
       b.identifier = NSUserInterfaceItemIdentifier(c.id); b.isBordered = false; b.bezelStyle = .regularSquare; b.alignment = .left
       b.attributedTitle = NSAttributedString(string: c.title.isEmpty ? "Chat" : c.title, attributes: [.font: NSFont.systemFont(ofSize: 12.5), .foregroundColor: NSColor.white.withAlphaComponent(current ? 0.95 : 0.7)])
       (b.cell as? NSButtonCell)?.lineBreakMode = .byTruncatingTail
@@ -910,13 +1145,13 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     let recent = chats.filter { $0.pinned != true && !($0.project.map { projects.contains($0) } ?? false) }
     if !recent.isEmpty { header("Recent"); recent.forEach(row) }
-    sideList.frame = NSRect(x: 0, y: 0, width: KingmakerBar.sideW, height: max(y, sideScroll.contentSize.height))
+    sideList.frame = NSRect(x: 0, y: 0, width: navigationWidth, height: max(y, sideScroll.contentSize.height))
   }
   // ── the other tabs: Artifacts · Skills · Plugins ──
   @objc private func sideTabChanged() {
     sideTab = sideTabs.selectedSegment; KingmakerBar.d.set(sideTab, forKey: "km.sideTab")
     marked = []; refreshSideButtons()
-    if sideTab == 1 { onCommand("artifacts") } else if sideTab >= 2 { onCommand("connectors") }
+    if sideTab == 1 { onCommand("artifacts") } else if sideTab == 3 { onCommand("fleet-skills") } else if sideTab == 2 || sideTab == 4 { onCommand("connectors") }
     drawChats(); layout()
   }
   /// Each tab's two buttons: Chats (New chat, New project), Artifacts (Refresh, Open folder), Skills (New skill, Add a
@@ -926,16 +1161,18 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       (" New chat", "square.and.pencil", #selector(newChat), " New project", "folder.badge.plus", #selector(newProject)),
       (" Refresh", "arrow.clockwise", #selector(refreshArtifacts), " Open Kingmaker's folder", "folder", #selector(openArtifactsFolder)),
       (" New skill", "wand.and.stars", #selector(openSkillPanel), " Add a skill folder…", "folder.badge.plus", #selector(openConnectorsFromSide)),
+      (" Refresh", "arrow.clockwise", #selector(refreshFleetSkills), "", "", nil),
       (" Add plugin", "puzzlepiece.extension", #selector(openConnectorsFromSide), " Refresh", "arrow.clockwise", #selector(refreshConnectorsFromSide)),
     ]
     let t = sets[sideTab]
     newChatButton.title = t.0; newChatButton.image = NSImage(systemSymbolName: t.1, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium)); newChatButton.action = t.2
     newProjectButton.title = t.3; newProjectButton.image = NSImage(systemSymbolName: t.4, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium)); newProjectButton.action = t.5
     selectMove.isHidden = sideTab != 0; selectPin.isHidden = sideTab != 0
-    selectDelete.toolTip = ["Delete the selected chats and projects", "Move the selected files to the Trash", "Remove the selected skills", "Remove the selected plugins"][sideTab]
+    selectDelete.toolTip = ["Delete the selected chats and projects", "Move the selected files to the Trash", "Remove the selected skills", "Fleet catalog entries cannot be removed here", "Remove the selected plugins"][sideTab]
   }
   @objc private func refreshArtifacts() { onCommand("artifacts") }
   @objc private func refreshConnectorsFromSide() { onCommand("connectors") }
+  @objc private func refreshFleetSkills() { onCommand("fleet-skills") }
   @objc private func openConnectorsFromSide() { openConnectors() }
   /// Kingmaker's one hidden folder (lib/kingmaker-home.mjs): opened only when the owner asks for it.
   @objc private func openArtifactsFolder() {
@@ -945,9 +1182,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   /// @@ghost artifacts: everything Kingmaker made (lib/artifacts.mjs), newest first.
   func setArtifacts(_ list: [[String: Any]]) { artifacts = list; if sideTab == 1 { drawChats() } }
   /// One row in the Artifacts, Skills or Plugins tab: an icon, the name, a grey line, a menu; in Select, a click marks it.
-  private func tabRow(_ id: String, _ title: String, _ detail: String, icon: NSImage?, y: inout CGFloat, menu: NSMenu, action: Selector) {
-    let bw = KingmakerBar.sideW - 16
+  private func tabRow(_ id: String, _ title: String, _ detail: String, icon: NSImage?, y: inout CGFloat, menu: NSMenu, action: Selector?) {
+    let bw = navigationWidth - 16
     let b = NSButton(title: "", target: self, action: selecting ? #selector(markTapped(_:)) : action)
+    b.isEnabled = action != nil
     b.identifier = NSUserInterfaceItemIdentifier(id); b.isBordered = false; b.bezelStyle = .regularSquare; b.alignment = .left
     b.imagePosition = .imageLeading; b.imageHugsTitle = true
     icon?.size = NSSize(width: 16, height: 16); b.image = icon
@@ -964,7 +1202,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     func menu(_ items: [(String, Selector)], _ value: String) -> NSMenu {
       let m = NSMenu(); for (t, a) in items { let it = NSMenuItem(title: t, action: a, keyEquivalent: ""); it.target = self; it.representedObject = value; m.addItem(it) }; return m
     }
-    func empty(_ s: String) { let l = NSTextField(wrappingLabelWithString: s); l.font = .systemFont(ofSize: 11.5); l.textColor = NSColor.white.withAlphaComponent(0.4); l.frame = NSRect(x: 14, y: y + 6, width: KingmakerBar.sideW - 28, height: 60); sideList.addSubview(l); y += 70 }
+    func empty(_ s: String) { let l = NSTextField(wrappingLabelWithString: s); l.font = .systemFont(ofSize: 11.5); l.textColor = NSColor.white.withAlphaComponent(0.4); l.frame = NSRect(x: 14, y: y + 6, width: navigationWidth - 28, height: 60); sideList.addSubview(l); y += 70 }
     let df = DateFormatter(); df.dateStyle = .short; df.timeStyle = .short
     switch sideTab {
     case 1:
@@ -975,7 +1213,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         tabRow(path, name, "\((a["where"] as? String) ?? "") · \(when)", icon: NSWorkspace.shared.icon(forFile: path), y: &y,
                menu: menu([("Open", #selector(openArtifact(_:))), ("Show in Finder", #selector(revealArtifact(_:))), ("Move to Trash", #selector(trashArtifact(_:)))], path), action: #selector(openArtifactRow(_:)))
       }
-    case 2, 3:
+    case 2, 4:
       let items = connectors.filter { ((($0["kind"] as? String) ?? "") == "skill") == (sideTab == 2) }
       if items.isEmpty { empty(sideTab == 2 ? "No skills yet. New skill writes one; Add a skill folder brings one in." : "No plugins yet. Add plugin connects a CLI, an MCP server or a repo; REA checks each one first.") }
       for c in items {
@@ -990,9 +1228,33 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         tabRow(id, name, detail, icon: NSImage(systemSymbolName: sym, accessibilityDescription: nil), y: &y, menu: menu(items, id),
                action: sideTab == 2 ? #selector(openConnectorRow(_:)) : #selector(openConnectorsFromRow(_:)))
       }
+    case 3:
+      if let problem = fleetSkillsProblem { empty(problem) }
+      else if fleetSkills.isEmpty { empty("No reviewed entries are published in the verified Fleet index yet.") }
+      for entry in fleetSkills {
+        guard let id = entry["id"] as? String else { continue }
+        let name = (entry["name"] as? String) ?? id
+        let version = (entry["version"] as? String) ?? ""
+        let publisher = (entry["publisher"] as? String) ?? ""
+        let status = (entry["status"] as? String) ?? "blocked"
+        let type = (entry["type"] as? String) ?? "skill"
+        let typeLabel = ["brain": "Brain", "weights": "Weights", "skill": "Skill", "tool": "Tool"][type] ?? "Asset"
+        let description = (entry["description"] as? String) ?? ""
+        let permissions = entry["permissions"] as? [String] ?? []
+        let canAct = (entry["adoptable"] as? Bool) == true && fleetSkillsProblem == nil
+        let canAdd = canAct && (status == "available" || status == "update-available")
+        let needsReview = canAct && (entry["needsApproval"] as? Bool) == true
+        let title = canAdd ? "Add \(name)" : needsReview ? "Review access for \(name)" : name
+        let detail = ([typeLabel, status.replacingOccurrences(of: "-", with: " ").capitalized, "v\(version)", publisher] + permissions)
+          .joined(separator: " · ")
+        let symbols = ["added": "checkmark.circle.fill", "revoked": "xmark.shield", "blocked": "lock.shield", "indexed": "info.circle"]
+        tabRow(id, title, detail, icon: NSImage(systemSymbolName: symbols[status] ?? "plus.circle", accessibilityDescription: nil),
+               y: &y, menu: menu([], id), action: canAdd || needsReview ? #selector(addFleetSkillRow(_:)) : nil)
+        sideList.subviews.last?.toolTip = "\(description)\n\(detail)"
+      }
     default: break
     }
-    sideList.frame = NSRect(x: 0, y: 0, width: KingmakerBar.sideW, height: max(y, sideScroll.contentSize.height))
+    sideList.frame = NSRect(x: 0, y: 0, width: navigationWidth, height: max(y, sideScroll.contentSize.height))
   }
   private func artifactPath(_ v: Any?) -> String? { guard let p = v as? String, artifacts.contains(where: { ($0["path"] as? String) == p }) else { return nil }; return p }
   @objc private func openArtifactRow(_ b: NSButton) { if let p = artifactPath(b.identifier?.rawValue) { NSWorkspace.shared.open(URL(fileURLWithPath: p)) } }
@@ -1013,6 +1275,37 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     marked = []; onCommand("artifacts")
   }
   private func connector(_ id: Any?) -> [String: Any]? { guard let id = id as? String else { return nil }; return connectors.first { ($0["id"] as? String) == id } }
+  private func fleetSkill(_ id: Any?) -> [String: Any]? { guard let id=id as? String else { return nil };return fleetSkills.first { ($0["id"] as? String)==id } }
+  @objc private func addFleetSkillRow(_ button: NSButton) {
+    guard let skill = fleetSkill(button.identifier?.rawValue), (skill["adoptable"] as? Bool) == true,
+          let id = skill["id"] as? String else { return }
+    let status = (skill["status"] as? String) ?? "blocked"
+    if status == "added" {
+      append(who: "", "This Fleet skill is already in My Tools.")
+      return
+    }
+    if let problem = fleetSkillsProblem {
+      append(who: "", problem)
+      return
+    }
+    if (skill["needsApproval"] as? Bool) == true {
+      guard let pin = skill["packageSha256"] as? String else { return }
+      let permissions = (skill["permissions"] as? [String] ?? []).joined(separator: ", ")
+      let alert = NSAlert()
+      alert.messageText = "Approve new access for \(id)?"
+      alert.informativeText = "Requested permissions: \(permissions). Adding this update does not run the skill."
+      alert.addButton(withTitle: "Approve update")
+      alert.addButton(withTitle: "Cancel")
+      guard alert.runModal() == .alertFirstButtonReturn else { return }
+      onCommand("fleet-skill-add \(id) approve \(pin)")
+      return
+    }
+    if status == "revoked" || status == "blocked" {
+      append(who: "", (skill["reason"] as? String) ?? "This Fleet skill cannot be added.")
+      return
+    }
+    onCommand("fleet-skill-add \(id)")
+  }
   @objc private func openConnectorRow(_ b: NSButton) { if let t = connector(b.identifier?.rawValue)?["target"] as? String, t.hasPrefix("/") { NSWorkspace.shared.open(URL(fileURLWithPath: t)) } }
   @objc private func openConnectorTarget(_ m: NSMenuItem) { if let t = connector(m.representedObject)?["target"] as? String, t.hasPrefix("/") { NSWorkspace.shared.open(URL(fileURLWithPath: t)) } }
   @objc private func revealConnectorTarget(_ m: NSMenuItem) { if let t = connector(m.representedObject)?["target"] as? String, t.hasPrefix("/") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: t)]) } }
@@ -1034,11 +1327,56 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
 
   // ── Select: many at once ──
+  @objc private func selectChatsByDragging(_ drag: NSPanGestureRecognizer) {
+    guard sideTab == 0 else { return }
+    let point = drag.location(in: sideList)
+    if drag.state == .began {
+      let offset = drag.translation(in: sideList)
+      chatDragOrigin = NSPoint(x: point.x - offset.x, y: point.y - offset.y)
+      sideList.wantsLayer = true
+      chatDragBand.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.12).cgColor
+      chatDragBand.borderColor = NSColor.controlAccentColor.withAlphaComponent(0.7).cgColor
+      chatDragBand.borderWidth = 1
+      sideList.layer?.addSublayer(chatDragBand)
+    }
+    guard let origin = chatDragOrigin else { return }
+    if drag.state == .cancelled || drag.state == .failed {
+      chatDragOrigin = nil
+      chatDragBand.removeFromSuperlayer()
+      drawChats()
+      return
+    }
+    let band = NSRect(x: min(origin.x, point.x), y: min(origin.y, point.y),
+                      width: max(1, abs(origin.x - point.x)), height: max(1, abs(origin.y - point.y)))
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    chatDragBand.frame = band
+    let rows = sideList.subviews.compactMap { $0 as? ChatRowButton }
+    let crossed = Set(rows.filter { $0.frame.intersects(band) }.compactMap { $0.identifier?.rawValue })
+    for row in rows {
+      let selected = row.identifier.map { crossed.contains($0.rawValue) } ?? false
+      row.layer?.backgroundColor = selected ? NSColor.controlAccentColor.withAlphaComponent(0.30).cgColor : NSColor.clear.cgColor
+    }
+    CATransaction.commit()
+    if drag.state == .ended {
+      chatDragOrigin = nil
+      chatDragBand.removeFromSuperlayer()
+      marked = crossed
+      if !crossed.isEmpty { selecting = true }
+      refreshSelectionToggle()
+      refreshMarks()
+      drawChats()
+      layout()
+    }
+  }
   @objc private func toggleSelecting() {
     selecting.toggle(); marked = []
+    refreshSelectionToggle()
+    refreshMarks(); drawChats(); layout()
+  }
+  private func refreshSelectionToggle() {
     selectToggle.image = NSImage(systemSymbolName: selecting ? "checkmark.circle.fill" : "checkmark.circle", accessibilityDescription: "Select")?.withSymbolConfiguration(.init(pointSize: 12, weight: .medium))
     selectToggle.contentTintColor = selecting ? .controlAccentColor : NSColor.white.withAlphaComponent(0.6)
-    refreshMarks(); drawChats(); layout()
   }
   @objc private func markTapped(_ b: NSButton) { if let id = b.identifier?.rawValue { toggleMark(id) } }
   private func toggleMark(_ id: String) { if marked.contains(id) { marked.remove(id) } else { marked.insert(id) }; refreshMarks(); drawChats() }
@@ -1049,7 +1387,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   @objc private func deleteMarked() {
     switch sideTab {
     case 1: trashArtifacts(Array(marked))
-    case 2, 3: removeConnectors(Array(marked))
+    case 2, 4: removeConnectors(Array(marked))
+    case 3: marked=[];drawChats()
     default:
       let ids = Set(chats.map(\.id)).intersection(marked), projs = marked.filter { $0.hasPrefix("project:") }.map { String($0.dropFirst(8)) }
       guard !ids.isEmpty || !projs.isEmpty else { return }
@@ -1061,7 +1400,9 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       let open = chatIndex.flatMap { $0 < chats.count ? chats[$0].id : nil }
       chats.removeAll { ids.contains($0.id) }
       for p in projs { projects.removeAll { $0 == p }; projectSettings.removeValue(forKey: p); for j in chats.indices where chats[j].project == p { chats[j].project = nil } }
-      saveChats(); saveProjects(); saveProjectSettings(); marked = []; refreshMarks()
+      saveChats()
+      if !projs.isEmpty { saveProjects(); saveProjectSettings() }
+      marked = []; refreshMarks()
       if let o = open, ids.contains(o) { newChat() } else { chatIndex = open.flatMap { o in chats.firstIndex { $0.id == o } }; drawChats() }
     }
   }
@@ -1262,10 +1603,12 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   @objc private func openChat(_ sender: NSButton) {
     if selecting, let id = sender.identifier?.rawValue { toggleMark(id); return }
     guard let id = sender.identifier?.rawValue, let i = chats.firstIndex(where: { $0.id == id }) else { return }
-    restoring = true; log.string = ""; hasLog = false
+    chatPlayer?.player?.pause(); chatPlayer?.removeFromSuperview(); lastVideoHandles = []
+    restoring = true; log.string = ""; hasLog = false; clearCreationPresentation()
     for l in chats[i].lines where l.count == 2 {
       if l[0] == "Sources" { appendSources(l[1].split(separator: "\n").compactMap { p in let f = p.split(separator: "\t", maxSplits: 1).map(String.init); return f.count == 2 ? (f[0], f[1]) : nil }) }
       else if l[0] == "Image" { appendImage(l[1]) }
+      else if l[0] == "Attachments" || l[0] == "Artifacts" { drawArtifactGroup(l[1].split(separator: ",").map(String.init), attached: l[0] == "Attachments") }
       else { append(who: l[0], l[1]) }
     }
     restoring = false; chatIndex = i; newChatProject = nil
@@ -1273,7 +1616,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     panel.makeFirstResponder(field)
   }
   @objc private func newChat() {
-    chatIndex = nil; newChatProject = nil; log.string = ""; hasLog = false; clearSuggestion()
+    chatPlayer?.player?.pause(); chatPlayer?.removeFromSuperview(); lastVideoHandles = []
+    chatIndex = nil; newChatProject = nil; log.string = ""; hasLog = false; clearCreationPresentation(); clearSuggestion()
     drawChats(); layout(); panel.makeFirstResponder(field)
   }
   @objc private func toggleSidebar() { sideShown.toggle(); KingmakerBar.d.set(sideShown, forKey: "km.sidebar"); layout() }
@@ -1284,7 +1628,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     if send { self.send(queue: false) } else { field.currentEditor()?.moveToEndOfDocument(nil) }
   }
   /// The bar's conversation, for its owner to look back at: ~/Library/Application Support/sol-ghost/logs/bar.log (0600).
-  private static let logURL: URL = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support/sol-ghost/logs/bar.log")
+  private static let logURL: URL = nativeStateURL.appendingPathComponent("logs/bar.log")
   private func record(_ who: String, _ text: String) {
     let line = "\(ISO8601DateFormatter().string(from: Date())) \(who.isEmpty ? "note" : who): \(text.replacingOccurrences(of: "\n", with: " "))\n"
     let url = KingmakerBar.logURL
@@ -1390,6 +1734,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     return customizeTabs
   }
+  func setBehaviorFile(_ path: String, sha256: String?) { behavior.setLoadedFile(path, sha256: sha256) }
   private func openCustomize(tab: Int) {
     let tabs = ensureCustomizePanel()
     let mac = NSScrollView(); mac.documentView = macSettingsView(); mac.hasVerticalScroller = true; mac.drawsBackground = false
@@ -1404,6 +1749,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     calStatus.stringValue = ""; onCommand("calibration")   // the Functions tab fills itself when the engine answers
     tabs.selectTabViewItem(at: tab)
+    if tab == 2 { onCommand("instructions reload") }
     if barIsLarge { showSheet("customize", tabs); return }
     guard let p = customizePanel else { return }
     if p.contentView !== tabs { p.contentView = tabs }
@@ -1483,7 +1829,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       stageSaved = StageSaved(chatIndex: chatIndex, project: newChatProject, log: NSAttributedString(attributedString: log.textStorage ?? NSAttributedString()), hasLog: hasLog,
                               frame: panel.frame, sized: sized, level: panel.level, visible: panel.isVisible, sideShown: sideShown, hides: panel.hidesOnDeactivate, hiddenApps: shown)
       staging = true
-      chatIndex = nil; newChatProject = nil; log.string = ""; hasLog = false; clearPicks(); clearSuggestion()
+      chatIndex = nil; newChatProject = nil; log.string = ""; hasLog = false; clearCreationPresentation(); clearPicks(); clearSuggestion()
       sideShown = false
       let vf = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
       let w = (vf.width * 0.58).rounded(), h = min(560, (vf.height * 0.6).rounded())
@@ -1797,26 +2143,50 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     show()
     if !on { append(who: "", "Kingmaker is off on this Mac (still working for the CRM). Type /on or click On below to turn it back on.") }
   }
+  private func launchFrame(on screen: NSScreen) -> NSRect {
+    let visible = screen.visibleFrame
+    if let size = KingmakerBar.d.string(forKey: "km.size").flatMap(Self.size),
+       let origin = KingmakerBar.d.string(forKey: "km.origin").flatMap(Self.size),
+       size.width >= KingmakerBar.minSize.width + (sideShown ? navigationWidth : 0),
+       size.height >= KingmakerBar.minSize.height {
+      let saved = NSRect(x: origin.width, y: origin.height, width: size.width, height: size.height)
+      if NSScreen.screens.contains(where: { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(saved) }) {
+        return saved
+      }
+    }
+    // Reference measured at 1385 × 731 pt on a 1512 × 887 pt visible desktop.
+    let width = max(KingmakerBar.minSize.width + (sideShown ? navigationWidth : 0), (visible.width * 1385 / 1512).rounded())
+    let height = max(KingmakerBar.minSize.height, (visible.height * 731 / 887).rounded())
+    return fitChatFrame(NSRect(x: visible.minX + (visible.width * 58 / 1512).rounded(),
+                               y: visible.minY + (visible.height * 86 / 887).rounded(),
+                               width: width, height: height), on: screen)
+  }
+  private func fitChatFrame(_ frame: NSRect, on screen: NSScreen) -> NSRect {
+    let visible = screen.visibleFrame
+    var fitted = frame
+    fitted.size.width = min(fitted.width, visible.width)
+    fitted.size.height = min(fitted.height, visible.height)
+    fitted.origin.x = min(max(fitted.minX, visible.minX), visible.maxX - fitted.width)
+    fitted.origin.y = min(max(fitted.minY, visible.minY), visible.maxY - fitted.height)
+    return fitted
+  }
   func show() {
     loadPrograms(); loadModels(); askCrmSkills()
     if sideTab == 1 { onCommand("artifacts") }   // the Artifacts tab is fresh whenever the bar opens on it
     let pointer = NSEvent.mouseLocation
     let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }) ?? NSScreen.main ?? NSScreen.screens[0]
-    layout()
-    let vf = screen.visibleFrame, f = panel.frame
-    // Where the owner left it (moved or resized), while that is still on a screen; else the chosen position.
-    if let o = KingmakerBar.d.string(forKey: "km.origin").flatMap({ KingmakerBar.size($0) }).map({ NSPoint(x: $0.width, y: $0.height) }),
-       NSScreen.screens.contains(where: { $0.visibleFrame.intersects(NSRect(origin: o, size: f.size)) }) {
-      panel.setFrameOrigin(o)
-    } else {
-      let pos = KingmakerBar.d.string(forKey: "km.position") ?? "top"
-      let topY = pos == "middle" ? vf.midY + f.height / 2 : pos == "bottom" ? vf.minY + f.height + 40 : vf.maxY - vf.height * 0.2
-      panel.setFrameTopLeftPoint(NSPoint(x: vf.midX - f.width / 2, y: topY))
+    if !restoredLaunchFrame {
+      restoredLaunchFrame = true
+      let frame = launchFrame(on: screen)
+      sized = frame.size
+      panel.setFrame(frame, display: false)
     }
-    // Left full screen (the + or a restart): still the whole display, above the menu bar.
-    if isMaxed || (sized.map { abs($0.width - screen.frame.width) < 4 && abs($0.height - screen.frame.height) < 4 } ?? false) {
-      fullScreenLevel(true); panel.setFrame(screen.frame, display: true)
-    } else { fullScreenLevel(false) }
+    layout()
+    if !isMaxed {
+      fullScreenLevel(false)
+      panel.setFrame(fitChatFrame(panel.frame, on: screen), display: true)
+    }
+    if browserShown { _ = ensureBrowser(); layout() }
     NSApp.activate(ignoringOtherApps: true)
     panel.makeKeyAndOrderFront(nil)
     panel.makeFirstResponder(field)
@@ -1919,23 +2289,33 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       if chatIndex.flatMap({ $0 < chats.count ? chats[$0].id : nil }) == chat { append(who: "Kingmaker", line) }
       else { chats[i].lines.append(["Kingmaker", line]); saveChats() }
     }
-    activeRequestId = nil; requestChats.removeAll(); queued.removeAll(); busy = false
+    activeRequestId = nil; runningRequest = nil; requestChats.removeAll(); queued.removeAll(); busy = false
     drawChats()
   }
   func completeTurn(_ requestId: String) {
     guard requestId == activeRequestId else { return }
-    requestChats.removeValue(forKey: requestId); activeRequestId = nil; busy = false; sendQueued()
+    requestChats.removeValue(forKey: requestId); activeRequestId = nil; runningRequest = nil; busy = false; sendQueued()
   }
-  private func dispatchTurn(_ line: String) {
-    if let data = Data(base64Encoded: line),
-       let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-      activeRequestId = payload["requestId"] as? String
-    }
-    busy = true; onTurn(line)
+  private func dispatchTurn(_ request: QueuedRequest) {
+    activeRequestId = request.id
+    runningRequest = request
+    markOutputKind(request.outputKind)
+    outputEngine.stringValue = "Engine: \(request.engine)"
+    busy = true
+    onTurn(request.line)
+  }
+  func showStatusNotice(_ message: String) {
+    statusNotice = message
+    record("Status", message)
+    refreshActivity()
   }
   private func refreshActivity() {
-    statusLabel.stringValue = UI.t(barActivityText(engineState, busy: busy))
-    let hidden = !busy && !["speaking", "hearing"].contains(engineState)
+    let state = UI.t(barActivityText(engineState, busy: busy))
+    let waiting = queued.isEmpty ? "" : " · \(queued.count) queued"
+    statusLabel.stringValue = state + waiting + (statusNotice.isEmpty ? "" : " · Status notice")
+    statusLabel.toolTip = ([statusNotice] + queued.enumerated().map { "\($0.offset + 1). \($0.element.label)" })
+      .filter { !$0.isEmpty }.joined(separator: "\n")
+    let hidden = !busy && queued.isEmpty && !["speaking", "hearing"].contains(engineState)
     if stop.isHidden != hidden { stop.isHidden = hidden; layout() }
   }
   func setState(_ s: String) {
@@ -2007,7 +2387,12 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   // ── sending ──
   private func send(queue: Bool) {
     var text = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty else { return }
+    guard !text.isEmpty || !pendingAttachmentHandles.isEmpty else { return }
+    if text.isEmpty { text = "Attached files" }
+    if pendingAttachmentHandles.isEmpty, text.lowercased().range(of: #"^(?:please )?(?:show|play)(?: me)? (?:that|the|last) video again[.!?]?$"#, options: .regularExpression) != nil,
+       let handle = lastVideoHandles.last {
+      field.stringValue = ""; append(who: "You", text); showArtifactHandles([handle]); return
+    }
     if flowShown && (flowData?["done"] as? Bool) == true { closeFlow() }
     field.stringValue = ""; clearPicks(); clearSuggestion()
     switch text.lowercased() {
@@ -2021,6 +2406,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     case "/behave", "/behavior", "/instructions", "/guardrails": openCustomize(tab: 2); return
     default: break
     }
+    if let first = text.split(whereSeparator: { $0.isWhitespace }).first,
+       ["/muse", "/claude", "/codex", "/grok"].contains(first.lowercased()) {
+      sendTurn(["text": text, "model": "kingmaker", "programs": [String](), "speak": speakPref], shown: text, queue: queue)
+      return
+    }
     // "/recall what did Ana say": a CRM skill first word (when the owner turned them on and no program has that name) goes
     // to the engine as that skill; the rest of the words are its instruction.
     if crmSkillsOn, let first = text.split(separator: " ", maxSplits: 1).first.map(String.init), first.hasPrefix("/"),
@@ -2031,6 +2421,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       if let f = folder { payload["folder"] = f.path }
       lastAsked = false
       sendTurn(payload, shown: text, queue: queue); return
+    }
+    if text.contains("\n") {
+      sendTurn(["text": text, "model": "kingmaker", "programs": [String](), "speak": speakPref], shown: text, queue: queue)
+      return
     }
     // /Program tags, anywhere in the message: what to drive (Google_Chrome → Google Chrome).
     var named: [String] = []
@@ -2084,16 +2478,53 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   /// One typed turn to Kingmaker (base64 JSON for `typed-turn`), shown as the owner's line; queued while it's busy.
   private func sendTurn(_ payload: [String: Any], shown: String, queue: Bool) {
+    var payload = payload
+    ensureChat(shown)
+    if let i = chatIndex, chats.indices.contains(i) { payload["intentConversationId"] = chats[i].id }
+    if browserViews.indices.contains(browserSelection), browserView?.url?.host == "claude.ai" {
+      payload["browserWindow"] = browserStoreIds[browserSelection].uuidString
+    }
+    if let kind = nextOutput { payload["outputKind"] = kind }
+    var comparable = payload
+    comparable["text"] = (payload["text"] as? String)?.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+    if !pendingAttachmentHandles.isEmpty { comparable["attachmentHandles"] = pendingAttachmentHandles }
+    // Keep independent chats and attachment-bearing requests distinct.
+    if let i = chatIndex, i < chats.count { comparable["chat"] = chats[i].id }
+    guard let identity = try? JSONSerialization.data(withJSONObject: comparable, options: .sortedKeys) else { return }
+    if runningRequest?.identity == identity || queued.contains(where: { $0.identity == identity }) {
+      append(who: "", "Duplicate discarded. The original request is already running or queued.")
+      return
+    }
     var correlated = payload
     let id = UUID().uuidString
     correlated["requestId"] = id
+    let attached = pendingAttachmentHandles
+    if !attached.isEmpty { correlated["attachmentHandles"] = attached }
     guard let json = try? JSONSerialization.data(withJSONObject: correlated) else { return }
     let line = json.base64EncodedString()
+    if !attached.isEmpty {
+      pendingAttachmentHandles = []; refreshAttachmentStrip()
+      remember("Attachments", attached.joined(separator: ","))
+      drawArtifactGroup(attached, attached: true)
+    }
     append(who: "You", shown)
     guard transportReady else { append(who: "Kingmaker", "Not sent: the engine is unavailable. Try again after it restarts."); return }
     if let i = chatIndex, i < chats.count { requestChats[id] = chats[i].id }
-    if busy { queued.append(line); append(who: "", "Queued — it goes after the current answer."); return }
-    dispatchTurn(line)
+    let kinds = [("Video", #"\b(video|mp4|turntable)\b"#), ("Image", #"\b(image|photo|png|still)\b"#),
+                 ("Data", #"\b(csv|spreadsheet|dataset)\b"#), ("Design", #"\b(design|cad|3d)\b"#),
+                 ("Audio", #"\b(audio|mp3|podcast)\b"#), ("Document", #"\b(report|brief|document|pdf)\b"#)]
+    let text = (payload["text"] as? String) ?? ""
+    let kind = nextOutput ?? kinds.first { text.range(of: $0.1, options: [.regularExpression, .caseInsensitive]) != nil }?.0
+    let named = (payload["programs"] as? [String])?.first
+    let engine = named ?? (payload["pin"] as? String) ?? "Open JEV routing"
+    let request = QueuedRequest(id: id, line: line, identity: identity, label: String(shown.prefix(120)), outputKind: kind, engine: engine)
+    nextOutput = nil
+    if busy {
+      queued.append(request); refreshActivity()
+      append(who: "", "Queued at position \(queued.count). Open Stop / Queue to cancel it.")
+      return
+    }
+    dispatchTurn(request)
   }
 
   /// Everyday wording → the phrases Kingmaker knows ("dock with crm.example.com" → "connect my CRM at crm.example.com").
@@ -2152,7 +2583,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     // "what can you do (right now)", "list your abilities", "your ability schema", "what are you capable of": the real
     // list, here, whichever model is chosen (a local model only knows it can't act; the governed brain web-searched it).
     if low.range(of: #"^(help|\?|commands)$|what (can|do) you do|what (are|is) (you|kingmaker) (able|capable)|what can kingmaker|\byour (current )?(abilit|capabilit|skills|features|commands|tools|powers)|\babilit(y|ies) (schema|list)|\bcapabilit(y|ies) (schema|list)"#, options: .regularExpression) != nil {
-      return "Here's what I can do on this Mac, with local models only:\n• At once: open apps and sites (open youtube, open Photos, open gmail), count files (how many files on my desktop), WhatsApp someone from Contacts (whatsapp Ana saying on my way — it opens ready, you press Send).\n• Through Kingmaker, which acts: your CRM (connect my CRM at its address), messages, calendar and reminders, web research with sources, files and folders, keys (connect my CRM, connect my GitHub key) into a hidden field.\n• Make things: say \"make a poster for …\" and I draw it on this Mac (Z-Image, about 90 s, saved in Pictures › Kingmaker); or start with a Craft app, e.g. /VectorCraft a Ronin Inc poster.\n• Writing (summaries, drafts, ideas) goes straight to the local writer model; only actions and lookups go through Kingmaker's approvals.\n• Paste or drop files, images, video and audio into the bar to attach them; @name finds a file.\n• /mute · /unmute · /off (auto mode: I keep routing CRM work to agents in the background) · /on · /folder · /clear · ⌘M minimizes.\nThe model on the right: Auto, or pin a local model to write with it (actions and lookups still go through Kingmaker)."
+      return "Here's what I can do on this Mac, with local models only:\n• At once: open apps and sites (open youtube, open Photos, open gmail), count files (how many files on my desktop), WhatsApp someone from Contacts (whatsapp Ana saying on my way — it opens ready, you press Send).\n• I can help with messages, calendar, reminders, web research with sources, files and folders. Keys go into a secure field.\n• Connect a CRM plugin to work with the pipeline, contacts and deals it provides. The fleet mesh is responsible for scanning client skills submitted for contribution.\n• Make things: say \"make a poster for …\" and I draw it on this Mac (Z-Image, about 90 s, saved in Pictures › Kingmaker); or start with a Craft app, e.g. /VectorCraft a Ronin Inc poster.\n• Writing (summaries, drafts, ideas) goes straight to the local writer model; only actions and lookups go through Kingmaker's approvals.\n• Paste or drop files, images, video and audio into the bar to attach them; @name finds a file.\n• /mute · /unmute · /off (auto mode) · /on · /folder · /clear · ⌘M minimizes.\nThe model on the right: Auto, or pin a local model to write with it (actions and lookups still go through Kingmaker)."
     }
     // "how many files are on my desktop / in downloads": counted here, on this Mac.
     if let m = low.range(of: #"how many (files|items|things|folders|pdfs|images|photos|videos)\b.*\b(desktop|downloads|documents)"#, options: .regularExpression) {
@@ -2291,16 +2722,828 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     let urls = PastedMedia.files(from: pb)
     guard !urls.isEmpty else { return false }
     attach(urls)
-    append(who: "", "Attached " + urls.map { $0.lastPathComponent }.joined(separator: ", ") + ".")
     return true
   }
 
-  /// Files picked (@name, dropped on the bar, pasted, or + Attach): their paths go in the message, quoted.
+  /// Chat holds the handle. A local copy owns the bytes until its artifact lifetime ends.
+  private static let chatArtifactRoot = nativeStateURL.appendingPathComponent("chat-artifacts", isDirectory: true)
+  private func storeChatArtifact(_ source: URL) -> String? {
+    let source = source.standardizedFileURL.resolvingSymlinksInPath()
+    guard source.isFileURL,
+          let info = try? source.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+          info.isRegularFile == true, let bytes = info.fileSize, bytes > 0, bytes <= 256 * 1024 * 1024 else { return nil }
+    let ext = source.pathExtension.lowercased()
+    guard ext.range(of: #"^[a-z0-9]{1,12}$"#, options: .regularExpression) != nil else { return nil }
+    let id = UUID().uuidString.lowercased()
+    let dir = Self.chatArtifactRoot.appendingPathComponent(id, isDirectory: true)
+    do {
+      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+      try FileManager.default.copyItem(at: source, to: dir.appendingPathComponent("payload." + ext))
+      let entry = ChatArtifact(name: String(source.lastPathComponent.prefix(180)), ext: ext, kind: ChatArtifact.kindFor(ext))
+      try JSONEncoder().encode(entry).write(to: dir.appendingPathComponent("item.json"), options: .atomic)
+      return id
+    } catch { return nil }
+  }
+  private func resolveChatArtifact(_ id: String) -> (ChatArtifact, URL)? {
+    guard UUID(uuidString: id)?.uuidString.lowercased() == id else { return nil }
+    let root = Self.chatArtifactRoot.resolvingSymlinksInPath()
+    let dir = root.appendingPathComponent(id, isDirectory: true)
+    guard dir.resolvingSymlinksInPath().path == dir.path,
+          let bytes = try? Data(contentsOf: dir.appendingPathComponent("item.json")), bytes.count <= 2048,
+          let item = try? JSONDecoder().decode(ChatArtifact.self, from: bytes),
+          item.ext.range(of: #"^[a-z0-9]{1,12}$"#, options: .regularExpression) != nil else { return nil }
+    let file = dir.appendingPathComponent("payload." + item.ext)
+    guard file.resolvingSymlinksInPath().path == file.path,
+          (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
+    return (item, file)
+  }
   func attach(_ urls: [URL]) {
-    let paths = urls.map { $0.path.contains(" ") ? "\"\($0.path)\"" : $0.path }
-    let cur = field.stringValue.trimmingCharacters(in: .whitespaces)
-    field.stringValue = (cur.isEmpty ? "" : cur + " ") + paths.joined(separator: " ") + " "
-    clearPicks(); show(); field.currentEditor()?.moveToEndOfDocument(nil)
+    let added = urls.prefix(max(0, 8 - pendingAttachmentHandles.count)).compactMap(storeChatArtifact)
+    guard !added.isEmpty else { NSSound.beep(); return }
+    pendingAttachmentHandles += added
+    refreshAttachmentStrip(); clearPicks(); show()
+  }
+  private var attachmentImagesPresent: Bool {
+    pendingAttachmentHandles.contains { resolveChatArtifact($0)?.0.kind == "Image" }
+  }
+  private func refreshAttachmentStrip() {
+    for child in attachmentStrip.arrangedSubviews { attachmentStrip.removeArrangedSubview(child); child.removeFromSuperview() }
+    attachmentStrip.orientation = .horizontal; attachmentStrip.spacing = 5
+    for id in pendingAttachmentHandles {
+      guard let (item, file) = resolveChatArtifact(id) else { continue }
+      let chip = NSButton(title: "◫", target: self, action: #selector(removePendingAttachment(_:)))
+      chip.identifier = NSUserInterfaceItemIdentifier(id); chip.toolTip = "\(item.name) · \(item.kind) — click to remove"
+      chip.setAccessibilityLabel("Remove attachment \(item.name), \(item.kind)")
+      if item.kind == "Image", let image = NSImage(contentsOf: file) {
+        chip.image = image
+        chip.imagePosition = .imageOnly
+        (chip.cell as? NSButtonCell)?.imageScaling = .scaleProportionallyDown
+        chip.widthAnchor.constraint(equalToConstant: 104).isActive = true
+        chip.heightAnchor.constraint(equalToConstant: 84).isActive = true
+      } else {
+        chip.widthAnchor.constraint(equalToConstant: 32).isActive = true
+        chip.heightAnchor.constraint(equalToConstant: 32).isActive = true
+      }
+      attachmentStrip.addArrangedSubview(chip)
+    }
+    if attachmentStrip.superview == nil { composer.addSubview(attachmentStrip) }
+    attachmentStrip.isHidden = pendingAttachmentHandles.isEmpty
+    refreshSend()
+  }
+  @objc private func removePendingAttachment(_ sender: NSButton) {
+    if let id = sender.identifier?.rawValue { pendingAttachmentHandles.removeAll { $0 == id } }
+    refreshAttachmentStrip(); layout()
+  }
+  func showDeliverables(_ paths: [String], requestId: String?) {
+    let handles = paths.prefix(8).compactMap { $0.hasPrefix("/") ? storeChatArtifact(URL(fileURLWithPath: $0)) : nil }
+    guard !handles.isEmpty else { return }
+    if let id = requestId {
+      guard id == activeRequestId, let chat = requestChats[id], let i = chats.firstIndex(where: { $0.id == chat }) else { return }
+      if chatIndex != i { chats[i].lines.append(["Artifacts", handles.joined(separator: ",")]); saveChats(); return }
+    }
+    showArtifactHandles(handles)
+  }
+  private func showArtifactHandles(_ handles: [String]) {
+    record("Artifacts", handles.joined(separator: ","))
+    remember("Artifacts", handles.joined(separator: ","))
+    drawArtifactGroup(handles, attached: false)
+    if let first = handles.first { openChatArtifact(first, character: 0) }
+  }
+  private func drawArtifactGroup(_ handles: [String], attached: Bool) {
+    let text = NSMutableAttributedString(string: "\n")
+    for id in handles {
+      guard let (item, file) = resolveChatArtifact(id),
+            let link = URL(string: "kmbar://chat-item/" + id) else { continue }
+      if item.kind == "Video" { lastVideoHandles = Array((lastVideoHandles + [id]).suffix(16)) }
+      if item.kind == "Image", let image = inlineImage(path: file.path, maxWidth: max(120, min(480, contentWidth - 48)), maxHeight: attached ? 240 : 420) {
+        let tile = NSMutableAttributedString(attributedString: image)
+        tile.addAttribute(.link, value: link, range: NSRange(location: 0, length: tile.length))
+        text.append(tile); text.append(NSAttributedString(string: "\n"))
+      }
+      if !attached && ["Video", "Audio"].contains(item.kind) {
+        let size = item.kind == "Video" ? NSSize(width: min(320, max(180, contentWidth - 56)), height: 160) : NSSize(width: 260, height: 54)
+        let artwork = NSImage(size: size, flipped: false) { rect in
+          NSColor(calibratedWhite: 0.13, alpha: 1).setFill(); NSBezierPath(roundedRect: rect, xRadius: 10, yRadius: 10).fill()
+          let play = NSImage(systemSymbolName: "play.circle.fill", accessibilityDescription: nil)
+          play?.draw(in: NSRect(x: (rect.width - 42) / 2, y: (rect.height - 42) / 2, width: 42, height: 42))
+          return true
+        }
+        let tile = NSTextAttachment(); tile.image = artwork; tile.bounds = NSRect(origin: .zero, size: size)
+        let inline = NSMutableAttributedString(attachment: tile)
+        inline.addAttribute(.link, value: link, range: NSRange(location: 0, length: inline.length))
+        text.append(inline); text.append(NSAttributedString(string: "\n"))
+      }
+      let icon = attached ? "◫" : item.kind == "Video" ? "▶" : item.kind == "Audio" ? "♫" : "▤"
+      text.append(NSAttributedString(string: "\(icon)  \(item.name)\n     \(item.kind)\n",
+        attributes: [.link: link, .foregroundColor: KingmakerBar.gold, .font: NSFont.systemFont(ofSize: textSize)]))
+    }
+    if handles.count > 1, let link = URL(string: "kmbar://chat-download/" + handles.joined(separator: ",")) {
+      text.append(NSAttributedString(string: "Download all\n", attributes: [.link: link, .foregroundColor: KingmakerBar.gold]))
+    }
+    log.textStorage?.append(text); hasLog = true
+    layout(); log.scrollToEndOfDocument(nil)
+  }
+  @objc private func showProportions() {
+    proportionsPopover?.close()
+    let screen = panel.screen?.visibleFrame.size ?? NSScreen.main?.visibleFrame.size ?? panel.frame.size
+    let fields: [(String, Double, Double, Double)] = [
+      ("Window width", panel.frame.width, 780, max(780, screen.width)),
+      ("Window height", panel.frame.height, 410, max(410, screen.height)),
+      ("Projects width", navigationWidth, 170, 350),
+      ("Output width", outputWidth, 270, max(270, panel.frame.width - navigationWidth - 390))
+    ]
+    let view = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 164))
+    for (index, field) in fields.enumerated() {
+      let y = 128 - CGFloat(index) * 38
+      let label = NSTextField(labelWithString: field.0)
+      label.frame = NSRect(x: 14, y: y + 11, width: 108, height: 20)
+      let slider = NSSlider(value: field.1, minValue: field.2, maxValue: field.3, target: self, action: #selector(adjustProportions(_:)))
+      slider.tag = index
+      slider.isContinuous = true
+      slider.setAccessibilityLabel(field.0)
+      slider.frame = NSRect(x: 125, y: y + 8, width: 158, height: 24)
+      view.addSubview(label)
+      view.addSubview(slider)
+    }
+    let controller = NSViewController()
+    controller.view = view
+    controller.preferredContentSize = view.frame.size
+    let popover = NSPopover()
+    popover.behavior = .transient
+    popover.contentViewController = controller
+    proportionsPopover = popover
+    popover.show(relativeTo: proportionsButton.bounds, of: proportionsButton, preferredEdge: .minY)
+  }
+  @objc private func adjustProportions(_ slider: NSSlider) {
+    let value = CGFloat(slider.doubleValue.rounded())
+    var size = sized ?? panel.frame.size
+    switch slider.tag {
+    case 0: size.width = value
+    case 1: size.height = value
+    case 2:
+      navigationWidth = value
+      KingmakerBar.d.set(Double(value), forKey: "km.navigationWidth")
+      drawChats()
+    case 3:
+      outputWidth = value
+      outputExpanded = false
+      KingmakerBar.d.set(Double(value), forKey: "km.outputWidth")
+    default: return
+    }
+    sized = size
+    layout()
+    keepFrame()
+  }
+  @objc private func moveOutputPane() {
+    outputOnLeft.toggle()
+    KingmakerBar.d.set(outputOnLeft, forKey: "km.outputLeft")
+    layout()
+    record("Layout", "Output moved to \(outputOnLeft ? "left" : "right").")
+  }
+  private func resizeOutput(by delta: CGFloat) {
+    guard delta != 0 else { return }
+    let limit = max(270, panel.frame.width - 390 - (side.isHidden ? 0 : navigationWidth))
+    outputWidth = min(limit, max(270, outputWidth + (outputOnLeft ? delta : -delta)))
+    KingmakerBar.d.set(Double(outputWidth), forKey: "km.outputWidth")
+    layout()
+  }
+  @objc private func toggleOutputPane() {
+    outputCollapsed.toggle()
+    outputToggle.title = outputCollapsed ? "Show output" : "Hide output"
+    layout()
+  }
+  @objc private func toggleBrowser() {
+    browserShown.toggle()
+    KingmakerBar.d.set(browserShown, forKey: "km.browserShown")
+    if browserShown { restoreBrowserWindows(); _ = ensureBrowser() }
+    layout()
+    if browserShown { panel.makeFirstResponder(browserAddress) }
+  }
+  var browserRequestId: String? { activeRequestId }
+  func cancelBrowserTask(_ id: String) {
+    browserTasks[id]?.cancel()
+  }
+  func receiveBrowserTask(_ envelope: [String: Any]) {
+    guard let id = envelope["id"] as? String, UUID(uuidString: id) != nil,
+          let window = envelope["window"] as? String,
+          let store = UUID(uuidString: window), envelope["session"] as? String == window,
+          envelope["seat"] as? String == "muse", envelope["scope"] as? String == "reasoning",
+          envelope["origin"] as? String == "https://claude.ai",
+          let text = envelope["text"] as? String, !text.isEmpty, text.utf8.count <= 8000,
+          browserTasks.isEmpty else { return }
+    func reply(_ answer: String?) {
+      var payload: [String: Any] = ["id": id, "window": window, "session": window]
+      if let answer { payload["answer"] = answer } else { payload["refused"] = true }
+      guard let bytes = try? JSONSerialization.data(withJSONObject: payload) else { return }
+      onCommand("k-browser-reply " + bytes.base64EncodedString())
+    }
+    guard let index = browserStoreIds.firstIndex(of: store), browserViews.indices.contains(index),
+          browserViews[index].url?.scheme == "https", browserViews[index].url?.host == "claude.ai",
+          browserViews[index].url?.port == nil else { reply(nil); return }
+    let web = browserViews[index]
+    browserSelection = index
+    browserShown = true
+    outputCollapsed = false
+    refreshBrowserWindows()
+    layout()
+    // The dock has two fixed DOM operations. No caller-provided scripts, network
+    // methods, page storage, cookies or account inspection enter this interface.
+    browserTasks[id] = Task { @MainActor [weak self, weak web] in
+      defer { self?.browserTasks.removeValue(forKey: id) }
+      guard let self, let web else { return }
+      do {
+        try Task.checkCancellation()
+        let submitted = try await web.callAsyncJavaScript("""
+          if (location.origin !== 'https://claude.ai' ||
+              !(/^[/]new$|^[/]chat[/][a-f0-9-]+$/i.test(location.pathname))) return null;
+          const editor = document.querySelector('.tiptap[contenteditable="true"]');
+          if (!editor || !editor.getClientRects().length || editor.textContent.trim() ||
+              document.querySelector('button[aria-label="Stop response"]')) return null;
+          const send = document.querySelector('button[aria-label="Send message"]');
+          if (!send || !send.getClientRects().length) return null;
+          const count = document.querySelectorAll('.font-claude-response').length;
+          editor.focus();
+          if (!document.execCommand('insertText', false, promptText)) return null;
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          if (send.disabled || !send.isConnected || editor.textContent.trim() !== promptText.trim()) return null;
+          send.click();
+          return count;
+          """, arguments: ["promptText": text], in: nil, contentWorld: .defaultClient)
+        guard let count = submitted as? Int else { reply(nil); return }
+        var previous = ""
+        var stable = 0
+        for _ in 0..<120 {
+          try await Task.sleep(for: .milliseconds(500))
+          guard self.browserViews.contains(where: { $0 === web }), web.url?.scheme == "https",
+                web.url?.host == "claude.ai", web.url?.port == nil else { reply(nil); return }
+          let value = try await web.callAsyncJavaScript("""
+            if (location.origin !== 'https://claude.ai' || !location.pathname.startsWith('/chat/') ||
+                document.querySelector('button[aria-label="Stop response"]')) return null;
+            const replies = document.querySelectorAll('.font-claude-response');
+            if (replies.length !== count + 1) return null;
+            const text = replies[replies.length - 1].innerText.trim();
+            return text.length && text.length <= 12000 ? text : null;
+            """, arguments: ["count": count], in: nil, contentWorld: .defaultClient) as? String
+          guard let value, value.utf8.count <= 24000 else { stable = 0; continue }
+          stable = value == previous ? stable + 1 : 0
+          previous = value
+          if stable >= 3 { reply(value); return }
+        }
+        reply(nil)
+      } catch { if !Task.isCancelled { reply(nil) } }
+    }
+  }
+  private func compactLearningFrame(_ image: NSImage, seconds: Double) -> [String: Any]? {
+    guard let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+          let context = CGContext(data: nil, width: 320, height: 180, bitsPerComponent: 8,
+                                  bytesPerRow: 320 * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+          let bytes = context.data?.assumingMemoryBound(to: UInt8.self) else { return nil }
+    context.draw(source, in: CGRect(x: 0, y: 0, width: 320, height: 180))
+    var pixels = Data(capacity: 320 * 180 * 3)
+    for index in stride(from: 0, to: 320 * 180 * 4, by: 4) {
+      pixels.append(bytes.advanced(by: index), count: 3)
+    }
+    let digest = SHA256.hash(data: pixels).map { String(format: "%02x", $0) }.joined()
+    return ["timestampMs": Int((seconds * 1000).rounded()), "rgb": pixels.base64EncodedString(), "sha256": digest]
+  }
+
+  private func submitCompactLearning(_ receipt: [String: Any], frames: [[String: Any]]) throws -> String {
+    let id = UUID().uuidString.lowercased()
+    let directory = Self.nativeStateURL.appendingPathComponent("compact-watch", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                           attributes: [.posixPermissions: 0o700])
+    let file = directory.appendingPathComponent(id + ".json")
+    var payload = receipt
+    payload["frames"] = frames
+    let bytes = try JSONSerialization.data(withJSONObject: payload)
+    try bytes.write(to: file, options: .atomic)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+    guard onCompactLearning(id) else {
+      throw NSError(domain: "Kingmaker.CompactLearning", code: 1,
+                    userInfo: [NSLocalizedDescriptionKey: "Engine unavailable. Watch input retained as \(id)."])
+    }
+    return id
+  }
+
+  @discardableResult
+  func watchInCompactBrowser(_ source: String, trigger: String = "owner-chat") -> Bool {
+    func refuse(_ reason: String) -> Bool {
+      record("K browser watch", "\(trigger) refused: \(reason)")
+      return false
+    }
+    let wantsLearning = trigger == "pane-url-drop" || trigger == "engine-url-intake"
+    guard compactWatch == nil else { return refuse("watch already active") }
+    guard panel.isVisible else { return refuse("panel is hidden") }
+    guard !panel.isMiniaturized else { return refuse("panel is minimized") }
+    guard !outputCollapsed else { return refuse("output is collapsed") }
+    guard let url = URL(string: source), url.absoluteString == source else {
+      return refuse("invalid source URL")
+    }
+    guard source.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#,
+                       options: .regularExpression) != nil else {
+      return refuse("source is not a canonical YouTube watch URL")
+    }
+    let reuseEngineTab = trigger == "engine-url-intake" && browserView?.url?.scheme == url.scheme &&
+      browserView?.url?.host == url.host
+    guard reuseEngineTab || browserViews.count < 8 else { return refuse("browser window limit reached") }
+    compactWatch = url
+    navigateKBrowser(source, newWindow: !reuseEngineTab)
+    guard let web = browserView else {
+      compactWatch = nil
+      return refuse("browser view unavailable after navigation")
+    }
+    Task { @MainActor [weak self, weak web] in
+      guard let self, let web else { return }
+      defer { self.compactWatch = nil; self.layout() }
+      var receipt: [String: Any] = ["source": source, "surface": "presented K browser WKWebView compact side pane",
+                                    "trigger": trigger, "paneWidthLimitPoints": 270, "targetSeconds": 22, "watched": false]
+      func finish(_ blocker: String? = nil) {
+        if let blocker { receipt["blocker"] = blocker }
+        if let bytes = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]),
+           let line = String(data: bytes, encoding: .utf8) { self.record("K browser watch", line) }
+      }
+      func compact() -> Bool {
+        self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+          self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+      }
+      do {
+        var start: Double?
+        var sample: [String: Any]?
+        var learningFrames: [[String: Any]] = []
+        var nextLearningSample = 0
+        let learningTimes: [Double] = [5]
+        for _ in 0..<150 {
+          try await Task.sleep(for: .milliseconds(250))
+          guard compact() else { finish("WATCH_COMPACT_PANE_LOST"); return }
+          guard web.url == url else {
+            if web.isLoading || web.url == nil { continue }
+            finish("WATCH_NAVIGATION_OUT_OF_SCOPE"); return
+          }
+          let state = try await web.callAsyncJavaScript("""
+            const player=document.querySelector('#movie_player');
+            const v=player?.querySelector('video');
+            if (!v || player.classList.contains('ad-showing')) return null;
+            const videoId=player.getVideoData?.()?.video_id;
+            if (videoId && videoId!==new URL(location.href).searchParams.get('v')) return null;
+            if (v.paused && !v.ended) { v.muted=true; void v.play().catch(()=>{}); }
+            let r=v.getBoundingClientRect();
+            if(r.bottom<40 || r.top>innerHeight-40) {
+              v.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+              r=v.getBoundingClientRect();
+            }
+            return {title:document.querySelector('meta[property="og:title"]')?.content || document.title,
+              duration:Number.isFinite(v.duration)?v.duration:null, time:v.currentTime,
+              playing:!v.paused && !v.ended && v.readyState>=2,
+              x:r.x,y:r.y,w:r.width,h:r.height};
+            """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
+          guard let state, state["playing"] as? Bool == true,
+                let t = state["time"] as? Double, let duration = state["duration"] as? Double,
+                let title = state["title"] as? String, !title.isEmpty else { continue }
+          start = start ?? t
+          receipt["title"] = title; receipt["durationSeconds"] = duration
+          receipt["playbackRange"] = [start ?? t, t]
+          if t >= 22 && t - (start ?? t) >= 0.5 { sample = state; break }
+          if wantsLearning, nextLearningSample < learningTimes.count, t >= learningTimes[nextLearningSample],
+             let x = state["x"] as? Double, let y = state["y"] as? Double,
+             let w = state["w"] as? Double, let h = state["h"] as? Double {
+            nextLearningSample += 1
+            let zoom = web.pageZoom
+            let rect = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
+            if rect.width >= 32 && rect.height >= 32 {
+              let settings = WKSnapshotConfiguration()
+              settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
+              if let snapshot = try? await web.takeSnapshot(configuration: settings),
+                 let frame = self.compactLearningFrame(snapshot, seconds: t) { learningFrames.append(frame) }
+            }
+          }
+        }
+        guard let sample, let time = sample["time"] as? Double, time <= 23.5,
+              let x = sample["x"] as? Double, let y = sample["y"] as? Double,
+              let w = sample["w"] as? Double, let h = sample["h"] as? Double else {
+          finish("WATCH_TARGET_NOT_REACHED_IN_COMPACT_PANE"); return
+        }
+        let zoom = web.pageZoom
+        let bounds = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
+        receipt["paneSizePoints"] = [web.bounds.width, web.bounds.height]
+        receipt["frameTimeSeconds"] = time
+        receipt["videoRectCSS"] = [x, y, w, h]
+        guard bounds.width >= 32, bounds.height >= 32 else { finish("WATCH_VIDEO_OUTSIDE_COMPACT_PANE"); return }
+        let configuration = WKSnapshotConfiguration()
+        // Inset the video rectangle to exclude player controls and edge chrome.
+        configuration.rect = bounds.insetBy(dx: bounds.width * 0.12, dy: bounds.height * 0.17)
+        configuration.afterScreenUpdates = true
+        let image: NSImage = try await withCheckedThrowingContinuation { continuation in
+          web.takeSnapshot(with: configuration) { image, error in
+            if let image { continuation.resume(returning: image) }
+            else { continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown)) }
+          }
+        }
+        guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
+        guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else {
+          finish("WATCH_WKWEBVIEW_SNAPSHOT_UNAVAILABLE"); return
+        }
+        var opaque = 0, minimum = 255, maximum = 0
+        for y in 0..<bitmap.pixelsHigh {
+          for x in 0..<bitmap.pixelsWide {
+            guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), color.alphaComponent >= 0.99 else { continue }
+            opaque += 1
+            let luminance = Int((255 * (0.299 * color.redComponent + 0.587 * color.greenComponent + 0.114 * color.blueComponent)).rounded())
+            minimum = min(minimum, luminance); maximum = max(maximum, luminance)
+          }
+        }
+        receipt["frame"] = ["width": bitmap.pixelsWide, "height": bitmap.pixelsHigh, "opaque": opaque,
+                            "luminanceRange": opaque > 0 ? maximum - minimum : 0]
+        guard opaque > 0, maximum - minimum >= 8 else { finish("WATCH_WKWEBVIEW_SNAPSHOT_BLANK"); return }
+        let still = Self.nativeStateURL.appendingPathComponent("logs/watch-\(UUID().uuidString).png")
+        if let png = bitmap.representation(using: .png, properties: [:]) {
+          try png.write(to: still, options: .withoutOverwriting)
+          try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: still.path)
+          receipt["frameFile"] = still.path
+        }
+        receipt["transcriptSurface"] = "presented WKWebView page DOM"
+        var openedTranscript = false
+        var transcriptReads: [[String: Any]] = []
+        for attempt in 1...30 {
+          try await Task.sleep(for: .milliseconds(500))
+          guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
+          let read = try await web.callAsyncJavaScript("""
+            document.querySelector('video')?.pause();
+            const rows = [...document.querySelectorAll('ytd-transcript-segment-renderer, transcript-segment-view-model')];
+            const transcript = rows.slice(0,100).map(n=>({
+              timestamp:n.querySelector('.segment-timestamp, .ytAttributedStringTimestamp')?.innerText.trim() ?? n.innerText.match(/^\\s*([0-9]+(?::[0-9]{2})+)/)?.[1],
+              text:n.querySelector('.segment-text')?.innerText.trim() ?? n.innerText.replace(/^\\s*[0-9]+(?::[0-9]{2})+\\s*/, '').trim()
+            })).filter(c=>/^[0-9]+(:[0-9]{2})+$/.test(c.timestamp||'') && c.text);
+            const controls=[...document.querySelectorAll('button, [role="button"], tp-yt-paper-button, #expand')];
+            const visible = element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+            const matches = (element, name) => [element.innerText, element.getAttribute('aria-label'), element.title]
+              .some(label => name.test((label || '').trim()));
+            const transcriptButton = controls.find(b => visible(b) && matches(b, /^show transcript\\b/i));
+            const expand = controls.find(b => visible(b) && b.closest('#description, #description-inline-expander, #below, ytd-text-inline-expander')
+              && matches(b, /^(?:show more(?: of the description)?|…more|more)$/i));
+            const control = !rows.length && (transcriptButton || expand);
+            let action = null;
+            if (control && !control.hasAttribute('data-km-watch-clicked')) {
+              control.setAttribute('data-km-watch-clicked', '');
+              control.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+              control.click();
+              action = transcriptButton ? 'open-transcript' : 'expand-description';
+            }
+            return {transcript, action, transcriptButton:!!transcriptButton, descriptionExpand:!!expand, rows:rows.length};
+            """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
+          receipt["transcriptButton"] = read?["transcriptButton"]
+          receipt["transcriptRows"] = read?["rows"]
+          receipt["descriptionExpand"] = read?["descriptionExpand"]
+          let captions = read?["transcript"] as? [[String: String]] ?? []
+          let action = read?["action"] as? String
+          if action == "open-transcript" { openedTranscript = true }
+          var observation: [String: Any] = [
+            "attempt": attempt,
+            "status": read == nil ? "invalid-response" : captions.isEmpty ? "empty" : "rows",
+            "domRows": read?["rows"] as? Int ?? 0,
+            "timestampedRows": captions.count,
+            "waitingAfterOpen": openedTranscript && captions.isEmpty,
+          ]
+          if let action { observation["action"] = action }
+          transcriptReads.append(observation)
+          receipt["transcriptReads"] = transcriptReads
+          if !captions.isEmpty {
+            receipt["transcript"] = captions
+            receipt["result"] = receipt["title"]
+            receipt["watched"] = true
+            if wantsLearning {
+              if let frame = self.compactLearningFrame(image, seconds: time) { learningFrames.append(frame) }
+              if let duration = receipt["durationSeconds"] as? Double {
+                let rows = captions.compactMap { row -> (seconds: Double, timestamp: String, text: String)? in
+                  guard let timestamp = row["timestamp"], let text = row["text"] else { return nil }
+                  let components = timestamp.split(separator: ":").compactMap { Double($0) }
+                  guard components.count >= 2 else { return nil }
+                  return (components.reduce(0) { $0 * 60 + $1 }, timestamp, text)
+                }.filter { $0.seconds <= duration - 1 }
+                let action = rows.lastIndex {
+                  $0.text.range(of: #"\b(?:now apply|apply this|apply the|confirm the|commit the)\b"#,
+                                options: [.regularExpression, .caseInsensitive]) != nil
+                }
+                let midpoint = rows.firstIndex { $0.seconds >= duration / 2 }
+                let selected = action ?? midpoint
+                let indexes = Set([selected, selected.flatMap { rows.indices.contains($0 + 1) ? $0 + 1 : nil },
+                                   rows.indices.last].compactMap { $0 })
+                let targets = indexes.sorted().map { rows[$0] }.filter { $0.seconds > time + 1 }
+                receipt["learningTargetCaptions"] = targets.map { $0.timestamp }
+                var next = 0
+                let deadline = Date().addingTimeInterval(max(0, duration - time) + 35)
+                while next < targets.count && Date() < deadline {
+                  try await Task.sleep(for: .milliseconds(250))
+                  guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
+                  let playback = try await web.callAsyncJavaScript("""
+                    const player = document.querySelector('#movie_player');
+                    const video = player?.querySelector('video');
+                    if (!video || player.classList.contains('ad-showing')) return null;
+                    if (video.paused && !video.ended) {
+                      video.muted = true;
+                      void video.play().catch(() => {});
+                    }
+                    if (video.currentTime < target || video.readyState < 2) return null;
+                    video.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+                    const r = video.getBoundingClientRect();
+                    return {t:video.currentTime,x:r.x,y:r.y,w:r.width,h:r.height};
+                    """, arguments: ["target": targets[next].seconds], in: nil, contentWorld: .defaultClient) as? [String: Any]
+                  guard let playback, let t = playback["t"] as? Double,
+                        let x = playback["x"] as? Double, let y = playback["y"] as? Double,
+                        let w = playback["w"] as? Double, let h = playback["h"] as? Double else { continue }
+                  let rect = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
+                  guard rect.width >= 32, rect.height >= 32 else { continue }
+                  let settings = WKSnapshotConfiguration()
+                  settings.afterScreenUpdates = true
+                  settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
+                  guard let snapshot = try? await web.takeSnapshot(configuration: settings),
+                        let frame = self.compactLearningFrame(snapshot, seconds: t) else { continue }
+                  learningFrames.append(frame)
+                  next += 1
+                }
+                if next != targets.count || (duration > time + 10 && targets.isEmpty) {
+                  receipt["learningFrameTimesMs"] = learningFrames.compactMap { $0["timestampMs"] as? Int }
+                  receipt["watched"] = false
+                  finish("WATCH_TRANSCRIPT_FRAME_COVERAGE_INCOMPLETE"); return
+                }
+                _ = try? await web.evaluateJavaScript("document.querySelector('#movie_player video')?.pause()")
+              }
+
+              receipt["learningFrameTimesMs"] = learningFrames.compactMap { $0["timestampMs"] as? Int }
+              do {
+                receipt["learningInput"] = try self.submitCompactLearning(receipt, frames: learningFrames)
+              } catch {
+                receipt["learningHandoffError"] = error.localizedDescription
+              }
+            }
+            finish(); return
+          }
+        }
+        finish("WATCH_TIMESTAMPED_TRANSCRIPT_UNAVAILABLE")
+      } catch {
+        receipt["error"] = error.localizedDescription
+        if receipt["transcriptSurface"] != nil { receipt["transcriptStatus"] = "error" }
+        finish("WATCH_COMPACT_WKWEBVIEW_API_FAILED")
+      }
+    }
+    return true
+  }
+
+  private func ensureBrowser() -> WKWebView {
+    if let browserView { return browserView }
+    return makeBrowserWindow()
+  }
+  private func makeBrowserWindow(storeID: UUID = UUID()) -> WKWebView {
+    let configuration = WKWebViewConfiguration()
+    if #available(macOS 14.0, *) {
+      configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: storeID)
+    } else {
+      configuration.websiteDataStore = .nonPersistent()
+    }
+    let web = WatchDropWebView(frame: .zero, configuration: configuration)
+    web.registerForDraggedTypes([.URL])
+    web.onWatchDropEvent = { [weak self] event in self?.record("K browser drop", event) }
+    web.onWatchDrop = { [weak self] source in self?.watchInCompactBrowser(source, trigger: "pane-url-drop") ?? false }
+    web.navigationDelegate = self
+    web.allowsMagnification = true
+    outputPane.addSubview(web, positioned: .below, relativeTo: browserAddress)
+    browserViews.append(web)
+    browserStoreIds.append(storeID)
+    browserSelection = browserViews.count - 1
+    refreshBrowserWindows()
+    return web
+  }
+  private func restoreBrowserWindows() {
+    guard !restoredBrowserWindows else { return }
+    restoredBrowserWindows = true
+    guard #available(macOS 14.0, *) else { return }
+    let entries = KingmakerBar.d.array(forKey: "km.browserWindows") as? [[String: String]] ?? []
+    var seen = Set<UUID>()
+    for entry in entries.prefix(8) {
+      guard let raw = entry["id"], let id = UUID(uuidString: raw), seen.insert(id).inserted,
+            let origin = entry["origin"], let url = URL(string: origin), Self.allowedBrowserURL(url) else { continue }
+      makeBrowserWindow(storeID: id).load(URLRequest(url: url))
+    }
+    let index = KingmakerBar.d.integer(forKey: "km.browserSelection")
+    if browserViews.indices.contains(index) { browserSelection = index }
+    refreshBrowserWindows()
+    if !browserViews.isEmpty { record("K browser", "Restored \(browserViews.count) browser window(s) by store identifier.") }
+  }
+  private func saveBrowserWindows() {
+    guard #available(macOS 14.0, *) else { return }
+    let entries: [[String: String]] = zip(browserStoreIds, browserViews).compactMap { id, web in
+      guard let url = web.url, Self.allowedBrowserURL(url) else { return nil }
+      var origin = URLComponents()
+      origin.scheme = url.scheme
+      origin.host = url.host
+      origin.port = url.port
+      guard let value = origin.string else { return nil }
+      return ["id": id.uuidString, "origin": value]
+    }
+    KingmakerBar.d.set(entries, forKey: "km.browserWindows")
+    KingmakerBar.d.set(browserSelection, forKey: "km.browserSelection")
+  }
+  private func refreshBrowserWindows() {
+    browserTabs.removeAllItems()
+    for (index, web) in browserViews.enumerated() {
+      browserTabs.addItem(withTitle: "\(index + 1) · \(web.url?.host ?? "New page")")
+    }
+    if browserView != nil { browserTabs.selectItem(at: browserSelection) }
+    browserAddress.stringValue = browserView?.url?.absoluteString ?? ""
+    browserStatus.stringValue = browserView?.title ?? ""
+    addBrowserTab.isEnabled = browserViews.count < 8
+    closeBrowserTab.isEnabled = browserView != nil
+    closeBrowserTab.toolTip = "Close and clear this browser session"
+  }
+  @objc private func selectBrowserWindow() {
+    let selected = browserTabs.indexOfSelectedItem
+    guard browserViews.indices.contains(selected) else { return }
+    browserSelection = selected
+    saveBrowserWindows()
+    refreshBrowserWindows()
+    layout()
+  }
+  @objc private func addBrowserWindow() {
+    guard browserViews.count < 8 else { return }
+    _ = makeBrowserWindow()
+    layout()
+    panel.makeFirstResponder(browserAddress)
+  }
+  @objc private func closeBrowserWindow() {
+    guard let web = browserView else { return }
+    web.stopLoading()
+    web.navigationDelegate = nil
+    web.removeFromSuperview()
+    browserViews.remove(at: browserSelection)
+    let storeID = browserStoreIds.remove(at: browserSelection)
+    browserSelection = max(0, min(browserSelection, browserViews.count - 1))
+    saveBrowserWindows()
+    if #available(macOS 14.0, *) {
+      DispatchQueue.main.async { [weak self] in
+        WKWebsiteDataStore.remove(forIdentifier: storeID) { error in
+          self?.record("K browser", error == nil ? "Closed window and cleared its WebKit store." : "Closed window. WebKit could not confirm store removal.")
+        }
+      }
+    }
+    refreshBrowserWindows()
+    layout()
+  }
+  @objc private func submitBrowserAddress() {
+    navigateKBrowser(browserAddress.stringValue)
+  }
+  func navigateKBrowser(_ input: String, searchOnly: Bool = false, newWindow: Bool = false) {
+    let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty, value.utf8.count <= 2048 else { return }
+    let url: URL?
+    if !searchOnly, let direct = URL(string: value), direct.scheme != nil {
+      url = direct
+    } else if !searchOnly, value.range(of: #"^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[^\s]*)?$"#, options: .regularExpression) != nil {
+      url = URL(string: "https://" + value)
+    } else {
+      var search = URLComponents()
+      search.scheme = "https"
+      search.host = "duckduckgo.com"
+      search.path = "/"
+      search.queryItems = [URLQueryItem(name: "q", value: value)]
+      url = search.url
+    }
+    browserShown = true
+    KingmakerBar.d.set(true, forKey: "km.browserShown")
+    if !searchOnly {
+      outputCollapsed = false
+      outputToggle.title = "Hide output"
+    }
+    layout()
+    guard let url, Self.allowedBrowserURL(url) else {
+      browserStatus.stringValue = "Enter a public HTTP or HTTPS address."
+      return
+    }
+    if newWindow && browserViews.count >= 8 {
+      browserStatus.stringValue = "Close a K browser window before opening another."
+      return
+    }
+    restoreBrowserWindows()
+    let web = newWindow ? makeBrowserWindow() : ensureBrowser()
+    layout()
+    browserAddress.stringValue = value
+    browserStatus.stringValue = "Opening \(url.host ?? "page")…"
+    record("K browser", "Window \(browserSelection + 1) of \(browserViews.count) · navigation started for \(url.host ?? "page").")
+    web.load(URLRequest(url: url))
+  }
+  private static func allowedBrowserURL(_ url: URL) -> Bool {
+    guard ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
+          url.user == nil, url.password == nil, let host = url.host?.lowercased(),
+          host.contains("."), !host.hasSuffix(".local"), !host.hasSuffix(".localhost"),
+          let last = host.split(separator: ".").last, last.allSatisfy({ $0.isASCII && $0.isLetter })
+    else { return false }
+    return true
+  }
+  func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+               decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    guard let url = action.request.url, Self.allowedBrowserURL(url) else { decisionHandler(.cancel); return }
+    if action.targetFrame == nil {
+      decisionHandler(.cancel)
+      webView.load(action.request)
+    } else { decisionHandler(.allow) }
+  }
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    saveBrowserWindows()
+    if let index = browserViews.firstIndex(where: { $0 === webView }),
+       let item = browserTabs.item(at: index) {
+      item.title = "\(index + 1) · \(webView.url?.host ?? "New page")"
+    }
+    if webView === browserView {
+      browserAddress.stringValue = webView.url?.absoluteString ?? ""
+      browserStatus.stringValue = webView.title ?? "Page loaded"
+    }
+    record("K browser", "Navigation completed for \(webView.url?.host ?? "page").")
+  }
+  func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+    if webView === browserView && (error as NSError).code != NSURLErrorCancelled { browserStatus.stringValue = "This page could not load." }
+  }
+  @objc private func selectOutput(_ sender: NSButton) {
+    nextOutput = sender.state == .on ? sender.identifier?.rawValue : nil
+    markOutputKind(nextOutput)
+  }
+  private func markOutputKind(_ kind: String?) {
+    for button in outputButtons { button.state = button.identifier?.rawValue == kind ? .on : .off }
+  }
+  @objc private func saveOutput() {
+    if let id = outputHandle { saveChatArtifacts([id]) }
+  }
+  @objc private func expandOutput() {
+    outputExpanded.toggle()
+    outputExpand.title = outputExpanded ? "Reduce" : "Expand"
+    layout()
+  }
+  private func openChatArtifact(_ id: String, character: Int) {
+    guard let (item, file) = resolveChatArtifact(id) else { return }
+    outputCollapsed = false
+    outputToggle.title = "Hide output"
+    browserShown = false
+    KingmakerBar.d.set(false, forKey: "km.browserShown")
+    outputHandle = id
+    outputName.stringValue = item.name
+    chatPlayer?.player?.pause()
+    chatPlayer = nil
+    outputHost.subviews.forEach { $0.removeFromSuperview() }
+    let frame = outputHost.bounds
+    let content: NSView
+    if ["Video", "Audio"].contains(item.kind) {
+      let player = AVPlayerView(frame: frame)
+      player.player = AVPlayer(url: file)
+      player.controlsStyle = .inline
+      player.setAccessibilityLabel("Play \(item.name)")
+      chatPlayer = player
+      content = player
+    } else if item.kind == "Image", let image = NSImage(contentsOf: file) {
+      let preview = NSImageView(frame: frame)
+      preview.imageScaling = .scaleProportionallyUpOrDown
+      preview.image = image
+      content = preview
+    } else if item.ext == "pdf", let document = PDFDocument(url: file) {
+      let reader = PDFView(frame: frame)
+      reader.document = document
+      reader.autoScales = true
+      content = reader
+    } else if ["md", "txt", "csv", "json"].contains(item.ext),
+              let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+              size <= 2 * 1024 * 1024,
+              let body = try? String(contentsOf: file, encoding: .utf8) {
+      let reader = NSTextView.scrollableTextView()
+      reader.frame = frame
+      if let view = reader.documentView as? NSTextView {
+        view.isEditable = false
+        view.textContainerInset = NSSize(width: 18, height: 18)
+        view.font = .systemFont(ofSize: 14)
+        view.setAccessibilityLabel(item.name)
+        let rendered = item.ext == "md"
+          ? try? AttributedString(markdown: body, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))
+          : nil
+        view.textStorage?.setAttributedString(rendered.map(NSAttributedString.init) ??
+          NSAttributedString(string: body, attributes: [.font: NSFont.systemFont(ofSize: 14)]))
+        // Preview documents as inert content. Opening a card never launches a link inside it.
+        view.textStorage?.removeAttribute(.link, range: NSRange(location: 0, length: view.textStorage?.length ?? 0))
+      }
+      content = reader
+    } else {
+      let label = NSTextField(wrappingLabelWithString: "Preview unavailable for this file type. Use Save to keep a copy.")
+      content = label
+    }
+    content.frame = frame
+    content.autoresizingMask = [.width, .height]
+    outputHost.addSubview(content)
+    layout()
+  }
+  private func saveChatArtifacts(_ ids: [String]) {
+    let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false
+    panel.prompt = "Save here"
+    guard panel.runModal() == .OK, let dir = panel.url else { return }
+    for id in ids.prefix(8) {
+      guard let (item, file) = resolveChatArtifact(id) else { continue }
+      let dest = dir.appendingPathComponent(URL(fileURLWithPath: item.name).lastPathComponent)
+      if !FileManager.default.fileExists(atPath: dest.path) { try? FileManager.default.copyItem(at: file, to: dest) }
+    }
   }
   static func spotlight(_ q: String, limit: Int) -> [String] {
     let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/mdfind"); p.arguments = ["-name", q]
@@ -2475,7 +3718,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     return [
       ("Microphone", "hear you", mic == .authorized ? true : mic == .notDetermined ? nil : false, "Privacy_Microphone"),
       ("Accessibility", "click and type in apps", AXIsProcessTrusted(), "Privacy_Accessibility"),
-      ("Screen Recording", "see the screen when asked", CGPreflightScreenCaptureAccess(), "Privacy_ScreenCapture"),
+      ("Screen Recording", "see the screen when asked (relaunch after allowing)", CGPreflightScreenCaptureAccess(), "Privacy_ScreenCapture"),
       ("Contacts", "find who to text", contacts == .authorized ? true : contacts == .notDetermined ? nil : false, "Privacy_Contacts"),
       ("Automation", "drive Messages, Chrome, FaceTime", auto.isEmpty ? nil : auto.allSatisfy { $0 }, "Privacy_Automation"),
       ("App Management", "update itself", nil, "Privacy_AppBundles"),
@@ -2487,8 +3730,6 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   /// saying what to switch on. The Access list refreshes itself when the answer changes.
   @objc fileprivate func openPermission(_ b: NSButton) {
     let pane = b.identifier?.rawValue ?? "Privacy"
-    let d = KingmakerBar.d, askedKey = "km.asked.\(pane)", askedBefore = d.bool(forKey: askedKey)
-    d.set(true, forKey: askedKey)
     let refresh = { [weak self] in DispatchQueue.main.async { self?.watchPermissions() } }
     func settings(_ what: String) {
       NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!)
@@ -2518,8 +3759,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         _ = AXIsProcessTrustedWithOptions(opts); refresh()
       }
     case "Privacy_ScreenCapture":
-      // macOS asks only once; after that it's the Settings page.
-      if !CGPreflightScreenCaptureAccess() && !askedBefore { _ = CGRequestScreenCaptureAccess(); refresh() } else { settings("Screen & System Audio Recording") }
+      settings("Screen & System Audio Recording")
     case "Privacy_Automation":
       // One prompt per app: an app that isn't running is started hidden first (never brought forward), since macOS
       // can only ask about a running app.
@@ -2689,10 +3929,78 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   // ── A PICTURE KINGMAKER MADE (@@ghost {"image": {"path": …}}: the image lane, lib/image-lane.mjs) is shown right here in
   // the chat, scaled to fit, instead of opening Preview behind the bar (the owner, 2026-10-16: "images are still appearing
   // behind the chat window instead of inside it"). A click on it opens the file. Kept with the chat like its sources.
+
+  /// Sequential execution chart, not a simulation or quality certificate. No approval is inferred here.
+  func showNativeCreation(_ result: [String: Any]) {
+    guard let p = result["presentation"] as? [String: Any],
+          p["schema"] as? String == "kingmaker.creation-presentation/1",
+          let nodes = p["nodes"] as? [[String: Any]], nodes.count <= 8,
+          let runs = result["runs"] as? [[String: Any]], runs.count <= 8 else { return }
+    let text = NSMutableAttributedString(string: "\nCreation workflow · \(p["status"] as? String ?? "unknown")\nSequential execution · visual quality not certified\n",
+      attributes: [.font: NSFont.systemFont(ofSize: textSize - 1), .foregroundColor: replyColour])
+    for (index, node) in nodes.enumerated() {
+      guard let id = node["id"] as? String, id.count <= 200,
+            let status = node["status"] as? String, status.count <= 80 else { continue }
+      let key = UUID().uuidString
+      creationNodes[key] = "\(id): \(status). Only completed, hash-verified local outputs can be previewed."
+      text.append(NSAttributedString(string: "\(index > 0 ? "↓\n" : "")[\(id)] · \(status)\n",
+        attributes: [.link: URL(string: "kmbar://creation-node/\(key)")!, .foregroundColor: KingmakerBar.gold]))
+      guard status == "completed", let files = node["artifacts"] as? [[String: Any]], files.count <= 128,
+            let run = runs.first(where: { $0["id"] as? String == id }),
+            let path = run["workDir"] as? String, path.hasPrefix("/") else { continue }
+      for file in files {
+        guard let uri = file["uri"] as? String, let url = URL(string: uri), url.isFileURL,
+              let hash = file["sha256"] as? String, let bytes = file["bytes"] as? Int,
+              let kind = file["kind"] as? String else { continue }
+        let token = UUID().uuidString
+        creationLinks[token] = CreationArtifact(url: url, root: URL(fileURLWithPath: path), sha256: hash, bytes: bytes, kind: kind)
+        let label = kind == "video" ? "Play video" : kind == "image" ? "Preview image" : "Show in Finder"
+        text.append(NSAttributedString(string: "    \(label): \(url.lastPathComponent) (verify on click)\n",
+          attributes: [.link: URL(string: "kmbar://creation-artifact/\(token)")!, .foregroundColor: KingmakerBar.gold]))
+      }
+    }
+    // Bound retained capabilities, and make expired links fail closed.
+    if creationLinks.count > 1024 { creationLinks.removeAll() }
+    if creationNodes.count > 256 { creationNodes.removeAll() }
+    log.textStorage?.append(text); hasLog = true
+    layout(); log.scrollToEndOfDocument(nil)
+  }
+  private func clearCreationPresentation() {
+    creationPreviewGeneration = UUID(); creationPlayer?.pause(); creationPopover?.close()
+    creationLinks.removeAll(); creationNodes.removeAll()
+  }
+  private func previewCreation(_ token: String) {
+    guard let artifact = creationLinks[token] else { return }
+    creationPlayer?.pause(); creationPopover?.close()
+    let generation = UUID(); creationPreviewGeneration = generation
+    // Hashing is bounded and off the UI thread. Click capability is checked again on return.
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      let verified = artifact.verifiedURL()
+      DispatchQueue.main.async { [weak self] in
+        guard let self = self, self.creationLinks[token] != nil, self.creationPreviewGeneration == generation else { return }
+        guard let file = verified else {
+          self.append(who: "", "Artifact unavailable or changed. Nothing was opened."); return
+        }
+        if ["video", "audio"].contains(artifact.kind) {
+          let player = AVPlayer(url: file)
+          let view = AVPlayerView(frame: NSRect(x: 0, y: 0, width: 560, height: 340))
+          view.player = player; view.controlsStyle = .inline
+          let controller = CreationVideoController(); controller.view = view
+          let popover = NSPopover(); popover.behavior = .transient; popover.contentViewController = controller
+          self.creationPlayer = player; self.creationPopover = popover
+          popover.show(relativeTo: self.log.visibleRect, of: self.log, preferredEdge: .maxY)
+          // User presses Play; never autoplay or launch an external app.
+        } else if artifact.kind == "image", ["png", "jpg", "jpeg"].contains(file.pathExtension.lowercased()) {
+          _ = self.appendImage(file.path)
+        } else {
+          NSWorkspace.shared.activateFileViewerSelecting([file])
+        }
+      }
+    }
+  }
+
   func showImage(_ path: String) {
-    guard appendImage(path) else { return }
-    record("Image", path)
-    remember("Image", path)
+    showDeliverables([path], requestId: nil)
   }
   @discardableResult private func appendImage(_ path: String) -> Bool {
     guard let pic = inlineImage(path: path, maxWidth: max(160, min(560, contentWidth - 48))) else { return false }
@@ -2703,6 +4011,80 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     log.textStorage?.append(s); hasLog = true
     layout(); log.scrollToEndOfDocument(nil)
     return true
+  }
+  // ── TOOL PANELS (@@ghost {"toolPanel": {...}}: lib/tool-sessions.mjs createPanelChannel, sent by the method lane) ──
+  // One small block per tool run, drawn inline in the conversation and redrawn IN PLACE as its events arrive (found by
+  // its id attribute, never by a stored range that later text would shift). It shows only what the engine reported:
+  // the state (running · ran, not verified · completed · failed · cancelled), the tool's latest real output line and its
+  // last few lines, and a percentage ONLY when the event carries one (the tool's own output) — nothing is animated or
+  // estimated here. Look follows Customize: km.look (black/system text colours), km.replyColor (running), km.textSize.
+  static let toolPanelKey = NSAttributedString.Key("km.toolPanel")
+  private var toolPanelSeq: [String: Int] = [:]
+  func showToolPanel(_ p: [String: Any]) {
+    guard let id = p["id"] as? String, !id.isEmpty, id.count <= 120,
+          let state = p["state"] as? String, !state.isEmpty, state.count <= 40 else { return }
+    // Events can only move forward: an older or repeated event never redraws over a newer (e.g. final) one.
+    if let seq = (p["seq"] as? NSNumber)?.intValue {
+      if let last = toolPanelSeq[id], seq <= last { return }
+      if toolPanelSeq.count > 256 { toolPanelSeq.removeAll() }
+      toolPanelSeq[id] = seq
+    }
+    let tool = String((p["tool"] as? String ?? "tool").prefix(80))
+    let activity = String((p["activity"] as? String ?? "").replacingOccurrences(of: "\n", with: " ").prefix(200))
+    let progress: Int? = (p["progress"] as? NSNumber).map { $0.intValue }.flatMap { (0...100).contains($0) ? $0 : nil }
+    let tail: [String] = ((p["tail"] as? [Any]) ?? []).compactMap { $0 as? String }.suffix(3).map { String($0.replacingOccurrences(of: "\n", with: " ").prefix(300)) }
+    // TRUE progress (lib/tool-sessions.mjs progressFields/progressLabel): steps or bytes from the job's own events/output;
+    // "indeterminate" while running with no real total — then words, never an invented percentage or a timer.
+    let num: (Any?) -> Int? = { ($0 as? NSNumber).map { $0.intValue } }
+    let steps = (p["steps"] as? [String: Any]).flatMap { d -> (Int, Int)? in guard let a = num(d["done"]), let b = num(d["total"]), b > 0, a >= 0, a <= b else { return nil }; return (a, b) }
+    let bytes = (p["bytes"] as? [String: Any]).flatMap { d -> (Int, Int?)? in guard let a = num(d["done"]), a >= 0 else { return nil }; return (a, num(d["total"])) }
+    let indeterminate = (p["indeterminate"] as? Bool) == true
+    let phase = String((p["phase"] as? String ?? "").replacingOccurrences(of: "\n", with: " ").prefix(80))
+    let mb: (Int) -> String = { String(format: "%.1f MB", Double($0) / 1_000_000) }
+    var measure = ""
+    if let st = steps { measure = "\(st.0)/\(st.1)" + (progress.map { " · \($0)%" } ?? "") }
+    else if let by = bytes { measure = by.1.map { "\(mb(by.0)) of \(mb($0))" + (progress.map { " · \($0)%" } ?? "") } ?? "\(mb(by.0)) so far (total not reported)" }
+    else if let pct = progress { measure = "\(pct)%" }
+    else if indeterminate { measure = "working — the tool reports no total" }
+    let black = lookPref == "black"
+    let dim = black ? NSColor.white.withAlphaComponent(0.5) : NSColor.secondaryLabelColor
+    let body = black ? NSColor.white.withAlphaComponent(0.88) : NSColor.labelColor
+    let stateColour: NSColor
+    switch state {
+    case "running", "starting": stateColour = replyColour
+    case "completed": stateColour = NSColor(srgbRed: 0.25, green: 0.73, blue: 0.31, alpha: 1)
+    case "unverified": stateColour = NSColor(srgbRed: 1, green: 0.75, blue: 0.3, alpha: 1)
+    case "failed", "cancel-failed": stateColour = NSColor(srgbRed: 0.97, green: 0.32, blue: 0.29, alpha: 1)
+    default: stateColour = dim   // cancelled, dismissed, anything new: plain
+    }
+    let label = state == "unverified" ? "ran — not verified" : state == "cancel-failed" ? "cancel failed — still running" : state
+    let size = textSize
+    let s = NSMutableAttributedString()
+    s.append(NSAttributedString(string: "● ", attributes: [.font: NSFont.systemFont(ofSize: size - 3), .foregroundColor: stateColour]))
+    s.append(NSAttributedString(string: tool, attributes: [.font: NSFont.systemFont(ofSize: size - 1, weight: .semibold), .foregroundColor: body]))
+    s.append(NSAttributedString(string: " · \(label)", attributes: [.font: NSFont.systemFont(ofSize: size - 1), .foregroundColor: stateColour]))
+    if !measure.isEmpty { s.append(NSAttributedString(string: " · \(measure)", attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: size - 1, weight: .regular), .foregroundColor: progress == nil ? dim : body])) }
+    if !phase.isEmpty { s.append(NSAttributedString(string: "\n   \(phase)", attributes: [.font: NSFont.systemFont(ofSize: size - 2, weight: .medium), .foregroundColor: body])) }
+    if !activity.isEmpty { s.append(NSAttributedString(string: "\n   \(activity)", attributes: [.font: NSFont.systemFont(ofSize: size - 2), .foregroundColor: dim])) }
+    for line in tail where line != activity {
+      s.append(NSAttributedString(string: "\n   │ \(line)", attributes: [.font: NSFont.monospacedSystemFont(ofSize: size - 3, weight: .regular), .foregroundColor: dim]))
+    }
+    s.addAttribute(KingmakerBar.toolPanelKey, value: id, range: NSRange(location: 0, length: s.length))
+    guard let storage = log.textStorage else { return }
+    var found: NSRange? = nil
+    storage.enumerateAttribute(KingmakerBar.toolPanelKey, in: NSRange(location: 0, length: storage.length), options: [.reverse]) { value, range, stop in
+      if (value as? String) == id { found = range; stop.pointee = true }
+    }
+    if let range = found {
+      storage.replaceCharacters(in: range, with: s)
+    } else {
+      let gap = NSMutableParagraphStyle(); gap.paragraphSpacingBefore = 6
+      let block = NSMutableAttributedString()
+      if hasLog { block.append(NSAttributedString(string: "\n", attributes: [.paragraphStyle: gap])) }
+      block.append(s)
+      storage.append(block); hasLog = true
+    }
+    layout(); log.scrollToEndOfDocument(nil)
   }
   func showSources(_ list: [[String: Any]]) {
     let items: [(String, String)] = list.prefix(8).compactMap { s in
@@ -2742,6 +4124,15 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     if u.scheme == "kmbar" {
       let arg = u.pathComponents.dropFirst().first ?? ""
       switch u.host {
+      case "chat-item":
+        if let (item, _) = resolveChatArtifact(arg), item.ext == "blend" {
+          saveChatArtifacts([arg])
+        } else {
+          openChatArtifact(arg, character: charIndex)
+        }
+      case "chat-download": saveChatArtifacts(arg.split(separator: ",").map(String.init))
+      case "creation-artifact": previewCreation(arg)
+      case "creation-node": if let detail = creationNodes[arg] { append(who: "", detail) }
       case "key": onCommand("key-start \(arg)")
       case "remove": onCommand("connector-remove \(arg)"); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.onCommand("screen connectors") }
       case "add": openConnectors()
@@ -2895,6 +4286,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       if ok { connTarget.stringValue = ""; connName.stringValue = "" }
     }
   }
+  func setFleetSkills(_ list:[[String:Any]],problem:String?,result:[String:Any]?) { fleetSkills=list;fleetSkillsProblem=problem;if sideTab==3 { drawChats() };if let r=result { append(who:"",(r["ok"] as? Bool)==true ? "Added \((r["id"] as? String) ?? "the Fleet skill") to My Tools." : "Fleet skill not added: \((r["error"] as? String) ?? "verification failed")") } }
   private func drawConnectors() {
     connList.arrangedSubviews.forEach { $0.removeFromSuperview() }
     if connectors.isEmpty { let l = NSTextField(labelWithString: "Nothing connected yet."); l.textColor = .tertiaryLabelColor; connList.addArrangedSubview(l) }
@@ -2959,11 +4351,34 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   /// The ↵ button is bright when there's something to send, dim (and inert) while the box is empty.
   private func refreshSend() {
-    let has = !field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    let has = !pendingAttachmentHandles.isEmpty || !field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     sendButton.isEnabled = has
     sendButton.contentTintColor = has ? NSColor.white.withAlphaComponent(0.92) : NSColor.white.withAlphaComponent(0.28)
   }
-  @objc private func stopTapped() { onCommand("stop"); failForeground("Stopped waiting; engine cancellation is not confirmed.") }
+  @objc private func stopTapped() {
+    guard !queued.isEmpty else { stopCurrentRequest(); return }
+    let menu = NSMenu()
+    let current = menu.addItem(withTitle: "Stop current request", action: #selector(stopCurrentRequest), keyEquivalent: "")
+    current.target = self
+    menu.addItem(.separator())
+    for (index, request) in queued.enumerated() {
+      let item = menu.addItem(withTitle: "Cancel \(index + 1). \(request.label)", action: #selector(cancelQueuedRequest(_:)), keyEquivalent: "")
+      item.target = self
+      item.representedObject = request.id
+    }
+    menu.popUp(positioning: nil, at: NSPoint(x: 0, y: stop.bounds.maxY), in: stop)
+  }
+  @objc private func stopCurrentRequest() {
+    if let id = activeRequestId { onCommand("cancel-turn \(id)") }
+    else { onCommand("stop") }
+  }
+  @objc private func cancelQueuedRequest(_ item: NSMenuItem) {
+    guard let id = item.representedObject as? String, let index = queued.firstIndex(where: { $0.id == id }) else { return }
+    queued.remove(at: index)
+    requestChats.removeValue(forKey: id)
+    append(who: "", "Queued request cancelled.")
+    refreshActivity()
+  }
   /// The mic dictates into the box (macOS dictation, like a phone keyboard): voice to type. ⌥-click talks to Kingmaker
   /// directly (its own ears; what it heard shows here).
   @objc private func micTapped() {
@@ -3034,9 +4449,12 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     let size = parts.count > 1 ? " \(parts[1].uppercased())" : ""
     return "\(family)\(size)\(t.contains("abliterat") || t.contains("dolphin") ? " · abliterated" : "")"
   }
+  private static let usesModelCard = ProcessInfo.processInfo.physicalMemory <= 8 * 1024 * 1024 * 1024
+  private static let modelBaseURL = usesModelCard ? "http://127.0.0.1:11437" : "http://127.0.0.1:11434"
+  var prepareModelCard: ((@escaping (String?, String?) -> Void) -> Void)?
   private func loadModels() {
     let keep = modelPin ?? "auto"
-    var req = URLRequest(url: URL(string: "http://127.0.0.1:11434/api/tags")!); req.timeoutInterval = 2
+    var req = URLRequest(url: URL(string: Self.modelBaseURL + "/api/tags")!); req.timeoutInterval = 2
     URLSession.shared.dataTask(with: req) { [weak self] data, _, _ in
       let models = ((data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })?["models"] as? [[String: Any]] ?? [])
       let installed = models.compactMap { m -> (String, Double)? in guard let n = m["name"] as? String else { return nil }; return (n, Double((m["size"] as? NSNumber)?.int64Value ?? 0) / 1e9) }
@@ -3076,19 +4494,44 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     guard alert.runModal() == .alertFirstButtonReturn else { loadModels(); return }
     loadModels()   // the picker goes back to Auto or the pinned model while it downloads (not the ↓ row)
     append(who: "", "Downloading \(c?.name ?? tag)…")
-    var req = URLRequest(url: URL(string: "http://127.0.0.1:11434/api/pull")!); req.httpMethod = "POST"; req.timeoutInterval = 6 * 3600
+    statusLabel.stringValue = "Downloading…"
+    if Self.usesModelCard {
+      guard let prepareModelCard else {
+        statusLabel.stringValue = ""
+        append(who: "", "Kingmaker could not reach its model card.")
+        return
+      }
+      prepareModelCard { [weak self] base, error in
+        guard let self else { return }
+        guard let base else {
+          self.statusLabel.stringValue = ""
+          self.append(who: "", error ?? "Kingmaker could not reach its model card.")
+          return
+        }
+        self.downloadModel(tag, name: c?.name ?? tag, base: base)
+      }
+    } else {
+      downloadModel(tag, name: c?.name ?? tag, base: Self.modelBaseURL)
+    }
+  }
+  private func downloadModel(_ tag: String, name: String, base: String) {
+    var req = URLRequest(url: URL(string: base + "/api/pull")!); req.httpMethod = "POST"; req.timeoutInterval = 6 * 3600
     req.httpBody = try? JSONSerialization.data(withJSONObject: ["name": tag, "stream": true])
-    let task = URLSession.shared.dataTask(with: req) { [weak self] _, _, err in
+    URLSession.shared.dataTask(with: req) { [weak self] data, response, err in
+      let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+      let events = String(data: data ?? Data(), encoding: .utf8)?.split(separator: "\n").compactMap {
+        try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any]
+      }
+      let success = err == nil && (!Self.usesModelCard || ((200..<300).contains(status) && events?.last?["status"] as? String == "success"))
+      let failure = err?.localizedDescription ?? events?.last?["error"] as? String ?? "Ollama did not finish the download."
       DispatchQueue.main.async {
         guard let self else { return }
         self.statusLabel.stringValue = ""
-        self.append(who: "", err == nil ? "\(c?.name ?? tag) is ready and pinned: writing goes to it. Choose Auto on the right to unpin." : "The download stopped: \(err!.localizedDescription)")
-        if err == nil { KingmakerBar.d.set(tag, forKey: "km.modelPin") }
+        self.append(who: "", success ? "\(name) is ready and pinned: writing goes to it. Choose Auto on the right to unpin." : "The download stopped: \(failure)")
+        if success { KingmakerBar.d.set(tag, forKey: "km.modelPin") }
         self.loadModels()
       }
-    }
-    task.resume()
-    statusLabel.stringValue = "Downloading…"
+    }.resume()
   }
 
   /// The / list: Kingmaker's own tools, the plugin connectors (MCP servers) and the apps from its device scan.
@@ -3118,8 +4561,17 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private func layout() {
     // The sidebar (when shown and the bar is wide enough) takes the left; the conversation the rest.
     let sideOn = sideShown && (sized?.width ?? .greatestFiniteMagnitude) >= 600
-    let W = max(KingmakerBar.minSize.width, sized?.width ?? (KingmakerBar.width + (sideOn ? KingmakerBar.sideW : 0)))
-    let s: CGFloat = sideOn ? KingmakerBar.sideW : 0, w = W - s, pad: CGFloat = 16
+    let s: CGFloat = sideOn ? navigationWidth : 0
+    let screen = panel.screen ?? NSScreen.main
+    let minimumWidth = KingmakerBar.minSize.width + s
+    let maximumWidth = screen.map { isMaxed ? $0.frame.width : $0.visibleFrame.width } ?? .greatestFiniteMagnitude
+    let W = min(maximumWidth, max(minimumWidth, sized?.width ?? (KingmakerBar.width + 300 + s)))
+    panel.minSize = NSSize(width: min(minimumWidth, maximumWidth), height: KingmakerBar.minSize.height)
+    let requested = compactWatch != nil ? 270 : (outputExpanded ? max(outputWidth, 420) : outputWidth)
+    let paneWidth: CGFloat = outputCollapsed ? 0 : min(requested, max(270, W - s - 390))
+    let chatX = s + (outputOnLeft ? paneWidth : 0)
+    let paneX = outputOnLeft ? s : W - paneWidth
+    let w = W - s - paneWidth, pad: CGFloat = 16
     contentWidth = w
     let picksH = picks.isEmpty ? 0 : CGFloat(picks.count) * 32
     // Full screen covers the menu bar, so on a Mac with a camera notch the header would sit under it: while the bar fills
@@ -3128,7 +4580,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     let scr = panel.screen ?? NSScreen.main
     let filling = scr.map { sc in sized.map { abs($0.width - sc.frame.width) < 4 && abs($0.height - sc.frame.height) < 4 } ?? false } ?? false
     let notch: CGFloat = filling ? (scr?.safeAreaInsets.top ?? 0) : 0
-    let composerH: CGFloat = 48, footerH: CGFloat = 30, headerH: CGFloat = 30 + notch
+    let attachmentsH: CGFloat = pendingAttachmentHandles.isEmpty ? 0 : (attachmentImagesPresent ? 90 : 38)
+    let composerH: CGFloat = 48 + attachmentsH, footerH: CGFloat = 30, headerH: CGFloat = 30 + notch
     let keyH: CGFloat = keyRequest == nil ? 0 : 66
     let fixedH = 12 + footerH + 8 + composerH + (keyH > 0 ? keyH + 8 : 0) + (picksH > 0 ? picksH + 8 : 0) + 6 + headerH
     // The owner's size: the conversation takes all the room left. Otherwise the bar grows with its talk (up to 300).
@@ -3138,11 +4591,57 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     // The setup screen takes the conversation's place (as tall as it needs, up to 560, when the bar fits its talk).
     var flowH: CGFloat = 0
     if flowShown, let f = flowData { flowH = flowView.show(f, width: w - pad * 2 - 4); if sized == nil { logH = min(560, flowH) } }
-    let h = fixedH + (logH > 0 ? logH + 10 : 0)
-    let top = panel.frame.maxY
-    panel.setFrame(NSRect(x: panel.frame.minX, y: top - h, width: W, height: h), display: true)
+    let maxHeight = screen.map { isMaxed ? $0.frame.height : $0.visibleFrame.height } ?? .greatestFiniteMagnitude
+    let h = min(maxHeight, max(KingmakerBar.minSize.height, sized == nil ? 480 : 0, fixedH + (logH > 0 ? logH + 10 : 0)))
+    let frame = NSRect(x: panel.frame.minX, y: panel.frame.maxY - h, width: W, height: h)
+    let fitted = screen.map { panel.isVisible && !isMaxed && !panel.inLiveResize ? fitChatFrame(frame, on: $0) : frame } ?? frame
+    panel.setFrame(fitted, display: true)
     backdrop.frame = NSRect(x: 0, y: 0, width: W, height: h)
     blackFill.frame = backdrop.bounds
+    let outputHeight = h - headerH - 24
+    outputPane.isHidden = outputCollapsed
+    outputToggle.frame = NSRect(x: W - 116, y: h - headerH - 4, width: 98, height: 24)
+    proportionsButton.frame = NSRect(x: W - 214, y: h - headerH - 4, width: 92, height: 24)
+    outputHost.isHidden = browserShown
+    outputName.isHidden = browserShown
+    outputEngine.isHidden = browserShown
+    outputDownload.isHidden = browserShown
+    outputExpand.isHidden = browserShown
+    browserToggle.title = browserShown ? "Deliverables" : "K browser"
+    browserToggle.frame = NSRect(x: max(0, paneWidth - 115), y: outputHeight - 33, width: 88, height: 26)
+    browserAddress.isHidden = !browserShown
+    browserStatus.isHidden = !browserShown
+    for web in browserViews { web.isHidden = !browserShown || web !== browserView }
+    for view in [browserTabs, addBrowserTab, closeBrowserTab] { view.isHidden = !browserShown }
+    browserTabs.frame = NSRect(x: 12, y: outputHeight - 64, width: max(0, paneWidth - 108), height: 26)
+    addBrowserTab.frame = NSRect(x: max(12, paneWidth - 91), y: outputHeight - 64, width: 28, height: 26)
+    closeBrowserTab.frame = NSRect(x: max(12, paneWidth - 58), y: outputHeight - 64, width: 28, height: 26)
+    for button in outputButtons { button.isHidden = browserShown }
+    browserAddress.frame = NSRect(x: 12, y: outputHeight - 98, width: max(0, paneWidth - 38), height: 25)
+    browserStatus.frame = NSRect(x: 12, y: outputHeight - 120, width: max(0, paneWidth - 38), height: 18)
+    if let web = browserView, !outputCollapsed {
+      let width = max(0, paneWidth - 38)
+      web.frame = NSRect(x: 12, y: 12, width: width, height: max(0, outputHeight - 140))
+      // Keep the layout viewport wider in a narrow rail while limiting how small text can get.
+      web.pageZoom = min(1, max(0.8, width / 520))
+    }
+    outputDivider.isHidden = outputCollapsed
+    outputDivider.frame = NSRect(x: outputOnLeft ? paneX + paneWidth - 8 : paneX - 4, y: 12, width: 6, height: outputHeight)
+    outputSideButton.title = outputOnLeft ? "Move right" : "Move left"
+    outputSideButton.frame = NSRect(x: max(12, paneWidth - 196), y: outputHeight - 31, width: 78, height: 22)
+    outputHeading.isHidden = browserShown
+    outputPane.frame = NSRect(x: paneX + 2, y: 12, width: max(0, paneWidth - 14), height: outputHeight)
+    outputHeading.frame = NSRect(x: 12, y: outputHeight - 30, width: max(0, paneWidth - 40), height: 20)
+    for (index, button) in outputButtons.enumerated() {
+      button.frame = NSRect(x: 12 + CGFloat(index) * 36, y: outputHeight - 66, width: 32, height: 28)
+    }
+    outputName.frame = NSRect(x: 12, y: outputHeight - 96, width: max(0, paneWidth - 38), height: 22)
+    outputEngine.frame = NSRect(x: 12, y: outputHeight - 115, width: max(0, paneWidth - 38), height: 18)
+    outputHost.frame = NSRect(x: 12, y: 48, width: max(0, paneWidth - 38), height: max(0, outputHeight - 170))
+    outputDownload.frame = NSRect(x: 12, y: 12, width: 62, height: 26)
+    outputExpand.frame = NSRect(x: 80, y: 12, width: 82, height: 26)
+    outputDownload.isEnabled = outputHandle != nil
+    outputExpand.isEnabled = outputHandle != nil
     // The wordmark sits between the window buttons (– + sidebar, to x 96) and the gear, over the conversation.
     // Customize shows only when the bar is big enough to hold its screen beside the talk.
     // Customize, top left beside the window buttons: an icon, with its name when the bar has room for it.
@@ -3150,7 +4649,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     customizeButton.title = bigEnough ? " Customize" : ""; customizeButton.imagePosition = bigEnough ? .imageLeading : .imageOnly
     customizeButton.frame = NSRect(x: pad + 78, y: h - headerH - 4, width: bigEnough ? 98 : 24, height: 24)
     swapButton.frame = NSRect(x: customizeButton.frame.maxX + 6, y: h - headerH - 3, width: 22, height: 22)
-    let tx = max(s + 16, (swapButton.isHidden ? customizeButton.frame.maxX : swapButton.frame.maxX) + 10), tw = max(60, W - pad - 30 - tx)
+    let tx = max(s + 16, (swapButton.isHidden ? customizeButton.frame.maxX : swapButton.frame.maxX) + 10), tw = max(60, W - pad - 206 - tx)
     titleLabel.frame = NSRect(x: tx, y: h - headerH - 3, width: tw, height: 22)
     titleLabel.attributedStringValue = KingmakerBar.wordmark(kern: tw < 300 ? 2.0 : 4.5)
     minimize.frame = NSRect(x: pad, y: h - headerH - 3, width: 22, height: 22)
@@ -3175,20 +4674,21 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       sideList.frame.size.height = max(sideList.frame.height, sideScroll.contentSize.height)
     }
     var y: CGFloat = 12
-    var x = s + pad
+    var x = chatX + pad
     gear.frame = NSRect(x: x, y: y + 4, width: 22, height: 22); x += 28   // Settings, bottom left
     for b in [folderButton, powerButton, muteButton, commandsButton] where !b.isHidden { let bw = ceil(b.intrinsicContentSize.width) + 14; b.frame = NSRect(x: x, y: y + 4, width: bw, height: 22); x += bw + 6 }
     // The model picker takes the right, never over the pills: it shrinks (its name truncates) to the room they leave, and
     // the status line gets what's left between them.
     modelPopup.sizeToFit()
-    let room = (W - pad) - (x + 6)
+    let room = (chatX + w - pad) - (x + 6)
     let mw = max(min(96, room), min(240, modelPopup.frame.width + 8, room))
-    modelPopup.frame = NSRect(x: W - pad - mw, y: y + 2, width: mw, height: 26)
+    modelPopup.frame = NSRect(x: chatX + w - pad - mw, y: y + 2, width: mw, height: 26)
     (modelPopup.cell as? NSPopUpButtonCell)?.lineBreakMode = .byTruncatingTail
     statusLabel.frame = NSRect(x: x + 4, y: y + 7, width: max(0, modelPopup.frame.minX - x - 10), height: 16)
     y += footerH + 8
-    composer.frame = NSRect(x: s + pad, y: y, width: w - pad * 2, height: composerH)
+    composer.frame = NSRect(x: chatX + pad, y: y, width: w - pad * 2, height: composerH)
     let cw = composer.frame.width
+    attachmentStrip.frame = NSRect(x: 40, y: 46, width: max(0, cw - 56), height: attachmentsH)
     plus.frame = NSRect(x: 10, y: 12, width: 24, height: 24)
     // From the right edge: ↵ send, then the mic (hidden when text only), then stop; the box takes what's left.
     var rx = cw - 10
@@ -3198,7 +4698,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     y += composerH
     if keyH > 0 {
       y += 8
-      keyStrip.frame = NSRect(x: s + pad, y: y, width: w - pad * 2, height: keyH)
+      keyStrip.frame = NSRect(x: chatX + pad, y: y, width: w - pad * 2, height: keyH)
       let kw = keyStrip.frame.width
       keyLabel.frame = NSRect(x: 12, y: keyH - 22, width: kw - 24, height: 16)
       keyPage.frame = NSRect(x: kw - 12 - 74, y: 8, width: 74, height: 26)
@@ -3208,17 +4708,17 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       y += keyH
     }
     if picksH > 0 { y += 8 }
-    picksBox.frame = NSRect(x: s + pad, y: y, width: w - pad * 2, height: picksH)
+    picksBox.frame = NSRect(x: chatX + pad, y: y, width: w - pad * 2, height: picksH)
     picksBox.isHidden = picksH == 0
     if picksH > 0 { y += picksH }
     if logH > 0 { y += 10 }
-    scroll.frame = NSRect(x: s + pad + 2, y: y, width: w - pad * 2 - 4, height: logH)
+    scroll.frame = NSRect(x: chatX + pad + 2, y: y, width: w - pad * 2 - 4, height: logH)
     if sheetShown != nil && !barIsLarge { moveSheetToWindow() }   // the bar got small: the sheet goes back to its window
     let sheetOn = sheetShown != nil
     scroll.isHidden = logH == 0 || flowShown || sheetOn
     sheetHost.isHidden = !sheetOn; sheetClose.isHidden = !sheetOn
     if sheetOn {
-      sheetHost.frame = NSRect(x: s + pad, y: scroll.frame.minY, width: w - pad * 2, height: scroll.frame.height)
+      sheetHost.frame = NSRect(x: chatX + pad, y: scroll.frame.minY, width: w - pad * 2, height: scroll.frame.height)
       sheetHost.subviews.first?.frame = sheetHost.bounds.insetBy(dx: 4, dy: 4)
       sheetClose.frame = NSRect(x: sheetHost.frame.maxX - 30, y: sheetHost.frame.maxY - 30, width: 26, height: 26)
     }
@@ -3827,6 +5327,41 @@ final class TranscriptPanel {
   }
 }
 
+// BEGIN NATIVE_RUNTIME_PROFILE
+struct NativeRuntimeProfile {
+  let state: String
+  let runtimeHome: String
+  let port: Int
+}
+enum NativeRuntimeProfileError: Error { case invalidOverride }
+func nativeRuntimeProfile(_ environment: [String: String]) throws -> NativeRuntimeProfile? {
+  let keys = ["SOL_GHOST_HOME", "SOL_GHOST_RUNTIME_HOME", "SOL_GHOST_PORT"]
+  if !keys.contains(where: { environment[$0] != nil }) { return nil }
+  guard let state = environment[keys[0]], let runtime = environment[keys[1]], let rawPort = environment[keys[2]],
+        let port = Int(rawPort), String(port) == rawPort, (1024...65535).contains(port) else { throw NativeRuntimeProfileError.invalidOverride }
+  func path(_ raw: String) throws -> String {
+    guard raw.hasPrefix("/"), !raw.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else { throw NativeRuntimeProfileError.invalidOverride }
+    let result = URL(fileURLWithPath: raw, isDirectory: true).standardizedFileURL.resolvingSymlinksInPath().path
+    guard result != "/" else { throw NativeRuntimeProfileError.invalidOverride }
+    return result
+  }
+  let a = try path(state), b = try path(runtime)
+  guard a != b, !a.hasPrefix(b + "/"), !b.hasPrefix(a + "/") else { throw NativeRuntimeProfileError.invalidOverride }
+  return NativeRuntimeProfile(state: a, runtimeHome: b, port: port)
+}
+func bundledNativeRuntimeProfile() throws -> NativeRuntimeProfile? {
+  let supplied = try nativeRuntimeProfile(ProcessInfo.processInfo.environment)
+  guard let raw = Bundle.main.object(forInfoDictionaryKey: "KingmakerCandidateProfile") else { return supplied }
+  guard let values = raw as? [String: String], let pinned = try nativeRuntimeProfile(values) else {
+    throw NativeRuntimeProfileError.invalidOverride
+  }
+  if let supplied, supplied.state != pinned.state || supplied.runtimeHome != pinned.runtimeHome || supplied.port != pinned.port {
+    throw NativeRuntimeProfileError.invalidOverride
+  }
+  return pinned
+}
+// END NATIVE_RUNTIME_PROFILE
+
 final class GhostApp: NSObject, NSApplicationDelegate {
   private struct ActiveProfile: Decodable {
     let schema: Int
@@ -3871,6 +5406,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       self?.toCli("typed-turn \(line)")
     }
     b.onCommand = { [weak self] line in self?.toCli(line) }
+    b.onCompactLearning = { [weak self] id in self?.toCli("compact-watch-intake \(id)") ?? false }
     b.onKeySeal = { [weak self] b64 in self?.toCli("key-seal \(b64)") }
     b.onWake = { [weak self] in self?.requestWake(source: "bar mic") }
     b.onQuit = { [weak self] in self?.quitGhost() }
@@ -3905,6 +5441,11 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     return (firstExecutable(runtimeApp) ?? "\(runtimeApp)/Contents/MacOS/KingmakerEngine", false)
   }
   private lazy var activeProfile: ActiveProfile? = {
+    do {
+      if let override = try bundledNativeRuntimeProfile() {
+        return ActiveProfile(schema: 1, profile: "isolated", state: override.state, runtime_home: override.runtimeHome, port: override.port)
+      }
+    } catch { fatalError("Invalid native runtime profile override; refusing saved profile fallback") }
     let home = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
     let support = home.appendingPathComponent("Library/Application Support", isDirectory: true).standardizedFileURL
     let pointer = support.appendingPathComponent("Kingmaker/active-profile.json")
@@ -3930,9 +5471,16 @@ final class GhostApp: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    do { _ = try bundledNativeRuntimeProfile() }
+    catch { fputs("Invalid native runtime profile override; refusing startup\n", stderr); NSApp.terminate(nil); return }
+    log("Native profile: " + stateDir.path)
     buildEditMenu()
     watchFnKey()
     buildMenuBar()
+    bar.prepareModelCard = { [weak self] done in
+      guard let self else { done(nil, "Kingmaker is unavailable."); return }
+      self.prepareCardOllama(done)
+    }
     _ = barLinkKey()
     if ProcessInfo.processInfo.environment["SOL_GHOST_GLOW_DEMO"] == "1" { demo(); return }
     if ProcessInfo.processInfo.environment["SOL_GHOST_GLOW_ATTACH"] == "1" { attach(); return }
@@ -3942,37 +5490,13 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       bar.onCommand = { line in print("@@tour \(line)"); fflush(stdout) }
       bar.startTour(t); return
     }
-    // ghost-os runs under this app, so macOS asks THIS app for Accessibility. Ask once per build, never at every launch:
-    // an ad-hoc signed rebuild is a new app to macOS (the switch shown on is the old build's), so asking each launch nagged.
-    // Customize > Permissions still shows it and opens the right page.
-    if !AXIsProcessTrusted() {
-      let exe = Bundle.main.executableURL.flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path) }
-      let build = "\((exe?[.size] as? NSNumber)?.intValue ?? 0)-\(Int((exe?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0))"
-      if UserDefaults.standard.string(forKey: "km.axAskedFor") != build {
-        UserDefaults.standard.set(build, forKey: "km.axAskedFor")
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(options)
-      }
-    }
     glow?.show(.booting)
     render()
+    if kingmakerWindowMode() == "window" && !headlessHostMode { bar.show() }
     launch()
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
       self?.sendInteractionOwner()
     }
-    // Auto-update on events, never a timer: once at launch and again whenever the Mac wakes from sleep.
-    checkForUpdate(reason: "launch")
-    NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-      self?.checkForUpdate(reason: "wake")
-    }
-  }
-
-  /// Asks the running Kingmaker to check for a newer published build. It never installs from here: a newer build is
-  /// asked about aloud the next time Kingmaker is woken, and installs only on a spoken yes.
-  private func checkForUpdate(reason: String) {
-    guard let pipe = stdinPipe, proc?.isRunning == true else { return }
-    log("update check (\(reason))")
-    pipe.fileHandleForWriting.write("update-check\n".data(using: .utf8)!)
   }
 
   /// SOL_GHOST_GLOW_DEMO=1: every state in order, as the CLI would drive them, then quit. Prints each state, what the
@@ -4135,6 +5659,28 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     if previous != next { glow?.show(GlowLook.forState(next)) }
   }
 
+  private func signedLauncherForEngine() -> URL? {
+    let launcherName = "Ronin Launcher.app"
+    let candidates = [
+      Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(launcherName),
+      URL(fileURLWithPath: "/Applications").appendingPathComponent(launcherName)
+    ]
+    var requirement: SecRequirement?
+    let pin = #"identifier "org.ronininc.launcher" and certificate leaf = H"7C46AC00FB169434B0C74C10AFBA16D43FFC4716""#
+    guard SecRequirementCreateWithString(pin as CFString, [], &requirement) == errSecSuccess,
+          let requirement else { return nil }
+    for app in candidates {
+      let executable = app.appendingPathComponent("Contents/MacOS/ronin-launcher")
+      var code: SecStaticCode?
+      if SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess,
+         let code, SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate), requirement) == errSecSuccess,
+         FileManager.default.isExecutableFile(atPath: executable.path) {
+        return executable
+      }
+    }
+    return nil
+  }
+
   private func launch() {
     appliedPrefs = false // a fresh engine gets the owner's off/mute again
     let (binary, bundled) = runtimeBinary
@@ -4153,14 +5699,31 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     p.executableURL = URL(fileURLWithPath: binary)
     // Customize → Voice: auto (text only on an 8 GB Mac, voice above), voice or text. The engine decides (lib/ring.mjs).
     let voiceMode = UserDefaults.standard.string(forKey: "km.voiceMode") ?? "auto"
-    p.arguments = [cli, "start", "--agent", "--voice-mode", ["auto", "voice", "text"].contains(voiceMode) ? voiceMode : "auto"] + extra
+    let engineArguments = ["--voice-mode", ["auto", "voice", "text"].contains(voiceMode) ? voiceMode : "auto"] + extra
+    if bundled && FileManager.default.fileExists(atPath: resources.appendingPathComponent("sol-ghost/lib/resolver-window-driver.mjs").path) {
+      guard let launcher = signedLauncherForEngine() else {
+        transportDidStop("The signed Ronin Launcher is unavailable.")
+        log("The signed Ronin Launcher is required for this engine.")
+        transition(to: "down"); render(); return
+      }
+      p.executableURL = launcher
+      p.arguments = ["--start-kingmaker-engine", Bundle.main.bundleURL.path] + engineArguments
+    } else {
+      p.arguments = [cli, "start", "--agent"] + engineArguments
+    }
     var env = ProcessInfo.processInfo.environment
     env["ELECTRON_RUN_AS_NODE"] = "1"
     env["KINGMAKER_HEADLESS_HOST_MODE"] = headlessHostMode ? "1" : "0"
+    env["SOLOMON_KINGMAKER_SCREEN_CAPTURE_GRANTED"] = CGPreflightScreenCaptureAccess() ? "1" : "0"
     if let profile = activeProfile {
       env["SOL_GHOST_HOME"] = profile.state
       env["SOL_GHOST_RUNTIME_HOME"] = profile.runtime_home
       env["SOL_GHOST_PORT"] = String(profile.port)
+    }
+    if let profile = Bundle.main.object(forInfoDictionaryKey: "KingmakerCandidateProfile") as? [String: String] {
+      for key in ["KINGMAKER_EVIDENCE_WORKSPACE", "KINGMAKER_EVIDENCE_BRAIN"] {
+        if let value = profile[key] { env[key] = value }
+      }
     }
     p.environment = env
     let out = Pipe()
@@ -4208,6 +5771,30 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     }
   }
 
+  /// Ask the same storage check used by startup before the menu sends a model pull.
+  private func prepareCardOllama(_ done: @escaping (String?, String?) -> Void) {
+    guard let resources = Bundle.main.resourceURL else { done(nil, "Kingmaker's runtime is unavailable."); return }
+    let p = Process()
+    let output = Pipe()
+    p.executableURL = URL(fileURLWithPath: runtimeBinary.path)
+    p.arguments = [resources.appendingPathComponent("sol-ghost/lib/kingmaker.mjs").path, "models", "card-ollama"]
+    var env = ProcessInfo.processInfo.environment
+    env["ELECTRON_RUN_AS_NODE"] = "1"
+    env["SOL_GHOST_HOME"] = stateDir.path
+    p.environment = env
+    p.standardOutput = output
+    p.standardError = output
+    p.terminationHandler = { process in
+      let text = String(data: output.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
+        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      DispatchQueue.main.async {
+        if process.terminationStatus == 0, URL(string: text)?.scheme == "http" { done(text, nil) }
+        else { done(nil, text.isEmpty ? "Kingmaker could not reach its model card." : text) }
+      }
+    }
+    do { try p.run() } catch { done(nil, error.localizedDescription) }
+  }
+
   private func claimTermination(_ generation: UUID, reason: String) -> Bool {
     guard pendingTermination == generation else { return false }
     pendingTermination = nil
@@ -4232,14 +5819,18 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       if line.hasPrefix("@@ghost "), let json = line.dropFirst(8).data(using: .utf8),
          let obj = try? JSONSerialization.jsonObject(with: json) as? [String: Any] {
         if let spoken = obj["line"] as? String { lastLine = spoken }
+        if let notice = obj["statusNotice"] as? String { bar.showStatusNotice(notice) }
         if let line = obj["said"] as? String { bar.said(line, requestId: obj["requestId"] as? String) }
         if obj["turnComplete"] as? Bool == true, let id = obj["requestId"] as? String { bar.completeTurn(id) }
         if let next = obj["suggest"] as? String { bar.suggest(next) }
         if let src = obj["sources"] as? [[String: Any]] { bar.showSources(src) }
         if let cmds = obj["commands"] as? [[String: Any]] { bar.setCommands(cmds) }
+        if let creation = obj["nativeCreation"] as? [String: Any] { bar.showNativeCreation(creation) }
+        if let panel = obj["toolPanel"] as? [String: Any] { bar.showToolPanel(panel) }   // lib/tool-sessions.mjs createPanelChannel
         if let img = obj["image"] as? [String: Any], let path = img["path"] as? String { bar.showImage(path) }
         if let cal = obj["calibration"] as? [String: Any] { bar.showCalibration(cal) }
         if let flow = obj["flow"] as? [String: Any] { bar.showFlow(flow) }
+        if let files = obj["deliverables"] as? [String] { bar.showDeliverables(files, requestId: obj["requestId"] as? String) }
         if let arts = obj["artifacts"] as? [[String: Any]] { bar.setArtifacts(arts) }
         if let stage = obj["stage"] as? Bool { bar.setStage(stage) } else if (obj["stage"] as? String) == "aside" { bar.stageAside() }
         if let box = obj["shareAsk"] as? [String: Any] { bar.showShareBox(box) }
@@ -4247,12 +5838,30 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if obj["approvalAskClose"] != nil { bar.closeApprovalBox() }
         if let list = obj["extensions"] as? [[String: Any]] { bar.setExtensions(list) }
         if let p = obj["extInstall"] as? [String: Any] { bar.extInstalling(p) }
+        if let id = obj["kBrowserCancel"] as? String { bar.cancelBrowserTask(id) }
+        if let task = obj["kBrowserTask"] as? [String: Any],
+           let id = obj["requestId"] as? String, id == bar.browserRequestId {
+          bar.receiveBrowserTask(task)
+        }
+        if let learn = obj["kBrowserCompactLearn"] as? String {
+          bar.watchInCompactBrowser(learn, trigger: "engine-url-intake")
+        }
+        if let watch = obj["kBrowserCompactWatch"] as? String { bar.watchInCompactBrowser(watch) }
+        if let destination = obj["kBrowserNavigate"] as? String,
+           let url = URL(string: destination), url.scheme == "https", url.host == "www.youtube.com",
+           url.path == "/results" || (url.path == "/watch" &&
+             url.query?.range(of: #"^v=[a-zA-Z0-9_-]{11}$"#, options: .regularExpression) != nil) {
+          bar.navigateKBrowser(destination)
+        }
+        if let query = obj["kBrowserSearch"] as? String { bar.navigateKBrowser(query, searchOnly: true, newWindow: obj["kBrowserNewWindow"] as? Bool == true) }
         if let b = obj["beside"] as? [String: Any], let u = b["url"] as? String { bar.showBeside(u, title: (b["title"] as? String) ?? "") }
         if obj.keys.contains("keyRequest"), obj["keyRequest"] is NSNull, obj["keyResult"] != nil { bar.endBeside() }
         if let sharing = obj["sharing"] as? Bool { bar.setSharing(sharing) }
         if let skills = obj["crmSkills"] as? [[String: Any]] { bar.setCrmSkills(skills, from: obj["crmSkillsFrom"] as? String, problem: obj["crmSkillsProblem"] as? String) }
         if obj.keys.contains("partial") { bar.partial(obj["partial"] as? String) }   // live dictation while fn is held
         if let list = obj["connectors"] as? [[String: Any]] { bar.setConnectors(list, result: obj["connectorResult"] as? [String: Any]) }
+        if let info = obj["behaviorFile"] as? [String: Any], let path = info["path"] as? String { bar.setBehaviorFile(path, sha256: info["sha256"] as? String) }
+        if let list = obj["fleetSkills"] as? [[String: Any]] { bar.setFleetSkills(list, problem: obj["fleetSkillsProblem"] as? String, result: obj["fleetSkillResult"] as? [String: Any]) }
         if let screen = obj["screen"] as? [String: Any] { bar.showScreen(screen) }
         if let tour = obj["tour"] as? [String: Any] { bar.startTour(tour) }
         if let m = obj["muted"] as? Bool { bar.setMuted(m) }
@@ -4350,7 +5959,12 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       // kingmaker://bar?text=…: the text goes in the bar's box for you to send. With &key=<the bar link key> (a random
       // secret in a 0600 file only this Mac's user can read) it's sent at once; a link from a web page can't know it.
       case "bar":
-        let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        // Form-style links encode spaces as +. A literal plus arrives as %2B.
+        if let query = components?.percentEncodedQuery {
+          components?.percentEncodedQuery = query.replacingOccurrences(of: "+", with: "%20")
+        }
+        let q = components?.queryItems ?? []
         let text = (q.first { $0.name == "text" || $0.name == "send" }?.value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let key = q.first { $0.name == "key" }?.value ?? ""
         let send = !key.isEmpty && key == barLinkKey()
@@ -4729,6 +6343,21 @@ func kingmakerPanelLevel(mode: String, maximized: Bool) -> NSWindow.Level {
 func kingmakerWindowMode() -> String { (UserDefaults.standard.string(forKey: "km.windowMode") ?? "window") == "bar" ? "bar" : "window" }
 
 let app = NSApplication.shared
+if CommandLine.arguments.dropFirst().elementsEqual(["--prepare-screen-recording"]) {
+  if !CGPreflightScreenCaptureAccess() {
+    app.setActivationPolicy(.regular)
+    app.activate(ignoringOtherApps: true)
+    let prompt = NSAlert()
+    prompt.messageText = "Screen Recording for Kingmaker"
+    prompt.informativeText = "Allow Kingmaker to see your screen for on-device features. You can continue with screen features off."
+    prompt.addButton(withTitle: "Request Screen Recording")
+    prompt.addButton(withTitle: "Continue with Screen Features Off")
+    if prompt.runModal() == .alertFirstButtonReturn {
+      _ = CGRequestScreenCaptureAccess()
+    }
+  }
+  exit(0)
+}
 let delegate = GhostApp()
 app.delegate = delegate
 // The glow-attach indicator (CLI-started), the glow demo and the tour demo only ever show the menu-bar logo or a lone
@@ -4753,12 +6382,18 @@ final class TopDownStack: NSStackView { override var isFlipped: Bool { true } }
 /// Saved to the data folder (0600); the engine reads them once per save ("instructions reload"), never on every turn.
 final class BehaviorEditor: NSObject, NSTextViewDelegate {
   static let limit = 10_000_000
-  static let dir = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support/sol-ghost")
+  static var dir: URL {
+    if let profile = try? bundledNativeRuntimeProfile() {
+      return URL(fileURLWithPath: profile.state, isDirectory: true)
+    }
+    return URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support/sol-ghost")
+  }
   /// Languages by their own names; "auto" answers in whatever language the owner used (this Mac's when unclear).
   static let languages = ["English", "Español", "Français", "Deutsch", "Italiano", "Português", "Nederlands", "Polski", "Русский",
     "Українська", "Türkçe", "العربية", "עברית", "हिन्दी", "বাংলা", "中文", "日本語", "한국어", "Tiếng Việt", "ไทย", "Bahasa Indonesia", "Filipino", "Kiswahili"]
   private let guardText = NSTextView(), howText = NSTextView()
   private let guardCount = NSTextField(labelWithString: ""), howCount = NSTextField(labelWithString: ""), status = NSTextField(labelWithString: "")
+  private let loadedFile = NSTextField(wrappingLabelWithString: "Waiting for the engine to report the behavior file.")
   private var onSaved: () -> Void = {}
   private var dirty = false
 
@@ -4806,7 +6441,10 @@ final class BehaviorEditor: NSObject, NSTextViewDelegate {
     let save = NSButton(title: UI.t("Save"), target: self, action: #selector(saveNow)); save.bezelStyle = .rounded; save.keyEquivalent = "s"; save.keyEquivalentModifierMask = .command
     status.font = .systemFont(ofSize: 11.5); status.textColor = .secondaryLabelColor
     for c in [guardCount, howCount] { c.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .regular); c.textColor = .tertiaryLabelColor }
-    let stack = TopDownStack(views: [title, intro, langRow,
+    loadedFile.preferredMaxLayoutWidth = 540
+    loadedFile.isSelectable = true
+    let reload = NSButton(title: "Reload behavior file", target: self, action: #selector(reloadBehavior))
+    let stack = TopDownStack(views: [title, intro, loadedFile, reload, langRow,
       label(UI.t("Guardrails")), note("Hard rules it always keeps, whatever a turn asks. e.g. “Never send an email without showing me first.” or code: if client.vip { ask_me_first() }"), guardEd, guardCount,
       label(UI.t("How it should think and work")), note("How to reason, what to prioritise, your voice, your processes, what it should become for you. Use # headings for long ones."), howEd, howCount,
       NSStackView(views: [save, status])])
@@ -4819,6 +6457,14 @@ final class BehaviorEditor: NSObject, NSTextViewDelegate {
     stack.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor).isActive = true
     return scroll
   }
+  func setLoadedFile(_ path: String, sha256: String?) {
+    if !dirty && path == file("instructions.md").path {
+      howText.string = read("instructions.md")
+      counts()
+    }
+    loadedFile.stringValue = sha256.map { "Loaded behavior file\n\(path)\nSHA-256 \($0)" } ?? "No readable behavior file at \(path)"
+  }
+  @objc private func reloadBehavior() { onSaved() }
   private func counts() {
     let f = NumberFormatter(); f.numberStyle = .decimal
     let n = { (t: NSTextView) in f.string(from: NSNumber(value: (t.string as NSString).length)) ?? "0" }

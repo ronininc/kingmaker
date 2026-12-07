@@ -1,0 +1,89 @@
+--- a/crates/obscura-cli/Cargo.toml
++++ b/crates/obscura-cli/Cargo.toml
+@@ -8,6 +8,12 @@
+ [[bin]]
+ name = "obscura"
+ path = "src/main.rs"
++required-features = ["network-servers"]
++
++[[bin]]
++name = "obscura-stdio"
++path = "src/stdio.rs"
++required-features = ["stdio-mcp"]
+ 
+ [[bin]]
+ name = "obscura-worker"
+@@ -19,15 +25,17 @@
+ audio-output = ["audio", "obscura-js/audio-output"]
+ audio = ["video", "obscura-js/audio"]
+ video = ["render", "obscura-js/video"]
+-default = []
++default = ["network-servers"]
++network-servers = ["dep:obscura-cdp", "obscura-mcp/http"]
++stdio-mcp = []
+ stealth = ["obscura-browser/stealth", "obscura-net/stealth", "obscura-mcp/stealth"]
+-render = ["obscura-browser/render", "obscura-cdp/render", "obscura-mcp/render"]
++render = ["obscura-browser/render", "obscura-cdp?/render", "obscura-mcp/render"]
+ native-webgl = ["render", "obscura-browser/native-webgl"]
+ 
+ [dependencies]
+ obscura-browser = { workspace = true }
+ obscura-mcp = { workspace = true }
+-obscura-cdp = { workspace = true }
++obscura-cdp = { workspace = true, optional = true }
+ obscura-dom = { workspace = true }
+ obscura-net = { workspace = true }
+ obscura-js = { workspace = true }
+--- a/crates/obscura-mcp/Cargo.toml
++++ b/crates/obscura-mcp/Cargo.toml
+@@ -7,6 +7,7 @@
+ 
+ [features]
+ default = []
++http = []
+ stealth = ["obscura-browser/stealth", "obscura-net/stealth"]
+ render = ["obscura-browser/render", "dep:base64"]
+ 
+--- a/crates/obscura-mcp/src/lib.rs
++++ b/crates/obscura-mcp/src/lib.rs
+@@ -3,6 +3,7 @@
+ // limit (128) overflows. Bumping for this crate only.
+ #![recursion_limit = "512"]
+ 
++#[cfg(feature = "http")]
+ pub mod http;
+ 
+ use std::collections::HashMap;
+--- /dev/null
++++ b/crates/obscura-cli/src/stdio.rs
+@@ -0,0 +1,30 @@
++use std::path::PathBuf;
++
++use clap::{Parser, Subcommand};
++
++#[derive(Parser)]
++struct Args {
++    #[arg(long)]
++    storage_dir: PathBuf,
++
++    #[command(subcommand)]
++    command: Command,
++}
++
++#[derive(Subcommand)]
++enum Command {
++    Mcp {
++        #[arg(long)]
++        proxy: String,
++    },
++}
++
++#[tokio::main(flavor = "current_thread")]
++async fn main() -> anyhow::Result<()> {
++    let args = Args::parse();
++    let Command::Mcp { proxy } = args.command;
++
++    // Set the profile before the MCP server starts any browser work.
++    unsafe { std::env::set_var("OBSCURA_STORAGE_DIR", args.storage_dir) };
++    obscura_mcp::run(Some(proxy), None, false).await
++}

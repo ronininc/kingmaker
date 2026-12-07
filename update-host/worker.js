@@ -17,6 +17,8 @@ export default {
     const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
     const path = new URL(req.url).pathname;
     if (path === '/enroll') return enroll(req, env, token);
+    if (path === '/install-cert-status') return signedInstallStatus(req, env, token);
+    if (path === '/capability-grant' || path === '/capability-status') return capabilityAuthority(req, env, token);
     // Public installer download (R2 `public/<name>`, no key; ronininc.org links it): GET|HEAD /download/<name>.dmg|.zip.
     // Only a plain file name is accepted and only the public/ prefix is read, so no release or add-on file is reachable
     // here. Handled before the method check and the key gate; every other path still needs a key.
@@ -45,6 +47,10 @@ export default {
     // Paid add-on zips: GET|HEAD /addons/<id>/<version>/<file>. No update key — the entitlement in the
     // x-ronin-entitlement header is the credential (docs/addons.md §4). Handled before the key gate below.
     if (path.startsWith('/addons/')) return serveAddon(req, env);
+    // The curated method library (local-brain access model, 2026-11-16): GET|HEAD /library/methods/<file>. Same credential
+    // as a paid add-on — a host-signed ronin.entitlement/1 for sku `library.methods`, unexpired and unrevoked — checked
+    // HERE, at the distribution boundary. A free install never receives the curated corpus from this route.
+    if (path.startsWith('/library/methods/')) return serveLibraryMethod(req, env);
     const keys = String(env.UPDATE_KEYS || '').split(',').map((k) => k.trim()).filter(Boolean);
     let operator = false;
     for (const k of keys) if (token && await same(k, token)) operator = true;
@@ -162,6 +168,38 @@ async function serveAddon(req, env) {
   } catch { return deny(); }
 }
 
+/**
+ * GET|HEAD /library/methods/<file>: the curated methods index (index.json) or one method file (<id>.method.md), from R2
+ * `kingmaker-releases` key `library/methods/<file>`, only to a request carrying a valid entitlement for sku
+ * `library.methods` (the individual membership's corpus). Anything else: 401, no body. Already-downloaded files are not
+ * revocable by this route; revocation stops further downloads.
+ */
+const LIBRARY_METHODS_SKU = 'library.methods';
+async function serveLibraryMethod(req, env) {
+  const deny = () => new Response(null, { status: 401 });
+  try {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return deny();
+    const m = /^\/library\/methods\/(index\.json|[a-z0-9][a-z0-9._-]{0,80}\.method\.md)$/.exec(new URL(req.url).pathname);
+    if (!m) return deny();
+    const hdr = req.headers.get('x-ronin-entitlement') || '';
+    if (!hdr) return deny();
+    let envelope; try { envelope = JSON.parse(new TextDecoder().decode(b64ToBytes(hdr))); } catch { return deny(); }
+    const claims = await verifyEntitlementClaims(env, envelope);
+    if (!claims || claims.schema !== 'ronin.entitlement/1' || claims.issuer !== 'ronin-update-host') return deny();
+    if (claims.expiresAt && !(Date.parse(claims.expiresAt) > Date.now())) return deny();
+    if (claims.sku !== LIBRARY_METHODS_SKU) return deny();
+    const entId = String(claims.order || `${claims.installId || ''}:${claims.sku}`);
+    if (await isRevoked(env, entId, claims.installId)) return deny();
+    const obj = await env.RELEASES.get(`library/methods/${m[1]}`);
+    if (!obj) return new Response('Not found', { status: 404 });
+    const headers = new Headers();
+    obj.writeHttpMetadata(headers);
+    headers.set('cache-control', 'private, no-store');
+    headers.set('content-length', String(obj.size));
+    return new Response(req.method === 'HEAD' ? null : obj.body, { headers });
+  } catch { return deny(); }
+}
+
 /** Verify a ronin.entitlement/1 envelope ({payload, sig, alg:'ES256'}) against CERT_SIGNING_KEY's PUBLIC half (derived
  *  from the private key the host signs with — the same key pair the install cert uses). Returns the parsed claims, or
  *  null on any failure. Fails closed when the key is absent. */
@@ -211,6 +249,116 @@ function derToRaw(der) {
   const raw = new Uint8Array(64);
   raw.set(r, 0); raw.set(s, 32);
   return raw;
+}
+
+// Capability grants require a configured CRM service-binding RPC. There is no
+// caller-selected URL or HTTP fallback, and enrollment never implies payment.
+async function capabilityAuthority(req, env, token) {
+  const reply = (body, status=200) => Response.json(body,{status,headers:{'cache-control':'no-store'}});
+  if(req.method!=='POST')return reply({error:'method_not_allowed'},405);
+  if(!env.CERT_SIGNING_KEY||!env.DEVICES||!env.RELEASES||typeof env.CRM_CAPABILITIES?.evaluateCapabilityEvidence!=='function')return reply({error:'authority_unavailable'},503);
+  if(!token||token.length>4096)return reply({error:'unauthorized'},401);
+  let body;
+  try {
+    const reader=req.body?.getReader();if(!reader)throw Error();let size=0;const parts=[];
+    for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>32768){await reader.cancel();return reply({error:'request_too_large'},413);}parts.push(value);}
+    const bytes=new Uint8Array(size);let at=0;for(const b of parts){bytes.set(b,at);at+=b.length;}body=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(bytes));
+  }catch{return reply({error:'invalid_request'},400);}
+  const cert=await verifyEntitlementClaims(env,body?.installCertificate),keySha=await sha(token);
+  const record=await env.DEVICES.get(`key:${keySha}`,'json');
+  if(!cert||cert.schema!=='ronin.install-cert/1'||cert.issuer!=='ronin-update-host'||cert.bundleId!=='com.ronininc.solghost'
+    ||cert.keySha!==keySha||!record||record.device!==cert.deviceSha256||record.revoked!==false
+    ||!/^[0-9a-f-]{8,64}$/i.test(cert.installId||'')||!/^[0-9a-f]{64}$/.test(cert.deviceSha256||'')
+    ||!Number.isFinite(Date.parse(cert.issuedAt))||Date.parse(cert.issuedAt)>Date.now()+5000)return reply({error:'installation_not_authorized'},401);
+  let latest;try{const obj=await env.RELEASES.get('latest.json');latest=obj&&await obj.json();}catch{}
+  if(!latest?.tag||latest.tag!==cert.releaseTag||await isRevoked(env,'',cert.installId))return reply({error:'installation_not_current'},403);
+  const status=new URL(req.url).pathname==='/capability-status';
+  let prior=null,memberId=body.memberId,providerFingerprint=body.providerFingerprint,basis=body.basis,grantId=crypto.randomUUID(),nonce=null,grantDigest=null;
+  if(status){
+    prior=await verifyEntitlementClaims(env,body.grant);const c=body.challenge;
+    if(!prior||prior.schema!=='ronin.capability-grant/1'||prior.issuer!=='ronin-update-host'||prior.product!=='kingmaker'
+      ||prior.installId!==cert.installId||prior.deviceSha256!==cert.deviceSha256||!Number.isSafeInteger(prior.expiresAt)||prior.expiresAt<=Date.now()
+      ||!Number.isSafeInteger(prior.issuedAt)||prior.issuedAt>Date.now()||!c||c.schema!=='ronin.capability-status-challenge/1'
+      ||!/^[0-9a-f]{64}$/.test(c.nonce||'')||c.installId!==cert.installId||c.deviceSha256!==cert.deviceSha256
+      ||c.grantDigest!==await sha(body.grant.payload))return reply({error:'grant_challenge_invalid'},401);
+    ({memberId,providerFingerprint,basis,grantId}=prior);nonce=c.nonce;grantDigest=c.grantDigest;
+  }
+  if((memberId!==undefined&&(typeof memberId!=='string'||!memberId||memberId.length>200))||!/^[0-9a-f]{64}$/.test(providerFingerprint||'')
+    ||!['paid','fleet'].includes(basis)||typeof grantId!=='string'||!grantId||grantId.length>200)return reply({error:'binding_invalid'},400);
+  const query={installId:cert.installId,deviceSha256:cert.deviceSha256,providerFingerprint,basis,grantId,nonce:hex(crypto.getRandomValues(new Uint8Array(32)))};
+  let decision,timer;
+  try{decision=await Promise.race([env.CRM_CAPABILITIES.evaluateCapabilityEvidence(query),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('deadline')),5000);})]);}
+  catch{return reply({error:'evidence_unavailable'},503);}finally{clearTimeout(timer);}
+  if(!decision||decision.current!==true)return reply({error:'capability_not_authorized'},403);
+  const at=Date.now(),caps=['ronin.skill-base','scripture-armor.pqc'];
+  if(['installId','deviceSha256','providerFingerprint','basis'].some(k=>decision[k]!==query[k])
+    ||decision.nonce!==query.nonce||typeof decision.memberId!=='string'||!decision.memberId||decision.memberId.length>200||(memberId!==undefined&&decision.memberId!==memberId)
+    ||!Array.isArray(decision.capabilities)||decision.capabilities.length!==2||caps.some(c=>!decision.capabilities.includes(c))
+    ||typeof decision.evidenceId!=='string'||!decision.evidenceId||decision.evidenceId.length>200
+    ||!Number.isSafeInteger(decision.verifiedAt)||decision.verifiedAt>at||decision.verifiedAt<at-60000
+    ||!Number.isSafeInteger(decision.expiresAt)||decision.expiresAt<=at||decision.expiresAt>decision.verifiedAt+60000
+    ||(basis==='fleet'&&(!decision.consent||typeof decision.consent.id!=='string'||!decision.consent.id||decision.consent.id.length>200||!Number.isSafeInteger(decision.consent.version)||decision.consent.version<1))
+    ||(basis==='paid'&&decision.consent!==null))return reply({error:'evidence_invalid'},503);
+  memberId=decision.memberId;
+  if(status&&(prior.evidenceId!==decision.evidenceId||JSON.stringify(prior.consent??null)!==JSON.stringify(decision.consent??null)))return reply({error:'grant_evidence_changed'},403);
+  const common={issuer:'ronin-update-host',grantId,installId:cert.installId,deviceSha256:cert.deviceSha256,issuedAt:at,expiresAt:Math.min(at+60000,decision.expiresAt,prior?.expiresAt??Infinity)};
+  const payload=status?{schema:'ronin.capability-status/1',...common,current:true,revoked:false,nonce,grantDigest}
+    :{schema:'ronin.capability-grant/1',...common,product:'kingmaker',memberId,providerFingerprint,basis,capabilities:caps,evidenceId:decision.evidenceId,...(basis==='fleet'?{consent:decision.consent}:{})};
+  try{return reply(await issueInstallCert(env.CERT_SIGNING_KEY,payload));}catch{return reply({error:'signing_unavailable'},503);}
+}
+
+// Fresh installation status is distinct from the legacy unsigned revocation query.
+// No caller-selected identity is signed: all identity claims come from a verified
+// enrollment certificate and its matching device record. This grants no paid access.
+const canonicalStatus = (v) => v === null || typeof v !== 'object' ? JSON.stringify(v)
+  : Array.isArray(v) ? `[${v.map(canonicalStatus).join(',')}]`
+    : `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canonicalStatus(v[k])}`).join(',')}}`;
+async function signedInstallStatus(req, env, token) {
+  const reply = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+  if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
+  if (!env.CERT_SIGNING_KEY || !env.DEVICES || !env.RELEASES) return reply({ error: 'status_unavailable' }, 503);
+  if (!token || token.length > 4096) return reply({ error: 'unauthorized' }, 401);
+  let body;
+  try {
+    const reader = req.body?.getReader(); if (!reader) throw new Error();
+    const chunks = []; let size = 0;
+    for (;;) { const { value, done } = await reader.read(); if (done) break;
+      size += value.byteLength; if (size > 32768) { await reader.cancel(); return reply({ error: 'request_too_large' }, 413); }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size); let at = 0; for (const c of chunks) { bytes.set(c, at); at += c.length; }
+    body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch { return reply({ error: 'invalid_request' }, 400); }
+  if (!/^[A-Za-z0-9_-]{32,128}$/.test(body?.nonce || '')) return reply({ error: 'invalid_nonce' }, 400);
+  const cert = body.installCertificate;
+  const claims = await verifyEntitlementClaims(env, cert);
+  const keySha = await sha(token);
+  const rec = await env.DEVICES.get(`key:${keySha}`, 'json');
+  if (!claims || claims.schema !== 'ronin.install-cert/1' || claims.issuer !== 'ronin-update-host'
+      || claims.bundleId !== 'com.ronininc.solghost' || claims.keySha !== keySha
+      || !/^[0-9a-f-]{8,64}$/i.test(claims.installId || '')
+      || !/^[0-9a-f]{16,64}$/i.test(claims.deviceSha256 || '')
+      || !/^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$/.test(claims.releaseTag || '')
+      || !rec || rec.device !== claims.deviceSha256 || typeof rec.revoked !== 'boolean'
+      || !Number.isFinite(Date.parse(claims.issuedAt)) || Date.parse(claims.issuedAt) > Date.now() + 5000) {
+    return reply({ error: 'certificate_binding_invalid' }, 401);
+  }
+  let latest;
+  try { const obj = await env.RELEASES.get('latest.json'); latest = obj && await obj.json(); }
+  catch { return reply({ error: 'release_status_unavailable' }, 503); }
+  if (!/^v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?$/.test(latest?.tag || '')) return reply({ error: 'release_status_unavailable' }, 503);
+  const revoked = rec.revoked || await isRevoked(env, '', claims.installId);
+  const digestBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(canonicalStatus(cert))));
+  const certDigest = b64(digestBytes).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  const issuedAt = Math.floor(Date.now() / 1000);
+  try {
+    return reply(await issueInstallCert(env.CERT_SIGNING_KEY, {
+      schema: 'ronin.install-cert-status/1', issuer: 'ronin-update-host', nonce: body.nonce,
+      installId: claims.installId, deviceSha256: claims.deviceSha256, keySha,
+      releaseTag: claims.releaseTag, certDigest, bundleId: claims.bundleId, complete: true,
+      current: latest.tag === claims.releaseTag && !revoked, revoked, issuedAt, expiresAt: issuedAt + 60,
+    }));
+  } catch { return reply({ error: 'signing_unavailable' }, 503); }
 }
 
 /** POST /enroll {device, installId?} (a `name` from an older installer is ignored): a new key for this Mac, returned once (only its sha256 is kept), plus a
