@@ -1,0 +1,30 @@
+{
+  "schema": "kingmaker.open-jev-dock/1",
+  "id": "blender",
+  "identity": "org.blenderfoundation.blender",
+  "endpoint": {
+    "type": "cli",
+    "bundle": "/Volumes/Blender/Blender.app",
+    "executable": "Contents/MacOS/Blender"
+  },
+  "scope": { "input": "one owner-selected .blend scene", "output": "one PNG or one verified Blender scene in the isolated artifact directory" },
+  "capabilities": ["still-render", "scene-construction"],
+  "health": { "signature": "strict bundle verification", "team": "68UA947AUU" },
+  "actions": [
+    {
+      "id": "still-render",
+      "purpose": "Render one still of a named Blender scene",
+      "parameters": { "scene": { "type": "local-file", "extension": ".blend" } },
+      "argv": ["--factory-startup", "--disable-autoexec", "--background", "{scene}", "--render-output", "{output}", "--render-format", "PNG", "--threads", "2", "--render-frame", "1"],
+      "output": "still-0001.png",
+      "timeoutMs": 120000
+    },
+    {
+      "id": "scene-construction",
+      "purpose": "Build and verify the cataloged smooth UV sphere",
+      "parameters": {},
+      "method": "blender-smooth-uv-sphere",
+      "timeoutMs": 120000
+    }
+  ]
+}

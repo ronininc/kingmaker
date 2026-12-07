@@ -4,8 +4,8 @@
 //
 // One field (the wake word: empty, "Give me a name", cemented at install) and one button (Download &
 // Install). Kingmaker is everything or nothing — no component checkboxes, and since the metered-doctrine
-// rework (2026-11-14) no model packs either: the installer pulls the same starter set on every Mac, and
-// the models a task needs beyond it are picked at runtime and metered in from the Brain Library. This
+// no model packs either: installation inventories existing pinned models without downloading weights.
+// Inference must be configured separately; this UI does not certify streamed inference. This
 // window shows the engine's (Resources/engine.sh) "@@km {json}" progress lines as one bar, then quits
 // once Kingmaker has launched.
 //
@@ -114,7 +114,7 @@ enum L {
     "Text size": ["es": "Tamaño del texto", "fr": "Taille du texte", "de": "Textgröße", "pt": "Tamanho do texto", "it": "Dimensione testo", "ja": "文字サイズ", "zh": "文字大小", "ko": "글자 크기"],
     "Opens at": ["es": "Se abre en", "fr": "S’ouvre en", "de": "Öffnet", "pt": "Abre em", "it": "Si apre", "ja": "表示位置", "zh": "打开位置", "ko": "열리는 위치"],
     "Language": ["es": "Idioma", "fr": "Langue", "de": "Sprache", "pt": "Idioma", "it": "Lingua", "ja": "言語", "zh": "语言", "ko": "언어"],
-    "One download: everything, or nothing.": ["es": "Una descarga: todo o nada.", "fr": "Un seul téléchargement : tout ou rien.", "de": "Ein Download: alles oder nichts.", "pt": "Um download: tudo ou nada.", "it": "Un download: tutto o niente.", "ja": "ダウンロードは一度：すべてか、何もなしか。", "zh": "一次下载：全部，或什么都不装。", "ko": "한 번의 다운로드: 전부 아니면 아무것도."],
+    "Install Kingmaker with Ronin Launcher.": ["es": "Instala Kingmaker con Ronin Launcher.", "fr": "Installer Kingmaker avec Ronin Launcher.", "de": "Kingmaker mit Ronin Launcher installieren.", "pt": "Instale o Kingmaker com o Ronin Launcher.", "it": "Installa Kingmaker con Ronin Launcher.", "ja": "Kingmaker と Ronin Launcher をインストール。", "zh": "安装 Kingmaker 和 Ronin Launcher。", "ko": "Kingmaker와 Ronin Launcher를 설치합니다."],
     "1 to 3 words, letters only. Cemented at install: to change it later, delete Kingmaker and install it again.": ["es": "De 1 a 3 palabras, solo letras. Queda fijada al instalar: para cambiarla, borra Kingmaker e instálalo de nuevo.", "fr": "1 à 3 mots, lettres seulement. Fixé à l’installation : pour le changer, supprimez Kingmaker et réinstallez-le.", "de": "1 bis 3 Wörter, nur Buchstaben. Wird bei der Installation festgelegt: zum Ändern Kingmaker löschen und neu installieren.", "pt": "De 1 a 3 palavras, só letras. Fica fixa na instalação: para mudar, apague o Kingmaker e instale de novo.", "it": "Da 1 a 3 parole, solo lettere. Fissata all’installazione: per cambiarla, elimina Kingmaker e reinstallalo.", "ja": "1〜3語、文字のみ。インストール時に固定されます。変えるには Kingmaker を削除して再インストールしてください。", "zh": "1 到 3 个词，仅限字母。安装时固定：要更改，请删除 Kingmaker 后重新安装。", "ko": "1~3단어, 글자만. 설치 시 고정됩니다. 바꾸려면 Kingmaker를 삭제하고 다시 설치하세요."],
   ]
 }
@@ -228,6 +228,8 @@ final class Installer: ObservableObject {
     buffer = Data()
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/bin/bash")
+    // Keep the existing engine and all verification gates. Do not download or place
+    // Launcher unless the person explicitly adds it to this install.
     p.arguments = [engine.path, "--wake-word", word] + terms + Installer.devArgs
     let out = Pipe()
     p.standardOutput = out
@@ -365,11 +367,11 @@ struct InstallerView: View {
             Text(line).font(Machine.mono(10)).foregroundColor(Machine.inkDim).padding(.top, 8)
               .accessibilityLabel(line)
           }
-          Text(L.t("One download: everything, or nothing."))
+          Text(L.t("Install Kingmaker with Ronin Launcher."))
             .font(.system(size: 12 * look.scale)).foregroundColor(Machine.inkDim).padding(.top, 10)
           controls.padding(.horizontal, 40).padding(.top, 22)
           Rectangle().fill(Machine.lineFaint).frame(height: 1).padding(.top, 22)
-          Text("Kingmaker.app · Ronin Launcher · the abliterated models · the knowledge library · SearXNG · Hands of Horus")
+          Text("Kingmaker.app · model inventory (no weight downloads) · knowledge inventory (no corpus downloads) · SearXNG · Hands of Horus")
             .font(Machine.mono(9.5)).foregroundColor(Machine.inkFaint).multilineTextAlignment(.center).padding(.top, 10).padding(.horizontal, 20)
           Text(verbatim: "Free for personal, noncommercial use · PolyForm Noncommercial 1.0.0")
             .font(Machine.mono(9.5)).foregroundColor(Machine.inkFaint).padding(.top, 3).padding(.bottom, 16)

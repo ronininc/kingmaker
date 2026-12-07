@@ -1,0 +1,795 @@
+{
+  "schema": "kingmaker.nws-local-share/1",
+  "optIn": true,
+  "declaration": {
+    "schema": "kingmaker.open-jev-dock/1",
+    "id": "nws",
+    "sourceSha256": "ae478b69cdac6449e3b834dca636300f830dde552ac6abc180b1d5e82e2f1d35",
+    "verificationId": "f2b9eb04-61f1-4798-ad97-1a8836053e5d",
+    "counts": {
+      "drafted": 64,
+      "verified": 40,
+      "failed": 6,
+      "notProbed": 18
+    },
+    "endpoint": {
+      "type": "https-get",
+      "origin": "https://api.weather.gov"
+    },
+    "health": "live-probe-on-invocation",
+    "scope": "Public NWS GET requests on verified routes only. No credentials.",
+    "actions": [
+      {
+        "path": "/alerts",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "d7c6f848-0a0e-47fe-971f-1080a63de9cb"
+      },
+      {
+        "path": "/alerts/active",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "3dfde27c-4e4b-4f40-842b-24a03781e9a6"
+      },
+      {
+        "path": "/alerts/active/count",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "67b5b8e2-6d62-49b5-806e-8e152631564b"
+      },
+      {
+        "path": "/alerts/active/zone/{zoneId}",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "zoneId"
+        ],
+        "receipt": "fd95ca2b-a734-422a-9f5c-2197c23f3172"
+      },
+      {
+        "path": "/alerts/active/area/{area}",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "area"
+        ],
+        "receipt": "1a3f0b0d-b9b1-45a0-9320-e64be7e8ccde"
+      },
+      {
+        "path": "/alerts/types",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "94cbebf9-caef-4a47-ac80-c08c32eaaa67"
+      },
+      {
+        "path": "/aviation/cwsus/{cwsuId}",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "cwsuId"
+        ],
+        "receipt": "d15a7b68-4f24-4655-be86-f164f9d526c8"
+      },
+      {
+        "path": "/aviation/cwsus/{cwsuId}/cwas",
+        "accept": [
+          "application/geo+json"
+        ],
+        "parameters": [
+          "cwsuId"
+        ],
+        "receipt": "cd0d8e85-3bce-4f70-b1d9-edfdec4ece40"
+      },
+      {
+        "path": "/aviation/sigmets",
+        "accept": [
+          "application/geo+json"
+        ],
+        "parameters": [],
+        "receipt": "a203942a-b363-4ce9-885d-b9e233661cd5"
+      },
+      {
+        "path": "/glossary",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "cdb58865-b3a8-4d3f-9e6a-c70252f60187"
+      },
+      {
+        "path": "/gridpoints/{wfo}/{x},{y}",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "wfo",
+          "x",
+          "y"
+        ],
+        "receipt": "43c3305f-fecd-434f-be87-79f0b02b7d4a"
+      },
+      {
+        "path": "/gridpoints/{wfo}/{x},{y}/forecast",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "wfo",
+          "x",
+          "y"
+        ],
+        "receipt": "5a889d75-c2b9-46be-a697-dd0bec33ee07"
+      },
+      {
+        "path": "/gridpoints/{wfo}/{x},{y}/forecast/hourly",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "wfo",
+          "x",
+          "y"
+        ],
+        "receipt": "5c045c3e-5517-4d09-bd19-5081027d3f0a"
+      },
+      {
+        "path": "/gridpoints/{wfo}/{x},{y}/stations",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "wfo",
+          "x",
+          "y"
+        ],
+        "receipt": "e37781fb-9296-40f4-86c0-33905d3a9e21"
+      },
+      {
+        "path": "/icons/{set}/{timeOfDay}/{first}",
+        "accept": [
+          "image/png"
+        ],
+        "parameters": [
+          "set",
+          "timeOfDay",
+          "first"
+        ],
+        "receipt": "1da9b5af-d911-4fdd-aeaf-bb56fb897d6c"
+      },
+      {
+        "path": "/icons/{set}/{timeOfDay}/{first}/{second}",
+        "accept": [
+          "image/png"
+        ],
+        "parameters": [
+          "set",
+          "timeOfDay",
+          "first",
+          "second"
+        ],
+        "receipt": "4e45457b-7ab4-4ce6-a46d-b16b8286e1d5"
+      },
+      {
+        "path": "/icons",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "beb604bc-e418-4073-8f27-a214592bce8e"
+      },
+      {
+        "path": "/stations/{stationId}/observations",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "stationId"
+        ],
+        "receipt": "8cb8d5f0-ecce-4eae-8fd3-3303dbada2ca"
+      },
+      {
+        "path": "/stations/{stationId}/observations/latest",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "stationId"
+        ],
+        "receipt": "f6c59937-9e8c-4241-a6f7-40d125d0c421"
+      },
+      {
+        "path": "/stations/{stationId}/tafs",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "stationId"
+        ],
+        "receipt": "a3477943-25cd-4026-b4e0-46b9bd187e57"
+      },
+      {
+        "path": "/stations",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "2c39e19d-9445-4a67-9fbd-29748ca67dae"
+      },
+      {
+        "path": "/stations/{stationId}",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "stationId"
+        ],
+        "receipt": "f8439f16-80e7-4b75-b976-69e789a5db6f"
+      },
+      {
+        "path": "/offices/{officeId}",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "officeId"
+        ],
+        "receipt": "9eab7766-bce2-406a-9fac-a20b37e38c1d"
+      },
+      {
+        "path": "/offices/{officeId}/briefing",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "officeId"
+        ],
+        "receipt": "ca695a14-7aa7-4872-bc61-5bbc084a9c4d"
+      },
+      {
+        "path": "/offices/{officeId}/headlines",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "officeId"
+        ],
+        "receipt": "a8eae301-92e9-427c-8975-de1b6702bd9e"
+      },
+      {
+        "path": "/offices/{officeId}/weatherstories",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "officeId"
+        ],
+        "receipt": "9940d8fd-e65e-4a98-bff1-f7a8116f92d8"
+      },
+      {
+        "path": "/points/{latitude},{longitude}",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [
+          "latitude",
+          "longitude"
+        ],
+        "receipt": "67c535d2-209d-42fb-b0f0-a7eed5dfd8ec"
+      },
+      {
+        "path": "/radar/servers",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "1b6d73e4-011d-4091-85d0-8a53bd0e27fd"
+      },
+      {
+        "path": "/radar/spgds",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "ae10ec4c-e8d1-4a6b-980e-2340bc59b877"
+      },
+      {
+        "path": "/radar/stations",
+        "accept": [
+          "application/geo+json",
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "4f188249-fc0a-4ffe-851f-21dd4c74580b"
+      },
+      {
+        "path": "/radar/stations/{stationId}/alarms",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "stationId"
+        ],
+        "receipt": "af222e8c-93e9-48c4-8dc5-b1984a912388"
+      },
+      {
+        "path": "/radio",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "82a702a7-1552-4a35-859e-dcb81eb2e754"
+      },
+      {
+        "path": "/products",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "35d1864e-7630-404a-a296-24853c34df0d"
+      },
+      {
+        "path": "/products/locations",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "8a712791-a592-47c7-8438-5ca26a346c52"
+      },
+      {
+        "path": "/products/types",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [],
+        "receipt": "0753163b-b72f-439a-a08f-d998f7699952"
+      },
+      {
+        "path": "/products/types/{typeId}",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "typeId"
+        ],
+        "receipt": "4de220f4-7444-4753-abe6-38fa17de0ba6"
+      },
+      {
+        "path": "/products/types/{typeId}/locations",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "typeId"
+        ],
+        "receipt": "3c95fdf3-2074-429c-afde-56bc1665f149"
+      },
+      {
+        "path": "/products/locations/{locationId}/types",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "locationId"
+        ],
+        "receipt": "34ca3682-75b6-4921-9aa7-a12912c2bec6"
+      },
+      {
+        "path": "/products/types/{typeId}/locations/{locationId}",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "typeId",
+          "locationId"
+        ],
+        "receipt": "d0c2bee2-0cbe-4148-ac54-96e53dc15004"
+      },
+      {
+        "path": "/products/types/{typeId}/locations/{locationId}/latest",
+        "accept": [
+          "application/ld+json"
+        ],
+        "parameters": [
+          "typeId",
+          "locationId"
+        ],
+        "receipt": "7e366814-3913-46c4-a9e0-ecad617e9c0c"
+      }
+    ]
+  },
+  "declarationSha256": "e7bf10088aa93a5ad9a14b5a59b4f44b5cc570ea121dade4699c6bdcc97aa837",
+  "intakeSha256": "e7bf10088aa93a5ad9a14b5a59b4f44b5cc570ea121dade4699c6bdcc97aa837",
+  "verification": {
+    "id": "f2b9eb04-61f1-4798-ad97-1a8836053e5d",
+    "sourceSha256": "ae478b69cdac6449e3b834dca636300f830dde552ac6abc180b1d5e82e2f1d35",
+    "actions": [
+      {
+        "id": "d7c6f848-0a0e-47fe-971f-1080a63de9cb",
+        "action": "/alerts",
+        "state": "verified",
+        "responseSha256": "2c451ecaaca6b399e004438fa49dcd505b5e4be71e5def7e572275f290e13126",
+        "productionMs": 791,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "3dfde27c-4e4b-4f40-842b-24a03781e9a6",
+        "action": "/alerts/active",
+        "state": "verified",
+        "responseSha256": "3f63bba1e8008270e575ef68283f03b48f0bf69a06f5aed182fccce9afd134b6",
+        "productionMs": 792,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "67b5b8e2-6d62-49b5-806e-8e152631564b",
+        "action": "/alerts/active/count",
+        "state": "verified",
+        "responseSha256": "9604797cc3a3b28a14b49b119b98f41457f87fc7d97dbe2f2a8b50425b2e1987",
+        "productionMs": 492,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "fd95ca2b-a734-422a-9f5c-2197c23f3172",
+        "action": "/alerts/active/zone/{zoneId}",
+        "state": "verified",
+        "responseSha256": "b0cb70995fd6603a6705d941f4c1c7d82c2081a79adde160d7c10818ca77b9c8",
+        "productionMs": 172,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "1a3f0b0d-b9b1-45a0-9320-e64be7e8ccde",
+        "action": "/alerts/active/area/{area}",
+        "state": "verified",
+        "responseSha256": "1312ea9f18c4071c18e9086947092a6361c2d6ce9cf2cf7b2e6200e7efb93650",
+        "productionMs": 186,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "94cbebf9-caef-4a47-ac80-c08c32eaaa67",
+        "action": "/alerts/types",
+        "state": "verified",
+        "responseSha256": "b04067365493a4d53f4b94e2b0fec938173a1ccc0ee98f87c9338bc90fd10fbd",
+        "productionMs": 179,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "d15a7b68-4f24-4655-be86-f164f9d526c8",
+        "action": "/aviation/cwsus/{cwsuId}",
+        "state": "verified",
+        "responseSha256": "f840b8c7c398ac850c21e26a40a4514babe786328d256394f6700c96c13f9ae0",
+        "productionMs": 179,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "cd0d8e85-3bce-4f70-b1d9-edfdec4ece40",
+        "action": "/aviation/cwsus/{cwsuId}/cwas",
+        "state": "verified",
+        "responseSha256": "c5af75d63c8b9f24af349c96e3410a7e1a1705bf52eac6a31013025cadc84824",
+        "productionMs": 149,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "a203942a-b363-4ce9-885d-b9e233661cd5",
+        "action": "/aviation/sigmets",
+        "state": "verified",
+        "responseSha256": "a057faec957af55a863fbea67743460c212be5041be8e72f4a46d89190269a0f",
+        "productionMs": 589,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "cdb58865-b3a8-4d3f-9e6a-c70252f60187",
+        "action": "/glossary",
+        "state": "verified",
+        "responseSha256": "a96acb3dbca51b4ef71cf71edbbb9bf214e22cd54938a34cd5d51babd2b7be23",
+        "productionMs": 327,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "43c3305f-fecd-434f-be87-79f0b02b7d4a",
+        "action": "/gridpoints/{wfo}/{x},{y}",
+        "state": "verified",
+        "responseSha256": "a11d490189c530a932e5b52406ee7e18e5e327eef26e639bd3ca2f1e8e4bb6f4",
+        "productionMs": 585,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "5a889d75-c2b9-46be-a697-dd0bec33ee07",
+        "action": "/gridpoints/{wfo}/{x},{y}/forecast",
+        "state": "verified",
+        "responseSha256": "c489795256392b53c636d2ee93d54759d2737073f9e82497fe7602e7082e9fd9",
+        "productionMs": 269,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "5c045c3e-5517-4d09-bd19-5081027d3f0a",
+        "action": "/gridpoints/{wfo}/{x},{y}/forecast/hourly",
+        "state": "verified",
+        "responseSha256": "b556194634d89cb8ab7d43942ba98490b27dada20abdc8a795092e05cca49d10",
+        "productionMs": 295,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "e37781fb-9296-40f4-86c0-33905d3a9e21",
+        "action": "/gridpoints/{wfo}/{x},{y}/stations",
+        "state": "verified",
+        "responseSha256": "96e98629ca9bfd7f7e12ec47ee002d136200aed2c8d9bd2d876756d4573872ca",
+        "productionMs": 409,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "1da9b5af-d911-4fdd-aeaf-bb56fb897d6c",
+        "action": "/icons/{set}/{timeOfDay}/{first}",
+        "state": "verified",
+        "responseSha256": "c1bcab631900cc0ea70442dd3326ded274e9597543a9f74fdd2a2ccb1d76ac0f",
+        "productionMs": 67,
+        "http": 200,
+        "media": "image/png"
+      },
+      {
+        "id": "4e45457b-7ab4-4ce6-a46d-b16b8286e1d5",
+        "action": "/icons/{set}/{timeOfDay}/{first}/{second}",
+        "state": "verified",
+        "responseSha256": "8125a1573620c8f0470862cc229b88671f49072c97fbca38fb87df070fb1d1ab",
+        "productionMs": 122,
+        "http": 200,
+        "media": "image/png"
+      },
+      {
+        "id": "beb604bc-e418-4073-8f27-a214592bce8e",
+        "action": "/icons",
+        "state": "verified",
+        "responseSha256": "f24615c62c69b33e0e2e250825dd782619282d60036c553563343520cbdae601",
+        "productionMs": 66,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "8cb8d5f0-ecce-4eae-8fd3-3303dbada2ca",
+        "action": "/stations/{stationId}/observations",
+        "state": "verified",
+        "responseSha256": "5eb8ed5bdff566b551c031c03afce8faa986c034ac6f69f65620615947c1feee",
+        "productionMs": 414,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "f6c59937-9e8c-4241-a6f7-40d125d0c421",
+        "action": "/stations/{stationId}/observations/latest",
+        "state": "verified",
+        "responseSha256": "5abdc7e713b2b0a36f0b8660dd95b6cfc1a2b60a64084d6433f73d4e804df8d9",
+        "productionMs": 154,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "a3477943-25cd-4026-b4e0-46b9bd187e57",
+        "action": "/stations/{stationId}/tafs",
+        "state": "verified",
+        "responseSha256": "6ae39dd8889e33b333c30ba25ffe7052b1a70d27c4c1828cdcff5a1d25f07fa9",
+        "productionMs": 264,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "2c39e19d-9445-4a67-9fbd-29748ca67dae",
+        "action": "/stations",
+        "state": "verified",
+        "responseSha256": "87a60b9dcf7ef7c2498cc65d3001beb5e30435a1cdf8c1f3120eafe4d9ca0e76",
+        "productionMs": 267,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "f8439f16-80e7-4b75-b976-69e789a5db6f",
+        "action": "/stations/{stationId}",
+        "state": "verified",
+        "responseSha256": "38d2880b6b3dd1dd92828705cc75b40df1dca9a56eb7531b24500ae0a86f3e2b",
+        "productionMs": 187,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "9eab7766-bce2-406a-9fac-a20b37e38c1d",
+        "action": "/offices/{officeId}",
+        "state": "verified",
+        "responseSha256": "1227e835f3a21b4b3ea206ad9328f133725d51838e9ae7720563402663539e1f",
+        "productionMs": 187,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "ca695a14-7aa7-4872-bc61-5bbc084a9c4d",
+        "action": "/offices/{officeId}/briefing",
+        "state": "verified",
+        "responseSha256": "09a1b40a17570fbafafb4bfa5573fa66387f36abf4a1ceb3b789b81a80c20d04",
+        "productionMs": 187,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "a8eae301-92e9-427c-8975-de1b6702bd9e",
+        "action": "/offices/{officeId}/headlines",
+        "state": "verified",
+        "responseSha256": "626005b1dc3947255e87d9c3c59357835ff66514e67f6b5c5b057f981ea1a80d",
+        "productionMs": 147,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "9940d8fd-e65e-4a98-bff1-f7a8116f92d8",
+        "action": "/offices/{officeId}/weatherstories",
+        "state": "verified",
+        "responseSha256": "4dfa180f42f09d115dbf7312af9c71d7ad30ffbe592fa305763931186e2d3d85",
+        "productionMs": 127,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "67c535d2-209d-42fb-b0f0-a7eed5dfd8ec",
+        "action": "/points/{latitude},{longitude}",
+        "state": "verified",
+        "responseSha256": "7433a2ddc89b08a0ed8ee87c2446080b8a25b83915dac99b7b726054ef028c8e",
+        "productionMs": 186,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "1b6d73e4-011d-4091-85d0-8a53bd0e27fd",
+        "action": "/radar/servers",
+        "state": "verified",
+        "responseSha256": "d4b88b90c89de4630654d2a8638d493d70306c1ee9fe0af3d611e9b9ecb2fa85",
+        "productionMs": 192,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "ae10ec4c-e8d1-4a6b-980e-2340bc59b877",
+        "action": "/radar/spgds",
+        "state": "verified",
+        "responseSha256": "601b38eee3df2c8462e6dd992fa7ffccf3fdf59efe02366025d888765a791017",
+        "productionMs": 193,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "4f188249-fc0a-4ffe-851f-21dd4c74580b",
+        "action": "/radar/stations",
+        "state": "verified",
+        "responseSha256": "41d2067a2d924826c4ab02bafef1c5a14d194281ecb9c2b450fc9e84614ce234",
+        "productionMs": 858,
+        "http": 200,
+        "media": "application/geo+json"
+      },
+      {
+        "id": "af222e8c-93e9-48c4-8dc5-b1984a912388",
+        "action": "/radar/stations/{stationId}/alarms",
+        "state": "verified",
+        "responseSha256": "13572175ff0decb15494ef4f2d470e70d406286589113f23518a9d6e78545803",
+        "productionMs": 141,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "82a702a7-1552-4a35-859e-dcb81eb2e754",
+        "action": "/radio",
+        "state": "verified",
+        "responseSha256": "cffa9168fb7e11983da23920989ed0138036ccef0ec8ca2d21fd5a9acb0c0843",
+        "productionMs": 745,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "35d1864e-7630-404a-a296-24853c34df0d",
+        "action": "/products",
+        "state": "verified",
+        "responseSha256": "37c8e84baad13ea1a8f33119ecb39cd1e2523f1d487ba6ec30a84d94e5d42b1a",
+        "productionMs": 2242,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "8a712791-a592-47c7-8438-5ca26a346c52",
+        "action": "/products/locations",
+        "state": "verified",
+        "responseSha256": "3df2de6c0d22b5cfb305b7af3735da182feac06ed05008390dd99dae10b2eb21",
+        "productionMs": 2255,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "0753163b-b72f-439a-a08f-d998f7699952",
+        "action": "/products/types",
+        "state": "verified",
+        "responseSha256": "eb9490cbdf3ca7e16042e6fa64fc15b899710172adf47682b32c5c712ca4b19d",
+        "productionMs": 155,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "4de220f4-7444-4753-abe6-38fa17de0ba6",
+        "action": "/products/types/{typeId}",
+        "state": "verified",
+        "responseSha256": "01313c400abd9d34869733611a1a451495aa4eb8beea9c9d6f41cad9c81bee17",
+        "productionMs": 530,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "3c95fdf3-2074-429c-afde-56bc1665f149",
+        "action": "/products/types/{typeId}/locations",
+        "state": "verified",
+        "responseSha256": "de5b4f52e597ed5c0757bc127f0ef6ee5bf0b24e262da2a64d72d689d2f65f87",
+        "productionMs": 179,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "34ca3682-75b6-4921-9aa7-a12912c2bec6",
+        "action": "/products/locations/{locationId}/types",
+        "state": "verified",
+        "responseSha256": "e8694dd9f8efc46ce8d6df066006660f1cd34e24c6a4567b8ca18078e32b52f0",
+        "productionMs": 522,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "d0c2bee2-0cbe-4148-ac54-96e53dc15004",
+        "action": "/products/types/{typeId}/locations/{locationId}",
+        "state": "verified",
+        "responseSha256": "06bc300881e0b0cf34d103c8418a2100a2b5050049fb38e770123f849276672a",
+        "productionMs": 797,
+        "http": 200,
+        "media": "application/ld+json"
+      },
+      {
+        "id": "7e366814-3913-46c4-a9e0-ecad617e9c0c",
+        "action": "/products/types/{typeId}/locations/{locationId}/latest",
+        "state": "verified",
+        "responseSha256": "055ac4528c37130263f4fd1acf76128d76b463065d6b24e38a9ad842d122985d",
+        "productionMs": 796,
+        "http": 200,
+        "media": "application/ld+json"
+      }
+    ]
+  },
+  "provenance": {
+    "verificationId": "f2b9eb04-61f1-4798-ad97-1a8836053e5d"
+  }
+}

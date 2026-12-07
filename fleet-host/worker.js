@@ -1,15 +1,18 @@
 // fleet-host/worker.js — the collective's front door (Cloudflare Worker "kingmaker-fleet"; design: docs/community-learning.md).
-// It receives the closed packets Kingmakers share, stores them, and hands each install back its signed bundle. It never
-// executes anything it receives, and the packet schema it enforces is the engine's own (vendor/fleet/fleet-packet.mjs).
+// Receives only exact release-reviewed generic method packets and signs receipts.
+// It never executes content; legacy telemetry and unreviewed redistribution are refused.
 //   POST /contribute  {packet}         → a signed receipt (accepted or refused, with reasons; never the content)
-//   GET  /bundle                       → this install's latest signed bundle (204 when there is none yet)
-//   POST /forget                       → erases this install's packets, bundle and proof
+//   GET  /bundle?nonce=...              → signed exact reviewed catalog, never executable code
+//   POST /forget                       → atomically erases packets, retains revocation tombstone/proof hash
 //   GET  /key                          → the public key and keyId installs pin
-// An install proves itself with X-Fleet-Install (its random fi_ id) and X-Fleet-Proof (a random secret it made; only its
-// SHA-256 is stored, on first contribution). Bindings: PACKETS (R2), FLEET (KV), FLEET_SIGNING_KEY (secret, PKCS#8 PEM,
-// Ed25519), FLEET_PUBLIC_KEY (var, SPKI PEM). Aggregation (the engine's stand-in: quorum, trimmed FedAvg, validation) runs
-// on Ronin's side over the stored packets and writes bundles to PACKETS under bundles/<install>.json.
-import { canonicalJson, validatePacket } from '../vendor/fleet/fleet-packet.mjs';
+// One SQLite Durable Object owns each install's hashed proof, rate/replay and
+// withdrawal state. No KV/R2 authorization fallback or cross-store packet race.
+// First proof binding occurs only after signed current enrollment status and
+// fresh CRM consent linkage; this ingress does not itself grant paid benefits.
+import {createFleetConsentAuthority,createFleetConsentAuthorityForFixture} from './consent-authority.mjs';
+import {validateReusableSkillPacket} from '../lib/reusable-skill-catalog.mjs';
+import { TWIN_RETENTION_DOMAIN, validTwinReports, validTwinRetentionRecord } from '../lib/twin-retention-policy.mjs';
+import { canonicalJson } from '../vendor/fleet/fleet-packet.mjs';
 
 export const MAX_BODY = 256 * 1024;
 export const MAX_PACKETS_PER_DAY = 4;
@@ -37,66 +40,109 @@ async function receipt(env, installationId, packetId, accepted, reasons, now) {
   return { ...unsigned, signature: await signFleet(env.FLEET_SIGNING_KEY, RECEIPT_DOMAIN, unsigned) };
 }
 
-/** The install's proof: on first sight its hash is stored; afterwards it must match. → 'ok' | 'new' | 'bad' */
-async function checkProof(env, install, proof, { create }) {
-  if (!INSTALL_RE.test(install || '') || !PROOF_RE.test(proof || '')) return 'bad';
-  const want = await env.FLEET.get(`proof:${install}`);
-  const got = await sha256(proof);
-  if (!want) { if (!create) return 'bad'; await env.FLEET.put(`proof:${install}`, got); return 'new'; }
-  return want === got ? 'ok' : 'bad';
+async function readBoundedJson(request,max){
+ const reader=request.body?.getReader();if(!reader)throw Error('invalid');const chunks=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max)throw Error('too large');chunks.push(value);}}finally{await reader.cancel();}
+ const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}return JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(bytes));
 }
-
-export default {
+async function coordinate(env,install,proof,operation,packet,authority={},extra={}){
+ if(!INSTALL_RE.test(install)||!PROOF_RE.test(proof))return {status:403,error:'bad proof'};
+ if(!env.FLEET_COORDINATOR)return {status:503,error:'strongly consistent fleet coordinator unavailable'};
+ return env.FLEET_COORDINATOR.getByName(install).operate({install,proofHash:await sha256(proof),operation,packet,authorizationExpiresAt:authority.expiresAt,nonce:authority.nonce,certDigest:authority.certDigest,...extra});
+}
+export function createFleetWorkerForFixture(certKeyPem){return makeWorker(createFleetConsentAuthorityForFixture(certKeyPem));}
+export default makeWorker(createFleetConsentAuthority());
+function makeWorker(authorize){return {
   async fetch(request, env, ctx, now = new Date()) {
     const url = new URL(request.url);
     const install = request.headers.get('x-fleet-install') || '', proof = request.headers.get('x-fleet-proof') || '';
     try {
       if (request.method === 'GET' && url.pathname === '/key') return json(200, { keyId: await keyIdOf(env.FLEET_PUBLIC_KEY), publicKeyPem: env.FLEET_PUBLIC_KEY });
 
+      if(request.method==='POST'&&url.pathname==='/challenge'){
+        let body;try{body=await readBoundedJson(request,2048);}catch(e){return json(e.message==='too large'?413:400,{error:'invalid challenge body'});}
+        if(Object.keys(body).sort().join(',')!=='certDigest,operation,requestHash'||!['contribute','bundle','twin-retain','twin-readback'].includes(body.operation)||![body.requestHash,body.certDigest].every(v=>/^[a-f0-9]{64}$/.test(v||'')))return json(400,{error:'bad challenge'});
+        const targetKey=await sha256(String(env.FLEET_PUBLIC_KEY).trim()),nonce=hex(crypto.getRandomValues(new Uint8Array(32)));
+        const decision=await coordinate(env,install,proof,'challenge',undefined,{}, {challenge:{...body,targetKey,nonce}});
+        return decision.status===200?json(200,{schema:'kingmaker.fleet-challenge/1',audience:'kingmaker.fleet-ingress/1',fleetInstallId:install,...body,targetKey,nonce,expiresAt:decision.expiresAt}):json(decision.status,{error:decision.error});
+      }
       if (request.method === 'POST' && url.pathname === '/contribute') {
         const len = Number(request.headers.get('content-length') || 0);
         if (len > MAX_BODY) return json(413, { error: 'too large' });
-        const raw = await request.text();
-        if (raw.length > MAX_BODY) return json(413, { error: 'too large' });
+        const reader=request.body?.getReader();if(!reader)return json(400,{error:'body required'});
+        const chunks=[];let size=0;
+        try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_BODY)return json(413,{error:'too large'});chunks.push(value);}}finally{await reader.cancel();}
+        const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}const raw=new TextDecoder().decode(bytes);
         let body; try { body = JSON.parse(raw); } catch { return json(400, { error: 'not json' }); }
         const packet = body?.packet;
         // The proof binds the install: a stranger can't contribute under (or erase) someone else's id.
         if (packet?.installationId !== install) return json(400, { error: 'install mismatch' });
-        const p = await checkProof(env, install, proof, { create: true });
-        if (p === 'bad') return json(403, { error: 'bad proof' });
-        const day = now.toISOString().slice(0, 10);
-        const rlKey = `rl:${install}:${day}`;
-        const used = Number(await env.FLEET.get(rlKey) || 0);
-        if (used >= MAX_PACKETS_PER_DAY) return json(429, { error: 'enough for today' });
-        const verdict = validatePacket(packet);
-        // Refused packets are never stored: the reasons name the rule and path, never the value.
-        if (!verdict.ok) return json(200, { receipt: await receipt(env, install, String(packet?.packetId || 'unknown').slice(0, 40), false, verdict.errors.slice(0, 10), now) });
-        await env.FLEET.put(rlKey, String(used + 1), { expirationTtl: 2 * 86400 });
-        await env.PACKETS.put(`packets/${install}/${packet.day}/${packet.packetId}.json`, canonicalJson(packet), { httpMetadata: { contentType: 'application/json' } });
-        return json(200, { receipt: await receipt(env, install, packet.packetId, true, [], now) });
+        const verdict=validateReusableSkillPacket(packet);
+        if(Object.keys(body||{}).sort().join(',')!=='authorization,packet'||!verdict.ok){
+          if(!INSTALL_RE.test(install)||!PROOF_RE.test(proof))return json(403,{error:'bad proof'});
+          const packetId=/^fp_[a-f0-9]{32}$/.test(packet?.packetId||'')?packet.packetId:'invalid';
+          return json(200,{receipt:await receipt(env,install,packetId,false,['reviewed reusable skill required'],now)});
+        }
+        let authority;try{authority=await authorize({env,authorization:body.authorization,fleetInstallId:install,proof});}catch{return json(403,{error:'current bound fleet consent required'});}
+        const decision=await coordinate(env,install,proof,'contribute',packet,authority,{requestHash:await sha256(canonicalJson(packet)),targetKey:await sha256(String(env.FLEET_PUBLIC_KEY).trim())});
+        if(decision.status!==200)return json(decision.status,{error:decision.error});
+        return json(200,{receipt:await receipt(env,install,packet.packetId,true,[],now)});
+      }
+      if(request.method==='POST'&&url.pathname==='/bundle'){
+        let body;try{body=await readBoundedJson(request,32768);}catch(e){return json(e.message==='too large'?413:400,{error:'invalid bundle body'});}
+        if(Object.keys(body).sort().join(',')!=='authorization,nonce')return json(400,{error:'bad request'});
+        const nonce=body.nonce;if(!/^[a-f0-9]{64}$/.test(nonce||''))return json(400,{error:'fresh nonce required'});
+        let authority;try{authority=await authorize({env,authorization:body.authorization,fleetInstallId:install,proof});}catch{return json(403,{error:'current bound fleet consent required'});}
+        const decision=await coordinate(env,install,proof,'bundle',undefined,authority,{requestHash:await sha256(canonicalJson({nonce})),targetKey:await sha256(String(env.FLEET_PUBLIC_KEY).trim())});if(decision.status!==200)return json(decision.status,{error:decision.error});
+        const issuedAt=Date.now(),methods=decision.methods;
+        const doc={schema:'kingmaker.fleet-bundle/1',installationId:install,nonce,issuedAt,expiresAt:issuedAt+60000,catalogHash:await sha256(canonicalJson(methods)),methods};
+        return json(200,{doc,signature:await signFleet(env.FLEET_SIGNING_KEY,'kingmaker.fleet-bundle/1',doc)});
+      }
+      if (request.method === 'POST' && ['/twin-retain', '/twin-readback'].includes(url.pathname)) {
+        const operation = url.pathname.slice(1);
+        let body;
+        try { body = await readBoundedJson(request, 16384); }
+        catch { return json(400, { error: 'invalid twin retention body' }); }
+        if (Object.keys(body ?? {}).sort().join(',') !== 'authorization,payload') {
+          return json(400, { error: 'invalid twin retention fields' });
+        }
+        const payload = body.payload;
+        const retaining = operation === 'twin-retain';
+        if (retaining ? (!validTwinReports(payload)) : (!payload || Object.keys(payload).join(',') !== 'nonce' || !PROOF_RE.test(payload.nonce ?? ''))) {
+          return json(400, { error: 'invalid twin retention payload' });
+        }
+        let authority;
+        try { authority = await authorize({ env, authorization: body.authorization, fleetInstallId: install, proof }); }
+        catch { return json(403, { error: 'current bound fleet consent required' }); }
+        const records = [];
+        if (retaining) {
+          if (!env.FLEET_MESH?.acceptTwinEgress) return json(503, { error: 'trusted mesh egress authority unavailable' });
+          for (const report of payload) {
+            const reportSha256 = await sha256(canonicalJson(report));
+            const accepted = await env.FLEET_MESH.acceptTwinEgress({ install, report, reportSha256 });
+            const item = { report, reportSha256, meshReceipt: accepted?.receiptId };
+            if (accepted?.accepted !== true || accepted.reportSha256 !== reportSha256 || !validTwinRetentionRecord(item)) {
+              return json(422, { error: 'mesh egress acceptance required', method: report.method });
+            }
+            records.push(item);
+          }
+        }
+        const decision = await coordinate(env, install, proof, operation, records, authority, {
+          requestHash: await sha256(canonicalJson(payload)), targetKey: await sha256(String(env.FLEET_PUBLIC_KEY).trim()),
+        });
+        if (decision.status !== 200) return json(decision.status, { error: decision.error });
+        const doc = { schema: TWIN_RETENTION_DOMAIN, installationId: install, nonce: authority.nonce,
+          records: decision.records };
+        return json(200, { doc, signature: await signFleet(env.FLEET_SIGNING_KEY, TWIN_RETENTION_DOMAIN, doc) });
+      }
+      if(request.method==='POST'&&url.pathname==='/forget'){
+        const decision=await coordinate(env,install,proof,'forget');
+        return decision.status===200?json(200,{forgotten:true,packets:decision.packets}):json(decision.status,{error:decision.error});
       }
 
-      if (request.method === 'GET' && url.pathname === '/bundle') {
-        if (await checkProof(env, install, proof, { create: false }) !== 'ok') return json(403, { error: 'bad proof' });
-        const obj = await env.PACKETS.get(`bundles/${install}.json`);
-        return obj ? new Response(obj.body, { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }) : new Response(null, { status: 204 });
-      }
-
-      if (request.method === 'POST' && url.pathname === '/forget') {
-        if (await checkProof(env, install, proof, { create: false }) !== 'ok') return json(403, { error: 'bad proof' });
-        let cursor, deleted = 0;
-        do {
-          const page = await env.PACKETS.list({ prefix: `packets/${install}/`, cursor });
-          if (page.objects.length) { await env.PACKETS.delete(page.objects.map((o) => o.key)); deleted += page.objects.length; }
-          cursor = page.truncated ? page.cursor : undefined;
-        } while (cursor);
-        await env.PACKETS.delete(`bundles/${install}.json`);
-        await env.FLEET.delete(`proof:${install}`);
-        return json(200, { forgotten: true, packets: deleted });
-      }
       return json(404, { error: 'not found' });
     } catch (e) {
       return json(500, { error: 'server error' }); // never echo what was sent
     }
   },
-};
+};}

@@ -1,0 +1,345 @@
+--- a/crates/obscura-cli/Cargo.toml
++++ b/crates/obscura-cli/Cargo.toml
+@@ -20,6 +20,7 @@
+ path = "src/worker.rs"
+ 
+ [features]
++mp4-av1 = ["mp4", "obscura-js/mp4-av1"]
+ mp4 = ["audio", "obscura-js/mp4"]
+ media-source = ["video", "obscura-js/media-source"]
+ audio-output = ["audio", "obscura-js/audio-output"]
+--- a/crates/obscura-js/Cargo.toml
++++ b/crates/obscura-js/Cargo.toml
+@@ -6,6 +6,7 @@
+ repository.workspace = true
+ 
+ [features]
++mp4-av1 = ["mp4", "obscura-render/mp4-av1"]
+ mp4 = ["audio", "obscura-render/mp4"]
+ media-source = ["video"]
+ audio-output = ["audio", "dep:cpal"]
+--- a/crates/obscura-js/js/video.js
++++ b/crates/obscura-js/js/video.js
+@@ -45,8 +45,11 @@
+   const codecs = (match[1] ?? match[2])?.toLowerCase().split(',').map(codec => codec.trim());
+   if (!codecs) return true;
+   const h264 = /^avc1\.(?:42|4d|64)[0-9a-f]{4}$/;
+-  return (codecs.length === 1 && h264.test(codecs[0]))
+-    || (codecs.length === 2 && codecs.some(codec => h264.test(codec)) && codecs.includes('mp4a.40.2'));
++  const supported = codec => h264.test(codec)
++    || (typeof __obscuraCore.ops.op_video_has_mp4_av1 === 'function'
++      && /^av01\.0\.\d{2}m\.08$/.test(codec));
++  return (codecs.length === 1 && supported(codecs[0]))
++    || (codecs.length === 2 && codecs.some(supported) && codecs.includes('mp4a.40.2'));
+ }
+ 
+ class HTMLVideoElement extends HTMLMediaElement {
+--- a/crates/obscura-js/src/ops.rs
++++ b/crates/obscura-js/src/ops.rs
+@@ -9187,6 +9187,8 @@
+         ops.push(video::op_video_next());
+         #[cfg(feature = "mp4")]
+         ops.push(video::op_video_has_mp4());
++        #[cfg(feature = "mp4-av1")]
++        ops.push(video::op_video_has_mp4_av1());
+         ops.push(video::op_video_clear());
+         ops.push(video::op_video_close());
+         #[cfg(feature = "media-source")]
+--- a/crates/obscura-js/src/ops/video.rs
++++ b/crates/obscura-js/src/ops/video.rs
+@@ -300,6 +300,10 @@
+ #[cfg(feature = "mp4")]
+ #[op2(fast)]
+ pub(super) fn op_video_has_mp4() -> bool { true }
++#[cfg(feature = "mp4-av1")]
++#[op2(fast)]
++pub(super) fn op_video_has_mp4_av1() -> bool { true }
++
+ 
+ fn decode(
+     reader: Box<dyn ReadSeek>,
+--- a/crates/obscura-render/Cargo.toml
++++ b/crates/obscura-render/Cargo.toml
+@@ -7,6 +7,7 @@
+ description = "Optional scoped render layer for Obscura: layout (taffy) and, with the paint feature, text and raster output for screenshots."
+ 
+ [features]
++mp4-av1 = ["mp4"]
+ default = []
+ mp4 = ["audio", "dep:openh264", "dep:symphonia"]
+ audio = ["video", "dep:opus", "dep:opusic-sys"]
+--- /dev/null
++++ b/crates/obscura-render/build.rs
+@@ -0,0 +1,25 @@
++use std::{env, path::PathBuf, process::Command};
++
++fn main() {
++    println!("cargo:rerun-if-env-changed=OBSCURA_DAV1D_PREFIX");
++    println!("cargo:rerun-if-changed=src/video/dav1d_bridge.c");
++    if env::var_os("CARGO_FEATURE_MP4_AV1").is_none() {
++        return;
++    }
++    assert_eq!(env::var("TARGET").unwrap(), "aarch64-apple-darwin");
++    let prefix = PathBuf::from(env::var_os("OBSCURA_DAV1D_PREFIX").expect("verified dav1d prefix"));
++    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
++    let object = out.join("dav1d_bridge.o");
++    let status = Command::new("xcrun")
++        .args(["clang", "-arch", "arm64", "-std=c11", "-O2", "-I"])
++        .arg(prefix.join("include"))
++        .args(["-c", "src/video/dav1d_bridge.c", "-o"])
++        .arg(&object).status().unwrap();
++    assert!(status.success(), "dav1d bridge compilation failed");
++    assert!(Command::new("ar").arg("crs").arg(out.join("libobscura_dav1d.a"))
++        .arg(object).status().unwrap().success());
++    println!("cargo:rustc-link-search=native={}", out.display());
++    println!("cargo:rustc-link-search=native={}", prefix.join("lib").display());
++    println!("cargo:rustc-link-lib=static=obscura_dav1d");
++    println!("cargo:rustc-link-lib=dylib=dav1d");
++}
+--- /dev/null
++++ b/crates/obscura-render/src/video/av1.rs
+@@ -0,0 +1,65 @@
++use std::{ffi::{c_int, c_void}, ptr::NonNull, slice};
++use super::{MAX_DIMENSION, VideoError, VideoFrame};
++
++#[repr(C)]
++struct Frame {
++    planes: [*const u8; 3],
++    strides: [isize; 3],
++    width: c_int,
++    height: c_int,
++    timestamp: i64,
++}
++
++unsafe extern "C" {
++    fn obscura_av1_open(frame_limit: u32) -> *mut c_void;
++    fn obscura_av1_submit(state: *mut c_void, data: *const u8, len: usize, time: i64) -> c_int;
++    fn obscura_av1_next(state: *mut c_void, frame: *mut Frame) -> c_int;
++    fn obscura_av1_close(state: *mut c_void);
++}
++
++pub(super) struct Av1Decoder(NonNull<c_void>);
++
++// The context has one owner. Every operation that touches it requires &mut self.
++unsafe impl Send for Av1Decoder {}
++
++impl Av1Decoder {
++    pub(super) fn open() -> Result<Self, VideoError> {
++        NonNull::new(unsafe { obscura_av1_open((MAX_DIMENSION * MAX_DIMENSION) as u32) })
++            .map(Self).ok_or_else(|| VideoError::Mp4("dav1d initialization failed".into()))
++    }
++
++    pub(super) fn submit(&mut self, bytes: &[u8], timestamp: i64) -> Result<(), VideoError> {
++        let status = unsafe { obscura_av1_submit(self.0.as_ptr(), bytes.as_ptr(), bytes.len(), timestamp) };
++        if status == 0 { Ok(()) } else { Err(VideoError::Mp4(format!("dav1d input error {status}"))) }
++    }
++
++    pub(super) fn next(&mut self) -> Result<Option<VideoFrame>, VideoError> {
++        let mut frame = std::mem::MaybeUninit::<Frame>::uninit();
++        let status = unsafe { obscura_av1_next(self.0.as_ptr(), frame.as_mut_ptr()) };
++        if status == 0 { return Ok(None); }
++        if status != 1 { return Err(VideoError::Mp4(format!("dav1d output error {status}"))); }
++        let frame = unsafe { frame.assume_init() };
++        let (width, height) = (frame.width as usize, frame.height as usize);
++        if !(1..=MAX_DIMENSION).contains(&width) || !(1..=MAX_DIMENSION).contains(&height) {
++            return Err(VideoError::FrameLayout);
++        }
++        let mut yuv = [Vec::new(), Vec::new(), Vec::new()];
++        for (n, plane) in yuv.iter_mut().enumerate() {
++            let (w, h) = if n == 0 { (width, height) } else { (width.div_ceil(2), height.div_ceil(2)) };
++            let stride = frame.strides[n];
++            if stride < w as isize || frame.planes[n].is_null() { return Err(VideoError::FrameLayout); }
++            plane.reserve_exact(w * h);
++            for row in 0..h {
++                let offset = (row as isize).checked_mul(stride).ok_or(VideoError::FrameLayout)?;
++                // The decoder retains the picture until the next call or drop.
++                let bytes = unsafe { slice::from_raw_parts(frame.planes[n].offset(offset), w) };
++                plane.extend_from_slice(bytes);
++            }
++        }
++        Ok(Some(VideoFrame { width, height, yuv, time: frame.timestamp as f64 / 1_000_000.0 }))
++    }
++}
++
++impl Drop for Av1Decoder {
++    fn drop(&mut self) { unsafe { obscura_av1_close(self.0.as_ptr()) } }
++}
+--- /dev/null
++++ b/crates/obscura-render/src/video/dav1d_bridge.c
+@@ -0,0 +1,68 @@
++#include <dav1d/dav1d.h>
++#include <errno.h>
++#include <stdlib.h>
++#include <string.h>
++
++typedef struct {
++    Dav1dContext *decoder;
++    Dav1dPicture picture;
++    Dav1dData pending;
++} Decoder;
++
++typedef struct {
++    const uint8_t *planes[3];
++    ptrdiff_t strides[3];
++    int width, height;
++    int64_t timestamp;
++} Frame;
++
++void *obscura_av1_open(unsigned frame_limit) {
++    Decoder *state = calloc(1, sizeof(*state));
++    if (!state) return NULL;
++    Dav1dSettings settings;
++    dav1d_default_settings(&settings);
++    settings.n_threads = 1;
++    settings.max_frame_delay = 1;
++    settings.frame_size_limit = frame_limit;
++    if (dav1d_open(&state->decoder, &settings) < 0) {
++        free(state);
++        return NULL;
++    }
++    return state;
++}
++
++int obscura_av1_submit(void *handle, const uint8_t *src, size_t size, int64_t timestamp) {
++    Decoder *state = handle;
++    if (state->pending.sz || !size) return -EINVAL;
++    uint8_t *data = dav1d_data_create(&state->pending, size);
++    if (!data) return -ENOMEM;
++    memcpy(data, src, size);
++    state->pending.m.timestamp = timestamp;
++    return 0;
++}
++
++int obscura_av1_next(void *handle, Frame *frame) {
++    Decoder *state = handle;
++    dav1d_picture_unref(&state->picture);
++    int send = state->pending.sz ? dav1d_send_data(state->decoder, &state->pending) : 0;
++    if (send < 0 && send != DAV1D_ERR(EAGAIN)) return send;
++    int result = dav1d_get_picture(state->decoder, &state->picture);
++    if (result == DAV1D_ERR(EAGAIN)) return state->pending.sz ? -EIO : 0;
++    if (result < 0) return result;
++    Dav1dPicture *pic = &state->picture;
++    if (pic->p.layout != DAV1D_PIXEL_LAYOUT_I420 || pic->p.bpc != 8) return -ENOTSUP;
++    *frame = (Frame) {
++        .planes = {pic->data[0], pic->data[1], pic->data[2]},
++        .strides = {pic->stride[0], pic->stride[1], pic->stride[1]},
++        .width = pic->p.w, .height = pic->p.h, .timestamp = pic->m.timestamp,
++    };
++    return 1;
++}
++
++void obscura_av1_close(void *handle) {
++    Decoder *state = handle;
++    dav1d_picture_unref(&state->picture);
++    dav1d_data_unref(&state->pending);
++    dav1d_close(&state->decoder);
++    free(state);
++}
+--- a/crates/obscura-render/src/video/mp4.rs
++++ b/crates/obscura-render/src/video/mp4.rs
+@@ -1,3 +1,11 @@
++#[cfg(feature = "mp4-av1")]
++#[path = "av1.rs"]
++mod av1;
++#[cfg(feature = "mp4-av1")]
++use symphonia::core::codecs::video::well_known::{
++    CODEC_ID_AV1, extra_data::VIDEO_EXTRA_DATA_ID_AV1_DECODER_CONFIG,
++};
++
+ use std::collections::VecDeque;
+ use std::io::{self, Read, Seek, SeekFrom};
+ use std::sync::Mutex;
+@@ -28,7 +36,9 @@
+     id: u32,
+     base: TimeBase,
+     length_width: usize,
+-    decoder: Decoder,
++    decoder: Option<Decoder>,
++    #[cfg(feature = "mp4-av1")]
++    av1: Option<av1::Av1Decoder>,
+     timestamps: Vec<f64>,
+ }
+ 
+@@ -83,14 +93,32 @@
+         let format = open_format(reader, streaming)?;
+         let (track, params) = format.tracks().iter().find_map(|track| {
+             let params = track.codec_params.as_ref()?.video()?;
++            #[cfg(feature = "mp4-av1")]
++            if params.codec == CODEC_ID_AV1 { return Some((track, params)); }
+             (params.codec == CODEC_ID_H264).then_some((track, params))
+-        }).ok_or_else(|| error("No H.264 track"))?;
++        }).ok_or_else(|| error("No supported MP4 video track"))?;
+         if [params.width, params.height].into_iter()
+             .any(|size| !matches!(size, Some(size) if (1..=MAX_DIMENSION).contains(&usize::from(size)))) {
+             return Err(VideoError::FrameLayout);
+         }
+         let base = track.time_base.ok_or(VideoError::InvalidPacket)?;
+         let duration = track.duration.and_then(|time| base.calc_duration(time)).map(|time| time.as_secs_f64());
++        #[cfg(feature = "mp4-av1")]
++        if params.codec == CODEC_ID_AV1 {
++            let config = params.extra_data.iter()
++                .find(|data| data.id == VIDEO_EXTRA_DATA_ID_AV1_DECODER_CONFIG)
++                .ok_or_else(|| error("Missing AV1 decoder configuration"))?;
++            let obus = config.data.get(4..).ok_or(VideoError::InvalidPacket)?;
++            let mut decoder = av1::Av1Decoder::open()?;
++            if !obus.is_empty() {
++                decoder.submit(obus, 0)?;
++                if decoder.next()?.is_some() { return Err(VideoError::InvalidPacket); }
++            }
++            let video = VideoTrack { id: track.id, base, length_width: 0, decoder: None,
++                av1: Some(decoder), timestamps: Vec::new() };
++            let audio = AudioTrack::open(&*format)?;
++            return Ok(Self { format, video, audio, duration, remaining: VecDeque::new(), ended: false });
++        }
+         let config = params.extra_data.iter().find(|data| data.id == VIDEO_EXTRA_DATA_ID_AVC_DECODER_CONFIG)
+             .ok_or_else(|| error("Missing AVC decoder configuration"))?;
+         let (length_width, parameter_sets) = avc_config(&config.data)?;
+@@ -98,7 +126,8 @@
+             OpenH264API::from_source(), DecoderConfig::new().flush_after_decode(Flush::NoFlush),
+         ).map_err(error)?;
+         decoder.decode(&parameter_sets).map_err(error)?;
+-        let video = VideoTrack { id: track.id, base, length_width, decoder, timestamps: Vec::new() };
++        let video = VideoTrack { id: track.id, base, length_width, decoder: Some(decoder),
++            #[cfg(feature = "mp4-av1")] av1: None, timestamps: Vec::new() };
+         let audio = AudioTrack::open(&*format)?;
+         Ok(Self { format, video, audio, duration, remaining: VecDeque::new(), ended: false })
+     }
+@@ -109,15 +138,27 @@
+         if self.ended {
+             return Ok(self.remaining.pop_front().map(MediaFrame::Video));
+         }
++        #[cfg(feature = "mp4-av1")]
++        if let Some(decoder) = self.video.av1.as_mut() {
++            if let Some(frame) = decoder.next()? { return Ok(Some(MediaFrame::Video(frame))); }
++        }
+         while let Some(packet) = self.format.next_packet().map_err(error)? {
+             if packet.data.len() > MAX_PACKET_BYTES {
+                 return Err(VideoError::InvalidPacket);
+             }
+             if packet.track_id == self.video.id {
++                #[cfg(feature = "mp4-av1")]
++                if let Some(decoder) = self.video.av1.as_mut() {
++                    let time = self.video.base.calc_time(packet.pts)
++                        .ok_or(VideoError::InvalidPacket)?.as_secs_f64();
++                    decoder.submit(&packet.data, (time * 1_000_000.0).round() as i64)?;
++                    if let Some(frame) = decoder.next()? { return Ok(Some(MediaFrame::Video(frame))); }
++                    continue;
++                }
+                 let mut annex_b = Vec::with_capacity(packet.data.len());
+                 nals(&packet.data, self.video.length_width, None, &mut annex_b)?;
+                 insert_timestamp(&mut self.video, packet.pts)?;
+-                if let Some(frame) = self.video.decoder.decode(&annex_b).map_err(error)? {
++                if let Some(frame) = self.video.decoder.as_mut().ok_or(VideoError::InvalidPacket)?.decode(&annex_b).map_err(error)? {
+                     let time = self.video.timestamps.remove(0);
+                     return copy_video(&frame, time).map(|frame| Some(MediaFrame::Video(frame)));
+                 }
+@@ -126,7 +167,8 @@
+             }
+         }
+         self.ended = true;
+-        for frame in self.video.decoder.flush_remaining().map_err(error)? {
++        let Some(decoder) = self.video.decoder.as_mut() else { return Ok(None); };
++        for frame in decoder.flush_remaining().map_err(error)? {
+             if self.video.timestamps.is_empty() { return Err(VideoError::InvalidPacket); }
+             self.remaining.push_back(copy_video(&frame, self.video.timestamps.remove(0))?);
+         }

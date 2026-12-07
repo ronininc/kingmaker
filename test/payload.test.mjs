@@ -1,6 +1,6 @@
 // The free Kingmaker as ONE file (lib/payload.mjs, scripts/build-payload.mjs): everything it runs travels together, and an
 // install that lost any of it says so plainly at start instead of crashing while it loads (0.2.6's red icon).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -13,6 +13,7 @@ import { FORK_DIR } from '../lib/fork.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 let built;
+after(() => { if (built?.tar) rmSync(dirname(built.tar), { recursive: true, force: true }); });
 const payload = () => (built ??= buildPayload({ out: mkdtempSync(join(tmpdir(), 'km-payload-')) }));
 const unpack = () => { const d = mkdtempSync(join(tmpdir(), 'km-unpacked-')); execFileSync('tar', ['-xf', payload().tar, '-C', d]); return join(d, 'sol-ghost'); };
 const start = (dir, args = ['version']) => spawnSync(process.execPath, [join(dir, 'lib', 'kingmaker.mjs'), ...args], { encoding: 'utf8', env: { ...process.env, KINGMAKER_ADDONS: 'off' } });
@@ -27,14 +28,18 @@ test('the payload is every part of the free Kingmaker, in one file, and nothing 
   assert.equal(provePayload(p.tar).version, JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version);
 });
 
-test('the unpacked payload includes and loads the exact native armor runtime closure', { timeout: 120_000 }, () => {
-  const files = payloadFiles(ROOT).filter((f) => f.startsWith('scripture-armor/'));
-  assert.deepEqual(files, ['scripture-armor/LICENSE', 'scripture-armor/armor.mjs', 'scripture-armor/refit-net.mjs', 'scripture-armor/scan.mjs']);
+test('the payload ships NO Scripture Armor code; unpacked, armor-native loads and fails closed on use without an installed Armor', { timeout: 120_000 }, () => {
+  // Owner decision 2026-11-17: Armor is a separate product that owns its code; Kingmaker connects to the installed one.
+  assert.deepEqual(payloadFiles(ROOT).filter((f) => f.startsWith('scripture-armor/')), []);
   const dir = unpack();
   try {
     const url = pathToFileURL(join(dir, 'lib/armor-native.mjs')).href;
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', `const m = await import(${JSON.stringify(url)}); if (typeof m.armor.createIdentity !== 'function' || typeof m.Flow !== 'function' || typeof m.openFlow !== 'function') process.exit(1);`], { encoding: 'utf8' });
+    const probe = `const m = await import(${JSON.stringify(url)});
+      try { m.armor.createIdentity; console.log('NO-REFUSAL'); } catch (e) { console.log(e.name + ':' + e.code); }`;
+    const missing = join(dir, '..', 'no-armor-here');
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', probe], { encoding: 'utf8', env: { ...process.env, KINGMAKER_ARMOR_HOME: missing } });
     assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), 'ArmorUnavailableError:ARMOR_MISSING');
   } finally { rmSync(join(dir, '..'), { recursive: true, force: true }); }
 });
 
@@ -50,7 +55,7 @@ test('armor vault, state, sealed bundles, app files and paid add-ons cannot ente
     for (const name of excluded) { const p = join(root, name); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, 'excluded fixture'); }
     const files = payloadFiles(root);
     for (const name of excluded) assert.ok(!files.includes(name), name);
-    assert.equal(files.filter((f) => f.startsWith('scripture-armor/')).length, 4);
+    assert.equal(files.filter((f) => f.startsWith('scripture-armor/')).length, 0);
     assert.ok(!PAYLOAD_PARTS.includes('scripture-armor'), 'the full tree must never become a payload part');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -91,15 +96,26 @@ test('inside an app, a missing or broken payload list is never taken for a check
   assert.ok(PAYLOAD_PARTS.includes('assets'), 'the release packager needs assets/ in the app');
 });
 
-test('the payload keeps relative symlinks relative (an absolute one breaks the signed app on every other Mac)', async () => {
-  const { execFileSync } = await import('node:child_process');
-  const { mkdtempSync, readlinkSync } = await import('node:fs');
+test('the payload alias remains relocatable without symlinks or build-machine paths', async () => {
+  const { execFileSync, spawnSync } = await import('node:child_process');
+  const { mkdtempSync, lstatSync, writeFileSync, chmodSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const { buildPayload, PAYLOAD_TAR } = await import('../scripts/build-payload.mjs');
-  const out = mkdtempSync(join(tmpdir(), 'km-payload-sym-'));
-  buildPayload({ out });
-  const x = mkdtempSync(join(tmpdir(), 'km-payload-x-'));
-  execFileSync('tar', ['-xf', join(out, PAYLOAD_TAR), '-C', x]);
-  assert.equal(readlinkSync(join(x, 'sol-ghost', 'bin', 'sol-ghost')), 'kingmaker');
+  const out = mkdtempSync(join(tmpdir(), 'km-payload-alias-'));
+  const x = mkdtempSync(join(tmpdir(), 'km payload relocated '));
+  try {
+    buildPayload({ out });
+    execFileSync('tar', ['-xf', join(out, PAYLOAD_TAR), '-C', x]);
+    const bin = join(x, 'sol-ghost', 'bin');
+    const alias = join(bin, 'sol-ghost');
+    assert.ok(lstatSync(alias).isFile());
+    // A sibling fixture proves argument boundaries, sibling resolution and exit
+    // status without invoking a saved profile or an installed engine.
+    writeFileSync(join(bin, 'kingmaker'), '#!/bin/sh\nprintf "<%s>\\n" "$@"\nexit 37\n');
+    chmodSync(join(bin, 'kingmaker'), 0o755);
+    const r = spawnSync(alias, ['with spaces', '', '*'], { encoding: 'utf8', cwd: tmpdir() });
+    assert.equal(r.status, 37);
+    assert.equal(r.stdout, '<with spaces>\n<>\n<*>\n');
+  } finally { rmSync(out, { recursive: true, force: true }); rmSync(x, { recursive: true, force: true }); }
 });

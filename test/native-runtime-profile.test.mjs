@@ -29,7 +29,7 @@ print("PASS native profile: valid isolation; \\(cases.count) malformed overrides
   execFileSync('swiftc',[path.join(root,'main.swift'),'-o',path.join(root,'proof')],{timeout:60000,stdio:'pipe'});
   const output=execFileSync(path.join(root,'proof'),{encoding:'utf8',timeout:5000});assert.match(output,/PASS native profile/);
   const start=source.indexOf('func applicationDidFinishLaunching');
-  const validation=source.indexOf('do { _ = try nativeRuntimeProfile',start),firstStateAccess=source.indexOf('_ = barLinkKey()',start);
+  const validation=source.indexOf('do { _ = try bundledNativeRuntimeProfile',start),firstStateAccess=source.indexOf('_ = barLinkKey()',start);
   assert(start>=0&&validation>=0&&firstStateAccess>=0&&validation<firstStateAccess);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
