@@ -67,6 +67,8 @@ test('compiles vision evidence through local Open JEV and applies the same obser
       if (request.model === compiler.name) {
         assert.equal(request.messages[1].images, undefined);
         assert.deepEqual(JSON.parse(request.messages[1].content).transcript, transcript);
+        assert.deepEqual(request.format.properties.procedure.items.properties.frame, { type: 'integer', minimum: 0, maximum: 0 });
+        assert.deepEqual(request.format.properties.outcomeFrame, { type: 'integer', minimum: 0, maximum: 0 });
         return Response.json({ model: compiler.name, done: true, done_reason: 'stop', message: { content: JSON.stringify(observation) } });
       }
       const raw = { ...observation, procedure: [{ frame: 9, action: 'Create a cube' }] };
@@ -167,4 +169,25 @@ test('compact watch intake passes pinned pixels and timestamped captions to the 
   assert.equal(engineReceipt.watched, true);
   assert.equal(engineReceipt.trigger, 'engine-url-intake');
   assert.equal(mockedFetch.mock.callCount(), 4);
+});
+
+test('physical printer demonstrations write a gated method without a callable step', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'kingmaker-printer-gate-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const userStore = join(directory, 'methods');
+  const result = await learnDecodedDemonstration({
+    id: randomUUID(), inputSha256: hash('watched source'), directory, userStore,
+    decoded: { ...decoded, title: 'First print tutorial',
+      transcript: [{ timestamp: '0:07', text: 'Switch on the printer.' },
+        { timestamp: '0:34', text: 'Load the filament.' }] },
+    record: () => {},
+    observe: async () => ({ model, observation: { ...observation, outcome: 'The printer is powered on.' } }),
+    replicate: () => assert.fail('printer-gated demonstrations must not replicate'),
+  });
+  assert.equal(result.state, 'hardware-gated');
+  assert.deepEqual(result.hardware.missing, ['admitted 3D printer']);
+  const method = await readFile(result.methodPath, 'utf8');
+  assert.match(method, /3D printer/);
+  assert.doesNotMatch(method, /```kingmaker-method/);
+  await assert.rejects(readFile(join(userStore, 'index.json')), { code: 'ENOENT' });
 });
