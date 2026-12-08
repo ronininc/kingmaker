@@ -77,7 +77,8 @@ test('scan failure holds the skill but does not change the direct result; change
   await assert.rejects(changed.replay(b.id,run),/INTERFACE_CHANGED/);
 });
 
-const pandoc='/usr/bin/pandoc';
+const pandoc=process.env.KINGMAKER_TEST_PANDOC || '/usr/bin/pandoc';
+if (process.env.KINGMAKER_TEST_PANDOC) assert.ok(pandoc.startsWith('/') && existsSync(pandoc), 'the hosted real-tool proof needs its installed Pandoc');
 test('real Pandoc produces a verified DOCX and PPTX without saving or installing a tool', {skip:!existsSync(pandoc)},async t=>{
   const state=await workspace(t);
   const formats={document:'docx',slides:'pptx'};
