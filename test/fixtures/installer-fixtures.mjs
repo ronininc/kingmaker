@@ -105,8 +105,8 @@ export function makeFixtureApp(parent, { version = '0.2.0', padBytes = 300_000, 
   writeFileSync(join(c, 'Resources', 'payload.bin'), randomBytes(padBytes));
   // Inside out, as the real packager signs: the second executable first, then the bundle.
   for (const target of [join(c, 'MacOS', 'KingmakerEngine'), app]) {
-    const sign = spawnSync('codesign', ['--force', '--sign', '-', target], { encoding: 'utf8' });
-    if (sign.status !== 0) throw new Error(`codesign ${target}: ${sign.stderr}`);
+    const sign = spawnSync('codesign', ['--force', '--sign', '-', target], { encoding: 'utf8', timeout: 12_000 });
+    if (sign.status !== 0) throw new Error(`codesign ${target}: ${sign.error?.message ?? sign.stderr}`);
   }
   return app;
 }

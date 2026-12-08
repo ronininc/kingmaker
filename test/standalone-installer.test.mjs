@@ -16,11 +16,12 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
   for (const d of [resources,payload,home]) mkdirSync(d);
   const env = {HOME:home, PATH: process.env.PATH, KINGMAKER_PATH:fakeTools(join(dir,'bin'), {
     'xcode-select':'echo /Library/Developer/CommandLineTools', brew:'exit 0', ollama:'exit 0',
-    peekaboo:'exit 0', sox:'exit 0', 'python3.12':'exit 0'
+    peekaboo:'exit 0', sox:'exit 0', 'python3.12':'exit 0',
+    curl:'printf "unexpected network access in offline installer fixture\\n" >&2; exit 77'
   }), KINGMAKER_OLLAMA_URL:'http://127.0.0.1:9/none'};
   const app = makeFixtureApp(join(dir,'build'), {padBytes: 4096});
   const name = 'Kingmaker-0.2.0.tar.gz.part01', file = join(payload,name);
-  execFileSync('/usr/bin/tar', ['-czf', file, '-C', dirname(app), 'Kingmaker.app']);
+  execFileSync('/usr/bin/tar', ['-czf', file, '-C', dirname(app), 'Kingmaker.app'], { timeout: 12_000 });
   const bytes = readFileSync(file);
   const launcher = {archive:'Ronin-Launcher-0.1.0-arm64.zip', size:23, sha256:'a'.repeat(64), bundleId:'com.ronininc.ronin-launcher', required:true};
   assert.equal(existsSync(join(payload,launcher.archive)), false, 'the required Launcher asset is missing');
@@ -43,11 +44,13 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
     join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload
   ],{env, encoding:'utf8',stdio:['ignore','pipe','pipe']});
   const prefix = join(dir,'first');
-  assert.throws(() => run(prefix), (error) =>
-    /Release signature verified/.test(error.stdout) && /The Ronin Launcher failed to download/.test(error.stdout));
+  assert.throws(() => run(prefix), (error) => {
+    failsWith(/The Ronin Launcher failed to download/)(error);
+    return /Release signature verified/.test(error.stdout);
+  });
   assert.equal(existsSync(join(prefix,'Applications','Kingmaker.app')),false);
   assert.equal(existsSync(join(prefix,'Applications','Ronin Launcher.app')),false);
   rmSync(sigFile);
-  assert.throws(() => run(join(dir,'unsigned')), (error) => /This release is not signed/.test(error.stdout));
+  assert.throws(() => run(join(dir,'unsigned')), failsWith(/This release is not signed/));
   assert.equal(existsSync(join(dir,'unsigned','Applications','Kingmaker.app')),false);
 });
