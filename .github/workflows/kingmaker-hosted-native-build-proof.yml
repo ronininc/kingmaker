@@ -1,0 +1,36 @@
+name: Kingmaker hosted native build proof
+on:
+  push:
+    branches: [candidate/hosted-native-build-proof]
+permissions:
+  contents: read
+concurrency:
+  group: kingmaker-hosted-native-build-proof
+  cancel-in-progress: true
+jobs:
+  native-build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      KINGMAKER_STARTUP_MODEL_WARM: '0'
+      KINGMAKER_ADDONS: 'off'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the Apple silicon native executable without launching it
+        run: |
+          test "$(uname -m)" = arm64
+          swiftc -Onone -target arm64-apple-macos14.0 -o "$RUNNER_TEMP/kingmaker-native" app/Kingmaker.swift -framework AppKit -framework ApplicationServices -framework QuartzCore -framework ServiceManagement
+          file "$RUNNER_TEMP/kingmaker-native"
+          test -x "$RUNNER_TEMP/kingmaker-native"
+          shasum -a 256 "$RUNNER_TEMP/kingmaker-native"
+      - name: Assemble an isolated source payload and verify the unpacked engine
+        run: node scripts/build-payload.mjs --out "$RUNNER_TEMP/isolated-payload"
+      - name: Check the local product workflow without external account actions
+        run: |
+          node --check lib/cli.mjs
+          node --test --test-force-exit test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs test/github-tool-discovery.test.mjs test/tool-repair.test.mjs test/source-repair.test.mjs test/tool-workflow.test.mjs
