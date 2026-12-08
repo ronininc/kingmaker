@@ -21,3 +21,9 @@ test('rejects raw briefs, injected qualifiers, and unsupported license filters b
  for(const o of [{terms:['org:test']},{terms:['password']},{terms:['build a big site']},{terms:['docs'],licenses:['noassertion']}]) await assert.rejects(discover(o));
  assert.equal(calls,0);
 });
+
+test('exact directional phrases search repository names and descriptions',async()=>{
+ let query;const discover=createGithubToolDiscovery({fetchImpl:async u=>{query=u.searchParams.get('q');return Response.json({items:[]});}});
+ await discover({terms:['markdown','to','docx'],licenses:['mit'],exactPhrase:true});
+ assert.match(query,/^"markdown to docx" in:name,description is:public/);
+});
