@@ -1,0 +1,29 @@
+name: Kingmaker hosted preflight
+on:
+  push:
+    branches: [candidate/hosted-macos-preflight]
+permissions:
+  contents: read
+concurrency:
+  group: kingmaker-hosted-preflight
+  cancel-in-progress: true
+jobs:
+  macos-source-preflight:
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      KINGMAKER_STARTUP_MODEL_WARM: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check macOS application and installer source
+        run: |
+          swiftc -typecheck -target arm64-apple-macos14.0 app/Kingmaker.swift
+          swiftc -typecheck -parse-as-library -target arm64-apple-macos14.0 installer/KingmakerInstaller.swift
+      - name: Test lean startup and fixture-only install guards
+        run: |
+          node --test test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-look.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs
