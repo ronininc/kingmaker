@@ -1,0 +1,35 @@
+name: Kingmaker hosted lexical proof
+on:
+  push:
+    branches: [candidate/tool-workflow-core]
+permissions:
+  contents: read
+concurrency:
+  group: kingmaker-hosted-lexical-proof
+  cancel-in-progress: true
+jobs:
+  lexical-admission:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the published Armor image and run its lexical lane only
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          mount="$root/mounted"
+          mkdir "$mount"
+          trap 'hdiutil detach "$mount" >/dev/null 2>&1 || true; rm -rf "$root"' EXIT
+          /usr/bin/curl -fLS --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 409000000 https://ronininc.org/download/scripture-armor -o "$root/armor.dmg"
+          printf '%s  %s\n' 359d3c84f40a2d4c1ac2828086c787f2d73a9276ac1eaa150fcfcaa4dc518344 "$root/armor.dmg" | /usr/bin/shasum -a 256 -c
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$root/armor.dmg"
+          export KINGMAKER_ARMOR_HOME="$mount/Scripture Armor.app/Contents/Resources/armor"
+          /usr/bin/codesign --verify --strict -R='anchor apple generic and certificate leaf[subject.OU] = "W9DZM3W6QC" and identifier "org.ronininc.scripture-armor"' "$mount/Scripture Armor.app"
+          test -f "$KINGMAKER_ARMOR_HOME/shield-packs/scan-rules-pack.json"
+          node --test test/learning-armor-scan.test.mjs test/source-learning.test.mjs test/tool-workflow.test.mjs
