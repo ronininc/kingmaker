@@ -1,15 +1,15 @@
 name: Kingmaker hosted lexical proof
 on:
   push:
-    branches: [candidate/tool-workflow-core]
+    branches: [candidate/tool-workflow-lexical-intel]
 permissions:
   contents: read
 concurrency:
-  group: kingmaker-hosted-lexical-proof
+  group: kingmaker-hosted-lexical-proof-intel
   cancel-in-progress: true
 jobs:
   lexical-admission:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
