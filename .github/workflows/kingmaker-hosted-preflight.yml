@@ -1,15 +1,15 @@
-name: Kingmaker hosted preflight
+name: Kingmaker hosted Intel preflight
 on:
   push:
-    branches: [candidate/hosted-macos-preflight]
+    branches: [candidate/hosted-macos-intel-preflight]
 permissions:
   contents: read
 concurrency:
-  group: kingmaker-hosted-preflight
+  group: kingmaker-hosted-intel-preflight
   cancel-in-progress: true
 jobs:
   macos-source-preflight:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 12
     env:
       KINGMAKER_STARTUP_MODEL_WARM: '0'
