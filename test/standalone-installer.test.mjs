@@ -50,7 +50,7 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
     let result;
     try {
       result = spawnSync('/bin/bash', [
-        '-x',join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload,'--no-launch'
+        join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload,'--no-launch'
       ],{env, timeout: 15_000, killSignal:'SIGKILL', stdio:['ignore',out,err]});
     } finally {
       closeSync(out);
@@ -69,6 +69,9 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
   const signed = run(join(dir,'first'));
   assert.match(signed, /Release signature verified/);
   assert.match(signed, /The Ronin Launcher failed to download/);
+  // A nonmatching bundled pin must still stop the same otherwise valid fixture.
+  writeFileSync(join(resources,'release-identity.json'), JSON.stringify({sha1:'f'.repeat(40),alsoAccepted:[]}));
+  assert.match(run(join(dir,'wrong-pin')), /not signed by a pinned Ronin Inc\. signing certificate/);
   rmSync(sigFile);
   assert.match(run(join(dir,'unsigned')), /This release is not signed/);
 });

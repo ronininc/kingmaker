@@ -107,13 +107,16 @@ _pin_add() {
   KM_PINS="${KM_PINS:+$KM_PINS }$u"
 }
 pin_requirement() {
-  local p i extra req n
+  local p i primary extra req n
   KM_PINS=""
   _pin_add "${KINGMAKER_EXPECT_LEAF:-}"
-  _pin_add "$(plutil -extract sha1 raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
+  if primary="$(plutil -extract sha1 raw -o - "$HERE/release-identity.json" 2>/dev/null)"; then
+    _pin_add "$primary"
+  fi
   i=0
   while :; do
-    extra="$(plutil -extract "alsoAccepted.$i.sha1" raw -o - "$HERE/release-identity.json" 2>/dev/null || true)"
+    # macOS plutil can write errors to stdout. Stop on status, not output.
+    extra="$(plutil -extract "alsoAccepted.$i.sha1" raw -o - "$HERE/release-identity.json" 2>/dev/null)" || break
     [ -n "$extra" ] || break
     _pin_add "$extra"
     i=$((i + 1))
