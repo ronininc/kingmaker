@@ -2902,8 +2902,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   private func resizeOutput(by delta: CGFloat) {
     guard delta != 0 else { return }
-    let limit = max(270, panel.frame.width - 390 - (side.isHidden ? 0 : navigationWidth))
-    outputWidth = min(limit, max(270, outputWidth + (outputOnLeft ? delta : -delta)))
+    let sidebarWidth: Double = side.isHidden ? 0.0 : navigationWidth
+    let limit: Double = max(270.0, Double(panel.frame.width) - 390.0 - sidebarWidth)
+    let adjustment: Double = Double(outputOnLeft ? delta : -delta)
+    outputWidth = min(limit, max(270.0, outputWidth + adjustment))
     KingmakerBar.d.set(Double(outputWidth), forKey: "km.outputWidth")
     layout()
   }
@@ -3052,181 +3054,190 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     Task { @MainActor [weak self, weak web] in
       guard let self, let web else { return }
-      defer { self.compactWatch = nil; self.layout() }
-      var receipt: [String: Any] = ["source": source, "surface": "presented K browser WKWebView compact side pane",
-                                    "trigger": trigger, "paneWidthLimitPoints": 270, "targetSeconds": 22, "watched": false]
-      func finish(_ blocker: String? = nil) {
-        if let blocker { receipt["blocker"] = blocker }
-        if let bytes = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]),
-           let line = String(data: bytes, encoding: .utf8) { self.record("K browser watch", line) }
-      }
-      func compact() -> Bool {
-        self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
-          self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
-      }
-      do {
-        var start: Double?
-        var sample: [String: Any]?
-        var learningFrames: [[String: Any]] = []
-        var nextLearningSample = 0
-        let learningTimes: [Double] = [5, 12]
-        for _ in 0..<150 {
-          try await Task.sleep(for: .milliseconds(250))
-          guard compact() else { finish("WATCH_COMPACT_PANE_LOST"); return }
-          guard web.url == url else {
-            if web.isLoading || web.url == nil { continue }
-            finish("WATCH_NAVIGATION_OUT_OF_SCOPE"); return
-          }
-          let state = try await web.callAsyncJavaScript("""
-            const player=document.querySelector('#movie_player');
-            const v=player?.querySelector('video');
-            if (!v || player.classList.contains('ad-showing')) return null;
-            const videoId=player.getVideoData?.()?.video_id;
-            if (videoId && videoId!==new URL(location.href).searchParams.get('v')) return null;
-            if (v.paused && !v.ended) { v.muted=true; void v.play().catch(()=>{}); }
-            let r=v.getBoundingClientRect();
-            if(r.bottom<40 || r.top>innerHeight-40) {
-              v.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-              r=v.getBoundingClientRect();
-            }
-            return {title:document.querySelector('meta[property="og:title"]')?.content || document.title,
-              duration:Number.isFinite(v.duration)?v.duration:null, time:v.currentTime,
-              playing:!v.paused && !v.ended && v.readyState>=2,
-              x:r.x,y:r.y,w:r.width,h:r.height};
-            """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
-          guard let state, state["playing"] as? Bool == true,
-                let t = state["time"] as? Double, let duration = state["duration"] as? Double,
-                let title = state["title"] as? String, !title.isEmpty else { continue }
-          start = start ?? t
-          receipt["title"] = title; receipt["durationSeconds"] = duration
-          receipt["playbackRange"] = [start ?? t, t]
-          if t >= 22 && t - (start ?? t) >= 0.5 { sample = state; break }
-          if trigger == "pane-url-drop", nextLearningSample < learningTimes.count, t >= learningTimes[nextLearningSample],
-             let x = state["x"] as? Double, let y = state["y"] as? Double,
-             let w = state["w"] as? Double, let h = state["h"] as? Double {
-            nextLearningSample += 1
-            let zoom = web.pageZoom
-            let rect = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
-            if rect.width >= 32 && rect.height >= 32 {
-              let settings = WKSnapshotConfiguration()
-              settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
-              if let snapshot = try? await web.takeSnapshot(configuration: settings),
-                 let frame = self.compactLearningFrame(snapshot, seconds: t) { learningFrames.append(frame) }
-            }
-          }
-        }
-        guard let sample, let time = sample["time"] as? Double, time <= 23.5,
-              let x = sample["x"] as? Double, let y = sample["y"] as? Double,
-              let w = sample["w"] as? Double, let h = sample["h"] as? Double else {
-          finish("WATCH_TARGET_NOT_REACHED_IN_COMPACT_PANE"); return
-        }
-        let zoom = web.pageZoom
-        let bounds = CGRect(x: x * zoom, y: y * zoom, width: w * zoom, height: h * zoom).intersection(web.bounds)
-        receipt["paneSizePoints"] = [web.bounds.width, web.bounds.height]
-        receipt["frameTimeSeconds"] = time
-        receipt["videoRectCSS"] = [x, y, w, h]
-        guard bounds.width >= 32, bounds.height >= 32 else { finish("WATCH_VIDEO_OUTSIDE_COMPACT_PANE"); return }
-        let configuration = WKSnapshotConfiguration()
-        // Inset the video rectangle to exclude player controls and edge chrome.
-        configuration.rect = bounds.insetBy(dx: bounds.width * 0.12, dy: bounds.height * 0.17)
-        configuration.afterScreenUpdates = true
-        let image: NSImage = try await withCheckedThrowingContinuation { continuation in
-          web.takeSnapshot(with: configuration) { image, error in
-            if let image { continuation.resume(returning: image) }
-            else { continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown)) }
-          }
-        }
-        guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
-        guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else {
-          finish("WATCH_WKWEBVIEW_SNAPSHOT_UNAVAILABLE"); return
-        }
-        var opaque = 0, minimum = 255, maximum = 0
-        for y in 0..<bitmap.pixelsHigh {
-          for x in 0..<bitmap.pixelsWide {
-            guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), color.alphaComponent >= 0.99 else { continue }
-            opaque += 1
-            let luminance = Int((255 * (0.299 * color.redComponent + 0.587 * color.greenComponent + 0.114 * color.blueComponent)).rounded())
-            minimum = min(minimum, luminance); maximum = max(maximum, luminance)
-          }
-        }
-        receipt["frame"] = ["width": bitmap.pixelsWide, "height": bitmap.pixelsHigh, "opaque": opaque,
-                            "luminanceRange": opaque > 0 ? maximum - minimum : 0]
-        guard opaque > 0, maximum - minimum >= 8 else { finish("WATCH_WKWEBVIEW_SNAPSHOT_BLANK"); return }
-        let still = Self.nativeStateURL.appendingPathComponent("logs/watch-\(UUID().uuidString).png")
-        if let png = bitmap.representation(using: .png, properties: [:]) {
-          try png.write(to: still, options: .withoutOverwriting)
-          try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: still.path)
-          receipt["frameFile"] = still.path
-        }
-        receipt["transcriptSurface"] = "presented WKWebView page DOM"
-        var openedTranscript = false
-        var transcriptReads: [[String: Any]] = []
-        for attempt in 1...30 {
-          try await Task.sleep(for: .milliseconds(500))
-          guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
-          let read = try await web.callAsyncJavaScript("""
-            document.querySelector('video')?.pause();
-            const rows = [...document.querySelectorAll('ytd-transcript-segment-renderer, transcript-segment-view-model')];
-            const transcript = rows.slice(0,100).map(n=>({
-              timestamp:n.querySelector('.segment-timestamp, .ytAttributedStringTimestamp')?.innerText.trim() ?? n.innerText.match(/^\\s*([0-9]+(?::[0-9]{2})+)/)?.[1],
-              text:n.querySelector('.segment-text')?.innerText.trim() ?? n.innerText.replace(/^\\s*[0-9]+(?::[0-9]{2})+\\s*/, '').trim()
-            })).filter(c=>/^[0-9]+(:[0-9]{2})+$/.test(c.timestamp||'') && c.text);
-            const controls=[...document.querySelectorAll('button, [role="button"], tp-yt-paper-button, #expand')];
-            const visible = element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
-            const matches = (element, name) => [element.innerText, element.getAttribute('aria-label'), element.title]
-              .some(label => name.test((label || '').trim()));
-            const transcriptButton = controls.find(b => visible(b) && matches(b, /^show transcript\\b/i));
-            const expand = controls.find(b => visible(b) && b.closest('#description, #description-inline-expander, #below, ytd-text-inline-expander')
-              && matches(b, /^(?:show more(?: of the description)?|…more|more)$/i));
-            const control = !rows.length && (transcriptButton || expand);
-            let action = null;
-            if (control && !control.hasAttribute('data-km-watch-clicked')) {
-              control.setAttribute('data-km-watch-clicked', '');
-              control.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-              control.click();
-              action = transcriptButton ? 'open-transcript' : 'expand-description';
-            }
-            return {transcript, action, transcriptButton:!!transcriptButton, descriptionExpand:!!expand, rows:rows.length};
-            """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
-          receipt["transcriptButton"] = read?["transcriptButton"]
-          receipt["transcriptRows"] = read?["rows"]
-          receipt["descriptionExpand"] = read?["descriptionExpand"]
-          let captions = read?["transcript"] as? [[String: String]] ?? []
-          let action = read?["action"] as? String
-          if action == "open-transcript" { openedTranscript = true }
-          var observation: [String: Any] = [
-            "attempt": attempt,
-            "status": read == nil ? "invalid-response" : captions.isEmpty ? "empty" : "rows",
-            "domRows": read?["rows"] as? Int ?? 0,
-            "timestampedRows": captions.count,
-            "waitingAfterOpen": openedTranscript && captions.isEmpty,
-          ]
-          if let action { observation["action"] = action }
-          transcriptReads.append(observation)
-          receipt["transcriptReads"] = transcriptReads
-          if !captions.isEmpty {
-            receipt["transcript"] = captions
-            receipt["result"] = receipt["title"]
-            receipt["watched"] = true
-            if trigger == "pane-url-drop" {
-              if let frame = self.compactLearningFrame(image, seconds: time) { learningFrames.append(frame) }
-              do {
-                receipt["learningInput"] = try self.submitCompactLearning(receipt, frames: learningFrames)
-              } catch {
-                receipt["learningHandoffError"] = error.localizedDescription
-              }
-            }
-            finish(); return
-          }
-        }
-        finish("WATCH_TIMESTAMPED_TRANSCRIPT_UNAVAILABLE")
-      } catch {
-        receipt["error"] = error.localizedDescription
-        if receipt["transcriptSurface"] != nil { receipt["transcriptStatus"] = "error" }
-        finish("WATCH_COMPACT_WKWEBVIEW_API_FAILED")
-      }
+      await self.captureCompactWatch(source: source, trigger: trigger, url: url, web: web)
     }
     return true
+  }
+
+  @MainActor
+  private func captureCompactWatch(source: String, trigger: String, url: URL, web: WKWebView) async {
+    defer { self.compactWatch = nil; self.layout() }
+    func videoBounds(x: Double, y: Double, w: Double, h: Double) -> CGRect {
+      let zoom = CGFloat(web.pageZoom)
+      let rect = CGRect(x: CGFloat(x) * zoom, y: CGFloat(y) * zoom,
+                        width: CGFloat(w) * zoom, height: CGFloat(h) * zoom)
+      return rect.intersection(web.bounds)
+    }
+    var receipt: [String: Any] = ["source": source, "surface": "presented K browser WKWebView compact side pane",
+                                  "trigger": trigger, "paneWidthLimitPoints": 270, "targetSeconds": 22, "watched": false]
+    func finish(_ blocker: String? = nil) {
+      if let blocker { receipt["blocker"] = blocker }
+      if let bytes = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]),
+         let line = String(data: bytes, encoding: .utf8) { self.record("K browser watch", line) }
+    }
+    func compact() -> Bool {
+      self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+        self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+    }
+    do {
+      var start: Double?
+      var sample: [String: Any]?
+      var learningFrames: [[String: Any]] = []
+      var nextLearningSample = 0
+      let learningTimes: [Double] = [5, 12]
+      for _ in 0..<150 {
+        try await Task.sleep(for: .milliseconds(250))
+        guard compact() else { finish("WATCH_COMPACT_PANE_LOST"); return }
+        guard web.url == url else {
+          if web.isLoading || web.url == nil { continue }
+          finish("WATCH_NAVIGATION_OUT_OF_SCOPE"); return
+        }
+        let state = try await web.callAsyncJavaScript("""
+          const player=document.querySelector('#movie_player');
+          const v=player?.querySelector('video');
+          if (!v || player.classList.contains('ad-showing')) return null;
+          const videoId=player.getVideoData?.()?.video_id;
+          if (videoId && videoId!==new URL(location.href).searchParams.get('v')) return null;
+          if (v.paused && !v.ended) { v.muted=true; void v.play().catch(()=>{}); }
+          let r=v.getBoundingClientRect();
+          if(r.bottom<40 || r.top>innerHeight-40) {
+            v.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+            r=v.getBoundingClientRect();
+          }
+          return {title:document.querySelector('meta[property="og:title"]')?.content || document.title,
+            duration:Number.isFinite(v.duration)?v.duration:null, time:v.currentTime,
+            playing:!v.paused && !v.ended && v.readyState>=2,
+            x:r.x,y:r.y,w:r.width,h:r.height};
+          """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
+        guard let state, state["playing"] as? Bool == true,
+              let t = state["time"] as? Double, let duration = state["duration"] as? Double,
+              let title = state["title"] as? String, !title.isEmpty else { continue }
+        start = start ?? t
+        receipt["title"] = title; receipt["durationSeconds"] = duration
+        receipt["playbackRange"] = [start ?? t, t]
+        if t >= 22 && t - (start ?? t) >= 0.5 { sample = state; break }
+        if trigger == "pane-url-drop", nextLearningSample < learningTimes.count, t >= learningTimes[nextLearningSample],
+           let x = state["x"] as? Double, let y = state["y"] as? Double,
+           let w = state["w"] as? Double, let h = state["h"] as? Double {
+          nextLearningSample += 1
+          let rect = videoBounds(x: x, y: y, w: w, h: h)
+          if rect.width >= 32 && rect.height >= 32 {
+            let settings = WKSnapshotConfiguration()
+            settings.rect = rect.insetBy(dx: rect.width * 0.12, dy: rect.height * 0.17)
+            if let snapshot = try? await web.takeSnapshot(configuration: settings),
+               let frame = self.compactLearningFrame(snapshot, seconds: t) { learningFrames.append(frame) }
+          }
+        }
+      }
+      guard let sample, let time = sample["time"] as? Double, time <= 23.5,
+            let x = sample["x"] as? Double, let y = sample["y"] as? Double,
+            let w = sample["w"] as? Double, let h = sample["h"] as? Double else {
+        finish("WATCH_TARGET_NOT_REACHED_IN_COMPACT_PANE"); return
+      }
+      let bounds = videoBounds(x: x, y: y, w: w, h: h)
+      receipt["paneSizePoints"] = [web.bounds.width, web.bounds.height]
+      receipt["frameTimeSeconds"] = time
+      receipt["videoRectCSS"] = [x, y, w, h]
+      guard bounds.width >= 32, bounds.height >= 32 else { finish("WATCH_VIDEO_OUTSIDE_COMPACT_PANE"); return }
+      let configuration = WKSnapshotConfiguration()
+      // Inset the video rectangle to exclude player controls and edge chrome.
+      configuration.rect = bounds.insetBy(dx: bounds.width * 0.12, dy: bounds.height * 0.17)
+      configuration.afterScreenUpdates = true
+      let image: NSImage = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<NSImage, Error>) in
+        web.takeSnapshot(with: configuration) { image, error in
+          if let image { continuation.resume(returning: image) }
+          else { continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown)) }
+        }
+      }
+      guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
+      guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else {
+        finish("WATCH_WKWEBVIEW_SNAPSHOT_UNAVAILABLE"); return
+      }
+      var opaque = 0, minimum = 255, maximum = 0
+      for y in 0..<bitmap.pixelsHigh {
+        for x in 0..<bitmap.pixelsWide {
+          guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), color.alphaComponent >= 0.99 else { continue }
+          opaque += 1
+          let luminance = Int((255 * (0.299 * color.redComponent + 0.587 * color.greenComponent + 0.114 * color.blueComponent)).rounded())
+          minimum = min(minimum, luminance); maximum = max(maximum, luminance)
+        }
+      }
+      receipt["frame"] = ["width": bitmap.pixelsWide, "height": bitmap.pixelsHigh, "opaque": opaque,
+                          "luminanceRange": opaque > 0 ? maximum - minimum : 0]
+      guard opaque > 0, maximum - minimum >= 8 else { finish("WATCH_WKWEBVIEW_SNAPSHOT_BLANK"); return }
+      let still = Self.nativeStateURL.appendingPathComponent("logs/watch-\(UUID().uuidString).png")
+      if let png = bitmap.representation(using: .png, properties: [:]) {
+        try png.write(to: still, options: .withoutOverwriting)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: still.path)
+        receipt["frameFile"] = still.path
+      }
+      receipt["transcriptSurface"] = "presented WKWebView page DOM"
+      var openedTranscript = false
+      var transcriptReads: [[String: Any]] = []
+      for attempt in 1...30 {
+        try await Task.sleep(for: .milliseconds(500))
+        guard compact(), web.url == url else { finish("WATCH_COMPACT_PANE_LOST"); return }
+        let read = try await web.callAsyncJavaScript("""
+          document.querySelector('video')?.pause();
+          const rows = [...document.querySelectorAll('ytd-transcript-segment-renderer, transcript-segment-view-model')];
+          const transcript = rows.slice(0,100).map(n=>({
+            timestamp:n.querySelector('.segment-timestamp, .ytAttributedStringTimestamp')?.innerText.trim() ?? n.innerText.match(/^\\s*([0-9]+(?::[0-9]{2})+)/)?.[1],
+            text:n.querySelector('.segment-text')?.innerText.trim() ?? n.innerText.replace(/^\\s*[0-9]+(?::[0-9]{2})+\\s*/, '').trim()
+          })).filter(c=>/^[0-9]+(:[0-9]{2})+$/.test(c.timestamp||'') && c.text);
+          const controls=[...document.querySelectorAll('button, [role="button"], tp-yt-paper-button, #expand')];
+          const visible = element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible';
+          const matches = (element, name) => [element.innerText, element.getAttribute('aria-label'), element.title]
+            .some(label => name.test((label || '').trim()));
+          const transcriptButton = controls.find(b => visible(b) && matches(b, /^show transcript\\b/i));
+          const expand = controls.find(b => visible(b) && b.closest('#description, #description-inline-expander, #below, ytd-text-inline-expander')
+            && matches(b, /^(?:show more(?: of the description)?|…more|more)$/i));
+          const control = !rows.length && (transcriptButton || expand);
+          let action = null;
+          if (control && !control.hasAttribute('data-km-watch-clicked')) {
+            control.setAttribute('data-km-watch-clicked', '');
+            control.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+            control.click();
+            action = transcriptButton ? 'open-transcript' : 'expand-description';
+          }
+          return {transcript, action, transcriptButton:!!transcriptButton, descriptionExpand:!!expand, rows:rows.length};
+          """, arguments: [:], in: nil, contentWorld: .defaultClient) as? [String: Any]
+        receipt["transcriptButton"] = read?["transcriptButton"]
+        receipt["transcriptRows"] = read?["rows"]
+        receipt["descriptionExpand"] = read?["descriptionExpand"]
+        let captions = read?["transcript"] as? [[String: String]] ?? []
+        let action = read?["action"] as? String
+        if action == "open-transcript" { openedTranscript = true }
+        var observation: [String: Any] = [
+          "attempt": attempt,
+          "status": read == nil ? "invalid-response" : captions.isEmpty ? "empty" : "rows",
+          "domRows": read?["rows"] as? Int ?? 0,
+          "timestampedRows": captions.count,
+          "waitingAfterOpen": openedTranscript && captions.isEmpty,
+        ]
+        if let action { observation["action"] = action }
+        transcriptReads.append(observation)
+        receipt["transcriptReads"] = transcriptReads
+        if !captions.isEmpty {
+          receipt["transcript"] = captions
+          receipt["result"] = receipt["title"]
+          receipt["watched"] = true
+          if trigger == "pane-url-drop" {
+            if let frame = self.compactLearningFrame(image, seconds: time) { learningFrames.append(frame) }
+            do {
+              receipt["learningInput"] = try self.submitCompactLearning(receipt, frames: learningFrames)
+            } catch {
+              receipt["learningHandoffError"] = error.localizedDescription
+            }
+          }
+          finish(); return
+        }
+      }
+      finish("WATCH_TIMESTAMPED_TRANSCRIPT_UNAVAILABLE")
+    } catch {
+      receipt["error"] = error.localizedDescription
+      if receipt["transcriptSurface"] != nil { receipt["transcriptStatus"] = "error" }
+      finish("WATCH_COMPACT_WKWEBVIEW_API_FAILED")
+    }
   }
 
   private func ensureBrowser() -> WKWebView {
