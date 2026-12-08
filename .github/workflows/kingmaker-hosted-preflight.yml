@@ -23,6 +23,8 @@ jobs:
       - name: Check macOS application and installer source
         id: swift
         run: |
+          test "$(uname -m)" = arm64
+          sw_vers
           swiftc -typecheck -target arm64-apple-macos14.0 app/Kingmaker.swift
           swiftc -typecheck -parse-as-library -target arm64-apple-macos14.0 installer/KingmakerInstaller.swift
       - name: Lean startup
