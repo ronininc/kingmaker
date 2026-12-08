@@ -7,6 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { downloadReleaseAsset } from '../lib/github-release-asset.mjs';
 import { createToolWorkflow } from '../lib/tool-workflow.mjs';
 
 const sha=x=>createHash('sha256').update(x).digest('hex');
@@ -77,10 +78,35 @@ test('scan failure holds the skill but does not change the direct result; change
   await assert.rejects(changed.replay(b.id,run),/INTERFACE_CHANGED/);
 });
 
-const pandoc=process.env.KINGMAKER_TEST_PANDOC || '/usr/bin/pandoc';
-if (process.env.KINGMAKER_TEST_PANDOC) assert.ok(pandoc.startsWith('/') && existsSync(pandoc), 'the hosted real-tool proof needs its installed Pandoc');
-test('real Pandoc produces a verified DOCX and PPTX without saving or installing a tool', {skip:!existsSync(pandoc)},async t=>{
+const localPandoc='/usr/bin/pandoc';
+const acquirePandoc=process.env.KINGMAKER_TEST_ACQUIRE_PANDOC==='1';
+
+async function acquireProofPandoc(root) {
+  assert.equal(process.platform,'darwin');
+  assert.equal(process.arch,'arm64');
+  // Independently pinned publisher asset; no installer or repository clone.
+  const receipt=await downloadReleaseAsset({
+    owner:'jgm',repo:'pandoc',release:'3.14',name:'pandoc-3.14-arm64-macOS.zip',
+    expectedSha256:'58d6593884fec9d4424b641b92503c316d9c36decb2891ff8d73ae74dd3b6304',
+    expectedSize:43712865,maxAttempts:1,signal:AbortSignal.timeout(90_000),
+  },join(root,'pandoc.zip'));
+  assert.equal(receipt.skipped,false);
+  const {stdout: listing}=await exec('/usr/bin/unzip',['-Z1',receipt.dest],{timeout:15_000,maxBuffer:1024*1024});
+  const matches=listing.split(/\r?\n/).filter(p=>/^(?:\.\/)?(?:pandoc-[0-9.]+(?:-arm64)?(?:-macOS)?\/bin\/)?pandoc$/.test(p));
+  assert.equal(matches.length,1,'expected exactly one executable in the publisher archive');
+  const {stdout: bin}=await exec('/usr/bin/unzip',['-p',receipt.dest,matches[0]],{encoding:'buffer',timeout:20_000,maxBuffer:128*1024*1024});
+  assert.ok(bin.length>100_000,'incomplete executable');
+  const target=join(root,'pandoc');
+  await writeFile(target,bin,{flag:'wx',mode:0o700});
+  const {stdout}=await exec(target,['--version'],{cwd:root,timeout:10_000});
+  assert.match(stdout,/^pandoc 3\.14(?:\s|$)/);
+  console.log('Kingmaker acquired and verified Pandoc 3.14 in the temporary job directory');
+  return target;
+}
+
+test('real Pandoc produces a verified DOCX and PPTX without saving or installing a tool', {skip:!acquirePandoc&&!existsSync(localPandoc)},async t=>{
   const state=await workspace(t);
+  const pandoc=acquirePandoc?await acquireProofPandoc(state):localPandoc;
   const formats={document:'docx',slides:'pptx'};
   const options=Object.entries(formats).map(([id,ext])=>({
     id,effect:'workspace-output',description:'Convert the local brief to '+ext,

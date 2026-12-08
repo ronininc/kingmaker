@@ -30,15 +30,10 @@ jobs:
           shasum -a 256 "$RUNNER_TEMP/kingmaker-native"
       - name: Assemble an isolated source payload and verify the unpacked engine
         run: node scripts/build-payload.mjs --out "$RUNNER_TEMP/isolated-payload"
-      - name: Provide the real document tool on the disposable runner
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: '1'
-          HOMEBREW_NO_ANALYTICS: '1'
-        run: |
-          if ! command -v pandoc >/dev/null; then brew install pandoc; fi
-          printf 'KINGMAKER_TEST_PANDOC=%s\n' "$(command -v pandoc)" >> "$GITHUB_ENV"
-          pandoc --version | sed -n '1p'
       - name: Check the local product workflow without external account actions
+        env:
+          KINGMAKER_TEST_ACQUIRE_PANDOC: '1'
         run: |
+          if command -v pandoc >/dev/null 2>&1; then echo 'Unexpected globally installed Pandoc'; exit 1; fi
           node --check lib/cli.mjs
           node --test --test-force-exit test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs test/github-tool-discovery.test.mjs test/tool-repair.test.mjs test/source-repair.test.mjs test/tool-workflow.test.mjs
