@@ -1,0 +1,28 @@
+name: Kingmaker GitHub tool discovery
+on:
+  push:
+    branches: [candidate/github-tool-discovery]
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test test/github-tool-discovery.test.mjs
+      - name: Query the real GitHub API for a document conversion tool
+        run: |
+          node --input-type=module <<'EOF'
+          import assert from 'node:assert/strict';
+          import {createGithubToolDiscovery} from './lib/github-tool-discovery.mjs';
+          const result=await createGithubToolDiscovery()({terms:['markdown-to-docx'],licenses:['mit'],limit:5});
+          console.log(JSON.stringify(result,null,2));
+          assert.ok(result.candidates.length>0,'no eligible candidates');
+          assert.ok(result.candidates.every(row=>row.license==='MIT'&&row.status==='discovered-not-verified'));
+          EOF
