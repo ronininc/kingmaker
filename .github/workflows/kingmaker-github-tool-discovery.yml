@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test test/github-tool-discovery.test.mjs
+      - run: node --check lib/cli.mjs && node --test test/github-tool-discovery.test.mjs test/tool-repair.test.mjs
       - name: Query the real GitHub API for a document conversion tool
         run: |
           node --input-type=module <<'EOF'
