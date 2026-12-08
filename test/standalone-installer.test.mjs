@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -16,11 +16,12 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
   for (const d of [resources,payload,home]) mkdirSync(d);
   const env = {HOME:home, PATH: process.env.PATH, KINGMAKER_PATH:fakeTools(join(dir,'bin'), {
     'xcode-select':'echo /Library/Developer/CommandLineTools', brew:'exit 0', ollama:'exit 0',
-    peekaboo:'exit 0', sox:'exit 0', 'python3.12':'exit 0'
+    peekaboo:'exit 0', sox:'exit 0', 'python3.12':'exit 0',
+    curl:'printf "unexpected network access in offline installer fixture\\n" >&2; exit 77'
   }), KINGMAKER_OLLAMA_URL:'http://127.0.0.1:9/none'};
   const app = makeFixtureApp(join(dir,'build'), {padBytes: 4096});
   const name = 'Kingmaker-0.2.0.tar.gz.part01', file = join(payload,name);
-  execFileSync('/usr/bin/tar', ['-czf', file, '-C', dirname(app), 'Kingmaker.app']);
+  execFileSync('/usr/bin/tar', ['-czf', file, '-C', dirname(app), 'Kingmaker.app'], { timeout: 12_000 });
   const bytes = readFileSync(file);
   const launcher = {archive:'Ronin-Launcher-0.1.0-arm64.zip', size:23, sha256:'a'.repeat(64), bundleId:'com.ronininc.ronin-launcher', required:true};
   assert.equal(existsSync(join(payload,launcher.archive)), false, 'the required Launcher asset is missing');
@@ -39,15 +40,38 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
   writeFileSync(join(resources,'kingmaker-manifest.json'),manifest);
   const sigFile = join(resources,'kingmaker-manifest.json.sig');
   writeFileSync(sigFile,signManifestBytes(manifest,privateKey));
-  const run = (prefix) => execFileSync('/bin/bash', [
-    join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload
-  ],{env, encoding:'utf8',stdio:['ignore','pipe','pipe']});
-  const prefix = join(dir,'first');
-  assert.throws(() => run(prefix), (error) =>
-    /Release signature verified/.test(error.stdout) && /The Ronin Launcher failed to download/.test(error.stdout));
-  assert.equal(existsSync(join(prefix,'Applications','Kingmaker.app')),false);
-  assert.equal(existsSync(join(prefix,'Applications','Ronin Launcher.app')),false);
+  // Use files rather than pipes so an installer descendant cannot keep the
+  // test's output streams open after the installer exits or is killed.
+  const run = (prefix) => {
+    const outPath = prefix + '.stdout';
+    const errPath = prefix + '.stderr';
+    const out = openSync(outPath, 'w', 0o600);
+    const err = openSync(errPath, 'w', 0o600);
+    let result;
+    try {
+      result = spawnSync('/bin/bash', [
+        join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload,'--no-launch'
+      ],{env, timeout: 15_000, killSignal:'SIGKILL', stdio:['ignore',out,err]});
+    } finally {
+      closeSync(out);
+      closeSync(err);
+    }
+    const stdout = readFileSync(outPath,'utf8');
+    const stderr = readFileSync(errPath,'utf8');
+    const diagnostic = [result.error?.message, stdout, stderr].filter(Boolean).join('\n').slice(-8000);
+    assert.ok(!result.error, diagnostic);
+    assert.equal(result.signal, null, diagnostic);
+    assert.equal(result.status, 1, diagnostic);
+    assert.equal(existsSync(join(prefix,'Applications','Kingmaker.app')),false);
+    assert.equal(existsSync(join(prefix,'Applications','Ronin Launcher.app')),false);
+    return stdout;
+  };
+  const signed = run(join(dir,'first'));
+  assert.match(signed, /Release signature verified/);
+  assert.match(signed, /The Ronin Launcher failed to download/);
+  // A nonmatching bundled pin must still stop the same otherwise valid fixture.
+  writeFileSync(join(resources,'release-identity.json'), JSON.stringify({sha1:'f'.repeat(40),alsoAccepted:[]}));
+  assert.match(run(join(dir,'wrong-pin')), /not signed by a pinned Ronin Inc\. signing certificate/);
   rmSync(sigFile);
-  assert.throws(() => run(join(dir,'unsigned')), (error) => /This release is not signed/.test(error.stdout));
-  assert.equal(existsSync(join(dir,'unsigned','Applications','Kingmaker.app')),false);
+  assert.match(run(join(dir,'unsigned')), /This release is not signed/);
 });

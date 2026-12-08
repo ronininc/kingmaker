@@ -1,4 +1,4 @@
-name: Kingmaker hosted preflight
+name: Kingmaker hosted Apple silicon preflight
 on:
   push:
     branches: [candidate/hosted-macos-preflight]
@@ -21,9 +21,27 @@ jobs:
         with:
           node-version: 24
       - name: Check macOS application and installer source
+        id: swift
         run: |
           swiftc -typecheck -target arm64-apple-macos14.0 app/Kingmaker.swift
           swiftc -typecheck -parse-as-library -target arm64-apple-macos14.0 installer/KingmakerInstaller.swift
-      - name: Test lean startup and fixture-only install guards
-        run: |
-          node --test test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-look.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs
+      - name: Lean startup
+        if: ${{ !cancelled() && steps.swift.outcome == 'success' }}
+        timeout-minutes: 2
+        run: node test/startup-memory-budget.test.mjs
+      - name: Job inbox
+        if: ${{ !cancelled() && steps.swift.outcome == 'success' }}
+        timeout-minutes: 2
+        run: node test/job-inbox.test.mjs
+      - name: Installer interface
+        if: ${{ !cancelled() && steps.swift.outcome == 'success' }}
+        timeout-minutes: 2
+        run: node test/installer-look.test.mjs
+      - name: Installer signature refusals
+        if: ${{ !cancelled() && steps.swift.outcome == 'success' }}
+        timeout-minutes: 2
+        run: node test/installer-signature.test.mjs
+      - name: Signed offline installer fixture
+        if: ${{ !cancelled() && steps.swift.outcome == 'success' }}
+        timeout-minutes: 2
+        run: node test/standalone-installer.test.mjs
