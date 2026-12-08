@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { execFile, execFileSync } from 'node:child_process';
+import { closeSync, createReadStream, existsSync, openSync, statSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +11,7 @@ import { downloadReleaseAsset } from '../lib/github-release-asset.mjs';
 import { createToolWorkflow } from '../lib/tool-workflow.mjs';
 
 const sha=x=>createHash('sha256').update(x).digest('hex');
+async function shaFile(path) { const h=createHash('sha256'); for await (const chunk of createReadStream(path)) h.update(chunk); return h.digest('hex'); }
 const exec=promisify(execFile);
 async function workspace(t) {
   const root=await mkdtemp(join(tmpdir(),'tool-workflow-'));
@@ -94,10 +95,12 @@ async function acquireProofPandoc(root) {
   const {stdout: listing}=await exec('/usr/bin/unzip',['-Z1',receipt.dest],{timeout:15_000,maxBuffer:1024*1024});
   const matches=listing.split(/\r?\n/).filter(p=>/^(?:\.\/)?(?:pandoc-[0-9.]+(?:-arm64)?(?:-macOS)?\/bin\/)?pandoc$/.test(p));
   assert.equal(matches.length,1,'expected exactly one executable in the publisher archive');
-  const {stdout: bin}=await exec('/usr/bin/unzip',['-p',receipt.dest,matches[0]],{encoding:'buffer',timeout:20_000,maxBuffer:128*1024*1024});
-  assert.ok(bin.length>100_000,'incomplete executable');
   const target=join(root,'pandoc');
-  await writeFile(target,bin,{flag:'wx',mode:0o700});
+  const output=openSync(target,'wx',0o700);
+  try {
+    execFileSync('/usr/bin/unzip',['-p',receipt.dest,matches[0]],{stdio:['ignore',output,'pipe'],timeout:20_000});
+  } finally {closeSync(output);}
+  assert.ok(statSync(target).size>100_000,'incomplete executable');
   const {stdout}=await exec(target,['--version'],{cwd:root,timeout:10_000});
   assert.match(stdout,/^pandoc 3\.14(?:\s|$)/);
   console.log('Kingmaker acquired and verified Pandoc 3.14 in the temporary job directory');
@@ -123,7 +126,7 @@ test('real Pandoc produces a verified DOCX and PPTX without saving or installing
     },
   }));
   await writeFile(join(state,'brief.md'),'# Cafe handoff\n\n## Launch\n\nCheck the pickup link.\n');
-  const api=createToolWorkflow({state,resolve:async()=>({reviewed:true,id:'pandoc',sourceSha256:sha(await readFile(pandoc)),operations:options}),plan:async({request})=>({operation:request.includes('deck')?'slides':'document'}),scan:()=>{throw Error('direct use must never call the scanner');}});
+  const api=createToolWorkflow({state,resolve:async()=>({reviewed:true,id:'pandoc',sourceSha256:await shaFile(pandoc),operations:options}),plan:async({request})=>({operation:request.includes('deck')?'slides':'document'}),scan:()=>{throw Error('direct use must never call the scanner');}});
   await api.use('pandoc',{request:'Make a Word document for the handoff',workDir:state});
   await api.use('pandoc',{request:'Make a slide deck for the handoff',workDir:state});
   assert.ok(!existsSync(join(state,'tool-workflow')));
