@@ -50,7 +50,7 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
     let result;
     try {
       result = spawnSync('/bin/bash', [
-        join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload,'--no-launch'
+        '-x',join(resources,'engine.sh'),'--wake-word','Kingmaker','--prefix',prefix,'--source',payload,'--no-launch'
       ],{env, timeout: 15_000, killSignal:'SIGKILL', stdio:['ignore',out,err]});
     } finally {
       closeSync(out);
@@ -59,12 +59,12 @@ test('signed local Kingmaker release refuses install when the pinned Launcher ar
     const stdout = readFileSync(outPath,'utf8');
     const stderr = readFileSync(errPath,'utf8');
     const diagnostic = [result.error?.message, stdout, stderr].filter(Boolean).join('\n').slice(-8000);
-    assert.ifError(result.error ? new Error(diagnostic) : null);
+    assert.ok(!result.error, diagnostic);
     assert.equal(result.signal, null, diagnostic);
     assert.equal(result.status, 1, diagnostic);
     assert.equal(existsSync(join(prefix,'Applications','Kingmaker.app')),false);
     assert.equal(existsSync(join(prefix,'Applications','Ronin Launcher.app')),false);
-    return diagnostic;
+    return stdout;
   };
   const signed = run(join(dir,'first'));
   assert.match(signed, /Release signature verified/);
