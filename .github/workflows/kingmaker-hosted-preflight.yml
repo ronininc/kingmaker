@@ -1,15 +1,15 @@
 name: Kingmaker hosted Apple silicon preflight
 on:
   push:
-    branches: [candidate/hosted-macos-preflight]
+    branches: [candidate/hosted-macos-26-preflight]
 permissions:
   contents: read
 concurrency:
-  group: kingmaker-hosted-preflight
+  group: kingmaker-hosted-26-preflight
   cancel-in-progress: true
 jobs:
   macos-source-preflight:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 12
     env:
       KINGMAKER_STARTUP_MODEL_WARM: '0'
