@@ -1,0 +1,18 @@
+name: Kingmaker capability acquisition flow
+on:
+  push:
+    branches: [candidate/capability-acquisition-flow]
+permissions:
+  contents: read
+jobs:
+  acquisition-flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test test/capability-acquisition-flow.test.mjs test/github-tool-discovery.test.mjs test/source-repair.test.mjs
