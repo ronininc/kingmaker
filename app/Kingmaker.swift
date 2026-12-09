@@ -3355,7 +3355,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   // HTML file or a normal K Browser tab. It cannot navigate off its one file.
   func openVerifiedAppPreview(_ payload: [String: Any], requestId: String?) {
     guard let requestId, requestId == activeRequestId, let chatId = requestChats[requestId],
-          chats.indices.contains(chatIndex), chats[chatIndex].id == chatId,
+          let selectedChatIndex = chatIndex, chats.indices.contains(selectedChatIndex), chats[selectedChatIndex].id == chatId,
           let id = payload["id"] as? String,
           id.range(of: #"^[a-fA-F0-9-]{36}$"#, options: .regularExpression) != nil, UUID(uuidString: id) != nil,
           let digest = payload["sha256"] as? String,
@@ -3373,7 +3373,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     let rules = #"[{"trigger":{"url-filter":".*"},"action":{"type":"block"}},{"trigger":{"url-filter":"^file://"},"action":{"type":"ignore-previous-rules"}}]"#
     WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "kingmaker-offline-verified-app-v1", encodedContentRuleList: rules) { [weak self] list, error in
       DispatchQueue.main.async {
-        guard let self, self.chats.indices.contains(self.chatIndex), self.chats[self.chatIndex].id == chatId else { return }
+        guard let self, let selectedChatIndex = self.chatIndex, self.chats.indices.contains(selectedChatIndex),
+              self.chats[selectedChatIndex].id == chatId else { return }
         self.restoreBrowserWindows()
         guard let list, error == nil, self.browserViews.count < 8 else {
           self.append(who: "", "Could not open an isolated K Browser preview."); return
