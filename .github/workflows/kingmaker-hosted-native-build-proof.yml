@@ -37,3 +37,24 @@ jobs:
           if command -v pandoc >/dev/null 2>&1; then echo 'Unexpected globally installed Pandoc'; exit 1; fi
           node --check lib/cli.mjs
           node --test --test-force-exit test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs test/github-tool-discovery.test.mjs test/tool-repair.test.mjs test/source-repair.test.mjs test/tool-workflow.test.mjs test/capability-acquisition-flow.test.mjs test/desktop-acquisition-entry.test.mjs
+      - name: Stage only the approved QA wrapper and verified payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          qa="$RUNNER_TEMP/interactive-qa"
+          mkdir -m 700 "$qa"
+          cp "$RUNNER_TEMP/kingmaker-native" "$qa/Kingmaker"
+          cp "$RUNNER_TEMP/isolated-payload/kingmaker-payload.tar" "$qa/kingmaker-payload.tar"
+          cp app/Info.plist "$qa/Info.plist.template"
+          git rev-parse HEAD > "$qa/SOURCE-COMMIT"
+          du -sh "$qa"
+          test "$(du -sk "$qa" | cut -f1)" -lt 262144
+          (cd "$qa"; shasum -a 256 Kingmaker kingmaker-payload.tar Info.plist.template SOURCE-COMMIT > SHA256SUMS)
+      - name: Save isolated Apple silicon QA inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kingmaker-interactive-qa-${{ github.sha }}
+          path: ${{ runner.temp }}/interactive-qa/
+          retention-days: 3
+          compression-level: 1
+          if-no-files-found: error
