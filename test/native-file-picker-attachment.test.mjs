@@ -16,3 +16,18 @@ test('native store classifies MP4 and Markdown and gives unknown suffixes an opa
   assert.match(swift,/ChatArtifact\(name: String\(source\.lastPathComponent\.prefix\(180\)\)/);
   assert.match(swift,/bytes <= 256 \* 1024 \* 1024/);
 });
+test('Word files render as inert read-only text without changing the original download',()=>{
+  const helper=swift.split('private final class WordTextPreview:')[1]?.split('final class CreationVideoController')[0];
+  assert.ok(helper);
+  assert.match(helper,/process\.arguments = \["-p", url\.path, "word\/document\.xml"\]/);
+  assert.match(helper,/data\.count <= byteLimit/);
+  assert.match(helper,/guard process\.terminationStatus == 0/);
+  assert.match(helper,/parser\.shouldResolveExternalEntities = false/);
+  assert.match(helper,/!source\.contains\("<!DOCTYPE"\)/);
+  assert.doesNotMatch(helper,/WebView|NSWorkspace|https?:\/\/(?!purl|schemas)/);
+  const preview=swift.split('} else if item.ext == "docx" {')[1]?.split('} else if ["md"')[0];
+  assert.match(preview,/view\.isEditable = false/);
+  assert.match(preview,/self\.outputHandle == id/);
+  assert.match(preview,/view\.string = preview/);
+  assert.match(swift,/if let id = outputHandle \{ saveChatArtifacts\(\[id\]\) \}/);
+});
