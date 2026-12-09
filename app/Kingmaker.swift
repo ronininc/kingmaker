@@ -777,6 +777,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let addBrowserTab = NSButton(title: "+", target: nil, action: nil)
   private let closeBrowserTab = NSButton(title: "×", target: nil, action: nil)
   private var browserViews: [WKWebView] = []
+  private var offlineAppTabs: [ObjectIdentifier: URL] = [:]
   private var browserSelection = 0
   private var browserView: WKWebView? {
     browserViews.indices.contains(browserSelection) ? browserViews[browserSelection] : nil
@@ -3350,6 +3351,58 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     refreshBrowserWindows()
     return web
   }
+  // This WebKit instance is for a verified app result only, not an attached
+  // HTML file or a normal K Browser tab. It cannot navigate off its one file.
+  func openVerifiedAppPreview(_ payload: [String: Any], requestId: String?) {
+    guard let requestId, requestId == activeRequestId, let chatId = requestChats[requestId],
+          chats.indices.contains(chatIndex), chats[chatIndex].id == chatId,
+          let id = payload["id"] as? String,
+          id.range(of: #"^[a-fA-F0-9-]{36}$"#, options: .regularExpression) != nil, UUID(uuidString: id) != nil,
+          let digest = payload["sha256"] as? String,
+          digest.range(of: #"^[a-f0-9]{64}$"#, options: .regularExpression) != nil else { return }
+    let root = Self.nativeStateURL.resolvingSymlinksInPath().appendingPathComponent("app-previews", isDirectory: true)
+    let path = root.appendingPathComponent(id + ".html")
+    guard root.resolvingSymlinksInPath().path == root.path,
+          path.resolvingSymlinksInPath().path == path.path,
+          let values = try? path.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+          values.isRegularFile == true, let bytes = values.fileSize, (1...1_048_576).contains(bytes),
+          let contents = try? Data(contentsOf: path), contents.count == bytes,
+          SHA256.hash(data: contents).map({ String(format: "%02x", $0) }).joined() == digest else {
+      append(who: "", "The verified app file changed or is unavailable. Nothing opened."); return
+    }
+    let rules = #"[{"trigger":{"url-filter":".*"},"action":{"type":"block"}},{"trigger":{"url-filter":"^file://"},"action":{"type":"ignore-previous-rules"}}]"#
+    WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "kingmaker-offline-verified-app-v1", encodedContentRuleList: rules) { [weak self] list, error in
+      DispatchQueue.main.async {
+        guard let self, self.chats.indices.contains(self.chatIndex), self.chats[self.chatIndex].id == chatId else { return }
+        self.restoreBrowserWindows()
+        guard let list, error == nil, self.browserViews.count < 8 else {
+          self.append(who: "", "Could not open an isolated K Browser preview."); return
+        }
+        // Recheck after rule compilation and before making the file available.
+        guard path.resolvingSymlinksInPath().path == path.path,
+              let currentSize = (try? path.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, currentSize == bytes,
+              let current = try? Data(contentsOf: path), current == contents else {
+          self.append(who: "", "The verified app file changed. Nothing opened."); return
+        }
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        configuration.userContentController.add(list)
+        let web = WKWebView(frame: .zero, configuration: configuration)
+        web.navigationDelegate = self
+        self.offlineAppTabs[ObjectIdentifier(web)] = path
+        self.outputPane.addSubview(web, positioned: .below, relativeTo: self.browserAddress)
+        self.browserViews.append(web)
+        self.browserStoreIds.append(UUID())
+        self.browserSelection = self.browserViews.count - 1
+        self.browserShown = true
+        self.outputCollapsed = false
+        self.outputToggle.title = "Hide output"
+        self.refreshBrowserWindows()
+        self.layout()
+        web.loadFileURL(path, allowingReadAccessTo: path)
+      }
+    }
+  }
   private func restoreBrowserWindows() {
     guard !restoredBrowserWindows else { return }
     restoredBrowserWindows = true
@@ -3383,11 +3436,13 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private func refreshBrowserWindows() {
     browserTabs.removeAllItems()
     for (index, web) in browserViews.enumerated() {
-      browserTabs.addItem(withTitle: "\(index + 1) · \(web.url?.host ?? "New page")")
+      browserTabs.addItem(withTitle: "\(index + 1) · \(offlineAppTabs[ObjectIdentifier(web)] == nil ? (web.url?.host ?? "New page") : "Offline app")")
     }
     if browserView != nil { browserTabs.selectItem(at: browserSelection) }
-    browserAddress.stringValue = browserView?.url?.absoluteString ?? ""
-    browserStatus.stringValue = browserView?.title ?? ""
+    let isOfflineApp = browserView.map { offlineAppTabs[ObjectIdentifier($0)] != nil } ?? false
+    browserAddress.isEditable = !isOfflineApp
+    browserAddress.stringValue = isOfflineApp ? "Verified offline app" : (browserView?.url?.absoluteString ?? "")
+    browserStatus.stringValue = isOfflineApp ? "K Browser · offline app" : (browserView?.title ?? "")
     addBrowserTab.isEnabled = browserViews.count < 8
     closeBrowserTab.isEnabled = browserView != nil
     closeBrowserTab.toolTip = "Close and clear this browser session"
@@ -3413,9 +3468,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     web.removeFromSuperview()
     browserViews.remove(at: browserSelection)
     let storeID = browserStoreIds.remove(at: browserSelection)
+    let wasOfflineApp = offlineAppTabs.removeValue(forKey: ObjectIdentifier(web)) != nil
     browserSelection = max(0, min(browserSelection, browserViews.count - 1))
     saveBrowserWindows()
-    if #available(macOS 14.0, *) {
+    if #available(macOS 14.0, *), !wasOfflineApp {
       DispatchQueue.main.async { [weak self] in
         WKWebsiteDataStore.remove(forIdentifier: storeID) { error in
           self?.record("K browser", error == nil ? "Closed window and cleared its WebKit store." : "Closed window. WebKit could not confirm store removal.")
@@ -3455,12 +3511,13 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       browserStatus.stringValue = "Enter a public HTTP or HTTPS address."
       return
     }
-    if newWindow && browserViews.count >= 8 {
+    let newPublicTab = newWindow || (browserView.map { offlineAppTabs[ObjectIdentifier($0)] != nil } ?? false)
+    if newPublicTab && browserViews.count >= 8 {
       browserStatus.stringValue = "Close a K browser window before opening another."
       return
     }
     restoreBrowserWindows()
-    let web = newWindow ? makeBrowserWindow() : ensureBrowser()
+    let web = newPublicTab ? makeBrowserWindow() : ensureBrowser()
     layout()
     browserAddress.stringValue = value
     browserStatus.stringValue = "Opening \(url.host ?? "page")…"
@@ -3477,6 +3534,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    if let expected = offlineAppTabs[ObjectIdentifier(webView)] {
+      decisionHandler(action.targetFrame?.isMainFrame == true && action.request.url == expected ? .allow : .cancel)
+      return
+    }
     guard let url = action.request.url, Self.allowedBrowserURL(url) else { decisionHandler(.cancel); return }
     if action.targetFrame == nil {
       decisionHandler(.cancel)
@@ -3484,6 +3545,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     } else { decisionHandler(.allow) }
   }
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    if offlineAppTabs[ObjectIdentifier(webView)] != nil {
+      if webView === browserView { browserStatus.stringValue = "K Browser · verified offline app" }
+      record("K browser", "Verified offline app preview loaded.")
+      return
+    }
     saveBrowserWindows()
     if let index = browserViews.firstIndex(where: { $0 === webView }),
        let item = browserTabs.item(at: index) {
@@ -5895,6 +5961,9 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if let list = obj["extensions"] as? [[String: Any]] { bar.setExtensions(list) }
         if let p = obj["extInstall"] as? [String: Any] { bar.extInstalling(p) }
         if let id = obj["kBrowserCancel"] as? String { bar.cancelBrowserTask(id) }
+        if let preview = obj["verifiedAppPreview"] as? [String: Any] {
+          bar.openVerifiedAppPreview(preview, requestId: obj["requestId"] as? String)
+        }
         if let task = obj["kBrowserTask"] as? [String: Any],
            let id = obj["requestId"] as? String, id == bar.browserRequestId {
           bar.receiveBrowserTask(task)
