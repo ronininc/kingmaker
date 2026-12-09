@@ -33,3 +33,9 @@ test('failed or wrong install stops before driving',async()=>{
  assert.equal((await s.api.select(input)).state,'install-not-verified');assert.ok(!s.calls.includes('drive'));
  s.setRow({...item,state:'revoked'});assert.equal((await s.api.select(input)).state,'catalog-changed');
 });
+test('selection rejects a non-string identity without invoking the installer',async()=>{
+ const s=seed(),[entry]=await s.api.list();
+ const input={conversation:[randomUUID()],entry,request:'Build a static app.',actionSource:'owner-shared-skills-selection'};
+ assert.equal((await s.api.select(input)).state,'selection-required');
+ assert.deepEqual(s.calls,[]);
+});
