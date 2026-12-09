@@ -12,13 +12,14 @@ test('desktop request searches by public capability and waits for owner in the s
   const calls=[]; const output=[];
   const api={
     use:async(id,args)=>{calls.push(['use',id,args]);return {output:'verified.docx',receipt:{outputSha256:'a'.repeat(64)}};},
-    enqueueInstall:async()=>{calls.push(['enqueue']);return {id:'id',state:'queued'};},
-    status:async()=>({state:'ready'}),
-    replay:async()=>({output:'new.docx',receipt:{tool:'pandoc',outputSha256:'b'.repeat(64)}}),
+    enqueueInstall:async()=>{calls.push(['enqueue']);return {id:'job-'+calls.length,state:'queued'};},
+    status:async()=>({state:review}),
+    replay:async(id,{request})=>{calls.push(['replay',id,request]);return {output:'new.'+request,receipt:{tool:'pandoc',outputSha256:'b'.repeat(64)}};},
   };
   const bindings=new Map();
+  let review='ready';
   const makeEntry=()=>createDesktopAcquisitionEntry({
-    document:{supported:true,api,saveBinding:async(k,v)=>bindings.set(k,v),readBinding:async k=>bindings.get(k),withInput:(path,run)=>{calls.push(['input',path]);return run('/temporary');}},
+    document:{supported:true,api,saveBinding:async(k,format,v)=>bindings.set(k+':'+format,v),readBinding:async(k,format)=>bindings.get(k+':'+format),withInput:(path,run)=>{calls.push(['input',path]);return run('/temporary');}},
     discover:async query=>{calls.push(['search',query]);return {candidates:[
       {repository:'unreviewed/docx',license:'MIT'},
       {repository:'jgm/pandoc',license:'GPL-2.0'},
@@ -38,8 +39,24 @@ test('desktop request searches by public capability and waits for owner in the s
   const fresh=makeEntry();
   await fresh(req('skill status'));
   assert.match(output.at(-1),/passed review/);
-  await fresh(req('Use the saved document skill to convert this into a Word file',['/private/new.md']));
-  assert.deepEqual(calls.at(-1),['deliver',['new.docx']]);
+  await fresh(req('Turn this Markdown into a PowerPoint deck',['/private/slides.md']));
+  await fresh(req('Use Pandoc and keep it'));
+  await fresh(req('skill status'));
+  assert.match(output.at(-1),/Word document: passed review/);
+  assert.match(output.at(-1),/PowerPoint deck: passed review/);
+  const before=calls.length;
+  await fresh(req('Turn this Markdown into a Word document',['/private/new.md']));
+  assert.deepEqual(calls.slice(before),[['input','/private/new.md'],['replay','job-5','docx'],['deliver',['new.docx']]]);
+  await fresh(req('Turn this Markdown into a PowerPoint deck',['/private/new.md']));
+  assert.equal(calls.at(-2)[2],'pptx');
+  assert.notEqual(calls.at(-2)[1],'job-5');
+  review='held';
+  const held=calls.length;
+  await fresh(req('Turn this Markdown into a Word document',['/private/new.md']));
+  assert.match(output.at(-1),/did not pass review/);
+  await fresh(req('Use the saved document skill to turn this Markdown into a Word document',['/private/new.md'],'another-chat'));
+  assert.match(output.at(-1),/no saved Word document skill/);
+  assert.equal(calls.length,held);
 });
 
 test('hosted Mac: desktop chat handler finds Pandoc without it on PATH, then produces a Word file', {
@@ -97,7 +114,7 @@ test('hosted Mac: reviewed-method restart and offline replay with a test scanner
   const fresh=setup(createReviewedDocumentWorkflow({state:root,scan:offline,fetchArchive:offline}),offline);
   await fresh(typed('skill status'));
   assert.match(messages.at(-1),/passed review/);
-  await fresh(typed('Use the saved document skill to turn this into a Word document',[second]));
+  await fresh(typed('Turn this Markdown into a Word document',[second]));
   assert.match(messages.at(-1),/reused the reviewed skill/);
   assert.equal(outputs.length,2);
   const result=join(root,'new.docx');
@@ -110,7 +127,7 @@ test('hosted Mac: reviewed-method restart and offline replay with a test scanner
   const [archive]= (await readdir(cache)).filter(name=>name.endsWith('.zip'));
   assert.ok(archive);
   await unlink(join(cache,archive));
-  await fresh(typed('Use the saved document skill to turn this into a Word document',[second]));
+  await fresh(typed('Turn this Markdown into a Word document',[second]));
   assert.match(messages.at(-1),/couldn’t verify/);
   assert.equal(outputs.length,2);
   assert.equal(blockedNetworkCalls,0);
