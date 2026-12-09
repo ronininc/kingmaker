@@ -36,7 +36,7 @@ jobs:
         run: |
           if command -v pandoc >/dev/null 2>&1; then echo 'Unexpected globally installed Pandoc'; exit 1; fi
           node --check lib/cli.mjs
-          node --test --test-force-exit test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs test/github-tool-discovery.test.mjs test/tool-repair.test.mjs test/source-repair.test.mjs test/tool-workflow.test.mjs test/capability-acquisition-flow.test.mjs test/desktop-acquisition-entry.test.mjs test/native-file-picker-attachment.test.mjs test/desktop-clarification.test.mjs test/repo-source-entry.test.mjs test/repo-npm-release.test.mjs test/local-app-tool-sandbox.test.mjs
+          node --test --test-force-exit test/startup-memory-budget.test.mjs test/job-inbox.test.mjs test/installer-signature.test.mjs test/standalone-installer.test.mjs test/github-tool-discovery.test.mjs test/tool-repair.test.mjs test/source-repair.test.mjs test/tool-workflow.test.mjs test/capability-acquisition-flow.test.mjs test/desktop-acquisition-entry.test.mjs test/native-file-picker-attachment.test.mjs test/desktop-clarification.test.mjs test/repo-source-entry.test.mjs test/repo-npm-release.test.mjs test/local-app-tool-sandbox.test.mjs test/reviewed-app-tool-workflow.test.mjs
       - name: Stage only the approved QA wrapper and verified payload
         shell: bash
         run: |
