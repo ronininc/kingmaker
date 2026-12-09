@@ -573,7 +573,7 @@ struct ChatArtifact: Codable {
     case "png", "jpg", "jpeg", "webp", "heic": return "Image"
     case "mp3", "wav", "m4a", "aiff": return "Audio"
     case "zip": return "ZIP"
-    case "md", "txt", "pdf", "json", "csv", "docx": return "Document"
+    case "md", "txt", "pdf", "json", "csv", "docx", "pptx", "xlsx": return "Document"
     default: return "File"
     }
   }
@@ -2732,8 +2732,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     guard source.isFileURL,
           let info = try? source.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
           info.isRegularFile == true, let bytes = info.fileSize, bytes > 0, bytes <= 256 * 1024 * 1024 else { return nil }
-    let ext = source.pathExtension.lowercased()
-    guard ext.range(of: #"^[a-z0-9]{1,12}$"#, options: .regularExpression) != nil else { return nil }
+    let suppliedExt = source.pathExtension.lowercased()
+    // The extension describes the file; it must not decide whether a regular
+    // file can be attached. Use a safe storage suffix, retaining its real name.
+    let ext = suppliedExt.range(of: #"^[a-z0-9]{1,12}$"#, options: .regularExpression) == nil ? "bin" : suppliedExt
     let id = UUID().uuidString.lowercased()
     let dir = Self.chatArtifactRoot.appendingPathComponent(id, isDirectory: true)
     do {
@@ -4365,8 +4367,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   @objc private func clearFolder() { folder = nil; UserDefaults.standard.removeObject(forKey: "km.folder"); refreshFooter() }
   @objc private func attachFile() {
-    let o = NSOpenPanel(); o.canChooseFiles = true; o.allowsMultipleSelection = true; o.level = .floating + 1
-    if o.runModal() == .OK { field.stringValue += (field.stringValue.isEmpty ? "" : " ") + o.urls.map { $0.path }.joined(separator: " ") + " " }
+    let o = NSOpenPanel(); o.canChooseFiles = true; o.canChooseDirectories = false; o.allowsMultipleSelection = true; o.level = .floating + 1
+    if o.runModal() == .OK { attach(o.urls) }
     show()
   }
 
