@@ -9,6 +9,9 @@ const url='https://github.com/vitejs/vite';
 test('plain language repo request selects a real repository and rejects unrelated links',()=>{
  assert.deepEqual(githubAcquisition('Learn how to use '+url+' as a local app-building tool and write a reusable method.'),{owner:'vitejs',repo:'vite',url});
  assert.equal(githubAcquisition('Open '+url),null);
+ const commit='e6dcf986d63006cf31fdaa3dc31fdfa4237f11b6';
+ const pinned=url+'/tree/'+commit;
+ assert.deepEqual(githubAcquisition('Learn how to use '+pinned+' as a local tool'),{owner:'vitejs',repo:'vite',url:pinned,commit});
  assert.equal(githubAcquisition('Learn how to use '+url+' and https://github.com/evanw/esbuild'),null);
 });
 test('oversized tree retains pinned license and documentation without installing or running',async(t)=>{
