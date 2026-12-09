@@ -5,6 +5,10 @@ const files={'index.html':'<output id="temperature"></output><script type="modul
  'main.js':'document.getElementById("temperature").textContent="72";'};
 test('allows only the bounded static JSON plan and an explicit relative module',()=>{
  assert.deepEqual(parseLocalAppFiles(JSON.stringify({files})),files);
+ const generated={...files,'index.html':files['index.html'].replace('type="module" ',''),'main.js':'function setTemperature() { return 72; }'};
+ const normalized=parseLocalAppFiles(JSON.stringify({files:generated}));
+ assert.equal(normalized['index.html'],files['index.html']);
+ assert.equal(normalized['main.js'],generated['main.js']);
  for(const input of [
  {...files,'vite.config.js':'x'},
  {...files,'main.js':"fetch('/api');"},
