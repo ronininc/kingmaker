@@ -5,6 +5,7 @@ import {mkdir,mkdtemp,realpath,rename,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {verifyLauncherPortableInstall} from '../lib/verify-launcher-portable-install.mjs';
+import {stageVerifiedLauncherPreview,openVerifiedAppPreview} from '../lib/app-preview-store.mjs';
 
 test('only signed planned, intact, unexpired installed calculator is accepted',async t=>{
  const root=await realpath(await mkdtemp(join(tmpdir(),'verified-launcher-install-')));
@@ -36,4 +37,13 @@ test('only signed planned, intact, unexpired installed calculator is accepted',a
  const native=envelope({relativePath:installId+'/app.html'});
  assert.equal((await verifyLauncherPortableInstall({...input,envelope:native,lane:'native-portable'})).path,appPath);
  await assert.rejects(verifyLauncherPortableInstall({...input,envelope:native}),/invalid/);
+ const state=join(root,'kingmaker-state'),conversation=randomUUID();
+ await mkdir(state);
+ const staged=await stageVerifiedLauncherPreview({state,conversation,expected:{...expected,conversation},launcherKey:input.launcherKey,
+   installationRoot:root,envelope:native,lane:'native-portable',now});
+ assert.equal(staged.origin,'launcher-portable-install');
+ assert.equal((await openVerifiedAppPreview({state,conversation,source:'typed',text:'Open the latest verified app in K Browser'})).preview.sha256,expected.packageSha256);
+ assert.equal((await openVerifiedAppPreview({state,conversation:randomUUID(),source:'typed',text:'Open the latest verified app in K Browser'})).preview,null);
+ await assert.rejects(stageVerifiedLauncherPreview({state,conversation,expected:{...expected,conversation:randomUUID()},launcherKey:input.launcherKey,
+   installationRoot:root,envelope:native,lane:'native-portable',now}),/identity/);
 });
