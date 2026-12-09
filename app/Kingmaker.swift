@@ -26,6 +26,7 @@
 // click-through, never focused, gone after a few seconds or when it sleeps; nothing is recorded.
 
 import AppKit
+import FoundationXML
 import Security
 import ApplicationServices
 import ImageIO
@@ -39,6 +40,89 @@ import AVKit
 import PDFKit
 import WebKit
 import CryptoKit
+
+// Read only the main document text. Never unpack files to disk, resolve XML
+// entities, follow relationships, or send a local document to a browser.
+private final class WordTextPreview: NSObject, XMLParserDelegate {
+  private static let word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  private static let strictWord = "http://purl.oclc.org/ooxml/wordprocessingml/main"
+  private static let byteLimit = 2 * 1024 * 1024
+  private var text = ""
+  private var paragraphs = 0
+  private var inText = false
+  private var displayedBytes = 0
+  private var truncated = false
+
+  static func read(_ url: URL) -> String? {
+    guard let info = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+          info.isRegularFile == true, let size = info.fileSize, (1...16 * 1024 * 1024).contains(size)
+    else { return nil }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+    process.arguments = ["-p", url.path, "word/document.xml"]
+    process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C"]
+    let output = Pipe()
+    process.standardOutput = output
+    process.standardError = FileHandle.nullDevice
+    guard (try? process.run()) != nil else { return nil }
+    let timer = DispatchWorkItem { if process.isRunning { process.terminate() } }
+    DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 5, execute: timer)
+    defer { timer.cancel() }
+    var data = Data()
+    while data.count <= byteLimit,
+          let chunk = try? output.fileHandleForReading.read(upToCount: min(65_536, byteLimit + 1 - data.count)),
+          !chunk.isEmpty {
+      data.append(chunk)
+    }
+    if data.count > byteLimit, process.isRunning { process.terminate() }
+    process.waitUntilExit()
+    guard process.terminationStatus == 0, !data.isEmpty, data.count <= byteLimit,
+          let source = String(data: data, encoding: .utf8), !source.contains("<!DOCTYPE"), !source.contains("<!ENTITY")
+    else { return nil }
+
+    let preview = WordTextPreview()
+    let parser = XMLParser(data: data)
+    parser.delegate = preview
+    parser.shouldProcessNamespaces = true
+    parser.shouldResolveExternalEntities = false
+    guard parser.parse() || preview.truncated else { return nil }
+    let result = preview.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    return result.isEmpty ? nil : result + (preview.truncated ? "\n\n[Preview shortened. Save to view the full document.]" : "")
+  }
+
+  private func append(_ value: String, parser: XMLParser) {
+    let count = value.utf8.count
+    guard displayedBytes + count <= 128 * 1024 else {
+      truncated = true
+      parser.abortParsing()
+      return
+    }
+    displayedBytes += count
+    text += value
+  }
+
+  func parser(_ parser: XMLParser, didStartElement element: String, namespaceURI: String?,
+              qualifiedName: String?, attributes: [String: String]) {
+    guard namespaceURI == Self.word || namespaceURI == Self.strictWord else { return }
+    if element == "p" { paragraphs += 1 }
+    if element == "t" && paragraphs > 0 { inText = true }
+    if paragraphs > 0 && element == "tab" { append("\t", parser: parser) }
+    if paragraphs > 0 && (element == "br" || element == "cr") { append("\n", parser: parser) }
+  }
+
+  func parser(_ parser: XMLParser, didEndElement element: String, namespaceURI: String?, qualifiedName: String?) {
+    guard namespaceURI == Self.word || namespaceURI == Self.strictWord else { return }
+    if element == "t" { inText = false }
+    if element == "p" && paragraphs > 0 {
+      paragraphs -= 1
+      append("\n", parser: parser)
+    }
+  }
+
+  func parser(_ parser: XMLParser, foundCharacters string: String) {
+    if inText { append(string, parser: parser) }
+  }
+}
 
 final class CreationVideoController: NSViewController {
   override func viewDidDisappear() {
@@ -3458,6 +3542,25 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       let reader = PDFView(frame: frame)
       reader.document = document
       reader.autoScales = true
+      content = reader
+
+    } else if item.ext == "docx" {
+      let reader = NSTextView.scrollableTextView()
+      if let view = reader.documentView as? NSTextView {
+        view.isEditable = false
+        view.importsGraphics = false
+        view.textContainerInset = NSSize(width: 18, height: 18)
+        view.font = .systemFont(ofSize: 14)
+        view.setAccessibilityLabel("Word text preview: \(item.name)")
+        view.string = "Reading Word document…"
+        DispatchQueue.global(qos: .utility).async { [weak self, weak view] in
+          let preview = WordTextPreview.read(file)
+          DispatchQueue.main.async { [weak self, weak view] in
+            guard let self = self, let view = view, self.outputHandle == id else { return }
+            view.string = preview ?? "This Word document couldn’t be previewed. Use Save to keep the original."
+          }
+        }
+      }
       content = reader
     } else if ["md", "txt", "csv", "json"].contains(item.ext),
               let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
