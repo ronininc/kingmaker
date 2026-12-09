@@ -26,7 +26,7 @@
 // click-through, never focused, gone after a few seconds or when it sleeps; nothing is recorded.
 
 import AppKit
-import FoundationXML
+import Foundation
 import Security
 import ApplicationServices
 import ImageIO
