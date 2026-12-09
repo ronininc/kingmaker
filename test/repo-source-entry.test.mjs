@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {githubAcquisition,vetGithubLink} from '../lib/link-acquisition.mjs';
+import {describePackageEntrypoint,githubAcquisition,vetGithubLink} from '../lib/link-acquisition.mjs';
 const url='https://github.com/vitejs/vite';
 test('plain language repo request selects a real repository and rejects unrelated links',()=>{
  assert.deepEqual(githubAcquisition('Learn how to use '+url+' as a local app-building tool and write a reusable method.'),{owner:'vitejs',repo:'vite',url});
@@ -47,4 +47,16 @@ test('oversized tree retains pinned license and documentation without installing
  assert.match(r.reason,/exceeded the review budget/);
  assert.equal(r.scanned.length,0);
  assert.equal(calls.length,5);
+});
+
+test('draft interface accepts a declared JS bin but rejects arbitrary scripts or escaping paths',()=>{
+ const describe=manifest=>describePackageEntrypoint({text:JSON.stringify(manifest),path:'packages/vite/package.json',sha256:'a'.repeat(64)},'vite');
+ const base={name:'vite',version:'7.0.0',scripts:{build:'unexpected shell code'}};
+ assert.deepEqual(describe({...base,bin:{vite:'./bin/vite.js'}}),{name:'vite',version:'7.0.0',
+   manifestPath:'packages/vite/package.json',manifestSha256:'a'.repeat(64),command:'vite',entry:'bin/vite.js'});
+ for (const bin of ['../bin/vite.js','bin/../vite.js','/bin/vite.js','bin/vite.js; command','bin/vite.sh','https://example.com/vite.js']) {
+   assert.equal(describe({...base,bin:{vite:bin}}),null);
+ }
+ assert.equal(describe(base),null);
+ assert.equal(describe({...base,private:true,bin:'vite.js'}),null);
 });
