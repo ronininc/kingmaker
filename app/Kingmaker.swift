@@ -869,6 +869,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private var crmSkillsOn: Bool { KingmakerBar.d.string(forKey: "km.crmSkills") == "on" }
   // CONNECTORS (lib/connectors.mjs): what Kingmaker can use besides its own tools, each inspected by REA first.
   private var connectors: [[String: Any]] = []
+  private var sharedAssets: [[String: Any]] = []
+  private var sharedAssetsReady = false
   private var fleetSkills: [[String: Any]] = []
   private var fleetSkillsProblem: String?
   private var connectorsPanel: NSPanel?
@@ -978,7 +980,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     sideScroll.documentView = sideList; sideScroll.drawsBackground = false; sideScroll.hasVerticalScroller = true; sideScroll.autohidesScrollers = true
     sideScroll.scrollerStyle = .overlay; sideScroll.borderType = .noBorder
     sideTabs.segmentStyle = .separated; sideTabs.trackingMode = .selectOne; sideTabs.segmentCount = 5
-    for (i, (sym, tip)) in [("bubble.left.and.bubble.right", UI.t("Chats and projects")), ("photo.on.rectangle.angled", UI.t("Artifacts: what Kingmaker made")), ("wand.and.stars", UI.t("My Tools")), ("person.3", UI.t("Fleet Skills")), ("puzzlepiece.extension", UI.t("Plugins and connectors"))].enumerated() {
+    for (i, (sym, tip)) in [("bubble.left.and.bubble.right", UI.t("Chats and projects")), ("photo.on.rectangle.angled", UI.t("Artifacts: what Kingmaker made")), ("wand.and.stars", UI.t("My Tools")), ("person.3", UI.t("Shared Skills")), ("puzzlepiece.extension", UI.t("Plugins and connectors"))].enumerated() {
       sideTabs.setImage(NSImage(systemSymbolName: sym, accessibilityDescription: tip)?.withSymbolConfiguration(.init(pointSize: 11, weight: .medium)), forSegment: i)
       sideTabs.setToolTip(tip, forSegment: i); sideTabs.setWidth(32, forSegment: i)
     }
@@ -1314,6 +1316,15 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
                action: sideTab == 2 ? #selector(openConnectorRow(_:)) : #selector(openConnectorsFromRow(_:)))
       }
     case 3:
+      if !sharedAssetsReady { empty("Ronin Assets catalog unavailable.") }
+      else if sharedAssets.isEmpty { empty("No verified Ronin Assets yet.") }
+      for entry in sharedAssets {
+        guard let key = sharedAssetKey(entry), let name = entry["name"] as? String else { continue }
+        let detail = sharedAssetDetail(entry)
+        tabRow(key, name, detail, icon: NSImage(systemSymbolName: "shippingbox", accessibilityDescription: nil),
+               y: &y, menu: menu([], key), action: #selector(openSharedAsset(_:)))
+        sideList.subviews.last?.toolTip = entry["description"] as? String
+      }
       if let problem = fleetSkillsProblem { empty(problem) }
       else if fleetSkills.isEmpty { empty("No reviewed entries are published in the verified Fleet index yet.") }
       for entry in fleetSkills {
@@ -1360,6 +1371,29 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     marked = []; onCommand("artifacts")
   }
   private func connector(_ id: Any?) -> [String: Any]? { guard let id = id as? String else { return nil }; return connectors.first { ($0["id"] as? String) == id } }
+  private func sharedAssetKey(_ row: [String: Any]) -> String? {
+    guard let id = row["id"] as? String, let version = row["version"] as? String,
+          let library = row["sourceLibrary"] as? String,
+          ["ronin-skill-library", "kingmaker-brain-library"].contains(library),
+          row["approved"] as? Bool == true, row["verified"] as? Bool == true,
+          !id.isEmpty, !version.isEmpty else { return nil }
+    return "ronin-asset:\(library):\(id)@\(version)"
+  }
+  private func sharedAssetDetail(_ row: [String: Any]) -> String {
+    let source = (row["sourceLibrary"] as? String) == "ronin-skill-library" ? "Ronin Skill Library" : "Kingmaker Brain Library"
+    return "\(source) · v\(row["version"] as? String ?? "")"
+  }
+  @objc private func openSharedAsset(_ button: NSButton) {
+    guard sharedAssetsReady, let key = button.identifier?.rawValue,
+          let row = sharedAssets.first(where: { sharedAssetKey($0) == key }),
+          let name = row["name"] as? String, let description = row["description"] as? String,
+          let ownerWindow = button.window else { return }
+    let alert = NSAlert()
+    alert.messageText = name
+    alert.informativeText = "\(sharedAssetDetail(row))\n\n\(description)\n\nInstallation isn’t available from this view yet."
+    alert.addButton(withTitle: "Done")
+    alert.beginSheetModal(for: ownerWindow)
+  }
   private func fleetSkill(_ id: Any?) -> [String: Any]? { guard let id=id as? String else { return nil };return fleetSkills.first { ($0["id"] as? String)==id } }
   @objc private func addFleetSkillRow(_ button: NSButton) {
     guard let skill = fleetSkill(button.identifier?.rawValue), (skill["adoptable"] as? Bool) == true,
@@ -4409,6 +4443,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       if ok { connTarget.stringValue = ""; connName.stringValue = "" }
     }
   }
+  func setSharedAssetView(_ view: [String: Any]) {
+    sharedAssetsReady = view["status"] as? String == "ready"
+    sharedAssets = sharedAssetsReady ? (view["assets"] as? [[String: Any]] ?? []) : []
+    if sideTab == 3 { drawChats() }
+  }
   func setFleetSkills(_ list:[[String:Any]],problem:String?,result:[String:Any]?) { fleetSkills=list;fleetSkillsProblem=problem;if sideTab==3 { drawChats() };if let r=result { append(who:"",(r["ok"] as? Bool)==true ? "Added \((r["id"] as? String) ?? "the Fleet skill") to My Tools." : "Fleet skill not added: \((r["error"] as? String) ?? "verification failed")") } }
   private func drawConnectors() {
     connList.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -5984,6 +6023,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if obj.keys.contains("partial") { bar.partial(obj["partial"] as? String) }   // live dictation while fn is held
         if let list = obj["connectors"] as? [[String: Any]] { bar.setConnectors(list, result: obj["connectorResult"] as? [String: Any]) }
         if let info = obj["behaviorFile"] as? [String: Any], let path = info["path"] as? String { bar.setBehaviorFile(path, sha256: info["sha256"] as? String) }
+        if let view = obj["sharedAssetView"] as? [String: Any] { bar.setSharedAssetView(view) }
         if let list = obj["fleetSkills"] as? [[String: Any]] { bar.setFleetSkills(list, problem: obj["fleetSkillsProblem"] as? String, result: obj["fleetSkillResult"] as? [String: Any]) }
         if let screen = obj["screen"] as? [String: Any] { bar.showScreen(screen) }
         if let tour = obj["tour"] as? [String: Any] { bar.startTour(tour) }
