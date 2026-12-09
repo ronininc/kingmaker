@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,generateKeyPairSync,randomUUID,sign} from 'node:crypto';
-import {mkdir,mkdtemp,realpath,rm,writeFile} from 'node:fs/promises';
+import {mkdir,mkdtemp,realpath,rename,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {verifyLauncherPortableInstall} from '../lib/verify-launcher-portable-install.mjs';
@@ -30,4 +30,10 @@ test('only signed planned, intact, unexpired installed calculator is accepted',a
  await assert.rejects(verifyLauncherPortableInstall({...input,envelope:envelope({},generateKeyPairSync('ed25519').privateKey)}),/signature/);
  await writeFile(path,'changed calculator');
  await assert.rejects(verifyLauncherPortableInstall({...input,envelope:envelope({})}),/bytes changed/);
+ await writeFile(path,body);
+ const appPath=join(root,installId,'app.html');
+ await rename(path,appPath);
+ const native=envelope({relativePath:installId+'/app.html'});
+ assert.equal((await verifyLauncherPortableInstall({...input,envelope:native,lane:'native-portable'})).path,appPath);
+ await assert.rejects(verifyLauncherPortableInstall({...input,envelope:native}),/invalid/);
 });
