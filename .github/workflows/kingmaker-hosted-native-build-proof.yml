@@ -58,3 +58,21 @@ jobs:
           retention-days: 3
           compression-level: 1
           if-no-files-found: error
+
+      - name: Stage the small native QA wrapper separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          wrapper="$RUNNER_TEMP/native-qa-wrapper"
+          mkdir -m 700 "$wrapper"
+          cp "$RUNNER_TEMP/kingmaker-native" "$wrapper/Kingmaker"
+          git rev-parse HEAD > "$wrapper/SOURCE-COMMIT"
+          (cd "$wrapper"; shasum -a 256 Kingmaker SOURCE-COMMIT > SHA256SUMS)
+      - name: Save small native QA wrapper
+        uses: actions/upload-artifact@v4
+        with:
+          name: kingmaker-native-wrapper-${{ github.sha }}
+          path: ${{ runner.temp }}/native-qa-wrapper/
+          retention-days: 3
+          compression-level: 5
+          if-no-files-found: error
