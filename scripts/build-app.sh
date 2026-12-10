@@ -39,6 +39,7 @@ version="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$here/package.json" | hea
 if [ -z "${KINGMAKER_APP_OUT:-}${KINGMAKER_PAYLOAD_OUT:-}" ]; then rm -rf "$app"; fi
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/sol-ghost"
 swiftc -O -o "$app/Contents/MacOS/Kingmaker" "$here/app/Kingmaker.swift" -framework AppKit -framework ApplicationServices -framework QuartzCore -framework ServiceManagement
+"$here/scripts/build-install-identity.sh" "$app"
 # Kingmaker's own ffmpeg (LGPL, VideoToolbox): "make an ad" needs it, and a stock Mac has none.
 [ -x "$here/app/Resources/bin/ffmpeg" ] && [ -x "$here/app/Resources/bin/ffprobe" ] || "$here/scripts/build-ffmpeg.sh"
 # Kingmaker's own uv: extensions that run on Python (Blender's MCP) need it, and a stock Mac has none.
@@ -56,6 +57,7 @@ node "$here/scripts/candidate-capability-inventory.mjs" "$app" "$previous_invent
 
 [ -f "$here/scripts/kingmaker-mac-signing.mjs" ] || { echo "Signing Kingmaker.app needs Ronin's own signing tooling, which is not in the public repo: use the released app." >&2; exit 2; }
 sign_identity="$(node "$here/scripts/kingmaker-mac-signing.mjs" --identity)"
+codesign --force --options runtime --timestamp=none --sign "$sign_identity" --identifier com.ronininc.solghost.install-identity "$app/Contents/MacOS/KingmakerInstallIdentity"
 codesign --force --options runtime --timestamp=none --sign "$sign_identity" "$app"
 node "$here/scripts/kingmaker-mac-signing.mjs" --verify "$app"
 echo "built $app"
