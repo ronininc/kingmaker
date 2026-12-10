@@ -40,6 +40,14 @@
       "archiveSha256": "e58a05019137c13a07ff46a8e1ea7eb7bf3c7ea0232ee3698030761aec63318c",
       "bundleSha256": "ddcbb1795608e522b3f7e8e3721ed86357585717438d821733d665d6c804e120",
       "note": "Kingmaker 4.5.3 repair release: Launcher 0.3.20 — the Kingmaker signature pin also accepts the Developer ID leaf 7C46AC00FB169434B0C74C10AFBA16D43FFC4716 alongside the Kingmaker Release leaf, so the Developer ID signed, notarized + stapled Kingmaker build passes the Launcher integrity gate; the Kingmaker app in this release is itself Developer ID signed and notarized in-pipeline; built from ronininc/ronin-launcher 1c251c13b4b5, Developer ID signed W9DZM3W6QC, notarized + stapled"
+    },
+    {
+      "version": "0.3.23",
+      "channel": "direct",
+      "issuedAt": "2026-12-10T23:13:47.159Z",
+      "archiveSha256": "350791d192a2c40e6890c34a30066d1abb4b4a933cc67ec9819d49de0d9af686",
+      "bundleSha256": "91c4cb2b0355c765f6eee26137141ee79bcca43aac8b0c5c29420975f1858823",
+      "note": "Verified Developer ID, Apple ticket and source a993a93d63dc974d6e6cccc002c0d6a115e49533; prepared for Kingmaker 4.6.0 Mac."
     }
   ]
 }
