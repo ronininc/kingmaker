@@ -3,7 +3,7 @@
 // consumed by the installer. Production builds require an explicit signing identity;
 // ad-hoc signing is available only to fixture tests and can never produce a release.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -13,6 +13,7 @@ import { verifyManifestBytes } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
 import { validateEngineRuntimeClosure } from './runtime-closure.mjs';
 import { validateProductionCapabilityClosure } from './capability-closure.mjs';
+import { stageStaticEmbedding, verifyStaticEmbeddingPin } from './stage-static-embedding.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -61,7 +62,7 @@ function allFiles(root) {
   walk(root); return found.sort();
 }
 
-export function stagePayloadApp({ payload, wrapper, engine, engineResources, out, releaseManifestBytes = null, releaseSignature = null, expectedSha256, expectedVersion, identity = null, fixtureAdhoc = false, resources = join(ROOT, 'app', 'Resources'), infoPlist = join(ROOT, 'app', 'Info.plist') }) {
+export function stagePayloadApp({ payload, wrapper, engine, engineResources, out, releaseManifestBytes = null, releaseSignature = null, expectedSha256, expectedVersion, identity = null, fixtureAdhoc = false, staticEmbeddingInput = null, resources = join(ROOT, 'app', 'Resources'), infoPlist = join(ROOT, 'app', 'Info.plist') }) {
   payload = resolve(payload); wrapper = resolve(wrapper); engine = resolve(engine); engineResources = resolve(engineResources); out = resolve(out);
   if (!existsSync(payload)) throw new Error(`no payload at ${payload}`);
   if (!existsSync(wrapper)) throw new Error(`no native wrapper at ${wrapper}`);
@@ -75,7 +76,14 @@ export function stagePayloadApp({ payload, wrapper, engine, engineResources, out
     const trusted = trustedPayloadFromSignedManifest({ manifestBytes: releaseManifestBytes, signature: releaseSignature });
     expectedSha256 = trusted.sha256; expectedVersion = trusted.version;
   }
-  if (!fixtureAdhoc) validateProductionCapabilityClosure(engineResources);
+  if (staticEmbeddingInput) {
+    staticEmbeddingInput = realpathSync(staticEmbeddingInput);
+    verifyStaticEmbeddingPin(staticEmbeddingInput);
+  }
+  if (!fixtureAdhoc) {
+    if (!staticEmbeddingInput) verifyStaticEmbeddingPin(realpathSync(join(engineResources,'knowledge-runtime/models/static-embedding')));
+    validateProductionCapabilityClosure(engineResources,{stagedEmbeddingInput:staticEmbeddingInput});
+  }
   if (!/^[a-f0-9]{64}$/.test(String(expectedSha256 ?? ''))) throw new Error('an externally trusted payload sha256 is required');
   if (!expectedVersion) throw new Error('an externally trusted payload version is required');
   const archiveSha = sha256(readFileSync(payload));
@@ -116,7 +124,13 @@ export function stagePayloadApp({ payload, wrapper, engine, engineResources, out
     // codesign correctly refuses it. Preserve the already-validated relative
     // link text byte-for-byte when moving the runtime into the bundle.
     cpSync(engineResources, join(out, 'Contents', 'Resources'), { recursive: true, verbatimSymlinks: true });
-    cpSync(runtime, join(out, 'Contents', 'Resources', 'sol-ghost'), { recursive: true, preserveTimestamps: true });
+    const outputResources = realpathSync(join(out, 'Contents', 'Resources'));
+    if (staticEmbeddingInput) stageStaticEmbedding(staticEmbeddingInput,outputResources);
+    if (!fixtureAdhoc) {
+      verifyStaticEmbeddingPin(join(outputResources,'knowledge-runtime/models/static-embedding'));
+      validateProductionCapabilityClosure(outputResources);
+    }
+    cpSync(runtime, join(outputResources, 'sol-ghost'), { recursive: true, preserveTimestamps: true });
     const plist = readFileSync(infoPlist, 'utf8').replaceAll('@VERSION@', proof.version).replaceAll('@SOLOMON_BUILD@', 'recovered payload adapter');
     writeFileSync(join(out, 'Contents', 'Info.plist'), plist);
     writeFileSync(join(out, 'Contents', 'PkgInfo'), 'APPL????');
@@ -145,6 +159,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (!manifest || !sig) throw new Error('production staging requires --release-manifest and --release-signature');
     releaseManifestBytes = readFileSync(manifest); releaseSignature = readFileSync(sig, 'utf8');
   }
-  const result = stagePayloadApp({ payload: value('--payload'), wrapper: value('--wrapper'), engine: value('--engine'), engineResources: value('--engine-resources'), out: value('--out'), releaseManifestBytes, releaseSignature, expectedSha256: fixtureAdhoc ? value('--payload-sha256') : null, expectedVersion: fixtureAdhoc ? value('--payload-version') : null, identity: value('--identity'), fixtureAdhoc });
+  const result = stagePayloadApp({ payload: value('--payload'), wrapper: value('--wrapper'), engine: value('--engine'), engineResources: value('--engine-resources'), out: value('--out'), releaseManifestBytes, releaseSignature, expectedSha256: fixtureAdhoc ? value('--payload-sha256') : null, expectedVersion: fixtureAdhoc ? value('--payload-version') : null, identity: value('--identity'), staticEmbeddingInput:value('--static-embedding-input'), fixtureAdhoc });
   console.log(`staged ${result.out}: Kingmaker ${result.version}, ${result.files} verified payload files${result.fixture ? ' (FIXTURE, ad-hoc signed)' : ''}`);
 }
