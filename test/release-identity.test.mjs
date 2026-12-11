@@ -163,3 +163,15 @@ test('a create cut off after the backup is finished by restore, never stranded',
   assert.equal(readPin(pinFile).sha1, SHA1); assert.equal(readPin(pinFile).createdAt, '2026-10-15T00:00:00.000Z');
   assert.equal(existsSync(join(home, '.solomon-secure', 'kingmaker-release', 'pending-pin.json')), false);
 });
+
+test('Studio certificate continuity adds exactly one pinned leaf without dropping the earlier Apple or owner identity', async () => {
+  const { appRequirementAny, readPins } = await import('../lib/release-identity.mjs');
+  const owner='D4D40C383400C2D62785FB1D60FB0C3AD69CC3C2';
+  const earlier='7C46AC00FB169434B0C74C10AFBA16D43FFC4716';
+  const studio='07A52A677FE1ACC9B6687219F2CEDD67BE3B14A8';
+  const pins=readPins();
+  assert.deepEqual(pins.map(x=>x.sha1),[owner,earlier,studio]);
+  assert.ok(pins.slice(1).every(x=>x.name.endsWith('(W9DZM3W6QC)')));
+  assert.equal(appRequirementAny(pins.map(x=>x.sha1)),
+    `identifier "com.ronininc.solghost" and (certificate leaf = H"${owner}" or certificate leaf = H"${earlier}" or certificate leaf = H"${studio}")`);
+});

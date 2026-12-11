@@ -6,6 +6,7 @@
   "notAfter": "Oct 15 17:08:26 2056 GMT",
   "createdAt": "2026-10-23T17:08:25.734Z",
   "alsoAccepted": [
-    { "name": "Developer ID Application: ROBERT DILLON GLOVER (W9DZM3W6QC)", "sha1": "7C46AC00FB169434B0C74C10AFBA16D43FFC4716" }
+    { "name": "Developer ID Application: ROBERT DILLON GLOVER (W9DZM3W6QC)", "sha1": "7C46AC00FB169434B0C74C10AFBA16D43FFC4716" },
+    { "name": "Developer ID Application: ROBERT DILLON GLOVER (W9DZM3W6QC)", "sha1": "07A52A677FE1ACC9B6687219F2CEDD67BE3B14A8" }
   ]
 }
