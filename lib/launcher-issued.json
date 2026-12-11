@@ -48,6 +48,14 @@
       "archiveSha256": "350791d192a2c40e6890c34a30066d1abb4b4a933cc67ec9819d49de0d9af686",
       "bundleSha256": "91c4cb2b0355c765f6eee26137141ee79bcca43aac8b0c5c29420975f1858823",
       "note": "Verified Developer ID, Apple ticket and source a993a93d63dc974d6e6cccc002c0d6a115e49533; prepared for Kingmaker 4.6.0 Mac."
+    },
+    {
+      "version": "0.3.25",
+      "channel": "direct",
+      "issuedAt": "2026-12-11T23:55:56.378Z",
+      "archiveSha256": "0c9990f4d5edf9febaf19f69b1b82c374225ef9ce0527efd4a6f167c813894fe",
+      "bundleSha256": "4c35a9ca9327ce3e20f1e9acf93255bacd8598bfc638e5c3d84aa0d512f8edd7",
+      "note": "Apple-stapled paired Launcher candidate for Kingmaker 4.6.3; listing does not promote the release."
     }
   ]
 }
