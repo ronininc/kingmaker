@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,3 +44,28 @@ test('wrong browser revision, architecture, permissions and old headless wiring 
   }
 });
 
+
+function packHeadless(file, data) {
+  const sha256=createHash('sha256').update(data).digest('hex');
+  const header=Buffer.from(JSON.stringify({files:{desktop:{files:{'headless-server.mjs':{offset:'0',size:data.length,integrity:{algorithm:'SHA256',hash:sha256}}}}}}));
+  const headerPadded=Math.ceil(header.length/4)*4;
+  const bytes=Buffer.alloc(16+headerPadded+data.length);
+  bytes.writeUInt32LE(4,0);bytes.writeUInt32LE(8+headerPadded,4);
+  bytes.writeUInt32LE(4+headerPadded,8);bytes.writeUInt32LE(header.length,12);
+  header.copy(bytes,16);data.copy(bytes,16+headerPadded);
+  writeFileSync(file,bytes);return bytes;
+}
+test('real ASAR shape uses verified entry bytes; unmodified older launchers and changed bytes still fail', () => {
+  const f=fixture();
+  try {
+    const path=join(f.root,'app.asar');
+    rmSync(path,{recursive:true,force:true});
+    packHeadless(path,Buffer.from('process.env.SOLOMON_STATIC_EMBEDDING_DIR = modelDir'));
+    assert.equal(f.check().embedding.dimensions,2);
+    packHeadless(path,Buffer.from('process.env.OLD_EMBEDDING_DIR = modelDir'));
+    assert.throws(f.check,/does not resolve/);
+    const modified=packHeadless(path,Buffer.from('process.env.SOLOMON_STATIC_EMBEDDING_DIR = modelDir'));
+    modified[modified.length-1]^=1;writeFileSync(path,modified);
+    assert.throws(f.check,/invalid packed app.asar headless runtime marker/);
+  } finally {rmSync(f.root,{recursive:true,force:true});}
+});

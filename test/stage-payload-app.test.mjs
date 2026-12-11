@@ -207,3 +207,18 @@ test('runtime closure permits only symlinks contained inside their component', (
     assert.throws(() => validateEngineRuntimeClosure(root), /runtime symlink escapes component/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('runtime closure preserves legacy Whisper but fails closed on declared invalid Parakeet or malformed manifests', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'km-runtime-voice-manifest-'));
+  try {
+    const root = fixtureEngineResources(join(dir,'root'));
+    const manifest = join(root,'voice-runtime','manifest.json');
+    assert.doesNotThrow(() => validateEngineRuntimeClosure(root));
+    for (const malformed of ['invalid','null','[]']) {
+      writeFileSync(manifest,malformed);
+      assert.throws(() => validateEngineRuntimeClosure(root),/Invalid voice runtime manifest/);
+    }
+    writeFileSync(manifest,'{"parakeetV3":{}}');
+    assert.throws(() => validateEngineRuntimeClosure(root),/Declared Parakeet v3/);
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
