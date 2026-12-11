@@ -5666,7 +5666,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       URL(fileURLWithPath: "/Applications").appendingPathComponent(launcherName)
     ]
     var requirement: SecRequirement?
-    let pin = #"identifier "org.ronininc.launcher" and certificate leaf = H"7C46AC00FB169434B0C74C10AFBA16D43FFC4716""#
+    let pin = #"identifier "org.ronininc.launcher" and anchor apple generic and certificate leaf[subject.OU] = "W9DZM3W6QC" and (certificate leaf = H"7C46AC00FB169434B0C74C10AFBA16D43FFC4716" or certificate leaf = H"07A52A677FE1ACC9B6687219F2CEDD67BE3B14A8")"#
     guard SecRequirementCreateWithString(pin as CFString, [], &requirement) == errSecSuccess,
           let requirement else { return nil }
     for app in candidates {
