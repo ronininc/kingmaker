@@ -47,6 +47,13 @@ export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
   const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
   if (requireStudioStack) {
     addStudioControlSources(sources, root, controlInputs);
+    // Carry these exact, opt-in video tools without enrolling a video worker or shipping machine config.
+    for (const file of ['README.md','pipeline.py','drivers/finish.py','mac_preview.py']) {
+      const name = 'studio/mock-video/' + file;
+      const input = join(root, name);
+      if (!lstatSync(input).isFile()) throw Error('Studio video source missing: '+file);
+      sources.set(name, input);
+    }
   }
   if (resolverInputs) {
     const lock = JSON.parse(readFileSync(join(ROOT, 'scripts/macos-resolver-payload-lock.json'), 'utf8'));
