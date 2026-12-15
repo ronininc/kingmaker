@@ -58,7 +58,7 @@
         },
         {
           "file": "lib/studio-native-provider-witness.mjs",
-          "sha256": "7ca4262f4486badb09e215d5095867580133c98f94f882371194749898288906"
+          "sha256": "483af4d675fa8706c13308555c680b2842c9b0882e84cca4fcde9f2d038c4538"
         },
         {
           "file": "lib/studio-native-evidence-signer.mjs",
