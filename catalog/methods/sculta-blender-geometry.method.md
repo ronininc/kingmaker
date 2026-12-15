@@ -8,6 +8,7 @@ Sculta creates a primitive; the existing signed Blender workflow sets the scene 
   "version": "0.1",
   "title": "Make a Sculta model and render it in Blender",
   "domain": "creative",
+  "workflow": {"input":"geometry.primitive-spec","output":"blender.render-artifacts","outcome":"render-primitive","capabilities":["sculta","blender"]},
   "inputs": {"shape": "box", "size": [2, 1.5, 1]},
   "steps": [
     {
