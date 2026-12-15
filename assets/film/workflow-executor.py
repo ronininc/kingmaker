@@ -45,11 +45,45 @@ for op in plan['operations']:
     elif action=='create':
         {'cube':bpy.ops.mesh.primitive_cube_add,'sphere':bpy.ops.mesh.primitive_uv_sphere_add,'cylinder':bpy.ops.mesh.primitive_cylinder_add}[op['kind']]()
         obj=bpy.context.object; obj.name=name; obj.location=op['position']; obj.scale=op['scale']
-    elif action in ['transform','material','bevel','subdivide','shade']:
-        obj=bpy.data.objects.get(name)
+    elif action=='transform':
+        obj=scene.objects.get(name)
+        if obj is None or obj.type not in {'MESH','EMPTY','ARMATURE'} or obj.library:
+            raise ValueError('Expected an editable mesh, imported asset root, or armature')
+        obj.location=op['position']; obj.rotation_euler=[math.radians(x) for x in op['rotation']]; obj.scale=op['scale']
+    elif action in ['material','surface-noise','shape-key','bevel','subdivide','shade']:
+        obj=scene.objects.get(name)
         if obj is None or obj.type!='MESH': raise ValueError('Expected existing mesh: '+name)
-        if action=='transform':
-            obj.location=op['position']; obj.rotation_euler=[math.radians(x) for x in op['rotation']]; obj.scale=op['scale']
+        if action=='shape-key':
+            keys=obj.data.shape_keys
+            key=keys.key_blocks.get(op['key']) if keys else None
+            if key is None or key==keys.reference_key or obj.data.users!=1 or not keys.use_relative or obj.library:
+                raise ValueError('Expected an editable, existing relative non-basis shape key')
+            if not key.slider_min<=op['value']<=key.slider_max:
+                raise ValueError('Shape value outside the asset range')
+            key.value=op['value']
+        elif action=='surface-noise':
+            if obj.data.users!=1 or obj.library: raise ValueError('Expected a unique editable mesh for material replacement')
+            mat=bpy.data.materials.new(name+'-noise-surface'); mat.use_nodes=True
+            nodes=mat.node_tree.nodes; links=mat.node_tree.links
+            bsdf=nodes.get('Principled BSDF')
+            coords=nodes.new('ShaderNodeTexCoord')
+            noise=nodes.new('ShaderNodeTexNoise')
+            noise.inputs['Scale'].default_value=op['scale']
+            noise.inputs['Detail'].default_value=op['detail']
+            links.new(coords.outputs['Generated'],noise.inputs['Vector'])
+            ramp=nodes.new('ShaderNodeValToRGB')
+            ramp.color_ramp.elements[0].color=(*op['low'],1)
+            ramp.color_ramp.elements[1].color=(*op['high'],1)
+            links.new(noise.outputs['Fac'],ramp.inputs[0])
+            links.new(ramp.outputs['Color'],bsdf.inputs['Base Color'])
+            bsdf.inputs['Roughness'].default_value=op['roughness']
+            bsdf.inputs['Metallic'].default_value=op['metallic']
+            if op['bump']>0:
+                bump=nodes.new('ShaderNodeBump')
+                bump.inputs['Strength'].default_value=op['bump']
+                links.new(noise.outputs['Fac'],bump.inputs['Height'])
+                links.new(bump.outputs['Normal'],bsdf.inputs['Normal'])
+            obj.data.materials.clear(); obj.data.materials.append(mat)
         elif action=='material':
             material=bpy.data.materials.new(name+'-surface'); material.use_nodes=True
             bsdf=material.node_tree.nodes.get('Principled BSDF'); bsdf.inputs['Base Color'].default_value=(*op['color'],1)
@@ -62,6 +96,25 @@ for op in plan['operations']:
         else:
             for polygon in obj.data.polygons:
                 polygon.use_smooth = op['mode'] == 'smooth'
+    elif action=='world':
+        world=bpy.data.worlds.new('WorkflowWorld'); world.use_nodes=True
+        bg=world.node_tree.nodes.get('Background')
+        bg.inputs['Color'].default_value=(*op['color'],1)
+        bg.inputs['Strength'].default_value=op['strength']
+        scene.world=world
+    elif action=='join-meshes':
+        target=bpy.data.objects.get(name)
+        parts=[bpy.data.objects.get(x) for x in op['sources']]
+        meshes=[target,*parts]
+        if any(o is None or o.type!='MESH' or o.name not in scene.objects or o.modifiers
+               or o.parent or o.children or o.data.users!=1 or o.data.shape_keys or o.library for o in meshes):
+            raise ValueError('Join requires editable standalone meshes without modifiers, children, or shape keys')
+        if sum(len(o.data.vertices) for o in meshes)>500000 or sum(len(o.data.loops) for o in meshes)>1500000:
+            raise ValueError('Joined mesh exceeds geometry budget')
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in meshes: o.select_set(True)
+        bpy.context.view_layer.objects.active=target
+        if bpy.ops.object.join() != {'FINISHED'}: raise ValueError('Join failed')
     elif action=='camera':
         obj=scene.camera
         if obj is None:
@@ -70,7 +123,7 @@ for op in plan['operations']:
         if direction.length<.001: raise ValueError('Camera equals target')
         obj.rotation_euler=direction.to_track_quat('-Z','Y').to_euler(); obj.data.lens=op['lens']
     elif action=='light':
-        data=bpy.data.lights.new(name,'AREA'); data.energy=op['energy']; data.shape='DISK'; data.size=op['size']
+        data=bpy.data.lights.new(name,'AREA'); data.energy=op['energy']; data.color=op['color']; data.shape='DISK'; data.size=op['size']
         obj=bpy.data.objects.new(name,data); scene.collection.objects.link(obj); obj.location=op['position']; obj.rotation_euler=(-obj.location).to_track_quat('-Z','Y').to_euler()
 if len(scene.objects)>256: raise ValueError('Project exceeds object budget')
 scene.render.engine='CYCLES'; scene.cycles.samples=16; scene.render.resolution_x=256; scene.render.resolution_y=256; scene.render.resolution_percentage=100
