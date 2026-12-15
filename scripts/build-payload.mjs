@@ -17,11 +17,17 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildManifest, checkPayload, PAYLOAD_FILE, PAYLOAD_PARTS, payloadFiles, payloadProblem } from '../lib/payload.mjs';
 
+import { checkStudioDependencies } from './check-studio-dependencies.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PAYLOAD_TAR = 'kingmaker-payload.tar';
 
 export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
-  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS } = {}) {
+  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS, requireStudioStack = false } = {}) {
+  if (requireStudioStack) {
+    const report = checkStudioDependencies(root);
+    if (!report.ok) throw new Error('Studio stack missing: ' + report.results.filter(r => !r.ok).map(r => r.id).join(', '));
+  }
   const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
   if (resolverInputs) {
     const lock = JSON.parse(readFileSync(join(ROOT, 'scripts/macos-resolver-payload-lock.json'), 'utf8'));
@@ -68,7 +74,7 @@ export function provePayload(tar) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--out');
-  const r = buildPayload(i > 0 ? { out: resolve(process.argv[i + 1]) } : {});
+  const r = buildPayload({ ...(i > 0 ? { out: resolve(process.argv[i + 1]) } : {}), requireStudioStack: process.argv.includes('--require-studio-stack') });
   console.log(`✓ ${r.tar}: Kingmaker ${r.version}, ${r.files} files (${PAYLOAD_PARTS.join(', ')}), sha256 ${r.sha256.slice(0, 16)}…; unpacked, checked and started.`);
   console.log(`  Builders: tar -xf ${PAYLOAD_TAR} -C <Kingmaker.app>/Contents/Resources   (then sign the app)`);
 }
