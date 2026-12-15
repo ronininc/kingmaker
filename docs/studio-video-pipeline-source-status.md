@@ -1,6 +1,6 @@
-# Studio mock video pipeline: source recovery status
+# Studio mock video pipeline
 
-**Not included in this release.** This note is a source-recovery pointer, not a runtime, an installer, or a release claim. Keep the video lane disabled until its source and proof are independently reviewed.
+The rebuilt workload in `studio/mock-video/` is included as opt-in Studio source. It does not contain the missing original code, install workflows or weights, or provide DGX proof. Mac previews are explicitly separate.
 
 The December 14 Studio Job Board order `mock-video-pipeline-owner-order-2026-12-14.md` points to the original build workspace export named `yordi-rendering-stack`. The reusable set it names is:
 

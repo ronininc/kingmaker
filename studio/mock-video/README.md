@@ -1,0 +1,12 @@
+# Studio mock-video workload (rebuild)
+Reconstructed from the pinned original Studio order in this directory; not the recovered Muse project. Does not start services, fetch weights or publish results.
+
+`pipeline.py` implements the serial queue, deterministic five-seed ladder, stage contracts, hash-bound independent watcher verdicts, and append-only attempt receipts. Use `--plan-only` with an exact approved job digest for a no-render plan. Real mode requires a pinned private toolchain manifest: `mode: approved_native`, `hardware: Studio+DGX Spark`, and `stages`. Each stage requires `render`, `watch`, and `workflow` objects with relative `path` and `sha256`. Model stages also require an exact model ID/name, verified induction status, and pinned `weight_manifest` and `license` objects. A job supplies job_id, lane, market (US), label (MOCK), prompt, caption, photo (relative), and photo_sha256. Drivers receive one request JSON path. The renderer writes a clip; an independent watcher writes a verdict with status, the clip's sha256, and named checks. The finish stage does not call a model.
+
+LTX draft, Wan hero, Hunyuan cinematic and deterministic finish are declared but no stage is installed or proven here. MiniMax H3 hero-max is blocked by the existing U.S. rights hold and has no fallback. The actual ComfyUI graphs, native stage drivers, independent QC, pinned induced weights, DGX endpoint, Open JEV/Kev seat binding, and a real final output are pending. This is not a production installer or deployment. No model, SSD or cloud run is part of this commit.
+
+The local finish driver is at `drivers/finish.py`. Its separately pinned workflow config must name absolute local `ffmpeg`, `ffprobe`, and `font` files and their matching `*_sha256` values. It produces a 9:16, 30 fps private preview with burned captions and normalized original audio. It rejects silent inputs rather than pretending the draft audio carried across. This does not implement RIFE interpolation; that part still needs the actual pinned native tool. Do not count the finish driver or a Studio-only Blender clip as Spark pipeline proof.
+
+## Mac-only previews
+
+Run `mac_preview.py blender` for PNG frames from a hash-pinned local Blender scene, or `mac_preview.py still-motion` for a silent vertical motion clip from an approved PNG/JPEG. Both require explicit local tool and input hashes and a fresh output under a private directory. The user must choose one; neither is a substitution for or a test of a DGX stage. The bundled workload remains inactive until explicitly invoked.
