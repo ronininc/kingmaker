@@ -13,7 +13,8 @@ export function checkStudioDependencies(root = ROOT) {
     ids.every(id => m.dependencies.filter(d => d.id === id).length === 1);
   if (m.schema !== 'kingmaker.studio-dependencies/1' || !complete) throw Error('invalid Studio dependency inventory');
   const results = m.dependencies.map(d => {
-    if (d.state !== 'admitted' || !d.provenance || !Array.isArray(d.files) || !d.files.length)
+    const admitted = d.state === 'admitted' && Boolean(d.provenance);
+    if (!Array.isArray(d.files) || !d.files.length)
       return {id:d.id, ok:false, reason:d.reason || 'Dependency not admitted'};
     for (const item of d.files) {
       const path = item?.file;
@@ -28,6 +29,7 @@ export function checkStudioDependencies(root = ROOT) {
           return {id:d.id, ok:false, reason:'Missing or changed pinned artifact'};
       } catch { return {id:d.id, ok:false, reason:'Missing or changed pinned artifact'}; }
     }
+    if (!admitted) return {id:d.id, ok:false, sourceFiles:d.files.length, reason:d.reason || 'Dependency not admitted'};
     return {id:d.id, ok:true, files:d.files.length};
   });
   return {ok:results.every(r=>r.ok), results};
