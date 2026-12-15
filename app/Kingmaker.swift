@@ -5471,8 +5471,15 @@ final class GhostApp: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
-    do { _ = try bundledNativeRuntimeProfile() }
-    catch { fputs("Invalid native runtime profile override; refusing startup\n", stderr); NSApp.terminate(nil); return }
+    let startupEnv = ProcessInfo.processInfo.environment
+    let noninteractiveUpdate = startupEnv["KINGMAKER_NONINTERACTIVE_UPDATE"] == "1"
+    do {
+      _ = try bundledNativeRuntimeProfile()
+      if noninteractiveUpdate, try nativeRuntimeProfile(startupEnv) == nil {
+        fputs("Noninteractive update requires an explicit runtime profile\n", stderr)
+        NSApp.terminate(nil); return
+      }
+    } catch { fputs("Invalid native runtime profile override; refusing startup\n", stderr); NSApp.terminate(nil); return }
     log("Native profile: " + stateDir.path)
     buildEditMenu()
     watchFnKey()
@@ -5492,7 +5499,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     }
     glow?.show(.booting)
     render()
-    if kingmakerWindowMode() == "window" && !headlessHostMode { bar.show() }
+    if !noninteractiveUpdate && kingmakerWindowMode() == "window" && !headlessHostMode { bar.show() }
     launch()
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
       self?.sendInteractionOwner()
@@ -6365,6 +6372,7 @@ app.delegate = delegate
 let kmHelperMode = ProcessInfo.processInfo.environment["SOL_GHOST_GLOW_ATTACH"] == "1"
   || ProcessInfo.processInfo.environment["SOL_GHOST_GLOW_DEMO"] == "1"
   || ProcessInfo.processInfo.environment["KINGMAKER_TOUR_DEMO"] != nil
+  || ProcessInfo.processInfo.environment["KINGMAKER_NONINTERACTIVE_UPDATE"] == "1"
 app.setActivationPolicy(kmHelperMode || kingmakerWindowMode() == "bar" ? .accessory : .regular)
 app.run()
 
