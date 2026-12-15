@@ -1,0 +1,48 @@
+{
+  "schema": "kingmaker.studio-dependencies/1",
+  "privateOnly": [
+    "Solomon governance",
+    "Solomon UI"
+  ],
+  "dependencies": [
+    {
+      "id": "open-jev",
+      "provenance": "existing Kingmaker source",
+      "state": "admitted",
+      "files": [
+        {
+          "file": "lib/open-jev.mjs",
+          "sha256": "ff4f0608399f9d976f1f383cdae47e6d36b4cdec6c9e11ead0a40580c6d72909"
+        },
+        {
+          "file": "lib/open-jev-docks.mjs",
+          "sha256": "2ba387ca72d36cabc50713141fabba0cd32705aafe5ecc84883f849de7f4089f"
+        },
+        {
+          "file": "lib/open-jev-mapped-inference.mjs",
+          "sha256": "5077985a54c458d8e289ac22ccecb3c5a1996c4537ca0ef611ea988861d3fa14"
+        }
+      ]
+    },
+    {
+      "id": "kev",
+      "state": "pending",
+      "reason": "Owned engine integration is not a shipped artifact"
+    },
+    {
+      "id": "hermes",
+      "state": "pending",
+      "reason": "Owned package and authenticated native binding are not pinned"
+    },
+    {
+      "id": "openbot",
+      "state": "pending",
+      "reason": "Current installed artifact lacks verified production redistribution rights"
+    },
+    {
+      "id": "solomon-iteration",
+      "state": "pending",
+      "reason": "Owned iteration package must be isolated from governance and UI"
+    }
+  ]
+}
