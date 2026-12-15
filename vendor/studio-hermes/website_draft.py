@@ -25,14 +25,33 @@ def main(path):
     from agent.subagents.toolsets import _resolve_child_toolsets
     request=json.loads((path/"request.json").read_text())
     model="qwen3:4b"
-    if (set(request)!={"scope","id","text","requestHash"} or request["scope"]!="website-draft-only"
+    if (set(request)!={"scope","id","orderId","approval","text","requestHash"} or request["scope"]!="website-draft-only"
         or not isinstance(request["id"],str) or not re.fullmatch(r"kmh_[0-9a-f]{40}",request["id"])
+        or not isinstance(request["orderId"],str) or not re.fullmatch(r"[A-Za-z0-9_-]{8,80}", request["orderId"])
         or not isinstance(request["text"],str) or not 1 <= len(request["text"]) <= 4000
         or request["requestHash"]!=hashlib.sha256(request["text"].encode()).hexdigest()):
         raise ValueError("invalid owner-issued website request")
     brief=request["text"]
-    agent=AIAgent(base_url="http://127.0.0.1:11434/v1",api_key="local-only-placeholder",
-        provider="custom",api_mode="chat_completions",model=model,enabled_toolsets=[],
+    import httpx
+    from openai import OpenAI
+    from providers import ProviderProfile, get_provider_profile, register_provider
+    endpoint="http://studio-witness.invalid/v1"
+    class StudioWebsiteProvider(ProviderProfile):
+        def create_client(self, **kwargs):
+            if str(kwargs.get("base_url","")).rstrip("/") != endpoint:
+                raise ValueError("unexpected Studio witness endpoint")
+            transport=httpx.HTTPTransport(uds=os.environ["STUDIO_PROVIDER_SOCKET"], retries=0)
+            return OpenAI(base_url=endpoint, api_key="local-only-placeholder", max_retries=0,
+                http_client=httpx.Client(transport=transport, trust_env=False, follow_redirects=False),
+                default_headers={"x-studio-job":request["id"],"x-studio-order":request["orderId"],
+                    "x-studio-approval":json.dumps(request["approval"],separators=(",",":"))}, timeout=29.0)
+    profile=StudioWebsiteProvider(name="studio-website", base_url=endpoint, supports_streaming=False,
+        supports_health_check=False, supports_model_listing=False, strict_client=True)
+    register_provider(profile)
+    if get_provider_profile(profile.name) is not profile:
+        raise RuntimeError("Studio witness provider registration failed")
+    agent=AIAgent(base_url=endpoint,api_key="local-only-placeholder",
+        provider=profile.name,api_mode="chat_completions",model=model,enabled_toolsets=[],
         max_iterations=1,max_tokens=2048,request_overrides={"extra_body":{"reasoning_effort":"none","think":False}},
         quiet_mode=True,skip_context_files=True,skip_memory=True,skip_background_review=True,
         run_budget_seconds=35,fallback_model=None,cwd=str(path/"work"),
