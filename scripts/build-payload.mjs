@@ -47,12 +47,22 @@ export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
   const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
   if (requireStudioStack) {
     addStudioControlSources(sources, root, controlInputs);
-    // Carry these exact, opt-in video tools without enrolling a video worker or shipping machine config.
-    for (const file of ['README.md','pipeline.py','drivers/finish.py','mac_preview.py']) {
-      const name = 'studio/mock-video/' + file;
-      const input = join(root, name);
-      if (!lstatSync(input).isFile()) throw Error('Studio video source missing: '+file);
-      sources.set(name, input);
+    // Carry only these owned Studio sources. This neither launches a worker nor
+    // installs Docker, accesses the board, or copies any machine configuration.
+    for (const [directory, files] of [
+      ['mock-video', ['README.md','pipeline.py','drivers/finish.py','mac_preview.py']],
+      ['agnostic-crm-container', [
+        '.dockerignore','Dockerfile','README.md','export-board-job.mjs','protocol.mjs',
+        'read-board-job.mjs','run-board-job.mjs','worker.mjs',
+      ]],
+    ]) {
+      for (const file of files) {
+        const name = 'studio/' + directory + '/' + file;
+        const input = join(root, name);
+        if (!lstatSync(input).isFile() || realpathSync(input) !== input)
+          throw Error('Studio package source missing or not a regular file: ' + name);
+        sources.set(name, input);
+      }
     }
   }
   if (resolverInputs) {
