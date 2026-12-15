@@ -21,6 +21,7 @@ records the command and the reason. No picture is claimed until one exists.
   "version": "1.0",
   "title": "Blender still render (scene script + job record)",
   "domain": "render",
+  "workflow": {"input":"render.scene-brief","output":"render.job-record","outcome":"prepare-still-render","capabilities":["blender"]},
   "inputs": {
     "subject": "Untitled",
     "outputName": "render",
