@@ -5,6 +5,7 @@
 # built by the engine build (it reads this checkout's app/bundle.json, app/ and lib/). People install it with
 # Kingmaker Installer (scripts/build-installer.sh), never with this.
 #   scripts/build-app.sh            → dist/Kingmaker.app
+#   scripts/build-app.sh --studio-release → package the complete Studio dependency set before signing
 #   scripts/build-app.sh --install  → also copies it to ~/Applications (replacing an old Sol Ghost.app there)
 set -eu
 here="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -36,6 +37,11 @@ if [ "$previous_inventory" != --initial ]; then
   previous_inventory="$inventory_snapshot"
 fi
 version="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$here/package.json" | head -1)"
+# A Studio release must build the complete payload before writing or signing an app.
+# Keep the ordinary developer build unchanged; a partial payload is not a Studio release.
+if [ "${1:-}" = "--studio-release" ]; then
+  node "$here/scripts/build-payload.mjs" --out "$payload" --require-studio-stack
+fi
 if [ -z "${KINGMAKER_APP_OUT:-}${KINGMAKER_PAYLOAD_OUT:-}" ]; then rm -rf "$app"; fi
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/sol-ghost"
 swiftc -O -o "$app/Contents/MacOS/Kingmaker" "$here/app/Kingmaker.swift" -framework AppKit -framework ApplicationServices -framework QuartzCore -framework ServiceManagement
@@ -48,7 +54,9 @@ cp -R "$here/app/Resources/." "$app/Contents/Resources/"
 # Kingmaker itself goes in as ONE file, never folder by folder (lib/payload.mjs): the payload holds the code, the CLI
 # Hub, the catalogs, the built-in skills and the licences with the list of every file, checked before it is handed on.
 # Never addons/: paid add-ons arrive signed, through Ronin Launcher.
-node "$here/scripts/build-payload.mjs" --out "$payload"
+if [ "${1:-}" != "--studio-release" ]; then
+  node "$here/scripts/build-payload.mjs" --out "$payload"
+fi
 rm -rf "$app/Contents/Resources/sol-ghost"
 tar -xf "$payload/kingmaker-payload.tar" -C "$app/Contents/Resources"
 sed -e "s/@VERSION@/$version/g" -e "s/@SOLOMON_BUILD@/borrowed (installed Kingmaker.app)/g" "$here/app/Info.plist" > "$app/Contents/Info.plist"
