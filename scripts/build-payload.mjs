@@ -11,7 +11,7 @@
 // unpacked `kingmaker version`: a payload that doesn't start is never handed on.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,15 +20,41 @@ import { buildManifest, checkPayload, PAYLOAD_FILE, PAYLOAD_PARTS, payloadFiles,
 import { checkStudioDependencies } from './check-studio-dependencies.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// Bind only the named first-party modules from the private Studio
+// Operations source checkout. Never walk that checkout or copy its state.
+function addStudioControlSources(sources, root, directory) {
+  if (!directory) throw Error('Studio control source inputs not staged (KINGMAKER_STUDIO_CONTROL_INPUTS)');
+  const dir = realpathSync(directory);
+  const lock = JSON.parse(readFileSync(join(root,'scripts/studio-control-source-lock.json'),'utf8'));
+  for (const [file, expected] of Object.entries(lock)) {
+    if (!/^studio\/control\/studio-[a-z-]+\.mjs$/.test(file) || !/^[a-f0-9]{64}$/.test(expected))
+      throw Error('Invalid Studio control source lock');
+    const input = join(dir,file);
+    if (!lstatSync(input).isFile() || realpathSync(input) !== input ||
+      createHash('sha256').update(readFileSync(input)).digest('hex') !== expected)
+      throw Error('Studio control source pin mismatch: '+file);
+    sources.set(file,input);
+  }
+}
 export const PAYLOAD_TAR = 'kingmaker-payload.tar';
 
 export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
-  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS, requireStudioStack = false } = {}) {
+  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS, controlInputs = process.env.KINGMAKER_STUDIO_CONTROL_INPUTS, requireStudioStack = false } = {}) {
   if (requireStudioStack) {
     const report = checkStudioDependencies(root);
     if (!report.ok) throw new Error('Studio stack missing: ' + report.results.filter(r => !r.ok).map(r => r.id).join(', '));
   }
   const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
+  if (requireStudioStack) {
+    addStudioControlSources(sources, root, controlInputs);
+    // Carry these exact, opt-in video tools without enrolling a video worker or shipping machine config.
+    for (const file of ['README.md','pipeline.py','drivers/finish.py','mac_preview.py']) {
+      const name = 'studio/mock-video/' + file;
+      const input = join(root, name);
+      if (!lstatSync(input).isFile()) throw Error('Studio video source missing: '+file);
+      sources.set(name, input);
+    }
+  }
   if (resolverInputs) {
     const lock = JSON.parse(readFileSync(join(ROOT, 'scripts/macos-resolver-payload-lock.json'), 'utf8'));
     for (const [file, expected] of Object.entries(lock)) {
