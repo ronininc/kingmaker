@@ -16,11 +16,7 @@ cmake -S "$source_dir" -B "$output_dir/cmake" -G Ninja \
   -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF -DBUILD_SHARED_LIBS=ON
 cmake --build "$output_dir/cmake" --target llama --parallel 2
 prefix="$(brew --prefix ggml)"
-raw_library="$output_dir/cmake/bin/libllama.0.4.1.dylib"
-release_library="$output_dir/libllama.0.dylib"
-cp "$raw_library" "$release_library"
-/usr/bin/install_name_tool -id '@rpath/libllama.0.dylib' "$release_library"
 c++ -std=c++17 -O2 -I"$source_dir/include" -I"$prefix/include" "$here/main.cpp" \
-  "$release_library" -L"$prefix/lib" -Wl,-rpath,@loader_path -Wl,-rpath,"$prefix/lib" \
-  -lggml -lggml-base -o "$output_dir/jev-tensor-slot"
-shasum -a 256 "$output_dir/jev-tensor-slot" "$release_library"
+  -L"$output_dir/cmake/bin" -L"$prefix/lib" -Wl,-rpath,"$output_dir/cmake/bin" \
+  -lllama -lggml -lggml-base -o "$output_dir/jev-tensor-slot"
+shasum -a 256 "$output_dir/jev-tensor-slot" "$output_dir/cmake/bin/libllama.0.4.1.dylib"

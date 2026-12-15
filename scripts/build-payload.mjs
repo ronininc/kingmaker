@@ -36,35 +36,10 @@ function addStudioControlSources(sources, root, directory) {
     sources.set(file,input);
   }
 }
-const STUDIO_TENSOR_PARTS = Object.freeze([
-  ['jev-tensor-slot', 'adapterSha256'],
-  ['libllama.0.dylib', 'libllamaSha256'],
-]);
-function addStudioTensorSources(sources, directory) {
-  if (!directory) throw Error('Studio tensor release inputs are not assembled (KINGMAKER_STUDIO_TENSOR_INPUTS)');
-  const dir = realpathSync(directory);
-  const exact = name => {
-    const path = join(dir, name);
-    if (!lstatSync(path).isFile() || realpathSync(path) !== path) throw Error('Unverified studio tensor input: ' + name);
-    return path;
-  };
-  const pinFile = exact('pins.json');
-  const pins = JSON.parse(readFileSync(pinFile, 'utf8'));
-  for (const [name, field] of STUDIO_TENSOR_PARTS) {
-    const input = exact(name);
-    const actual = createHash('sha256').update(readFileSync(input)).digest('hex');
-    if (pins[field] !== actual) throw Error('Signed Studio tensor hash mismatch: ' + name);
-    if (process.platform === 'darwin')
-      execFileSync('/usr/bin/codesign', ['--verify','--strict', input], { stdio: 'pipe' });
-    else throw Error('Studio tensor packaging requires the macOS build host');
-    sources.set('bin/jev-tensors/' + name, input);
-  }
-  sources.set('bin/jev-tensors/pins.json', pinFile);
-}
 export const PAYLOAD_TAR = 'kingmaker-payload.tar';
 
 export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
-  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS, tensorInputs = process.env.KINGMAKER_STUDIO_TENSOR_INPUTS, controlInputs = process.env.KINGMAKER_STUDIO_CONTROL_INPUTS, requireStudioStack = false } = {}) {
+  resolverInputs = process.env.KINGMAKER_RESOLVER_PAYLOAD_INPUTS, controlInputs = process.env.KINGMAKER_STUDIO_CONTROL_INPUTS, requireStudioStack = false } = {}) {
   if (requireStudioStack) {
     const report = checkStudioDependencies(root);
     if (!report.ok) throw new Error('Studio stack missing: ' + report.results.filter(r => !r.ok).map(r => r.id).join(', '));
@@ -72,7 +47,6 @@ export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
   const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
   if (requireStudioStack) {
     addStudioControlSources(sources, root, controlInputs);
-    addStudioTensorSources(sources, tensorInputs);
   }
   if (resolverInputs) {
     const lock = JSON.parse(readFileSync(join(ROOT, 'scripts/macos-resolver-payload-lock.json'), 'utf8'));

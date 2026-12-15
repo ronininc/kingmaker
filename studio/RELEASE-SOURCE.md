@@ -7,7 +7,7 @@ The installed Kingmaker/Launcher pair, private Studio ingress and board worker a
 | Studio control and secure device enrollment | `studio/control/` in the Studio Operations source checkout; `KINGMAKER_STUDIO_CONTROL_INPUTS` plus the checked-in hash lock include only the five named modules, not their fixtures |
 | Headscale ingress | `studio/headscale-ingress/` in the Studio Operations source checkout, built as the standalone Go ingress. Tenant profiles and keys remain outside both source trees. |
 | Render entry points | `scripts/render-conductor.mjs`, `scripts/render-node.mjs`, and `lib/render-carriage.mjs`; included in the app payload as explicit commands, not auto-started |
-| SSD-backed Open JEV | `native/jev-tensors/` and `lib/open-jev-working-set.mjs`; separately signed native parts and post-sign pins are explicit Studio build inputs, model weights and runtime checkpoints are not in source |
+| SSD-backed Open JEV | `native/jev-tensors/` and `lib/open-jev-working-set.mjs`; existing source is retained, but SSD adapter packaging and activation are deferred to a separate branch; not required for this release |
 | CRM-independent board worker | `studio/agnostic-crm-container/`; separately built OCI image and explicit host board-job runner with a durable private receipt; no CRM credential, live write capability, or tenant identity in the image |
 | Four-model video flow | See `docs/studio-video-pipeline-source-status.md`. Its original source is not yet recovered; the static website preview and Blender frame carriage do not replace it. |
 
