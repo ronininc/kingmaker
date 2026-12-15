@@ -210,6 +210,19 @@
         "basis": "Local tutorial replication method with a saved-scene verifier."
       },
       "title": "Smooth a Blender UV sphere"
+    },
+    {
+      "id": "sculta-blender-geometry",
+      "title": "Make a Sculta model and render it in Blender",
+      "domain": "creative",
+      "file": "sculta-blender-geometry.method.md",
+      "sha256": "618a6856fcbc2183c2cf6b4e39b96c1d3ef31a6810da8b9a19d76d1a7b0b4985",
+      "size": 1205,
+      "quality": {
+        "tier": "draft",
+        "score": 25,
+        "basis": "Typed same-job CLI and Blender handoff; live verification pending."
+      }
     }
   ],
   "qualityTiers": [
