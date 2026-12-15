@@ -40,6 +40,7 @@ HERE="$(cd "$(dirname "$0")" && pwd -P)"
 if [ -n "${KINGMAKER_PATH:-}" ]; then export PATH="$KINGMAKER_PATH"; else export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin${PATH:+:$PATH}"; fi
 
 GUARD_INSTALLED_UPDATE=0
+REMOTE_NO_PROMPT=0
 WAKE=""; TERMS=""; MANIFEST="$HERE/kingmaker-manifest.json"; SOURCE=""; BASE_URL=""; PREFIX=""; WITH_TOOLS=0; NO_LAUNCH=0; INSPECT=0
 # The pinned release-signing public key (build-installer.sh ships it beside engine.sh) and whether an unsigned release
 # is refused on first install and updates alike. --require-signed remains a compatible no-op.
@@ -48,6 +49,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --wake-word) WAKE="${2:-}"; shift 2 ;;
     --guard-installed-update) GUARD_INSTALLED_UPDATE=1; shift ;;
+    --remote-no-prompt) REMOTE_NO_PROMPT=1; shift ;;
     --manifest) MANIFEST="${2:-}"; shift 2 ;;
     --require-signed) REQUIRE_SIGNED=1; shift ;;
     --source) SOURCE="${2:-}"; shift 2 ;;
@@ -60,6 +62,15 @@ while [ $# -gt 0 ]; do
     *) echo "engine.sh: unknown argument $1" >&2; exit 2 ;;
   esac
 done
+
+# Remote updates may not install machine software, request privileges, or ask macOS to quit an app.
+# Authorization and signed-release validation remain the existing install guard's responsibility.
+if [ "$REMOTE_NO_PROMPT" = 1 ]; then
+  if [ "$GUARD_INSTALLED_UPDATE" != 1 ] || [ "$REQUIRE_SIGNED" != 1 ] || [ -n "$PREFIX" ] || [ "$WITH_TOOLS" = 1 ]; then
+    echo "Remote update requires the guarded signed installed-app path, without tool installation." >&2
+    exit 2
+  fi
+fi
 
 # ── output: one "@@km {json}" line per event (the installer reads these), plus a plain line for people ──────────────
 json_str() {
@@ -147,6 +158,14 @@ STAGE="$APPS/.kingmaker-install"
 DSTAGE="$DATA/.install-staging"
 KNOW_TARGET="$DATA/runtime/data/knowledge/sources"
 KNOW_STAGE="$DSTAGE/knowledge/sources"
+if [ "$REMOTE_NO_PROMPT" = 1 ]; then
+  [ -d "$TARGET_APP" ] && [ -w "$APPS" ] && [ -d "$DATA" ] && [ -w "$DATA" ] || {
+    echo "Remote update stopped: current account cannot replace the existing app and data without elevation." >&2
+    exit 2
+  }
+  TOOLS_LIVE=0
+  export KINGMAKER_NO_TAILSCALE=1
+fi
 OLLAMA_URL="${KINGMAKER_OLLAMA_URL:-http://127.0.0.1:11434}"
 GITHUB_API="${KINGMAKER_GITHUB_API:-https://api.github.com}"
 
@@ -882,8 +901,13 @@ if [ "$RELEASE_VERIFIED" = 1 ]; then
 fi
 # END installed-release receipt staging
 
+if [ "$REMOTE_NO_PROMPT" = 1 ] &&
+   pgrep -f 'Contents/MacOS/(Kingmaker|KingmakerEngine|Sol Ghost)( |$)' >/dev/null 2>&1; then
+  fail "Remote update stopped before replacement: authenticated Launcher must first complete the prompt-free shutdown and recovery handoff."
+fi
+
 # A running Kingmaker (or Sol Ghost) is asked to quit first: never in a dry run.
-if [ -z "$PREFIX" ] && pgrep -f 'Contents/MacOS/(Kingmaker|Sol Ghost)$' >/dev/null 2>&1; then
+if [ "$REMOTE_NO_PROMPT" = 0 ] && [ -z "$PREFIX" ] && pgrep -f 'Contents/MacOS/(Kingmaker|Sol Ghost)$' >/dev/null 2>&1; then
   note "Asking the running Kingmaker to quit."
   osascript -e 'tell application id "com.ronininc.solghost" to quit' >>"$LOG" 2>&1
   for _ in $(seq 1 40); do pgrep -f 'Contents/MacOS/(Kingmaker|Sol Ghost)$' >/dev/null 2>&1 || break; sleep 1; done
