@@ -5,6 +5,8 @@
      com.ronininc.solghost on purpose. The build must also retain its certificate-based designated requirement:
      macOS keys privacy grants to that requirement, not to the bundle id alone. -->
 <plist version="1.0"><dict>
+  <key>KingmakerNoninteractiveUpdateProtocol</key>
+  <integer>1</integer>
   <key>CFBundleName</key><string>Kingmaker</string>
   <key>CFBundleDisplayName</key><string>Kingmaker</string>
   <key>CFBundleIdentifier</key><string>com.ronininc.solghost</string>
