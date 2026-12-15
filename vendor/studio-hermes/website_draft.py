@@ -31,7 +31,7 @@ def main(path):
         or request["requestHash"]!=hashlib.sha256(request["text"].encode()).hexdigest()):
         raise ValueError("invalid owner-issued website request")
     brief=request["text"]
-    agent=AIAgent(base_url="http://127.0.0.1:11516/v1",api_key="local-only-placeholder",
+    agent=AIAgent(base_url="http://127.0.0.1:11434/v1",api_key="local-only-placeholder",
         provider="custom",api_mode="chat_completions",model=model,enabled_toolsets=[],
         max_iterations=1,max_tokens=2048,request_overrides={"extra_body":{"reasoning_effort":"none","think":False}},
         quiet_mode=True,skip_context_files=True,skip_memory=True,skip_background_review=True,
