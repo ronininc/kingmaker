@@ -1,0 +1,29 @@
+{
+  "schema": "kingmaker.sculta-intake/1",
+  "id": "sculta",
+  "source": {
+    "url": "https://github.com/wrong-nebula/sculta",
+    "tag": "v0.4.7",
+    "commit": "72f85d57e766fcaab7cf7d23e638c77cd653566a",
+    "license": "GPL-3.0-or-later"
+  },
+  "optionalDistribution": {
+    "package": "sculta-3d@0.4.7",
+    "integrity": "sha512-oeWFnEh7Hopje/6h5GTnkAQCjExSiFHFs/9YKz3mlsMg93T00QEtr/w9lucLIJvlmY+zWeDGt5iK+vtElJ0lOg==",
+    "bundled": false
+  },
+  "cli": {
+    "registryName": "sculta",
+    "approval": "existing selected-tool approval",
+    "argv": ["eval", "--strict", "--unit", "m", "--out", "part.glb", "part.sculta"],
+    "method": "sculta-blender-geometry"
+  },
+  "mcp": {
+    "transport": "stdio",
+    "binary": "sculta-mcp",
+    "expectedTools": ["eval", "inspect", "tx", "export"],
+    "registration": "pending REA intake, exact runtime pin and actual MCP tool schemas",
+    "autoInstall": false
+  },
+  "render": "Blender receives the same-job, digest-verified GLB; no upstream binary is bundled"
+}
