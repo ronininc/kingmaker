@@ -12,6 +12,8 @@
 // the job done; prints its summary JSON on exit. --corrupt-on-claim is a
 // proof hook: on that claim the node tampers with the chunk's first frame
 // AFTER issuing it, so the served bytes fail their own issued hash.
+import { fileURLToPath } from 'node:url';
+import { installedLayout } from '../lib/payload.mjs';
 import { runRenderWorker } from '../lib/render-carriage.mjs';
 
 function arg(name, fallback = null) {
@@ -23,6 +25,11 @@ const nodeId = arg('node-id');
 const conductorUrl = arg('conductor');
 const blenderBin = arg('blender');
 const workDir = arg('work-dir');
+const installed = installedLayout(fileURLToPath(new URL('..', import.meta.url)));
+if (installed && process.argv.includes('--corrupt-on-claim')) {
+  console.error('Render fault injection is only available from a source checkout.');
+  process.exit(2);
+}
 if (!nodeId || !conductorUrl || !blenderBin || !workDir) {
   console.error('usage: render-node.mjs --node-id <id> --conductor <url> --blender <path> --work-dir <dir> [--mesh-token <t>] [--corrupt-on-claim <n>]');
   process.exit(2);
