@@ -62,6 +62,25 @@ for op in plan['operations']:
         else:
             for polygon in obj.data.polygons:
                 polygon.use_smooth = op['mode'] == 'smooth'
+    elif action=='world':
+        world=bpy.data.worlds.new('WorkflowWorld'); world.use_nodes=True
+        bg=world.node_tree.nodes.get('Background')
+        bg.inputs['Color'].default_value=(*op['color'],1)
+        bg.inputs['Strength'].default_value=op['strength']
+        scene.world=world
+    elif action=='join-meshes':
+        target=bpy.data.objects.get(name)
+        parts=[bpy.data.objects.get(x) for x in op['sources']]
+        meshes=[target,*parts]
+        if any(o is None or o.type!='MESH' or o.name not in scene.objects or o.modifiers
+               or o.parent or o.children or o.data.users!=1 or o.data.shape_keys or o.library for o in meshes):
+            raise ValueError('Join requires editable standalone meshes without modifiers, children, or shape keys')
+        if sum(len(o.data.vertices) for o in meshes)>500000 or sum(len(o.data.loops) for o in meshes)>1500000:
+            raise ValueError('Joined mesh exceeds geometry budget')
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in meshes: o.select_set(True)
+        bpy.context.view_layer.objects.active=target
+        if bpy.ops.object.join() != {'FINISHED'}: raise ValueError('Join failed')
     elif action=='camera':
         obj=scene.camera
         if obj is None:
@@ -70,7 +89,7 @@ for op in plan['operations']:
         if direction.length<.001: raise ValueError('Camera equals target')
         obj.rotation_euler=direction.to_track_quat('-Z','Y').to_euler(); obj.data.lens=op['lens']
     elif action=='light':
-        data=bpy.data.lights.new(name,'AREA'); data.energy=op['energy']; data.shape='DISK'; data.size=op['size']
+        data=bpy.data.lights.new(name,'AREA'); data.energy=op['energy']; data.color=op['color']; data.shape='DISK'; data.size=op['size']
         obj=bpy.data.objects.new(name,data); scene.collection.objects.link(obj); obj.location=op['position']; obj.rotation_euler=(-obj.location).to_track_quat('-Z','Y').to_euler()
 if len(scene.objects)>256: raise ValueError('Project exceeds object budget')
 scene.render.engine='CYCLES'; scene.cycles.samples=16; scene.render.resolution_x=256; scene.render.resolution_y=256; scene.render.resolution_percentage=100
