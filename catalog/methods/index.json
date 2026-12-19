@@ -132,13 +132,13 @@
         "tier": "draft"
       },
       "title": "Blender still render (scene script + job record)",
-      "sha256": "3a27f437cc6000099a4c68983650d4a9fa059b1d4864adf65c41bdb63e77872d",
-      "size": 6446,
+      "sha256": "82e76d1a7c922f285b122d5800fff37f1b79518ca4eac65574f01a13558720c6",
+      "size": 6581,
       "declaration": {
         "schema": "ronin.skill-declaration/1",
         "id": "blender-still-render",
         "version": "1.0",
-        "sha256": "3a27f437cc6000099a4c68983650d4a9fa059b1d4864adf65c41bdb63e77872d",
+        "sha256": "82e76d1a7c922f285b122d5800fff37f1b79518ca4eac65574f01a13558720c6",
         "sourceRepo": "ronininc/kingmaker",
         "sourceCommit": "b44cea4132ba4a569b724969152134bf80cee470",
         "license": "PolyForm-Noncommercial-1.0.0",
@@ -210,6 +210,19 @@
         "basis": "Local tutorial replication method with a saved-scene verifier."
       },
       "title": "Smooth a Blender UV sphere"
+    },
+    {
+      "id": "sculta-blender-geometry",
+      "title": "Make a Sculta model and render it in Blender",
+      "domain": "creative",
+      "file": "sculta-blender-geometry.method.md",
+      "sha256": "c2706e03be819270ea03c404d3e1f3f7a8c196c47bb0f9e1bf3c2ede0c727bff",
+      "size": 1357,
+      "quality": {
+        "tier": "draft",
+        "score": 25,
+        "basis": "Typed same-job CLI and Blender handoff; live verification pending."
+      }
     }
   ],
   "qualityTiers": [

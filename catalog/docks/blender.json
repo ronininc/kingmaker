@@ -4,7 +4,7 @@
   "identity": "org.blenderfoundation.blender",
   "endpoint": {
     "type": "cli",
-    "bundle": "/Volumes/Blender/Blender.app",
+    "bundle": "/Applications/Blender.app",
     "executable": "Contents/MacOS/Blender"
   },
   "scope": { "input": "one owner-selected .blend scene", "output": "one PNG or one verified Blender scene in the isolated artifact directory" },
