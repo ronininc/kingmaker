@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280" role="img" aria-label="Kingmaker architecture: Local App, Governed Execution, Approval Gates">
+  <rect width="720" height="280" rx="18" fill="#0b0b0d"/>
+  <text x="360" y="36" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2">HOW KINGMAKER WORKS</text>
+  <rect x="36" y="78" width="180" height="124" rx="14" fill="#141418" stroke="#c8c8d0" stroke-width="1.4"/>
+  <text x="126" y="128" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700">Local App</text>
+  <text x="126" y="154" text-anchor="middle" fill="#a0a0a8" font-family="Helvetica, Arial, sans-serif" font-size="12">Your Mac window</text>
+  <text x="126" y="174" text-anchor="middle" fill="#a0a0a8" font-family="Helvetica, Arial, sans-serif" font-size="12">Voice, typed turns</text>
+  <rect x="270" y="78" width="180" height="124" rx="14" fill="#141418" stroke="#c8c8d0" stroke-width="1.4"/>
+  <text x="360" y="128" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700">Governed Execution</text>
+  <text x="360" y="154" text-anchor="middle" fill="#a0a0a8" font-family="Helvetica, Arial, sans-serif" font-size="12">Seeker routes work</text>
+  <text x="360" y="174" text-anchor="middle" fill="#a0a0a8" font-family="Helvetica, Arial, sans-serif" font-size="12">Local models first</text>
+  <rect x="504" y="78" width="180" height="124" rx="14" fill="#141418" stroke="#c8c8d0" stroke-width="1.4"/>
+  <text x="594" y="128" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700">Approval Gates</text>
+  <text x="594" y="154" text-anchor="middle" fill="#a0a0a8" font-family="Helvetica, Arial, sans-serif" font-size="12">Send, spend, install</text>
+  <text x="594" y="174" text-anchor="middle" fill="#a0a0a8" font-family="Helvetica, Arial, sans-serif" font-size="12">Wait for your word</text>
+  <path d="M216 140 H270" stroke="#d7d7db" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M450 140 H504" stroke="#d7d7db" stroke-width="1.6"/>
+  <polygon points="270,140 260,135 260,145" fill="#d7d7db"/>
+  <polygon points="504,140 494,135 494,145" fill="#d7d7db"/>
+  <text x="360" y="246" text-anchor="middle" fill="#8a8a92" font-family="Helvetica, Arial, sans-serif" font-size="12">Nothing leaves this Mac unless you approve it.</text>
+</svg>
