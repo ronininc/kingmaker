@@ -12,7 +12,7 @@
       "files": [
         {
           "file": "lib/open-jev.mjs",
-          "sha256": "ff4f0608399f9d976f1f383cdae47e6d36b4cdec6c9e11ead0a40580c6d72909"
+          "sha256": "5b9b54980e23d77fb9f12b92501bfc45b9e520808efdecea21fd54b44715b0b1"
         },
         {
           "file": "lib/open-jev-docks.mjs",
@@ -27,22 +27,92 @@
     {
       "id": "kev",
       "state": "pending",
-      "reason": "Owned engine integration is not a shipped artifact"
+      "reason": "Owned worker source and local MLX inputs staged separately; release-specific owner key and pinned private runtime still need to be bound.",
+      "files": [
+        {
+          "file": "lib/studio-components/website-kev-advisory.mjs",
+          "sha256": "9f7d3c808142ce7a52931f77f0bff09e8589cc52e39557fcc82772caab7cfa4e"
+        },
+        {
+          "file": "lib/studio-components/signed-checkpoint.mjs",
+          "sha256": "fccf170ff0a428360b3bae7e0a4fd88715e0a3fac441f6e5ce030b894c77c3bb"
+        },
+        {
+          "file": "lib/studio-website-serial.mjs",
+          "sha256": "4624d9131a0d6cb27878d84998c163c8f3cf9468ebfc430a47fbff8403aa82fb"
+        }
+      ]
     },
     {
       "id": "hermes",
       "state": "pending",
-      "reason": "Owned package and authenticated native binding are not pinned"
+      "reason": "Existing installed app and owned Studio integration are pinned. The install has not been bound to an owner-established website authority.",
+      "files": [
+        {
+          "file": "vendor/studio-hermes/website_draft.py",
+          "sha256": "f709b860a0a8d99aa47f0ba5737795f88a6208d08ec35d9eb20e6f1266ea4172"
+        },
+        {
+          "file": "lib/studio-hermes-local-transport.mjs",
+          "sha256": "a6d527da09b02deac22d1939065fbf3e67181c6c9159aab52f5287c1e23c2492"
+        },
+        {
+          "file": "lib/studio-native-provider-witness.mjs",
+          "sha256": "483af4d675fa8706c13308555c680b2842c9b0882e84cca4fcde9f2d038c4538"
+        },
+        {
+          "file": "lib/studio-native-evidence-signer.mjs",
+          "sha256": "7f114ac44cd31c2fb206afd0a9d407a18fc8b7596706ec40b70eca40daba747e"
+        },
+        {
+          "file": "lib/studio-website-lifecycle.mjs",
+          "sha256": "1507d1a4450c09be7c4c22fb4bfcc08990c0289eb5b781844f7db09b2bd9e879"
+        }
+      ],
+      "installedApplication": {
+        "bundleIdentifier": "com.nousresearch.hermes-bundled",
+        "teamIdentifier": "763K57MW7Z",
+        "cdhash": "e7dcd05a62c324750c8c50fab07bbe221e907212"
+      }
     },
     {
       "id": "openbot",
       "state": "pending",
-      "reason": "Current installed artifact lacks verified production redistribution rights"
+      "reason": "Existing installed app and owned adapter are identified. The native Hands of Horus review bridge still requires binding; this does not copy or redistribute the installed app.",
+      "files": [
+        {
+          "file": "lib/studio-openbot-website-review.mjs",
+          "sha256": "767f71e455e53b1471d9c2091b8de240f72495caa8a125cd7deb8388ac9fb0c2"
+        },
+        {
+          "file": "lib/twin-routing.mjs",
+          "sha256": "bbb00d3168bc50ff3a85262fc9864bab2d29badb3675fbe8dac5f3ff89914eaa"
+        }
+      ],
+      "installedApplication": {
+        "bundleIdentifier": "app.openbot.desktop",
+        "teamIdentifier": "ZTRDTUL87R",
+        "cdhash": "bd71e450ea736a8ea85b2f780172e9feecd60e32"
+      }
     },
     {
       "id": "solomon-iteration",
       "state": "pending",
-      "reason": "Owned iteration package must be isolated from governance and UI"
+      "reason": "Kingmaker's owned local method iteration is included; an exact standalone Solomon iteration artifact separate from governance and UI is not pinned.",
+      "files": [
+        {
+          "file": "lib/method-iteration.mjs",
+          "sha256": "0c67bf2849148d5b7418c31b28aa487d7e9c9624eac3dd8c5c9d9fe62372d103"
+        },
+        {
+          "file": "lib/method-cli.mjs",
+          "sha256": "8d6e6434b8f9cbfd032a263ae9b1b10ecaf7eedb1199ef0bbf0705784db825da"
+        },
+        {
+          "file": "lib/method-request.mjs",
+          "sha256": "46584ffe025f47fa3a64ed4dfbf427764d2517cdf6a90d1ace9a8c276e871083"
+        }
+      ]
     }
   ]
 }
