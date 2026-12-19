@@ -638,6 +638,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let gear = NSButton()
   /// The first-run tour while it shows (lib/first-run.mjs, @@ghost tour).
   private var tourCtl: TourController?
+  /// Email → code → password onboarding (lib/onboarding-server.mjs, @@ghost onboarding).
+  private var onboardingOverlay: OnboardingOverlay?
   // THE SETUP SCREEN (FlowView): over the conversation while a key or connector is being set up.
   private let flowScroll = NSScrollView(), flowView = FlowView(), flowClose = NSButton()
   private var flowData: [String: Any]?
@@ -4730,6 +4732,37 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
     log.frame.size.width = scroll.contentSize.width
     positionShareCard()
+    if let overlay = onboardingOverlay, !overlay.isHidden {
+      overlay.frame = backdrop.bounds
+      backdrop.addSubview(overlay, positioned: .above, relativeTo: nil)
+    }
+  }
+
+  /// @@ghost onboarding: cover the window until the owner has verified email and set a password.
+  func applyOnboarding(_ info: [String: Any]) {
+    let needed = (info["needed"] as? Bool) ?? false
+    if !needed {
+      onboardingOverlay?.removeFromSuperview()
+      onboardingOverlay = nil
+      return
+    }
+    if !panel.isVisible { show() }
+    let overlay = onboardingOverlay ?? OnboardingOverlay()
+    overlay.baseURL = (info["url"] as? String).flatMap { URL(string: $0) }.flatMap { url in
+      var c = URLComponents(url: url, resolvingAgainstBaseURL: false)
+      c?.path = ""
+      c?.query = nil
+      return c?.url
+    }
+    overlay.onFinished = { [weak self] in
+      self?.onboardingOverlay?.removeFromSuperview()
+      self?.onboardingOverlay = nil
+      self?.onCommand("onboarding-done")
+    }
+    overlay.frame = backdrop.bounds
+    if overlay.superview == nil { backdrop.addSubview(overlay, positioned: .above, relativeTo: nil) }
+    onboardingOverlay = overlay
+    overlay.refresh()
   }
 }
 
@@ -4737,6 +4770,185 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
 
 /// One look of the outline: how much of the edge strip it fills, how bright, how fast the colours turn, and
 /// whether it breathes (pulse > 0 = seconds per breath).
+// ── OWNER ONBOARDING (lib/onboarding-server.mjs: @@ghost onboarding) ───────────────────────────────────────────────
+// Apple-minimal dark/silver: enter email → 6-digit code → set password → welcome. Talks only to the loopback
+// onboarding server. Errors stay on the card; the raw code is never shown here.
+
+final class OnboardingOverlay: NSView {
+  var baseURL: URL?
+  var onFinished: () -> Void = {}
+  private var step = "email"
+  private var email = ""
+  private var setupToken = ""
+  private let card = NSView()
+  private let brand = NSTextField(labelWithString: "KINGMAKER")
+  private let title = NSTextField(labelWithString: "")
+  private let body = NSTextField(wrappingLabelWithString: "")
+  private let field = NSTextField()
+  private let secret = NSSecureTextField()
+  private let confirm = NSSecureTextField()
+  private let primary = NSButton(title: "Continue", target: nil, action: nil)
+  private let secondary = NSButton(title: "Resend code", target: nil, action: nil)
+  private let status = NSTextField(wrappingLabelWithString: "")
+  private var busy = false
+
+  override init(frame frameRect: NSRect) {
+    super.init(frame: frameRect)
+    wantsLayer = true
+    layer?.backgroundColor = NSColor.black.withAlphaComponent(0.72).cgColor
+    card.wantsLayer = true
+    card.layer?.cornerRadius = 22
+    card.layer?.backgroundColor = NSColor(srgbRed: 0.07, green: 0.07, blue: 0.08, alpha: 0.98).cgColor
+    card.layer?.borderWidth = 1
+    card.layer?.borderColor = NSColor.white.withAlphaComponent(0.12).cgColor
+    addSubview(card)
+    brand.font = .systemFont(ofSize: 11, weight: .bold)
+    brand.textColor = NSColor.white.withAlphaComponent(0.72)
+    title.font = .systemFont(ofSize: 24, weight: .semibold)
+    title.textColor = .white
+    body.font = .systemFont(ofSize: 13)
+    body.textColor = NSColor.white.withAlphaComponent(0.62)
+    for f in [field, secret, confirm] as [NSTextField] {
+      f.font = .systemFont(ofSize: 15)
+      f.isBordered = true
+      f.bezelStyle = .roundedBezel
+      f.focusRingType = .none
+    }
+    primary.bezelStyle = .rounded
+    primary.target = self
+    primary.action = #selector(primaryTapped)
+    secondary.bezelStyle = .rounded
+    secondary.target = self
+    secondary.action = #selector(resendTapped)
+    status.font = .systemFont(ofSize: 12)
+    status.textColor = NSColor.white.withAlphaComponent(0.7)
+    for v in [brand, title, body, field, secret, confirm, primary, secondary, status] as [NSView] { card.addSubview(v) }
+  }
+  required init?(coder: NSCoder) { nil }
+  override var isFlipped: Bool { true }
+  override func layout() {
+    super.layout()
+    let w: CGFloat = min(420, bounds.width - 48)
+    let h: CGFloat = 360
+    card.frame = NSRect(x: (bounds.width - w) / 2, y: max(24, (bounds.height - h) / 2), width: w, height: h)
+    brand.frame = NSRect(x: 24, y: 22, width: w - 48, height: 16)
+    title.frame = NSRect(x: 24, y: 48, width: w - 48, height: 32)
+    body.frame = NSRect(x: 24, y: 86, width: w - 48, height: 52)
+    field.frame = NSRect(x: 24, y: 150, width: w - 48, height: 32)
+    secret.frame = NSRect(x: 24, y: step == "login" ? 192 : 150, width: w - 48, height: 32)
+    confirm.frame = NSRect(x: 24, y: 192, width: w - 48, height: 32)
+    secondary.frame = NSRect(x: 24, y: 250, width: 130, height: 32)
+    primary.frame = NSRect(x: w - 24 - 150, y: 250, width: 150, height: 32)
+    status.frame = NSRect(x: 24, y: 296, width: w - 48, height: 40)
+  }
+  override func hitTest(_ point: NSPoint) -> NSView? { bounds.contains(convert(point, from: superview)) ? super.hitTest(point) : nil }
+
+  func refresh() {
+    call("GET", "/api/onboarding/status", nil) { [weak self] json in
+      guard let self else { return }
+      if (json["authenticated"] as? Bool) == true && (json["complete"] as? Bool) == true { self.show("welcome"); return }
+      if (json["complete"] as? Bool) == true { self.email = (json["email"] as? String) ?? ""; self.show("login"); return }
+      let s = (json["step"] as? String) ?? "email"
+      if s == "password" { self.show("password") }
+      else if s == "code" { self.email = (json["email"] as? String) ?? self.email; self.show("code") }
+      else { self.show("email") }
+    }
+  }
+
+  private func show(_ next: String) {
+    step = next
+    field.isHidden = true; secret.isHidden = true; confirm.isHidden = true; secondary.isHidden = true
+    field.stringValue = ""; secret.stringValue = ""; confirm.stringValue = ""
+    status.stringValue = ""
+    switch next {
+    case "code":
+      title.stringValue = "Enter the 6-digit code"
+      body.stringValue = "Check your email for the verification code. It expires in 10 minutes."
+      field.placeholderString = "000000"; field.isHidden = false
+      secondary.isHidden = false; primary.title = "Verify"
+    case "password":
+      title.stringValue = "Set app password"
+      body.stringValue = "Choose a password of at least 12 characters."
+      secret.placeholderString = "Password"; secret.isHidden = false
+      confirm.placeholderString = "Confirm password"; confirm.isHidden = false
+      primary.title = "Save password"
+    case "login":
+      title.stringValue = "Unlock Kingmaker"
+      body.stringValue = "Enter the owner email and password for this Mac."
+      field.stringValue = email; field.placeholderString = "Email"; field.isHidden = false
+      secret.placeholderString = "Password"; secret.isHidden = false
+      primary.title = "Sign in"
+    case "welcome":
+      title.stringValue = "Welcome"
+      body.stringValue = "Your password is set and your account is active. You’re signed in."
+      primary.title = "Continue"
+    default:
+      title.stringValue = "Enter your email"
+      body.stringValue = "We’ll send a 6-digit verification code to confirm this Mac’s owner account."
+      field.placeholderString = "you@example.com"; field.isHidden = false
+      primary.title = "Send code"
+    }
+    needsLayout = true
+  }
+
+  @objc private func primaryTapped() {
+    guard !busy else { return }
+    switch step {
+    case "email":
+      email = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+      post("/api/onboarding/request-code", ["email": email]) { [weak self] json in
+        if (json["ok"] as? Bool) == true { self?.show("code"); self?.status.stringValue = (json["message"] as? String) ?? "Code sent." }
+        else { self?.fail(json) }
+      }
+    case "code":
+      post("/api/onboarding/verify-code", ["email": email, "code": field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)]) { [weak self] json in
+        if (json["ok"] as? Bool) == true { self?.setupToken = (json["setupToken"] as? String) ?? ""; self?.show("password") }
+        else { self?.fail(json) }
+      }
+    case "password":
+      if secret.stringValue != confirm.stringValue { status.stringValue = "The passwords do not match."; return }
+      post("/api/onboarding/set-password", ["setupToken": setupToken, "password": secret.stringValue]) { [weak self] json in
+        if (json["ok"] as? Bool) == true { self?.show("welcome") } else { self?.fail(json) }
+      }
+    case "login":
+      post("/api/onboarding/login", ["email": field.stringValue, "password": secret.stringValue]) { [weak self] json in
+        if (json["ok"] as? Bool) == true { self?.show("welcome") } else { self?.fail(json) }
+      }
+    default:
+      onFinished()
+    }
+  }
+
+  @objc private func resendTapped() {
+    post("/api/onboarding/request-code", ["email": email]) { [weak self] json in
+      if (json["ok"] as? Bool) == true { self?.status.stringValue = "A new code is on its way." }
+      else { self?.fail(json) }
+    }
+  }
+
+  private func fail(_ json: [String: Any]) {
+    status.stringValue = (json["message"] as? String) ?? (json["error"] as? String) ?? "Something went wrong."
+    status.textColor = NSColor.systemRed
+  }
+
+  private func post(_ path: String, _ body: [String: Any], done: @escaping ([String: Any]) -> Void) {
+    call("POST", path, body, done)
+  }
+
+  private func call(_ method: String, _ path: String, _ body: [String: Any]?, _ done: @escaping ([String: Any]) -> Void) {
+    guard let base = baseURL, let url = URL(string: path, relativeTo: base) else { status.stringValue = "Onboarding is not available yet."; return }
+    busy = true
+    var req = URLRequest(url: url)
+    req.httpMethod = method
+    req.setValue("application/json", forHTTPHeaderField: "content-type")
+    if let body { req.httpBody = try? JSONSerialization.data(withJSONObject: body) }
+    URLSession.shared.dataTask(with: req) { [weak self] data, _, _ in
+      let json = (data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) ?? ["ok": false, "message": "Could not reach onboarding."]
+      DispatchQueue.main.async { self?.busy = false; self?.status.textColor = NSColor.white.withAlphaComponent(0.7); done(json) }
+    }.resume()
+  }
+}
+
 // ── THE FIRST-RUN TOUR (lib/first-run.mjs: @@ghost tour) ─────────────────────────────────────────────────────────────
 // The bar with everything dimmed but one control, lit with a ring in the bar's accent, and a card beside the bar: what
 // it's for, in one or two sentences, and Next or Skip. The lit control still works (the dim lets clicks through only
@@ -5871,6 +6083,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if let list = obj["fleetSkills"] as? [[String: Any]] { bar.setFleetSkills(list, problem: obj["fleetSkillsProblem"] as? String, result: obj["fleetSkillResult"] as? [String: Any]) }
         if let screen = obj["screen"] as? [String: Any] { bar.showScreen(screen) }
         if let tour = obj["tour"] as? [String: Any] { bar.startTour(tour) }
+        if let onboarding = obj["onboarding"] as? [String: Any] { bar.applyOnboarding(onboarding) }
         if let m = obj["muted"] as? Bool { bar.setMuted(m) }
         if let p = obj["power"] as? String { bar.setPower(p == "on") }
         if obj.keys.contains("keyRequest") { bar.keyRequested(obj["keyRequest"] as? [String: Any], result: obj["keyResult"] as? [String: Any]) }
@@ -5891,7 +6104,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
           if !appliedPrefs, s != "starting" {
             appliedPrefs = true
             if bar.wantsOff { toCli("power off") } else if bar.muted { toCli("voice-out off") }
-            toCli("tour-check")   // the first-run tour, if this Mac hasn't seen it (lib/first-run.mjs)
+            toCli("onboarding-check")   // email/password onboarding, then the first-run tour
           }
           if pendingTour { pendingTour = false; toCli("tour-start") }
           transition(to: s)

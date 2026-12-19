@@ -29,4 +29,8 @@
   <key>NSMicrophoneUsageDescription</key><string>Kingmaker listens for its wake word and, once awake, for your commands. While it is asleep the microphone is off and nothing it hears is sent anywhere.</string>
   <key>NSContactsUsageDescription</key><string>Kingmaker finds the person you ask it to message (their number) in your Contacts. Nothing is sent anywhere until you press Send.</string>
   <key>NSAppleEventsUsageDescription</key><string>Kingmaker opens and controls apps you ask it to, through its engine’s governance.</string>
+  <!-- The app window talks to the loopback onboarding server (email code, password, session). -->
+  <key>NSAppTransportSecurity</key><dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+  </dict>
 </dict></plist>

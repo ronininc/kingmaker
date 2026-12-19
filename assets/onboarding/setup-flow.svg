@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220" role="img" aria-label="Kingmaker onboarding setup flow">
+  <rect width="720" height="220" rx="18" fill="#0b0b0d"/>
+  <text x="360" y="34" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2">SETUP FLOW</text>
+  <circle cx="90" cy="112" r="28" fill="#1c1c22" stroke="#d7d7db"/>
+  <text x="90" y="118" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700">1</text>
+  <text x="90" y="164" text-anchor="middle" fill="#c8c8d0" font-family="Helvetica, Arial, sans-serif" font-size="12">Enter email</text>
+  <circle cx="270" cy="112" r="28" fill="#1c1c22" stroke="#d7d7db"/>
+  <text x="270" y="118" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700">2</text>
+  <text x="270" y="164" text-anchor="middle" fill="#c8c8d0" font-family="Helvetica, Arial, sans-serif" font-size="12">6-digit code</text>
+  <circle cx="450" cy="112" r="28" fill="#1c1c22" stroke="#d7d7db"/>
+  <text x="450" y="118" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700">3</text>
+  <text x="450" y="164" text-anchor="middle" fill="#c8c8d0" font-family="Helvetica, Arial, sans-serif" font-size="12">Set password</text>
+  <circle cx="630" cy="112" r="28" fill="#1c1c22" stroke="#d7d7db"/>
+  <text x="630" y="118" text-anchor="middle" fill="#f2f2f4" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700">4</text>
+  <text x="630" y="164" text-anchor="middle" fill="#c8c8d0" font-family="Helvetica, Arial, sans-serif" font-size="12">Welcome</text>
+  <path d="M118 112 H242" stroke="#8a8a92" stroke-width="1.5"/>
+  <path d="M298 112 H422" stroke="#8a8a92" stroke-width="1.5"/>
+  <path d="M478 112 H602" stroke="#8a8a92" stroke-width="1.5"/>
+  <polygon points="242,112 232,107 232,117" fill="#8a8a92"/>
+  <polygon points="422,112 412,107 412,117" fill="#8a8a92"/>
+  <polygon points="602,112 592,107 592,117" fill="#8a8a92"/>
+</svg>
