@@ -48,3 +48,7 @@ it is in the escapement method.
 The conductor is the job's rendezvous (claim/submit over HTTP, mesh-token
 admission when configured). On a live mesh, node discovery rides the fleet
 directory / Headscale; loopback proofs do not prove live-mesh carriage.
+
+## Installed runtime
+
+The signed app payload includes the explicit render conductor and render node under `Resources/sol-ghost/scripts`. They do not start automatically. An existing approved job specification, Blender installation, and configured mesh authorization drive the render. The fault-injection flag is checkout-only. A loopback receipt does not establish a live-mesh job or a working four-model video pipeline.
