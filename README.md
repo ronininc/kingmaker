@@ -18,7 +18,9 @@ Kingmaker's parts have names, and the names are load-bearing: each one is a defi
 
 **Kingmaker.** The whole system: a permission-gated universal learner that runs entirely on your own machine. Kingmaker is not an autonomous agent and does not act on its own initiative. Every activation is a human's: no skill is acquired and no skill is used unless a person requested it. Strictly speaking, Kingmaker is not an AI at all — it is an instrument that looks like one, and the difference is the product.
 
-**Seeker.** The governor inside Kingmaker. Seeker routes every requirement to the capability that can meet it, and holds the gates: money, outbound messages, connector writes and every proposal wait for the owner's word. Every other part works for Seeker; nothing works around it. The wake word cemented at install is its name.
+**The connection rule.** Everything connects to the user's email, and to nothing else. You make an email; it gives you access. Scripture Armor, Kingmaker, Solomon and the Launcher each link independently to that same email, and each keeps its own email tenancy — no program docks by logging into another, and nothing is matched by hash. The old docking machinery (enroll pairs, master tokens, hash-matching) is being removed wherever it remains and replaced by this one rule.
+
+**Seeker.** The governor inside Kingmaker. Seeker routes every requirement to the capability that can meet it, and holds the gates: money, outbound messages, connector writes and every proposal wait for the owner's word. Every other part works for Seeker; nothing works around it. The wake word cemented at install is its name. Seeker works in order: Kingmaker's own skills first, Hermes as a helper under Seeker's review, and the OpenBot swarm only as the last line. A permission denial stops the line; it is never routed around.
 
 **The Core Loop.** How Kingmaker gains capability. A person states a requirement with a quality metric. The system attempts to meet it. By attempting to meet it, it goes out and gains the skills the attempt requires. The bar is the curriculum: capability is acquired by the attempt against a stated standard, never pre-installed as a guess about what might be wanted.
 
@@ -45,6 +47,12 @@ Kingmaker's parts have names, and the names are load-bearing: each one is a defi
 **Hands of Horus.** The hands: an MIT-licensed macOS automation tool that does the clicking and typing in your apps when an app has no CLI, MCP server or AppleScript of its own — driven by Seeker, governed by the same proposals and approvals as every other lane, and never using its own built-in AI.
 
 **Scripture Armor, and the Creation Seal.** The protection layer. Armor scans every connection and every entrant; scanning ships inside Kingmaker, free. What Kingmaker makes, Armor seals: at the moment a creation is finished it is wrapped in post-quantum encryption and issued a hash and a provenance record — the Creation Seal — so its origin is a fact, not a claim. Identity lives on the system, never stamped into the user's content: what you make is yours. The only signals that ever leave an install are two: tamper-evidence, and a headcount.
+
+**The Launcher.** Users download the Ronin Launcher from the website. It carries every program except Scripture Armor — Armor is issued separately, member-gated in the CRM. The Launcher is the join point: it serves install and setup only, and after that each program runs standalone on its own email tenancy. Solomon is the exception: it is an add-on to its host, not a standalone. The Launcher holds more than two accounts signed in at once, and they exit in parallel.
+
+**Solomon.** Ronin's closed add-on layer. It does not run standalone — it rides on its host like DLC — and it links to the user's email under the same connection rule as everything else.
+
+**The mesh.** The Launcher docks mobile companions with Headscale and Tailscale. The home server is the head; companion apps link to it. When more nodes arrive, the shape adjusts — one Launcher, one home server, one Scripture Armor is the current fleet.
 
 Kingmaker runs its engine with no window: the engine's binary is used only as Node, started by its own headless launcher (`desktop/headless-server.mjs`). No Electron window, renderer, or GPU process is ever created.
 
@@ -196,6 +204,8 @@ signed by Ronin for this Mac and not revoked. It then places the add-on in its o
 loads it at the next start. An add-on never reaches into Kingmaker's files; it gets only what Kingmaker hands it.
 `kingmaker addons list` shows what is installed; `kingmaker addons remove <id>` takes one out.
 
+Paid services start with a conversation: the programs prompt you to email **ronininc2026@gmail.com** to request an appointment.
+
 <!-- BEGIN command-list (generated from lib/command-list.mjs; edit it there) -->
 ## Command list
 
@@ -261,7 +271,7 @@ Every preset shortcut key, every bar and console command, and the words that tur
 | `merchant clover dry-run …` | Dry-run a Clover menu change (proposes the diff, changes nothing); applying is the owner's word at the console |
 | `fabricate …` | Plan a part with the engine (CAD): planning only, it proposes a plan and never runs a machine |
 | `twin list · twin show …` | Project Twins: list, show, back-burner, export; reviewing a task is your word at the console |
-| `connect my CRM` | Dock the CRM (the key goes through the hidden field into the vault) |
+| `connect my CRM` | Link the CRM the same way as every other Ronin program: to your email. No key, no docking — the CRM keeps its own email tenancy, and its seats are never touched |
 | `connect my GitHub key` | Any provider's key into the vault |
 | `scan my Mac` | Rescan what it can drive (read-only) |
 | `what can you drive` | Its tools and the proposals |
