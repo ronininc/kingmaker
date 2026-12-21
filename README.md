@@ -444,7 +444,11 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 
 ## Licence
 
-Free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Kingmaker is source-available, not open source: any commercial use, by any company, needs a written licence from Ronin Inc. Contact **ronininc2026@gmail.com**. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md); contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
+Kingmaker is source-available, not open source. It is free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE), including qualifying personal use with no anticipated commercial application.
+
+**Commercial use requires a written licence from Ronin Inc.** This includes using Kingmaker, its code, or its bundled engine in a business, including to build a product for sale, provide a paid service, run internal business tools, or train models for a business. This applies at any company size, even when you sell the resulting product rather than Kingmaker itself.
+
+See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) for the licensing terms and contact **ronininc2026@gmail.com** to discuss a written agreement. Contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
 
 AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md.
 
