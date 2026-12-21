@@ -1,16 +1,13 @@
-# Commercial licence
+# Selling Kingmaker
 
-Kingmaker is free for noncommercial use under the PolyForm Noncommercial License 1.0.0 ([LICENSE](LICENSE)). Noncommercial use means:
+You may use Kingmaker for personal or business purposes. You do not need a separate written licence to use Kingmaker at work, run internal tools, build and sell your own products, or provide paid services. See the additional permission in [LICENSE](LICENSE).
 
-- **Personal use:** research, experiments and testing for public knowledge, personal study, private entertainment, hobby projects, amateur pursuits or religious observance, with no anticipated commercial application.
-- **Noncommercial organisations:** charities, schools and other educational institutions, public research organisations, public safety or health organisations, environmental protection organisations and government institutions.
+## When you need a written licence
 
-Everything else is commercial use, and LICENSE does not cover it. That includes any company using Kingmaker, its code or the engine bundled inside it in its business, products, services, internal tools or model training, at any size.
+You need a separate written licence from Ronin Inc. to sell Kingmaker itself. That includes selling or offering a copy of Kingmaker for payment, whether on its own or as part of a paid bundle, including a modified copy. Selling a product or service you made with Kingmaker is not selling Kingmaker unless the sale also supplies a copy of Kingmaker for payment.
 
-A commercial licence is a written agreement with Ronin Inc., negotiated directly. There is no self-serve price.
+To arrange a written licence to sell Kingmaker, contact **ronininc2026@gmail.com**. Pricing is negotiated directly.
 
-**Contact: ronininc2026@gmail.com**
-
-- Use outside these terms ends your licence unless, after a first written notice, you come into compliance within 32 days (see "Violations" in LICENSE).
-- Third-party components bundled with Kingmaker keep their own licences; their notices ship with them.
-- Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). The collective learning described in [TERMS.md](TERMS.md) is separate.
+- Third-party components keep their own licences. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- The separate restrictions in [AI-EXCLUSION.md](AI-EXCLUSION.md) remain in place; using Kingmaker as a tool does not grant permission to use Kingmaker itself as training material.
+- Contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md). Collective learning is covered separately by [TERMS.md](TERMS.md).
