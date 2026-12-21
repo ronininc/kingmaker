@@ -1,10 +1,10 @@
 <p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
 
-🤫 source-available: open to everyone, not for commercial use 🤫
+🤫 source-available: free to use; selling Kingmaker itself requires a licence 🤫
 
 # Kingmaker
 
-Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
+Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [licence in this repository](LICENSE), including Ronin Inc.’s additional permission for business use. The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
 
 **Last published release: [4.6.3](https://github.com/ronininc/kingmaker/releases/tag/v4.6.3).**
 
@@ -444,9 +444,9 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 
 ## Licence
 
-Kingmaker is source-available, not open source. It is free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE), including qualifying personal use with no anticipated commercial application.
+Kingmaker is source-available, not open source. You can use it for personal or business purposes, including to build and sell your own products or provide paid services. You do not need a separate licence to sell what you build with Kingmaker.
 
-**Commercial use requires a written licence from Ronin Inc.** This includes using Kingmaker, its code, or its bundled engine in a business, including to build a product for sale, provide a paid service, run internal business tools, or train models for a business. This applies at any company size, even when you sell the resulting product rather than Kingmaker itself.
+**A separate written licence from Ronin Inc. is required only to sell Kingmaker itself**, including selling a copy as part of a paid bundle. See the [licence grant](LICENSE).
 
 See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) for the licensing terms and contact **ronininc2026@gmail.com** to discuss a written agreement. Contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
 
