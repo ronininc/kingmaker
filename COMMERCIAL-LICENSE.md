@@ -1,16 +1,9 @@
 # Commercial licence
 
-Kingmaker is free for noncommercial use under the PolyForm Noncommercial License 1.0.0 ([LICENSE](LICENSE)). Noncommercial use means:
+**If you work independently:** You can use Kingmaker to build your own products or provide your own services, then sell them without paying Ronin Inc. This applies when you work on your own behalf, not on behalf of a company.
 
-- **Personal use:** research, experiments and testing for public knowledge, personal study, private entertainment, hobby projects, amateur pursuits or religious observance, with no anticipated commercial application.
-- **Noncommercial organisations:** charities, schools and other educational institutions, public research organisations, public safety or health organisations, environmental protection organisations and government institutions.
+**If a company uses Kingmaker:** The company needs a paid written licence from Ronin Inc. to use Kingmaker in its business, including internal tools, product development, or work done by employees or contractors on its behalf.
 
-Everything else is commercial use, and LICENSE does not cover it. That includes any company using Kingmaker, its code or the engine bundled inside it in its business, products, services, internal tools or model training, at any size.
+**If you want to sell Kingmaker itself:** Selling copies of Kingmaker, including as part of a paid bundle, requires a separate written licence. Selling what you made independently with Kingmaker does not require that licence unless you are also selling a copy of Kingmaker.
 
-A commercial licence is a written agreement with Ronin Inc., negotiated directly. There is no self-serve price.
-
-**Contact: ronininc2026@gmail.com**
-
-- Use outside these terms ends your licence unless, after a first written notice, you come into compliance within 32 days (see "Violations" in LICENSE).
-- Third-party components bundled with Kingmaker keep their own licences; their notices ship with them.
-- Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). The collective learning described in [TERMS.md](TERMS.md) is separate.
+See the full grant and conditions in [LICENSE](LICENSE). Contact **ronininc2026@gmail.com** to arrange a written licence. Third-party components keep their own terms; the separate restrictions in [AI-EXCLUSION.md](AI-EXCLUSION.md) remain in place.

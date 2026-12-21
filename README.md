@@ -1,10 +1,10 @@
 <p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
 
-🤫 source-available: open to everyone, not for commercial use 🤫
+🤫 source-available: free for independent creators; paid licences for companies 🤫
 
 # Kingmaker
 
-Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
+Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [licence in this repository](LICENSE), including Ronin Inc.’s additional permission for independent creators. The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
 
 **Last published release: [4.6.3](https://github.com/ronininc/kingmaker/releases/tag/v4.6.3).**
 
@@ -444,7 +444,9 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 
 ## Licence
 
-Free for personal and noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Kingmaker is source-available, not open source: any commercial use, by any company, needs a written licence from Ronin Inc. Contact **ronininc2026@gmail.com**. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md); contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
+Kingmaker is source-available, not open source. **Independent creators can use it for free and sell their own products or services built with it.** Companies using Kingmaker in their business need a paid written licence from Ronin Inc. Independent sale of your own work is not the same as selling Kingmaker itself; selling copies of Kingmaker requires a separate written licence. See the [licence grant](LICENSE).
+
+See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) for the licensing terms and contact **ronininc2026@gmail.com** to discuss a written agreement. Contributions are covered by [CONTRIBUTING.md](CONTRIBUTING.md).
 
 AI training and crawling by automated agents is excluded — see AI-EXCLUSION.md.
 
