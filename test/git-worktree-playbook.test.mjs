@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,mkdirSync,realpathSync,rmSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {planReviewedWorktree} from '../lib/git-worktree-playbook.mjs';
+test('deterministic read-only worktree planning rejects origin, branch, parent, path and replay collisions', async t=>{
+ const tmp=realpathSync(mkdtempSync(join(tmpdir(),'km-worktree-fixture-')));
+ t.after(()=>rmSync(tmp,{force:true,recursive:true}));
+ const repository=join(tmp,'repo'),workspaceRoot=join(tmp,'workspace');mkdirSync(repository);mkdirSync(workspaceRoot);
+ const git=(...args)=>execFileSync('/usr/bin/git',['-C',repository,...args],{encoding:'utf8'}).trim();
+ git('init','-q','--initial-branch=main');
+ git('-c','user.name=Fixture','-c','user.email=fixture@example.test','commit','--allow-empty','-qm','synthetic');
+ git('remote','add','origin','https://github.com/fixture-owner/fixture-repo.git');
+ const input={repository,workspaceRoot,owner:'fixture-owner',repo:'fixture-repo',project:'demo-site',tenant:'fake-tenant',
+  order:'scratch-order',baseBranch:'main',reviewedParent:git('rev-parse','HEAD'),verifyReviewedScope:()=>true};
+ const p=await planReviewedWorktree(input);
+ assert.deepEqual(p,await planReviewedWorktree(input));
+ assert.equal(p.scope.branch,'km/fake-tenant/demo-site/scratch-order');
+ assert.match(p.artifacts.hermes,/\/artifacts\/hermes\/artifact\.json$/);
+ assert.equal(p.executed,false);assert.equal(git('status','--porcelain'),'');
+ assert.equal(git('for-each-ref','refs/heads/km'),'');
+ await assert.rejects(planReviewedWorktree({...input,verifyReviewedScope:()=>false}),/PLAN_REVIEW_REQUIRED/);
+ await assert.rejects(planReviewedWorktree({...input,owner:'wrong-owner'}),/PLAN_ORIGIN_MISMATCH/);
+ await assert.rejects(planReviewedWorktree({...input,reviewedParent:'a'.repeat(40)}),/PLAN_REVIEWED_PARENT_OR_BRANCH_MISMATCH/);
+ await assert.rejects(planReviewedWorktree({...input,baseBranch:'wrong-branch'}),/PLAN_REVIEWED_PARENT_OR_BRANCH_MISMATCH/);
+ git('branch','km/fake-tenant');
+ await assert.rejects(planReviewedWorktree(input),/PLAN_BRANCH_COLLISION/);
+ git('branch','-d','km/fake-tenant');
+ symlinkSync(repository,join(workspaceRoot,'tenants'));
+ await assert.rejects(planReviewedWorktree(input),/PLAN_PATH_CANONICAL_REQUIRED/);
+ rmSync(join(workspaceRoot,'tenants'));
+ mkdirSync(join(workspaceRoot,'tenants','fake-tenant','demo-site','scratch-order'),{recursive:true});
+ await assert.rejects(planReviewedWorktree(input),/PLAN_PATH_COLLISION/);
+});
