@@ -828,10 +828,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
 
     picksBox.orientation = .vertical; picksBox.alignment = .leading; picksBox.spacing = 2
 
-    // The composer: a soft rounded field inside the sheet, + on the left, stop and mic on the right.
+    // Dark satin composer framing; use the existing gold accent only around Send.
     composer.wantsLayer = true; composer.layer?.cornerRadius = 16; composer.layer?.cornerCurve = .continuous
-    composer.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.07).cgColor
-    composer.layer?.borderWidth = 0.5; composer.layer?.borderColor = NSColor.white.withAlphaComponent(0.14).cgColor
+    composer.layer?.backgroundColor = NSColor(srgbRed: 0.11, green: 0.12, blue: 0.14, alpha: 0.88).cgColor
+    composer.layer?.borderWidth = 0.5; composer.layer?.borderColor = NSColor.white.withAlphaComponent(0.16).cgColor
     field.placeholderString = UI.t("Ask or tell Kingmaker anything — open, text, connect…   / for a program")
     field.font = .systemFont(ofSize: 15); field.isBordered = false; field.drawsBackground = false; field.focusRingType = .none
     field.delegate = self; field.cell?.usesSingleLineMode = true; field.cell?.wraps = false; field.cell?.isScrollable = true
@@ -848,6 +848,16 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     symbol(mic, "mic", "Dictate into the box (⌥-click: talk to Kingmaker)", #selector(micTapped))
     // ↵ at the right end: the same as Return (⌘- or ⌥-click queues it, like ⌘↵); dim while the box is empty.
     symbol(sendButton, "return", "Send (↵) · ⌘↵ to queue", #selector(sendTapped), size: 15)
+    for button in [plus, stop, mic, sendButton] {
+      button.wantsLayer = true
+      // Keep existing 24-point square bounds, hit targets, symbols and state behavior.
+      button.layer?.cornerRadius = 12
+      button.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.065).cgColor
+      button.layer?.borderWidth = 0.5
+      button.layer?.borderColor = (button === sendButton
+        ? KingmakerBar.gold.withAlphaComponent(0.40)
+        : NSColor.white.withAlphaComponent(0.15)).cgColor
+    }
     for v in [plus, field, stop, mic, sendButton] as [NSView] { composer.addSubview(v) }
 
     // The footer: small pills with symbols (folder, on/off, voice), the model on the right.
