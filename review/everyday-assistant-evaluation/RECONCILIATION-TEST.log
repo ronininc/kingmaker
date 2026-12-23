@@ -1,0 +1,5 @@
+2026-12-23 UTC — Studio offline evaluator test on reconciliation head fe479ce00181fc0245769cbaa4b8ae929a311305
+Exact source and sample blobs verified prior to run (Git SHA-1).
+Command: python3 -m unittest -v test_evaluate (isolated temporary directory)
+Ran 11 tests; OK.
+This is a synthetic recorded-outcomes evaluator test, not a live inference or complete stack check. Node unavailable on Studio PATH; other prior test receipts retained, not rerun here.

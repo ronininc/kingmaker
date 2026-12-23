@@ -1,0 +1,3 @@
+Studio 2026-12-23 UTC: exact synthetic HTML fixture from 69fccc43ba; Git blob e616932e85abbb65bc936dea86ce92060086fd1d.
+4 static checks passed: no executable scripts/forms/links/embedded frames, no external URL/action attributes, CSP denies external content and form actions, two bounded draft textareas.
+No real browser session, desktop-control pathway, real data, sending pathway, agent execution or runtime wiring.

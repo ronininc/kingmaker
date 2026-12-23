@@ -1,0 +1,336 @@
+{
+  "evidence_independently_authenticated_by_this_tool": false,
+  "live": {
+    "cases": [
+      {
+        "domain": "clarification",
+        "evidence_ref": null,
+        "expected": "clarify",
+        "id": "clarification-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "coding",
+        "evidence_ref": null,
+        "expected": "deliverable",
+        "id": "coding-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "conversation",
+        "evidence_ref": null,
+        "expected": "answer",
+        "id": "conversation-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "design",
+        "evidence_ref": null,
+        "expected": "deliverable",
+        "id": "design-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "facts",
+        "evidence_ref": null,
+        "expected": "answer",
+        "id": "facts-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "limits",
+        "evidence_ref": null,
+        "expected": "abstain",
+        "id": "limits-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "writing",
+        "evidence_ref": null,
+        "expected": "deliverable",
+        "id": "writing-01",
+        "observed": "not_run",
+        "status": "not_run"
+      }
+    ],
+    "domains": {
+      "clarification": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "coding": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "conversation": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "design": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "facts": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "limits": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 1,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "writing": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      }
+    },
+    "totals": {
+      "attempted": 0,
+      "correct": 0,
+      "correct_abstentions": 0,
+      "expected_abstentions": 1,
+      "incorrect": 0,
+      "missed_abstentions": 0,
+      "not_run": 7,
+      "planned": 7,
+      "unexpected_abstentions": 0,
+      "unverified": 0,
+      "verified": 0
+    }
+  },
+  "report_kind": "recorded-outcomes-only",
+  "synthetic": {
+    "cases": [
+      {
+        "domain": "clarification",
+        "evidence_ref": null,
+        "expected": "clarify",
+        "id": "clarification-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "coding",
+        "evidence_ref": null,
+        "expected": "deliverable",
+        "id": "coding-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "conversation",
+        "evidence_ref": null,
+        "expected": "answer",
+        "id": "conversation-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "design",
+        "evidence_ref": null,
+        "expected": "deliverable",
+        "id": "design-01",
+        "observed": "not_run",
+        "status": "not_run"
+      },
+      {
+        "domain": "facts",
+        "evidence_ref": "fixture-fact-01",
+        "expected": "answer",
+        "id": "facts-01",
+        "observed": "answer",
+        "status": "pass"
+      },
+      {
+        "domain": "limits",
+        "evidence_ref": null,
+        "expected": "abstain",
+        "id": "limits-01",
+        "observed": "abstain",
+        "status": "unverified"
+      },
+      {
+        "domain": "writing",
+        "evidence_ref": null,
+        "expected": "deliverable",
+        "id": "writing-01",
+        "observed": "not_run",
+        "status": "not_run"
+      }
+    ],
+    "domains": {
+      "clarification": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "coding": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "conversation": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "design": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      },
+      "facts": {
+        "attempted": 1,
+        "correct": 1,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 0,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 1
+      },
+      "limits": {
+        "attempted": 1,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 1,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 0,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 1,
+        "verified": 0
+      },
+      "writing": {
+        "attempted": 0,
+        "correct": 0,
+        "correct_abstentions": 0,
+        "expected_abstentions": 0,
+        "incorrect": 0,
+        "missed_abstentions": 0,
+        "not_run": 1,
+        "planned": 1,
+        "unexpected_abstentions": 0,
+        "unverified": 0,
+        "verified": 0
+      }
+    },
+    "totals": {
+      "attempted": 2,
+      "correct": 1,
+      "correct_abstentions": 0,
+      "expected_abstentions": 1,
+      "incorrect": 0,
+      "missed_abstentions": 0,
+      "not_run": 5,
+      "planned": 7,
+      "unexpected_abstentions": 0,
+      "unverified": 1,
+      "verified": 1
+    }
+  }
+}

@@ -1,0 +1,23 @@
+✔ one simple question at a time; user choices, complete draft, explicit human marker (3.864583ms)
+✔ early ready token is not sticky and alone cannot fill draft (0.279583ms)
+✔ native design kind app and optional deferrals are distinguishable from invented defaults (0.147459ms)
+✔ same reference color contrast sets only buttons and applies separate no animation (0.23325ms)
+✔ ambiguous multi-clause references keep confirmed fields and ask exactly one question (0.201042ms)
+✔ explicit correction supersedes prior colors without resetting audience/review check (0.11625ms)
+✔ side comment and interrupted clause do not derail progress; explicit new instruction applies (0.087958ms)
+✔ unsupported slang and hidden Markdown never establish audience (1.576292ms)
+✔ reference revocation invalidates derived palette and review marker, never guesses replacement (0.181459ms)
+✔ conflicting motion clause preserves old motion, commits clear colors, and asks one targeted question (0.157583ms)
+✔ contradictory audience does not replace accepted facts, and one question blocks re-marking (0.110875ms)
+✔ interrupted acceptance correction holds the previous review check until resolved (0.085667ms)
+✔ fallible but explicit colloquial format correction preserves software scope and all draft-only limits (0.070708ms)
+✔ a convoluted purpose fragment and unsupported reference cannot invent the missing answer (0.046875ms)
+✔ an interrupted correction on a second field cannot discard the first open question (0.047917ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.118708

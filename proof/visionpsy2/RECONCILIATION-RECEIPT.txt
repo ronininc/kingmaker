@@ -1,0 +1,5 @@
+Studio reconciliation, 2026-12-23 UTC.
+Original source from 2a0fca0199 (exact local HEAD files): scoring.mjs Git blob 44eb8694a821397cd5f86a7e0c7d53cb1fb42e3e; build-pages.swift blob 822ea85dc53ac33b216e7a32c646b36d7613165e.
+JavaScriptCore module smoke: 4/4 passed (exact values/citations, incorrect and missing values, duplicate rejected).
+Swift generator: generated 3 fictional PNG pages at 1240x1754, with 18 answer-key records including 6 deliberately absent answers; all checks passed.
+These are isolated synthetic test fixtures and a pure scorer. No model/inference, page-reader integration, weight download, tool installation or production changes.
