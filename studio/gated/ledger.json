@@ -1,0 +1,519 @@
+{
+ "schema": "kingmaker.gated-rebuild-ledger/1",
+ "recordedOn": "2026-12-23",
+ "changedFileOccurrences": 188,
+ "exportedEarlier": 13,
+ "outstanding": 175,
+ "basis": "Counts are historical and count repeats, tests, notes and deletions. Exact paths were not recorded, so a row is matched by its described function, not by its bytes.",
+ "rows": [
+  {
+   "row": 1,
+   "what": "Blender still rendering controls",
+   "outstanding": 2,
+   "status": "on-main",
+   "files": [
+    "lib/blender-workflow.mjs",
+    "test/blender-workflow.test.mjs"
+   ]
+  },
+  {
+   "row": 2,
+   "what": "Creative motion clips and film references",
+   "outstanding": 3,
+   "status": "on-main",
+   "files": [
+    "lib/creative-motion-clips.mjs",
+    "assets/film/build-authored-motion.py",
+    "studio/gated/NOTES.md"
+   ],
+   "note": "Animation code was on main. The film reference note is rewritten."
+  },
+  {
+   "row": 3,
+   "what": "Separate still and film scopes",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/film-scopes.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 4,
+   "what": "Blender runtime inventory",
+   "outstanding": 3,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/tree-inventory.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "Not run against a real Blender."
+  },
+  {
+   "row": 5,
+   "what": "Local page reading comparison",
+   "outstanding": 3,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/ocr-compare.mjs",
+    "proof/visionpsy2/scoring.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "The scorer was on main. The comparison is rebuilt. No real reader was run."
+  },
+  {
+   "row": 6,
+   "what": "Model library wiring",
+   "outstanding": 3,
+   "status": "on-main",
+   "files": [
+    "lib/brain-library.mjs",
+    "test/brain-library.test.mjs"
+   ]
+  },
+  {
+   "row": 7,
+   "what": "Typed workflow index",
+   "outstanding": 5,
+   "status": "on-main",
+   "files": [
+    "lib/workflow-index.mjs"
+   ]
+  },
+  {
+   "row": 8,
+   "what": "Review-bound workflow composition",
+   "outstanding": 3,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/workflow-composer.mjs",
+    "test/studio-gate.test.mjs"
+   ]
+  },
+  {
+   "row": 9,
+   "what": "Website prerequisite check",
+   "outstanding": 4,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/site-p0.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "Generic checker. Not run against the live site."
+  },
+  {
+   "row": 10,
+   "what": "Private website drafts and completion records",
+   "outstanding": 8,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/draft-store.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 11,
+   "what": "Managed website job records",
+   "outstanding": 6,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/draft-store.mjs",
+    "lib/studio-website-inbox.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "The inbox was on main. Job records are rebuilt."
+  },
+  {
+   "row": 12,
+   "what": "Offline CRM worker",
+   "outstanding": 4,
+   "status": "on-main",
+   "files": [
+    "studio/agnostic-crm-container/protocol.mjs",
+    "test/studio-existing.test.mjs"
+   ],
+   "note": "The worker was on main without a test. A protocol test is added. The container was not started."
+  },
+  {
+   "row": 13,
+   "what": "Host-side CRM job review",
+   "outstanding": 4,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/crm-host-review.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 14,
+   "what": "Synthetic draft without sending",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/horus-draft.mjs",
+    "test/fixtures/horus-inbox/index.html",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 15,
+   "what": "Provider result witness",
+   "outstanding": 8,
+   "status": "on-main",
+   "files": [
+    "lib/studio-native-provider-witness.mjs"
+   ],
+   "note": "Not tested here. It needs the owner role folder."
+  },
+  {
+   "row": 16,
+   "what": "Website lifecycle roles",
+   "outstanding": 3,
+   "status": "on-main",
+   "files": [
+    "lib/studio-website-lifecycle.mjs",
+    "lib/studio-website-serial.mjs",
+    "lib/studio-website-role-process.mjs"
+   ],
+   "note": "Not tested here. It needs the owner role folder."
+  },
+  {
+   "row": 17,
+   "what": "Project evidence watch",
+   "outstanding": 4,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/evidence-watch.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 18,
+   "what": "Phone compatibility and rollback note",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/NOTES.md"
+   ],
+   "note": "A note, rewritten."
+  },
+  {
+   "row": 19,
+   "what": "Service cutover and rollback",
+   "outstanding": 5,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/service-transition.mjs",
+    "test/studio-gate.test.mjs"
+   ],
+   "note": "Tested with a stand-in service."
+  },
+  {
+   "row": 20,
+   "what": "Phone microphone recovery",
+   "outstanding": 5,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/mic-recovery.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "Not connected to the phone page. Not tried on a phone."
+  },
+  {
+   "row": 21,
+   "what": "Readiness catalog",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/evidence-watch.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 22,
+   "what": "Source version of evidence",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/source-version.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 23,
+   "what": "Phone companion update review",
+   "outstanding": 3,
+   "status": "on-main",
+   "files": [
+    "lib/phone-companion.mjs",
+    "test/phone-companion.test.mjs"
+   ]
+  },
+  {
+   "row": 24,
+   "what": "Maintenance handshake",
+   "outstanding": 4,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/service-transition.mjs",
+    "test/studio-gate.test.mjs"
+   ]
+  },
+  {
+   "row": 25,
+   "what": "Phone capability gaps",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/phone-gaps.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 26,
+   "what": "Phone and Launcher authorization",
+   "outstanding": 4,
+   "status": "on-main",
+   "files": [
+    "lib/phone-companion.mjs",
+    "test/phone-companion.test.mjs"
+   ]
+  },
+  {
+   "row": 27,
+   "what": "Launcher test fixture",
+   "outstanding": 1,
+   "status": "likely-on-github",
+   "files": [],
+   "note": "The Launcher repository has a bridge fixture with a pinned lockfile. Whether it is this file is not proven."
+  },
+  {
+   "row": 28,
+   "what": "Launcher update recovery",
+   "outstanding": 1,
+   "status": "likely-on-github",
+   "files": [],
+   "note": "The Launcher repository has an update-socket recovery change that matches the description. Not proven to be this file."
+  },
+  {
+   "row": 29,
+   "what": "Enrollment and receipt retention",
+   "outstanding": 0,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/retention.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "No file was outstanding on this row."
+  },
+  {
+   "row": 30,
+   "what": "Connector intake records",
+   "outstanding": 6,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/connector-intake.mjs",
+    "lib/sculta-geometry.mjs",
+    "docs/workflow-connectors.md",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "Geometry and docs were on main. Intake records are rebuilt."
+  },
+  {
+   "row": 31,
+   "what": "Evidence signer",
+   "outstanding": 1,
+   "status": "on-main",
+   "files": [
+    "lib/studio-native-evidence-signer.mjs"
+   ],
+   "note": "Not tested here. It needs the owner role folder."
+  },
+  {
+   "row": 32,
+   "what": "Private skill mint",
+   "outstanding": 2,
+   "status": "on-main",
+   "files": [
+    "lib/reviewed-mint.mjs",
+    "test/studio-existing.test.mjs"
+   ],
+   "note": "Was on main without a test. A test is added."
+  },
+  {
+   "row": 33,
+   "what": "MCPorter adapter",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/connector-intake.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 34,
+   "what": "GitHub connector revalidation",
+   "outstanding": 2,
+   "status": "on-main",
+   "files": [
+    "lib/workflow-intake.mjs",
+    "test/studio-existing.test.mjs"
+   ],
+   "note": "The binding was on main. The revalidation test is rebuilt."
+  },
+  {
+   "row": 35,
+   "what": "Unregistered intake adapter",
+   "outstanding": 3,
+   "status": "on-main",
+   "files": [
+    "lib/workflow-intake.mjs",
+    "docs/workflow-connectors.md"
+   ]
+  },
+  {
+   "row": 36,
+   "what": "Owner-gated tool acquisition",
+   "outstanding": 3,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/owner-gate.mjs",
+    "studio/gated/gated-runner.mjs",
+    "studio/gated/tool-acquisition.mjs",
+    "studio/gated/gate.mjs",
+    "test/studio-gate.test.mjs"
+   ]
+  },
+  {
+   "row": 37,
+   "what": "Offline security report review",
+   "outstanding": 4,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/security-report-review.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 38,
+   "what": "Device control network",
+   "outstanding": 18,
+   "status": "original-elsewhere",
+   "files": [
+    "scripts/studio-control-source-lock.json"
+   ],
+   "note": "Kept in the private operations repository. Its five modules match the digests pinned here."
+  },
+  {
+   "row": 39,
+   "what": "Device control packaging",
+   "outstanding": 20,
+   "status": "original-elsewhere",
+   "files": [
+    "scripts/studio-control-source-lock.json"
+   ],
+   "note": "Same inventory as the row above, counted again."
+  },
+  {
+   "row": 40,
+   "what": "Public and private release inputs",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/release-preflight.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 41,
+   "what": "Installation hold",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/service-transition.mjs",
+    "test/studio-gate.test.mjs"
+   ]
+  },
+  {
+   "row": 42,
+   "what": "Offline installation check",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/offline-install.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ],
+   "note": "Tested with a sample installer, not the real one."
+  },
+  {
+   "row": 43,
+   "what": "Release manifest preservation",
+   "outstanding": 3,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/tree-inventory.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 44,
+   "what": "Whole-release signing note",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/NOTES.md"
+   ],
+   "note": "A note, rewritten."
+  },
+  {
+   "row": 45,
+   "what": "Candidate tree inventory",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/tree-inventory.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 46,
+   "what": "Installer Node toolchain",
+   "outstanding": 1,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/release-preflight.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 47,
+   "what": "Build input pins",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/release-preflight.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 48,
+   "what": "Upgrade preflight",
+   "outstanding": 5,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/release-preflight.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  },
+  {
+   "row": 49,
+   "what": "Separate signing roles",
+   "outstanding": 2,
+   "status": "rebuilt",
+   "files": [
+    "studio/gated/release-preflight.mjs",
+    "test/studio-gated-pieces.test.mjs"
+   ]
+  }
+ ]
+}
