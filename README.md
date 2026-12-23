@@ -4,6 +4,22 @@
 
 # Kingmaker
 
+## In action
+
+**On your laptop:** Ronin Launcher, where you install Kingmaker, pair your phone and watch it work.
+
+| Dashboard | Library |
+|:---:|:---:|
+| <img src="docs/screenshots/laptop-dashboard.webp" width="440" alt="Ronin Launcher dashboard: system health, token production, who did the work today, and live memory, GPU and token charts"> | <img src="docs/screenshots/laptop-library.webp" width="440" alt="Ronin Launcher library: Kingmaker, Kingmaker Phone and the wider Ronin ecosystem"> |
+
+**On your phone:** the Kingmaker screens, served by your own computer. The Android app opens these same pages.
+
+| Ask it anything | Talk to it | Pair your phone |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/phone-chat.webp" width="250" alt="Kingmaker chat on a phone, with location, camera, note and call buttons"> | <img src="docs/screenshots/phone-voice-call.webp" width="250" alt="Kingmaker voice call on a phone, with mute, end and voice buttons"> | <img src="docs/screenshots/phone-pair.webp" width="250" alt="Phone pairing screen asking for a six-digit code"> |
+
+<sub>Real interface code (Launcher 0.3.30, Kingmaker 4.6.4), rendered in a browser at laptop and phone size with sample data. Not captured on a physical Mac or phone; the names and numbers shown are examples.</sub>
+
 Kingmaker is a headless, voice-driven agent for your own machine. Your own apps are the screen and your voice drives it. Its engine governs every step, and the Hands of Horus do the clicking (ghost-os when they are not installed). It is source-available under the [licence in this repository](LICENSE), including Ronin Inc.’s additional permission for independent creators. The published build is macOS (Apple silicon); Windows and Linux governed-runtime candidates exist, and SteamOS is a named target — see [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md) for what is published, what is candidate, and what is only targeted.
 
 **Last published release: [4.6.3](https://github.com/ronininc/kingmaker/releases/tag/v4.6.3).**
