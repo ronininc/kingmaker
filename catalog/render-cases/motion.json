@@ -1,0 +1,367 @@
+{
+  "topic": "motion",
+  "entries": [
+    {
+      "id": "mot-keyframes",
+      "title": "Move something from A to B",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "move",
+        "moving",
+        "animate",
+        "animation",
+        "slide",
+        "fly",
+        "appear",
+        "motion"
+      ],
+      "cause": "Blender fills in all frames between two keyframes, slow at both ends by default.",
+      "check": "Set a frame in the middle with scene.frame_set and print the location.",
+      "fix": "Set the value, then keyframe_insert(path, frame=n) for each moment; then set frame_start and frame_end.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\nfor frame, x, turn in ((1, -3, 0), (24, 0, 90), (48, 3, 180)):\n    o.location.x = x; o.rotation_euler.z = math.radians(turn)\n    o.keyframe_insert('location', frame=frame)\n    o.keyframe_insert('rotation_euler', frame=frame)\nscene.frame_start, scene.frame_end = 1, 48\nscene.frame_set(24)\nassert abs(o.location.x) < 1e-4\n"
+      }
+    },
+    {
+      "id": "mot-match-clip-speed",
+      "title": "Same length and speed as the reference clip",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "video",
+        "clip",
+        "speed",
+        "duration",
+        "length",
+        "fps",
+        "frame rate",
+        "slow motion",
+        "too fast",
+        "too slow"
+      ],
+      "cause": "Speed is right only when time is counted in seconds and turned into frames with the same frame rate. Blender starts at 24 fps and 250 frames.",
+      "check": "Frames divided by fps must equal the length of the clip in seconds.",
+      "fix": "Read fps and length of the reference first. Write every key time in seconds and convert: frame = 1 + round(seconds * fps).",
+      "demo": {
+        "good": "fps, seconds = 30, 4.0                      # from the reference clip\nscene.render.fps = fps; scene.render.fps_base = 1.0\nscene.frame_start, scene.frame_end = 1, round(seconds * fps)\ndef at(sec):\n    return 1 + round(sec * fps)\nbpy.ops.mesh.primitive_uv_sphere_add(); o = bpy.context.object\nfor sec, z in ((0.0, 0), (0.5, 2), (1.0, 0)):    # one hop in the first second\n    o.location.z = z; o.keyframe_insert('location', index=2, frame=at(sec))\nassert scene.frame_end == 120 and at(0.5) == 16\nscene.frame_set(at(0.5))\n"
+      }
+    },
+    {
+      "id": "mot-camera-orbit",
+      "title": "Camera circles the subject",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "orbit",
+        "camera rotates around",
+        "turntable",
+        "360",
+        "spinning view",
+        "circling"
+      ],
+      "cause": "The camera hangs on an empty at the subject, and only the empty turns. So the distance stays equal and the aim stays right.",
+      "check": "Count how many degrees the view turns in the clip.",
+      "fix": "Parent the camera to an empty at the subject and key the empty's Z rotation, linear for an even speed.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\nbpy.ops.mesh.primitive_monkey_add(); bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -1))\npivot = bpy.data.objects.new('Pivot', None); scene.collection.objects.link(pivot)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.parent = pivot; cam.location = (0, -7, 2)\ncam.rotation_euler = (-cam.location).to_track_quat('-Z', 'Y').to_euler()\nframes, degrees = 96, 90\nfor frame, deg in ((1, 0), (1 + frames, degrees)):\n    pivot.rotation_euler.z = math.radians(deg); pivot.keyframe_insert('rotation_euler', index=2, frame=frame)\nease(pivot)\nscene.frame_end = frames\nscene.frame_set(1 + frames // 2)\nassert abs(math.degrees(pivot.rotation_euler.z) - 45) < 0.01\n"
+      }
+    },
+    {
+      "id": "mot-easing",
+      "title": "Speed changes: even, soft, snappy",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "easing",
+        "linear",
+        "smooth",
+        "snappy",
+        "ease in",
+        "ease out",
+        "constant speed",
+        "robotic",
+        "overshoot"
+      ],
+      "cause": "New keys use a slow start and stop (Bezier). Wheels, orbits and loops need even speed; interface-like moves often overshoot.",
+      "check": "Compare the distance moved in the first, middle and last third.",
+      "fix": "Set interpolation on every keyframe point after inserting the keys: LINEAR, BEZIER, SINE, BACK, BOUNCE. The preference for new keys has no effect on keyframe_insert. The curves sit in another place from 5.0, see the example.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\ndef slide(kind, y):\n    bpy.ops.mesh.primitive_cube_add(size=0.8, location=(-3, y, 0)); o = bpy.context.object\n    o.keyframe_insert('location', frame=1)\n    o.location.x = 3; o.keyframe_insert('location', frame=31)\n    ease(o, kind)\n    return o\neven, soft, back = slide('LINEAR', 0), slide('BEZIER', 1.2), slide('BACK', 2.4)\nscene.frame_set(7)\nassert abs(even.location.x - (-1.8)) < 0.01 and soft.location.x < even.location.x\n"
+      }
+    },
+    {
+      "id": "mot-seamless-loop",
+      "title": "Loop without a jump",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "loop",
+        "seamless",
+        "endless",
+        "gif",
+        "repeat",
+        "perfect loop",
+        "background video"
+      ],
+      "cause": "The last rendered frame must be one step before the first one. If both are equal, the loop stops for one frame.",
+      "check": "The state at frame_end + 1 must equal the state at frame_start.",
+      "fix": "For N frames put the keys at 1 and N + 1 and render 1 to N, linear. For waves use sin(2*pi*k*frame/N) with whole k.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\nn = 60\nbpy.ops.mesh.primitive_torus_add(rotation=(0.8, 0, 0)); o = bpy.context.object\no.keyframe_insert('rotation_euler', frame=1)\no.rotation_euler.z = 2 * math.pi; o.keyframe_insert('rotation_euler', frame=n + 1)\nfor frame in range(1, n + 2, 5):\n    o.location.z = 0.3 * math.sin(2 * math.pi * 2 * (frame - 1) / n)   # two waves in one loop\n    o.keyframe_insert('location', index=2, frame=frame)\nease(o)\nscene.frame_start, scene.frame_end = 1, n\nscene.frame_set(1); a = o.matrix_world.copy()\nscene.frame_set(n + 1); b = o.matrix_world.copy()\nassert max(abs(x - y) for r, s in zip(a, b) for x, y in zip(r, s)) < 1e-3\n"
+      }
+    },
+    {
+      "id": "mot-motion-blur",
+      "title": "Fast things look smeared",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "motion blur",
+        "blurred movement",
+        "fast",
+        "streaks",
+        "speed",
+        "smooth motion",
+        "stutter"
+      ],
+      "cause": "Film and phones expose for part of each frame, so fast things blur. Without it motion looks choppy.",
+      "check": "Measure the smear length against the distance moved in one frame.",
+      "fix": "scene.render.use_motion_blur = True with motion_blur_shutter = 0.5 (film standard, half of the frame time). It needs more samples.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\nscene.render.use_motion_blur = True\nscene.render.motion_blur_shutter = 0.5\nbpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -1))\nbpy.ops.mesh.primitive_uv_sphere_add(radius=0.7); o = bpy.context.object\no.location.x = -6; o.keyframe_insert('location', frame=1)\no.location.x = 6; o.keyframe_insert('location', frame=7)\nease(o)                                # 2 m in each frame\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 0.5); cam.rotation_euler = (math.pi / 2, 0, 0)\nscene.frame_set(4)\n"
+      }
+    },
+    {
+      "id": "mot-camera-push-in",
+      "title": "Camera moves in or out",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "dolly",
+        "push in",
+        "zoom in",
+        "zoom out",
+        "pull back",
+        "tracking shot",
+        "pan",
+        "camera moves forward"
+      ],
+      "cause": "Moving the camera changes perspective; changing the lens (zoom) only enlarges. They look different, so find out which one the clip uses.",
+      "check": "If near things grow faster than far ones, the camera moves.",
+      "fix": "Move: key cam.location. Zoom: key cam.data.lens. Pan: key cam.rotation_euler. A TRACK_TO constraint keeps the aim during a move.",
+      "demo": {
+        "good": "for i in range(6):\n    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=3, location=((-1) ** i * 1.8, i * 3, 1.5))\nbpy.ops.mesh.primitive_plane_add(size=60)\ntarget = bpy.data.objects.new('Target', None); scene.collection.objects.link(target); target.location = (0, 18, 1.5)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\nc = cam.constraints.new('TRACK_TO')\nc.target = target; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'\nfor frame, y in ((1, -8), (72, 2)):\n    cam.location = (0, y, 1.6); cam.keyframe_insert('location', frame=frame)\nscene.frame_end = 72; scene.frame_set(36)\nassert -8 < cam.location.y < 2\n"
+      }
+    },
+    {
+      "id": "mot-compare-same-moment",
+      "title": "Compare the same moment of both clips",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "compare",
+        "frame by frame",
+        "sync",
+        "wrong moment",
+        "timing",
+        "storyboard"
+      ],
+      "cause": "A good animation scores badly when its frame 30 is compared with another moment of the reference.",
+      "check": "Write the time in seconds next to each compared pair.",
+      "fix": "Pick 3 to 5 times (for example 0, 25, 50, 75 and 100 percent), take the reference frames at these times and render only the matching frames.",
+      "demo": {
+        "good": "fps, seconds = 24, 5.0\nscene.render.fps = fps\nscene.frame_start, scene.frame_end = 1, round(fps * seconds)\nbpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.keyframe_insert('location', frame=1); o.location.x = 4; o.keyframe_insert('location', frame=scene.frame_end)\nseen = []\nfor part in (0, 0.25, 0.5, 0.75, 1):\n    frame = scene.frame_start + round(part * (scene.frame_end - scene.frame_start))\n    scene.frame_set(frame)                 # then render this one frame\n    seen.append((frame, round((frame - 1) / fps, 2), round(o.location.x, 2)))\nprint(seen)\nassert seen[0][0] == 1 and seen[-1][0] == 120\n"
+      }
+    },
+    {
+      "id": "mot-follow-path",
+      "title": "Follow a curved path",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "path",
+        "fly along",
+        "road",
+        "roller coaster",
+        "flight",
+        "curve",
+        "drone flight",
+        "train"
+      ],
+      "cause": "The object rides on a curve; its place on the curve is one number from 0 to 1.",
+      "check": "Mark three places the thing passes in the clip and lay the curve through them.",
+      "fix": "FOLLOW_PATH constraint with use_fixed_location and keys on offset_factor. use_curve_follow turns it into the direction of travel. Set the object's own location to 0.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\ncu = bpy.data.curves.new('Path', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.03\ns = cu.splines.new('BEZIER'); s.bezier_points.add(3)\nfor p, co in zip(s.bezier_points, ((-4, 0, 0), (-1, 2, 1), (1, -2, 0.5), (4, 0, 2))):\n    p.co = co; p.handle_left_type = p.handle_right_type = 'AUTO'\npath = bpy.data.objects.new('Path', cu); scene.collection.objects.link(path)\nbpy.ops.mesh.primitive_cone_add(radius1=0.3, depth=0.9); o = bpy.context.object\nc = o.constraints.new('FOLLOW_PATH'); c.target = path\nc.use_fixed_location = True; c.use_curve_follow = True; c.forward_axis = 'FORWARD_Z'; c.up_axis = 'UP_Y'\nfor frame, f in ((1, 0.0), (61, 1.0)):\n    c.offset_factor = f; c.keyframe_insert('offset_factor', frame=frame)\nease(o)\nscene.frame_set(31)\nassert -3 < o.matrix_world.translation.x < 3\n"
+      }
+    },
+    {
+      "id": "mot-stagger",
+      "title": "Many parts start one after another",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "one after another",
+        "staggered",
+        "wave",
+        "domino",
+        "cascade",
+        "build up",
+        "assemble",
+        "pop in",
+        "motion graphics"
+      ],
+      "cause": "The same small move, started a few frames later for each part, reads as one wave.",
+      "check": "Measure the delay between two neighbours in the clip.",
+      "fix": "Loop over the parts and add i * delay to the key frames. Order them by x, by distance from the middle or at random.",
+      "demo": {
+        "good": "delay, length = 3, 12\nparts = []\nfor i in range(9):\n    bpy.ops.mesh.primitive_cube_add(size=0.8, location=(i - 4, 0, 0)); o = bpy.context.object; parts.append(o)\n    start = 1 + i * delay\n    o.scale = (0.01, 0.01, 0.01); o.keyframe_insert('scale', frame=start)\n    o.scale = (1.15, 1.15, 1.15); o.keyframe_insert('scale', frame=start + length - 4)\n    o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=start + length)\nscene.frame_end = 1 + 8 * delay + length + 12\nscene.frame_set(20)\nassert parts[0].scale.x > 0.99 and parts[8].scale.x < 0.1\n"
+      }
+    },
+    {
+      "id": "mot-handheld",
+      "title": "Handheld camera",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "handheld",
+        "shaky",
+        "shaky camera",
+        "documentary",
+        "camera shake",
+        "phone video",
+        "earthquake"
+      ],
+      "cause": "A hand-held camera drifts slowly and trembles a little. A perfectly still one looks computer-made.",
+      "check": "Compare how far a fixed corner of the picture wanders.",
+      "fix": "Key small noise on location (1 to 3 cm) and rotation (0.2 to 1 degree) every 3 to 5 frames, with a smooth noise function and not with random jumps.",
+      "demo": {
+        "good": "from mathutils import noise\nbpy.ops.mesh.primitive_monkey_add(); bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -1))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\nbase, rot = Vector((0, -6, 0.5)), Vector((math.radians(86), 0, 0))\nfor frame in range(1, 97, 4):\n    t = frame * 0.05\n    wob = Vector([noise.noise(Vector((t, k * 10, 0))) for k in range(6)][:3])\n    turn = Vector([noise.noise(Vector((t, 50 + k * 10, 0))) for k in range(3)])\n    cam.location = base + wob * 0.03\n    cam.rotation_euler = rot + turn * math.radians(0.8)\n    cam.keyframe_insert('location', frame=frame); cam.keyframe_insert('rotation_euler', frame=frame)\nscene.frame_set(40)\n"
+      }
+    },
+    {
+      "id": "mot-gravity-formula",
+      "title": "Falling and bouncing without physics",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "fall",
+        "falling",
+        "bounce",
+        "bouncing",
+        "ball",
+        "jump",
+        "throw",
+        "gravity",
+        "drop"
+      ],
+      "cause": "Falling follows z = z0 + v*t - 4.9*t*t. Each bounce keeps part of the speed. A formula gives the same result every time and needs no baked simulation.",
+      "check": "Time the first fall in the clip: height = 4.9 * t * t.",
+      "fix": "Step through the frames, compute the height, key it. Things that look small should fall fast; big ones should seem slow.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\nfps = scene.render.fps\nbpy.ops.mesh.primitive_plane_add(size=20)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=0.4); o = bpy.context.object\nz, v, dt, heights = 4.0, 0.0, 1 / fps, []\nfor frame in range(1, 73):\n    o.location = (frame * 0.04 - 1.5, 0, z); o.keyframe_insert('location', frame=frame)\n    heights.append(z)\n    z += v * dt - 4.9 * dt * dt; v -= 9.8 * dt\n    if z < 0.4:\n        z, v = 0.4, abs(v) * 0.75\nease(o)\nassert min(heights) >= 0.4 and max(heights[30:]) < 4\nscene.frame_set(30)\n"
+      }
+    },
+    {
+      "id": "mot-moving-texture",
+      "title": "Pattern that flows or boils",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "flowing",
+        "moving clouds",
+        "water moving",
+        "flicker",
+        "boiling",
+        "lava flowing",
+        "shimmering",
+        "pulsing"
+      ],
+      "cause": "Smoke, fire, water and energy move by shifting their noise, not by moving the object.",
+      "check": "Check the direction and speed of the detail in the clip.",
+      "fix": "Boiling: 4D noise with a key on W. Flowing: key the Location of a Mapping node. An object must already use the material. Call socket.keyframe_insert('default_value', frame=n), and use linear keys.",
+      "demo": {
+        "good": "def ease(owner, kind='LINEAR'):      # call after the keys are set\n    a = owner.animation_data.action\n    curves = a.fcurves if hasattr(a, 'fcurves') else [c for b in a.layers[0].strips[0].channelbags for c in b.fcurves]\n    for c in curves:\n        for k in c.keyframe_points: k.interpolation = kind\nm = bpy.data.materials.new('Flow'); m.use_nodes = True; nt = m.node_tree\nco, mp, n = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeMapping'), nt.nodes.new('ShaderNodeTexNoise')\nn.noise_dimensions = '4D'; n.inputs['Scale'].default_value = 3\nnt.links.new(co.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], n.inputs['Vector'])\nnt.links.new(n.outputs[1], nt.nodes['Principled BSDF'].inputs['Base Color'])\nw, loc = n.inputs['W'], mp.inputs['Location']\nfor frame, a, z in ((1, 0.0, 0.0), (101, 2.0, -3.0)):\n    w.default_value = a; w.keyframe_insert('default_value', frame=frame)\n    loc.default_value[2] = z; loc.keyframe_insert('default_value', index=2, frame=frame)\nease(nt)\nbpy.ops.mesh.primitive_uv_sphere_add(); bpy.context.object.data.materials.append(m)\nscene.frame_set(51)\nassert abs(w.default_value - 1) < 1e-3 and abs(loc.default_value[2] + 1.5) < 1e-3\n"
+      }
+    },
+    {
+      "id": "mot-driver-formula",
+      "title": "Endless motion from a formula",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "wheel",
+        "propeller",
+        "pendulum",
+        "clock",
+        "spinning",
+        "swinging",
+        "fan",
+        "flicker"
+      ],
+      "cause": "A driver computes a value from the frame number, so it never ends and needs no keys.",
+      "check": "Print the value at two frames.",
+      "fix": "obj.driver_add('rotation_euler', 2).driver.expression = 'frame * 0.1'. sin, cos and pi can be used. Keep it simple: long Python in drivers may be blocked for safety.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cube_add(size=1); fan = bpy.context.object; fan.scale = (3, 0.3, 0.1)\nfan.driver_add('rotation_euler', 2).driver.expression = 'frame * 2 * pi / 48'      # one turn in 48 frames\nbpy.ops.mesh.primitive_cylinder_add(radius=0.1, depth=3, location=(0, 0, 1.5)); arm = bpy.context.object\narm.driver_add('rotation_euler', 1).driver.expression = '0.5 * sin(frame / 24 * pi)'\nscene.frame_set(12)\nbpy.context.view_layer.update()\nassert abs(fan.rotation_euler.z - math.pi / 2) < 1e-3\n"
+      }
+    }
+  ]
+}

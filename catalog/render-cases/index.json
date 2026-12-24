@@ -1,0 +1,13 @@
+{
+  "schema": "kingmaker.edge-cases/1",
+  "basis": "Order and frequency are editorial judgement, not measured counts.",
+  "files": [
+    "breaks.json",
+    "camera-and-composition.json",
+    "light-and-colour.json",
+    "materials.json",
+    "shapes.json",
+    "vfx.json",
+    "motion.json"
+  ]
+}

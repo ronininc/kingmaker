@@ -1,0 +1,322 @@
+{
+  "topic": "camera-and-composition",
+  "entries": [
+    {
+      "id": "cam-aim-at-target",
+      "title": "Aim the camera at a point",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "camera angle",
+        "point at",
+        "look at",
+        "view",
+        "framing"
+      ],
+      "cause": "The picture is right only when the camera's -Z axis points at the subject and its Y axis points up.",
+      "check": "The target should land in the middle of the frame.",
+      "fix": "Set the location, then rotation from the direction to the target with to_track_quat('-Z', 'Y').",
+      "demo": {
+        "good": "for i in range(5):\n    bpy.ops.mesh.primitive_cube_add(size=1, location=(i * 2 - 4, i * 2, 0.5))\nbpy.ops.mesh.primitive_plane_add(size=60)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (7, -8, 4)\ntarget = Vector((0, 3, 0.5))\ncam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()\n"
+      }
+    },
+    {
+      "id": "cam-match-framing",
+      "title": "Fit the subject to the same size as in the reference",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "framing",
+        "close-up",
+        "close up",
+        "wide shot",
+        "full body",
+        "zoom",
+        "size in frame",
+        "fills the frame"
+      ],
+      "cause": "Size in the frame depends on distance, focal length and sensor. Guessing the distance is why tries are too near or too far.",
+      "check": "Measure which part of the frame height the subject takes in the reference (0.6 means 60 percent) and compare.",
+      "fix": "Compute distance = height / fraction / (2 * tan(vertical angle / 2)), and place the camera that far away.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=2, location=(0, 0, 1))\nbpy.ops.mesh.primitive_plane_add(size=40)\nscene.render.resolution_x, scene.render.resolution_y = 1920, 1080\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\nheight, fraction = 2.0, 0.6  # subject height, part of the frame it fills\naspect = scene.render.resolution_x / scene.render.resolution_y\nhalf = math.atan(math.tan(cam.data.angle / 2) / aspect) if aspect > 1 else cam.data.angle / 2\ndist = height / fraction / (2 * math.tan(half))\ncam.location = (0, -dist, 1); cam.rotation_euler = (math.pi / 2, 0, 0)\n"
+      }
+    },
+    {
+      "id": "cam-aspect-ratio",
+      "title": "Same picture shape as the reference",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "vertical video",
+        "portrait",
+        "widescreen",
+        "square",
+        "phone video",
+        "aspect ratio",
+        "16:9",
+        "9:16"
+      ],
+      "cause": "The shape of the picture is set by the resolution. The default is 1920 x 1080, so a phone clip needs other numbers.",
+      "check": "Width divided by height of the reference and of the render must be equal.",
+      "fix": "Set resolution_x and resolution_y to the reference size and shrink with resolution_percentage. By default the longer side gets the lens angle.",
+      "demo": {
+        "good": "ref_w, ref_h = 1080, 1920\nscene.render.resolution_x = ref_w\nscene.render.resolution_y = ref_h\nscene.render.resolution_percentage = 25\nscene.render.pixel_aspect_x = scene.render.pixel_aspect_y = 1\nbpy.ops.mesh.primitive_cone_add(radius1=0.8, depth=3, location=(0, 0, 1.5))\nbpy.ops.mesh.primitive_plane_add(size=40)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.7); cam.rotation_euler = (math.pi / 2, 0, 0)\n"
+      }
+    },
+    {
+      "id": "cam-focal-length",
+      "title": "Choose the focal length",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "wide angle",
+        "telephoto",
+        "zoom",
+        "fisheye",
+        "perspective",
+        "portrait lens",
+        "compressed background",
+        "flat perspective"
+      ],
+      "cause": "A short lens (18 to 28 mm) bends perspective and makes near things big; a long one (85 to 200 mm) flattens depth and brings the background close.",
+      "check": "Compare how fast parallel lines meet and how big the background is next to the subject.",
+      "fix": "Set cam.data.lens for a 36 mm sensor: phone about 26, normal 50, portrait 85. When you change the lens, move the camera so the subject keeps its size.",
+      "demo": {
+        "good": "for i in range(5):\n    bpy.ops.mesh.primitive_cube_add(size=1, location=(i * 2 - 4, i * 2, 0.5))\nbpy.ops.mesh.primitive_plane_add(size=60)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.data.sensor_width = 36\ncam.data.lens = 24\ncam.location = (-6.5, -4, 1.6)\ntarget = Vector((0, 3, 0.8))\ncam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()\n"
+      }
+    },
+    {
+      "id": "cam-height-and-tilt",
+      "title": "Camera height and tilt",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "low angle",
+        "high angle",
+        "eye level",
+        "from above",
+        "from below",
+        "looking up",
+        "looking down",
+        "horizon"
+      ],
+      "cause": "The horizon always lies at the height of the camera. A level camera puts it in the middle; tilting moves it up or down.",
+      "check": "Find the horizon in the reference: above the middle means looking down, below means looking up.",
+      "fix": "Set cam.location.z to the eye height (person 1.6, low shot 0.3, high shot 4 or more), then set the X rotation: 90 degrees is level, less looks down.",
+      "demo": {
+        "good": "for i in range(5):\n    bpy.ops.mesh.primitive_cube_add(size=1, location=(i * 2 - 4, i * 2, 0.5))\nbpy.ops.mesh.primitive_plane_add(size=60)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 0.4)              # low shot\ntilt_up = 8                               # degrees; negative looks down\ncam.rotation_euler = (math.radians(90 + tilt_up), 0, 0)\n"
+      }
+    },
+    {
+      "id": "cam-depth-of-field",
+      "title": "Blurred background",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "depth of field",
+        "blurred background",
+        "blurry background",
+        "bokeh",
+        "shallow focus",
+        "soft background"
+      ],
+      "cause": "Real lenses are sharp at one distance only. Blur grows with a low f-number, a long lens and a near subject.",
+      "check": "Is the subject sharp and the background soft? If all is soft, the focus distance is wrong.",
+      "fix": "Switch on cam.data.dof.use_dof, set focus_object (or focus_distance) and aperture_fstop: 1.4 to 2.8 strong, 8 weak. Small scenes need a higher number.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, location=(0, 0, 0.5)); subject = bpy.context.object\nfor i in range(12):\n    bpy.ops.mesh.primitive_cube_add(size=0.6, location=(i - 5.5, 8, 0.3 + i % 3))\nbpy.ops.mesh.primitive_plane_add(size=60)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -4, 0.8); cam.rotation_euler = (math.radians(88), 0, 0)\ncam.data.lens = 85\ncam.data.dof.use_dof = True\ncam.data.dof.focus_object = subject\ncam.data.dof.aperture_fstop = 0.4\n"
+      }
+    },
+    {
+      "id": "cam-rule-of-thirds",
+      "title": "Subject off the middle",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "composition",
+        "rule of thirds",
+        "off centre",
+        "left side",
+        "right side",
+        "empty space",
+        "copy space"
+      ],
+      "cause": "Many pictures put the subject a third from the edge and leave space on the other side.",
+      "check": "Mark the centre of the subject in the reference as a fraction of width and height.",
+      "fix": "Aim normally, then move the frame with cam.data.shift_x and shift_y. A shift of 0.17 moves the subject about a sixth of the frame and does not change perspective.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nbpy.ops.mesh.primitive_plane_add(size=60)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 1.2); cam.rotation_euler = (math.pi / 2, 0, 0)\ncam.data.shift_x = 0.17   # subject goes left\ncam.data.shift_y = 0.03   # subject goes down\n"
+      }
+    },
+    {
+      "id": "cam-check-in-frame",
+      "title": "Measure where a point lands in the picture",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "position in frame",
+        "compare",
+        "layout",
+        "match position"
+      ],
+      "cause": "Numbers beat guessing: a 3D point can be turned into frame coordinates without rendering.",
+      "check": "Compare the result with the place of the same point in the reference (0 to 1 from the left and from the bottom).",
+      "fix": "Use bpy_extras.object_utils.world_to_camera_view after view_layer.update(). x and y between 0 and 1 and z above 0 mean visible.",
+      "demo": {
+        "good": "from bpy_extras.object_utils import world_to_camera_view\nbpy.ops.mesh.primitive_uv_sphere_add(location=(1, 0, 1)); o = bpy.context.object\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 1); cam.rotation_euler = (math.pi / 2, 0, 0)\nbpy.context.view_layer.update()\nx, y, depth = world_to_camera_view(scene, cam, o.matrix_world.translation)\nprint(f'left {x:.2f} bottom {y:.2f} distance {depth:.1f}')\nassert 0 < x < 1 and 0 < y < 1 and depth > 0 and x > 0.5\n"
+      }
+    },
+    {
+      "id": "cam-top-down",
+      "title": "Seen straight from above",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "top view",
+        "flat lay",
+        "overhead",
+        "bird view",
+        "aerial",
+        "drone"
+      ],
+      "cause": "The camera looks straight down, so there is no horizon and height shows only through shadows.",
+      "check": "Vertical sides of objects should hardly show.",
+      "fix": "Put the camera high over the middle with rotation (0, 0, 0); turn the picture with rotation Z. Use a side light so that shadows show the height.",
+      "demo": {
+        "good": "for i in range(3):\n    bpy.ops.mesh.primitive_cylinder_add(radius=0.7, depth=0.4, location=(i * 2 - 2, i % 2, 0.2))\nbpy.ops.mesh.primitive_plane_add(size=40)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, 0, 9)\ncam.rotation_euler = (0, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (0.9, 0.5, 0); sun.data.energy = 3\n"
+      }
+    },
+    {
+      "id": "cam-orthographic",
+      "title": "No perspective",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "isometric",
+        "orthographic",
+        "technical drawing",
+        "flat",
+        "2d",
+        "game map",
+        "blueprint"
+      ],
+      "cause": "In isometric pictures and technical drawings parallel lines stay parallel; distance does not change size.",
+      "check": "Lines that run away from the viewer must not meet.",
+      "fix": "Set cam.data.type = 'ORTHO' and use ortho_scale for zoom. For isometric use rotation (54.7, 0, 45) degrees.",
+      "demo": {
+        "good": "for x in range(3):\n    for y in range(3):\n        bpy.ops.mesh.primitive_cube_add(size=0.9, location=(x - 1, y - 1, (x + y) * 0.3))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.data.type = 'ORTHO'\ncam.data.ortho_scale = 6\ncam.rotation_euler = (math.radians(54.7), 0, math.radians(45))\ncam.location = (10, -10, 10.6)\n"
+      }
+    },
+    {
+      "id": "cam-macro",
+      "title": "Very near view of a small thing",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "macro",
+        "close-up",
+        "tiny",
+        "detail",
+        "insect",
+        "water drop",
+        "miniature"
+      ],
+      "cause": "Macro pictures have a very thin sharp zone and the subject fills the frame.",
+      "check": "Only a slice of the subject should be sharp.",
+      "fix": "Build the thing about 1 unit large instead of millimetres, use a 100 mm lens near it and a low f-number. This avoids clipping and rounding trouble.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_uv_sphere_add(radius=0.3, location=(0, 0, 0.3)); drop = bpy.context.object\nfor i in range(9):\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.15, location=(i % 3 - 1, i // 3 + 0.8, 0.15))\nbpy.ops.mesh.primitive_plane_add(size=20)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.data.lens = 100\ncam.location = (0, -3, 0.9); cam.rotation_euler = (math.radians(80), 0, 0)\ncam.data.dof.use_dof = True\ncam.data.dof.focus_distance = 2.8\ncam.data.dof.aperture_fstop = 0.5\n"
+      }
+    },
+    {
+      "id": "cam-dutch-tilt",
+      "title": "Slanted horizon",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "dutch angle",
+        "tilted camera",
+        "slanted",
+        "crooked horizon"
+      ],
+      "cause": "Turning the camera around its viewing direction makes a restless picture.",
+      "check": "Measure the angle of the horizon in the reference.",
+      "fix": "After aiming, multiply the rotation by a turn around local Z.",
+      "demo": {
+        "good": "for i in range(5):\n    bpy.ops.mesh.primitive_cube_add(size=1, location=(i * 2 - 4, i * 2, 0.5))\nbpy.ops.mesh.primitive_plane_add(size=60)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\nfrom mathutils import Matrix\ncam.location = (5, -8, 2); target = Vector((0, 3, 0.5))\naim = (target - cam.location).to_track_quat('-Z', 'Y').to_matrix()\ncam.rotation_euler = (aim @ Matrix.Rotation(math.radians(12), 3, 'Z')).to_euler()\n"
+      }
+    },
+    {
+      "id": "cam-layers-of-depth",
+      "title": "Foreground, middle and background",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "depth",
+        "foreground",
+        "framing through",
+        "over the shoulder",
+        "layers"
+      ],
+      "cause": "Pictures feel deep when something near and dark frames the subject and paler things stand behind it.",
+      "check": "Name one thing at each of the three distances in the reference.",
+      "fix": "Put a dark object near the camera at the edge of the frame, the subject in the middle and big simple shapes far behind.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_uv_sphere_add(radius=0.8, location=(0.4, 0, 0.8))\nbpy.ops.mesh.primitive_cube_add(size=1, location=(-1.5, -5, 1)); near = bpy.context.object\nnear.scale = (0.5, 0.2, 6)\nfor i in range(6):\n    bpy.ops.mesh.primitive_cylinder_add(radius=1, depth=4 + i % 3 * 2, location=(i * 4 - 10, 18, 2))\nbpy.ops.mesh.primitive_plane_add(size=80)\ndark = bpy.data.materials.new('Dark'); dark.use_nodes = True\ndark.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.01, 0.01, 0.015, 1)\nnear.data.materials.append(dark)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 1.5); cam.rotation_euler = (math.radians(89), 0, 0)\n"
+      }
+    }
+  ]
+}

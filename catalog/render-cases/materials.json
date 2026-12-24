@@ -1,0 +1,492 @@
+{
+  "topic": "materials",
+  "entries": [
+    {
+      "id": "mat-plain-surface",
+      "title": "Matte, satin or glossy",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "matte",
+        "satin",
+        "glossy",
+        "plastic",
+        "painted",
+        "shiny",
+        "dull",
+        "ceramic",
+        "rubber"
+      ],
+      "cause": "Roughness decides how sharp reflections are; it says more about the material than the colour does.",
+      "check": "Look at the highlights in the reference: small and sharp means low roughness, wide and faint means high.",
+      "fix": "Roughness: gloss paint and glazed ceramic 0.05 to 0.2, plastic 0.3 to 0.5, rubber and chalk 0.8 to 1. Keep Metallic 0. No base colour should be fully 0 or 1.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.6, 0.05, 0.03, 1)\nb.inputs['Roughness'].default_value = 0.25\nb.inputs['Metallic'].default_value = 0.0\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-glass",
+      "title": "Clear glass",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "glass",
+        "bottle",
+        "window",
+        "transparent",
+        "crystal",
+        "lens",
+        "cup"
+      ],
+      "cause": "Glass lets light through and bends it. It is seen only through what it reflects and refracts, so it needs something bright and dark around it.",
+      "check": "Black glass means too few light bounces or an empty dark world.",
+      "fix": "Transmission Weight 1, Roughness 0, IOR 1.45. Give drinking glasses and bottles a real wall with a Solidify modifier. Use at least 8 transmission bounces.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.95, 1, 0.98, 1)\nb.inputs['Transmission Weight'].default_value = 1\nb.inputs['Roughness'].default_value = 0\nb.inputs['IOR'].default_value = 1.45\nif hasattr(scene, 'cycles'):\n    scene.cycles.max_bounces = 12; scene.cycles.transmission_bounces = 12\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\nbpy.ops.mesh.primitive_cube_add(size=1, location=(-0.8, 3, 0.5))\n"
+      }
+    },
+    {
+      "id": "mat-metal",
+      "title": "Metal",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "metal",
+        "steel",
+        "chrome",
+        "gold",
+        "silver",
+        "copper",
+        "brass",
+        "iron",
+        "aluminium",
+        "mirror"
+      ],
+      "cause": "Metal has no colour of its own except in its reflections. In an empty grey world it looks like grey plastic.",
+      "check": "Are there bright and dark shapes in the reflections?",
+      "fix": "Metallic 1 and base colour from the table; Roughness 0.05 polished, 0.3 brushed, 0.5 cast. Add area lights or panels for it to reflect.",
+      "demo": {
+        "good": "metals = {'gold': (1, 0.77, 0.34), 'silver': (0.97, 0.96, 0.92), 'copper': (0.96, 0.64, 0.54), 'iron': (0.56, 0.57, 0.58)}\nm = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (*metals['gold'], 1)\nb.inputs['Metallic'].default_value = 1\nb.inputs['Roughness'].default_value = 0.15\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\nfor x in (-3, 3):\n    lamp = bpy.data.objects.new('Panel', bpy.data.lights.new('Panel', 'AREA')); scene.collection.objects.link(lamp)\n    lamp.location = (x, -2, 3); lamp.data.size = 2; lamp.data.energy = 200\n    lamp.rotation_euler = (Vector((0, 0, 1)) - lamp.location).to_track_quat('-Z', 'Y').to_euler()\n"
+      }
+    },
+    {
+      "id": "mat-emissive",
+      "title": "Things that shine by themselves",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "glow",
+        "glowing",
+        "emissive",
+        "screen",
+        "neon tube",
+        "lamp",
+        "led",
+        "lava",
+        "light bulb"
+      ],
+      "cause": "An emissive surface has its own brightness. It lights its surroundings in Cycles, but the soft halo around it is made in the compositor.",
+      "check": "If the thing is plain white the strength is too high for its colour.",
+      "fix": "Set Emission Color and Emission Strength: 1 to 3 for a screen, 5 to 20 for a tube. For a halo add the glow step from the vfx topic.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0, 0, 0, 1)\nb.inputs['Emission Color'].default_value = (0.05, 0.5, 1, 1)\nb.inputs['Emission Strength'].default_value = 1.5\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-water",
+      "title": "Water surface",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "water",
+        "sea",
+        "ocean",
+        "lake",
+        "pool",
+        "river",
+        "waves",
+        "wet"
+      ],
+      "cause": "Water is smooth glass-like material with small waves. Most of what you see is the reflected sky.",
+      "check": "Is the sky reflected, stronger near the horizon?",
+      "fix": "Dark blue-green base, Roughness 0.03 to 0.1, IOR 1.33, waves from Noise into Bump. For a lake no transmission is needed; a pool needs it and a floor below.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.005, 0.04, 0.06, 1)\nb.inputs['Roughness'].default_value = 0.05; b.inputs['IOR'].default_value = 1.33\nco = nt.nodes.new('ShaderNodeTexCoord'); n = nt.nodes.new('ShaderNodeTexNoise'); bump = nt.nodes.new('ShaderNodeBump')\nn.inputs['Scale'].default_value = 1.5; n.inputs['Detail'].default_value = 4\nbump.inputs['Strength'].default_value = 0.4; bump.inputs['Distance'].default_value = 0.3\nnt.links.new(co.outputs['Object'], n.inputs['Vector'])\nnt.links.new(n.outputs[0], bump.inputs['Height']); nt.links.new(bump.outputs[0], b.inputs['Normal'])\nbpy.ops.mesh.primitive_plane_add(size=60); bpy.context.object.data.materials.append(m)\nbpy.ops.mesh.primitive_uv_sphere_add(location=(0, 0, 0.2))\n"
+      }
+    },
+    {
+      "id": "mat-wood",
+      "title": "Wood grain",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "wood",
+        "wooden",
+        "table",
+        "planks",
+        "oak",
+        "parquet",
+        "timber"
+      ],
+      "cause": "Wood shows stretched lines: growth rings cut lengthwise, in two or three browns.",
+      "check": "The lines should run along the long side of the plank.",
+      "fix": "Noise with coordinates stretched 10 to 20 times across the grain, then a Color Ramp of browns. Add a little of the same noise as bump, Roughness 0.5.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nco = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')\nn = nt.nodes.new('ShaderNodeTexNoise'); ramp = nt.nodes.new('ShaderNodeValToRGB')\nmp.inputs['Scale'].default_value = (0.4, 6, 6)      # grain runs along X\nn.inputs['Scale'].default_value = 2; n.inputs['Detail'].default_value = 8; n.inputs['Distortion'].default_value = 0.6\nnt.links.new(co.outputs['Object'], mp.inputs[0]); nt.links.new(mp.outputs[0], n.inputs['Vector'])\nnt.links.new(n.outputs[0], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs['Base Color'])\ne = ramp.color_ramp.elements\ne[0].position, e[0].color = 0.35, (0.07, 0.025, 0.01, 1)\ne[1].position, e[1].color = 0.65, (0.35, 0.16, 0.06, 1)\nb.inputs['Roughness'].default_value = 0.5\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 1)); o = bpy.context.object; o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-skin",
+      "title": "Skin and other soft see-through matter",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "skin",
+        "face",
+        "person",
+        "wax",
+        "candle",
+        "marble",
+        "milk",
+        "soap",
+        "fruit",
+        "leaf"
+      ],
+      "cause": "Light enters skin, spreads and comes out reddish, so shadow edges are soft and thin parts glow.",
+      "check": "Without it a face looks like painted plaster.",
+      "fix": "Subsurface Weight 1 with a small Subsurface Scale (about 0.01 to 0.05 of the object's size), radius strongest in red, Roughness 0.4 to 0.5.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.75, 0.42, 0.3, 1)\nb.inputs['Subsurface Weight'].default_value = 1\nb.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.2)\nb.inputs['Subsurface Scale'].default_value = 0.08\nb.inputs['Roughness'].default_value = 0.45\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1)); o = bpy.context.object\no.modifiers.new('Sub', 'SUBSURF').render_levels = 2\no.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-fabric",
+      "title": "Cloth",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "fabric",
+        "cloth",
+        "velvet",
+        "shirt",
+        "sofa",
+        "curtain",
+        "carpet",
+        "wool",
+        "linen"
+      ],
+      "cause": "Cloth is rough, has a soft bright edge from tiny fibres and a fine weave.",
+      "check": "The outline of a fold is lighter than its middle.",
+      "fix": "Roughness 0.9, Sheen Weight 0.5 to 1, and two crossed Wave textures as fine bump. For folds use the draped sheet from the shapes topic.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.12, 0.02, 0.2, 1)\nb.inputs['Roughness'].default_value = 0.9\nb.inputs['Sheen Weight'].default_value = 1.0\nco = nt.nodes.new('ShaderNodeTexCoord'); bump = nt.nodes.new('ShaderNodeBump'); add = nt.nodes.new('ShaderNodeMath')\nfor i, axis in enumerate(('X', 'Z')):\n    wave = nt.nodes.new('ShaderNodeTexWave'); wave.bands_direction = axis; wave.inputs['Scale'].default_value = 12\n    nt.links.new(co.outputs['Object'], wave.inputs['Vector']); nt.links.new(wave.outputs[1], add.inputs[i])\nnt.links.new(add.outputs[0], bump.inputs['Height'])\nbump.inputs['Strength'].default_value = 0.3; bump.inputs['Distance'].default_value = 0.02\nnt.links.new(bump.outputs[0], b.inputs['Normal'])\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-worn-variation",
+      "title": "Break up a surface that looks too clean",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "realistic",
+        "dirty",
+        "worn",
+        "used",
+        "scratched",
+        "imperfect",
+        "too clean",
+        "fake",
+        "plastic look"
+      ],
+      "cause": "Real surfaces vary: fingerprints, dust and wear change the roughness more than the colour.",
+      "check": "If the highlight is perfectly even, the picture looks computer-made.",
+      "fix": "Drive Roughness with Noise through a Map Range (for example 0.2 to 0.55), and vary the colour a little.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.05, 0.12, 0.2, 1)\nco = nt.nodes.new('ShaderNodeTexCoord'); n = nt.nodes.new('ShaderNodeTexNoise'); mr = nt.nodes.new('ShaderNodeMapRange')\nn.inputs['Scale'].default_value = 4; n.inputs['Detail'].default_value = 10\nfor name, val in (('From Min', 0.35), ('From Max', 0.65), ('To Min', 0.15), ('To Max', 0.6)):\n    mr.inputs[name].default_value = val\nnt.links.new(co.outputs['Object'], n.inputs['Vector'])\nnt.links.new(n.outputs[0], mr.inputs[0]); nt.links.new(mr.outputs[0], b.inputs['Roughness'])\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-bricks-tiles",
+      "title": "Bricks and tiles",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "brick",
+        "wall",
+        "tiles",
+        "bathroom",
+        "pavement",
+        "stone wall"
+      ],
+      "cause": "A regular pattern with thin joints that lie deeper than the stones.",
+      "check": "Count the rows in the reference and compare.",
+      "fix": "Brick Texture: colours, Mortar Size, Scale. Its second output is the joint mask: send it, inverted, to Bump. Offset 0 gives tiles in a grid.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nbr = nt.nodes.new('ShaderNodeTexBrick'); co = nt.nodes.new('ShaderNodeTexCoord'); bump = nt.nodes.new('ShaderNodeBump')\nbr.offset = 0.5            # 0 for a grid of tiles\nbr.inputs['Color1'].default_value = (0.35, 0.09, 0.05, 1); br.inputs['Color2'].default_value = (0.2, 0.05, 0.03, 1)\nbr.inputs['Mortar'].default_value = (0.5, 0.48, 0.45, 1); br.inputs['Scale'].default_value = 5\nnt.links.new(co.outputs['UV'], br.inputs['Vector']); nt.links.new(br.outputs[0], b.inputs['Base Color'])\nbump.invert = True; bump.inputs['Strength'].default_value = 0.5; bump.inputs['Distance'].default_value = 0.05\nnt.links.new(br.outputs[1], bump.inputs['Height']); nt.links.new(bump.outputs[0], b.inputs['Normal'])\nb.inputs['Roughness'].default_value = 0.85\nbpy.ops.mesh.primitive_plane_add(size=4, rotation=(math.pi / 2, 0, 0))\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-stone-concrete",
+      "title": "Stone, concrete and plaster",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "stone",
+        "concrete",
+        "rock",
+        "plaster",
+        "asphalt",
+        "cement",
+        "rough wall",
+        "sand"
+      ],
+      "cause": "Grey or brown patches in several sizes, no gloss and small bumps.",
+      "check": "Look for both large stains and fine grain.",
+      "fix": "One Noise with high Detail for patches into a narrow grey ramp, a second fine Noise into Bump, Roughness 0.9.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nco = nt.nodes.new('ShaderNodeTexCoord'); ramp = nt.nodes.new('ShaderNodeValToRGB'); bump = nt.nodes.new('ShaderNodeBump')\nbig = nt.nodes.new('ShaderNodeTexNoise'); fine = nt.nodes.new('ShaderNodeTexNoise')\nbig.inputs['Scale'].default_value = 1.5; big.inputs['Detail'].default_value = 12; big.inputs['Roughness'].default_value = 0.65\nfine.inputs['Scale'].default_value = 30; fine.inputs['Detail'].default_value = 6\nfor n in (big, fine): nt.links.new(co.outputs['Object'], n.inputs['Vector'])\nnt.links.new(big.outputs[0], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs['Base Color'])\nnt.links.new(fine.outputs[0], bump.inputs['Height']); nt.links.new(bump.outputs[0], b.inputs['Normal'])\ne = ramp.color_ramp.elements\ne[0].position, e[0].color = 0.35, (0.12, 0.115, 0.11, 1); e[1].position, e[1].color = 0.65, (0.4, 0.39, 0.37, 1)\nbump.inputs['Strength'].default_value = 0.4; bump.inputs['Distance'].default_value = 0.05\nb.inputs['Roughness'].default_value = 0.9\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_cube_add(size=2, location=(0, 0, 1)); o = bpy.context.object; o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-texture-scale",
+      "title": "Texture is stretched or has the wrong size",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "stretched",
+        "blurry texture",
+        "pattern too big",
+        "pattern too small",
+        "smeared"
+      ],
+      "cause": "Without a Texture Coordinate node textures use Generated, which stretches 0 to 1 over the object whatever its shape.",
+      "check": "Do long objects show a stretched pattern?",
+      "fix": "Link the Object output of Texture Coordinate to Vector: then Scale is in metres. Object scale still stretches it, so apply the scale or build at the right size.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nco = nt.nodes.new('ShaderNodeTexCoord'); ch = nt.nodes.new('ShaderNodeTexChecker')\nch.inputs['Scale'].default_value = 2          # squares of half a metre\nnt.links.new(co.outputs['Object'], ch.inputs['Vector'])\nnt.links.new(ch.outputs[0], b.inputs['Base Color'])\nbpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object\no.scale = (6, 1, 1)\nbpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\no.location = (0.1, 0.1, 0.1); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-real-displacement",
+      "title": "Bumps that change the outline",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "displacement",
+        "deep relief",
+        "rough outline",
+        "bumpy",
+        "craters",
+        "cobblestone"
+      ],
+      "cause": "Bump only fakes light. Deep relief needs moved geometry, which shows at the outline and casts shadows.",
+      "check": "Look at the outline of the object: smooth outline with a rough surface means bump.",
+      "fix": "Use a finely divided mesh and a Displacement node into the Material Output, with displacement_method = 'BOTH'. Displace modifiers or moving vertices in Python also work.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nm.displacement_method = 'BOTH'\nv = nt.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 3\nco = nt.nodes.new('ShaderNodeTexCoord'); d = nt.nodes.new('ShaderNodeDisplacement')\nd.inputs['Scale'].default_value = 0.35; d.inputs['Midlevel'].default_value = 0.5\nnt.links.new(co.outputs['Object'], v.inputs['Vector']); nt.links.new(v.outputs['Distance'], d.inputs['Height'])\nnt.links.new(d.outputs[0], nt.nodes['Material Output'].inputs['Displacement'])\nbpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6)\nbpy.context.object.data.shade_smooth(); bpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-car-paint",
+      "title": "Car paint and lacquer",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "car",
+        "car paint",
+        "lacquer",
+        "varnish",
+        "polished",
+        "candy apple",
+        "metallic paint"
+      ],
+      "cause": "A coloured, slightly metallic layer lies under a clear, very smooth one, so there are two highlights: a wide one and a sharp one.",
+      "check": "Look for sharp white reflections over a softer coloured glow.",
+      "fix": "Metallic 0.5 to 0.8 and Roughness 0.4 for the base, Coat Weight 1 and Coat Roughness 0.03 on top.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.45, 0.01, 0.01, 1)\nb.inputs['Metallic'].default_value = 0.6; b.inputs['Roughness'].default_value = 0.4\nb.inputs['Coat Weight'].default_value = 1\nb.inputs['Coat Roughness'].default_value = 0.03\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-rust-mask",
+      "title": "Two materials mixed by a mask",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "rust",
+        "rusty",
+        "moss",
+        "chipped paint",
+        "snow on top",
+        "mud",
+        "peeling"
+      ],
+      "cause": "Worn things show one material in patches over another, with an irregular edge.",
+      "check": "Estimate which share of the surface the second material covers.",
+      "fix": "Noise into a Color Ramp with two close stops gives the mask. Put it on the factor of a Mix Shader, with one BSDF on each side. Move the stops to change the share.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.05, 0.25, 0.3, 1); b.inputs['Roughness'].default_value = 0.3\nrust = nt.nodes.new('ShaderNodeBsdfPrincipled')\nrust.inputs['Base Color'].default_value = (0.25, 0.07, 0.02, 1); rust.inputs['Roughness'].default_value = 0.95\nco = nt.nodes.new('ShaderNodeTexCoord'); n = nt.nodes.new('ShaderNodeTexNoise')\nramp = nt.nodes.new('ShaderNodeValToRGB'); mix = nt.nodes.new('ShaderNodeMixShader')\nn.inputs['Scale'].default_value = 2; n.inputs['Detail'].default_value = 12\nramp.color_ramp.elements[0].position = 0.50; ramp.color_ramp.elements[1].position = 0.53\nnt.links.new(co.outputs['Object'], n.inputs['Vector']); nt.links.new(n.outputs[0], ramp.inputs[0])\nnt.links.new(ramp.outputs[0], mix.inputs[0]); nt.links.new(b.outputs[0], mix.inputs[1])\nnt.links.new(rust.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], nt.nodes['Material Output'].inputs['Surface'])\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-toon",
+      "title": "Flat cartoon colours",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "cartoon",
+        "toon",
+        "anime",
+        "cel shading",
+        "comic",
+        "flat shading",
+        "illustration",
+        "2d look"
+      ],
+      "cause": "Only two or three flat tones for each colour, with a hard edge between light and shadow, often with dark outlines.",
+      "check": "Count the tones on a round object.",
+      "fix": "In Cycles use the Toon BSDF, or emission with a ramp driven by the surface normal as below; the second also works in EEVEE. Use the Standard view transform.",
+      "demo": {
+        "good": "scene.view_settings.view_transform = 'Standard'\nm = bpy.data.materials.new('Toon'); m.use_nodes = True; nt = m.node_tree\ngeo = nt.nodes.new('ShaderNodeNewGeometry'); dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'\ndot.inputs[1].default_value = Vector((0.5, -0.6, 0.7)).normalized()   # towards the light\nramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'\ne = ramp.color_ramp.elements\ne[0].color = (0.25, 0.02, 0.05, 1); e[1].position, e[1].color = 0.25, (0.8, 0.1, 0.1, 1)\ne.new(0.85).color = (1, 0.6, 0.5, 1)\nem = nt.nodes.new('ShaderNodeEmission')\nnt.links.new(geo.outputs['Normal'], dot.inputs[0]); nt.links.new(dot.outputs['Value'], ramp.inputs[0])\nnt.links.new(ramp.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], nt.nodes['Material Output'].inputs['Surface'])\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-edge-glow",
+      "title": "Bright edge that depends on the view angle",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "fresnel",
+        "hologram",
+        "force field",
+        "rim",
+        "ghost",
+        "x-ray",
+        "soap bubble"
+      ],
+      "cause": "The effect is weak where you look straight at the surface and strong at the outline.",
+      "check": "The middle should be nearly clear, the outline bright.",
+      "fix": "Layer Weight (Facing) as the factor between a Transparent BSDF and an Emission.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nlw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.35\nclear = nt.nodes.new('ShaderNodeBsdfTransparent'); em = nt.nodes.new('ShaderNodeEmission'); mix = nt.nodes.new('ShaderNodeMixShader')\nem.inputs[0].default_value = (0.1, 0.6, 1, 1); em.inputs[1].default_value = 2\nnt.links.new(lw.outputs['Facing'], mix.inputs[0]); nt.links.new(clear.outputs[0], mix.inputs[1])\nnt.links.new(em.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], nt.nodes['Material Output'].inputs['Surface'])\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "mat-colour-per-object",
+      "title": "Another colour for each copy",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "many colours",
+        "colourful",
+        "variation",
+        "confetti",
+        "candy",
+        "crowd"
+      ],
+      "cause": "Copies with exactly the same colour look artificial.",
+      "check": "Compare how much the colours differ from thing to thing in the reference.",
+      "fix": "One shared material: Object Info, Random output into a Color Ramp. All copies get their own colour without extra materials.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\ninfo = nt.nodes.new('ShaderNodeObjectInfo'); ramp = nt.nodes.new('ShaderNodeValToRGB')\nramp.color_ramp.interpolation = 'CONSTANT'\ne = ramp.color_ramp.elements\ne[0].color = (0.8, 0.08, 0.05, 1); e[1].position, e[1].color = 0.33, (0.9, 0.5, 0.05, 1)\ne.new(0.66).color = (0.05, 0.3, 0.6, 1)\nnt.links.new(info.outputs['Random'], ramp.inputs[0]); nt.links.new(ramp.outputs[0], b.inputs['Base Color'])\nbpy.ops.mesh.primitive_uv_sphere_add(radius=0.45); me = bpy.context.object.data; me.materials.append(m)\nfor i in range(1, 16):\n    o = bpy.data.objects.new(f'Ball{i}', me); scene.collection.objects.link(o)\n    o.location = (i % 4, i // 4, 0)\n"
+      }
+    },
+    {
+      "id": "mat-stripes-dots",
+      "title": "Stripes, dots and rings",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "stripes",
+        "striped",
+        "dots",
+        "polka dots",
+        "pattern",
+        "rings",
+        "wallpaper"
+      ],
+      "cause": "Simple patterns are arithmetic on the coordinates and stay sharp at any size.",
+      "check": "Count stripes or dots across the object.",
+      "fix": "Stripes: coordinate times frequency, then Fraction, then Greater Than. Dots: Voronoi with Randomness 0, Distance below a limit. The result is the factor between two colours.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Mat'); m.use_nodes = True; nt = m.node_tree\nb = nt.nodes['Principled BSDF']\nco = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ')\ndef math_node(op, src, val):\n    n = nt.nodes.new('ShaderNodeMath'); n.operation = op\n    nt.links.new(src, n.inputs[0]); n.inputs[1].default_value = val\n    return n.outputs[0]\nnt.links.new(co.outputs['Object'], sep.inputs[0])\nf = math_node('MULTIPLY', sep.outputs['Z'], 3)           # 3 stripes per metre\nf = math_node('GREATER_THAN', math_node('FRACT', f, 0), 0.5)\nmix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'\nmix.inputs[6].default_value = (0.8, 0.8, 0.75, 1); mix.inputs[7].default_value = (0.02, 0.05, 0.3, 1)\nnt.links.new(f, mix.inputs[0]); nt.links.new(mix.outputs[2], b.inputs['Base Color'])\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, 0, 1))\no = bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m)\n"
+      }
+    }
+  ]
+}
