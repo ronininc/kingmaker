@@ -1,0 +1,211 @@
+{
+  "topic": "text-and-unicode",
+  "entries": [
+    {
+      "id": "text-hidden-whitespace",
+      "title": "Strings look equal but one has extra whitespace",
+      "langs": [
+        "any"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.readline\\(\\)|input\\(|\\.split\\(\\s*['\"]\\\\n['\"]\\s*\\)"
+      ],
+      "cause": "A trailing newline, carriage return, tab or non-breaking space came with the text from a file, form or command.",
+      "check": "Print repr(s) or JSON.stringify(s); the extra characters are visible.",
+      "fix": "Trim where the text enters (strip(), trim()), and split lines on \\r?\\n or with splitlines().",
+      "demo": {
+        "run": "python3",
+        "bad": "open(\"name.txt\", \"w\").write(\"ann\\n\")\nname = open(\"name.txt\").readline()\nassert name == \"ann\", repr(name)\n",
+        "good": "open(\"name.txt\", \"w\").write(\"ann\\n\")\nname = open(\"name.txt\").readline().strip()\nassert name == \"ann\", repr(name)\n"
+      }
+    },
+    {
+      "id": "text-case-sensitive-compare",
+      "title": "Text comparison fails on letter case",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.(?:includes|startsWith|endswith|startswith|indexOf)\\("
+      ],
+      "cause": "Comparison is case-sensitive, so \"Ann@X.com\" and \"ann@x.com\" are different, also as dictionary keys.",
+      "check": "Print both strings; they differ only in capital letters.",
+      "fix": "Normalise both sides (toLowerCase(), casefold()) when storing and when comparing.",
+      "demo": {
+        "run": "python3",
+        "bad": "users = {\"ann@x.com\": 1}\nassert \"Ann@X.com\" in users, \"not found\"\n",
+        "good": "users = {\"ann@x.com\": 1}\nassert \"Ann@X.com\".casefold() in users, \"not found\"\n"
+      }
+    },
+    {
+      "id": "text-mojibake",
+      "title": "Accents shown as broken characters",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\u00c3[\\u0080-\\u00bf]",
+        "\\u00e2\\u20ac",
+        "\\ufffd",
+        "UnicodeEncodeError"
+      ],
+      "code": [
+        "latin-?1|iso-8859-1"
+      ],
+      "cause": "UTF-8 bytes were decoded as Latin-1 or Windows-1252, so one character becomes two or three wrong ones.",
+      "check": "Encode the broken text as latin-1 and decode it as utf-8; the correct text returns.",
+      "fix": "Declare and use UTF-8 when reading, writing and in the charset header; fix the reader, not the text.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst bytes = Buffer.from('café', 'utf8');\nassert.strictEqual(bytes.toString('latin1'), 'café');\n",
+        "good": "import assert from 'node:assert';\nconst bytes = Buffer.from('café', 'utf8');\nassert.strictEqual(bytes.toString('utf8'), 'café');\n"
+      }
+    },
+    {
+      "id": "text-regex-unescaped",
+      "title": "Special characters in a pattern are not escaped",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Invalid regular expression",
+        "re\\.error|re\\.PatternError",
+        "nothing to repeat",
+        "unterminated (?:subpattern|character set)",
+        "missing \\), unterminated subpattern"
+      ],
+      "code": [
+        "new RegExp\\(\\s*\\w+\\s*[,)]",
+        "\\.split\\(\\s*/\\.\\/"
+      ],
+      "cause": "Characters such as . + ( ? * [ have a meaning in a regex, so plain text used as a pattern matches too much or is invalid.",
+      "check": "Print the final pattern; it contains unescaped special characters.",
+      "fix": "Escape text with re.escape(s) or a small escape function, or use plain string methods.",
+      "demo": {
+        "run": "python3",
+        "bad": "import re\nword = \"f(x\"\nprint(re.findall(word, \"call f(x) now\"))\n",
+        "good": "import re\nword = \"f(x\"\nprint(re.findall(re.escape(word), \"call f(x) now\"))\n"
+      }
+    },
+    {
+      "id": "text-regex-greedy",
+      "title": "Greedy match takes too much",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.\\*(?!\\?)[^\\n]{0,20}['\"/>\\])]"
+      ],
+      "cause": ".* takes as much as it can, so it runs to the last closing mark instead of the first.",
+      "check": "Print the match for input with two items; it covers both.",
+      "fix": "Use a negated class such as \"[^\"]*\", or the lazy form .*?. Use a real parser for HTML or JSON.",
+      "demo": {
+        "run": "python3",
+        "bad": "import re\nr = re.findall(r\"<b>(.*)</b>\", \"<b>a</b><b>c</b>\")\nassert r == [\"a\", \"c\"], r\n",
+        "good": "import re\nr = re.findall(r\"<b>(.*?)</b>\", \"<b>a</b><b>c</b>\")\nassert r == [\"a\", \"c\"], r\n"
+      }
+    },
+    {
+      "id": "text-bom",
+      "title": "Invisible byte-order mark at the start of a file",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Unexpected UTF-8 BOM",
+        "Unexpected token '?\\ufeff",
+        "\\\\ufeff"
+      ],
+      "cause": "Some Windows tools begin UTF-8 files with the character U+FEFF, which sticks to the first key or column name.",
+      "check": "Print repr of the first few characters; it begins with \\ufeff.",
+      "fix": "Read with encoding=\"utf-8-sig\" in Python, or remove a leading \\uFEFF in JavaScript.",
+      "demo": {
+        "run": "python3",
+        "bad": "import json\nopen(\"a.json\", \"wb\").write(b\"\\xef\\xbb\\xbf{\\\"id\\\": 1}\")\nprint(json.loads(open(\"a.json\", encoding=\"utf-8\").read())[\"id\"])\n",
+        "good": "import json\nopen(\"a.json\", \"wb\").write(b\"\\xef\\xbb\\xbf{\\\"id\\\": 1}\")\nprint(json.loads(open(\"a.json\", encoding=\"utf-8-sig\").read())[\"id\"])\n"
+      }
+    },
+    {
+      "id": "text-csv-split-comma",
+      "title": "CSV split on commas by hand",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.split\\(\\s*['\"],['\"]\\s*\\)"
+      ],
+      "cause": "Quoted CSV fields may contain commas, quotes and line breaks, so splitting on commas gives the wrong columns.",
+      "check": "Try a row such as 1,\"Smith, Ann\"; it gives three parts.",
+      "fix": "Use a CSV parser (the csv module in Python, a tested package in JavaScript).",
+      "demo": {
+        "run": "python3",
+        "bad": "line = '1,\"Smith, Ann\"'\ncols = line.split(\",\")\nassert len(cols) == 2, cols\n",
+        "good": "import csv\nline = '1,\"Smith, Ann\"'\ncols = next(csv.reader([line]))\nassert len(cols) == 2, cols\n"
+      }
+    },
+    {
+      "id": "text-js-surrogate-pairs",
+      "title": "Emoji count as two and can be cut in half",
+      "langs": [
+        "js",
+        "ts",
+        "java"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "URI malformed"
+      ],
+      "code": [
+        "\\.(?:slice|substring|substr|charAt)\\(|split\\(\\s*['\"]{2}\\s*\\)"
+      ],
+      "cause": "JavaScript strings index UTF-16 units, and characters outside the basic range take two, so slice and length can split them.",
+      "check": "Compare text.length with [...text].length.",
+      "fix": "Use [...text] or Intl.Segmenter to count and cut by visible characters.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst s = 'hi \\u{1F600}!';\nassert.strictEqual(encodeURIComponent(s.slice(0, 4)), 'hi%20%F0%9F%98%80');\n",
+        "good": "import assert from 'node:assert';\nconst s = 'hi \\u{1F600}!';\nassert.strictEqual(encodeURIComponent([...s].slice(0, 4).join('')), 'hi%20%F0%9F%98%80');\n"
+      }
+    },
+    {
+      "id": "text-unicode-normalization",
+      "title": "Same accented text in two encodings",
+      "langs": [
+        "any"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\.normalize\\(|unicodedata"
+      ],
+      "cause": "An accented letter can be one code point or a letter plus a combining mark; they look the same and compare as different. Older macOS file names often use the second form.",
+      "check": "Compare the lengths, or print the code points of both strings.",
+      "fix": "Normalise both sides to NFC before comparing, storing or hashing.",
+      "demo": {
+        "run": "python3",
+        "bad": "a, b = \"caf\\u00e9\", \"cafe\\u0301\"\nassert a == b, (len(a), len(b))\n",
+        "good": "import unicodedata\nnfc = lambda s: unicodedata.normalize(\"NFC\", s)\na, b = \"caf\\u00e9\", \"cafe\\u0301\"\nassert nfc(a) == nfc(b), (len(a), len(b))\n"
+      }
+    }
+  ]
+}
