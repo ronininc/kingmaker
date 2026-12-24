@@ -579,7 +579,7 @@ def _weather():
     """Tells every surface how wet it is, whether it rains and how damp the air around lamps is."""
     names = ("Wet", "Rain", "Air")
     for m in bpy.data.materials:
-        for n in m.node_tree.nodes if m.node_tree else []:
+        for n in m.node_tree.nodes if m.node_tree and not m.get("dry") else []:
             if n.name in names:
                 n.outputs[0].default_value = _WET[names.index(n.name)]
 

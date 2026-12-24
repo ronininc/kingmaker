@@ -19,7 +19,7 @@ def stop(text):
     raise Stop(text)
 
 
-HELPERS = [compile(open(os.path.join(HERE, name), encoding="utf-8").read(), name, "exec") for name in ("helpers.py", "layers.py", "shelf.py", "kit.py", "letters.py", "ground.py", "papers.py", "parts.py", "machines.py", "vehicles.py", "old_town.py", "shops.py", "places.py", "downtown.py")]
+HELPERS = [compile(open(os.path.join(HERE, name), encoding="utf-8").read(), name, "exec") for name in ("helpers.py", "layers.py", "shelf.py", "kit.py", "letters.py", "ground.py", "papers.py", "parts.py", "machines.py", "vehicles.py", "old_town.py", "shops.py", "places.py", "downtown.py", "rooms.py", "courts.py")]
 
 
 REMEMBER = {}  # what was worked out from the files on the shelf, while this Blender stays open
