@@ -1,0 +1,346 @@
+{
+  "topic": "systems",
+  "entries": [
+    {
+      "id": "java-null-pointer",
+      "title": "Method called on a null reference",
+      "langs": [
+        "java"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "NullPointerException"
+      ],
+      "cause": "A field was never set or a lookup such as Map.get returned null, and the code then used it.",
+      "check": "Recent Java versions name the null expression in the message; otherwise print each object on the reported line.",
+      "fix": "Initialise the value or handle the missing case where it is first obtained."
+    },
+    {
+      "id": "go-nil-pointer",
+      "title": "Nil pointer dereference",
+      "langs": [
+        "go"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "invalid memory address or nil pointer dereference"
+      ],
+      "cause": "A pointer, struct field or returned value is nil, often because err was not checked before using the result.",
+      "check": "Go to the first line of your own code in the stack trace and print the pointer there.",
+      "fix": "Check if err != nil before using the result, and make sure constructors set every pointer."
+    },
+    {
+      "id": "rust-use-after-move",
+      "title": "Value used after it was moved",
+      "langs": [
+        "rust"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "\\bE0382\\b",
+        "(?:borrow|use) of moved value"
+      ],
+      "cause": "Passing or assigning a value that is not Copy moves it, so the old name can no longer be used.",
+      "check": "The compiler notes the line where the value was moved.",
+      "fix": "Pass a reference (&value), or clone when two owners are really needed."
+    },
+    {
+      "id": "rust-borrow-conflict",
+      "title": "Mutable and shared borrow at the same time",
+      "langs": [
+        "rust"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\bE0(?:499|502|505|506)\\b",
+        "cannot borrow `[^`]+` as (?:mutable|immutable)"
+      ],
+      "cause": "A reference is still in use while the same data is changed or borrowed mutably.",
+      "check": "Look at the \"later used here\" note in the message.",
+      "fix": "Finish using the first reference before the change, copy the small value out, or split the borrow."
+    },
+    {
+      "id": "swift-unexpected-nil",
+      "title": "Force-unwrapped optional is nil",
+      "langs": [
+        "swift"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Unexpectedly found nil while (?:implicitly )?unwrapping an Optional value"
+      ],
+      "code": [
+        "\\w![.\\s)]"
+      ],
+      "cause": "An optional was unwrapped with ! while it held no value; an unconnected outlet does the same.",
+      "check": "Print the optional just before the reported line.",
+      "fix": "Use if let, guard let or ?? instead of !."
+    },
+    {
+      "id": "c-segfault",
+      "title": "Access to invalid memory",
+      "langs": [
+        "c",
+        "cpp"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "Segmentation fault",
+        "\\bSIGSEGV\\b",
+        "EXC_BAD_ACCESS",
+        "AddressSanitizer: (?:SEGV|heap-use-after-free|heap-buffer-overflow|stack-buffer-overflow)"
+      ],
+      "cause": "The program used a null, freed or out-of-range pointer. The crash may happen later than the mistake.",
+      "check": "Build with -g -fsanitize=address and run again; the report names the line and the allocation.",
+      "fix": "Check the bounds and the null case, and do not use memory after freeing it; in C++ prefer vector and smart pointers."
+    },
+    {
+      "id": "go-shadowed-err",
+      "title": ":= makes a new err in an inner scope",
+      "langs": [
+        "go"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "declared and not used"
+      ],
+      "code": [
+        "\\w+\\s*,\\s*err\\s*:="
+      ],
+      "cause": ":= inside a block declares new variables, so the outer variable keeps its old value.",
+      "check": "Look for := inside an if or for block with the same name declared outside; go vet with the shadow tool reports it.",
+      "fix": "Use = with variables declared before the block."
+    },
+    {
+      "id": "go-map-nil-write",
+      "title": "Write to a nil map",
+      "langs": [
+        "go"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "assignment to entry in nil map"
+      ],
+      "code": [
+        "var\\s+\\w+\\s+map\\["
+      ],
+      "cause": "A map declared with var, or a map field in a new struct, is nil until it is made; reading works and writing panics.",
+      "check": "Find where the map is declared; there is no make or literal.",
+      "fix": "Create it with make(map[K]V) before the first write."
+    },
+    {
+      "id": "c-uninitialized-variable",
+      "title": "Variable read before it is set",
+      "langs": [
+        "c",
+        "cpp"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "is used uninitialized",
+        "may be used uninitialized",
+        "is uninitialized when used here",
+        "Conditional jump or move depends on uninitialised value",
+        "use-of-uninitialized-value"
+      ],
+      "cause": "Local variables in C and C++ start with leftover memory, so results change between runs or build modes.",
+      "check": "Compile with -Wall -Wextra -O1, or run with valgrind or -fsanitize=memory (Clang).",
+      "fix": "Give every variable a value when it is declared."
+    },
+    {
+      "id": "systems-data-race",
+      "title": "Two threads use the same data without a lock",
+      "langs": [
+        "go",
+        "c",
+        "cpp",
+        "swift"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [
+        "WARNING: DATA RACE",
+        "ThreadSanitizer: data race",
+        "concurrent map (?:writes|read and map write|iteration and map write)"
+      ],
+      "cause": "One thread writes data while another reads or writes it, with no lock between them, so results vary from run to run.",
+      "check": "Run with the race detector (go test -race, or -fsanitize=thread); it prints both stack traces.",
+      "fix": "Guard every access with the same lock, use atomics for single values, or let one owner handle the data and send messages."
+    },
+    {
+      "id": "java-concurrent-modification",
+      "title": "Collection changed while looping over it",
+      "langs": [
+        "java"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "ConcurrentModificationException"
+      ],
+      "code": [
+        "for\\s*\\([^)]*:\\s*(\\w+)\\s*\\)[^}]{0,200}\\1\\.(?:remove|add)\\("
+      ],
+      "cause": "Items were added or removed inside a for-each loop over the same collection.",
+      "check": "Look for remove or add on the looped collection; more than one thread is not required.",
+      "fix": "Use removeIf, the iterator's own remove, or change a copy."
+    },
+    {
+      "id": "java-string-equality",
+      "title": "Strings compared with ==",
+      "langs": [
+        "java"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "==\\s*\"|\"\\s*=="
+      ],
+      "cause": "== compares references in Java, so two strings with the same text can be unequal.",
+      "check": "Print a == b and a.equals(b); they differ.",
+      "fix": "Use \"text\".equals(value), or Objects.equals(a, b) when both can be null."
+    },
+    {
+      "id": "rust-index-panic",
+      "title": "Index out of bounds or unwrap on None or Err",
+      "langs": [
+        "rust"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "index out of bounds: the len is \\d+ but the index is \\d+",
+        "called `(?:Option|Result)::unwrap\\(\\)` on (?:a|an) `(?:None|Err)` value"
+      ],
+      "code": [
+        "\\.unwrap\\(\\)"
+      ],
+      "cause": "Indexing past the end panics, and unwrap panics when there is no value or an error.",
+      "check": "Run with RUST_BACKTRACE=1 and go to the first frame in your own code.",
+      "fix": "Use get(i), match or ?, and return an error that says what was missing."
+    },
+    {
+      "id": "cpp-undefined-reference",
+      "title": "Linker cannot find a definition",
+      "langs": [
+        "c",
+        "cpp"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "undefined reference to",
+        "Undefined symbols for architecture",
+        "unresolved external symbol",
+        "symbol\\(s\\) not found for architecture"
+      ],
+      "cause": "The function is declared but its source file or library is not linked, or its signature or extern \"C\" differs.",
+      "check": "Search for the definition of the exact symbol and see whether that file is in the build.",
+      "fix": "Add the source file or the -l library (after the objects that use it), or make declaration and definition match."
+    },
+    {
+      "id": "go-goroutine-leak-wait",
+      "title": "Program ends or hangs because goroutines are not awaited",
+      "langs": [
+        "go"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "all goroutines are asleep - deadlock",
+        "negative WaitGroup counter"
+      ],
+      "code": [
+        "\\bgo\\s+func\\("
+      ],
+      "cause": "main returns before the goroutines finish, or a channel send or receive has no partner and waits forever.",
+      "check": "Press Ctrl-\\ or send SIGQUIT to see where every goroutine waits.",
+      "fix": "Call wg.Add before go, wg.Done with defer, then wg.Wait; close channels from the sender when it is done."
+    },
+    {
+      "id": "systems-integer-overflow",
+      "title": "Integer goes past its limit",
+      "langs": [
+        "c",
+        "cpp",
+        "java",
+        "go",
+        "rust",
+        "swift"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "attempt to (?:add|subtract|multiply) with overflow",
+        "signed integer overflow",
+        "arithmetic overflow",
+        "\\b-2147483648\\b"
+      ],
+      "cause": "The result does not fit the type: it wraps to a wrong value in Java and Go, panics in Rust debug builds, traps in Swift, and is undefined for signed C and C++.",
+      "check": "Print the operands, and repeat the sum in a 64-bit type.",
+      "fix": "Use a wider type before the multiplication or addition, or a checked operation (Math.addExact, checked_add)."
+    },
+    {
+      "id": "swift-ui-off-main-thread",
+      "title": "Screen updated from a background thread",
+      "langs": [
+        "swift"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Publishing changes from background threads is not allowed",
+        "must be used from main thread only",
+        "Main Thread Checker"
+      ],
+      "cause": "A completion handler ran on a background queue and changed UI state there.",
+      "check": "Print Thread.isMainThread at the update; it is false.",
+      "fix": "Mark the function or model @MainActor, or move the update into DispatchQueue.main.async."
+    },
+    {
+      "id": "swift-retain-cycle",
+      "title": "Object is never released because of a closure",
+      "langs": [
+        "swift"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\{\\s*(?!\\[(?:weak|unowned))[^}\\n]{0,80}\\bself\\."
+      ],
+      "cause": "An object stores a closure that strongly holds the same object, so neither is freed.",
+      "check": "Put a print in deinit; it does not run after the screen closes.",
+      "fix": "Capture self weakly in stored closures: { [weak self] in self?.update() }."
+    },
+    {
+      "id": "cpp-iterator-invalidation",
+      "title": "Iterator or reference used after the container changed",
+      "langs": [
+        "cpp"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "AddressSanitizer: heap-use-after-free",
+        "vector iterators? incompatible"
+      ],
+      "code": [
+        "\\.(?:push_back|erase|insert)\\("
+      ],
+      "cause": "Growing or erasing from a vector can move its storage, so older iterators, pointers and references point to freed memory.",
+      "check": "Build with -fsanitize=address and look for push_back or erase inside a loop over the same container.",
+      "fix": "Use it = v.erase(it), or std::erase_if in C++20; keep indexes instead of references, or reserve space first."
+    }
+  ]
+}

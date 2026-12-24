@@ -1,0 +1,337 @@
+{
+  "topic": "typescript",
+  "entries": [
+    {
+      "id": "ts-possibly-undefined",
+      "title": "Value may be null or undefined",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "TS(?:2531|2532|2533|18047|18048|18049)\\b",
+        "Cannot read properties of (?:undefined|null) \\(reading '",
+        "is possibly '?(?:null|undefined)"
+      ],
+      "cause": "Under strict null checks, the type includes null or undefined (find, Map.get, optional field) and the code uses it directly.",
+      "check": "Hover the value or read its declared type; it ends in | undefined or | null.",
+      "fix": "Handle the missing case with an if or a thrown error before use. Avoid ! unless the value is proven present.",
+      "demo": {
+        "run": "node",
+        "bad": "const ports = new Map([['web', 80]]);\nconst p = ports.get('api')/* ! */;\nconsole.log(p.toFixed(0));\n",
+        "good": "const ports = new Map([['web', 80]]);\nconst p = ports.get('api') ?? 0;\nconsole.log(p.toFixed(0));\n"
+      }
+    },
+    {
+      "id": "ts-not-assignable",
+      "title": "Type is not assignable",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "TS(?:2322|2345)\\b",
+        "is not assignable to (?:type|parameter of type)"
+      ],
+      "cause": "The value has a different shape or type than the target declares.",
+      "check": "Read the last indented line of the message; it names the exact field or type that differs.",
+      "fix": "Convert or correct the value, or fix the declared type if it is wrong. Do not hide it with as any."
+    },
+    {
+      "id": "ts-property-does-not-exist",
+      "title": "Property does not exist on type",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "TS(?:2339|2551)\\b",
+        "Property '[^']+' does not exist on type"
+      ],
+      "cause": "The name is misspelled, or the value is a union or a wide type on which the field is not guaranteed.",
+      "check": "Compare the property name with the type definition; for a union, see which member lacks it.",
+      "fix": "Correct the name, narrow the union with a check first, or add the field to the type."
+    },
+    {
+      "id": "ts-cannot-find-module",
+      "title": "Module or its type declarations not found",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "TS(?:2307|7016|2792)\\b",
+        "Could not find a declaration file for module"
+      ],
+      "cause": "The path is wrong, the package or its @types package is not installed, or moduleResolution does not fit the package.",
+      "check": "Run tsc --traceResolution and read the lines for that module name.",
+      "fix": "Fix the path, install the package or its @types, or set moduleResolution to node16/nodenext or bundler as the project needs."
+    },
+    {
+      "id": "ts-implicit-any",
+      "title": "Parameter implicitly has type any",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "TS(?:7006|7031|7005|7034)\\b",
+        "implicitly has an '?any'? type"
+      ],
+      "cause": "noImplicitAny is on and TypeScript cannot work out the type from the context.",
+      "check": "Look at the named parameter; it has no annotation and is not in an inline callback with a known type.",
+      "fix": "Add a type annotation, or unknown with a check when the type is truly open."
+    },
+    {
+      "id": "ts-types-erased-at-runtime",
+      "title": "Trusting a cast on outside data",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "Cannot read properties of undefined \\(reading '",
+        "is not a function"
+      ],
+      "code": [
+        "JSON\\.parse\\([^)]*\\)\\s*as\\s+\\w+",
+        "\\.json\\(\\)\\)?\\s*as\\s+\\w+"
+      ],
+      "cause": "Types vanish when the code runs, so \"as User\" on JSON or an API reply checks nothing.",
+      "check": "Log the real value at the boundary and compare it with the type.",
+      "fix": "Validate outside data at runtime with a type guard or schema before using it.",
+      "demo": {
+        "run": "node",
+        "bad": "const user = JSON.parse('{\"nam\":\"Ann\"}'); /* as User */\nconsole.log(user.name.length);\n",
+        "good": "const user = JSON.parse('{\"nam\":\"Ann\"}');\nif (typeof user.name !== 'string') console.log('rejected: name missing');\nelse console.log(user.name.length);\n"
+      }
+    },
+    {
+      "id": "ts-missing-js-extension",
+      "title": "Relative import needs a file extension",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "TS(?:2834|2835)\\b",
+        "Relative import paths need explicit file extensions",
+        "ERR_MODULE_NOT_FOUND"
+      ],
+      "cause": "With node16 or nodenext resolution, ES module imports must name the output file with its extension.",
+      "check": "Look at the import in the message; it ends without .js.",
+      "fix": "Write ./util.js in the TypeScript source (the .ts file is still found), or use bundler resolution when a bundler builds it.",
+      "demo": {
+        "run": "node",
+        "bad": "import { writeFileSync } from 'node:fs';\nwriteFileSync('util.js', 'module.exports = 1;');\nawait import('./util');\n",
+        "good": "import { writeFileSync } from 'node:fs';\nwriteFileSync('util.js', 'module.exports = 1;');\nawait import('./util.js');\n"
+      }
+    },
+    {
+      "id": "ts-index-signature",
+      "title": "Indexing an object with a plain string",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "TS7053\\b",
+        "expression of type '[^']+' can't be used to index type"
+      ],
+      "cause": "The object has fixed keys and the index variable is typed as any string.",
+      "check": "Look at the type of the index variable; it is string, not a key of the object.",
+      "fix": "Type the key as keyof typeof obj, check it with in first, or declare the object as Record<string, T>."
+    },
+    {
+      "id": "ts-catch-unknown",
+      "title": "Caught error is of type unknown",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "TS18046\\b",
+        "is of type 'unknown'"
+      ],
+      "code": [
+        "catch\\s*\\(\\s*(\\w+)\\s*\\)\\s*\\{[^}]{0,80}\\1\\.message"
+      ],
+      "cause": "Under strict mode the catch variable is unknown, because any value can be thrown.",
+      "check": "See that the failing line reads a field from the catch variable without a check.",
+      "fix": "Narrow first: err instanceof Error ? err.message : String(err)."
+    },
+    {
+      "id": "ts-missing-property",
+      "title": "Object is missing a required property",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "TS(?:2741|2739|2740)\\b",
+        "is missing the following properties from type",
+        "is missing in type '[^\\n]*' but required in type"
+      ],
+      "cause": "An object literal or argument leaves out a field that the type requires, often after the type gained a new field.",
+      "check": "Compare the names listed in the message with the object being passed.",
+      "fix": "Supply the field everywhere the object is built, or mark it optional if it truly can be absent."
+    },
+    {
+      "id": "ts-esmodule-interop",
+      "title": "Default import of a CommonJS module",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "TS(?:1259|1192)\\b",
+        "can only be default-imported using the '?esModuleInterop",
+        "has no default export",
+        "_default\\)? is not a function"
+      ],
+      "cause": "The CommonJS package has no default export, and esModuleInterop is off or the compiled output disagrees with it.",
+      "check": "Check esModuleInterop in the active tsconfig and log the imported namespace at runtime.",
+      "fix": "Turn on esModuleInterop, or use import name = require(\"pkg\") for an export = module."
+    },
+    {
+      "id": "ts-type-only-import",
+      "title": "Type imported as a runtime value",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "TS(?:1484|1371|1205)\\b",
+        "must be imported using a type-only import",
+        "does not provide an export named"
+      ],
+      "cause": "Interfaces and types do not exist at runtime, and per-file transpilers cannot tell that the import should be removed.",
+      "check": "See whether the named import is only a type or interface in its source file.",
+      "fix": "Use import type { X }, or import { type X, y }.",
+      "demo": {
+        "run": "node",
+        "bad": "import { writeFileSync } from 'node:fs';\nwriteFileSync('types.mjs', 'export {}; /* interface User erased */');\nwriteFileSync('use.mjs', \"import { User } from './types.mjs';\");\nawait import('./use.mjs');\n",
+        "good": "import { writeFileSync } from 'node:fs';\nwriteFileSync('types.mjs', 'export {}; /* interface User erased */');\nwriteFileSync('use.mjs', \"/* import type { User } erased */ export {};\");\nawait import('./use.mjs');\n"
+      }
+    },
+    {
+      "id": "ts-no-overlap-comparison",
+      "title": "Comparison can never be true",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "TS2367\\b",
+        "This comparison appears to be unintentional"
+      ],
+      "cause": "The two sides have types with no common value: a typo in a literal, or a value already narrowed earlier.",
+      "check": "Compare the two types printed in the message; look for a misspelled literal or an earlier check.",
+      "fix": "Correct the literal, convert one side, or remove the branch that is already ruled out."
+    },
+    {
+      "id": "ts-enum-reverse-mapping",
+      "title": "Listing a numeric enum gives names and numbers",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "Object\\.(?:keys|values|entries)\\(\\s*[A-Z]\\w*\\s*\\)"
+      ],
+      "cause": "Numeric enums compile to an object that also maps numbers back to names, so keys and values appear twice.",
+      "check": "Log Object.keys(TheEnum); it contains \"0\", \"1\" as well as the names.",
+      "fix": "Use string enums or an as const object, or filter out the numeric keys.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst Color = {}; Color[Color.Red = 0] = 'Red'; // compiled: enum Color { Red }\nassert.deepStrictEqual(Object.keys(Color), ['Red']);\n",
+        "good": "import assert from 'node:assert';\nconst Color = { Red: 'Red' }; // compiled: enum Color { Red = 'Red' }\nassert.deepStrictEqual(Object.keys(Color), ['Red']);\n"
+      }
+    },
+    {
+      "id": "ts-strip-types-unsupported",
+      "title": "Enum or parameter property fails under type stripping",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX",
+        "is not supported in strip-only mode",
+        "TS1294\\b",
+        "Unknown file extension \"\\.ts\""
+      ],
+      "cause": "Node's built-in TypeScript support only removes types; enum, runtime namespace and constructor parameter properties need real code generation.",
+      "check": "Look for enum, namespace or constructor(private x) in the file named by the error.",
+      "fix": "Replace them with as const objects and plain fields, turn on erasableSyntaxOnly, or run through a full transpiler such as tsx."
+    },
+    {
+      "id": "ts-no-overload-matches",
+      "title": "No overload matches this call",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "TS2769\\b",
+        "No overload matches this call"
+      ],
+      "cause": "The arguments fit none of the function's listed signatures, often because one option field has the wrong type.",
+      "check": "Read the error under the last overload in the message; it is usually the closest match.",
+      "fix": "Correct that argument, or narrow a union argument before the call."
+    },
+    {
+      "id": "ts-class-field-overwrites-parent",
+      "title": "Redeclared class field resets the parent value",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "TS(?:2612|2610)\\b",
+        "will overwrite the base property"
+      ],
+      "code": [
+        "class\\s+\\w+\\s+extends\\s"
+      ],
+      "cause": "With modern class fields, redeclaring an inherited field in a subclass sets it to undefined after super() returns.",
+      "check": "Log the field at the end of the parent constructor and again after construction; it becomes undefined.",
+      "fix": "Write declare field: Type in the subclass, or remove the redeclaration."
+    },
+    {
+      "id": "ts-excessively-deep",
+      "title": "Type instantiation is excessively deep",
+      "langs": [
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "TS(?:2589|2590)\\b",
+        "excessively deep and possibly infinite",
+        "union type that is too complex"
+      ],
+      "cause": "A recursive or very large union type cannot be worked out within the compiler limits.",
+      "check": "Replace the suspect generic with a simple type; the error goes away.",
+      "fix": "Annotate the intermediate result, cap the recursion depth, or split the type into named interfaces."
+    }
+  ]
+}

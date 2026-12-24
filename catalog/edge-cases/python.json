@@ -1,0 +1,894 @@
+{
+  "topic": "python",
+  "entries": [
+    {
+      "id": "py-none-attribute",
+      "title": "Attribute or index used on None",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "'NoneType' object (?:has no attribute|is not (?:subscriptable|iterable|callable))"
+      ],
+      "cause": "A call returned None: no match, a missing key, a function without return, or an in-place method such as list.sort().",
+      "check": "Print the value on the failing line just before use; it is None.",
+      "fix": "Handle the None case, or fix the function that should have returned a value.",
+      "demo": {
+        "run": "python3",
+        "bad": "import re\nprint(re.match(r\"\\d+\", \"abc\").group())\n",
+        "good": "import re\nm = re.match(r\"\\d+\", \"abc\")\nprint(m.group() if m else \"no digits\")\n"
+      }
+    },
+    {
+      "id": "py-name-error",
+      "title": "Name is not defined",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "NameError: name '[^']+' is not defined"
+      ],
+      "cause": "The name is misspelled, not imported, or defined later or in another scope.",
+      "check": "Search the file for the exact name in the message.",
+      "fix": "Correct the spelling, add the import, or define it before use.",
+      "demo": {
+        "run": "python3",
+        "bad": "total = 3\nprint(totl)\n",
+        "good": "total = 3\nprint(total)\n"
+      }
+    },
+    {
+      "id": "py-module-not-found",
+      "title": "Module cannot be imported",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "ModuleNotFoundError: No module named"
+      ],
+      "cause": "The package is not installed for this interpreter, the virtual environment is not active, or the working directory is wrong.",
+      "check": "Run python3 -c \"import sys; print(sys.executable, sys.path)\" with the same python that fails.",
+      "fix": "Install with that interpreter (python3 -m pip install name), or run from the project root with python3 -m package.module.",
+      "demo": {
+        "run": "python3",
+        "bad": "import os\nos.makedirs(\"src\", exist_ok=True)\nopen(\"src/helper_demo.py\", \"w\").write(\"X = 1\\n\")\nimport helper_demo\n",
+        "good": "import os, sys\nos.makedirs(\"src\", exist_ok=True)\nopen(\"src/helper_demo.py\", \"w\").write(\"X = 1\\n\")\nsys.path.insert(0, \"src\")\nimport helper_demo\n"
+      }
+    },
+    {
+      "id": "py-key-error",
+      "title": "Dictionary key is missing",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "\\bKeyError: "
+      ],
+      "code": [
+        "\\w\\[['\"]\\w+['\"]\\]"
+      ],
+      "cause": "d[key] raises when the key is absent; the key may be misspelled, optional, or of another type (1 versus \"1\").",
+      "check": "Print list(d) and repr(key) just before the line.",
+      "fix": "Use d.get(key, default) for optional keys, or correct the key or its type.",
+      "demo": {
+        "run": "python3",
+        "bad": "row = {\"name\": \"Ann\"}\nprint(row[\"email\"])\n",
+        "good": "row = {\"name\": \"Ann\"}\nprint(row.get(\"email\", \"none\"))\n"
+      }
+    },
+    {
+      "id": "py-indentation",
+      "title": "Indentation is wrong",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "IndentationError",
+        "TabError",
+        "inconsistent use of tabs and spaces"
+      ],
+      "cause": "A block has the wrong depth, is empty, or mixes tabs with spaces.",
+      "check": "Show whitespace on the reported line and the line above it.",
+      "fix": "Re-indent the block with four spaces everywhere; put pass in an empty block.",
+      "demo": {
+        "run": "python3",
+        "bad": "if True:\nprint(\"hi\")\n",
+        "good": "if True:\n    print(\"hi\")\n"
+      }
+    },
+    {
+      "id": "py-type-error-str-int",
+      "title": "Text and number mixed in +",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "can only concatenate str \\(not \"\\w+\"\\) to str",
+        "unsupported operand type\\(s\\) for"
+      ],
+      "code": [
+        "input\\("
+      ],
+      "cause": "One operand is a string (input, CSV, environment, JSON) and the other is a number or None.",
+      "check": "Print type() of both operands.",
+      "fix": "Convert explicitly with int(), float() or str(); use an f-string to build messages.",
+      "demo": {
+        "run": "python3",
+        "bad": "count = 3\nprint(\"items: \" + count)\n",
+        "good": "count = 3\nprint(f\"items: {count}\")\n"
+      }
+    },
+    {
+      "id": "py-index-out-of-range",
+      "title": "List index out of range",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "IndexError: (?:list|string|tuple)(?: assignment)? index out of range"
+      ],
+      "code": [
+        "range\\(\\s*len\\([^)]*\\)\\s*\\+\\s*1"
+      ],
+      "cause": "The index is beyond the last item: an off-by-one loop, an empty list, or a line that split into fewer parts.",
+      "check": "Print len(items) and the index just before the line.",
+      "fix": "Loop over the items directly, or check the length before indexing.",
+      "demo": {
+        "run": "python3",
+        "bad": "a = [1, 2, 3]\nfor i in range(len(a) + 1):\n    print(a[i])\n",
+        "good": "a = [1, 2, 3]\nfor i in range(len(a)):\n    print(a[i])\n"
+      }
+    },
+    {
+      "id": "py-wrong-argument-count",
+      "title": "Wrong number of arguments, often a missing self",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "takes \\d+ positional arguments? but \\d+ (?:was|were) given",
+        "missing \\d+ required (?:positional|keyword-only) arguments?",
+        "got an unexpected keyword argument"
+      ],
+      "code": [
+        "def\\s+\\w+\\(\\s*\\)\\s*:"
+      ],
+      "cause": "The call and the definition disagree. A count that is one too high on a method means self is missing.",
+      "check": "Compare the def line with the call, counting self for methods.",
+      "fix": "Add self to the method, or match the arguments to the signature.",
+      "demo": {
+        "run": "python3",
+        "bad": "class A:\n    def hi():\n        return 1\nA().hi()\n",
+        "good": "class A:\n    def hi(self):\n        return 1\nA().hi()\n"
+      }
+    },
+    {
+      "id": "py-mutable-default",
+      "title": "Mutable default argument is shared",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "def\\s+\\w+\\([^)]*=\\s*(?:\\[\\]|\\{\\}|set\\(\\)|list\\(\\)|dict\\(\\))"
+      ],
+      "cause": "Default values are created once, when def runs, so every call shares the same list or dict.",
+      "check": "Call the function twice without the argument; the second result contains data from the first.",
+      "fix": "Default to None and create the list or dict inside the function.",
+      "demo": {
+        "run": "python3",
+        "bad": "def add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nassert add(2) == [2]\n",
+        "good": "def add(x, items=None):\n    items = [] if items is None else items\n    items.append(x)\n    return items\nadd(1)\nassert add(2) == [2]\n"
+      }
+    },
+    {
+      "id": "py-in-place-returns-none",
+      "title": "Keeping the result of an in-place method",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "'NoneType' object is not (?:iterable|subscriptable)",
+        "'NoneType' object has no attribute"
+      ],
+      "code": [
+        "=\\s*[\\w.]+\\.(?:sort|append|extend|reverse|update|insert|add|remove)\\("
+      ],
+      "cause": "sort, append, reverse, update and similar change the object and return None.",
+      "check": "Print the assigned variable; it is None.",
+      "fix": "Call the method on its own line, or use sorted(), reversed() or + to get a new value.",
+      "demo": {
+        "run": "python3",
+        "bad": "names = [\"b\", \"a\"].sort()\nprint(names[0])\n",
+        "good": "names = sorted([\"b\", \"a\"])\nprint(names[0])\n"
+      }
+    },
+    {
+      "id": "py-is-literal",
+      "title": "is used to compare values",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "\"is(?: not)?\" with (?:a|an|'\\w+') literal"
+      ],
+      "code": [
+        "\\bis\\s+(?:not\\s+)?(?:['\"]|\\d)"
+      ],
+      "cause": "is compares identity; equal strings, numbers or lists can be different objects.",
+      "check": "Print a == b and a is b; the first is True and the second False.",
+      "fix": "Use == for values. Keep is for None, True, False and sentinel objects.",
+      "demo": {
+        "run": "python3",
+        "bad": "import warnings\nwarnings.simplefilter(\"error\")  # Python only warns by default\nexec(compile(\"x = 1000\\nprint(x is 1000)\", \"t.py\", \"exec\"))\n",
+        "good": "import warnings\nwarnings.simplefilter(\"error\")  # Python only warns by default\nexec(compile(\"x = 1000\\nprint(x == 1000)\", \"t.py\", \"exec\"))\n"
+      }
+    },
+    {
+      "id": "py-unbound-local",
+      "title": "Local variable read before assignment",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "UnboundLocalError",
+        "cannot access local variable",
+        "referenced before assignment"
+      ],
+      "cause": "Assigning to a name anywhere in a function makes it local there, or the only assignment is in a branch that did not run.",
+      "check": "Look for an assignment to that name inside the function, including += and except ... as.",
+      "fix": "Pass the value in and return it, set it before the branch, or declare nonlocal/global.",
+      "demo": {
+        "run": "python3",
+        "bad": "count = 0\ndef bump():\n    count += 1\n    return count\nbump()\n",
+        "good": "count = 0\ndef bump(count):\n    count += 1\n    return count\ncount = bump(count)\n"
+      }
+    },
+    {
+      "id": "py-circular-import",
+      "title": "Two modules import each other",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "partially initialized module",
+        "cannot import name '[^']+' from '[^']+' \\(consider renaming",
+        "most likely due to a circular import"
+      ],
+      "cause": "Module A imports B while B imports A, so one is used before its names exist. A local file named like a library gives the same message.",
+      "check": "Read the traceback for the same file twice, and check that no local file has the library's name.",
+      "fix": "Move the shared code to a third module, import inside the function that needs it, or rename the clashing file.",
+      "demo": {
+        "run": "python3",
+        "bad": "open(\"aa_demo.py\", \"w\").write(\"from bb_demo import y\\nx = 1\\n\")\nopen(\"bb_demo.py\", \"w\").write(\"from aa_demo import x\\ny = 2\\n\")\nimport importlib; importlib.invalidate_caches()\nimport aa_demo\n",
+        "good": "open(\"aa_demo.py\", \"w\").write(\"x = 1\\n\")\nopen(\"bb_demo.py\", \"w\").write(\"from aa_demo import x\\ny = 2\\n\")\nimport importlib; importlib.invalidate_caches()\nimport bb_demo\n"
+      }
+    },
+    {
+      "id": "py-stdlib-shadowing",
+      "title": "Local file hides a standard module",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "consider renaming '[^']+' since it has the same name as the standard library",
+        "AttributeError: (?:partially initialized )?module '(?:random|json|email|token|types|calendar|statistics|queue|string|logging|csv|re|time)' (?:from '[^']+' )?has no attribute"
+      ],
+      "cause": "A file in the project has the same name as a library module (json.py, random.py) and is imported instead.",
+      "check": "Print module.__file__; it points into the project rather than the Python installation.",
+      "fix": "Rename the local file and delete its stale .pyc or __pycache__ entry.",
+      "demo": {
+        "run": "python3",
+        "bad": "import importlib; importlib.invalidate_caches()\nopen(\"statistics.py\", \"w\").write(\"x = 1\\n\")\nimport statistics\nprint(statistics.mean([1, 2]))\n",
+        "good": "import importlib; importlib.invalidate_caches()\nopen(\"my_statistics.py\", \"w\").write(\"x = 1\\n\")\nimport statistics\nprint(statistics.mean([1, 2]))\n"
+      }
+    },
+    {
+      "id": "py-unpack-mismatch",
+      "title": "Wrong number of values to unpack",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "too many values to unpack",
+        "not enough values to unpack"
+      ],
+      "cause": "The right side has a different number of items than the names on the left, often from split() or from looping a dict without .items().",
+      "check": "Print the value being unpacked and its len().",
+      "fix": "Match the counts, use split(sep, 1) or a starred name, or loop over d.items().",
+      "demo": {
+        "run": "python3",
+        "bad": "key, value = \"url=a=b\".split(\"=\")\n",
+        "good": "key, value = \"url=a=b\".split(\"=\", 1)\n"
+      }
+    },
+    {
+      "id": "py-dict-changed-during-iteration",
+      "title": "Collection changed while looping over it",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "changed size during iteration",
+        "dictionary keys changed during iteration"
+      ],
+      "code": [
+        "for\\s+\\w+\\s+in\\s+(\\w+)\\s*:[^#]{0,120}(?:del\\s+\\1\\[|\\1\\.(?:pop|remove|add)\\()"
+      ],
+      "cause": "Keys were added to or removed from a dict or set inside a loop over that same object.",
+      "check": "Look inside the loop for del, pop, add or a new key on the looped object.",
+      "fix": "Loop over list(d), or build a new dict with a comprehension.",
+      "demo": {
+        "run": "python3",
+        "bad": "d = {\"a\": 0, \"b\": 1}\nfor k in d:\n    if not d[k]:\n        del d[k]\n",
+        "good": "d = {\"a\": 0, \"b\": 1}\nfor k in list(d):\n    if not d[k]:\n        del d[k]\n"
+      }
+    },
+    {
+      "id": "py-remove-from-list-in-loop",
+      "title": "Removing from a list while looping skips items",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "for\\s+(\\w+)\\s+in\\s+(\\w+)\\s*:[^#]{0,120}\\2\\.remove\\(\\s*\\1"
+      ],
+      "cause": "Removing an item shifts the rest left, so the loop steps over the next item without any error.",
+      "check": "Try a list with two matching neighbours; one of them stays.",
+      "fix": "Build a new list: [x for x in items if keep(x)].",
+      "demo": {
+        "run": "python3",
+        "bad": "a = [2, 2, 3]\nfor x in a:\n    if x == 2:\n        a.remove(x)\nassert a == [3], a\n",
+        "good": "a = [2, 2, 3]\na = [x for x in a if x != 2]\nassert a == [3], a\n"
+      }
+    },
+    {
+      "id": "py-unicode-decode",
+      "title": "Bytes decoded with the wrong encoding",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "UnicodeDecodeError",
+        "codec can't decode byte"
+      ],
+      "code": [
+        "\\bopen\\((?![^)]*(?:encoding|['\"][rwax+]*b))[^)]*\\)"
+      ],
+      "cause": "The file or data is not in the encoding used to read it; without encoding=, open() uses the platform default.",
+      "check": "Look at the first raw bytes with open(path, \"rb\").read(20).",
+      "fix": "Pass the real encoding explicitly, usually encoding=\"utf-8\" (or \"utf-8-sig\", \"cp1252\").",
+      "demo": {
+        "run": "python3",
+        "bad": "open(\"t.txt\", \"wb\").write(\"café\".encode(\"cp1252\"))\nprint(ascii(open(\"t.txt\", encoding=\"utf-8\").read()))\n",
+        "good": "open(\"t.txt\", \"wb\").write(\"café\".encode(\"cp1252\"))\nprint(ascii(open(\"t.txt\", encoding=\"cp1252\").read()))\n"
+      }
+    },
+    {
+      "id": "py-exhausted-iterator",
+      "title": "Generator or iterator used twice",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "max\\(\\) (?:arg is an empty sequence|iterable argument is empty)"
+      ],
+      "code": [
+        "=\\s*(?:map|filter|zip|reversed)\\(",
+        "=\\s*\\([^)]+\\sfor\\s"
+      ],
+      "cause": "map, filter, zip, generators and file objects can be read once; the second pass sees nothing.",
+      "check": "Call list() on it twice; the second list is empty.",
+      "fix": "Store list(...) once and reuse it, or create the generator again.",
+      "demo": {
+        "run": "python3",
+        "bad": "nums = map(int, [\"1\", \"2\"])\ntotal = sum(nums)\nprint(max(nums))\n",
+        "good": "nums = list(map(int, [\"1\", \"2\"]))\ntotal = sum(nums)\nprint(max(nums))\n"
+      }
+    },
+    {
+      "id": "py-coroutine-not-awaited",
+      "title": "Coroutine called without await",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "coroutine '[^']+' was never awaited",
+        "'coroutine' object (?:is not|has no attribute)"
+      ],
+      "cause": "Calling an async def function only creates a coroutine; it runs when awaited or scheduled as a task.",
+      "check": "Print the value; it shows <coroutine object ...>.",
+      "fix": "Add await inside async code, or start it with asyncio.run at the top level.",
+      "demo": {
+        "run": "python3",
+        "bad": "import asyncio\nasync def load(): return [1]\nasync def main():\n    print(load()[0])\nasyncio.run(main())\n",
+        "good": "import asyncio\nasync def load(): return [1]\nasync def main():\n    print((await load())[0])\nasyncio.run(main())\n"
+      }
+    },
+    {
+      "id": "py-shared-nested-list",
+      "title": "[[0]*n]*m repeats one row",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\]\\s*\\*\\s*\\w+\\s*\\]\\s*\\*",
+        "\\[\\s*\\[\\s*\\]\\s*\\]\\s*\\*"
+      ],
+      "cause": "Multiplying a list copies references, so every row is the same list.",
+      "check": "Compare grid[0] is grid[1]; it is True.",
+      "fix": "Build rows in a comprehension: [[0] * n for _ in range(m)].",
+      "demo": {
+        "run": "python3",
+        "bad": "g = [[0] * 2] * 2\ng[0][0] = 1\nassert g[1][0] == 0, g\n",
+        "good": "g = [[0] * 2 for _ in range(2)]\ng[0][0] = 1\nassert g[1][0] == 0, g\n"
+      }
+    },
+    {
+      "id": "py-shallow-copy",
+      "title": "copy() leaves nested data shared",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.copy\\(\\)",
+        "\\blist\\(\\w+\\)|\\bdict\\(\\w+\\)"
+      ],
+      "cause": "copy(), list(), dict() and slicing copy only the outer container; inner lists and dicts are still shared.",
+      "check": "Compare a[\"x\"] is b[\"x\"]; it is True.",
+      "fix": "Use copy.deepcopy, or copy the inner parts that you change.",
+      "demo": {
+        "run": "python3",
+        "bad": "a = {\"tags\": [\"x\"]}\nb = a.copy()\nb[\"tags\"].append(\"y\")\nassert a[\"tags\"] == [\"x\"], a\n",
+        "good": "import copy\na = {\"tags\": [\"x\"]}\nb = copy.deepcopy(a)\nb[\"tags\"].append(\"y\")\nassert a[\"tags\"] == [\"x\"], a\n"
+      }
+    },
+    {
+      "id": "py-late-binding-closure",
+      "title": "Lambdas in a loop all use the last value",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "lambda\\s*:\\s*[^\\n]*\\bfor\\s+\\w+\\s+in\\b",
+        "for\\s+\\w+\\s+in\\s[^\\n]+\\n\\s+[^\\n]*lambda"
+      ],
+      "cause": "A closure looks up the variable when it is called, and by then the loop has finished.",
+      "check": "Call the first function; it returns the last loop value.",
+      "fix": "Bind the value now with a default argument (lambda i=i: i) or functools.partial.",
+      "demo": {
+        "run": "python3",
+        "bad": "fns = [lambda: i for i in range(3)]\nassert [f() for f in fns] == [0, 1, 2], [f() for f in fns]\n",
+        "good": "fns = [lambda i=i: i for i in range(3)]\nassert [f() for f in fns] == [0, 1, 2], [f() for f in fns]\n"
+      }
+    },
+    {
+      "id": "py-bare-except-hides",
+      "title": "Broad except hides the real failure",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "except(?:\\s+(?:Base)?Exception)?(?:\\s+as\\s+\\w+)?\\s*:\\s*(?:\\n\\s*)?pass"
+      ],
+      "cause": "except: pass swallows every error, so the first visible symptom appears later and far from the cause.",
+      "check": "Print traceback.format_exc() inside the except block and run again.",
+      "fix": "Catch only the exception you expect; log or re-raise everything else.",
+      "demo": {
+        "run": "python3",
+        "bad": "cfg = {}\ntry:\n    cfg[\"port\"] = int(\"80a\")\nexcept Exception:\n    pass\nassert \"port\" in cfg, \"port missing, original error hidden\"\n",
+        "good": "cfg = {}\ntry:\n    cfg[\"port\"] = int(\"80a\")\nexcept ValueError as e:\n    print(\"bad port, using default:\", e); cfg[\"port\"] = 80\nassert \"port\" in cfg, \"port missing, original error hidden\"\n"
+      }
+    },
+    {
+      "id": "py-unhashable-key",
+      "title": "List or dict used as a key or set member",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "unhashable type: '"
+      ],
+      "cause": "Dict keys and set members must be hashable, and lists, dicts and sets are not.",
+      "check": "Print type(key); it is list, dict or set.",
+      "fix": "Use a tuple or frozenset, or a string or id that represents the value.",
+      "demo": {
+        "run": "python3",
+        "bad": "seen = set()\nseen.add([1, 2])\n",
+        "good": "seen = set()\nseen.add((1, 2))\n"
+      }
+    },
+    {
+      "id": "py-class-attribute-shared",
+      "title": "Mutable class attribute shared by all instances",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "class\\s+\\w+[^:]*:\\s*\\n\\s+\\w+\\s*(?::[^=\\n]+)?=\\s*(?:\\[\\]|\\{\\}|set\\(\\))"
+      ],
+      "cause": "A list or dict assigned in the class body belongs to the class, so all instances change the same one.",
+      "check": "Compare a.items is b.items for two instances; it is True.",
+      "fix": "Create it in __init__ (self.items = []), or use field(default_factory=list) in a dataclass.",
+      "demo": {
+        "run": "python3",
+        "bad": "class Cart:\n    items = []\na, b = Cart(), Cart()\na.items.append(\"x\")\nassert b.items == [], b.items\n",
+        "good": "class Cart:\n    def __init__(self): self.items = []\na, b = Cart(), Cart()\na.items.append(\"x\")\nassert b.items == [], b.items\n"
+      }
+    },
+    {
+      "id": "py-dataclass-mutable-default",
+      "title": "Dataclass rejects a mutable default",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "mutable default <class '[^']+'> for field",
+        "non-default argument '[^']+' follows default argument"
+      ],
+      "cause": "Dataclasses refuse list, dict or set defaults, and fields without a default may not follow fields with one.",
+      "check": "Look at the field named in the message for = [] or = {}.",
+      "fix": "Use field(default_factory=list), and put required fields first.",
+      "demo": {
+        "run": "python3",
+        "bad": "from dataclasses import dataclass\n@dataclass\nclass A:\n    tags: list = []\n",
+        "good": "from dataclasses import dataclass, field\n@dataclass\nclass A:\n    tags: list = field(default_factory=list)\n"
+      }
+    },
+    {
+      "id": "py-missing-super-init",
+      "title": "Subclass does not call super().__init__",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "object has no attribute '",
+        "__init__\\(\\) not called"
+      ],
+      "code": [
+        "def\\s+__init__\\(self[^)]*\\):(?![\\s\\S]{0,300}super\\(\\))"
+      ],
+      "cause": "Defining __init__ in a subclass replaces the parent's, so the parent's attributes are never set.",
+      "check": "See whether the missing attribute is assigned only in the parent __init__.",
+      "fix": "Call super().__init__(...) as the first line.",
+      "demo": {
+        "run": "python3",
+        "bad": "class A:\n    def __init__(self): self.x = 1\nclass B(A):\n    def __init__(self): self.y = 2\nprint(B().x)\n",
+        "good": "class A:\n    def __init__(self): self.x = 1\nclass B(A):\n    def __init__(self): super().__init__(); self.y = 2\nprint(B().x)\n"
+      }
+    },
+    {
+      "id": "py-json-not-serializable",
+      "title": "Object cannot be written as JSON",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "Object of type \\w+ is not JSON serializable"
+      ],
+      "cause": "json handles only dict, list, str, numbers, bool and None; dates, Decimal, sets, bytes and custom objects are rejected.",
+      "check": "The type name is in the message; find the field that holds it.",
+      "fix": "Convert the field first (isoformat(), list(), str()), or pass default= to json.dumps.",
+      "demo": {
+        "run": "python3",
+        "bad": "import json, datetime\nprint(json.dumps({\"day\": datetime.date(2024, 1, 2)}))\n",
+        "good": "import json, datetime\nprint(json.dumps({\"day\": datetime.date(2024, 1, 2).isoformat()}))\n"
+      }
+    },
+    {
+      "id": "py-json-single-quotes",
+      "title": "Python dict text parsed as JSON",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "Expecting property name enclosed in double quotes",
+        "JSONDecodeError",
+        "Expecting value: line 1 column 1"
+      ],
+      "cause": "The text is not JSON: a printed Python dict with single quotes, a trailing comma, an empty reply or an HTML page.",
+      "check": "Print repr(text[:80]) before parsing.",
+      "fix": "Produce it with json.dumps instead of str(), and handle empty or error replies before parsing.",
+      "demo": {
+        "run": "python3",
+        "bad": "import json\ntext = str({\"a\": 1})\nprint(json.loads(text))\n",
+        "good": "import json\ntext = json.dumps({\"a\": 1})\nprint(json.loads(text))\n"
+      }
+    },
+    {
+      "id": "py-recursion-limit",
+      "title": "Maximum recursion depth exceeded",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "RecursionError",
+        "maximum recursion depth exceeded"
+      ],
+      "cause": "The base case is missing or not reached, or a property or __getattr__ calls itself. Very deep valid input also hits the limit.",
+      "check": "Look at the repeated lines in the traceback and print the argument for a few calls.",
+      "fix": "Fix the stopping condition, or use a loop with an explicit stack for deep data.",
+      "demo": {
+        "run": "python3",
+        "bad": "class T:\n    @property\n    def name(self): return self.name\nT().name\n",
+        "good": "class T:\n    _name = \"t\"\n    @property\n    def name(self): return self._name\nT().name\n"
+      }
+    },
+    {
+      "id": "py-bytes-str-mix",
+      "title": "Bytes and str mixed",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "a bytes-like object is required, not 'str'",
+        "can't concat str to bytes",
+        "cannot use a (?:string|bytes) pattern on a",
+        "write\\(\\) argument must be str, not bytes"
+      ],
+      "cause": "Sockets, subprocess output and \"rb\" files give bytes, while the other operand is str.",
+      "check": "Print type() of both values.",
+      "fix": "Decode bytes on input and encode on output, or open the file in the matching mode.",
+      "demo": {
+        "run": "python3",
+        "bad": "import subprocess, sys\nout = subprocess.check_output([sys.executable, \"-c\", \"print('a,b')\"])\nprint(out.split(\",\"))\n",
+        "good": "import subprocess, sys\nout = subprocess.check_output([sys.executable, \"-c\", \"print('a,b')\"], text=True)\nprint(out.split(\",\"))\n"
+      }
+    },
+    {
+      "id": "py-relative-import-script",
+      "title": "Relative import in a file run directly",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "attempted relative import with no known parent package",
+        "attempted relative import beyond top-level package"
+      ],
+      "cause": "Running a file by its path gives it no package, so from . import x has nothing to be relative to.",
+      "check": "See whether the command was python path/file.py rather than python -m package.module.",
+      "fix": "Run python3 -m package.module from the project root, or use absolute imports.",
+      "demo": {
+        "run": "python3",
+        "bad": "import os, subprocess, sys\nos.makedirs(\"pkg\", exist_ok=True)\nopen(\"pkg/__init__.py\", \"w\").close()\nopen(\"pkg/b.py\", \"w\").write(\"X = 1\\n\")\nopen(\"pkg/a.py\", \"w\").write(\"from . import b\\nprint(b.X)\\n\")\nsys.exit(subprocess.call([sys.executable, \"pkg/a.py\"]))\n",
+        "good": "import os, subprocess, sys\nos.makedirs(\"pkg\", exist_ok=True)\nopen(\"pkg/__init__.py\", \"w\").close()\nopen(\"pkg/b.py\", \"w\").write(\"X = 1\\n\")\nopen(\"pkg/a.py\", \"w\").write(\"from . import b\\nprint(b.X)\\n\")\nsys.exit(subprocess.call([sys.executable, \"-m\", \"pkg.a\"]))\n"
+      }
+    },
+    {
+      "id": "py-mock-wrong-place",
+      "title": "Patch applied where the function is defined, not used",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "Expected '[^']+' to (?:have been|be) called(?: once)?\\. Called 0 times",
+        "Expected '[^']+' to have been called"
+      ],
+      "code": [
+        "patch\\(\\s*['\"]"
+      ],
+      "cause": "from lib import f copies the name into the using module; patching lib.f leaves that copy unchanged.",
+      "check": "See how the code under test imports the function; if it is from x import y, the patch target must be that module.",
+      "fix": "Patch the name where it is looked up: patch(\"app.f\"), not patch(\"lib.f\").",
+      "demo": {
+        "run": "python3",
+        "bad": "import sys, types; from unittest.mock import patch\nlib = types.ModuleType(\"lib_d\"); lib.f = lambda: 1; sys.modules[\"lib_d\"] = lib\napp = types.ModuleType(\"app_d\"); sys.modules[\"app_d\"] = app\nexec(\"from lib_d import f\\ndef run(): return f()\", app.__dict__)\nwith patch(\"lib_d.f\") as m:\n    app.run()\n    m.assert_called_once()\n",
+        "good": "import sys, types; from unittest.mock import patch\nlib = types.ModuleType(\"lib_d\"); lib.f = lambda: 1; sys.modules[\"lib_d\"] = lib\napp = types.ModuleType(\"app_d\"); sys.modules[\"app_d\"] = app\nexec(\"from lib_d import f\\ndef run(): return f()\", app.__dict__)\nwith patch(\"app_d.f\") as m:\n    app.run()\n    m.assert_called_once()\n"
+      }
+    },
+    {
+      "id": "py-event-loop-running",
+      "title": "asyncio.run called inside a running loop",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "cannot be called from a running event loop",
+        "This event loop is already running"
+      ],
+      "cause": "asyncio.run starts a new loop, which is not allowed in a thread that already runs one (notebooks, async frameworks, async tests).",
+      "check": "See whether the caller is itself inside async code or a notebook cell.",
+      "fix": "Use await directly there, and keep asyncio.run only at the program's entry point.",
+      "demo": {
+        "run": "python3",
+        "bad": "import asyncio\nasync def job(): return 1\nasync def main(): return asyncio.run(job())\nasyncio.run(main())\n",
+        "good": "import asyncio\nasync def job(): return 1\nasync def main(): return await job()\nasyncio.run(main())\n"
+      }
+    },
+    {
+      "id": "py-tuple-trailing-comma",
+      "title": "Stray comma makes a tuple, missing comma joins strings",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "'tuple' object has no attribute",
+        "tuple indices must be integers"
+      ],
+      "code": [
+        "=\\s*[^,(\\[{\\n]+,[ \\t]*(?:#[^\\n]*)?(?:\\n|$)"
+      ],
+      "cause": "A trailing comma turns a value into a one-item tuple; two adjacent string literals without a comma become one string.",
+      "check": "Print repr(value); look for ('x',) or a glued string.",
+      "fix": "Remove the stray comma, or add the missing one between list items.",
+      "demo": {
+        "run": "python3",
+        "bad": "name = \"ann\",\nprint(name.upper())\n",
+        "good": "name = \"ann\"\nprint(name.upper())\n"
+      }
+    },
+    {
+      "id": "py-and-or-in-condition",
+      "title": "x == a or b is always true",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "==\\s*(?:['\"][^'\"]*['\"]|\\d+)\\s+or\\s+(?:['\"][^'\"]*['\"]|\\d+)\\s*[:)]"
+      ],
+      "cause": "Python reads x == \"a\" or \"b\" as (x == \"a\") or \"b\", and a non-empty string is always true.",
+      "check": "Try a value that matches neither option; the branch still runs.",
+      "fix": "Write x in (\"a\", \"b\").",
+      "demo": {
+        "run": "python3",
+        "bad": "def ok(x):\n    return bool(x == \"yes\" or \"y\")\nassert not ok(\"no\"), \"no was accepted\"\n",
+        "good": "def ok(x):\n    return x in (\"yes\", \"y\")\nassert not ok(\"no\"), \"no was accepted\"\n"
+      }
+    },
+    {
+      "id": "py-multiprocessing-main-guard",
+      "title": "Child processes re-run the main script",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "before the current process has finished its bootstrapping phase",
+        "freeze_support\\(\\)",
+        "BrokenProcessPool",
+        "Can't pickle (?:local object|<function)",
+        "Can't get (?:local )?(?:attribute|object)"
+      ],
+      "code": [
+        "(?:multiprocessing|ProcessPoolExecutor|Pool)\\b"
+      ],
+      "cause": "With the spawn method (default on macOS and Windows), each child imports the main file again; unguarded start-up code runs in the child too.",
+      "check": "See whether the process pool is created at the top level, outside an if __name__ == \"__main__\" block.",
+      "fix": "Put start-up code under if __name__ == \"__main__\": and define worker functions at module level.",
+      "demo": {
+        "run": "python3",
+        "bad": "import multiprocessing as mp\ndef work(): pass\nmp.set_start_method(\"spawn\", force=True)\np = mp.Process(target=work); p.start(); p.join()\nraise SystemExit(p.exitcode)\n",
+        "good": "import multiprocessing as mp\ndef work(): pass\nif __name__ == \"__main__\":\n    mp.set_start_method(\"spawn\", force=True)\n    p = mp.Process(target=work); p.start(); p.join()\n    raise SystemExit(p.exitcode)\n"
+      }
+    },
+    {
+      "id": "py-assert-tuple",
+      "title": "assert with parentheses never fails",
+      "langs": [
+        "py"
+      ],
+      "frequency": "rare",
+      "level": "intermediate",
+      "signals": [
+        "assertion is always true, perhaps remove parentheses"
+      ],
+      "code": [
+        "assert\\s*\\([^()\\n]+,\\s*['\"]"
+      ],
+      "cause": "assert (condition, \"message\") tests a two-item tuple, which is always true.",
+      "check": "Change the condition to False; the assert still passes.",
+      "fix": "Write assert condition, \"message\" without the outer parentheses.",
+      "demo": {
+        "run": "python3",
+        "bad": "import warnings\nwarnings.simplefilter(\"error\")\ncompile(\"assert (1 == 2, 'differs')\", \"t.py\", \"exec\")\n",
+        "good": "import warnings\nwarnings.simplefilter(\"error\")\ncompile(\"assert 1 == 2, 'differs'\", \"t.py\", \"exec\")\n"
+      }
+    },
+    {
+      "id": "py-asyncio-task-gc",
+      "title": "Background task lost or its error never seen",
+      "langs": [
+        "py"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "Task exception was never retrieved",
+        "Task was destroyed but it is pending"
+      ],
+      "code": [
+        "(?:^|\\n)\\s*asyncio\\.(?:create_task|ensure_future)\\("
+      ],
+      "cause": "The loop keeps only a weak reference to tasks, and nobody awaits this one, so it can vanish or fail unnoticed.",
+      "check": "Look for create_task calls whose return value is not stored.",
+      "fix": "Keep the task in a set or a TaskGroup and await it, or read its result in a done callback.",
+      "demo": {
+        "run": "python3",
+        "bad": "import asyncio, sys\nasync def job(): raise ValueError(\"lost\")\nasync def main():\n    asyncio.get_running_loop().set_exception_handler(lambda l, c: (print(c[\"message\"]), sys.stdout.flush(), __import__(\"os\")._exit(1)))\n    asyncio.create_task(job())\n    await asyncio.sleep(0.05)\nasyncio.run(main())\n",
+        "good": "import asyncio\nasync def job(): raise ValueError(\"lost\")\nasync def main():\n    task = asyncio.create_task(job())\n    try: await task\n    except ValueError: print(\"seen\")\nasyncio.run(main())\n"
+      }
+    }
+  ]
+}

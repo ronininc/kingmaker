@@ -1,0 +1,375 @@
+{
+  "topic": "web-http",
+  "entries": [
+    {
+      "id": "web-fetch-no-status-check",
+      "title": "fetch does not fail on 404 or 500",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "Unexpected token '?<'?",
+        "is not valid JSON",
+        "<!DOCTYPE"
+      ],
+      "code": [
+        "\\bfetch\\([^)]*\\)(?![\\s\\S]{0,300}\\.(?:ok|status)\\b)"
+      ],
+      "cause": "fetch rejects only on network failure; a 404 or 500 still resolves, so the error page is parsed as data.",
+      "check": "Log res.status and the first characters of the body.",
+      "fix": "Check res.ok and throw with the status and a short part of the body before parsing.",
+      "demo": {
+        "run": "node",
+        "bad": "const res = new Response('<h1>Not found</h1>', { status: 404 });\nconsole.log(await res.json());\n",
+        "good": "const res = new Response('<h1>Not found</h1>', { status: 404 });\nif (res.ok) console.log(await res.json());\nelse console.log('request failed with', res.status);\n"
+      }
+    },
+    {
+      "id": "web-connection-refused",
+      "title": "Nothing is listening at the address",
+      "langs": [
+        "js",
+        "ts",
+        "py",
+        "sh"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "ECONNREFUSED",
+        "Connection refused",
+        "Failed to connect to \\S+ port \\d+"
+      ],
+      "cause": "The server is not running yet, uses another port, or listens only on IPv4 or IPv6 while the client uses the other. In a container, localhost is the container itself.",
+      "check": "Run curl -v against the exact address in the message.",
+      "fix": "Wait until the server is ready before connecting, correct the host and port, or use 127.0.0.1 on both sides.",
+      "demo": {
+        "run": "node",
+        "bad": "import net from 'node:net'; import { once } from 'node:events';\nconst s = net.createServer().listen(0, '127.0.0.1'); await once(s, 'listening');\nconst { port } = s.address(); s.close(); await once(s, 'close');\nawait once(net.connect(port, '127.0.0.1'), 'connect');\n",
+        "good": "import net from 'node:net'; import { once } from 'node:events';\nconst s = net.createServer().listen(0, '127.0.0.1'); await once(s, 'listening');\nconst { port } = s.address(); s.unref();\nconst c = net.connect(port, '127.0.0.1'); await once(c, 'connect'); c.destroy();\nprocess.exit(0);\n"
+      }
+    },
+    {
+      "id": "web-cors-blocked",
+      "title": "Browser blocks a cross-origin reply",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [
+        "blocked by CORS policy",
+        "No 'Access-Control-Allow-Origin' header",
+        "Cross-Origin Request Blocked",
+        "Access-Control-Allow-(?:Origin|Headers|Credentials)"
+      ],
+      "cause": "The server did not send headers that allow this page's origin, or it does not answer the OPTIONS preflight. The same request works in curl.",
+      "check": "Look at the OPTIONS and main replies in the network tab; the allow headers are missing or differ from the origin.",
+      "fix": "Fix it on the server: allow the exact origin, methods and headers. With credentials, * is not permitted. mode: \"no-cors\" does not help."
+    },
+    {
+      "id": "web-body-not-parsed",
+      "title": "Request body is undefined on the server",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Cannot (?:read properties of|destructure property '[^']+' of '[^']*body') ?\\(?undefined",
+        "Cannot read properties of undefined \\(reading '"
+      ],
+      "code": [
+        "req\\.body\\b"
+      ],
+      "cause": "The body parser is missing or registered after the route, or the client did not send Content-Type: application/json.",
+      "check": "Log the content-type header and req.body at the start of the handler.",
+      "fix": "Register express.json() before the routes, and send JSON.stringify(data) with the JSON content type.",
+      "demo": {
+        "run": "node",
+        "bad": "const handler = (req) => req.body.name;\nconst parse = (req) => { if (req.headers['content-type'] === 'application/json') req.body = JSON.parse(req.raw); };\nconst req = { headers: {}, raw: '{\"name\":\"a\"}' };\nparse(req); console.log(handler(req));\n",
+        "good": "const handler = (req) => req.body.name;\nconst parse = (req) => { if (req.headers['content-type'] === 'application/json') req.body = JSON.parse(req.raw); };\nconst req = { headers: { 'content-type': 'application/json' }, raw: '{\"name\":\"a\"}' };\nparse(req); console.log(handler(req));\n"
+      }
+    },
+    {
+      "id": "web-query-not-encoded",
+      "title": "Special characters in a URL are not encoded",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "ERR_UNESCAPED_CHARACTERS",
+        "URL can't contain control characters",
+        "\\bInvalid URL\\b"
+      ],
+      "code": [
+        "\\?\\w+=\\$\\{",
+        "\\?\\w+=['\"]\\s*\\+"
+      ],
+      "cause": "Characters such as &, #, +, % and spaces have meaning in a URL, so unescaped values are cut or split into other parameters.",
+      "check": "Parse the finished URL and read the parameter back; it differs from the input.",
+      "fix": "Build it with URLSearchParams or encodeURIComponent (Python: urllib.parse.urlencode).",
+      "demo": {
+        "run": "node",
+        "bad": "import http from 'node:http';\nconst q = 'fish & chips';\nconst req = http.request({ host: '127.0.0.1', path: `/?q=${q}` });\nreq.on('error', () => {}).destroy();\n",
+        "good": "import http from 'node:http';\nconst q = 'fish & chips';\nconst req = http.request({ host: '127.0.0.1', path: `/?q=${encodeURIComponent(q)}` });\nreq.on('error', () => {}).destroy();\n"
+      }
+    },
+    {
+      "id": "web-no-timeout",
+      "title": "Request can wait forever",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\bETIMEDOUT\\b",
+        "UND_ERR_(?:HEADERS|CONNECT|BODY)_TIMEOUT",
+        "(?:Read|Connect) ?timed out",
+        "ReadTimeout|ConnectTimeout",
+        "\\b504\\b[^\\n]{0,20}Gateway"
+      ],
+      "code": [
+        "requests\\.(?:get|post|put)\\((?![^)]*timeout)"
+      ],
+      "cause": "No timeout is set, or the default is very long, so one silent server blocks the caller.",
+      "check": "Point the code at a server that accepts and never replies; it hangs.",
+      "fix": "Set a timeout on every call (AbortSignal.timeout(ms) in JavaScript, timeout= in Python) and handle that error.",
+      "demo": {
+        "run": "node",
+        "bad": "setTimeout(() => { console.log('Read timed out: caller hung'); process.exit(1); }, 400);\nconst silent = () => new Promise(() => {});\nawait silent();\n",
+        "good": "setTimeout(() => { console.log('Read timed out: caller hung'); process.exit(1); }, 400).unref();\nconst silent = () => new Promise(() => {});\nconst limit = new Promise((r) => setTimeout(r, 50, 'gave up after 50ms'));\nconsole.log(await Promise.race([silent(), limit]));\n"
+      }
+    },
+    {
+      "id": "web-headers-already-sent",
+      "title": "Reply sent twice",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "ERR_HTTP_HEADERS_SENT",
+        "Cannot (?:set|write|remove) headers after they are sent"
+      ],
+      "code": [
+        "res\\.(?:send|json|end|redirect)\\([^\\n]*\\);?\\s*\\n(?!\\s*(?:return|\\}))"
+      ],
+      "cause": "The handler continues after it has answered, usually because return is missing after an early error reply.",
+      "check": "Follow the path for the failing input; two res calls run.",
+      "fix": "Write return res.status(...).json(...) on each early exit.",
+      "demo": {
+        "run": "node",
+        "bad": "import http from 'node:http';\nconst res = new http.ServerResponse({ method: 'GET', httpVersionMajor: 1, httpVersionMinor: 1 });\nconst handler = (user) => { if (!user) { res.writeHead(401); res.end(); } res.writeHead(200); };\nhandler(null);\n",
+        "good": "import http from 'node:http';\nconst res = new http.ServerResponse({ method: 'GET', httpVersionMajor: 1, httpVersionMinor: 1 });\nconst handler = (user) => { if (!user) { res.writeHead(401); res.end(); return; } res.writeHead(200); };\nhandler(null);\n"
+      }
+    },
+    {
+      "id": "web-body-read-twice",
+      "title": "Response body can be read only once",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "Body is unusable",
+        "Body has already been (?:read|consumed)",
+        "body stream already read",
+        "body used already"
+      ],
+      "cause": "json(), text() and similar consume the stream, so a second read fails; logging the body first is the usual reason.",
+      "check": "Search for two body reads on the same response object.",
+      "fix": "Read it once into a variable (const text = await res.text()) and parse that; use res.clone() if two readers are needed.",
+      "demo": {
+        "run": "node",
+        "bad": "const res = new Response('{\"a\":1}');\nconsole.log(await res.text());\nconsole.log(await res.json());\n",
+        "good": "const res = new Response('{\"a\":1}');\nconst text = await res.text();\nconsole.log(text, JSON.parse(text));\n"
+      }
+    },
+    {
+      "id": "web-stale-cache",
+      "title": "Old response is served from a cache",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "Cache-Control[^\\n]{0,60}(?:immutable|max-age=\\d{5,})"
+      ],
+      "cause": "A browser, service worker, CDN or in-memory cache returns an earlier copy because its key or lifetime does not reflect the change.",
+      "check": "Repeat the request with a unique query string; if the result is new, a cache is the cause.",
+      "fix": "Put a content hash in asset names, send no-cache for HTML, and clear or re-key the entry when data changes.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst db = { price: 1 }, cache = new Map();\nconst get = () => { if (!cache.has('price')) cache.set('price', db.price); return cache.get('price'); };\nconst set = (v) => { db.price = v; };\nget(); set(2);\nassert.strictEqual(get(), 2);\n",
+        "good": "import assert from 'node:assert';\nconst db = { price: 1 }, cache = new Map();\nconst get = () => { if (!cache.has('price')) cache.set('price', db.price); return cache.get('price'); };\nconst set = (v) => { db.price = v; cache.delete('price'); };\nget(); set(2);\nassert.strictEqual(get(), 2);\n"
+      }
+    },
+    {
+      "id": "web-cookie-not-sent",
+      "title": "Cookie is not stored or not sent",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "this Set-Cookie (?:was blocked|header)",
+        "SameSite=None[^\\n]{0,80}Secure",
+        "Cookie \"[^\"]+\" (?:has been|will be soon) rejected"
+      ],
+      "code": [
+        "Set-Cookie|res\\.cookie\\(|credentials:"
+      ],
+      "cause": "The cookie's Secure, SameSite, Domain or Path does not fit the request, or fetch did not include credentials.",
+      "check": "Look at the Set-Cookie line in the browser network tab; the browser gives the reason for rejecting it.",
+      "fix": "Cross-site cookies need SameSite=None; Secure over HTTPS plus credentials: \"include\"; otherwise use SameSite=Lax and the right path."
+    },
+    {
+      "id": "web-pagination-first-page-only",
+      "title": "Only the first page of results is read",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "[?&](?:page|limit|per_page|cursor)="
+      ],
+      "cause": "The API returns results in pages with a limit, and the client never follows the next page or cursor.",
+      "check": "Compare the number of items with the total field; it equals a round limit such as 20 or 100.",
+      "fix": "Loop until there is no next cursor, and stop if the cursor repeats.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst api = (c = 0) => ({ items: [c], next: c < 2 ? c + 1 : null });\nconst all = api().items;\nassert.strictEqual(all.length, 3);\n",
+        "good": "import assert from 'node:assert';\nconst api = (c = 0) => ({ items: [c], next: c < 2 ? c + 1 : null });\nconst all = [];\nfor (let c = 0; c !== null;) { const p = api(c); all.push(...p.items); c = p.next; }\nassert.strictEqual(all.length, 3);\n"
+      }
+    },
+    {
+      "id": "web-content-length-bytes",
+      "title": "Content-Length counts characters, not bytes",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "ERR_HTTP_CONTENT_LENGTH_MISMATCH",
+        "Too much data for declared Content-Length",
+        "Too little data for declared Content-Length"
+      ],
+      "code": [
+        "Content-Length['\"]?\\s*[:,]\\s*\\w+\\.length"
+      ],
+      "cause": "The length of a string is not its byte size once it holds accents or emoji, so the body is cut or rejected.",
+      "check": "Compare text.length with Buffer.byteLength(text).",
+      "fix": "Use Buffer.byteLength(text) or len(text.encode(\"utf-8\")), or let the library set the header.",
+      "demo": {
+        "run": "node",
+        "bad": "import http from 'node:http';\nconst res = new http.ServerResponse({ method: 'GET', httpVersionMajor: 1, httpVersionMinor: 1 });\nres.strictContentLength = true;\nconst body = 'café';\nres.setHeader('Content-Length', body.length);\nres.end(body);\n",
+        "good": "import http from 'node:http';\nconst res = new http.ServerResponse({ method: 'GET', httpVersionMajor: 1, httpVersionMinor: 1 });\nres.strictContentLength = true;\nconst body = 'café';\nres.setHeader('Content-Length', Buffer.byteLength(body));\nres.end(body);\n"
+      }
+    },
+    {
+      "id": "web-rate-limited-retries",
+      "title": "Retrying at once makes rate limiting worse",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "\\b429\\b[^\\n]{0,40}Too Many Requests",
+        "rate[ -]?limit(?:ed)?(?: \\w+)? exceeded",
+        "status(?: code)?:? 429\\b"
+      ],
+      "cause": "The client sends too many requests, then retries immediately or all clients retry at the same moment.",
+      "check": "Look for status 429 or 503 and a Retry-After header in the replies.",
+      "fix": "Wait for Retry-After, or back off with doubling delays plus random jitter and a maximum number of tries.",
+      "demo": {
+        "run": "node",
+        "bad": "let clock = 0;\nconst call = () => (clock < 3 ? { status: 429 } : { status: 200 });\nlet r; for (let i = 0; i < 4; i++) { r = call(); if (r.status === 200) break; }\nif (r.status !== 200) throw new Error('status 429 after 4 tries');\n",
+        "good": "let clock = 0;\nconst call = () => (clock < 3 ? { status: 429 } : { status: 200 });\nlet r; for (let i = 0; i < 4; i++) { r = call(); if (r.status === 200) break; clock += 2 ** i; }\nif (r.status !== 200) throw new Error('status 429 after 4 tries');\n"
+      }
+    },
+    {
+      "id": "web-redirect-drops-method",
+      "title": "POST becomes GET after a redirect",
+      "langs": [
+        "js",
+        "ts",
+        "py",
+        "sh"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "\\b405\\b[^\\n]{0,20}Method Not Allowed",
+        "status(?: code)?:? 405\\b"
+      ],
+      "cause": "On a 301 or 302 many clients repeat a POST as a GET without the body; a missing trailing slash or http-to-https redirect is a common reason.",
+      "check": "Turn off redirect following and look for a 3xx status with a Location header.",
+      "fix": "Send the request to the final URL directly, or have the server use 307 or 308, which keep the method and body.",
+      "demo": {
+        "run": "node",
+        "bad": "const server = { '/a': [301, '/a/'], '/a/': [200] };\nconst send = (m, u) => { const [s, to] = server[u]; if (s < 300) return m; return send(s === 301 ? 'GET' : m, to); };\nif (send('POST', '/a') !== 'POST') throw new Error('405 Method Not Allowed: POST became GET');\n",
+        "good": "const server = { '/a': [301, '/a/'], '/a/': [200] };\nconst send = (m, u) => { const [s, to] = server[u]; if (s < 300) return m; return send(s === 301 ? 'GET' : m, to); };\nif (send('POST', '/a/') !== 'POST') throw new Error('405 Method Not Allowed: POST became GET');\n"
+      }
+    },
+    {
+      "id": "web-keepalive-reset",
+      "title": "Reused idle connection is closed by the server",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "ECONNRESET",
+        "socket hang up",
+        "other side closed",
+        "RemoteDisconnected|Connection reset by peer",
+        "\\b502 Bad Gateway"
+      ],
+      "cause": "The server closed an idle keep-alive connection just as the client sent the next request; it often happens when the app's idle timeout is shorter than the proxy's.",
+      "check": "See whether failures are rare, instant and follow a quiet period; compare both idle timeouts.",
+      "fix": "Set the server's keep-alive timeout longer than the proxy's, and retry once for requests that are safe to repeat.",
+      "demo": {
+        "run": "node",
+        "bad": "import net from 'node:net'; import http from 'node:http'; import { once } from 'node:events';\nconst s = net.createServer((c) => c.once('data', () => c.destroy())).listen(0, '127.0.0.1');\nawait once(s, 'listening');\nconst req = http.get({ port: s.address().port, host: '127.0.0.1' });\nawait once(req, 'response');\n",
+        "good": "import net from 'node:net'; import http from 'node:http'; import { once } from 'node:events'; let n = 0;\nconst s = net.createServer((c) => c.once('data', () => (n++ ? c.end('HTTP/1.1 204 OK\\r\\n\\r\\n') : c.destroy()))).listen(0, '127.0.0.1');\nawait once(s, 'listening');\nconst get = () => once(http.get({ port: s.address().port, host: '127.0.0.1' }), 'response');\nawait get().catch(get);\nprocess.exit(0);\n"
+      }
+    }
+  ]
+}

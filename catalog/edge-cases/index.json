@@ -1,0 +1,19 @@
+{
+  "schema": "kingmaker.edge-cases/1",
+  "basis": "Order and frequency are editorial judgement, not measured counts.",
+  "files": [
+    "javascript.json",
+    "typescript.json",
+    "python.json",
+    "shell.json",
+    "sql.json",
+    "web-http.json",
+    "concurrency.json",
+    "time-and-dates.json",
+    "numbers-and-money.json",
+    "text-and-unicode.json",
+    "files-and-paths.json",
+    "security.json",
+    "systems.json"
+  ]
+}
