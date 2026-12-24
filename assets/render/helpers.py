@@ -86,7 +86,7 @@ def camera(location, to=(0, 0, 0), lens=50, blur=0.0):
     obj = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     scene.collection.objects.link(obj)
     obj.location = location
-    obj.data.lens = lens
+    obj.data.lens, obj.data.clip_end = lens, 200000.0  # as far as the horizon
     if blur > 0:
         far = (Vector(to) - Vector(location)).length
         obj.data.dof.use_dof, obj.data.dof.focus_distance = True, far
