@@ -3,15 +3,14 @@
 // and at a slant, and writes catalog/surface-looks.json. The render loop reads it to know which few surfaces are worth trying on an
 // object. Run it again after changing a surface. `--check` measures how often a surface is recognised under another light.
 //   KINGMAKER_BPY_PYTHON=/path/to/python node scripts/measure-surfaces.mjs [--check] [--only brick,stone]
-import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findSandbox } from '../lib/bug-loop.mjs';
 import { readFrame } from '../lib/render-look.mjs';
 import { look } from '../lib/render-detail.mjs';
-import { LOOKS, SURFACES, likely, pack } from '../lib/render-layers.mjs';
+import { LOOKS, SURFACES, likely, madeOf, pack } from '../lib/render-layers.mjs';
 import { createStage } from '../lib/render-stage.mjs';
 
 const args = process.argv.slice(2), check = args.includes('--check'), only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null, names = only ?? SURFACES;
@@ -29,8 +28,8 @@ try {
     console.log(`Another light, seed, size and turn: right at once ${first}, among the first five ${five}, among the first eight ${eight}, of ${seen.length}. ${((Date.now() - t) / 1000).toFixed(0)} s.`);
   } else {
     const jobs = names.flatMap((name) => Object.keys(VIEWS).flatMap((view) => [1.5, 3, 6].map((scale) => ({ name, view, scale })))), made = await all(jobs, async (j) => ({ name: j.name, view: j.view, dots: j.scale * VIEWS[j.view].unit, look: pack(await shoot(scene(j.name, j.view, j.scale))) }));
-    const file = fileURLToPath(LOOKS), keep = only ? JSON.parse(readFileSync(file, 'utf8')).looks.filter((l) => !only.includes(l.name)) : [], source = readFileSync(new URL('../assets/render/layers.py', import.meta.url));
-    writeFileSync(file, `{\n "about": "How every surface of assets/render/layers.py looks, measured by scripts/measure-surfaces.mjs",\n "layers": "${createHash('sha256').update(source).digest('hex').slice(0, 16)}",\n "looks": [\n${[...keep, ...made].map((l) => `  ${JSON.stringify(l)}`).join(',\n')}\n ]\n}\n`);
+    const file = fileURLToPath(LOOKS), keep = only && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).looks.filter((l) => !only.includes(l.name)) : [];
+    writeFileSync(file, `{\n "about": "How every surface of assets/render/layers.py looks, measured by scripts/measure-surfaces.mjs",\n "layers": "${madeOf()}",\n "looks": [\n${[...keep, ...made].map((l) => `  ${JSON.stringify(l)}`).join(',\n')}\n ]\n}\n`);
     console.log(`${made.length} looks in ${((Date.now() - t) / 1000).toFixed(0)} s → ${file}`);
   }
 } finally { stage.close(); rmSync(box, { recursive: true, force: true }); }

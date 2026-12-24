@@ -93,12 +93,18 @@ test('real Blender: a scene renders, a crash names its line, and a loaded pictur
   mkdirSync(join(s.root, 'direct')); const { createStage } = await import('../lib/render-stage.mjs'), stage = createStage({ blender: [PY], box: join(s.root, 'direct'), sandbox: box, timeoutMs: 60_000 }), took = await stage(`i = bpy.data.images.load(${JSON.stringify(s.reference)})\nshape('ball')\nlight('SUN', (0, -5, 8), 3)\ncamera((0, -9, 1))`, { width: 64, height: 36, fps: 24, length: 1, frames: [1], samples: 1 }); assert.equal(took.ok, false); assert.match(took.error, /opens a picture by itself/);
 });
 
-test('the knobs are the numbers and colours worth turning, and nothing else', () => {
+test('the knobs are the numbers, colours and kinds of shape worth turning, and nothing else', () => {
   const code = "import bpy\n# a note with 5\nfor i in range(9):\n    pass\nball(radius=1.5, segments=32, location=(-2, 0, 1))\nmaterial('#b03328', roughness=0.5, obj=o)\nx = things[0]\ny = a -1\n";
   assert.deepEqual(knobs(code).map((k) => k.was).sort(), ['-2', '0', '0.5', '1', '1', '1.5', 'b03328'].sort());
   for (const k of knobs(code)) assert.equal(code.slice(k.at, k.at + k.was.length), k.was);
   const k = knobs(code).find((x) => x.was === '1.5'); assert.match(turned(code, k, '2'), /radius=2,/); assert.deepEqual(turns(k), ['1.95', '1.154']);
   assert.ok(turns(knobs(code).find((x) => x.kind === 'colour')).every((x) => /^[0-9a-f]{6}$/.test(x)));
+  const form = knobs("a = shape('box', (1, 2, 3), '#112233')\nb = shape('floor')\n").filter((x) => x.kind === 'form'); assert.equal(form.length, 1, 'a floor stays a floor'); assert.ok(turns(form[0]).includes('ball') && !turns(form[0]).includes('box')); assert.deepEqual(turns(form[0], 0.5), []); assert.match(turned("a = shape('box', (1, 2, 3))", form[0], 'ball'), /^a = shape\('ball', \(1/);
+});
+
+test('the kind of a shape is read from its outline', () => {
+  const draw = (inside) => { const im = paint(320, 180, [120, 120, 120]); for (let y = 0; y < 180; y += 1) for (let x = 0; x < 320; x += 1) if (inside((x - 160) / 60, (y - 90) / 60)) im.d.set(RED, (y * 320 + x) * 3); return things(im)[0].form; };
+  assert.equal(draw((x, y) => x * x + y * y < 1), 'ball'); assert.equal(draw((x, y) => Math.abs(x) < 1 && Math.abs(y) < 0.8), 'box'); assert.equal(draw((x, y) => Math.abs(y) < 1 && Math.abs(x) < (y + 1) / 2), 'cone'); assert.equal(draw((x, y) => { const r = Math.hypot(x, y); return r < 1 && r > 0.55; }), 'ring'); assert.equal(draw((x, y) => Math.hypot(x, Math.max(0, Math.abs(y) - 0.7)) < 0.42), 'capsule');
 });
 
 test('turning knobs finds the right numbers, keeps only what is nearer, and starts where the sorter says', async () => {
@@ -109,8 +115,8 @@ test('turning knobs finds the right numbers, keeps only what is nearer, and star
 });
 
 test('where things stand is worked out from the picture, and told to the coder at the start only', { skip: noFfmpeg }, async (t) => {
-  const lines = places([paint(160, 90, [120, 120, 120], [[0.4, 0.3, 0.2, 0.4, RED]])]); assert.equal(lines[0], "background('#787878')"); assert.match(lines[1], /^red = shape\('KIND', \(0, 0, 1\), \(1\.\d, 1\.\d, 1\.\d\), '#d2321e', turn=\(0, 0, 0\)\)$/); assert.match(lines[2], /^light/); assert.match(lines[3], /^camera/); assert.match(places([paint(160, 90, [120, 120, 120], [[0.1, 0.3, 0.2, 0.4, RED]])])[1], /\(-2\.\d, 0/); assert.deepEqual(places([paint(160, 90, [120, 120, 120])]), []); assert.match(places([0.1, 0.4].map((x) => paint(160, 90, [120, 120, 120], [[x, 0.3, 0.2, 0.4, RED]])), [1, 24])[2], /^move\(red, \[\(1, \(-2\.\d, 0, 1\)\), \(24, \(0, 0, 1\)\)\]\)$/);
-  const s = set(t); await s.go([whole('the sky', sky), change(sky, `${sky}\n${line(0.1, 0.3, 0.2, 0.4, RED)}`)], { finish: false }); assert.match(s.sent[0].user, /THE SAME AS CODE[\s\S]*'KIND', \(0, 0, 1\)/); assert.ok(!/THE SAME AS CODE/.test(s.sent[1].user));
+  const lines = places([paint(160, 90, [120, 120, 120], [[0.4, 0.3, 0.2, 0.4, RED]])]); assert.equal(lines[0], "background('#787878')"); assert.match(lines[1], /^red = shape\('box', \(0, 0, 1\), \(1\.\d, 1\.\d, 1\.\d\), '#d2321e', turn=\(0, 0, 0\)\)$/); assert.match(lines[2], /^light/); assert.match(lines[3], /^camera/); assert.match(places([paint(160, 90, [120, 120, 120], [[0.1, 0.3, 0.2, 0.4, RED]])])[1], /\(-2\.\d, 0/); assert.deepEqual(places([paint(160, 90, [120, 120, 120])]), []); assert.match(places([0.1, 0.4].map((x) => paint(160, 90, [120, 120, 120], [[x, 0.3, 0.2, 0.4, RED]])), [1, 24])[2], /^move\(red, \[\(1, \(-2\.\d, 0, 1\)\), \(24, \(0, 0, 1\)\)\]\)$/);
+  const s = set(t); await s.go([whole('the sky', sky), change(sky, `${sky}\n${line(0.1, 0.3, 0.2, 0.4, RED)}`)], { finish: false }); assert.match(s.sent[0].user, /THE SAME AS CODE[\s\S]*'box', \(0, 0, 1\)/); assert.ok(!/THE SAME AS CODE/.test(s.sent[1].user));
 });
 
 test('every kind of shape() stands where it was put, in its colour (real Blender)', { skip: !process.env.KINGMAKER_BPY_PYTHON || noFfmpeg, timeout: 110_000 }, async (t) => {

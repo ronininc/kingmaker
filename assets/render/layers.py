@@ -2,6 +2,8 @@
 # of detail on it, and the renderer cuts the form into pieces about one pixel wide and moves each of them. So a wall has
 # bricks that stand out, the bricks have chips, the chips have grain, and nothing is a picture stuck on a flat side.
 # Runs after helpers.py, in the same space.
+import functools
+import json
 
 
 class _Value:
@@ -136,7 +138,7 @@ class _At:
 
     def __init__(self, stack, size, seed, turn):
         g = self.g = stack.g
-        self.size, self.seed, self.stack = size, seed, stack
+        self.size, self.seed, self.stack, self.turn = size, seed, stack, turn
         rest = g.stored("rest")
         off = (seed * 7.31 + 0.137, seed * 3.77 + 0.291, seed * 5.13 + 0.413)
         self.p = g.vector("ADD", g.vector("SCALE", rest, scale=1 / size), off)
@@ -148,6 +150,13 @@ class _At:
             c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
             self.u, self.v = self.u * c + self.v * s, self.v * c - self.u * s
             self.around = 0
+
+    def laid(self, high, gap, shift):
+        """Along a row, across the rows, how freely a row may slide, and how many blocks go around. See _lay."""
+        if self.turn % 90:  # set askew: the rows are cut wherever the thing ends
+            return self.u, self.v, 1.0, self.around
+        name, around = _lay(self.stack.obj.data, self.size, high, gap, shift, self.turn)
+        return (*self.g.xyz(self.g.stored(name)), around)
 
     @property
     def up(self):
@@ -165,21 +174,85 @@ class _At:
         return self.g.vector("MULTIPLY", self.p, tuple(parts))
 
 
+def _lay(me, size, high, gap, shift, turn):
+    """Sets blocks out the way a bricklayer does: whole rows from the bottom to the top of a side, bricks that go around the
+    corners instead of joints on them, whole tiles, and boards without a joint where the side is hardly longer than a board.
+    Keeps it on the polygons, and gives back its name there and how many blocks go around."""
+    import numpy as np
+
+    asked = json.loads(me.get("laid", "[]"))
+    want = [size, high, gap, shift, turn]
+    name = "laid%d" % (asked.index(want) if want in asked else len(asked))
+    n, m = len(me.loops), len(me.polygons)
+    wrap, first, many = np.empty(n * 3, np.float32), np.empty(m, np.int32), np.empty(m, np.int32)
+    me.attributes["wrap"].data.foreach_get("vector", wrap)
+    me.polygons.foreach_get("loop_start", first)
+    me.polygons.foreach_get("loop_total", many)
+    wrap = wrap.reshape(n, 3).astype(float)
+    part = np.rint(wrap[first, 2]).astype(int) + 3  # the parts: 0 to 3 the walls, 4 and 5 the under and the upper side
+    around, walls = float(me.get("around", 0.0)), list(me.get("walls", []))
+    if walls:  # each wall for itself
+        middle = np.add.reduceat(wrap[:, 0], first) / many
+        part = np.where(part == 3, np.clip(np.searchsorted(np.cumsum(walls[:3]), middle, "right"), 0, 3), part)
+    part = np.repeat(part, many)
+    quarter = int(round(turn / 90)) % 4
+    along, across = ((0, 1), (1, 1)) if quarter == 0 else ((1, 1), (0, -1)) if quarter == 1 else ((0, -1), (1, -1)) if quarter == 2 else ((1, -1), (0, 1))
+    out, total = np.zeros((n, 3), np.float32), 0
+    for k, (axis, way) in enumerate((along, across)):
+        base = 0.0
+        for p in sorted(set(part.tolist()), key=lambda p: (p > 3, p * way)):
+            here = part == p
+            x = wrap[here, axis]
+            if p < 4 and axis == 0 and around:
+                low, long = (sum(walls[:p]), walls[p]) if walls else (0.0, around)
+            else:  # rows run on from wall to wall, so all walls are measured together
+                some = wrap[(part < 4) if p < 4 else here, axis]
+                low, long = some.min(), max(some.max() - some.min(), 1e-9)
+            t = (x - low) / long
+            t = 1 - t if way < 0 else t
+            cells, whole, loose, edge = long / size, p < 4 and axis == 0 and around and not walls, 1.0, gap
+            if k:  # whole rows
+                count = max(1, round(cells / high + 2 * gap / high)) * high
+            elif shift == 0.5:  # half a block may end a row: then it goes on around the corner
+                count, edge = (max(1, round(cells)), 0.0) if whole else (round(cells * 2) / 2, 0.0)
+                t = t + 0.25 / count if count else t
+            elif shift == 0:
+                count = max(1, round(cells))
+            elif cells < 1.35 and not whole:
+                count, loose = 1, 0.0
+            else:
+                count, edge = max(1, round(cells)), 0.0
+            edge = 0.0 if whole else edge
+            out[here, k] = base + edge + t * (count - 2 * edge) + (0.25 if not count else 0)
+            if not k:
+                out[here, 2] = loose
+            if p < 4 and axis == 0:
+                base += count
+                total = total + count if not k else 0
+    old = me.attributes.get(name)
+    if old is not None:
+        me.attributes.remove(old)
+    me.attributes.new(name, "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", out.ravel())
+    if want not in asked:
+        me["laid"] = json.dumps([*asked, want])
+    return name, int(round(total)) if around and quarter % 2 == 0 else 0
+
+
 def _blocks(g, at, high, joint, shift=0.5, soft=0.05, wobble=0.0, split=0):
     """Rows of blocks: how much of a block is here (0 in the joint), one number for each block, and how far its edge is."""
-    u, v = at.u, at.v
+    u, v, loose, around = at.laid(high, joint * 0.5 + soft + wobble * 0.5, shift)
     if wobble:
         x, y, _ = g.xyz(g.noise(at.p, 3.0, 2, out="Color"))
         u, v = u + (x - 0.5) * wobble, v + (y - 0.5) * wobble
     rows = v / high
     row = g.math("FLOOR", rows)
     if shift == "any":
-        u = u + g.chance(g.join(row, at.side, 3.3))
+        u = u + (g.chance(g.join(row, at.side, 3.3)) * 0.7 + 0.15) * loose
     elif shift:
         u = u + g.math("FLOORED_MODULO", row, 2) * shift
     col = g.math("FLOOR", u)
     fu, fv = u - col, rows - row
-    name = g.math("FLOORED_MODULO", col, at.around) if at.around else col
+    name = g.math("FLOORED_MODULO", col, around) if around else col
     tone = g.chance(g.join(name, row, at.side + at.seed))
     wide, tall = 1.0, high
     for k in range(split):  # some blocks are cut in two again, one way or the other
@@ -208,6 +281,12 @@ def _crags(g, at):
     folds = 1 - g.math("ABSOLUTE", g.noise(at.p, 1.7, 6, 0.55) * 2 - 1)
     h = tilt * 0.7 + folds * 0.55 + g.xyz(color)[0] * 0.2
     return h, g.step(h, 0.6, 0.35), None
+
+
+def _hairlines(g, at):
+    e = g.cells(g.warp(at.p, 0.35, 1.3, 5), 1.0, "DISTANCE_TO_EDGE")
+    deep = g.step(e, 0.0015, 0.007, 1, 0) * g.step(g.noise(at.p, 0.8, 2), 0.48, 0.62)
+    return 1 - deep, deep, None
 
 
 def _cracks(g, at):
@@ -263,6 +342,17 @@ def _tiles(g, at):
 def _slabs(g, at):
     body, tone, _, _ = _blocks(g, at, 0.62, 0.02, shift="any", soft=0.02, wobble=0.01)
     return body * (tone * 0.25 + 0.75), body, tone
+
+
+def _stones(g, at):
+    body, tone, edge, _ = _blocks(g, at, 0.55, 0.05, shift="any", soft=0.09, wobble=0.11, split=1)
+    return body * (tone * 0.35 + 0.65), body, tone
+
+
+def _pantiles(g, at):
+    body, tone, _, (fu, fv) = _blocks(g, at, 1.15, 0.03, shift=0, soft=0.03, wobble=0.02)
+    round_ = g.math("SINE", fu * math.pi)
+    return (round_ * 0.62 + 0.38) * (1 - fv * 0.55) * body * (tone * 0.12 + 0.88), body, tone
 
 
 def _planks(g, at):
@@ -492,6 +582,7 @@ _PATTERNS = {
     "lumps": (_lumps, 0.22, 0, 0.10, False),
     "crags": (_crags, 0.30, 0, 0.35, False),
     "cracks": (_cracks, 0.06, 0, 0.55, False),
+    "hairlines": (_hairlines, 0.004, 0, 0.35, False),
     "grain": (_grain, 0.25, 0, 0.18, False),
     "pebbles": (_pebbles, 0.32, 0.5, 0.30, False),
     "cobbles": (_cobbles, 0.22, 0.45, 0.60, False),
@@ -499,6 +590,8 @@ _PATTERNS = {
     "bricks": (_bricks, 0.05, 0.40, 0.25, False),
     "tiles": (_tiles, 0.02, 0.10, 0.20, False),
     "slabs": (_slabs, 0.03, 0.28, 0.35, False),
+    "stones": (_stones, 0.09, 0.42, 0.45, False),
+    "pantiles": (_pantiles, 0.22, 0.38, 0.40, False),
     "planks": (_planks, 0.007, 0.45, 0.60, False),
     "panels": (_panels, 0.016, 0.10, 0.30, False),
     "shingles": (_shingles, 0.10, 0.40, 0.45, False),
@@ -538,8 +631,67 @@ _OWN = {  # what a layer looks like when nothing else is said: colour, roughness
     "chips": ("#8f9296", 0.38, 1.0),
     "wear": (None, 0.65, None),
     "cracks": (None, None, None),
+    "hairlines": (None, None, None),
 }
 _stacks = {}
+
+
+def _each(obj):
+    """What was given, as objects with polygons: one object, its name, a list of them, or a group with all that is in it."""
+    if isinstance(obj, str):
+        if obj not in bpy.data.objects:
+            raise ValueError("There is no object called %r. There are: %s" % (obj, ", ".join(o.name for o in list(scene.objects)[:20])))
+        obj = bpy.data.objects[obj]
+    if isinstance(obj, (list, tuple, set)):
+        found = [o for x in obj for o in _each(x)]
+    elif obj.type == "MESH" and obj.data.polygons:
+        found = [obj]
+    else:
+        found = [o for o in obj.children_recursive if o.type == "MESH" and o.data.polygons and not o.data.get("leaves")]
+        if not found:
+            raise ValueError("%s has no polygons to work on (it is a %s). Make it with shape() first, such as shape('floor', (0, 0, 0), 20)" % (obj.name, obj.type.lower()))
+    return list(dict.fromkeys(found))
+
+
+def _form(o):
+    """The same for two things of the same form that are turned the same way."""
+    import numpy as np
+
+    spots = np.empty(3 * len(o.data.vertices), np.float32)
+    o.data.vertices.foreach_get("co", spots)
+    return len(o.data.polygons), hash((np.round(spots, 4) + 0.0).tobytes()), tuple(round(v, 3) for row in o.matrix_basis.to_3x3() for v in row)
+
+
+def _for_all(make):
+    """Lets something that works on one object take a list or a group too. Copies of one thing share their polygons: it is done once.
+    Pieces of the same form, like five boards, each get a grain of their own. From the seventh on they take turns, so the
+    forty floors of a tower do not need forty surfaces."""
+    @functools.wraps(make)
+    def on(obj, *said, **more):
+        done, all_, alike, turn = {}, _each(obj), {}, {}
+        for o in all_ if len(all_) > 1 else ():
+            alike.setdefault(_form(o), []).append(o)
+        for same in alike.values():
+            for k, o in enumerate(same):
+                if k > 5 and make.__name__ in ("surface", "photo") and o.data != same[k % 6].data:
+                    old, o.data = o.data, same[k % 6].data
+                    if old.users == 0:
+                        bpy.data.meshes.remove(old)
+                turn.setdefault(o.data.as_pointer(), k % 6)
+        for o in all_:
+            key = o.data.as_pointer()
+            if key in done:
+                continue
+            same = [x for x in scene.objects if x is not o and x.data == o.data] if o.data.users > 1 else []
+            done[key] = o
+            own = {"seed": turn[key]} if turn.get(key) and "seed" not in more and "seed" in make.__code__.co_varnames else {}
+            make(o, *said, **more, **own)
+            done[o.data.as_pointer()] = o
+            for x in same:
+                x.data = o.data
+                fine(x)
+        return bpy.data.objects[obj] if isinstance(obj, str) else obj
+    return on
 
 
 class _Stack:
@@ -565,7 +717,7 @@ class _Stack:
         self.glow = self.now("Emission Strength")
         self.height, self.deep = None, 0.0
         self.kinds = []
-        self.around = float(obj.data.get("around", 0.0))
+        self.obj, self.around = obj, float(obj.data.get("around", 0.0))
         size = obj.data["size"]
         self.long = max(range(3), key=lambda i: size[i])
         self.up = tuple(obj.matrix_basis.to_3x3().normalized().transposed() @ Vector((0, 0, 1)))
@@ -585,10 +737,12 @@ class _Stack:
         if self.height is not None:
             d = next((n for n in g.tree.nodes if n.type == "DISPLACEMENT"), None) or g.node("Displacement", {"Midlevel": 0.0, "Scale": 1.0})
             # The middle of all layers stays where the form was, so an object keeps its size.
-            g.put(d.inputs["Height"], self.height - self.deep * 0.5)
+            deep = self.height - self.deep * 0.5
+            g.put(d.inputs["Height"], deep * g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name="thin"), "Fac") if "thin" in self.obj.data.attributes else deep)
             g.tree.links.new(d.outputs[0], self.end.inputs["Displacement"])
 
 
+@_for_all
 def layer(obj, pattern, size=None, depth=None, color=None, amount=0.5, roughness=None, metallic=None, glow=None, turn=0, seed=0):
     """One more layer of real polygons on an object, from big to small, on top of the layers it has.
     size: how wide one brick, stone, crack or grain is. depth: how far it stands out. color: of the pattern itself.
@@ -596,8 +750,6 @@ def layer(obj, pattern, size=None, depth=None, color=None, amount=0.5, roughness
     name = _known(pattern, _PATTERNS)
     if name is None:
         raise ValueError("layer() knows %s, not %r" % (", ".join(sorted(_PATTERNS)), pattern))
-    if isinstance(obj, str):
-        obj = bpy.data.objects[obj]
     make, ratio, vary, dark, top = _PATTERNS[name]
     stack = _stacks.get(obj.name)
     if stack is None or obj.data.materials[0] != stack.material:
@@ -645,8 +797,8 @@ _SURFACES = {
     "granite": ("#8f8b88", 0.45, 0, [("patches", 0.050, {"color": "#d8cec6"}), ("patches", 0.035, {"color": "#c09a8a", "amount": 0.4}), ("spots", 0.026, {"color": "#2f2e30"}), ("grain", 0.012, {"deep": 0.08}), ("cracks", 0.6, {"deep": 0.008})]),
     "marble": ("#ece9e4", 0.16, 0, [("wrinkles", 0.55, {"color": "#8c8a90", "deep": 0.0}), ("cracks", 0.5, {"color": "#a8a4a2", "deep": 0.0}), ("grain", 0.01, {"deep": 0.02})]),
     "brick": ("#a59c90", 0.93, 0, [("bricks", 0.22, {"color": "#8f452f"}), ("chips", 0.10, {"color": 0.72, "amount": 0.35, "roughness": 0.95, "metallic": 0.0, "deep": 0.10}), ("pits", 0.018, {}), ("grain", 0.010, {}), ("dust", 0.25, {"amount": 0.25})]),
-    "concrete": ("#9b9a95", 0.90, 0, [("lumps", 0.5, {"deep": 0.02}), ("patches", 0.35, {"color": 0.80}), ("pits", 0.030, {"deep": 0.12}), ("cracks", 0.55, {"deep": 0.010}), ("grain", 0.010, {}), ("streaks", 0.2, {"color": 0.72})]),
-    "plaster": ("#d8d0c2", 0.93, 0, [("lumps", 0.35, {"deep": 0.03}), ("lumps", 0.09, {"deep": 0.05}), ("cracks", 0.6, {"deep": 0.006}), ("grain", 0.012, {})]),
+    "concrete": ("#9b9a95", 0.90, 0, [("lumps", 0.5, {"deep": 0.02}), ("patches", 0.35, {"color": 0.80}), ("pits", 0.030, {"deep": 0.12}), ("hairlines", 1.1, {}), ("grain", 0.010, {}), ("streaks", 0.2, {"color": 0.72})]),
+    "plaster": ("#d8d0c2", 0.93, 0, [("lumps", 0.35, {"deep": 0.03}), ("lumps", 0.09, {"deep": 0.05}), ("hairlines", 0.9, {}), ("patches", 0.8, {"color": 0.88, "amount": 0.4}), ("grain", 0.012, {})]),
     "wood": ("#a9713f", 0.55, 0, [("wood", 0.45, {"color": 0.42}), ("scratches", 0.3, {}), ("grain", 0.006, {"deep": 0.06})]),
     "planks": ("#a87848", 0.62, 0, [("planks", 2.0, {}), ("wood", 0.20, {"color": 0.42}), ("dents", 0.12, {"deep": 0.02}), ("wear", 0.2, {"amount": 0.35}), ("grain", 0.006, {"deep": 0.06})]),
     "bark": ("#6d5844", 0.95, 0, [("lumps", 0.5, {}), ("bark", 0.17, {}), ("cracks", 0.12, {}), ("grain", 0.015, {}), ("moss", 0.25, {"amount": 0.30})]),
@@ -676,6 +828,8 @@ _SURFACES = {
     "peel": ("#e88a1a", 0.38, 0, [("lumps", 0.5, {"deep": 0.03}), ("pits", 0.030, {"deep": 0.14}), ("grain", 0.02, {"deep": 0.08})]),
     "skin": ("#c98f72", 0.45, 0, [("lumps", 0.4, {"deep": 0.03}), ("patches", 0.3, {"color": "#d08070"}), ("hide", 0.012, {"deep": 0.06}), ("pits", 0.008, {"deep": 0.10})]),
     "scales": ("#3f6b4a", 0.35, 0, [("lumps", 0.5, {"deep": 0.08}), ("scales", 0.11, {}), ("ridges", 0.012, {"deep": 0.05}), ("grain", 0.008, {"deep": 0.06})]),
+    "stone blocks": ("#b3aa99", 0.95, 0, [("stones", 0.42, {"color": "#8f877a"}), ("crags", 0.12, {"deep": 0.09}), ("patches", 0.5, {"color": 0.72, "amount": 0.35}), ("pits", 0.03, {}), ("grain", 0.010, {}), ("moss", 0.22, {"amount": 0.16})]),
+    "roof tiles": ("#4a2c22", 0.90, 0, [("pantiles", 0.22, {"color": "#9a5a43"}), ("patches", 0.30, {"color": 0.62, "amount": 0.4}), ("dust", 0.25, {"amount": 0.25}), ("grain", 0.010, {}), ("moss", 0.16, {"amount": 0.10})]),
     "tiles": ("#cfcac0", 0.80, 0, [("tiles", 0.25, {"color": "#5b8a94", "roughness": 0.10}), ("lumps", 0.10, {"deep": 0.006}), ("dust", 0.3, {"amount": 0.12})]),
     "shingles": ("#3a322c", 0.90, 0, [("shingles", 0.20, {"color": "#6b4f3e"}), ("wood", 0.12, {"color": "#4c372a"}), ("cracks", 0.12, {"deep": 0.02}), ("moss", 0.25, {"amount": 0.25}), ("grain", 0.010, {})]),
     "carbon": ("#17181b", 0.30, 0, [("weave", 0.035, {"deep": 0.06, "color": 3.2})]),
@@ -686,38 +840,41 @@ _SURFACES = {
 # Everyday words for the same things.
 _ALSO = {
     "adobe": "clay", "aluminium": "metal", "aluminum": "metal", "beach": "sand", "bronze": "copper", "boards": "planks", "canvas": "cloth",
-    "ceramic": "gloss", "chrome": "metal", "cobblestone": "cobbles", "cotton": "cloth", "dirt": "soil", "earth": "soil", "enamel": "gloss",
+    "ceramic": "gloss", "chrome": "metal", "lake": "water", "river": "water", "pond": "water", "concrete floor": "concrete", "cobblestone": "cobbles", "cotton": "cloth", "dirt": "soil", "earth": "soil", "enamel": "gloss",
     "fabric": "cloth", "floorboards": "planks", "glaze": "gloss", "glossy": "gloss", "iron": "metal", "lacquer": "gloss", "limestone": "stone",
     "linen": "cloth", "mud": "soil", "ocean": "water", "orange": "peel", "paint": "gloss", "painted": "painted metal", "parquet": "planks",
     "pavement": "slabs", "pebbles": "gravel", "plank": "planks", "porcelain": "gloss", "road": "asphalt", "roof": "shingles", "roofing": "shingles",
     "rust": "rusty metal", "rusted": "rusty metal", "rusty": "rusty metal", "rusted metal": "rusty metal", "sandstone": "stone", "sea": "water", "silver": "metal",
     "slate": "slabs", "steel": "metal", "stucco": "plaster", "tar": "asphalt", "tarmac": "asphalt", "terracotta": "clay", "tile": "tiles",
+    "ashlar": "stone blocks", "blocks": "stone blocks", "castle": "stone blocks", "dry stone": "stone blocks", "fieldstone": "stone blocks", "masonry": "stone blocks",
+    "stone wall": "stone blocks", "stones": "stone blocks", "stonework": "stone blocks", "clay tiles": "roof tiles", "pantiles": "roof tiles", "terracotta roof": "roof tiles",
+    "terracotta tiles": "roof tiles", "tiled roof": "roof tiles", "slate roof": "shingles", "wooden floor": "planks", "wood floor": "planks", "thatch": "bark",
     "timber": "wood", "tin": "metal", "tree bark": "bark", "wool": "cloth", "wooden": "wood", "wool fabric": "cloth",
 }
 
 
 def _known(name, words):
     """The word here for what was said: 'bricks' is brick, 'steel' is metal, 'old brick wall' is brick. None when it is none of them."""
-    said = str(name).lower().replace("_", " ").replace("-", " ").strip()
+    said = " ".join(str(name).lower().replace("_", " ").replace("-", " ").split())
     singly = said.split()
-    for n in [said, *singly[::-1]]:
+    pairs = [" ".join(singly[i:i + 2]) for i in range(len(singly) - 1)]
+    for n in [said, *pairs[::-1], *singly[::-1]]:
         for k in (n, _ALSO.get(n), n[:-1] if n.endswith("s") else n + "s", n[:-2] if n.endswith("es") else None):
             if k in words:
                 return k
     return None
 
 
+@_for_all
 def surface(obj, name, color=None, scale=None, seed=0, turn=0):
     """Makes an object of something real, with all its layers: surface(wall, 'brick'). color: another main colour.
-    scale: the size, in units, over which the whole pattern is laid out. A bigger number makes bigger bricks.
+    scale: 1 is true size when a unit is a metre (a brick is 0.22 wide). A bigger number makes bigger bricks.
     turn: the whole pattern turned, in degrees: 90 stands the rows of bricks upright."""
     kind = _known(name, _SURFACES)
     if kind is None:
         raise ValueError("surface() knows %s, not %r" % (", ".join(sorted(_SURFACES)), name))
-    if isinstance(obj, str):
-        obj = bpy.data.objects[obj]
     base, rough, metal, layers = _SURFACES[kind]
-    first = next((k for k in ("bricks", "cobbles", "slabs", "tiles", "shingles") if layers and any(l[0] == k and "color" in l[2] for l in layers)), None)
+    first = next((k for k in ("bricks", "cobbles", "slabs", "stones", "pantiles", "tiles", "shingles") if layers and any(l[0] == k and "color" in l[2] for l in layers)), None)
     m = material(base if first or color is None else color, roughness=rough, metallic=metal, obj=obj)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
     if kind in ("gloss", "tiles", "carbon"):
@@ -731,7 +888,7 @@ def surface(obj, name, color=None, scale=None, seed=0, turn=0):
     if kind == "cloth":
         s["Sheen Weight"].default_value = 0.4
     _stacks.pop(obj.name, None)
-    span = float(scale or _span(obj))
+    span = float(scale or min(_span(obj), 1.5))  # a big wall has many bricks, not big ones
     main = color or next((l[2]["color"] for l in layers if l[0] == first), None) or base
     for k, (pattern, part, more) in enumerate(layers):
         more = dict(more)
@@ -753,7 +910,7 @@ def _span(obj):
     return min(max(size), 4.0) if obj.data.get("wide") else max(max(size), 1e-3)
 
 
-def _mesh(name, verts, faces, wrap=None, edge=None, around=0.0, wide=False):
+def _mesh(name, verts, faces, wrap=None, edge=None, around=0.0, wide=False, walls=()):
     """An object out of points and faces, keeping on every point where it was, so layers know their place."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in verts], [], faces)
@@ -761,25 +918,30 @@ def _mesh(name, verts, faces, wrap=None, edge=None, around=0.0, wide=False):
     me.update()
     obj = bpy.data.objects.new(name, me)
     scene.collection.objects.link(obj)
-    _store(me, wrap, edge, around, wide)
+    _store(me, wrap, edge, around, wide, walls)
     return obj
 
 
-def _store(me, wrap=None, edge=None, around=0.0, wide=False):
+def _store(me, wrap=None, edge=None, around=0.0, wide=False, walls=()):
     n = len(me.vertices)
-    spots = [0.0] * (3 * n)
+    spots, out = [0.0] * (3 * n), [0.0] * (3 * n)
     me.vertices.foreach_get("co", spots)
-    out = [c for v in me.vertices for c in v.normal]
+    me.vertices.foreach_get("normal", out)
     low = [min(spots[i::3]) for i in range(3)]
     high = [max(spots[i::3]) for i in range(3)]
-    if wrap is None:  # laid out from the side each face looks to
-        wrap = []
+    w, d = high[0] - low[0], high[1] - low[1]
+    if wrap is None:  # laid out from the side each face looks to, the walls one after the other
+        wrap, around, walls = [], 2 * (w + d), (w, d, w, d)
         for f in me.polygons:
             a = max(range(3), key=lambda i: abs(f.normal[i]))
-            x, y = ((1, 2), (0, 2), (0, 1))[a]
             for v in f.vertices:
-                p = me.vertices[v].co
-                wrap.append((p[x], p[y], float(a)))
+                x, y, z = me.vertices[v].co
+                if a == 2:
+                    wrap.append((x, y, 2.0 if f.normal[2] > 0 else 1.0))
+                elif a == 1:
+                    wrap.append((x - low[0] if f.normal[1] < 0 else w + d + high[0] - x, z - low[2], 0.0))
+                else:
+                    wrap.append((w + y - low[1] if f.normal[0] > 0 else 2 * w + d + high[1] - y, z - low[2], 0.0))
     if edge is None:  # where faces meet at an angle
         edge = [0.0] * n
         near = [[] for _ in range(n)]
@@ -803,13 +965,14 @@ def _store(me, wrap=None, edge=None, around=0.0, wide=False):
     me["size"] = [high[i] - low[i] for i in range(3)]
     me["around"] = around
     me["wide"] = wide
+    me["walls"] = [float(x) for x in walls]
+    for want in json.loads(me.get("laid", "[]")):
+        _lay(me, *want)
 
 
 def _ready(obj):
     """Gets an object ready for layers: its size kept in its points, and cut finer the closer the camera is."""
-    if obj.type != "MESH":
-        raise ValueError("layer() and surface() work on objects made of polygons, not on a %s" % obj.type.lower())
-    if tuple(round(s, 5) for s in obj.scale) != (1, 1, 1):
+    if tuple(round(s, 5) for s in obj.scale) != (1, 1, 1) and obj.data.users == 1:  # copies keep their own sizes
         obj.data.transform(Matrix.Diagonal((*obj.scale, 1)))
         obj.scale = (1, 1, 1)
         if "rest" in obj.data.attributes:
@@ -839,7 +1002,8 @@ def _soften(obj, deep):
         new.from_pydata(verts, [], faces)
         new.polygons.foreach_set("use_smooth", [True] * len(new.polygons))
         new.update()
-        _store(new, wrap, edge, around)
+        new["laid"] = old.get("laid", "[]")
+        _store(new, wrap, edge, around, walls=(w, d, w, d))
         new["box"] = (w, d, h, r)
         for m in old.materials:
             new.materials.append(m)
@@ -865,6 +1029,7 @@ def fine(obj, pixels=1.0):
     return obj
 
 
+@functools.lru_cache(maxsize=400)
 def _box(w, d, h, r=None, n=8, k=3, ball=False):
     """The points and faces of a box with rounded edges, or of a ball: six sides that meet in rows of four-sided faces."""
     r = min(w, d, h) * 0.5 if ball else min(r if r is not None else min(w, d, h) * 0.03, min(w, d, h) * 0.499)
@@ -925,6 +1090,36 @@ def _round_wrap(verts, faces, radius):
     return wrap
 
 
+def _curve(points, bends, closed=False):
+    """A few points into a flowing line: where it bends less than this many degrees it becomes a curve, sharper corners stay."""
+    pts = [Vector((float(p[0]), float(p[1]))) for p in points]
+    n = len(pts)
+    if not bends or n < 3:
+        return [tuple(p) for p in pts]
+
+    def soft(i):
+        a, b, c = pts[i - 1], pts[i], pts[(i + 1) % n]
+        return (closed or 0 < i < n - 1) and (b - a).length > 1e-9 and (c - b).length > 1e-9 and math.degrees((b - a).angle(c - b)) < bends
+
+    marks, out = [soft(i) for i in range(n)], []
+    for i in range(n if closed else n - 1):
+        j = (i + 1) % n
+        b, c = pts[i], pts[j]
+        out.append(tuple(b))
+        if not (marks[i] or marks[j]) or (c - b).length < 1e-9:
+            continue
+        long = (c - b).length
+        # The way through a point is the way between its neighbours, more the nearer one's.
+        way = lambda k: ((pts[k] - pts[k - 1]).normalized() * (pts[(k + 1) % n] - pts[k]).length + (pts[(k + 1) % n] - pts[k]).normalized() * (pts[k] - pts[k - 1]).length).normalized()
+        # A long straight piece next to a short one stays straight.
+        one = way(i) * min(1.0, 1.5 * (pts[i] - pts[i - 1]).length / long) if marks[i] else (c - b).normalized()
+        two = way(j) * min(1.0, 1.5 * (pts[(j + 1) % n] - pts[j]).length / long) if marks[j] else (c - b).normalized()
+        for k in range(1, 6):
+            t = k / 6
+            out.append(tuple(b * (2 * t ** 3 - 3 * t * t + 1) + one * long * (t ** 3 - 2 * t * t + t) + c * (3 * t * t - 2 * t ** 3) + two * long * (t ** 3 - t * t)))
+    return out if closed else [*out, tuple(pts[-1])]
+
+
 def _bend(points, r):
     """Rounds the corners of a line. Gives back its points, and which of them are on a corner."""
     out, edge = [points[0]], [0.0]
@@ -943,10 +1138,10 @@ def _bend(points, r):
     return out + [points[-1]], edge + [0.0]
 
 
-def lathe(points, location=(0, 0, 0), color=None, turn=(0, 0, 0), bevel=None, name="Lathe", **look):
+def lathe(points, location=(0, 0, 0), color=None, turn=(0, 0, 0), bevel=None, name="Lathe", smooth=52, **look):
     """A round thing turned from its outline: [(how wide from the middle, how high), ...] from the bottom to the top.
-    Bottles, cups, columns, wheels, lamps, chess pieces."""
-    pts = [Vector((float(r), float(z))) for r, z in points]
+    Bottles, cups, columns, wheels, lamps, chess pieces. Where the outline bends less than smooth degrees it becomes a curve."""
+    pts = [Vector((max(0.0, r), z)) for r, z in _curve(points, smooth)]
     wide = max(p.x for p in pts)
     tall = max(p.y for p in pts) - min(p.y for p in pts)
     r = min(wide, tall) * 0.06 if bevel is None else bevel
@@ -1079,7 +1274,7 @@ def shape(kind, location=(0, 0, 0), size=2.0, color=None, turn=(0, 0, 0), roughn
         edge, wide = [0.0] * len(verts), max(w, d) > 12
     else:
         raise ValueError("shape() makes 'ball', 'box', 'cylinder', 'cone', 'ring', 'floor', 'capsule', 'pyramid', 'egg' or 'rock', not %r" % kind)
-    obj = _mesh(name, verts, faces, wrap, edge, around, wide)
+    obj = _mesh(name, verts, faces, wrap, edge, around, wide, (w, d, w, d) if kind in ("box", "pyramid") else ())
     if kind == "box" and bevel is None:
         obj.data["box"] = (w, d, h, small * 0.03)
     return _dress(obj, location, turn, color, look)
@@ -1107,9 +1302,11 @@ def _even(obj, parts=110, soft=2, puff=None):
     return obj
 
 
-def outline(points, thick=0.2, location=(0, 0, 0), color=None, turn=(0, 0, 0), puff=0.0, holes=(), name="Outline", **look):
+def outline(points, thick=0.2, location=(0, 0, 0), color=None, turn=(0, 0, 0), puff=0.0, holes=(), smooth=0, name="Outline", **look):
     """A flat form cut from its outline, facing the camera: [(right, up), ...]. thick: how deep it goes back.
-    puff: 0 flat like a sign, 1 round like a cushion. holes: more outlines, cut out. Leaves, letters, logos, gears, fish."""
+    puff: 0 flat like a sign, 1 round like a cushion. holes: more outlines, cut out. Leaves, letters, logos, gears, fish.
+    smooth=60 makes a curve of every bend smaller than 60 degrees: a car, a fish, a leaf."""
+    points, holes = _curve(points, smooth, True), [_curve(h, smooth, True) for h in holes]
     data = bpy.data.curves.new(name, "CURVE")
     data.dimensions, data.fill_mode, data.extrude = "2D", "BOTH", thick / 2
     for line in [points, *holes]:
@@ -1195,27 +1392,122 @@ def tube(points, radius=0.1, location=(0, 0, 0), color=None, closed=False, name=
     return _dress(_mesh(name, verts, faces, wrap, [0.0] * len(verts), around), location, (0, 0, 0), color, look)
 
 
-def blob(balls, location=(0, 0, 0), color=None, turn=(0, 0, 0), soft=14, parts=90, name="Blob", **look):
-    """One soft body out of balls that melt together: [(x, y, z, radius), ...]. Animals, people, fruit, clouds, clay."""
-    verts, faces = [], []
-    for x, y, z, r in balls:
-        v, f, *_ = _box(2 * r, 2 * r, 2 * r, k=5, ball=True)
-        faces += [[i + len(verts) for i in q] for q in f]
-        verts += [(a + x, b + y, c + z) for a, b, c in v]
+def _melt(balls):
+    """The balls of one body, and more between those that hardly touch: a body has no gaps."""
+    balls = [tuple(float(v) for v in b) for b in balls]
+    own, far = list(range(len(balls))), []
+
+    def body(i):
+        while own[i] != i:
+            i = own[i]
+        return i
+
+    for i, a in enumerate(balls):
+        for j, b in enumerate(balls[:i]):
+            d, small = math.dist(a[:3], b[:3]), min(a[3], b[3])
+            to = (d * d + a[3] ** 2 - b[3] ** 2) / (2 * d) if d > 1e-9 else 0.0
+            if d <= abs(a[3] - b[3]) or a[3] ** 2 - to * to > (0.55 * small) ** 2:
+                own[body(i)] = body(j)  # these melt by themselves
+            elif d - a[3] - b[3] < small:
+                far.append((d - a[3] - b[3], i, j))
+    for _, i, j in sorted(far):
+        if body(i) == body(j):
+            continue
+        own[body(i)] = body(j)
+        a, b = balls[i], balls[j]
+        n = 1 + math.ceil(math.dist(a[:3], b[:3]) / (0.5 * min(a[3], b[3])))
+        for k in range(1, n):
+            p = [a[c] + (b[c] - a[c]) * k / n for c in range(4)]
+            balls.append((p[0], p[1], p[2], p[3] * 0.8))
+    return balls
+
+
+def _skin(far, low, cell):
+    """The surface where a block of numbers goes through zero, all in squares → points and faces."""
+    import numpy as np
+
+    n = far.shape
+    total, count = np.zeros((n[0] - 1, n[1] - 1, n[2] - 1, 3)), np.zeros((n[0] - 1, n[1] - 1, n[2] - 1))
+    met = []
+    for a in range(3):  # where the lines of the block along x, y and z go through the surface
+        u, v = [k for k in range(3) if k != a]
+        one, two = [slice(None)] * 3, [slice(None)] * 3
+        one[a], two[a] = slice(0, -1), slice(1, None)
+        f, g = far[tuple(one)], far[tuple(two)]
+        hit = (f < 0) != (g < 0)
+        t = np.where(hit, f / np.where(hit, f - g, 1), 0)
+        met.append((a, u, v, hit, f < 0))
+        for i in (0, 1):
+            for j in (0, 1):
+                at = [slice(None)] * 3
+                at[u], at[v] = slice(i, i + n[u] - 1), slice(j, j + n[v] - 1)
+                h = hit[tuple(at)]
+                count += h
+                total[..., a] += t[tuple(at)]
+                total[..., u] += h * i
+                total[..., v] += h * j
+    used = count > 0
+    number = np.full(used.shape, -1)
+    number[used] = np.arange(int(used.sum()))
+    verts = np.array(low) + (np.argwhere(used) + total[used] / count[used][:, None]) * cell
+    faces = []
+    for a, u, v, hit, inside in met:
+        at = [slice(None)] * 3
+        at[u], at[v] = slice(1, n[u] - 1), slice(1, n[v] - 1)
+        spots = np.argwhere(hit[tuple(at)])
+        ring = []
+        for i, j in ((0, 0), (1, 0), (1, 1), (0, 1)):
+            k = spots.copy()
+            k[:, u] += i
+            k[:, v] += j
+            ring.append(number[tuple(k.T)])
+        ring = np.stack(ring, 1)
+        back = inside[tuple(at)][tuple(spots.T)] != (a != 1)
+        ring[back] = ring[back][:, ::-1]
+        faces.append(ring)
+    return verts, np.concatenate(faces)
+
+
+def blob(balls, location=(0, 0, 0), color=None, turn=(0, 0, 0), soft=1.0, parts=None, name="Blob", **look):
+    """One soft body out of balls that melt together: [(x, y, z, radius), ...]. Animals, people, fruit, clouds, clay.
+    soft: how much they melt, from 0 to 2. parts: how many squares there are along its longest side."""
+    import numpy as np
+
+    balls = sorted(_melt(balls), key=lambda b: -b[3])
+    low, high = (np.array([pick(b[i] + side * b[3] for b in balls) for i in range(3)]) for pick, side in ((min, -1), (max, 1)))
+    long = float(max(high - low))
+    cell = long / parts if parts else min(long / 60, max(balls[-1][3] / 3.5, long / 130))  # small balls need smaller squares
+    low, high = low - cell * 3 - balls[0][3] * 0.2 * soft, high + cell * 3 + balls[0][3] * 0.2 * soft
+    x, y, z = (np.arange(low[i], high[i] + cell, cell) for i in range(3))
+    far = None
+    for bx, by, bz, r in balls:
+        d = np.sqrt((x[:, None, None] - bx) ** 2 + (y[None, :, None] - by) ** 2 + (z[None, None, :] - bz) ** 2) - r
+        if far is None:
+            far = d
+            continue
+        k = max(1e-6, 0.7 * soft * r)  # a small one melts in over a short way
+        h = np.clip(k - np.abs(far - d), 0, None) / k
+        far = np.minimum(far, d) - h * h * k * 0.25
+    verts, faces = _skin(far, low, cell)
     me = bpy.data.meshes.new(name)
-    me.from_pydata(verts, [], faces)
+    me.from_pydata(verts.tolist(), [], faces.tolist())
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.update()
+    _store(me)
     obj = bpy.data.objects.new(name, me)
     scene.collection.objects.link(obj)
     bpy.context.view_layer.update()
-    return _dress(_even(obj, parts, soft), location, turn, color, look)
+    return _dress(obj, location, turn, color, look)
 
 
 def cut(obj, other, how="DIFFERENCE", soft=1):
-    """Takes one object out of another: a window, a hole, a bite. how: 'DIFFERENCE', 'UNION' or 'INTERSECT'. Do it before layers."""
-    for o in (obj, other):
+    """Takes one object, or a list of them, out of another: windows, holes, a bite. how: 'DIFFERENCE', 'UNION' or 'INTERSECT'. Do it before layers."""
+    others = _each(other)
+    for o in (obj, *others):
         o.modifiers.clear()
-    m = obj.modifiers.new("Cut", "BOOLEAN")
-    m.operation, m.object, m.solver = how.upper(), other, "EXACT"
+    for o in others:
+        m = obj.modifiers.new("Cut", "BOOLEAN")
+        m.operation, m.object, m.solver = how.upper(), o, "EXACT"
     bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     obj.modifiers.clear()
@@ -1226,39 +1518,147 @@ def cut(obj, other, how="DIFFERENCE", soft=1):
     obj.data.materials.clear()
     for k in looks[:1]:
         obj.data.materials.append(k)
-    bpy.data.objects.remove(other)
+    for o in others:
+        bpy.data.objects.remove(o)
     return fine(obj)
+
+
+def _wholes(what):
+    """The things to copy. A group stays whole: a tree is copied with its leaves."""
+    if isinstance(what, (list, tuple, set)):
+        return [o for x in what for o in _wholes(x)]
+    o = bpy.data.objects.get(what) if isinstance(what, str) else what
+    return [o] if o is not None and o.type == "EMPTY" and o.children else _each(what)
+
+
+def _twin(o):
+    """A copy that shares its polygons, with everything that hangs on it."""
+    c = o.copy()
+    scene.collection.objects.link(c)
+    for k in o.children:
+        t = _twin(k)
+        t.parent, t.matrix_parent_inverse = c, k.matrix_parent_inverse
+    return c
+
+
+_same = []  # the copies that are drawn from one set of fine polygons: (the one that is drawn, [(a copy, what draws it), ...])
+
+
+def _share():
+    """Just before a picture is taken: copies that are still alike are drawn from one set of fine polygons, cut for the copy
+    nearest to the camera. Blender makes a set for each of them otherwise, and a street or a wood does not fit in the memory."""
+    bpy.context.view_layer.update()
+    if not _same:
+        alike = {}
+        for o in scene.objects:
+            if o.type != "MESH" or o.hide_render or o.data.users < 2 or o.data.shape_keys or any(m.type != "SUBSURF" for m in o.modifiers):
+                continue
+            looks = tuple(getattr(o, "visible_" + k, True) for k in ("camera", "shadow", "diffuse", "glossy", "transmission"))
+            alike.setdefault((o.data.name, tuple(k.material.name if k.material else "" for k in o.material_slots), tuple(o.color), looks), []).append(o)
+        for copies in alike.values():
+            fine_one = next((o for o in copies if o.modifiers), None)
+            if len(copies) < 2 or fine_one is None:
+                continue  # without fine polygons they share theirs already
+            lead = fine_one.copy()
+            lead.animation_data_clear()
+            lead.parent = None
+            lead.constraints.clear()
+            kind = bpy.data.collections.new("Alike")
+            kind.objects.link(lead)
+            pairs = []
+            for o in copies:
+                e = bpy.data.objects.new("Same", None)
+                scene.collection.objects.link(e)
+                e.empty_display_size, e.hide_viewport, e.hide_select = 0.01, True, True
+                e.instance_type, e.instance_collection, e.parent = "COLLECTION", kind, o
+                o.hide_render, o["drawn"] = True, True
+                pairs.append((o, e))
+            _same.append((lead, pairs))
+    if not _same or scene.camera is None:
+        return
+    eye, cam = scene.camera.matrix_world.translation, scene.camera
+    ahead = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+    wide = math.cos(min(1.5, max(cam.data.angle_x, cam.data.angle_y) * 0.75)) if cam.data.type == "PERSP" else -1
+    for lead, pairs in _same:
+        def near(o):
+            way = o.matrix_world.translation - eye
+            return (way.length > 1e-6 and way.normalized().dot(ahead) < wide, way.length / max(1e-6, max(o.matrix_world.to_scale())))
+
+        home = min((o for o, _ in pairs), key=near).matrix_world.copy()
+        lead.matrix_basis = home
+        for _, e in pairs:
+            e.matrix_basis = home.inverted_safe()
+
+
+def group(parts, name="Group"):
+    """Makes one thing of several parts: move, turn or copy it whole. Its location is the middle of its foot."""
+    parts = _wholes(parts)
+    bpy.context.view_layer.update()
+    spots = [k.matrix_world @ Vector(c) for o in parts for k in [o, *o.children_recursive] if k.type == "MESH" for c in k.bound_box] or [Vector((0, 0, 0))]
+    low, high = (Vector([pick(p[i] for p in spots) for i in range(3)]) for pick in (min, max))
+    hub = bpy.data.objects.new(name, None)
+    scene.collection.objects.link(hub)
+    hub.location = ((low.x + high.x) / 2, (low.y + high.y) / 2, low.z)
+    hub.empty_display_size = 0.01
+    bpy.context.view_layer.update()
+    for o in parts:
+        o.parent, o.matrix_parent_inverse = hub, hub.matrix_world.inverted()
+    return hub
+
+
+def repeat(what, places, vary=0.0, size=1.0, seed=1):
+    """The same thing at many places, [(x, y, z), ...]: posts, lamps, chairs, windows, towers. A fourth number turns it, in degrees.
+    The thing itself takes the first place. vary=0.03 makes each a little different. Copies cost no polygons."""
+    chance, kinds, out = random.Random(seed), _wholes(what), []
+    first = {id(o): (o.rotation_euler.copy(), o.scale.copy()) for o in kinds}
+    for k, p in enumerate(places):
+        one = kinds[k % len(kinds)]
+        o = one if k < len(kinds) else _twin(one)
+        turn, big = first[id(one)]
+        o.location = tuple(float(v) for v in p[:3])
+        lean = [chance.gauss(0, vary * 0.4) if vary else 0.0 for _ in range(2)]
+        o.rotation_euler = (turn.x + lean[0], turn.y + lean[1], turn.z + (math.radians(p[3]) if len(p) > 3 else 0.0))
+        o.scale = tuple(v * size * (1 + (chance.uniform(-vary, vary) if vary else 0.0)) for v in big)
+        out.append(o)
+    return out
 
 
 def scatter(what, count=40, around=(0, 0, 0), spread=4.0, size=(0.6, 1.3), on=None, seed=1, sink=0.15, tilt=12):
     """Many copies of an object, each turned and sized a little differently: stones on the ground, leaves, bolts.
     around and spread: a round patch of flat ground. on: put them on the upper sides of this object instead."""
     chance = random.Random(seed)
-    high = max(what.data["size"]) if "size" in what.data else max(what.dimensions)
-    spots = []
+    kinds, spots = _wholes(what), []
+    apart = max((max(k.data["size"][:2]) * 0.55 for o in kinds if o.type == "EMPTY" for k in o.children_recursive if k.type == "MESH" and "size" in k.data), default=0.0)
     if on is not None:
         bpy.context.view_layer.update()
-        turned = on.matrix_basis
-        sides = [(f, (turned.to_3x3() @ f.normal).normalized()) for f in on.data.polygons]
-        sides = [(f, n) for f, n in sides if n.z > 0.35]
-        for f, n in chance.choices(sides, weights=[f.area for f, _ in sides], k=count) if sides else []:
-            a, b, c = (on.data.vertices[v].co for v in list(f.vertices)[:3])
+        sides = [(o, f, (o.matrix_basis.to_3x3() @ f.normal).normalized()) for o in _each(on) for f in o.data.polygons]
+        sides = [x for x in sides if x[2].z > 0.35]
+        for o, f, n in chance.choices(sides, weights=[f.area for _, f, _ in sides], k=count) if sides else []:
+            a, b, c = (o.data.vertices[v].co for v in list(f.vertices)[:3])
             s, t = chance.random(), chance.random()
-            spots.append((turned @ (a + (b - a) * s + (c - b) * t), n))
+            spots.append((o.matrix_basis @ (a + (b - a) * s + (c - b) * t), n))
     else:
-        for _ in range(count):
+        for _ in range(count * (12 if apart else 1)):  # trees keep some distance from each other
             r, t = spread * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
-            spots.append((Vector(around) + Vector((r * math.cos(t), r * math.sin(t), 0)), Vector((0, 0, 1))))
+            p = Vector(around) + Vector((r * math.cos(t), r * math.sin(t), 0))
+            if len(spots) < count and all((p - q).length > apart for q, _ in spots):
+                spots.append((p, Vector((0, 0, 1))))
     out = []
     for k, (p, n) in enumerate(spots):
-        o = what if k == 0 else what.copy()
-        if k:
-            scene.collection.objects.link(o)
+        one = kinds[k % len(kinds)]
+        o = one if k < len(kinds) else _twin(one)
+        if o.type == "EMPTY":  # a whole group stands upright where it is put
+            s = chance.uniform(*size) if isinstance(size, (list, tuple)) else float(size)
+            o.location, o.scale = p, (s, s, s)
+            o.rotation_euler = (math.radians(chance.gauss(0, 1.5)), math.radians(chance.gauss(0, 1.5)), chance.uniform(0, 2 * math.pi))
+            out.append(o)
+            continue
+        high = max(one.data["size"]) if "size" in one.data else max(one.dimensions)
         s = chance.uniform(*size) if isinstance(size, (list, tuple)) else float(size)
         lean = Euler([math.radians(chance.gauss(0, tilt)) for _ in range(2)] + [chance.uniform(0, 2 * math.pi)])
         o.rotation_euler = (n.to_track_quat("Z", "Y").to_matrix() @ lean.to_matrix()).to_euler()
         o.scale = (s, s, s)
-        o.location = p + n * high * s * (0.5 - sink) * (what.data["size"][2] / high if "size" in what.data else 1)
+        o.location = p + n * high * s * (0.5 - sink) * (one.data["size"][2] / high if "size" in one.data else 1)
         out.append(o)
     return out
 
@@ -1269,11 +1669,10 @@ def grass(around=(0, 0, 0), spread=4.0, count=9000, height=0.35, color="#5f7f2a"
     spots = []
     if on is not None:
         bpy.context.view_layer.update()
-        turned = on.matrix_basis
-        sides = [f for f in on.data.polygons if (turned.to_3x3() @ f.normal).normalized().z > 0.5]
-        for f in chance.choices(sides, weights=[f.area for f in sides], k=count) if sides else []:
-            a, b, c = (on.data.vertices[v].co for v in list(f.vertices)[:3])
-            spots.append(turned @ (a + (b - a) * chance.random() + (c - b) * chance.random()))
+        sides = [(o, f) for o in _each(on) for f in o.data.polygons if (o.matrix_basis.to_3x3() @ f.normal).normalized().z > 0.5]
+        for o, f in chance.choices(sides, weights=[f.area for _, f in sides], k=count) if sides else []:
+            a, b, c = (o.data.vertices[v].co for v in list(f.vertices)[:3])
+            spots.append(o.matrix_basis @ (a + (b - a) * chance.random() + (c - b) * chance.random()))
     else:
         for _ in range(count):
             r, t = spread * math.sqrt(chance.random()), chance.uniform(0, 2 * math.pi)
@@ -1312,6 +1711,191 @@ def grass(around=(0, 0, 0), spread=4.0, count=9000, height=0.35, color="#5f7f2a"
     g.put(s.inputs["Base Color"], g.blend(tuple(v * 0.35 for v in c[:3]) + (1.0,), g.blend(c, dry + (1.0,), g.step(t, 0.55, 1.0)), g.step(t, 0.05, 0.6)))
     s.inputs["Subsurface Weight"].default_value = 0.0
     s.inputs["Transmission Weight"].default_value = 0.0
+    return obj
+
+
+_TREES = {  # how it grows: trunk (length and thickness, as parts of the height), first branch, branches, their length, angle, pull upward, leaves: how many, length, width, their colour, the bark
+    "oak": (0.66, 0.030, 0.26, 16, 0.40, 66, 0.035, 34000, 0.0165, 0.60, "#4f7326", "#6d5a48"),
+    "birch": (0.90, 0.017, 0.24, 24, 0.24, 46, -0.03, 26000, 0.0110, 0.66, "#7f9a3a", "#d9d5cb"),
+    "pine": (0.98, 0.019, 0.08, 62, 0.27, 92, -0.03, 90000, 0.0140, 0.12, "#2f5230", "#6b4a35"),
+    "bush": (0.50, 0.018, 0.05, 14, 0.62, 50, 0.08, 20000, 0.0340, 0.62, "#4c6f2c", "#5f4d3c"),
+    "palm": (0.82, 0.020, 1.00, 0, 0.0, 0, 0.0, 17, 0.42, 0.055, "#5f8436", "#8a7558"),
+    "bare": (0.64, 0.030, 0.28, 13, 0.43, 62, 0.06, 0, 0.0, 0.0, "#4f7326", "#66574a"),
+}
+
+
+def tree(location=(0, 0, 0), height=7.0, kind="oak", color=None, seed=1, leaves=1.0):
+    """A tree that grew: a trunk that splits into thinner and thinner branches with bark on them, and thousands of real leaves.
+    kind: 'oak', 'birch', 'pine', 'bush', 'palm' or 'bare'. color: of the leaves. leaves: more or fewer. It stands on location.
+    Gives back a group. scatter([tree(seed=1), tree(seed=2)], 20, spread=30) makes a wood of it."""
+    import numpy as np
+
+    kind = str(kind).lower()
+    kind = {"fir": "pine", "spruce": "pine", "conifer": "pine", "christmas tree": "pine", "shrub": "bush", "hedge": "bush", "dead": "bare", "winter": "bare", "coconut": "palm"}.get(kind, kind)
+    kind = kind if kind in _TREES else "oak"
+    stem, girth, first, many, reach, angle, pull, count, long, wide, green, brown = _TREES[kind]
+    chance, h = random.Random(seed * 7919 + len(kind)), float(height)
+    limbs, twigs = [], []  # each limb: places, thickness there, how deep in the tree
+    up = Vector((0, 0, 1))
+
+    def aside(d, degrees, turn):
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        way = a * math.cos(turn) + b * math.sin(turn)
+        return (d * math.cos(math.radians(degrees)) + way * math.sin(math.radians(degrees))).normalized()
+
+    def grow(p, d, length, r, level, bend):
+        steps = 10 if level == 3 else 5
+        line, thick, turn = [p], [r], chance.uniform(0, 6.28)
+        sides = many if level == 3 else 6 if level == 2 else 5 if level == 1 else 0
+        due = 0.0
+        for k in range(1, steps + 1):
+            t = k / steps
+            d = (d + Vector([chance.gauss(0, bend) for _ in range(3)]) + up * pull * (level < 3)).normalized()
+            p = p + d * length / steps
+            line.append(p)
+            thick.append(r * (1 - t * (0.86 if level == 3 else 0.7)))
+            low = first if level == 3 else 0.25
+            if t < low or not sides:
+                continue
+            due += sides / (steps * (1 - low) + 1)
+            while due >= 1:
+                due -= 1
+                turn += 2.4 + chance.gauss(0, 0.3)
+                high = (t - low) / max(1e-6, 1 - low)  # where on the crown: a pine is widest below, an oak in the middle
+                far = (1.05 - high) if kind == "pine" else 0.55 + 0.6 * math.sin(math.pi * min(1, 0.15 + high * 0.75)) if kind != "birch" else 0.9 - 0.45 * high
+                out = aside(d, angle * (1 - 0.35 * high if kind != "pine" else 1) if level == 3 else 42 + chance.uniform(-8, 12), turn)
+                size = h * reach * far * chance.uniform(0.82, 1.12) if level == 3 else length * 0.52 * chance.uniform(0.75, 1.15)
+                grow(p - d * length / steps * chance.random(), out, size, min(thick[-1] * 0.62, size * 0.035 + 0.004 * h / 7), level - 1, 0.10 if kind != "pine" else 0.05)
+        limbs.append((line, thick, level))
+        if level <= 1:
+            twigs.append((line, level))
+
+    base = Vector((0, 0, 0))
+    if kind == "bush":
+        for k in range(5):
+            grow(base, aside(up, chance.uniform(8, 40), k * 1.26 + chance.random()), h * stem, h * girth, 2, 0.12)
+    else:
+        grow(base, up, h * stem, h * girth, 3, {"pine": 0.012, "birch": 0.03, "palm": 0.035}.get(kind, 0.055))
+    verts, faces, wrap, thin, girth = [], [], [], [], max(t[0] for _, t, _ in limbs)
+    for line, thick, level in limbs:
+        n, start, run = (14, 9, 6, 5)[3 - level], len(verts), 0.0
+        if level == 3:  # the foot of the trunk is wider
+            line, thick = [line[0], line[0].lerp(line[1], 0.18), line[0].lerp(line[1], 0.5), *line[1:]], [thick[0] * 1.55, thick[0] * 1.16, thick[0], *thick[1:]]
+        side = (line[1] - line[0]).orthogonal().normalized()
+        for i, (p, r) in enumerate(zip(line, thick)):
+            d = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+            side = (side - d * side.dot(d)).normalized()
+            other = d.cross(side)
+            run += (p - line[i - 1]).length if i else 0.0
+            for k in range(n):
+                a = 2 * math.pi * k / n
+                rough = 1 + 0.16 * math.sin(3 * a + 1.3) * (i == 0 and level == 3)
+                verts.append(tuple(p + (side * math.cos(a) + other * math.sin(a)) * r * rough))
+                thin.append(min(1.0, r / girth))
+            if i:
+                for k in range(n):
+                    a, b = start + (i - 1) * n, start + i * n
+                    faces.append([a + k, a + (k + 1) % n, b + (k + 1) % n, b + k])
+                    was = run - (p - line[i - 1]).length
+                    wrap += [(girth * 6.28 * k / n, was, 0.0), (girth * 6.28 * (k + 1) / n, was, 0.0), (girth * 6.28 * (k + 1) / n, run, 0.0), (girth * 6.28 * k / n, run, 0.0)]
+        faces.append(list(range(len(verts) - n, len(verts))))
+        wrap += [(0.0, run, 0.0)] * n
+    wood = _mesh("Wood", verts, faces, wrap, [0.0] * len(verts), girth * 6.28)
+    wood.data.attributes.new("thin", "FLOAT", "POINT").data.foreach_set("value", thin)
+    material(brown, roughness=0.9, obj=wood)
+    surface(wood, "bark", color=brown, scale=girth * 5.5)
+    if kind == "birch":
+        layer(wood, "scratches", girth * 2.4, 0, color="#2f2b27", turn=90)
+        layer(wood, "patches", girth * 1.5, 0, color="#3b3631", amount=0.3)
+    group = bpy.data.objects.new("Tree", None)
+    scene.collection.objects.link(group)
+    wood.parent = group
+    group.location = location
+    crown = _leaves(np, kind, chance, twigs, limbs, h, int(count * leaves), long * h, wide, color or green, seed)
+    if crown is not None:
+        crown.parent = group
+    return group
+
+
+def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed):
+    """All leaves of a tree as one thing: each folded along its middle, turned its own way, with its own green."""
+    if count < 1:
+        return None
+    luck = np.random.default_rng(seed)
+    if kind == "palm":  # fronds: an arched rib with narrow leaves on both sides
+        line, thick, _ = limbs[-1]
+        top, at, ahead, side = np.array(line[-1]), [], [], []
+        for f in range(count):
+            turn, lift = f * 2.4, math.radians(75 - 95 * (f / count) + chance.uniform(-8, 8))
+            out, p, d = np.array((math.cos(turn), math.sin(turn), 0.0)), top.copy(), lift
+            for k in range(34):
+                d -= 0.055 + 0.02 * k / 34
+                rib = out * math.cos(d) + np.array((0, 0, math.sin(d)))
+                p = p + rib * h * 0.0125
+                across = np.cross(rib, (0, 0, 1.0))
+                across /= max(1e-6, np.linalg.norm(across))
+                size = math.sin(math.pi * min(1, (k + 4) / 37)) ** 0.6
+                for s in (-1, 1):
+                    at.append(p)
+                    ahead.append((rib * 0.55 + across * s - np.array((0, 0, 0.35))) * size)
+                    side.append(np.cross(across, rib))
+        at, ahead, up = np.array(at), np.array(ahead), np.array(side)
+        size = np.linalg.norm(ahead, axis=1) * long * 0.42 / 1.2
+        width = np.full(len(at), 0.012 * h / 7) * (0.6 + size / max(1e-9, size.max()))
+    else:
+        a = np.array([[tuple(l[i]) for i in range(len(l) - 1)] for l, _ in twigs]).reshape(-1, 3)
+        b = np.array([[tuple(l[i + 1]) for i in range(len(l) - 1)] for l, _ in twigs]).reshape(-1, 3)
+        weight = np.linalg.norm(b - a, axis=1) * np.array([1.0 if level == 0 else 0.45 for l, level in twigs for _ in range(len(l) - 1)])
+        pick = luck.choice(len(a), count, p=weight / weight.sum())
+        rib = (b - a)[pick]
+        rib /= np.linalg.norm(rib, axis=1)[:, None] + 1e-9
+        out = luck.normal(size=(count, 3))
+        out -= rib * (out * rib).sum(1)[:, None]
+        out /= np.linalg.norm(out, axis=1)[:, None] + 1e-9
+        at = a[pick] + (b - a)[pick] * luck.random(count)[:, None] + out * long * (0.03 if kind == "pine" else 0.35) * luck.random(count)[:, None]
+        ahead = out * 0.9 + rib * 0.7 + np.array((0, 0, -0.25 if kind != "pine" else 0.15)) + luck.normal(size=(count, 3)) * (0.35 if kind != "pine" else 0.1)
+        up = np.array((0, 0, 1.0)) + luck.normal(size=(count, 3)) * 0.45
+        size = long * luck.uniform(0.65, 1.25, count)
+        width = size * wide
+    ahead = ahead / (np.linalg.norm(ahead, axis=1)[:, None] + 1e-9)
+    side = np.cross(ahead, up)
+    side /= np.linalg.norm(side, axis=1)[:, None] + 1e-9
+    up = np.cross(side, ahead)
+    n, x, w = len(at), size[:, None], width[:, None] / 2
+    # Six points: where it hangs, two on each side, and the tip, which bends down.
+    spots = np.stack([at, at + ahead * x * 0.32 + side * w * 0.92 + up * w * 0.35, at + ahead * x * 0.68 + side * w * 0.72 + up * w * 0.2 - up * x * 0.05, at + ahead * x - up * x * 0.18,
+                      at + ahead * x * 0.68 - side * w * 0.72 + up * w * 0.2 - up * x * 0.05, at + ahead * x * 0.32 - side * w * 0.92 + up * w * 0.35], 1).reshape(-1, 3)
+    faces = (np.arange(n)[:, None, None] * 6 + np.array([[0, 1, 2, 3], [0, 3, 4, 5]])[None]).reshape(-1, 4)
+    me = bpy.data.meshes.new("Leaves")
+    me.from_pydata([], [], [])
+    me.vertices.add(len(spots))
+    me.vertices.foreach_set("co", spots.astype(np.float32).ravel())
+    me.loops.add(faces.size)
+    me.loops.foreach_set("vertex_index", faces.ravel().astype(np.int32))
+    me.polygons.add(len(faces))
+    me.polygons.foreach_set("loop_start", (np.arange(len(faces)) * 4).astype(np.int32))
+    me.update(calc_edges=True)
+    me.attributes.new("tone", "FLOAT", "POINT").data.foreach_set("value", np.repeat(luck.random(n), 6).astype(np.float32))
+    me["leaves"] = True
+    obj = bpy.data.objects.new("Leaves", me)
+    scene.collection.objects.link(obj)
+    m = material(color, roughness=0.45, obj=obj)
+    g = _Nodes(m.node_tree)
+    s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    c = rgb(color) if isinstance(color, str) else (tuple(color) + (1.0,))[:4]
+    t = g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name="tone"), "Fac")
+    old = tuple(min(1.0, v) for v in (c[0] * 2.1 + 0.03, c[1] * 1.45 + 0.02, c[2] * 1.1)) + (1.0,)
+    paint = g.blend(tuple(v * 0.5 for v in c[:3]) + (1.0,), g.blend(c, old, g.step(t, 0.6, 1.0)), g.step(t, 0.0, 0.55))
+    g.put(s.inputs["Base Color"], paint)
+    through = g.node("BsdfTranslucent")  # light shines through a leaf
+    g.put(through.inputs["Color"], g.vector("MULTIPLY", paint, (1.5, 1.6, 0.6)))
+    mix = g.node("MixShader")
+    mix.inputs[0].default_value = 0.38
+    end = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+    m.node_tree.links.new(s.outputs[0], mix.inputs[1])
+    m.node_tree.links.new(through.outputs[0], mix.inputs[2])
+    m.node_tree.links.new(mix.outputs[0], end.inputs["Surface"])
     return obj
 
 

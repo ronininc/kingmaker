@@ -111,19 +111,18 @@ def _surface_of(name, whole=False):
     return done
 
 
+@_for_all
 def photo(obj, name, scale=None, depth=None, color=None, amount=1.0, roughness=None, metallic=None, turn=0, seed=0, fit=False):
     """Covers an object with a real surface from the shelf, as a layer of real polygons. scale: how wide the photo is laid, in units.
     depth: how far its grain stands out. color: another main colour. fit: the photo once over the whole front (or top of a floor),
     for a sign, a painting, a label or the ground seen from above."""
-    if isinstance(obj, str):
-        obj = bpy.data.objects[obj]
     e, s = _kept(name, "photo", "land"), _surface_of(name, bool(fit))
     stack = _stacks.get(obj.name)
     if stack is None or not obj.data.materials or obj.data.materials[0] != stack.material:
         stack = _stacks[obj.name] = _Stack(obj)
     stack.kinds.append("photo")
     # A photo with rows in it that does not meet itself at its edges is laid once over the whole object, not again and again.
-    g, size = stack.g, float(scale or e.get("wide") or _span(obj) * (0.5 if e.get("tiles") or e.get("loose") else 1.0))
+    g, size = stack.g, float(scale or e.get("wide") or (min(_span(obj) * 0.5, 1.0) if e.get("tiles") or e.get("loose") else _span(obj)))
     if fit:
         x, y, z = g.xyz(g.stored("rest"))
         dims = [max(1e-6, d) for d in obj.data["size"]]

@@ -11,7 +11,7 @@ const DIR = fileURLToPath(new URL('../catalog/render-cases/', import.meta.url));
 const FREQUENCY = ['very-common', 'common', 'occasional', 'rare'];
 const LEVELS = ['basic', 'intermediate', 'advanced'];
 const FIELDS = ['id', 'title', 'langs', 'frequency', 'level', 'signals', 'code', 'words', 'cause', 'check', 'fix', 'demo'];
-const TOPICS = ['breaks', 'camera-and-composition', 'light-and-colour', 'materials', 'shapes', 'vfx', 'motion'];
+const TOPICS = ['breaks', 'things', 'camera-and-composition', 'light-and-colour', 'materials', 'layers', 'shapes', 'vfx', 'motion'];
 const PROCESSES = 2;
 const TIMEOUT_MS = 180_000; // for a loaded machine; two processes normally need well under a minute
 
@@ -105,16 +105,24 @@ test('nearly every entry has a demo, and code patterns see what they warn about'
 // A bad demo has to raise an error, or render a blank picture. A good one must run, and what it shows must be visible.
 // A camera or a light is added only where a good demo leaves them out and its bad twin does not fail by being blank.
 const HARNESS = String.raw`
-import bpy, sys, json, math, os, random, tempfile, traceback
+import bpy, sys, json, math, os, random, re, tempfile, traceback
 from mathutils import Vector
 tmp = tempfile.mkdtemp()
 def fresh():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     random.seed(0)
+# The scene helpers a coder has in the render loop: only the demos that call them get them.
+HELPERS = ''.join(open(p, encoding='utf-8').read() for p in sys.argv[2:])
+space = {}
 def play(src):
+    global space
     scene = bpy.context.scene
+    space = {'__name__': 'demo', 'bpy': bpy, 'math': math, 'random': random, 'Vector': Vector, 'scene': scene}
     try:
-        exec(compile(src, 'demo', 'exec'), {'__name__': 'demo', 'bpy': bpy, 'math': math, 'random': random, 'Vector': Vector, 'scene': scene})
+        if re.search(r'\b(?:shape|surface|lathe|outline)\(', src):
+            space.update(WIDTH=96, HEIGHT=54, FRAMES=1, FPS=24)
+            exec(compile(HELPERS, 'helpers', 'exec'), space)
+        exec(compile(src, 'demo', 'exec'), space)
     except BaseException as e:
         return f'{type(e).__name__}: {e}'
 def visible():
@@ -140,6 +148,7 @@ def assist():
         sun.data.energy = 3; sun.rotation_euler = (0.8, 0.1, 0.7)
 def picture(name):
     s = bpy.context.scene; r = s.render
+    if '_share' in space: space['_share']()  # copies share their fine polygons, as in the render loop
     r.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 4; s.cycles.use_denoising = False; s.cycles.time_limit = 0
     # Coarse steps for volumes and a small light map for skies: these cost most of the time.
     for key, value in (('volume_biased', True), ('volume_step_rate', 2), ('volume_max_steps', 64), ('volume_bounces', 0)):
@@ -200,7 +209,7 @@ function runDemos(python, script, list, dir, n) {
   fs.writeFileSync(input, JSON.stringify(list));
   return new Promise((resolve, reject) => {
     const env = { ...childEnv(), TMPDIR: dir, TEMP: dir, TMP: dir };
-    const child = spawn(python, [script, input], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(python, [script, input, ...['helpers', 'layers'].map((n) => fileURLToPath(new URL(`../assets/render/${n}.py`, import.meta.url)))], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let output = '';
     child.stdout.setEncoding('utf8').on('data', (s) => { output += s; });
     child.stderr.setEncoding('utf8').on('data', (s) => { output += s; });
