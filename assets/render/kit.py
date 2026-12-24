@@ -144,11 +144,11 @@ def _halo(color="#ffd9a0", power=0.4):
     return m
 
 
-def _pane(color="#c4d6d4", clear=0.90, shine=0.05, glare=1.0):
+def _pane(color="#c4d6d4", clear=0.90, shine=0.05, glare=1.0, runs=0.0):
     """Window glass: it mirrors at a flat angle and lets the light through, without the noise of real refraction. clear: how much
     light comes through the whole pane, in its color. A pane has two faces, so each of them takes the root of that. shine: how
     much it mirrors when seen straight on; a dark room behind old glass looks like 0.3. glare: less than 1 takes from all mirroring,
-    as a filter before the lens does."""
+    as a filter before the lens does. runs: how much rain runs down it, 0 to 1."""
     m = material("#ffffff", roughness=0.04, metallic=1.0)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -158,10 +158,21 @@ def _pane(color="#c4d6d4", clear=0.90, shine=0.05, glare=1.0):
     g.put(s.inputs["Roughness"], g.line(smear, 0.35, 0.75, 0.01, 0.10))
     tint = rgb(color)[:3]
     through = g.node("BsdfTransparent", {"Color": tuple(math.sqrt(clear * v / max(tint)) for v in tint) + (1.0,)})
+    film = None
+    if runs:  # water that runs down: thin upright bands that mirror more, bend what they mirror, and shade what is behind them
+        x, y, z = g.xyz(g.out(place, "Position"))
+        sway = g.noise(g.join(x * 2, y * 2, z * 1.1), 1.0, 2) * 0.10
+        thin = g.noise(g.join(x * 34 + sway * 34, y * 34, z * 0.9), 1.0, 3, 0.62)
+        wide = g.noise(g.join(x * 5, y * 5, z * 0.35), 1.0, 2)
+        film = g.step(thin, 0.56, 0.70) * g.line(wide, 0.35, 0.65, 0.25, 1.0) * runs
+        low = g.step(thin, 0.44, 0.34) * runs
+        g.put(through.inputs["Color"], g.vector("MULTIPLY", tuple(math.sqrt(clear * v / max(tint)) for v in tint), g.join(1 - low * 0.10 - film * 0.04, 1 - low * 0.09 - film * 0.03, 1 - low * 0.08 - film * 0.02)))
+        g.put(s.inputs["Normal"], g.out(g.node("Bump", {"Height": thin, "Strength": 0.10 * runs, "Distance": 0.004}), "Normal"))
     mix = m.node_tree.nodes.new("ShaderNodeMixShader")
     # Not the Fresnel node: on the far face of the pane that one thinks light leaves the glass and stops all that comes askew.
     straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
-    part = g.math("MINIMUM", ((1 - straight) ** 5 * (1 - shine) + shine + g.step(smear, 0.55, 0.8) * 0.03) * glare, 1.0)
+    part = (1 - straight) ** 5 * (1 - shine) + shine + g.step(smear, 0.55, 0.8) * 0.03
+    part = g.math("MINIMUM", (part if film is None else part + film * 0.085) * glare, 1.0)
     m.node_tree.links.new(part.out, mix.inputs[0])
     m.node_tree.links.new(through.outputs[0], mix.inputs[1])
     m.node_tree.links.new(s.outputs[0], mix.inputs[2])
@@ -245,7 +256,7 @@ def _look(name):
             tones = [w for w in said if w.startswith("#")]
             m = _panel(*tones[:2], *numbers[:1])
         elif kind == "glass":
-            m = _pane(color or "#c4d6d4", *numbers[:3])
+            m = _pane(color or "#c4d6d4", *numbers[:4])
         elif kind == "room":
             m = _room(color or "#ffcf94", *numbers[:2])
         elif kind == "rain":
@@ -317,7 +328,7 @@ class _Parts:
     def __init__(self, seed=1):
         self.verts, self.faces, self.names, self.n, self.marks = [], [], [], 0, []
         self.chance, self.places, self.lamps = random.Random(seed), [], []
-        self.dry = False  # True for what stands in a room: rain does not wet it
+        self.dry, self.guests = False, []  # dry: True for what stands in a room, so that rain does not wet it
 
     def here(self, at=(0, 0, 0), turn=(0, 0, 0), size=1.0):
         """Until back() is called, everything is put relative to this place."""
@@ -513,6 +524,11 @@ class _Parts:
         self.verts = [_bowed(v, radius) for v in self.verts]
         return self
 
+    def lent(self, me, at=(0, 0, 0), turn=(0, 0, 0), size=1.0):
+        """Something that many things share, such as a plant or a clump of leaves: it stays a mesh of its own and hangs on this one."""
+        self.guests.append((me, tuple(at), turn, size))
+        return self
+
     def done(self, name):
         """The mesh of it all. Panes of glass, still water and halos become a mesh of their own: _on_its_feet() puts both there."""
         clear = [k for k, look in enumerate(self.names) if look.split()[0] in ("glass", "still", "halo")]
@@ -570,7 +586,7 @@ def _on_its_feet(me, at=(0, 0, 0), turn=(0, 0, 0), size=1.0, name=None):
     o = bpy.data.objects.new(name or me.name, me)
     scene.collection.objects.link(o)
     turn = (0, 0, turn) if isinstance(turn, (int, float)) else turn
-    o.location, o.rotation_euler, o.scale = at, [math.radians(a) for a in turn], (size, size, size)
+    o.location, o.rotation_euler, o.scale = at, [math.radians(a) for a in turn], size if isinstance(size, (tuple, list)) else (size, size, size)
     if me.name in _panes:
         clear = bpy.data.objects.new("Glass", _panes[me.name])
         scene.collection.objects.link(clear)
@@ -652,9 +668,11 @@ def put(name, location=(0, 0, 0), turn=0, size=1.0, seed=None, **said):
         q = np.concatenate([[v.min(0), v.max(0)] for v in p.verts if len(v)])
         if q[:, 2].min() > -0.045 and q[:, 1].min() < -0.02 and q[:, 1].max() > 0.02:  # it stands on the ground
             p.marks.append(("foot", 0, np.ones((p.n, 1))))
-        _ready_made[key] = (p.done(name.title()), [_lamp(*one) for one in p.lamps])
-    me, lamps = _ready_made[key]
+        _ready_made[key] = (p.done(name.title()), [_lamp(*one) for one in p.lamps], p.guests)
+    me, lamps, guests = _ready_made[key]
     obj = _on_its_feet(me, location, turn, size, name.title())
+    for one in guests:
+        _on_its_feet(*one).parent = obj
     for data, at, way in lamps:
         o = bpy.data.objects.new("Lamp", data)
         scene.collection.objects.link(o)
