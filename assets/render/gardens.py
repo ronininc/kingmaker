@@ -401,7 +401,7 @@ def _hedge(p, wide=3.0, high=1.0, deep=0.7, color="#2f4a26"):
                 p.lent(_green_clump(luck.randrange(4), look), [a + luck.uniform(-0.05, 0.05) for a in at], (luck.uniform(0, 360), luck.uniform(0, 360), luck.uniform(0, 360)), luck.uniform(0.62, 0.80))
 
 
-@_part("flower border", "bed of flowers", "flower patch", "flowers")
+@_part("flower border", "flower bed", "bed of flowers", "flower patch", "flowers")
 def _flower_border(p, wide=2.4, deep=0.9, kinds="wine yellow violet"):
     """A bed of flowers in dark earth with chips of bark. kinds: which flowers follow each other from left to right, out of wine,
     yellow, violet, white, pink and orange."""
