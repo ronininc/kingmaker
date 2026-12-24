@@ -786,10 +786,18 @@ def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_ed
             for i in n.inputs:
                 if i.name == "Threshold":
                     i.default_value = 1.2
-        else:
-            n.glare_type, n.quality, n.threshold, n.size, n.mix = "BLOOM", "HIGH", 1.2, 8 if size > 0.5 else 6, -1 + min(1.0, much)
         t.links.new(last, n.inputs["Image"])
-        last = n.outputs["Image"]
+        if "Strength" in n.inputs:
+            last = n.outputs["Image"]
+            continue
+        # Blender 4.2 adds the glow of all sizes in full: it gives the glow alone here, which is then put on in the measure of the later ones
+        n.glare_type, n.quality, n.threshold, n.size, n.mix = "BLOOM", "HIGH", 1.2, 8 if size > 0.5 else 7, 1
+        on = new("CompositorNodeMixRGB")
+        on.blend_type = "ADD"
+        on.inputs[0].default_value = min(1.0, much) / max(1, int(math.log2(max(2.0, min(WIDTH, HEIGHT) * size))))
+        t.links.new(last, on.inputs[1])
+        t.links.new(n.outputs["Image"], on.inputs[2])
+        last = on.outputs["Image"]
     if color != 1:
         n = new("CompositorNodeHueSat")
         put_in(n, Saturation=color)
