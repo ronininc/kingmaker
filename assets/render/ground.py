@@ -108,8 +108,9 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
     return m
 
 
-def _still_water():
-    """A thin sheet of water that stands on something: clear when seen from above, a mirror when seen along it."""
+def _still_water(more=0.0):
+    """A thin sheet of water that stands on something: clear when seen from above, a mirror when seen along it. more: how much
+    more it mirrors than water does, as in a film."""
     m = material("#ffffff", roughness=0.012, metallic=1.0)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -119,7 +120,7 @@ def _still_water():
     g.put(s.inputs["Normal"], g.out(g.node("Bump", {"Height": g.noise(at, 7.0, 2) * 0.35 + _rings(g, at) * 2.6, "Strength": 0.14, "Distance": 0.012, "Normal": (0.0, 0.0, 1.0)}), "Normal"))
     straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
     mix = m.node_tree.nodes.new("ShaderNodeMixShader")
-    m.node_tree.links.new(((1 - straight) ** 5 * 0.96 + 0.025).out, mix.inputs[0])
+    m.node_tree.links.new(((1 - straight) ** (5 - 2.4 * more) * 0.96 + 0.025 + 0.05 * more).out, mix.inputs[0])
     m.node_tree.links.new(g.node("BsdfTransparent", {"Color": (0.66, 0.65, 0.62, 1.0)}).outputs[0], mix.inputs[1])
     m.node_tree.links.new(s.outputs[0], mix.inputs[2])
     m.node_tree.links.new(mix.outputs[0], end.inputs["Surface"])
