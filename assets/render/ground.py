@@ -71,17 +71,21 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         c, rough, high = g.blend(c, g.shade(rgb(paint)[:3], g.line(fine, 0.3, 0.7, 0.72, 1.08)), worn * 0.88), g.between(rough, 0.62, worn), high + worn * 0.20
     if wet > 0:
         low = _mark(g, "pool") + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.55 - up * 0.6 + hole * 0.30
-        pool = g.step(low - grain * 0.10, -0.02, 0.07)
+        pool = g.step(low - grain * 0.16, -0.06, 0.13)
         damp = g.math("MAXIMUM", g.step(low, -1.5, -0.10), min(1.0, wet) * g.line(big, 0.3, 0.7, 0.55, 0.95)) * (1 - up * 0.6)
         c = g.shade(c, (1 - damp * 0.52) * (1 - pool * 0.42))
         rough = g.between(g.between(rough, 0.46, damp * 0.9), 0.012, pool)
-        water = g.out(g.node("Bump", {"Height": g.noise(at, 7.0, 2) * 0.35 + _rings(g, at) * 0.9, "Strength": 0.10, "Distance": 0.012, "Normal": (0.0, 0.0, 1.0)}), "Normal")
+        water = g.out(g.node("Bump", {"Height": g.noise(at, 7.0, 2) * 0.35 + _rings(g, at) * 2.6, "Strength": 0.14, "Distance": 0.012, "Normal": (0.0, 0.0, 1.0)}), "Normal")
         stone = g.out(g.node("Bump", {"Height": high, "Strength": 0.75, "Distance": 0.0085}), "Normal")
         flat = g.vector("NORMALIZE", g.vector("ADD", g.shade(stone, 1 - pool), g.shade(water, pool)))
+        # the film of water between the stones is flatter than they are, most of all near the puddles: lights draw long broken
+        # streaks on it, while the drier parts stay rough and dark
+        full = (g.step(low, -2.6, -0.15) * 0.7 + g.step(mid * 0.55 + big * 0.30 + fine * 0.15, 0.40, 0.58) * 0.3) * (1 - g.math("MINIMUM", track, 1.0) * 0.55)
+        film_ = g.vector("NORMALIZE", g.vector("ADD", g.shade(stone, g.line(full, 0.0, 1.0, 0.24, 0.055) * (1 - pool)), g.vector("ADD", (0.0, 0.0, 0.8), g.shade(water, pool))))
         g.put(s["Normal"], flat)
-        g.put(s["Coat Normal"], flat)
-        g.put(s["Coat Weight"], damp * (1 - pool) * g.line(mid, 0.3, 0.7, 0.10, 0.60))
-        s["Coat Roughness"].default_value = 0.26
+        g.put(s["Coat Normal"], film_)
+        g.put(s["Coat Weight"], damp * (1 - pool) * g.line(full, 0.1, 0.9, 0.12, 1.0) * (1 - up * 0.8))
+        g.put(s["Coat Roughness"], g.line(full, 0.1, 0.9, 0.28, 0.095) + tiny * 0.05)
         s["Specular IOR Level"].default_value = 0.42
     else:
         g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85, "Distance": 0.0085}), "Normal"))
@@ -99,7 +103,7 @@ def _still_water():
     end = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
     place = g.node("NewGeometry")
     at = g.out(place, "Position")
-    g.put(s.inputs["Normal"], g.out(g.node("Bump", {"Height": g.noise(at, 7.0, 2) * 0.35 + _rings(g, at) * 0.9, "Strength": 0.10, "Distance": 0.012, "Normal": (0.0, 0.0, 1.0)}), "Normal"))
+    g.put(s.inputs["Normal"], g.out(g.node("Bump", {"Height": g.noise(at, 7.0, 2) * 0.35 + _rings(g, at) * 2.6, "Strength": 0.14, "Distance": 0.012, "Normal": (0.0, 0.0, 1.0)}), "Normal"))
     straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
     mix = m.node_tree.nodes.new("ShaderNodeMixShader")
     m.node_tree.links.new(((1 - straight) ** 5 * 0.96 + 0.025).out, mix.inputs[0])
@@ -124,7 +128,7 @@ class _Lie:
         rng = np.random.default_rng(seed)
         q = np.stack([rng.uniform(-0.5, 0.5, 6000) * wide, rng.uniform(-0.5, 0.5, 6000) * long], 1)
         self.need = 0.0
-        self.need = np.quantile(self._deep(q[:, 0], q[:, 1]), 1 - 0.20 * min(1.0, wet) ** 1.4) if wet > 0 else 0.05
+        self.need = np.quantile(self._deep(q[:, 0], q[:, 1]), 1 - 0.27 * min(1.0, wet) ** 1.4) if wet > 0 else 0.05
 
     def _deep(self, x, y):
         q = np.stack([x, y], 1)
@@ -262,9 +266,29 @@ def _tile(p, poly, top, look, edge=0.006, lean=(0.0, 0.0), deep=0.05, tint=0.0, 
 
 
 _LAID = {  # length, width, how the rows shift, gap, colours, share that broke, tones
-    "slabs": (0.45, 0.45, 0.0, 0.008, ["concrete #6f6c66"], 0.075, 0.10), "flags": (1.5, 1.5, 0.0, 0.014, ["concrete #6a675f"], 0.30, 0.08), "blocks": (0.21, 0.105, 0.5, 0.005, ["concrete #6b5a50"], 0.0, 0.16),
+    "slabs": (0.45, 0.45, 0.0, 0.008, ["concrete #6f6c66"], 0.11, 0.12), "flags": (1.5, 1.5, 0.0, 0.014, ["concrete #6a675f"], 0.30, 0.08), "blocks": (0.21, 0.105, 0.5, 0.005, ["concrete #6b5a50"], 0.0, 0.16),
     "stone": (0.75, 0.5, 0.5, 0.010, ["concrete #7c7a74"], 0.06, 0.12),
 }
+
+
+def _slab(p, x0, x1, y0, y1, top, look, edge, lean, tint, soot, seed, n=5):
+    """A whole slab, uneven and stained, with worn edges."""
+    line = lambda a, b: np.concatenate([[a, a + edge * 1.3], np.linspace(a, b, n + 1)[1:-1], [b - edge * 1.3, b]])
+    x, y = np.meshgrid(line(x0, x1), line(y0, y1))
+    m = n + 3
+    x, y = x.ravel(), y.ravel()
+    rim = (np.arange(m * m) % m % (m - 1) == 0) | (np.arange(m * m) // m % (m - 1) == 0)
+    spot = np.stack([x, y], 1)
+    chip = np.clip(_wild(spot, 11.0, 2, seed + 5) - 0.42, 0, 1) * 0.018 * rim
+    z = top + (x - (x0 + x1) / 2) * lean[0] + (y - (y0 + y1) / 2) * lean[1] + _wild(spot, 5.0, 2, seed + 4) * 0.0010 - rim * edge * 0.8 - chip
+    i = (np.arange(m - 1)[:, None] * m + np.arange(m - 1)).ravel()
+    first = p.n
+    p.add(np.stack([x, y, z], 1), np.stack([i, i + 1, i + m + 1, i + m], 1), look, True, tint=np.full(m * m, tint) + 0.05 * _wild(spot, 7.0, 2, seed + 6), soot=soot(x, y))
+    ring = np.concatenate([np.arange(m), np.arange(1, m) * m + m - 1, (m - 1) * m + np.arange(m - 1)[::-1], np.arange(1, m - 1)[::-1] * m])
+    k, h = np.arange(len(ring)), np.roll(np.arange(len(ring)), -1)
+    low = np.stack([x[ring], y[ring], np.full(len(ring), top - 0.05)], 1)
+    high = np.stack([x[ring], y[ring], z[ring]], 1)
+    return p.add(np.concatenate([low, high]), np.stack([k, h, h + len(ring), k + len(ring)], 1), look, False, soot=np.full(2 * len(ring), 0.5))
 
 
 def _paved(p, x0, x1, y0, y1, top, luck, laid="slabs", wall=None, seed=1, water=0.0, clean=0.0, color=None):
@@ -276,7 +300,10 @@ def _paved(p, x0, x1, y0, y1, top, luck, laid="slabs", wall=None, seed=1, water=
     a, b = (x1 - x0) / n, (y1 - y0) / m
     p.box(((x0 + x1) / 2, (y0 + y1) / 2, top - 0.055), (x1 - x0, y1 - y0, 0.06), "concrete #2e2b27", None, 0.001)
     anew = [(luck.uniform(x0, x1), luck.uniform(y0, y1), luck.uniform(0.4, 0.9), luck.uniform(0.6, 2.2), luck.choice([0.22, 0.30, -0.20])) for _ in range(int((y1 - y0) / 9))]
-    dirt = lambda x, y: np.clip(0.10 + 0.30 * _wild(np.stack([x, y], 1), 1.1, 3, seed + 3) + (0.42 * np.exp(-np.abs(x - wall) / 0.16) if wall is not None else 0), 0, 0.7) * (1 - clean)
+    def dirt(x, y):  # tracks of feet, old spills, and black along the wall
+        q = np.stack([x, y], 1)
+        out = 0.10 + 0.32 * _wild(q, 1.1, 3, seed + 3) + 0.75 * np.clip(_wild(q, 2.7, 2, seed + 13) - 0.34, 0, 0.6) + 0.35 * np.clip(_wild(q, 8.0, 2, seed + 14) - 0.30, 0, 0.6)
+        return np.clip(out + (0.46 * np.exp(-np.abs(x - wall) / 0.17) if wall is not None else 0), 0, 0.78) * (1 - clean)
     e = min(0.010, gap * 0.8)
     for i in range(n):
         for j in range(-1 if shift else 0, m):
@@ -299,6 +326,9 @@ def _paved(p, x0, x1, y0, y1, top, luck, laid="slabs", wall=None, seed=1, water=
                     q = pieces.pop(luck.randrange(len(pieces)))
                     _tile(p, q, top - luck.uniform(0.004, 0.015), "concrete #4a4744", 0.002, tint=-0.2)
             sunk = -luck.uniform(0.004, 0.012) if luck.random() < 0.06 else 0.0
+            if len(pieces) == 1 and long > 0.3 and abs(hy - ly - b) < 0.01:
+                _slab(p, lx + g, hx - g, ly + g, hy - g, top + luck.gauss(0, 0.0014) + sunk, looks[0], e, (luck.gauss(0, 0.006) * 0.35, luck.gauss(0, 0.006) * 0.35), t, dirt, seed + i * 31 + j, 5 if wide < 0.8 else 9)
+                continue
             for q in pieces:
                 loose = 1.0 if len(pieces) > 1 else 0.35
                 _tile(p, q, top + luck.gauss(0, 0.0014) + sunk + (-abs(luck.gauss(0, 0.003)) if len(pieces) > 1 else 0), looks[0], e, (luck.gauss(0, 0.006) * loose, luck.gauss(0, 0.006) * loose), tint=t + luck.gauss(0, 0.02), soot=dirt)
@@ -345,15 +375,16 @@ def _walk(p, edge, side, walk, long, top, luck, laid, seed, wet=0.0, wear=1.0, l
     _kerbs(p, edge, side, -long / 2, long / 2, top, luck, *(["concrete " + color] if color else []), wear=wear, seed=seed)
     _paved(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top, luck, laid, x1, seed, min(1.0, wet), 1 - wear, color)
     d = _LAID[laid][0]
-    _weeds(p, [(luck.choice([x0, x0, x1 - side * 0.02, x0 + side * d * luck.randrange(max(1, int(walk / d)))]), luck.uniform(-0.5, 0.5) * long, top - 0.004) for _ in range(int(long * 0.9 * wear))], luck)
+    _weeds(p, [(luck.choice([x0, x0, x1 - side * 0.02, x0 + side * d * luck.randrange(max(1, int(walk / d)))]), luck.uniform(-0.5, 0.5) * long, top - 0.004) for _ in range(int(long * 1.7 * wear))], luck)
     _gum(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top + 0.0012, int(long * walk * 0.7 * wear), luck)
     _bits(p, [(luck.uniform(x0, x1), luck.uniform(-0.5, 0.5) * long, top + 0.002) for _ in range(int(long * walk * 1.1 * litter))], luck)
 
 
 def _weeds(p, spots, luck, high=0.07):
     """Tufts of grass and small weeds that found a joint."""
+    size = high
     for x, y, z in spots:
-        tone = luck.choice(["paint #4f6a2c", "paint #5d7433", "paint #6d7a3a", "paint #3f5a2a"])
+        tone, high = luck.choice(["paint #4f6a2c", "paint #5d7433", "paint #6d7a3a", "paint #3f5a2a"]), size * luck.choice([0.7, 1.0, 1.0, 1.6, 2.4])
         for _ in range(luck.randint(5, 13)):
             a, h, w = luck.uniform(0, 6.283), high * luck.uniform(0.5, 1.5), luck.uniform(0.0016, 0.0035)
             lean, s, c = luck.uniform(0.2, 0.9) * h, math.sin(a), math.cos(a)
@@ -362,10 +393,11 @@ def _weeds(p, spots, luck, high=0.07):
             p.add(v, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6]], tone, True)
 
 
-def _bits(p, spots, luck):
-    """What lies on the ground of every street: cigarette ends, leaves, bottle caps, shreds of paper and small stones."""
+def _bits(p, spots, luck, leaves=0.0):
+    """What lies on the ground of every street: cigarette ends, leaves, bottle caps, shreds of paper and small stones.
+    leaves: how much more of them, 0 to 1, as where water washed them together."""
     for x, y, z in spots:
-        k, a = luck.random(), luck.uniform(0, 6.283)
+        k, a = luck.uniform(0.24, 0.52) if luck.random() < leaves else luck.random(), luck.uniform(0, 6.283)
         c, s = math.cos(a), math.sin(a)
         if k < 0.24:
             r = 0.0039
