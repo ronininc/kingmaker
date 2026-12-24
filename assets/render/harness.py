@@ -68,6 +68,7 @@ def make(job):
         scene.camera = cams[0]
     if scene.camera is None:
         stop("There is no camera in the scene. Add one, point it at the subject and set scene.camera.")
+    scene.camera.data.clip_end = max(scene.camera.data.clip_end, scene.get("far", 0))  # a city reaches farther than a new camera sees
     if not any(o.type in {"MESH", "CURVE", "FONT", "SURFACE", "META", "VOLUME", "CURVES", "POINTCLOUD"} for o in scene.objects):
         stop("There is nothing in the scene to see.")
 

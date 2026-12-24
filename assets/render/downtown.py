@@ -198,7 +198,7 @@ def _razor(p, line, r=0.24, turns=9, luck=None, thick=0.0065, look="zinc", wild=
     q = np.array(line, float)
     long = np.linalg.norm(np.diff(q, axis=0), axis=1).sum()
     m = int(long * turns * 14)
-    path = _evenly(q, m)
+    path = _even_places(q, m)
     d = np.gradient(path, axis=0)
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     a = np.cross(d, (0, 0, 1.0))
@@ -1520,8 +1520,9 @@ def far_haze(clear=620.0, color="#8cb6d4", bright="#dbe2df", sun=(154, 65), star
             t.links.new(old.inputs[1].links[0].from_socket, old.outputs[0].links[0].to_socket)
             t.nodes.remove(old)
         hole = end.inputs["Surface"]
-        if m.name.startswith("glass ") and hole.links[0].from_node.type == "MIX_SHADER":  # what lies behind a pane has its own air
-            hole = hole.links[0].from_node.inputs[2]
+        cut = hole.links[0].from_node
+        if cut.type == "MIX_SHADER" and (m.name.startswith("glass ") or any(l.from_node.type == "BSDF_TRANSPARENT" for l in cut.inputs[1].links)):
+            hole = cut.inputs[2]  # what lies behind a pane, or behind foam and mist, has its own air
         g = _Nodes(t)
         far = g.out(g.node("CameraData"), "View Distance")
         keep = g.out(g.node("Attribute", attribute_type="OBJECT", attribute_name="clear air"), "Fac")
