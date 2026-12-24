@@ -102,18 +102,22 @@ def _glowing(color, power):
     return m
 
 
-def _pane(color="#9fb4b8", clear=0.86):
-    """Window glass: it mirrors at a flat angle and lets the light through, without the noise of real refraction."""
+def _pane(color="#c4d6d4", clear=0.90):
+    """Window glass: it mirrors at a flat angle and lets the light through, without the noise of real refraction. clear: how much
+    light comes through the whole pane, in its color. A pane has two faces, so each of them takes the root of that."""
     m = material("#ffffff", roughness=0.04, metallic=1.0)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     end = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
-    at = g.out(g.node("NewGeometry"), "Position")
-    smear = g.noise(at, 3.0, 4, 0.65)
-    g.put(s.inputs["Roughness"], g.line(smear, 0.35, 0.75, 0.02, 0.16))
-    through = g.node("BsdfTransparent", {"Color": tuple(v * clear + (1 - clear) * 0.5 for v in rgb(color)[:3]) + (1.0,)})
+    place = g.node("NewGeometry")
+    smear = g.noise(g.out(place, "Position"), 3.0, 4, 0.65)
+    g.put(s.inputs["Roughness"], g.line(smear, 0.35, 0.75, 0.01, 0.10))
+    tint = rgb(color)[:3]
+    through = g.node("BsdfTransparent", {"Color": tuple(math.sqrt(clear * v / max(tint)) for v in tint) + (1.0,)})
     mix = m.node_tree.nodes.new("ShaderNodeMixShader")
-    part = g.math("MINIMUM", g.out(g.node("Fresnel", {"IOR": 1.55}), "Fac") + 0.02 + g.step(smear, 0.55, 0.8) * 0.05, 1.0)
+    # Not the Fresnel node: on the far face of the pane that one thinks light leaves the glass and stops all that comes askew.
+    straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
+    part = g.math("MINIMUM", (1 - straight) ** 5 * 0.95 + 0.05 + g.step(smear, 0.55, 0.8) * 0.03, 1.0)
     m.node_tree.links.new(part.out, mix.inputs[0])
     m.node_tree.links.new(through.outputs[0], mix.inputs[1])
     m.node_tree.links.new(s.outputs[0], mix.inputs[2])
@@ -189,7 +193,7 @@ def _look(name):
             tones = [w for w in said if w.startswith("#")]
             m = _panel(*tones[:2], *numbers[:1])
         elif kind == "glass":
-            m = _pane(color or "#9fb4b8", *(numbers[:1]))
+            m = _pane(color or "#c4d6d4", *(numbers[:1]))
         elif kind == "room":
             m = _room(color or "#ffcf94", *numbers[:2])
         elif kind == "rain":
@@ -345,6 +349,7 @@ class _Parts:
         a, b = np.arange(sides), np.roll(np.arange(sides), -1)
         quads = np.concatenate([np.stack([a + i * sides, b + i * sides, b + (i + 1) * sides, a + (i + 1) * sides], 1) for i in range(len(line) - 1)])
         low, high = min(z for _, z in line), max(z for _, z in line)
+        open = open or high - low < 1e-6  # a flat disc needs no lid: two of them in one place would tear each other
         ends = [(a[::-1]).tolist()] * (line[0][0] > 1e-6 and line[0][1] < low + 1e-6 and not open) + [(a + (len(line) - 1) * sides).tolist()] * (line[-1][0] > 1e-6 and line[-1][1] > high - 1e-6 and not open)
         if turn is not None:
             v = v @ np.array(Euler([math.radians(t) for t in turn]).to_matrix()).T
@@ -433,22 +438,53 @@ class _Parts:
         return self.add(v + np.array(at, float), faces, look, bool(neon))
 
     def done(self, name):
-        """The mesh of it all."""
+        """The mesh of it all. Panes of glass become a mesh of their own: _stand() puts both there."""
+        clear = [k for k, look in enumerate(self.names) if look.split()[0] == "glass"]
+        panes = [f for f in self.faces if f[1] in clear]
+        if not panes or len(panes) == len(self.faces):
+            return self._mesh(name, self.faces)
+        me = self._mesh(name, [f for f in self.faces if f[1] not in clear])
+        _panes[me.name] = self._mesh(name + " glass", panes)
+        return me
+
+    def _mesh(self, name, some):
         me = bpy.data.meshes.new(name)
-        size = np.concatenate([np.full(len(f), f.shape[1]) for f, _, _ in self.faces])
-        me.vertices.add(self.n)
-        me.vertices.foreach_set("co", np.concatenate(self.verts).astype(np.float32).ravel())
+        size = np.concatenate([np.full(len(f), f.shape[1]) for f, _, _ in some])
+        spots, around = np.concatenate(self.verts).astype(np.float32), np.concatenate([f.ravel() for f, _, _ in some]).astype(np.int32)
+        looks = sorted({k for _, k, _ in some})
+        if len(some) < len(self.faces):  # only the points it needs
+            kept, around = np.unique(around, return_inverse=True)
+            spots, around = spots[kept], around.ravel().astype(np.int32)
+        me.vertices.add(len(spots))
+        me.vertices.foreach_set("co", spots.ravel())
         me.loops.add(int(size.sum()))
-        me.loops.foreach_set("vertex_index", np.concatenate([f.ravel() for f, _, _ in self.faces]).astype(np.int32))
+        me.loops.foreach_set("vertex_index", around)
         me.polygons.add(len(size))
         me.polygons.foreach_set("loop_start", (np.cumsum(size) - size).astype(np.int32))
-        for look in self.names:
-            me.materials.append(_look(look))
-        me.polygons.foreach_set("material_index", np.concatenate([np.full(len(f), k, np.int32) for f, k, _ in self.faces]))
-        me.polygons.foreach_set("use_smooth", np.concatenate([np.full(len(f), k, bool) for f, _, k in self.faces]))
+        for k in looks:
+            me.materials.append(_look(self.names[k]))
+        me.polygons.foreach_set("material_index", np.concatenate([np.full(len(f), looks.index(k), np.int32) for f, k, _ in some]))
+        me.polygons.foreach_set("use_smooth", np.concatenate([np.full(len(f), k, bool) for f, _, k in some]))
         me.update(calc_edges=True)
-        me["kit"] = len(self.names) + 3
+        me["kit"] = len(looks) + 3
         return me
+
+
+_panes = {}  # the glass of a mesh, by the name of that mesh
+
+
+def _stand(me, at=(0, 0, 0), turn=(0, 0, 0), size=1.0, name=None):
+    """Puts a finished mesh into the scene. turn: degrees around x, y and z, or only around z. Its glass is an object of its own
+    that throws no shadow: light reaches what is behind it, and the dirt in corners does not take a pane for a wall."""
+    o = bpy.data.objects.new(name or me.name, me)
+    scene.collection.objects.link(o)
+    turn = (0, 0, turn) if isinstance(turn, (int, float)) else turn
+    o.location, o.rotation_euler, o.scale = at, [math.radians(a) for a in turn], (size, size, size)
+    if me.name in _panes:
+        clear = bpy.data.objects.new("Glass", _panes[me.name])
+        scene.collection.objects.link(clear)
+        clear.parent, clear.visible_shadow, clear.visible_diffuse = o, False, False
+    return o
 
 
 def _circle(radius, n=28, flat="y"):
@@ -504,9 +540,7 @@ def put(name, location=(0, 0, 0), turn=0, size=1.0, seed=None, **said):
         _KIT[name](p, **said)
         _made[key] = (p.done(name.title()), [_lamp(*one) for one in p.lamps])
     me, lamps = _made[key]
-    obj = bpy.data.objects.new(name.title(), me)
-    scene.collection.objects.link(obj)
-    obj.location, obj.rotation_euler, obj.scale = location, (0, 0, math.radians(turn)), (size, size, size)
+    obj = _stand(me, location, turn, size, name.title())
     for data, at, way in lamps:
         o = bpy.data.objects.new("Lamp", data)
         scene.collection.objects.link(o)
