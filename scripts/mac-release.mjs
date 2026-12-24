@@ -4,13 +4,15 @@
 //   node scripts/mac-release.mjs check     look at everything a release needs and list what is missing; changes nothing
 //   node scripts/mac-release.mjs build     build, sign, notarize and pack the release; uploads nothing but Apple's scan
 //   node scripts/mac-release.mjs accept    after trying the installer: answer four questions, with buttons
-//   node scripts/mac-release.mjs publish   tag it and put it on GitHub, after a button to confirm
+//   node scripts/mac-release.mjs publish   after a button to confirm: tag it, put it on GitHub and on the update server
+//   node scripts/mac-release.mjs reach     only the update server, if that part of publish was cut off
 //
 // Settings, from the environment:
 //   KINGMAKER_ENGINE_SRC            the engine's source checkout (the one that already has the voice and agent runtimes)
 //   KINGMAKER_NOTARY_PROFILE        the saved Apple notarization login (xcrun notarytool store-credentials)
 //   KINGMAKER_RELEASE_SIGNING_KEY   path of the offline release key; its text is never printed
 //   KINGMAKER_ENROLL_URL, _CODE     update enrollment. Without them it is taken from the last published installer.
+//   WRANGLER                        the Cloudflare command, default: npx --yes wrangler --profile ronin-personal
 //   KINGMAKER_INSTALLED_APP         default /Applications/Kingmaker.app, then ~/Applications/Kingmaker.app
 //
 // "build --from-app <Kingmaker.app>" starts at the signing step, with an app this script built earlier.
@@ -29,6 +31,15 @@ import { isReleaseKey, writeReleaseRecord } from './release-record.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FREE_GB = 30;
+/** The update server takes files of at most 315 MB, so a release is cut to fit it. Installed copies read only that server. */
+const PART_BYTES = 300_000_000;
+const UPDATE_BUCKET = 'kingmaker-releases';
+/** The Cloudflare command and its settings. A stray API token would win over the saved sign-in, so it is left out. */
+export function cloudflare(env = process.env) {
+  const { CLOUDFLARE_API_TOKEN: _drop, ...rest } = env;
+  const command = String(env.WRANGLER ?? '').trim() || 'npx --yes wrangler --profile ronin-personal';
+  return { command, env: { ...rest, WRANGLER: command }, get: (key, run) => { const [cmd, ...args] = command.split(/\s+/); return run(cmd, [...args, 'r2', 'object', 'get', `${UPDATE_BUCKET}/${key}`, '--pipe', '--remote'], { env: rest }); } };
+}
 /** The public authority keys every installed Kingmaker already trusts. A build with others would break that trust. */
 export const AUTHORITY_SHA256 = '516f86bc7e4c36b9f99de264bf3d22e1c2828125e0238bcf2eec7578472801b9';
 const AUTHORITY_FILE = 'Contents/Resources/kingmaker-runtime/authority-bootstrap.json';
@@ -98,6 +109,9 @@ export function look({ env = process.env, run = shell, platform = process.platfo
       need(isReleaseKey(readFileSync(real, 'utf8'), releaseKey), 'That is not the release key Kingmaker already trusts.');
     }
   }
+
+  // The update server: the one place installed copies look.
+  need(cloudflare(env).get('latest.json', run).ok, 'Cloudflare is not signed in on this Mac, or cannot read Kingmaker\'s update server. Run: npx wrangler login --profile ronin-personal');
 
   // The engine.
   const engine = String(env.KINGMAKER_ENGINE_SRC ?? '').trim() ? resolve(env.KINGMAKER_ENGINE_SRC) : null;
@@ -194,7 +208,7 @@ export async function build({ env = process.env, run = shell, print = console.lo
   signApp(app, { certificate: found.certificate, run, print });
 
   print('· notarizing, packing and signing the release');
-  must(run(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', found.tag, '--notarize', '--sign-key', env.KINGMAKER_RELEASE_SIGNING_KEY,
+  must(run(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', found.tag, '--part-size', String(PART_BYTES), '--notarize', '--sign-key', env.KINGMAKER_RELEASE_SIGNING_KEY,
     '--tree-repo', DEFAULT_REPO, '--tree-commit', found.commit], { env, show: true }), 'Packing the release stopped.');
   must(run('/bin/sh', ['scripts/build-installer.sh', '--manifest', join(f.dir, 'kingmaker-manifest.json')], {
     env: { ...env, ...settings, KINGMAKER_SIGN_IDENTITY: found.certificate.name, KINGMAKER_SIGN_SHA1: found.certificate.sha1 }, show: true }), 'Building the installer stopped.');
@@ -237,6 +251,26 @@ export function publish({ env = process.env, run = shell, tag = `v${version()}`,
   const there = run('gh', ['api', `repos/${DEFAULT_REPO}/git/ref/tags/${tag}`, '--jq', '.object.sha']);
   if (!there.ok) must(run('gh', ['api', '-X', 'POST', `repos/${DEFAULT_REPO}/git/refs`, '-f', `ref=refs/tags/${tag}`, '-f', `sha=${commit}`]), `Could not tag ${tag} on GitHub.`);
   must(ownerRelease('publish', app, f, f.acceptance, { ...env, KINGMAKER_CONFIRM_PUBLISH: tag }, run), 'Publishing stopped. An unfinished upload stays a draft on GitHub.');
+  return reach({ env, run, tag, print });
+}
+
+/** The release notes as Kingmaker reads them out: the first lines, without the marks. */
+export const spoken = (markdown) => String(markdown).split('\n').map((l) => l.trim()).filter((l) => l.startsWith('- ')).map((l) => l.slice(2).replace(/[*`_]/g, '')).slice(0, 3).join(' ');
+
+/** Put a published release on the update server. Every installed Kingmaker looks there when it starts or the Mac wakes. */
+export function reach({ env = process.env, run = shell, tag = `v${version()}`, print = console.log, f = files(tag) } = {}) {
+  const again = 'Kingmaker is on GitHub, but installed copies do not see it yet. Run: node scripts/mac-release.mjs reach';
+  if (!existsSync(join(f.dir, 'kingmaker-manifest.json.sig'))) { print(`✗ There is no signed ${tag} here. Run "build" first.`); return 1; }
+  const live = run('gh', ['api', `repos/${DEFAULT_REPO}/releases/latest`, '--jq', '.tag_name']);
+  if (!live.ok || live.out !== tag) { print(`✗ ${tag} is not the published release on GitHub yet, so it does not go to installed copies.`); return 1; }
+  const cf = cloudflare(env);
+  writeFileSync(join(f.dir, 'NOTES.txt'), `${spoken(readFileSync(f.notes, 'utf8'))}\n`);
+  print('· sending it to the update server, for every installed copy');
+  must(run('/bin/bash', ['scripts/publish-update.sh', f.dir], { env: cf.env, show: true }), again);
+  const back = cf.get('latest.json', run);
+  let served = null; try { served = JSON.parse(back.out).tag; } catch { /* said below */ }
+  if (served !== tag) throw new Error(again);
+  print(`✓ Kingmaker ${tag} is out. Installed copies take it the next time they start or their Mac wakes.`);
   return 0;
 }
 
@@ -252,7 +286,8 @@ async function main([mode, ...rest]) {
   if (mode === 'build') return build({ app: from >= 0 ? rest[from + 1] : null });
   if (mode === 'accept') return accept();
   if (mode === 'publish') return publish();
-  console.error('usage: node scripts/mac-release.mjs check | build [--from-app <Kingmaker.app>] | accept | publish');
+  if (mode === 'reach') return reach();
+  console.error('usage: node scripts/mac-release.mjs check | build [--from-app <Kingmaker.app>] | accept | publish | reach');
   return 2;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then((code) => process.exit(code), (error) => { console.error(`✗ ${error.message}`); process.exit(1); });

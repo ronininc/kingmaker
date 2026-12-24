@@ -47,10 +47,11 @@ node scripts/mac-release.mjs publish
 
 Checks the files again, asks once more with a button, tags the source commit, uploads a draft, compares every uploaded file with the local one, and only then makes it the latest release. A failed upload stays a draft. It never replaces a published release or goes back to an older version.
 
+Then it sends the same files to the update server. **That is how installed copies get it**: each one looks there when it starts and when its Mac wakes, and updates itself. If this last part is cut off, run `node scripts/mac-release.mjs reach`. It needs the Cloudflare sign-in on this Mac (`npx wrangler login --profile ronin-personal`), and `check` tests that.
+
 ## What it does not do
 
 - It does not deploy the website. The site offers the new installer once its own check of the signed file list (`kingmaker-release-record.json`) passes.
-- It does not update the older update host (`scripts/publish-update.sh`), which Macs with their own update key read.
 - If Apple refuses the app, its reasons are in `xcrun notarytool log <submission id> --keychain-profile <name>`.
 
 `scripts/owner-mac-release.mjs` is the last check and the upload behind `build` and `publish`. A release for a private repository can still carry a Launcher; run it by hand for that, with the Launcher app in place of `none`.
