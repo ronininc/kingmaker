@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ARMOR_CONTRACT, ArmorUnavailableError, connectArmor, importClosure, resetArmorConnection, verifyInstalledArmor } from '../lib/armor-connection.mjs';
+import { ARMOR_CONTRACT, ArmorUnavailableError, armorPhoneTools, connectArmor, importClosure, resetArmorConnection, verifyInstalledArmor } from '../lib/armor-connection.mjs';
 import { ARMOR_SKIP } from './helpers/host-tool-skips.mjs';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -84,4 +84,17 @@ test('the real installed Armor authenticates and mints hybrid identities', { ski
   const dir = mkdtempSync(join(tmpdir(), 'km-armor-real-')); t.after(() => rmSync(dir, { recursive: true, force: true }));
   const id = c.modules['armor.mjs'].createIdentity(join(dir, 'id'), 'connection-test');
   assert.ok(id.kemPub && id.mldsaPub, 'installed Armor identities must be hybrid');
+});
+
+test('phone tools: the checked bytes, refused when missing or changed, checked again after an update', (t) => {
+  const extra = { 'mobile/mobile-tools.js': '// tools', 'mobile/mobile-tools.json': '{}' };
+  const f = fakeInstall({ extra }), old = fakeInstall(); t.after(() => { for (const x of [f, old]) rmSync(x.root, { recursive: true, force: true }); });
+  const opts = (x, pin = x.pin) => linux({ KINGMAKER_ARMOR_HOME: x.root, KINGMAKER_ARMOR_PIN: pin, HOME: tmpdir() });
+  refusal(() => armorPhoneTools(opts(old)), 'ARMOR_INCOMPATIBLE');
+  refusal(() => armorPhoneTools(opts(f, 'a'.repeat(64))), 'ARMOR_TAMPERED');
+  assert.equal(String(armorPhoneTools(opts(f))['mobile/mobile-tools.js']), '// tools');
+  writeFileSync(join(f.root, 'mobile/mobile-tools.js'), '// swapped');
+  assert.equal(String(armorPhoneTools(opts(f))['mobile/mobile-tools.js']), '// tools', 'the bytes that were checked, not what is on disk now');
+  const bundle = JSON.parse(readFileSync(join(f.root, 'BUNDLE.json'))); writeFileSync(join(f.root, 'BUNDLE.json'), JSON.stringify({ ...bundle, version: '1.2.4' }));
+  refusal(() => armorPhoneTools(opts(f, sha(readFileSync(join(f.root, 'BUNDLE.json'))))), 'ARMOR_TAMPERED');
 });
