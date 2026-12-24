@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { INSTALL_IDENTITY_ID, machKind, signCommands, signPlan } from '../scripts/mac-sign-plan.mjs';
 import { RECORD_FILE, RECORD_SIG_FILE, isReleaseKey, releaseRecordProblems, writeReleaseRecord } from '../scripts/release-record.mjs';
-import { askWithButtons, look, signApp, usableCertificates } from '../scripts/mac-release.mjs';
+import { askWithButtons, cloudflare, look, reach, signApp, spoken, usableCertificates } from '../scripts/mac-release.mjs';
 import { readPins } from '../lib/release-identity.mjs';
 
 const SHA = 'A'.repeat(40);
@@ -153,4 +153,28 @@ test('only the yes button is a yes', () => {
   assert.equal(says({ ok: true, out: 'Publish' }), true);
   assert.equal(says({ ok: true, out: 'Not now' }), false);
   assert.equal(says({ ok: false, out: 'Publish' }), false, 'no window, no yes');
+});
+
+test('check says when this Mac cannot reach the update server, where installed copies look', (t) => {
+  const mac = pretendMac(t), run = (c, a, o) => (a.includes('kingmaker-releases/latest.json') ? { ok: false, out: '', err: '' } : mac.run(c, a, o));
+  assert.match(look({ ...mac.opts, env: mac.env, run }).problems.join(), /update server/);
+});
+
+test('a published release is sent to installed copies, and it is said only when the server really has it', (t) => {
+  const d = scratch(t), f = { dir: d, notes: put(join(d, 'n.md'), 'Kingmaker 9\n\n- It is **faster**.\n- It is `kinder`.\n') }; put(join(d, 'kingmaker-manifest.json.sig'), 'x');
+  const go = ({ live = 'v9.0.0', served = 'v9.0.0', sent = true } = {}) => {
+    const ran = [], said = []; let error = '', code = null;
+    const run = (c, a, o = {}) => { ran.push([c, ...a].join(' ')); if (c === 'gh') return { ok: true, out: live, err: '' }; if (a[0] === 'scripts/publish-update.sh') { assert.equal(o.env.CLOUDFLARE_API_TOKEN, undefined); assert.match(o.env.WRANGLER, /ronin-personal/); return { ok: sent, out: '', err: '' }; } return { ok: true, out: JSON.stringify({ tag: served }), err: '' }; };
+    try { code = reach({ env: { CLOUDFLARE_API_TOKEN: 'stray' }, run, tag: 'v9.0.0', f, print: (x) => said.push(x) }); } catch (e) { error = e.message; }
+    return { ran, said: said.join('\n'), error, code };
+  };
+  const good = go(); assert.equal(good.code, 0); assert.match(good.said, /is out/); assert.equal(readFileSync(join(d, 'NOTES.txt'), 'utf8'), 'It is faster. It is kinder.\n');
+  const early = go({ live: 'v8.0.0' }); assert.equal(early.code, 1); assert.equal(early.ran.length, 1, 'nothing is sent before GitHub has it');
+  for (const bad of [{ sent: false }, { served: 'v8.0.0' }]) assert.match(go(bad).error, /mac-release\.mjs reach/);
+});
+
+test('releases are cut to what the update server can hold', () => {
+  const src = readFileSync(new URL('../scripts/mac-release.mjs', import.meta.url), 'utf8'), limit = Number(/^LIMIT=(\d+)/m.exec(readFileSync(new URL('../scripts/publish-update.sh', import.meta.url), 'utf8'))[1]);
+  assert.ok(Number(/PART_BYTES = ([\d_]+)/.exec(src)[1].replaceAll('_', '')) < limit); assert.match(src, /'--part-size', String\(PART_BYTES\)/);
+  assert.equal(cloudflare({ WRANGLER: 'wrangler' }).command, 'wrangler'); assert.equal(spoken('# Title\n- One.\n- Two.'), 'One. Two.');
 });
