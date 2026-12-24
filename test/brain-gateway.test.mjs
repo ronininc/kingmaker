@@ -84,7 +84,7 @@ test('the MCP tools list, search and refuse nonsense', async () => {
   assert.equal((await ask('tools/call', { name: 'library_search', arguments: { query: 'match', max_parts: 99 } })).error.code, -32602); assert.equal((await ask('nope')).error.code, -32601);
   assert.equal(await libraryMcpMessage({ method: 'notifications/initialized' }, recall), null);
   const input = new PassThrough(), output = new PassThrough(); input.end('bad\n{"jsonrpc":"2.0","id":2,"method":"ping"}\n'); await serveLibraryMcp(recall, { input, output }); output.end();
-  assert.deepEqual(output.read().toString().trim().split('\n').map((l) => JSON.parse(l).id), [null, 2]);
+  assert.deepEqual((await output.toArray()).join('').trim().split('\n').map((l) => JSON.parse(l).id), [null, 2]);
 });
 test('settings are printed for Hermes, plain MCP and any OpenAI-style agent', () => {
   assert.match(connectSettings('hermes', { model: 'm' }), /provider: custom\n {2}base_url: "http:\/\/127\.0\.0\.1:8765\/v1"\n {2}default: "m"/);
