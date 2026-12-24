@@ -15,8 +15,9 @@ _KINDS = {  # roughness, metal, bare edges, dirt, runs, unevenness, and how it i
     "tiled": (0.30, 0.0, 0.0, 0.70, 0.80, 0.4, (0.105, 0.052, 0.5, 0.006)), "bricks": (0.88, 0.0, 0.0, 0.70, 0.60, 1.5, (0.215, 0.075, 0.5, 0.012)), "panels": (0.46, 0.35, 0.25, 0.60, 0.80, 0.6, (1.2, 0.62, 0.0, 0.010)),
     "clay": (0.90, 0.0, 0.0, 0.42, 0.18, 2.2), "stone": (0.88, 0.0, 0.0, 0.75, 0.70, 2.6), "iron": (0.52, 0.25, 0.10, 0.55, 0.50, 1.1), "chrome": (0.07, 1.0, 0.0, 0.35, 0.05, 0.12), "sign": (0.50, 0.0, 0.0, 0.40, 0.45, 0.35),
     "gloss": (0.16, 0.0, 0.10, 0.30, 0.10, 0.10), "slabs": (0.80, 0.0, 0.0, 0.60, 0.60, 1.4, (0.9, 0.9, 0.0, 0.012)),
+    "smooth": (0.66, 0.0, 0.0, 0.06, 0.0, 0.10),
 }
-_USUAL = {"steel": "#a9adb2", "zinc": "#8d9195", "dark": "#1b1c1f", "rubber": "#141416", "concrete": "#7d7a74", "plaster": "#a8a196", "copper": "#b46a42", "wood": "#7a5533", "paper": "#d9d3c4", "rust": "#6d3a1e", "cloth": "#4a5260", "paint": "#b9b6aa", "plastic": "#d5d2c8", "tiled": "#8f9c98", "bricks": "#7c4433", "panels": "#6d757a", "slabs": "#7a7771", "gloss": "#8c1622", "clay": "#7c4433", "stone": "#9a8f7e", "iron": "#1c1b1c", "chrome": "#d4d6d8", "sign": "#e4dcc6"}
+_USUAL = {"steel": "#a9adb2", "zinc": "#8d9195", "dark": "#1b1c1f", "rubber": "#141416", "concrete": "#7d7a74", "plaster": "#a8a196", "copper": "#b46a42", "wood": "#7a5533", "paper": "#d9d3c4", "rust": "#6d3a1e", "cloth": "#4a5260", "paint": "#b9b6aa", "plastic": "#d5d2c8", "tiled": "#8f9c98", "bricks": "#7c4433", "panels": "#6d757a", "slabs": "#7a7771", "gloss": "#8c1622", "clay": "#7c4433", "stone": "#9a8f7e", "iron": "#1c1b1c", "chrome": "#d4d6d8", "sign": "#e4dcc6", "smooth": "#d8d2c6"}
 _WET = [0.0, 0.0, 0.25]  # how wet things are, whether rain falls, and how damp the air around lamps is
 
 
@@ -222,7 +223,14 @@ def _drops():
 
 
 def _look(name):
-    """A surface by its words: 'steel', 'paint #b33a2e', 'plastic', 'glow #ff2e88 12', 'glass', 'room #ffcf94 2 0.6'."""
+    """A surface by its words: 'steel', 'paint #b33a2e', 'plastic', 'glow #ff2e88 12', 'glass', 'room #ffcf94 2 0.6'. One that ends
+    in 'dry' stays dry when it rains, as things in a room do."""
+    if name not in _looks and name.endswith(" dry"):
+        m = _look(name[:-4])
+        if m.node_tree.nodes.get("Wet") is not None:
+            m = m.copy()
+            m.node_tree.nodes["Wet"].outputs[0].default_value, m["dry"], m.name = 0.0, True, name
+        _looks[name] = m
     if name not in _looks:
         kind, *said = name.split()
         color = next((w for w in said if w.startswith("#")), None)
@@ -244,6 +252,10 @@ def _look(name):
             m = _drops()
         elif kind == "leaf":
             m = _leafy(color or "#7d8f3a", *numbers[:1])
+        elif kind == "sheer":
+            m = _leafy(color or "#cfc7bd", *(numbers[:1] or [0.55]), True)
+        elif kind == "timber":
+            m = _timber(color or "#b98f66", *numbers[:1])
         elif kind == "black":
             m = material("#050506", roughness=0.8)
             m["plain"] = True
@@ -305,6 +317,7 @@ class _Parts:
     def __init__(self, seed=1):
         self.verts, self.faces, self.names, self.n, self.marks = [], [], [], 0, []
         self.chance, self.places, self.lamps = random.Random(seed), [], []
+        self.dry = False  # True for what stands in a room: rain does not wet it
 
     def here(self, at=(0, 0, 0), turn=(0, 0, 0), size=1.0):
         """Until back() is called, everything is put relative to this place."""
@@ -322,7 +335,7 @@ class _Parts:
         for name, much in (("tint", tint), ("soot", soot), *marks.items()):
             if much is not None:
                 much = np.asarray(much, float)
-                self.marks.append((name, self.n, np.broadcast_to(much.reshape(-1, 1) if much.ndim == 1 else much, (len(v), 3 if name in ("tint", "shine") else 1))))
+                self.marks.append((name, self.n, np.broadcast_to(much.reshape(-1, 1) if much.ndim == 1 else much, (len(v), 3 if name in ("tint", "shine", "place") else 1))))
         for r, at, s in reversed(self.places):
             v = (v * s) @ r.T + at
         if look not in self.names:
@@ -525,7 +538,7 @@ class _Parts:
         me.polygons.add(len(size))
         me.polygons.foreach_set("loop_start", (np.cumsum(size) - size).astype(np.int32))
         for k in looks:
-            me.materials.append(_look(self.names[k]))
+            me.materials.append(_look(self.names[k] + (" dry" if self.dry else "")))
         me.polygons.foreach_set("material_index", np.concatenate([np.full(len(f), looks.index(k), np.int32) for f, k, _ in some]))
         me.polygons.foreach_set("use_smooth", np.concatenate([np.full(len(f), k, bool) for f, _, k in some]))
         me.update(calc_edges=True)

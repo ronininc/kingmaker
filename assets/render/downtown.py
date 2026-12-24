@@ -19,17 +19,19 @@ def _many(p, at, size, look, tint=None, open_back=False):
     return p
 
 
-def _leafy(color="#7d8f3a", through=0.45):
-    """A leaf: light shines through it, and its skin is a little glossy."""
+def _leafy(color="#7d8f3a", through=0.45, cloth=False):
+    """A leaf: light shines through it, and its skin is a little glossy. cloth: thin cloth instead, even in its colour and dull."""
     m = material(color, roughness=0.55)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     s.inputs["Specular IOR Level"].default_value = 0.3
     end = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
     at = g.out(g.node("TexCoord"), "Object")
-    c = g.vector("MULTIPLY", g.shade(rgb(color)[:3], g.line(g.noise(at, 5.0, 3), 0.3, 0.7, 0.72, 1.25)), g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
+    c = g.vector("MULTIPLY", g.shade(rgb(color)[:3], g.line(g.noise(at, 5.0, 3), 0.3, 0.7, 0.96 if cloth else 0.72, 1.04 if cloth else 1.25)), g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
     g.put(s.inputs["Base Color"], c)
-    glow = g.node("BsdfTranslucent", {"Color": g.vector("MULTIPLY", c, (1.22, 1.28, 0.80))})
+    if cloth:
+        s.inputs["Roughness"].default_value, s.inputs["Specular IOR Level"].default_value = 0.95, 0.0
+    glow = g.node("BsdfTranslucent", {"Color": c if cloth else g.vector("MULTIPLY", c, (1.22, 1.28, 0.80))})
     mix = m.node_tree.nodes.new("ShaderNodeMixShader")
     mix.inputs[0].default_value = through
     m.node_tree.links.new(s.outputs[0], mix.inputs[1])
