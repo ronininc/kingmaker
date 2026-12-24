@@ -31,7 +31,7 @@ def _folded(shape, cells, rng, octaves=5, rough=0.5, kind="plain"):
 
 def _far_air(m, far=None):
     """What is far away fades into the air in front of it, in the colour the sky has at the horizon."""
-    color, reach, bend = _remember.get("air", ((0.42, 0.64, 0.88), 17000.0, 2.2))
+    color, reach, bend = _remember.get("air", ((0.42, 0.64, 0.88), 24000.0, 2.2))
     t = m.node_tree
     g = _Nodes(t)
     end = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
@@ -77,8 +77,10 @@ def open_sky(sun=(62, 46), deep=1.0, sunlight=9.5, strength=1.0, warm="#fff1df",
     near = g.math("MAXIMUM", g.vector("DOT_PRODUCT", way, tuple(to)), 0)
     c = g.vector("ADD", c, g.shade(rgb(warm)[:3], near ** 180 * 1.6 + near ** 12 * 0.10))
     c = g.blend(c, (*(tone(0) * 0.35), 1), g.step(z, 0.0, -0.10))
+    shines = g.out(g.node("LightPath"), "Is Glossy Ray") * deep
+    c = g.vector("ADD", c, g.shade((0.022, 0.034, 0.058), shines * g.step(z, -0.05, 0.25)))
     _around(g, tree, c, strength, None)
-    _remember["air"] = (tuple(tone(0) * np.array([1.0, 0.84, 0.86])), 17000.0 * clear, 2.4)
+    _remember["air"] = (tuple(tone(0) * np.array([1.0, 0.84, 0.86])), 24000.0 * clear, 2.2)
     _remember["sunlight"] = (sun, sunlight)
     s = bpy.data.lights.new("Sun", "SUN")
     s.energy, s.angle, s.color = sunlight, math.radians(0.6), rgb(warm)[:3]
@@ -107,8 +109,8 @@ def sea(level=0.0, size=160000.0, color="#061826", deep="#05152b", wind=0.5, far
     near = g.math("DIVIDE", 1.0, 1 + dist * 0.00012)
     run = g.join(x * 0.90 + y * 0.44, (y * 0.90 - x * 0.44) * 0.38, 0.0)  # waves lie across the wind
     swell, chop, small = g.noise(run, 1 / 70, 3, 0.55, 0.3), g.noise(run, 1 / 19, 4, 0.62, 0.4), g.noise(at, 1 / 3.5, 3, 0.6)
-    high = swell * 5.0 + chop * 3.4 + small * 0.35
-    g.put(b.inputs["Normal"], g.out(g.node("Bump", {"Strength": near * (0.45 + wind), "Distance": 1.0, "Height": high}), "Normal"))
+    high = swell * 5.5 + chop * 5.0 + small * 0.5
+    g.put(b.inputs["Normal"], g.out(g.node("Bump", {"Strength": near * (0.6 + 1.4 * wind), "Distance": 1.0, "Height": high}), "Normal"))
     wide, lane = g.noise(at, 1 / 1400, 4, 0.55, 0.5), g.noise(g.join(x * 0.9 + y * 0.4, (y * 0.9 - x * 0.4) * 0.10, 3.0), 1 / 170, 4, 0.62)
     c = g.blend(rgb(deep), rgb(color), g.step(wide, 0.35, 0.65) * 0.6)
     c = g.shade(c, g.line(wide, 0.3, 0.7, 0.80, 1.22) * g.line(lane, 0.3, 0.7, 0.86, 1.16) * g.line(chop, 0.3, 0.7, 0.80, 1.20))
@@ -117,7 +119,7 @@ def sea(level=0.0, size=160000.0, color="#061826", deep="#05152b", wind=0.5, far
     g.put(b.inputs["Base Color"], g.blend(c, rgb("#dfe9ee"), white * 0.45))
     g.put(b.inputs["Roughness"], g.math("MINIMUM", 0.15 + dist * 0.000022, 0.36) + white * 0.4)
     b.inputs["IOR"].default_value = 1.333
-    b.inputs["Specular IOR Level"].default_value = 0.42
+    b.inputs["Specular IOR Level"].default_value = 0.30
     o.data.materials.clear()
     o.data.materials.append(_far_air(m, far))
     if glitter:
@@ -126,6 +128,7 @@ def sea(level=0.0, size=160000.0, color="#061826", deep="#05152b", wind=0.5, far
         l = bpy.data.objects.new("Glitter", s)
         scene.collection.objects.link(l)
         l.rotation_euler = (-_toward(*glitter[:2])).to_track_quat("-Z", "Y").to_euler()
+        l.visible_diffuse = False  # it only shines, it does not light
         only = bpy.data.collections.new("Glitter")
         only.objects.link(o)
         l.light_linking.receiver_collection = only
@@ -156,7 +159,7 @@ def _land(height, step, at, turn, look, name="Land", only=None):
     return o
 
 
-def _forest(rock="#6f6a5e", green="#16280f", light="#3c5426", sand="#cdbb92", snow=None, far=None, top=300.0, seed=1):
+def _forest(rock="#5d5a52", green="#0f1d0d", light="#2c3f1c", sand="#cdbb92", snow=None, far=None, top=300.0, seed=1):
     """Land as it looks from above: sand at the water, forest on what is flat enough, bare rock where it is steep, snow above a line."""
     m = material(green, roughness=0.9)
     g = _Nodes(m.node_tree)
@@ -171,7 +174,7 @@ def _forest(rock="#6f6a5e", green="#16280f", light="#3c5426", sand="#cdbb92", sn
     trees = g.shade(trees, g.step(crowns, 0.75, 0.1, 0.55, 1.25) * g.line(big, 0.3, 0.7, 0.75, 1.2))
     layers = g.noise(g.join(*[q * w for q, w in zip(g.xyz(p), (0.012, 0.012, 0.14))]), 1.0, 5, 0.65, 0.4)
     stone = g.shade(rgb(rock)[:3], g.line(layers, 0.3, 0.7, 0.62, 1.30) * g.line(middle, 0.3, 0.7, 0.85, 1.12))
-    bare = g.step(flat + (middle - 0.5) * 0.35, 0.74, 0.58)
+    bare = g.step(flat + (middle - 0.5) * 0.35, *((0.74, 0.58) if snow is not None else (0.62, 0.46)))
     c = g.blend(trees, stone, bare)
     if snow is not None:
         lies = g.step(z + (big - 0.5) * top * 0.35 + (middle - 0.5) * top * 0.10, snow - top * 0.04, snow + top * 0.06) * g.step(flat + (small - 0.5) * 0.12, 0.42, 0.60)
@@ -211,7 +214,7 @@ def _shallows(far):
     return m
 
 
-def island(location=(0, 4000, 0), long=1800.0, wide=900.0, high=170.0, turn=0.0, seed=1, points=260, kind="green", far=None):
+def island(location=(0, 4000, 0), long=1800.0, wide=900.0, high=170.0, turn=0.0, seed=1, points=260, kind="green", far=None, coves=1.0):
     """An island: coves and headlands, a ridge, forest, small beaches, green water round it. kind: 'green' or 'atoll' (a ring of sand around a lagoon)."""
     rng = np.random.default_rng(seed + 40)
     step = long * 1.5 / points
@@ -226,7 +229,7 @@ def island(location=(0, 4000, 0), long=1800.0, wide=900.0, high=170.0, turn=0.0,
         land = ring * 7.0 - 2.6 + (fine - 0.5) * 3.0
         under = (1 - r.clip(0, 1.3)) * 60
     else:
-        m = 1 - r + (coast - 0.5) * 1.15
+        m = 1 - r + (coast - 0.5) * (0.9 + 0.7 * coves)
         land = np.where(m > 0, (m.clip(0, 1) ** 0.85) * (0.30 + 0.95 * folds ** 1.5) * high * 1.5 + 1.5 * _ease(m, 0, 0.05) + (fine - 0.5) * 7.0 * _ease(m, 0.03, 0.2), m * 170.0)
         under = m * 90.0
     o = _land(land, step, location, turn, _forest(far=far, top=high, seed=seed), "Island")
@@ -311,7 +314,7 @@ def _cumulus(seed=1, shape=(330, 110, 160), sun=(0.5, -0.5, 0.7), flat=1.0, ragg
 
 def _cloud_look(k, sun, power, far, **how):
     key = ("cloud", k, tuple(np.round(sun, 2)), round(power, 2), far, tuple(sorted(how.items())))
-    color, reach, bend = _remember.get("air", ((0.42, 0.64, 0.88), 17000.0, 2.2))
+    color, reach, bend = _remember.get("air", ((0.42, 0.64, 0.88), 24000.0, 2.2))
     if key not in _remember:
         a = _cumulus(k, sun=sun, **how)
         im = bpy.data.images.new("cloud", a.shape[1], a.shape[0], alpha=True, float_buffer=True)
@@ -386,7 +389,7 @@ def clouds(count=220, near=5200.0, far=60000.0, level=-450.0, size=(150, 620), s
 
 # ---- a private jet ----
 
-def _painted_metal(name, color, rough=0.22, metal=0.0, coat=1.0, across=(), along=(), rivets=True, bands=(), soil=0.5):
+def _painted_metal(name, color, rough=0.22, metal=0.0, coat=1.0, across=(), along=(), rivets=True, bands=(), soil=0.5, spec=0.5):
     """The skin of an aircraft: paint or bare polished metal, thin joints between its sheets, rows of flush rivets beside them.
     It reads "flat", metres on the skin itself. across, along: where joints run. bands: (from, to, colour) stripes along it."""
     m = material(color, roughness=rough, metallic=metal)
@@ -422,6 +425,7 @@ def _painted_metal(name, color, rough=0.22, metal=0.0, coat=1.0, across=(), alon
     g.put(b.inputs["Roughness"], g.line(scratch, 0.3, 0.7, rough * 0.75, rough * 1.35))
     g.put(b.inputs["Normal"], g.out(g.node("Bump", {"Strength": 0.6, "Distance": 1.0, "Height": high}), "Normal"))
     b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = coat, 0.03
+    b.inputs["Specular IOR Level"].default_value = spec
     return m
 
 
@@ -517,7 +521,7 @@ def jet(location=(0, 0, 0), turn=0, color="#eceded", stripe="#13213f", second="#
     v = np.stack([np.sin(a)[None] * r[:, None], np.broadcast_to(ys[:, None], (len(ys), n)), np.cos(a)[None] * r[:, None] + zc[:, None]], -1)
     side = np.where(a > np.pi, 2 * np.pi - a, a)
     flat = np.stack([np.broadcast_to(ys[:, None], (len(ys), n)), np.broadcast_to(side[None] * 1.05, (len(ys), n))], -1)
-    skin = _painted_metal("hull", color, across=[-4.4, -2.0, 0.79, 3.55, 5.2], along=[0.62, 2.2], bands=[(1.672, 1.702, second), (1.724, 1.814, stripe), (1.836, 1.878, second)])
+    skin = _painted_metal("hull", color, rough=0.30, coat=0.12, spec=0.30, across=[-4.4, -2.0, 0.79, 3.55, 5.2], along=[0.62, 2.2], bands=[(1.672, 1.702, second), (1.724, 1.814, stripe), (1.836, 1.878, second)])
     made.append(_plated("Hull", v, _grid_faces(len(ys), n, True), flat, [skin]))
     # windows
     glass, ring = material("#05080c", roughness=0.02), material("#c3c6c8", metallic=1.0, roughness=0.16)
@@ -538,7 +542,7 @@ def jet(location=(0, 0, 0), turn=0, color="#eceded", stripe="#13213f", second="#
     made.append(_plated("Belly", v, _grid_faces(60, 96, True)[:, ::-1], np.stack([v[..., 1], v[..., 2]], -1), [_painted_metal("belly", color, across=[-1.3, -0.42, 2.5], along=[-0.98])]))
     # wings
     top = _painted_metal("wing", color, across=[1.42, 2.30, 3.2, 4.1, 5.0, 5.9], along=[0.32, 0.86, 1.62], soil=0.8)
-    bare = _painted_metal("edge", "#dadcde", rough=0.17, metal=1.0, coat=0.0, across=[1.52, 2.62, 4.1, 5.6], rivets=True)
+    bare = _painted_metal("edge", "#dfe1e3", rough=0.19, metal=0.94, coat=0.0, across=[1.52, 2.62, 4.1, 5.6], rivets=True)
     wing = [_wing_skin((k * 0.62, -0.62, -0.66, 2.55, 1.5), (k * 6.9, 2.75, -0.30, 1.10, 0.0), 0.115) for k in (1, -1)]
     made += [_wing("Wing", wing[0], [top, bare]), _wing("Wing", wing[1], [top, bare], flip=True)]
     # the tail: a fin, and a plane on top of it
@@ -552,7 +556,7 @@ def jet(location=(0, 0, 0), turn=0, color="#eceded", stripe="#13213f", second="#
         o.rotation_euler.y, o.location.z = math.radians(-90), 1.0
         made.append(o)
     # engines on short pylons
-    chrome, dark, blade, white = material("#e3e5e7", metallic=1.0, roughness=0.07), material("#0e0f11", roughness=0.5), material("#54575b", metallic=1.0, roughness=0.36), _painted_metal("nacelle", "#dfe1e2", rough=0.18, metal=0.55, across=(), along=(), rivets=False)
+    chrome, dark, blade, white = material("#e3e5e7", metallic=1.0, roughness=0.07), material("#0e0f11", roughness=0.5), material("#a3a6aa", metallic=0.45, roughness=0.36), _painted_metal("nacelle", "#dfe1e2", rough=0.18, metal=0.55, across=(), along=(), rivets=False)
     turn_ = lambda line, look, name_, n=112: made.append(_revolved(name_, line, look, n))
     for k in (1, -1):
         eng = bpy.data.objects.new("Engine", None)
@@ -562,9 +566,9 @@ def jet(location=(0, 0, 0), turn=0, color="#eceded", stripe="#13213f", second="#
         R = 0.41
         turn_([(R * 0.80, 0.16), (R * 0.795, 0.09), (R * 0.81, 0.035), (R * 0.85, 0.004), (R * 0.895, 0.0), (R * 0.94, 0.012), (R * 0.985, 0.06), (R * 1.01, 0.13)], chrome, "Lip")
         turn_([(R * 1.01, 0.13), (R * 1.012, 0.134), (R * 1.03, 0.30), (R * 1.04, 0.6), (R * 1.0, 1.05), (R * 0.88, 1.5), (R * 0.74, 1.86), (R * 0.70, 1.86), (R * 0.70, 1.6)], white, "Nacelle")
-        turn_([(R * 0.80, 0.16), (R * 0.79, 0.26), (R * 0.80, 0.42)], material("#6d7175", roughness=0.35, metallic=0.6), "Duct")
-        turn_([(R * 0.80, 0.40), (0.001, 0.40)], dark, "Back")
-        turn_([(0.0, 0.05), (R * 0.05, 0.058), (R * 0.12, 0.09), (R * 0.20, 0.16), (R * 0.245, 0.25), (R * 0.25, 0.32)], material("#1c1e21", metallic=0.8, roughness=0.32), "Spinner", 48)
+        turn_([(R * 0.80, 0.16), (R * 0.79, 0.22), (R * 0.80, 0.42)], material("#8d9195", roughness=0.35, metallic=0.5), "Duct")
+        turn_([(R * 0.80, 0.27), (0.001, 0.27)], dark, "Back")
+        turn_([(0.0, -0.02), (R * 0.05, -0.012), (R * 0.12, 0.018), (R * 0.20, 0.08), (R * 0.245, 0.15), (R * 0.25, 0.24)], material("#33363a", metallic=0.6, roughness=0.30), "Spinner", 48)
         made.append(_fan(R * 0.24, R * 0.785, 24, blade))
         turn_([(R * 0.56, 1.62), (R * 0.52, 1.95), (R * 0.42, 2.15), (R * 0.40, 2.15), (R * 0.46, 1.7)], material("#7d7468", metallic=1.0, roughness=0.35), "Pipe")
         for o in made[first:]:
@@ -607,7 +611,7 @@ def _fan(low, high, count, look):
             wide = (0.034 + 0.022 * t[:, None]) * c[None] * (1 - 0.10 * (t[:, None] > 0.95))
             bow = 0.10 * t[:, None] ** 2 - 0.05 * t[:, None]
             x = wide * np.sin(tilt) + bow * 0.5
-            y = 0.24 + wide * np.cos(tilt) + back + 0.012 * (1 - c[None] ** 2)
+            y = 0.15 + wide * np.cos(tilt) + back + 0.012 * (1 - c[None] ** 2)
             r = r + 0 * x
             p = np.stack([r * math.cos(q) - x * math.sin(q), y, r * math.sin(q) + x * math.cos(q)], -1)
             k = len(v) * 63
