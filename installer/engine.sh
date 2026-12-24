@@ -644,7 +644,11 @@ fail_at unpack
 # Stage the pinned Launcher before committing either application.
 LAUNCHER_STAGED=""
 L_ARCHIVE="$(mf launcher.archive)"
-[ -n "$L_ARCHIVE" ] && [ "$L_ARCHIVE" != "null" ] || fail "This release must pin a Ronin Launcher archive."
+# Kingmaker stands alone. The Launcher is private, so public releases carry none; a release that pins one still has every
+# byte of it checked, and a bad copy still installs nothing.
+if [ -z "$L_ARCHIVE" ] || [ "$L_ARCHIVE" = "null" ]; then
+  note "This release installs Kingmaker by itself."
+else
 case "$L_ARCHIVE" in *.zip) ;; *) fail "The release's Ronin Launcher pin is not a zip." ;; esac
 case "$L_ARCHIVE" in */*|.*) fail "The release manifest has a bad Ronin Launcher name." ;; esac
 L_SHA="$(mf launcher.sha256)"; L_SIZE="$(mfn launcher.size)"; L_BUNDLE="$(mf launcher.bundleId)"
@@ -685,6 +689,7 @@ L_ID="$(plutil -extract CFBundleIdentifier raw -o - "$LAUNCHER_STAGED/Contents/I
 xattr -dr com.apple.quarantine "$LAUNCHER_STAGED" 2>/dev/null
 codesign --verify --deep --strict "$LAUNCHER_STAGED" >>"$LOG" 2>&1 || fail "Ronin Launcher.app fails its code signature check."
 note "Ronin Launcher $(mf launcher.version) verified and staged."
+fi
 fail_at launcher
 
 # ── 3 prerequisites: Command Line Tools + Homebrew ───────────────────────────────────────────────────────────────

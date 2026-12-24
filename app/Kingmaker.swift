@@ -5930,13 +5930,15 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     let voiceMode = UserDefaults.standard.string(forKey: "km.voiceMode") ?? "auto"
     let engineArguments = ["--voice-mode", ["auto", "voice", "text"].contains(voiceMode) ? voiceMode : "auto"] + extra
     if bundled && FileManager.default.fileExists(atPath: resources.appendingPathComponent("sol-ghost/lib/resolver-window-driver.mjs").path) {
-      guard let launcher = signedLauncherForEngine() else {
-        transportDidStop("The signed Ronin Launcher is unavailable.")
-        log("The signed Ronin Launcher is required for this engine.")
-        transition(to: "down"); render(); return
+      // Kingmaker stands alone. With a signed Ronin Launcher on this Mac the engine starts through it and can also watch
+      // linked videos; without one it starts by itself.
+      if let launcher = signedLauncherForEngine() {
+        p.executableURL = launcher
+        p.arguments = ["--start-kingmaker-engine", Bundle.main.bundleURL.path] + engineArguments
+      } else {
+        log("No signed Ronin Launcher here: Kingmaker starts on its own. Watching linked videos needs the Launcher.")
+        p.arguments = [cli, "start", "--agent"] + engineArguments
       }
-      p.executableURL = launcher
-      p.arguments = ["--start-kingmaker-engine", Bundle.main.bundleURL.path] + engineArguments
     } else {
       p.arguments = [cli, "start", "--agent"] + engineArguments
     }
