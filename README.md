@@ -26,6 +26,37 @@ Kingmaker is a headless, voice-driven agent for your own machine. Your own apps 
 
 Kingmaker 4.6.3 and older still install the Ronin Launcher beside Kingmaker. From the next release Kingmaker installs and runs on its own. The install is signature-checked, and each Mac gets its own device identity made by macOS Secure Enclave (macOS 26 or later).
 
+## New in the source, not released yet
+
+The published release is 4.6.3. The code here is 4.6.4, which adds:
+
+- **Kingmaker stands alone.** It installs and runs without the Ronin Launcher.
+- **Look and talk.** On a phone call, open the camera and talk about what it sees. One picture goes with your words, and nothing is streamed ([how](docs/LOOK-AND-TALK.md)).
+- **The biggest model that fits answers.** Website, app and game requests go to the build lane. Paired phones show the answer while it is being written.
+- **The Bug Loop** works on a bug until a test proves it gone ([how](docs/BUG-LOOP.md)).
+- **The Bliterator** makes a new model without built-in refusals from any library model ([how](docs/BLITERATOR.md)).
+- **Agents in meetings.** `kingmaker meeting join` puts an agent in your CRM's meeting room ([how](docs/MEETINGS.md)).
+- **Any agent can use the Brain Library** ([how](docs/BRAIN-LIBRARY-CONNECT.md)).
+- **Permissions are a button or your voice.**
+
+Which version is where: [docs/CURRENT-VERSION.md](docs/CURRENT-VERSION.md).
+
+## The Ronin family
+
+Every public app works on its own. None of them needs the Launcher. Where an app has an account, it is your email address.
+
+| App | What it does | How to get it |
+|---|---|---|
+| **Kingmaker** (this one) | A voice-driven agent that runs on your own computer | [Public repo](https://github.com/ronininc/kingmaker). Free for independent creators; companies need a paid licence |
+| Scripture Armor | Seals your files, reads code for flaws, and keeps apps out of your personal information | [Public repo](https://github.com/ronininc/scripture-armor). The app is free |
+| Brain Library | Which local AI models work best on which Mac, with the benchmarks | [Public repo](https://github.com/ronininc/kingmaker-brain-library) |
+| Skill Library | 197 reusable build skills for coding agents | [Public repo](https://github.com/ronininc/ronin-skill-library) |
+| Ronin Home | An Android home screen and keyboard | [Public repo](https://github.com/ronininc/ronin-os). Open source |
+| Ronin Launcher | One place to install and set up every Ronin app, and to reach your computer from your phone | Private. Ronin installs it for you, [by appointment](https://www.ronininc.org/schedule/) |
+| Solomon | The paid layer on top: takes the request in, checks the result, hands it over | Private. Comes with the Launcher |
+
+Ronin Inc charges when you want us to set things up and configure them for you.
+
 ## The Ronin Engine — Stack Schema
 
 This repository is Kingmaker, the orchestration layer of the Ronin engine. The schema below describes the entire engine and is kept identical in every Ronin repository, so an agent working from any repo sees the same machine.
