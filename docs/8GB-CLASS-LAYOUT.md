@@ -49,6 +49,14 @@ Raw rows are in `catalog/bench/k4-8gb-*.jsonl`; the tables are in `catalog/HARDW
 - Done means: re-converted against a llama.cpp matching the serving runtime; **loads** on the owner's Mac; returns a **score** through the head (`jev-housing/head/`), not just text. The reflex-layer doc names Ollama >= 0.35.0 for the scoring endpoint.
 - Publish the rebuilt file as a release asset with a parts manifest, not as git-tree files.
 
+State on 2026-12-24 (checked on Linux with Ollama 0.40.25, not on the owner's Mac):
+
+- **Why it didn't load:** in each of the 18 recurrent blocks the file keeps query, key, value and gate joined in one tensor, and beta and alpha in another. The loader wants them apart. In the abliterated build those rows were also in the checkpoint's order (head by head), not the loader's, so splitting alone made a file that loads and answers with noise.
+- **Repair:** `lib/gguf-loader-layout.mjs` moves rows and changes no weight. On the stock file it gives, byte for byte, the build that is already known to load. The abliterated file also needs its rows turned (`byHead`).
+- **Nothing has to be published again.** The library's record of the abliterated build names the file the loader needs (`weights.loader`, with its SHA-256). `kingmaker models library pull zefancai/open-jev-2b:merged-abliterated` downloads the published file, repairs it, checks the result against that SHA-256 and loads it into Ollama; run in full on 2026-12-24. By hand, for a file of your own: `node scripts/gguf-loader-layout.mjs <in.gguf> <out.gguf> [--by-head]`.
+- **The repaired abliterated file loads and answers.** It sorted 11 of 12 short texts right and got 9 of 12 yes/no questions right; the stock build got all 24. So it works, and it is less sure of itself than the stock one.
+- **Still open:** loading it on the owner's 8 GB Mac, and a score through the decision head.
+
 ### 2. Make the 8 GB class layout the default on that class
 
 - On the 8 GB class, the model store and the library assembly directory are on the card; JEV and the Weight Hunter stay internal.
