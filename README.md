@@ -111,7 +111,7 @@ It also plugs into other agents. `kingmaker library serve` gives any OpenAI-comp
 
 **The Bug Loop.** Give it a bug and a test, and it works until the test passes: known causes first, then the knowledge library, then sites and videos you approved. It works in a sandboxed copy and asks before touching your files. `kingmaker fix "what is wrong"` ([how](docs/BUG-LOOP.md)).
 
-**The Render Loop.** Give it a picture or a video, and it rebuilds it wholly in code with Blender: it renders, measures how near it is, and tries again. `kingmaker render "what it is" --like FILE` ([how](docs/RENDER-LOOP.md)).
+**The Render Loop.** Give it words, pictures, videos, satellite footage, a tutorial or 3D models. It works out one idea from all of it, writes the scene in code with fine polygon layers and your real photos on them, renders it in Blender, measures it, and tries again. It can also use free public data, after your yes. `kingmaker render "what it is" --like FILE --use FILE` ([how](docs/RENDER-LOOP.md)).
 
 **The Bliterator.** Kingmaker's built-in abliteration engine. It removes refusal training from local weights, because a tool that answers to its owner cannot take orders from its manufacturer's policy instead. Abliterated weights are produced locally and verified like any other weight. It is applied to any library model with `kingmaker library apply bliterate MODEL` ([how](docs/BLITERATOR.md)).
 

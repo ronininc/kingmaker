@@ -143,7 +143,7 @@ def make(job):
         cam, out, graph = scene.camera, [], bpy.context.evaluated_depsgraph_get()
         right = cam.matrix_world.to_quaternion() @ space["Vector"]((1, 0, 0))
         for o in scene.objects:
-            if o.type not in {"MESH", "CURVE", "FONT", "SURFACE", "META"} or o.hide_render:
+            if o.type not in {"MESH", "CURVE", "FONT", "SURFACE", "META"} or o.hide_render and not o.get("drawn"):
                 continue
             e = o.evaluated_get(graph)
             spots = [e.matrix_world @ space["Vector"](c) for c in e.bound_box]
@@ -157,6 +157,29 @@ def make(job):
             b = world_to_camera_view(scene, cam, middle + right)
             out.append({"name": o.name, "x": (x0 + x1) / 2, "y": (y0 + y1) / 2, "w": x1 - x0, "h": y1 - y0, "unit": b.x - a.x, "right": [round(v, 2) for v in right]})
         return sorted(out, key=lambda k: -k["w"] * k["h"])[:40]
+
+    def made(name):
+        """How many layers of detail a thing has. Copies have those of the first one. Leaves, grass and models come with theirs,
+        and glass, mirrors and things that glow are meant to be plain."""
+        o, stacks = scene.objects.get(name), space.get("_stacks", {})
+        if o is None or name in stacks:
+            return len(getattr(stacks.get(name), "kinds", []))
+        for s in stacks.values():
+            if s.kinds and any(x.data == o.data for x in (scene.objects.get(k) for k, v in stacks.items() if v is s) if x):
+                return len(s.kinds)
+        if o.type != "MESH":
+            return 0
+        if o.data.get("model") or "tone" in o.data.attributes:
+            return 3
+        for m in o.data.materials:
+            for n in m.node_tree.nodes if m and m.node_tree else []:
+                if n.type == "EMISSION" or n.type == "TEX_NOISE":
+                    return 1
+                if n.type == "BSDF_PRINCIPLED":
+                    v = lambda key: n.inputs[key].default_value if key in n.inputs else 0
+                    if v("Roughness") < 0.12 or v("Metallic") > 0.5 or v("Transmission Weight") > 0.3 or (v("Emission Strength") > 0 and max(v("Emission Color")[:3]) > 0.05):
+                        return 1
+        return 0
 
     def seen_by(across, down):
         """What the camera meets in each part of the picture: one number for each, and the names they stand for."""
@@ -186,7 +209,7 @@ def make(job):
                 called.setdefault(v.name, k)
         # How wide one unit is there, as a part of the picture's width.
         units = [1 / cam.data.ortho_scale if cam.data.type == "ORTHO" else cam.data.lens / cam.data.sensor_width / max(1e-6, sorted(far[n])[len(far[n]) // 2]) for n in names]
-        return {"names": names, "units": units, "called": [called.get(n) for n in names], "cells": cells, "layers": [len(getattr(space.get("_stacks", {}).get(n), "kinds", [])) for n in names],
+        return {"names": names, "units": units, "called": [called.get(n) for n in names], "cells": cells, "layers": [made(n) for n in names],
                 "spans": [space["_span"](scene.objects[n]) if n in scene.objects and scene.objects[n].type == "MESH" else None for n in names]}
 
     shown, maps = [], []
@@ -202,6 +225,7 @@ def make(job):
                     maps.append(seen_by(*job["map"]))
                 except Exception:
                     maps.append(None)
+        space["_share"]()
         r.filepath = os.path.join(job["out"], "f%05d.png" % n)
         try:
             bpy.ops.render.render(write_still=True)

@@ -3,7 +3,7 @@
   "entries": [
     {
       "id": "shape-from-primitives",
-      "title": "Build a thing from simple parts",
+      "title": "Furniture and other made things from parts",
       "langs": [
         "py"
       ],
@@ -12,20 +12,22 @@
       "signals": [],
       "words": [
         "object",
-        "robot",
-        "car",
-        "house",
         "furniture",
         "chair",
         "table",
         "toy",
-        "build"
+        "build",
+        "bench",
+        "shelf",
+        "desk",
+        "box",
+        "crate"
       ],
-      "cause": "Most made things are boxes, cylinders and spheres of the right proportions. Wrong proportions, not missing detail, make them hard to recognise.",
+      "cause": "Most made things are boards, turned legs and rails of the right proportions. Wrong proportions, not missing detail, make them hard to recognise.",
       "check": "Measure widths and heights of the main parts in the reference and compare the ratios.",
-      "fix": "Write a small part function with size and location in metres, list the parts in a table and parent them to one empty so that the whole can be moved.",
+      "fix": "Write a small function for one kind of part, give every part its surface in there, and call it for each place. Use true sizes: a table is 0.75 high, a board 0.03 thick.",
       "demo": {
-        "good": "root = bpy.data.objects.new('Table', None); scene.collection.objects.link(root)\ndef box(name, size, loc):\n    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)\n    o = bpy.context.object; o.name = name; o.scale = size; o.parent = root\n    return o\nbox('Top', (1.6, 0.9, 0.05), (0, 0, 0.75))\nfor x in (-0.72, 0.72):\n    for y in (-0.37, 0.37):\n        box('Leg', (0.06, 0.06, 0.72), (x, y, 0.36))\nroot.rotation_euler.z = math.radians(20)\n"
+        "good": "def board(size, at, color='#8a5a34'): o = shape('box', at, size, color, bevel=0.008); surface(o, 'wood', color=color, scale=1); return o\nfor i in range(5): board((1.6, 0.17, 0.035), (0, (i - 2) * 0.175, 0.74), ('#8a5a34', '#7f5230', '#93613a', '#86562f', '#8d5d38')[i])\nfor x in (-0.7, 0.7):\n    for y in (-0.35, 0.35):\n        leg = lathe([(0, 0), (0.022, 0), (0.035, 0.45), (0.028, 0.5), (0.04, 0.56), (0.04, 0.72), (0, 0.72)], (x, y, 0), '#7a4c2a'); surface(leg, 'wood', color='#7a4c2a')\nfor y in (-0.35, 0.35): board((1.36, 0.025, 0.1), (0, y, 0.67), '#7a4c2a')\nfor x in (-0.7, 0.7): board((0.025, 0.66, 0.1), (x, 0, 0.67), '#7a4c2a')\n"
       }
     },
     {
@@ -47,9 +49,9 @@
       ],
       "cause": "Real edges are never perfectly sharp; a tiny round edge catches a highlight. Its absence is the clearest sign of computer graphics.",
       "check": "Look for a thin bright line along the edges in the reference.",
-      "fix": "Bevel modifier: width 1 to 3 percent of the object, 3 segments, limited by angle, then smooth shading. Apply a non-uniform object scale first or the bevel is uneven.",
+      "fix": "shape() rounds its edges by itself. Set bevel for more or less: 1 to 3 percent of the size for made things, 5 percent and more for worn ones.",
       "demo": {
-        "good": "bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object\no.scale = (2, 1, 0.6)\nbpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\nb = o.modifiers.new('Bevel', 'BEVEL')\nb.width = 0.06; b.segments = 3; b.limit_method = 'ANGLE'\no.data.shade_smooth()\n"
+        "good": "a = shape('box', (-1.2, 0, 0.5), (1.6, 1, 1), '#8a8f94', bevel=0.02); surface(a, 'metal', scale=1)\nb = shape('box', (1.2, 0, 0.5), (1.6, 1, 1), '#c9862b', bevel=0.09); surface(b, 'painted metal', color='#c9862b', scale=1)\n"
       }
     },
     {
@@ -71,11 +73,11 @@
         "clay",
         "balloon"
       ],
-      "cause": "A Subdivision Surface modifier turns a rough cage into a smooth form.",
+      "cause": "Soft bodies are balls of different sizes that melt into one another. The places where they melt make the neck, the waist and the hips.",
       "check": "Facets on the outline mean too few levels.",
-      "fix": "Model with few faces, add SUBSURF with render_levels 2 or 3 and shade smooth. Keep an edge sharper with a second edge loop next to it, or a bevel.",
+      "fix": "blob() with a ball for each mass, each reaching halfway into the next: hips, belly, chest, neck, head, nose. Legs and tails are tubes with a radius for each point. Then one surface over all.",
       "demo": {
-        "good": "bpy.ops.mesh.primitive_cube_add(size=2); o = bpy.context.object\nfor v in o.data.vertices:\n    if v.co.z > 0:\n        v.co.x *= 0.6; v.co.y *= 0.6\ns = o.modifiers.new('Sub', 'SUBSURF'); s.levels = 2; s.render_levels = 3\no.data.shade_smooth()\n"
+        "good": "skin = '#a9764a'\nbody = blob([(-0.42, 0, 0.63, 0.19), (-0.22, 0, 0.61, 0.175), (0, 0, 0.6, 0.18), (0.22, 0, 0.62, 0.205), (0.4, 0, 0.67, 0.19), (0.52, 0, 0.8, 0.13), (0.62, 0, 0.92, 0.115), (0.72, 0, 1.0, 0.13), (0.85, 0, 0.96, 0.08), (0.93, 0, 0.945, 0.06)], (0, 0, 0), skin)\nlegs = [tube([(x, y, 0.6), (x + 0.03, y, 0.34), (x, y, 0.05)], [0.085, 0.05, 0.038], color=skin) for x in (-0.45, 0.38) for y in (-0.11, 0.11)]\npaws = [shape('egg', (x + 0.03, y, 0.03), (0.13, 0.09, 0.06), skin) for x in (-0.45, 0.38) for y in (-0.11, 0.11)]\ntail = tube([(-0.58, 0, 0.7), (-0.78, 0, 0.8), (-0.9, 0, 1.0)], [0.045, 0.03, 0.015], color=skin)\nears = [outline([(0, 0), (0.09, 0.01), (0.06, -0.17)], 0.02, (0.64, y, 1.09), '#7d5233', puff=0.5, smooth=70) for y in (-0.115, 0.115)]\nsurface([body, *legs, *paws, tail, *ears], 'leather', color=skin, scale=0.25)\nfor y in (-0.07, 0.07): shape('ball', (0.8, y, 1.03), 0.035, '#0d0a08', roughness=0.05)\nshape('ball', (0.985, 0, 0.965), 0.045, '#17110e', roughness=0.2)\n"
       }
     },
     {
@@ -100,9 +102,9 @@
       ],
       "cause": "Anything made on a wheel is one outline turned around an axis.",
       "check": "Compare the outline at the bottom, belly, neck and rim.",
-      "fix": "List (radius, height) points from bottom to top, build rings with from_pydata, shade smooth. Add Solidify for a wall and Subdivision for smooth curves.",
+      "fix": "lathe() takes (width from the middle, height) points from bottom to top. For a hollow thing go up on the outside and down again on the inside.",
       "demo": {
-        "good": "outline = [(0.0, 0), (0.5, 0), (0.62, 0.4), (0.6, 1.0), (0.25, 1.5), (0.2, 2.0), (0.28, 2.1)]\nn = 32\nverts = [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z) for r, z in outline for i in range(n)]\nfaces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i)\n         for k in range(len(outline) - 1) for i in range(n)]\nme = bpy.data.meshes.new('Vase'); me.from_pydata(verts, [], faces); me.validate(); me.shade_smooth()\no = bpy.data.objects.new('Vase', me); scene.collection.objects.link(o)\no.modifiers.new('Wall', 'SOLIDIFY').thickness = 0.04\no.modifiers.new('Sub', 'SUBSURF').render_levels = 2\n"
+        "good": "pot = lathe([(0, 0), (0.3, 0), (0.55, 0.35), (0.6, 0.8), (0.3, 1.35), (0.25, 1.6), (0.36, 1.78), (0.33, 1.78), (0.21, 1.6), (0.26, 1.35), (0.55, 0.8), (0, 0.1)], (0, 0, 0), '#b0623f')\nsurface(pot, 'clay', scale=0.8); layer(pot, 'cracks', size=0.4, depth=0.004)\nwine = lathe([(0, 0), (0.24, 0), (0.22, 0.03), (0.03, 0.08), (0.03, 0.55), (0.2, 0.7), (0.27, 0.95), (0.21, 1.25), (0.2, 1.25), (0.255, 0.95), (0.18, 0.72), (0, 0.62)], (1.2, 0, 0), '#ffffff', glass=1, roughness=0)\n"
       }
     },
     {
@@ -154,9 +156,9 @@
       ],
       "cause": "A curve with a thickness is a tube, and it can follow any formula.",
       "check": "Compare the thickness with the length.",
-      "fix": "CURVE with dimensions 3D and bevel_depth as radius. POLY points are (x, y, z, 1). use_fill_caps closes the ends.",
+      "fix": "tube(points, radius) goes smoothly through all points. radius may be a list, one for each point: a horn, a tail, a branch. closed=True joins the ends.",
       "demo": {
-        "good": "cu = bpy.data.curves.new('Spring', 'CURVE')\ncu.dimensions = '3D'; cu.bevel_depth = 0.07; cu.bevel_resolution = 4; cu.use_fill_caps = True\nn = 200\ns = cu.splines.new('POLY'); s.points.add(n - 1)\nfor i, p in enumerate(s.points):\n    a = i / n * 2 * math.pi * 6\n    p.co = (math.cos(a) * 0.7, math.sin(a) * 0.7, i / n * 3, 1)\nscene.collection.objects.link(bpy.data.objects.new('Spring', cu))\n"
+        "good": "spring = tube([(0.7 * math.cos(i * 0.5), 0.7 * math.sin(i * 0.5), i * 0.04) for i in range(75)], 0.07, color='#b9bcc0'); surface(spring, 'metal', scale=1)\ncable = tube([(1.4, 0, 0.06), (1.7, -0.4, 0.06), (2.2, 0.2, 0.06), (2.6, 0, 0.5), (2.6, 0, 1.6)], 0.06, color='#1d1d1f'); surface(cable, 'rubber', scale=0.5)\n"
       }
     },
     {
@@ -181,9 +183,9 @@
       ],
       "cause": "Icons and cut-out things are one closed outline with depth.",
       "check": "Compare the outline from the front.",
-      "fix": "2D CURVE, POLY spline with use_cyclic_u, fill_mode BOTH, extrude for the thickness. A second spline inside the first makes a hole.",
+      "fix": "outline(points, thick) with the points in order around the form: (right, up). holes=[…] takes more outlines out of it, puff=1 makes it round like a cushion.",
       "demo": {
-        "good": "cu = bpy.data.curves.new('Star', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'\ncu.extrude = 0.15; cu.bevel_depth = 0.03\ns = cu.splines.new('POLY'); s.points.add(9); s.use_cyclic_u = True\nfor i, p in enumerate(s.points):\n    r = 1.0 if i % 2 == 0 else 0.42\n    a = math.pi / 2 + i * math.pi / 5\n    p.co = (r * math.cos(a), r * math.sin(a), 0, 1)\no = bpy.data.objects.new('Star', cu); scene.collection.objects.link(o)\no.rotation_euler = (math.pi / 2, 0, 0)\n"
+        "good": "star = [((1.0 if i % 2 == 0 else 0.45) * math.sin(i * math.pi / 5), (1.0 if i % 2 == 0 else 0.45) * math.cos(i * math.pi / 5)) for i in range(10)]\na = outline(star, 0.25, (-1.2, 0, 1), '#e0a83c', puff=0.6); surface(a, 'gold', scale=1)\nring = [(math.cos(i * math.pi / 16), math.sin(i * math.pi / 16)) for i in range(32)]\nb = outline(ring, 0.2, (1.2, 0, 1), '#8a5a34', holes=[[(p * 0.45, q * 0.45) for p, q in ring]]); surface(b, 'wood', scale=1)\n"
       }
     },
     {
@@ -208,9 +210,9 @@
       ],
       "cause": "Repeated parts are best made once; many thousand objects made with bpy.ops are slow.",
       "check": "Count the parts in the reference.",
-      "fix": "ARRAY modifiers for rows (two for a grid), or new objects that share one mesh. Both cost almost no memory.",
+      "fix": "Make one, give it its surface, then repeat(it, places) puts it at more places. vary=0.03 makes each a little different. Several parts become one thing with group([a, b]) first. Copies cost no polygons.",
       "demo": {
-        "good": "bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object\no.scale = (0.4, 0.1, 0.6)\nbpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\nfor count, offset in ((8, (0.6, 0, 0)), (5, (0, 0, 0.8))):\n    a = o.modifiers.new('Array', 'ARRAY')\n    a.count = count\n    a.use_relative_offset = False; a.use_constant_offset = True\n    a.constant_offset_displace = offset\n"
+        "good": "post = outline([(0, 0), (0.1, 0), (0.1, 0.95), (0.05, 1.05), (0, 0.95)], 0.022, (-2, 0, 0), '#e8e2d4'); surface(post, 'wood', color='#e8e2d4', scale=0.8)\nrepeat(post, [(i * 0.152 - 2, 0, 0) for i in range(27)], vary=0.02)\nrails = [shape('box', (0.02, 0.028, z), (4.15, 0.03, 0.09), '#ddd6c6') for z in (0.28, 0.75)]; surface(rails, 'wood', color='#ddd6c6', scale=0.8)\npole = tube([(0, 0, 0), (0, 0, 2.2), (0.25, 0, 2.5), (0.5, 0, 2.4)], 0.035, color='#2b3230'); shade = lathe([(0.05, 0.12), (0.17, 0), (0.16, 0)], (0.5, 0, 2.27), '#2b3230')\nbulb = shape('ball', (0.5, 0, 2.27), 0.11, '#ffe2b0', glow=6); surface([pole, shade], 'painted metal', color='#2b3230', scale=0.5)\nrepeat(group([pole, shade, bulb]), [(-1.6, 0.6, 0), (0.2, 0.6, 0), (2, 0.6, 0)])\ng = shape('floor', (0, 0, 0), 20, '#4d6b27'); surface(g, 'grass'); grass((0, -0.3, 0), 2.2, 9000, height=0.16)\n"
       }
     },
     {
@@ -233,11 +235,11 @@
         "crowd",
         "scatter"
       ],
-      "cause": "Natural fields are irregular: place, turn and size vary, and things do not overlap much.",
+      "cause": "Natural fields are irregular: place, turn and size differ, and there are two or three kinds of thing, not one.",
       "check": "Compare how dense they are near the camera and far away.",
-      "fix": "One mesh, many objects with bpy.data.objects.new(name, mesh). Seed the random numbers, vary Z rotation and scale (0.6 to 1.3) and skip places that are too near to another.",
+      "fix": "scatter([a, b, c], 80, around=…, spread=…, size=(0.5, 1.4)) copies several kinds at once. on=hill puts them on the upper sides of an object. Trees and other groups are copied whole.",
       "demo": {
-        "good": "random.seed(3)\nbpy.ops.mesh.primitive_plane_add(size=12)\nbpy.ops.mesh.primitive_cone_add(vertices=7, radius1=0.35, depth=1.4); tree = bpy.context.object\ntree.location = (0, 0, 0.7); placed = [(0, 0)]\nwhile len(placed) < 60:\n    x, y = random.uniform(-5.5, 5.5), random.uniform(-5.5, 5.5)\n    if min((x - a) ** 2 + (y - b) ** 2 for a, b in placed) < 0.5:\n        continue\n    placed.append((x, y)); s = random.uniform(0.6, 1.3)\n    o = bpy.data.objects.new('Tree', tree.data); scene.collection.objects.link(o)\n    o.location = (x, y, 0.7 * s); o.scale = (s, s, s); o.rotation_euler.z = random.uniform(0, 6.28)\n"
+        "good": "g = shape('floor', (0, 0, 0), 30, '#5a4a35'); surface(g, 'soil', scale=1.2)\nstones = [shape('rock', (i, 0, 0.1), 0.35, c, seed=i + 1) for i, c in enumerate(('#8a8680', '#77706a', '#9a9184'))]; surface(stones, 'stone')\nscatter(stones, 45, around=(0, 1, 0), spread=4, size=(0.3, 1.5))\nstalk = tube([(0, 0, 0), (0.02, 0, 0.2), (0, 0, 0.4)], 0.006, color='#5a7a35')\nbloom = outline([(0.09 * (1 if i % 2 else 0.45) * math.sin(i * math.pi / 8), 0.09 * (1 if i % 2 else 0.45) * math.cos(i * math.pi / 8)) for i in range(16)], 0.012, (0, 0, 0.42), '#e8c12f', turn=(-65, 0, 0), puff=0.6)\nscatter(group([stalk, bloom]), 60, around=(0, 0.5, 0), spread=3.5); grass((0, 0.5, 0), 4, 16000, height=0.24)\n"
       }
     },
     {
@@ -259,11 +261,11 @@
         "valley",
         "island"
       ],
-      "cause": "Land is a height map: large noise for hills plus smaller noise for detail.",
+      "cause": "Land is a height map: ridges that water has cut, with large forms and small ones. Where people live it is nearly flat.",
       "check": "Compare the height of the skyline with the width of the frame.",
-      "fix": "Build a grid with heights from mathutils.noise.fractal. Use ridged_multi_fractal for sharp mountains, low octaves for dunes.",
+      "fix": "With land on the shelf use land(). Otherwise build a grid of heights, keep the middle low and flat for what stands there, and give it a surface with a large scale.",
       "demo": {
-        "good": "from mathutils import noise\nn, size = 120, 20.0\ndef height(x, y):\n    return 2.5 * noise.fractal(Vector((x, y, 0)) * 0.18, 0.9, 2.1, 6)\nverts = [(x, y, height(x, y)) for j in range(n) for i in range(n)\n         for x, y in [((i / (n - 1) - 0.5) * size, (j / (n - 1) - 0.5) * size)]]\nfaces = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]\nme = bpy.data.meshes.new('Land'); me.from_pydata(verts, [], faces); me.shade_smooth()\nscene.collection.objects.link(bpy.data.objects.new('Land', me))\n"
+        "good": "n, size = 160, 70.0\ndef height(x, y):\n    far = min(1, max(0, (math.hypot(x, y - 4) - 9) / 16)); far = far * far * (3 - 2 * far)     # flat where the main thing stands\n    return far * (1.2 + 6.5 * max(0, noise.ridged_multi_fractal(Vector((x, y, 3)) * 0.045, 1.0, 2.1, 6, 1.0, 2.0) - 0.7)) + 0.05 * noise.noise(Vector((x, y, 0)))\nat = lambda i, j: ((i / (n - 1) - 0.5) * size, (j / (n - 1) - 0.5) * size)\nverts = [(*at(i, j), height(*at(i, j))) for j in range(n) for i in range(n)]\nfaces = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]\nme = bpy.data.meshes.new('Land'); me.from_pydata(verts, [], faces); hills = bpy.data.objects.new('Land', me); scene.collection.objects.link(hills)\nmaterial('#55663a', roughness=0.95, obj=hills); surface(hills, 'grass', color='#55663a', scale=2.5); layer(hills, 'patches', size=5, color='#7d7048', amount=0.4)\nsurroundings('sunset', strength=0.7, sun=(-65, 14), clouds=0.3); light('SUN', (-10, -4, 4), 4, '#ffd0a0', size=0.6)\ncamera((0, -13, 2), to=(0, 4, 2.6), lens=30)\n"
       }
     },
     {
@@ -286,9 +288,9 @@
       ],
       "cause": "A hole is one object taken away from another.",
       "check": "If nothing is cut, check that the cutter goes right through the body.",
-      "fix": "BOOLEAN modifier with DIFFERENCE and solver EXACT. Let the cutter stick out on both sides and hide it with hide_render.",
+      "fix": "cut(wall, [hole, hole]) takes shapes out of the wall. Let each one stick out on both sides, and do it before surface().",
       "demo": {
-        "good": "bpy.ops.mesh.primitive_cube_add(size=2); wall = bpy.context.object\nwall.scale = (1.5, 0.2, 1)\nfor x in (-0.7, 0.7):\n    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=2, location=(x, 0, 0), rotation=(math.pi / 2, 0, 0))\n    cut = bpy.context.object\n    cut.hide_render = True; cut.display_type = 'WIRE'\n    mod = wall.modifiers.new('Hole', 'BOOLEAN')\n    mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'; mod.object = cut\n"
+        "good": "w = shape('box', (0, 0, 1.2), (3.4, 0.45, 2.4), '#8d877c')\nround_top = outline([(-0.4, 0), (0.4, 0), (0.4, 1.0)] + [(0.4 * math.cos(i * math.pi / 12), 1.0 + 0.4 * math.sin(i * math.pi / 12)) for i in range(1, 12)] + [(-0.4, 1.0)], 1.2, (-0.8, 0, 0.55), '#ffffff')\ncut(w, [round_top, shape('box', (0.8, 0, 1.3), (0.7, 1.2, 1.1))])\nsurface(w, 'stone', scale=1); layer(w, 'moss', size=0.25, amount=0.3)\n"
       }
     },
     {
@@ -311,9 +313,9 @@
       ],
       "cause": "Faces, vehicles and tools are the same on both sides; modelling both by hand drifts apart.",
       "check": "Compare left and right.",
-      "fix": "Build one half with its middle at x = 0 and add a MIRROR modifier. For several parts give them all the same mirror_object.",
+      "fix": "Build one side in a loop over s in (-1, 1) and multiply every x by s: both sides are always the same.",
       "demo": {
-        "good": "centre = bpy.data.objects.new('Centre', None); scene.collection.objects.link(centre)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1); head = bpy.context.object\nbpy.ops.mesh.primitive_cone_add(radius1=0.35, depth=0.8, location=(0.6, 0, 1.0), rotation=(0, 0.5, 0)); ear = bpy.context.object\nbpy.ops.mesh.primitive_uv_sphere_add(radius=0.18, location=(0.38, -0.9, 0.25)); eye = bpy.context.object\nfor part in (ear, eye):\n    mod = part.modifiers.new('Mirror', 'MIRROR')\n    mod.use_axis = (True, False, False); mod.mirror_object = centre\nhead.data.shade_smooth()\n"
+        "good": "head = blob([(0, 0, 1, 0.55), (0, -0.3, 0.72, 0.3), (0, -0.5, 0.62, 0.17)], (0, 0, 0), '#b08a5e'); surface(head, 'leather', color='#b08a5e', scale=0.4)\nfor s in (-1, 1):\n    ear = lathe([(0, 0), (0.17, 0), (0.12, 0.22), (0.02, 0.46), (0, 0.47)], (s * 0.34, 0.05, 1.4), '#94714a', turn=(0, s * 24, 0)); surface(ear, 'leather', color='#94714a', scale=0.4)\n    shape('ball', (s * 0.2, -0.46, 1.08), 0.13, '#140e0a', roughness=0.04)\n"
       }
     },
     {
@@ -337,9 +339,9 @@
       ],
       "cause": "A rock is a ball pushed in and out by noise in two or three sizes, then flattened.",
       "check": "The outline should be uneven, not a circle.",
-      "fix": "Ico sphere with 4 to 5 subdivisions; scale each vertex by 1 + noise. Another offset in the noise gives another rock.",
+      "fix": "shape('rock', place, size, seed=…) is knocked flat from many sides like a broken stone; another seed gives another one. Then surface(it, 'rock'), 'granite' or 'stone'.",
       "demo": {
-        "good": "from mathutils import noise\nrandom.seed(1)\nfor i in range(3):\n    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, location=(i * 2.6, 0, 0)); o = bpy.context.object\n    off = Vector((random.uniform(0, 50), 0, 0))\n    for v in o.data.vertices:\n        p = v.co + off\n        v.co *= 1 + 0.45 * noise.noise(p * 1.1) + 0.12 * noise.noise(p * 4) + 0.03 * noise.noise(p * 14)\n    o.scale = (1.2, 1, 0.75)\n"
+        "good": "for i, kind in enumerate(('rock', 'granite', 'stone')):\n    o = shape('rock', (i * 2.6 - 2.6, 0, 0.8), (2.2, 1.8, 1.6), '#7b746a', seed=i + 3); surface(o, kind)\nlayer(o, 'moss', size=0.3, amount=0.45)\n"
       }
     },
     {
@@ -364,7 +366,7 @@
       "check": "Folds should start at the support and get deeper downwards.",
       "fix": "Make a fine grid and set each vertex by a formula. This is repeatable and quick; a cloth simulation has to be played frame by frame.",
       "demo": {
-        "good": "bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=60, size=2); o = bpy.context.object\nfor v in o.data.vertices:\n    x, drop = v.co.x * 1.8, (1 - v.co.y) / 2          # drop: 0 at the rail, 1 at the hem\n    depth = 0.05 + 0.16 * drop\n    wave = math.sin(x * 9 + 0.6 * math.sin(x * 3)) + 0.3 * math.sin(x * 21)\n    v.co = (x, depth * wave, 2 - 2.4 * drop)\no.data.shade_smooth()\nm = bpy.data.materials.new('Cloth'); m.use_nodes = True; o.data.materials.append(m)\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.35, 0.02, 0.03, 1); b.inputs['Roughness'].default_value = 0.8\n"
+        "good": "bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=60, size=2); o = bpy.context.object\nfor v in o.data.vertices:\n    x, drop = v.co.x * 1.8, (1 - v.co.y) / 2          # drop: 0 at the rail, 1 at the hem\n    depth = 0.05 + 0.16 * drop\n    wave = math.sin(x * 9 + 0.6 * math.sin(x * 3)) + 0.3 * math.sin(x * 21)\n    v.co = (x, depth * wave, 2 - 2.4 * drop)\nmaterial('#5a1420', roughness=0.9, obj=o); surface(o, 'cloth', color='#5a1420', scale=0.5)\n"
       }
     },
     {
@@ -386,14 +388,14 @@
       ],
       "cause": "From far away a city is boxes of different heights on a street grid, with lit windows at night.",
       "check": "Compare the skyline and the width of the streets.",
-      "fix": "Grid of boxes that share one cube mesh, height by random with a peak in the middle, gaps for streets. Windows come from a Brick texture on the material.",
+      "fix": "A tower is a dark glass core with a slab for each floor and piers around it. Make three or four kinds, group() each, and repeat() them over a street grid. The highest stand in the middle, and streets stay free.",
       "demo": {
-        "good": "random.seed(5)\nbpy.ops.mesh.primitive_plane_add(size=60)\nbpy.ops.mesh.primitive_cube_add(size=1); cube = bpy.context.object\nfor i in range(-7, 8):\n    for j in range(-7, 8):\n        o = bpy.data.objects.new('House', cube.data); scene.collection.objects.link(o)\n        h = random.uniform(0.8, 2.5) + 11 * math.exp(-(i * i + j * j) / 14) * random.random()\n        o.scale = (1.2, 1.2, h)\n        o.location = (i * 1.8, j * 1.8, h / 2)\nbpy.data.objects.remove(cube)\n"
+        "good": "random.seed(5)\ndef tower(k, w, h, color):\n    core = shape('box', (k * 4, 50, h / 2), (w * 0.93, w * 0.93, h - 0.1), '#1c2a33', roughness=0.05, metallic=0.5)\n    parts = [shape('box', (k * 4, 50, 0.05 + r * 0.33), (w, w, 0.1), color) for r in range(int(h / 0.33) + 1)]\n    parts += [shape('box', (k * 4 + x * w / 2, 50 + y * w / 2, h / 2), (0.08, 0.08, h), color) for x, y in [(a, b) for a in (-1, -0.33, 0.33, 1) for b in (-1, 1)] + [(a, b) for a in (-1, 1) for b in (-0.33, 0.33)]]\n    roof = shape('box', (k * 4 + 0.1, 50, h + 0.2), (w * 0.45, w * 0.35, 0.4), color); surface([*parts, roof], 'concrete', color=color, scale=1)\n    return group([core, roof, *parts])\ntall = [tower(0, 1.1, 9, '#8d949a'), tower(1, 1.0, 12, '#77848c')]; low = [tower(2, 1.3, 5, '#a89a86'), tower(3, 1.4, 3.3, '#b0aca4')]\nspots = [(i * 2.2, j * 2.2, 0, 90 * (i % 2)) for i in range(-7, 8) for j in range(11)]\nmiddle = [p for p in spots if random.random() < 1.2 * math.exp(-(p[0] ** 2 + (p[1] - 12) ** 2) / 45)]\nrepeat(tall, middle, vary=0.1); repeat(low, [p for p in spots if p not in middle], vary=0.12)\nroad = shape('floor', (0, 8, 0), 70, '#47474a'); surface(road, 'asphalt', scale=2)\ncamera((-13, -14, 8), to=(0, 8, 3.6), lens=35)\n"
       }
     },
     {
       "id": "shape-branching-plant",
-      "title": "Trees and plants by branching",
+      "title": "Plants, coral and lightning by branching",
       "langs": [
         "py"
       ],
@@ -401,19 +403,19 @@
       "level": "advanced",
       "signals": [],
       "words": [
-        "tree",
         "plant",
         "branches",
         "coral",
         "lightning",
         "roots",
-        "bush"
+        "vine",
+        "ivy"
       ],
       "cause": "A plant repeats one rule: each branch splits into shorter, thinner ones at an angle.",
       "check": "Compare the number of splits and how wide the crown is.",
-      "fix": "Recursive function that adds POLY splines to one curve; the point radius makes branches thinner. Put leaf objects at the ends.",
+      "fix": "For a tree call tree(). For other branching things: a function that draws one tube and calls itself for shorter, thinner ones at an angle.",
       "demo": {
-        "good": "random.seed(4)\ncu = bpy.data.curves.new('Tree', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.12; cu.bevel_resolution = 1\ndef branch(p, d, length, r, level):\n    q = p + d * length\n    s = cu.splines.new('POLY'); s.points.add(1)\n    s.points[0].co = (*p, 1); s.points[0].radius = r\n    s.points[1].co = (*q, 1); s.points[1].radius = r * 0.7\n    if level:\n        for _ in range(3):\n            turn = Vector([random.gauss(0, 0.45) for _ in range(3)])\n            branch(q, (d + turn).normalized(), length * 0.75, r * 0.65, level - 1)\nbranch(Vector((0, 0, 0)), Vector((0, 0, 1)), 1.4, 1.0, 5)\nscene.collection.objects.link(bpy.data.objects.new('Tree', cu))\n"
+        "good": "random.seed(4); arms = []\ndef branch(p, d, length, r, level):\n    q = p + d * length; mid = (p + q) / 2 + Vector([random.gauss(0, 0.06 * length) for _ in range(3)])\n    arms.append(tube([p, mid, q], [r, r * 0.85, r * 0.72], color='#d9563f'))\n    for _ in range(3 if level else 0):\n        branch(q, (d + Vector([random.gauss(0, 0.5) for _ in range(3)]) + Vector((0, 0, 0.15))).normalized(), length * 0.74, r * 0.72, level - 1)\nbranch(Vector((0, 0, 0)), Vector((0, 0, 1)), 0.8, 0.13, 3)\nfor a in arms: material('#d9563f', roughness=0.7, obj=a)\nrock = shape('rock', (0, 0, -0.1), (1.6, 1.4, 0.6), '#6f6a60'); surface(rock, 'rock')\n"
       }
     },
     {
