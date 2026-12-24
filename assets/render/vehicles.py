@@ -322,7 +322,7 @@ def _van(p, color=None, words=None, lights=True, power=60, windows=None, load=No
     for i in range(3 if windows else 0):  # parcels behind the side windows
         p.box((luck.uniform(-0.4, 0.4), 0.2 + i * 0.7, 0.85), (0.7, 0.55, luck.uniform(0.6, 1.0)), "paper #8a6c42", (0, 0, luck.uniform(-6, 6)), 0.004)
     # what is painted on it, and what people stuck on it
-    words = words or luck.choice(["NIGHT CARGO", "OLD TOWN MOVERS", "SOBA EXPRESS", "K-LINE PARCELS", "東洋運送"])
+    words = words or luck.choice(["NIGHT CARGO", "OLD TOWN MOVERS", "SOBA EXPRESS", "HERON PARCELS", "月影運送"])
     ink = luck.choice(["#8f2620", "#1f3a5a", "#23262a"]) if sum(rgb(color)[:3]) > 0.9 else luck.choice(["#cfc8b4", "#c79a2b"])
     for s in (-1, 1):
         z = 0.86 if windows else 1.36

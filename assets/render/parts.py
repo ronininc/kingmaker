@@ -1213,7 +1213,7 @@ def _container(p, color=None, long=6.0):
             p.rod((x + 0.05, s * y, 0.12), (x + 0.05, s * y, h - 0.1), 0.017, "zinc", 10).box((x + 0.06, s * y, 1.05), (0.05, 0.06, 0.12), "zinc").box((x + 0.07, s * (y + 0.12), 1.05), (0.02, 0.28, 0.035), "zinc")
             for z in (0.3, 0.8, 1.7, 2.3):
                 p.box((x + 0.05, s * y, z), (0.05, 0.08, 0.05), "zinc")
-    p.text(p.chance.choice(["KMKU 771204", "NOVA LINE", "東洋海運"]), (long * 0.18, -w / 2 - 0.004, h * 0.72), 0.26, "paint #d8d4c6", 0.002, wide=long * 0.5)
+    p.text(p.chance.choice(["KMKU 771204", "NOVA LINE", "夜汐海運"]), (long * 0.18, -w / 2 - 0.004, h * 0.72), 0.26, "paint #d8d4c6", 0.002, wide=long * 0.5)
 
 
 @_part("drone", "quadcopter")
@@ -1388,7 +1388,7 @@ def _car(p, color=None, lights=True, power=70, glow="#ff1c2a"):
         if lights:
             p.lamp((s * 0.62, f - 0.08, 0.48), power, "#dcebff", 0.4, 0.05, (s * 0.5, f - 6, 0.0))
     p.box((0, b + 0.012, 0.74), (1.60, 0.04, 0.10), "black", edge=0.01).box((0, b + 0.034, 0.755), (1.54, 0.012, 0.022), "glow %s %d" % (glow, 16 if lights else 1)).box((0, b + 0.034, 0.715), (1.10, 0.012, 0.010), "glow %s %d" % (glow, 9 if lights else 1))
-    p.box((0, b - 0.02, 0.34), (1.50, 0.12, 0.16), "dark", edge=0.02).box((0, b + 0.03, 0.55), (0.40, 0.012, 0.12), "paper #d8d4c4").text("KM 2077", (0, b + 0.038, 0.55), 0.06, "black", 0.001, turn=(0, 0, 180))
+    p.box((0, b - 0.02, 0.34), (1.50, 0.12, 0.16), "dark", edge=0.02).box((0, b + 0.03, 0.55), (0.40, 0.012, 0.12), "paper #d8d4c4").text("KM 30-41", (0, b + 0.038, 0.55), 0.06, "black", 0.001, turn=(0, 0, 180))
     for s in (-1, 1):  # the wing
         p.box((s * 0.55, b - 0.20, 1.00), (0.03, 0.16, 0.16), "dark", (14, 0, 0), 0.006)
     p.box((0, b - 0.16, 1.085), (1.70, 0.24, 0.028), a, (8, 0, 0), 0.010)
