@@ -740,9 +740,9 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
     return o
 
 
-def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_edges=0.35, tint=None):
+def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_edges=0.35, tint=None, color=1.0):
     """The picture as a film camera sees it: bright lights roll off and glow, colours keep their depth, and the edges fall off a
-    little. look: cinematic, neon (stronger contrast), soft or plain."""
+    little. look: cinematic, neon (stronger contrast), soft or plain. color: 0 grey, 1 as it is, 1.3 rich."""
     v = scene.view_settings
     v.view_transform = "AgX"
     v.look = {"cinematic": "AgX - Medium High Contrast", "neon": "AgX - High Contrast", "soft": "AgX - Base Contrast", "plain": "None"}.get(look, "AgX - Medium High Contrast")
@@ -784,6 +784,11 @@ def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_ed
                     i.default_value = 1.2
         else:
             n.glare_type, n.quality, n.threshold, n.size, n.mix = "BLOOM", "HIGH", 1.2, 8 if size > 0.5 else 6, -1 + min(1.0, much)
+        t.links.new(last, n.inputs["Image"])
+        last = n.outputs["Image"]
+    if color != 1:
+        n = new("CompositorNodeHueSat")
+        put_in(n, Saturation=color)
         t.links.new(last, n.inputs["Image"])
         last = n.outputs["Image"]
     if lens > 0:

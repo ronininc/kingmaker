@@ -108,7 +108,7 @@ def _kerb_drain(p, wide=2.9, high=0.24):
     It looks towards -y."""
     luck, n = p.chance, max(2, round(wide / 0.70))
     frame, lean = "paint #b9b4a8", 0.20
-    rust = "rust"
+    rust = "paint #94603f"
     p.add(np.array([(-wide / 2, 0.02, 0), (wide / 2, 0.02, 0), (wide / 2, lean, high), (-wide / 2, lean, high)]), [(0, 1, 2, 3)], "black")
     for z, y, h in ((0.022, 0.012, 0.045), (high - 0.010, lean - 0.005, 0.050)):
         p.box((0, y, z), (wide, 0.055, h), rust, (0, 0, 0), 0.006)
@@ -305,7 +305,7 @@ def _palm(p, high=13.0, thick=0.26, skirt=0.35, leaves=46, bend=0.35):
     side = np.stack([-np.sin(t), np.cos(t), 0 * t], 1)
     foot = core(h) + out * (thick * 0.60)
     k = thick / 0.26
-    l, w, tilt = rng.uniform(0.10, 0.24, count) * k, rng.uniform(0.020, 0.048, count) * k, rng.uniform(0.20, 0.95, count)
+    l, w, tilt = rng.uniform(0.08, 0.17, count) * k, rng.uniform(0.026, 0.060, count) * k, rng.uniform(0.15, 1.0, count)
     along = out * np.sin(tilt)[:, None] + np.array([0, 0, 1.0]) * np.cos(tilt)[:, None] + side * rng.normal(0, 0.25, count)[:, None]
     tip, mid_ = foot + along * l[:, None], foot + along * l[:, None] * 0.55 - np.array([0, 0, 0.015])
     q = np.stack([foot - side * w[:, None], foot + side * w[:, None], mid_ - side * w[:, None] * 0.8, mid_ + side * w[:, None] * 0.8, tip - side * w[:, None] * 0.35, tip + side * w[:, None] * 0.35], 1)
@@ -664,7 +664,7 @@ def _light_bar(p, high=6.2, arm=4.6, color="#e0701c", both=True, power=0):
 def _flood_lamp(p, high=6.0, color="#e0701c", lit=2.0, head=0.62):
     """A thin dark post with one square lamp head of many small lamps, tilted to the ground in front of it."""
     p.box((0, 0, high / 2), (0.15, 0.15, high), "paint #1d2024", edge=0.02).box((0, 0, 0.35), (0.30, 0.30, 0.7), "paint #1d2024", edge=0.03)
-    p.here((0, -0.18, high + 0.18), (-38, 0, 0), head / 0.62)
+    p.here((0, -0.18, high + 0.18), (26, 0, 0), head / 0.62)
     p.box((0, 0.05, 0), (0.62, 0.20, 0.78), "paint " + color, edge=0.04).box((0, 0.20, 0.0), (0.34, 0.14, 0.44), "paint " + color, edge=0.03)
     for i in range(4):
         for j in range(3):
@@ -673,9 +673,9 @@ def _flood_lamp(p, high=6.0, color="#e0701c", lit=2.0, head=0.62):
 
 
 @_part("locker", "street cabinet", "portable cabin", "toilet cabin", "phone booth")
-def _locker(p, wide=1.25, high=2.35, color="#a3271c", deep=1.2):
+def _locker(p, wide=1.25, high=2.35, color="#c4301f", deep=1.2):
     """A cabin on the pavement: a pale metal frame with rounded corners, a coloured door panel, vents, a lock and a small roof."""
-    luck, pale = p.chance, "paint #b9bab5"
+    luck, pale = p.chance, "paint #dcddd7"
     p.box((0, deep / 2, high / 2 + 0.06), (wide, deep, high - 0.12), pale, edge=0.05).box((0, deep / 2, 0.05), (wide - 0.08, deep - 0.08, 0.10), "dark", edge=0.01).box((0, deep / 2, high + 0.03), (wide - 0.12, deep - 0.1, 0.10), "paint #6d7072", edge=0.03)
     p.box((0, -0.008, high * 0.36), (wide - 0.26, 0.03, high * 0.50), "paint " + color, edge=0.012).box((0, -0.006, high * 0.79), (wide - 0.26, 0.026, high * 0.27), "paint #a9aaa6", edge=0.012)
     for i in range(6):
@@ -756,8 +756,8 @@ def _wall(p, kind, w, h, luck, tone="#566370", lit=0.35, storey=1.9, bay=1.9, tr
         floor = np.round(z / storey).astype(int)
         busy = rng.random(floor.max() + 2)[floor]
         on = rng.random(n) < share * (0.35 + 1.3 * busy)
-        c = np.array(rgb(warm)[:3]) * rng.uniform(0.20, 0.85, n)[:, None] * np.where(rng.random(n)[:, None] < 0.18, [0.75, 1.05, 1.35], [1.0, 1.0, 1.0]) * on[:, None]
-        c = c + np.array([0.018, 0.034, 0.046]) * rng.uniform(0.4, 1.5, n)[:, None]  # the sky stands in every pane
+        c = np.array(rgb(warm)[:3]) * rng.uniform(0.30, 0.72, n)[:, None] * np.where(rng.random(n)[:, None] < 0.18, [0.75, 1.05, 1.35], [1.0, 1.0, 1.0]) * on[:, None]
+        c = c + np.array([0.026, 0.050, 0.066]) * rng.uniform(0.5, 1.4, n)[:, None]  # the sky stands in every pane
         p.add(v, np.arange(n * 4).reshape(-1, 4), "far panes", shine=np.repeat(c, 4, 0), tint=np.repeat(rng.normal(0, 0.35, n)[:, None] * np.ones(3), 4, 0))
     m = max(1, round(h / storey))
     sh = h / m
@@ -885,14 +885,14 @@ def _roof_things(p, wide, deep, z, luck, look, count=9):
 def _tower_cut(p, w, h, luck, tone, trim, lit, warm):
     """Cut corners, a grid of windows in a frame of plates, and a waist of beams in a bright colour."""
     said, edge, body = dict(tone=tone, trim=trim, lit=lit, warm=warm), _city(p, trim), _city(p, tone)
-    a, b, c = h * luck.uniform(0.40, 0.46), h * 0.065, h * 0.90
+    a, b, c = h * luck.uniform(0.63, 0.66), h * 0.062, h * 0.92
     low, mid, up = _cut_box(w * 1.14, w * 1.14, w * 0.25), _cut_box(w * 0.88, w * 0.88, w * 0.20), _cut_box(w, w, w * 0.215)
     grid = [("plates", 0.13), ("windows", 0.74), ("plates", 0.13)]
-    _ring_of(p, low, 0, a, [grid, "plates"], luck, storey=1.8, **said)
+    _ring_of(p, low, 0, a, [grid, "plates"], luck, storey=1.45, **said)
     _lid_of(p, low, a - 0.6, body, 1.3, 0.5, 0.06)
     _ring_of(p, mid, a, a + b, ["truss", "plain"], luck, tone=tone, trim=trim)
     _lid_of(p, up, a + b - 0.5, body, 1.1, 0.7, 0.04)
-    _ring_of(p, up, a + b, c, [grid, "plates"], luck, storey=1.8, **said)
+    _ring_of(p, up, a + b, c, [grid, "plates"], luck, storey=1.45, **said)
     for z, t in ((a + b + 1.4, 0.9), (c - 0.9, 1.2)):  # thin bright lines under and over the grid
         for side in range(4):
             p.here((0, 0, 0), (0, 0, side * 90))
@@ -954,7 +954,7 @@ def _tower_crown(p, w, h, luck, tone, trim, lit, warm, words=None):
     eight = lambda k: _cut_box(w * k, w * k, w * k * 0.293)
     levels = [(0.0, 0.17, 1.30, "windows"), (0.17, 0.20, 1.36, "plates"), (0.20, 0.235, 1.26, "bands"), (0.235, 0.41, 0.84, [("plain", 0.20), ("bands", 0.60), ("plain", 0.20)]), (0.50, 0.585, 1.28, "bands"), (0.585, 0.80, 0.96, [("plain", 0.18), ("windows", 0.64), ("plain", 0.18)]), (0.86, 0.95, 1.22, "bands")]
     for a, b, k, kind in levels:
-        _ring_of(p, eight(k), a * h, b * h, kind if isinstance(kind, str) else [kind], luck, storey=1.7, **said)
+        _ring_of(p, eight(k), a * h, b * h, kind if isinstance(kind, str) else [kind], luck, storey=1.35, **said)
         _lid_of(p, eight(k), a * h - 0.4, body, 0.9, 0.35, -0.12)
         _lid_of(p, eight(k), b * h - 0.3, body, 0.9, 0.45, 0.04)
     for a, b, k0, k1 in ((0.41, 0.50, 0.84, 1.26), (0.80, 0.86, 0.96, 1.20)):  # the slanting posts
@@ -1025,7 +1025,7 @@ def _tower_hall(p, w, h, luck, tone, trim, lit, warm, words=None):
         for i in range(3):
             x = -w / 2 + (i + 0.5) * bay
             p.here((x, 0.4, z0))
-            _wall(p, "windows", bay * 0.74, a - z0 - 1.2, luck, storey=1.6, bay=1.25, **{**said, "lit": min(1, lit * 1.7)})
+            _wall(p, "windows", bay * 0.74, a - z0 - 1.2, luck, storey=1.05, bay=0.85, **{**said, "lit": min(1, lit * 1.7)})
             p.back()
             for s in (-1, 1):
                 _many(p, [(x + s * bay * 0.40, -0.2, (z0 + a) / 2)], (0.35, 0.8, a - z0), body, -0.2)
@@ -1157,7 +1157,7 @@ def _roof_sign_at(p, words, at, wide, luck, color="#ff3a26", emblem=None, power=
     x, y, z = at
     lines = words.split("\n")
     n = max(4, len(lines[0]))
-    high = min(wide / n * 1.35, wide * 0.24)
+    high = min(wide / n * (1.35 if style == "heavy" else 1.12), wide * 0.24)
     look, thick = "glow %s %g" % (color, power), max(0.10, high * 0.08)
     foot = z + (len(lines) - 1) * high * 1.02
     for k, line in enumerate(lines):
@@ -1199,8 +1199,8 @@ def _roof_sign(p, words="TSURUGAMI", wide=14.0, color="#ff4a3a", emblem=None, sm
     foot = 0.0
     if board:
         lines = words.split("\n")
-        high = min(wide / max(4, len(lines[0])) * 1.35, wide * 0.24)
-        p.box((0, 0.75, high * (0.62 + 0.51 * (len(lines) - 1))), (wide * 1.14, 0.7, high * (1.85 + 1.02 * (len(lines) - 1))), "paint " + board, edge=0.08)
+        high = min(wide / max(4, len(lines[0])) * (1.35 if style == "heavy" else 1.12), wide * 0.24)
+        p.box((0, 0.75, high * (0.62 + 0.90 * (len(lines) - 1))), (wide * 1.10, 0.7, high * 1.75), "paint " + board, edge=0.08)
         foot = high * 0.16
     _roof_sign_at(p, words, (0, 0, foot), wide, luck, color, emblem, power, small, style)
 
@@ -1242,7 +1242,7 @@ def _sky_bridge(p, long=60.0, wide=10.0, high=7.5, drop=0.0, tone="#39434e"):
                 for j in range(k):
                     a, c = y0 + j * b / k + 0.08, y0 + (j + 1) * b / k - 0.08
                     w4 = np.array([(x, a, z(a) + h0), (x, c, z(c) + h0), (x, c, z(c) + h1), (x, a, z(a) + h1)])
-                    tone_ = np.array(rgb(luck.choice(["#9fe0de", "#d6ead8", "#7fc4d2"]))[:3]) * (0.95 if luck.random() < on else 0.16)
+                    tone_ = np.array(rgb(luck.choice(["#9fe0de", "#d6ead8", "#7fc4d2"]))[:3]) * (1.7 if luck.random() < on else 0.45)
                     _city(p, tone)
                     p.add(w4, [(0, 1, 2, 3)] if s > 0 else [(3, 2, 1, 0)], "far panes", shine=np.tile(tone_, (4, 1)))
             _girder(p, (x + s * 0.18, y0, z(y0) + 1.0), (x + s * 0.18, y1, z(y1) + high - 0.4), 0.18, 0.18, body)
@@ -1251,10 +1251,11 @@ def _sky_bridge(p, long=60.0, wide=10.0, high=7.5, drop=0.0, tone="#39434e"):
 
 
 # Daylight -------------------------------------------------------------------------------------------------------------------
-def sunny_day(sun=(161, 42), power=1.0, fill=1.0):
+def sunny_day(sun=(161, 42), power=1.0, fill=1.0, sheen=1.0):
     """A clear day for a big place outside: a sky from deep blue to pale at the horizon, a hard warm sun and dark shadows.
     sun: where it stands, in degrees: to the side (0 is behind the camera, 180 in front of it) and up. fill: how much light the
-    sky gives into the shadows. It takes the place of surroundings() and of the light."""
+    sky gives into the shadows. sheen: how bright the sky overhead is for lacquer and glass, which mirror it along their folds.
+    It takes the place of surroundings() and of the light."""
     to, tree = _toward(*sun), scene.world.node_tree
     if tree is None:
         scene.world.use_nodes = True
@@ -1277,6 +1278,10 @@ def sunny_day(sun=(161, 42), power=1.0, fill=1.0):
     around = g.node("Background", {"Color": c, "Strength": 1.0})
     around.name = "Around"
     tree.links.new(around.outputs[0], g.node("OutputWorld").inputs[0])
+    if sheen:  # seen by shiny things only: it lights nothing
+        high = light("sun", tuple(_toward(179, 65) * 60), 3.2 * sheen, "#eefaff", 13, (0, 0, 0))
+        high.name = "Sheen"
+        high.visible_diffuse = high.visible_volume_scatter = False
     return light("sun", tuple(to * 60), 8.8 * power, "#ffeed7", 0.6, (0, 0, 0))
 
 
@@ -1320,8 +1325,8 @@ def _strip(p, x0, x1, y0, y1, z, look, luck, long=2.0, gap=0.0, thick=0.010):
         p.box(((x0 + x1) / 2, y0 + (i + 0.5) * l, z), (x1 - x0, l - gap + 0.002, thick), look, None, 0.001)
 
 
-def _flat_ground(p, x, y, top, look, crown=0.0, lie=None):
-    """A net of points: x and y are its lines."""
+def _flat_ground(p, x, y, top, look, crown=0.0, lie=None, tint=None):
+    """A net of points: x and y are its lines. tint: says for x and y how much lighter or darker the ground is there."""
     gx, gy = np.meshgrid(x, y)
     n, m = len(x), len(y)
     if lie is None:
@@ -1329,7 +1334,7 @@ def _flat_ground(p, x, y, top, look, crown=0.0, lie=None):
     else:
         z, low, track = lie(gx.ravel(), gy.ravel())
     i = (np.arange(m - 1)[:, None] * n + np.arange(n - 1)).ravel()
-    p.add(np.stack([gx.ravel(), gy.ravel(), z], 1), np.stack([i, i + 1, i + n + 1, i + n], 1), look, True, pool=low, track=track)
+    p.add(np.stack([gx.ravel(), gy.ravel(), z], 1), np.stack([i, i + 1, i + n + 1, i + n], 1), look, True, tint=None if tint is None else tint(gx.ravel(), gy.ravel()), pool=low, track=track)
 
 
 def _kerb_ring(p, outline, tones, top, luck, wide=0.32):
@@ -1407,7 +1412,7 @@ def _planter(p, wide=2.6, deep=1.8, high=0.62):
 
 
 @_part("snack machine", "food machine", "candy machine", "sweets machine")
-def _snack_machine(p, color="#5c1713"):
+def _snack_machine(p, color="#6e2019"):
     """A heavy machine in one dark colour with a small lit window full of packets, yellow warnings, a keypad and a flap."""
     luck, w, d, h = p.chance, 1.05, 0.90, 2.02
     p.box((0, 0, h / 2 + 0.05), (w, d, h), "paint " + color, edge=0.022).box((0, 0, 0.03), (w - 0.08, d - 0.08, 0.06), "black")
@@ -1417,7 +1422,7 @@ def _snack_machine(p, color="#5c1713"):
         p.box((0.12, f - 0.010, z - 0.035), (0.66, 0.02, 0.018), "steel").box((0.12, f - 0.004, z + 0.255), (0.64, 0.012, 0.012), "glow #ffe3c0 5")
         for i in range(6):
             tone = luck.choice(["#ff6a5a", "#ffd24a", "#f4efe4", "#6ad0c8", "#ff8ab0", "#8fd05a"])
-            p.box((-0.13 + i * 0.10, f - 0.018, z + 0.080), (0.078, 0.02, luck.uniform(0.13, 0.19)), "glow %s 0.55" % tone, (0, luck.gauss(0, 4), 0), 0.008)
+            p.box((-0.13 + i * 0.10, f - 0.018, z + 0.080), (0.078, 0.02, luck.uniform(0.13, 0.19)), "glow %s 0.35" % tone, (0, luck.gauss(0, 4), 0), 0.008)
     p.box((-0.39, f - 0.010, 1.46), (0.16, 0.012, 0.13), "sign #c99a1c", edge=0.003).box((-0.39, f - 0.010, 1.25), (0.16, 0.012, 0.09), "sign #c99a1c", edge=0.003)
     p.plate([(-0.05, -0.04), (0.05, -0.04), (0, 0.045)], (-0.39, f - 0.018, 1.46), 0.003, "sign #1c1712")
     _letters(p, "HOT", (-0.39, f - 0.0175, 1.25), 0.045, "sign #1c1712", "heavy", 0.13, thick=0.001)
@@ -1484,8 +1489,8 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     bridge between them. Stand at (0, 0, 1.6), look along +y and use a wide lens (14 to 24). It brings its own sun and sky; day=False
     leaves the light to you. air: how hazy it is, 0 to 3; sun: where it stands, as in sunny_day(). people: how many walk there;
     walker: see walkers(). city: with the houses behind. A wedge car at (0.05, 5.3, 0), turned by -32, makes a good hero."""
-    luck, out, turn0 = random.Random(seed * 71 + 5), [], -28.5
-    o0, spin = Vector((-0.177, 1.666, 0)), Matrix.Rotation(math.radians(turn0), 3, "Z")
+    luck, out, turn0 = random.Random(seed * 71 + 5), [], -26.0
+    o0, spin = Vector((-0.12, 1.62, 0)), Matrix.Rotation(math.radians(turn0), 3, "Z")
     at = lambda u, y, z=0.0: tuple(o0 + spin @ Vector(_bowed((u, y, z), bend)))
     way = lambda y: turn0 - math.degrees(y / bend)
 
@@ -1500,8 +1505,8 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
         return o
     # the ground: asphalt, painted stones, the walk
     p, y0, y1, top = _Parts(seed), -16.0, long - 16.0, 0.17
-    left, right, second, far = -4.35, 3.75, 7.6, 13.4
-    _looks["boulevard road"] = _asphalt("#665e59", 0.0, [("#efe9dc", left, 0.13, 1, 0, 0, 0), ("#f4f0e6", 0.0, 0.17, 2.8, 3.0, 0, 0), ("#dba53a", right, 0.13, 1, 0, 0, 0), ("#dba53a", second, 0.13, 1, 0, 0, 0), ("#efe9dc", far - 0.55, 0.13, 1, 0, 0, 0)], seed, 0.0, 0.22, True, 0.42)
+    left, right, second, far = -4.42, 4.2, 7.05, 13.0
+    _looks["boulevard road"] = _asphalt("#625853", 0.0, [("#efe9dc", left, 0.13, 1, 0, 0, 0), ("#f4f0e6", 0.0, 0.17, 2.8, 3.0, 0, 0), ("#dba53a", right, 0.13, 1, 0, 0, 0), ("#dba53a", second, 0.13, 1, 0, 0, 0), ("#efe9dc", far - 0.55, 0.13, 1, 0, 0, 0)], seed, 0.0, 0.22, True, 0.72)
     _looks["boulevard walk"] = _asphalt("#6a6a6b", 0.0, [], seed + 3, 0.0, 0.35, True, 0.5)
     if "tar" not in _looks:
         _looks["tar"], _looks["still water"] = _tar_look(), _still_water()
@@ -1509,15 +1514,17 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     lie.wheels = [-2.95, -1.42, 1.05, 2.55, 9.3, 10.9]
     lie.skids = [(luck.choice(lie.wheels) + luck.uniform(-0.3, 0.3), luck.uniform(-4, 30), luck.uniform(2.5, 7.0), luck.uniform(-0.06, 0.06)) for _ in range(9)]
     rows = y0 + (y1 - y0) * np.linspace(0, 1, 430) ** 1.0
-    _flat_ground(p, np.concatenate([np.arange(-4.95, 4.6, 0.085), np.arange(4.7, 13.7, 0.17)]), rows, 0.0, "boulevard road", lie=lie)
+    _flat_ground(p, np.concatenate([np.arange(-5.03, 4.6, 0.085), np.arange(4.7, 13.3, 0.17)]), rows, 0.0, "boulevard road", lie=lie)
+    for y in (16.65, 37.0):  # a pale joint across the road
+        _strip(p, 0.75, 3.95, y - 0.26, y + 0.26, 0.024, "concrete #b0a697", luck)
     _mended_far = [(-1.9, 13.0), (1.9, 21.0), (9.8, 9.0)]
     for a, b in _mended_far:  # a few dark lines of tar
         _tar(p, lie, [(a, b), (a + 0.05, b + 2.2), (a + luck.uniform(-0.3, 0.3), b + 5.0), (a + luck.uniform(-0.5, 0.5), b + 8.0)], 0.035, luck)
-    drain = (0.43, 2.73)
+    drain = (0.65, 2.90)
     for a, b in ((y0, drain[0] - 0.02), (drain[1] + 0.02, y1)):
-        _painted_kerbs(p, -5.0, -1, a, b, top, luck)
+        _painted_kerbs(p, -5.07, -1, a, b, top, luck)
     _painted_kerbs(p, far, 1, y0, y1, top, luck)
-    _paved(p, -6.95, -5.35, y0, y1, top, luck, "flags", None, seed, 0.0, 0.45, "#b3aa98")
+    _paved(p, -6.95, -5.42, y0, y1, top, luck, "flags", None, seed, 0.0, 0.45, "#b3aa98")
     _flat_ground(p, np.arange(-11.0, -6.9, 0.16), np.arange(y0, y1, 0.3), top, "boulevard walk")
     for y in np.arange(y0 + 2.0, y1, 4.6):  # wide joints across the walk
         p.box((-8.97, y, top + 0.004), (4.0, 0.10, 0.010), "concrete #8d8578", None, 0.001)
@@ -1525,7 +1532,7 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     _strip(p, -11.75, -11.25, y0, y1, top + 0.006, "paint #cfc9bb", luck)
     _strip(p, -14.0, -12.1, y0, y1, top + 0.006, "paint #1f62a0", luck)
     _paved(p, far + 0.36, far + 9.0, y0, y1, top, luck, "flags", None, seed + 2, 0.0, 0.3, "#a59c8b")
-    _kerb_ring(p, [(5.35, 14.6), (6.75, 15.2), (7.05, 22.0), (7.05, y1 - 2), (4.4, y1 - 2), (4.3, 22.0), (4.45, 16.0)], ["#1c5c9c", "#1c5c9c", "#2a6cab"], top, luck)
+    _kerb_ring(p, [(5.5, 16.2), (6.3, 16.7), (6.75, 18.6), (6.8, 24.0), (6.8, y1 - 2), (4.55, y1 - 2), (4.5, 24.0), (4.5, 20.0), (4.85, 17.2)], ["#1c5c9c", "#1c5c9c", "#2a6cab"], top, luck)
     _bits(p, [(luck.uniform(-4.9, 13.0), luck.uniform(-1, 30), 0.03) for _ in range(150)] + [(luck.uniform(-17, -5.4), luck.uniform(-2, 24), top + 0.004) for _ in range(120)] + [(luck.gauss(-4.6, 0.12), luck.uniform(-3, 24), 0.075) for _ in range(120)], luck, 0.3)
     p.bow(bend)
     out.append(_on_its_feet(p.done("Boulevard"), tuple(o0), turn0))
@@ -1534,14 +1541,16 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     out.append(_on_its_feet(q.done("Ground"), (0, 0, 0)))
     # along the road
     put_at = lambda name, u, y, z, t, **said: out.append(put(name, at(u, y, z), way(y) + t, seed=said.pop("seed", luck.randrange(3)), **said))
-    put_at("kerb drain", -5.0, sum(drain) / 2, 0.03, 90, wide=drain[1] - drain[0])
-    for k in range(-2, int((long - 20) / 4.59)):
-        put_at("safety rail", -6.08, 2.80 + k * 4.59, top, 90)
-    put_at("flat carton", -3.85, -0.35, 0.03, 34, seed=0)
-    put_at("papers", -3.1, -0.9, 0.03, 10, wide=0.8, count=3)
-    put_at("light bar", 5.75, 17.6, top, -8)
-    put_at("light bar", 5.75, 34.0, top, -8)
-    put_at("striped block", 5.55, 15.9, top, 6)
+    put_at("kerb drain", -5.07, sum(drain) / 2, 0.03, 90, wide=drain[1] - drain[0])
+    for y in [-5.43, -1.15, 3.13] + [9.70 + 4.28 * k for k in range(int((long - 30) / 4.28))]:  # with a gap where people cross
+        put_at("safety rail", -6.16, y, top, 90)
+    add("flat carton", -3.45, 3.12, 0.03, 8, seed=0)
+    add("papers", -2.45, 2.60, 0.03, 30, wide=0.35, count=2, cartons=0, soaked=0.05)
+    add("papers", -3.05, 3.95, 0.03, 70, 0.55, wide=0.05, count=1, cartons=0, soaked=0.05)
+    add("papers", 4.44, 5.55, 0.03, 15, 0.65, wide=0.10, count=2, cartons=0, soaked=0.05)
+    add("light bar", 16.4, 16.5, top, -48.5)
+    add("light bar", 30.1, 28.3, top, -48)
+    add("striped block", 15.3, 14.9, top, -45)
     # left of the walk
     add("flood lamp", -11.1, 9.2, top, 40, head=0.44)
     add("flood lamp", -4.7, 18.0, top, -120)
@@ -1551,10 +1560,10 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     add("palm bush", -8.0, 17.4, top + 0.45, 0, seed=0, high=3.1)
     add("palm bush", -9.3, 17.0, top + 0.45, 70, seed=1, high=2.7)
     add("palm bush", -6.7, 18.2, top + 0.45, 160, seed=2, high=2.4)
-    add("palm", 11.9, 32.3, top, 0, high=12.6, thick=0.30, skirt=0.12, seed=1)
+    add("palm", 11.9, 32.3, top, 0, 1.25, high=10.1, thick=0.25, skirt=0.12, seed=1)
     add("palm bush", 10.4, 31.8, top, 20, 0.9, seed=2)
     add("palm bush", 13.4, 33.4, top, 90, seed=0)
-    add("palm", 32.2, 37.0, top, 0, high=12.8, thick=0.30, skirt=0.12, seed=2)
+    add("palm", 32.2, 37.0, top, 0, 1.25, high=10.2, thick=0.25, skirt=0.12, seed=2)
     add("spiked fence", -13.35, 14.1, top + 0.42, 19, wide=3.07, high=2.05)
     add("spiked fence", -16.3, 13.1, top + 0.42, 19, wide=3.07, high=2.05)
     add("spiked fence", -12.05, 15.95, top + 0.42, 96, wide=2.72, high=2.05)
@@ -1595,12 +1604,24 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     add("billboard", 40.0, 54.0, 0, -32, legs=0.9, wide=5.6, high=2.6, advert="tea")
     for k in range(5):
         add("locker", 38.0 + k * 1.35, 47.0 - k * 0.6, top, -30, 1.1)
+    q = _Parts(seed + 4)
+    q.here((34.0, 23.5, 0), (0, 0, -46))
+    q.box((0, 0, 4.05), (17, 8.5, 0.42), "paint #22272e", edge=0.04).box((0, -4.2, 3.86), (17, 0.10, 0.62), "paint #2f3a44", edge=0.02).box((0, 4.0, 2.0), (17, 0.25, 4.0), "paint #1c2025")
+    for k in range(6):
+        q.box((-8.0 + k * 3.2, -3.9, 2.0), (0.24, 0.24, 4.0), "paint #20252b", edge=0.02).box((-6.4 + k * 3.2, 3.8, 1.6), (2.5, 0.12, 2.3), luck.choice(["glow #ffd9a0 0.5", "glow #9fd8e0 0.4", "paint #2b2320", "paint #30343a"]), edge=0.01)
+        q.box((-7.0 + k * 3.0, 1.2, 0.6), (1.9, 0.8, 1.2), "paint " + luck.choice(["#3a2a24", "#28323a", "#4a2a20"]), edge=0.03)
+    q.box((-5.8, -2.4, 1.75), (0.75, 0.08, 1.05), "glow #7fd0f0 1.6", edge=0.02).back()
+    q.here((55, 77, 3.0), (0, 0, -34)).box((0, 2.5, 4.0), (17, 6.0, 8.0), "paint #55626c", (-26, 0, 0), 0.1)
+    for k in range(10):
+        _girder(q, (-8.4 + k * 1.75, -2.9, 0.0), (-6.6 + k * 1.75, 0.9, 7.8), 0.55, 0.5, "paint #dfe3e2")
+    q.back()
+    out.append(_on_its_feet(q.done("Dark roof")))
     for x, y in ((25.0, 22.5), (26.3, 21.6), (27.6, 20.7)):
         add("snack machine", x, y, top, -52, 1.2)
     if cars > 0:
-        for i, (name, x, y, t, said) in enumerate((("box van", 5.0, 13.2, -36, dict(color="#d9d6cc")), ("wedge car", 10.9, 20.6, -41, dict(color="#c9c5ba", stripe="#a9a69c", wheels=("#1c1c1e", "#2a2b2e"), words="", picture=False, trim="#8a8c8c")), ("box van", 18.0, 27.0, -49, dict(color="#5a1c22")), ("box van", 24.0, 30.0, -54, dict(color="#1b1f25")))):
+        for i, (name, x, y, t, said) in enumerate((("box van", 4.9, 14.1, -36, dict(color="#efece3")), ("wedge car", 10.4, 20.5, -41, dict(color="#c9c5ba", stripe="#a9a69c", wheels=("#1c1c1e", "#2a2b2e"), words="", picture=False, trim="#8a8c8c")), ("box van", 17.6, 27.4, -47, dict(color="#5a1c22")), ("box van", 23.7, 30.8, -52, dict(color="#1b1f25")))):
             if i < cars:
-                add(name, x, y, 0.035, t, lights=True, power=3, **said)
+                add(name, x, y, 0.035, t, lights=True, power=3, **(dict(bright=5, size=0.88) if name == "box van" else {}), **said)
     if city:
         out += _city_of_giants(luck, towers)
     if people:
@@ -1629,19 +1650,21 @@ def _city_of_giants(luck, towers=True):
         out.append(o)
     if towers:
         tower("stack", -41.5, 106, 13, 115, tone="#5b6875", lit=0.6, words="Q9")
-        tower("terraces", -26.5, 88, 33, 29, tone="#7f8e9c", lit=0.35)
-        tower("cut", -30.2, 161, 21, 119, tone="#5d6a78", lit=0.7)
-        tower("cut", -7.9, 162, 21.5, 122, tone="#5a6775", lit=0.7)
-        tower("cut", 14.9, 160, 21.5, 123, tone="#566371", lit=0.7)
+        tower("terraces", -26.5, 88, 33, 29, tone="#8c9dad", lit=0.25)
+        tower("cut", -30.2, 161, 21, 124, tone="#5d6a7c", lit=0.85)
+        tower("cut", -7.9, 162, 21.5, 127, tone="#5a6779", lit=0.85)
+        tower("cut", 14.9, 160, 21.5, 128, tone="#566375", lit=0.85)
         tower("cut", 38.5, 172, 19, 132, tone="#46525f", lit=0.4)
         tower("ribs", 9.5, 98, 15, 36, tone="#6f8288", lit=0.45)
-        tower("hall", 26.4, 78, 24, 23.5, z=7.0, tone="#4a4a4c", trim="#c97b52", lit=0.8, words="MOMIJI")
-        tower("blocks", 70, 128, 21, 88, tone="#33434e", lit=0.4, clear=0.35)
-        tower("blocks", 90, 122, 19, 66, -20, tone="#2c3b46", lit=0.4, clear=0.4)
-        tower("crown", 83, 95, 19, 113, -40, tone="#33424e", trim="#b8683a", lit=0.6, clear=0.3, words="LUMENA")
-        tower("crown", 117, 104, 19, 121, -47, tone="#2e3c47", trim="#b8683a", lit=0.55, clear=0.35)
-        tower("blocks", 141, 100, 24, 112, -50, tone="#26323c", lit=0.3, clear=0.4)
-        tower("terraces", 80, 88, 34, 22, -38, tone="#3c4a56", lit=0.5, clear=0.3)
+        tower("hall", 26.4, 78, 24, 23.5, z=7.0, tone="#4a4a4c", trim="#dc8f62", lit=0.8, words="MOMIJI")
+        tower("blocks", 70, 128, 22, 88, tone="#30485a", lit=0.45, clear=0.3)
+        tower("blocks", 107, 172, 36, 180, -28, tone="#2c4354", lit=0.5, clear=0.3)
+        tower("ribs", 78, 121, 17, 46, -30, tone="#35525c", lit=0.4, clear=0.3)
+        tower("blocks", 92, 122, 21, 66, -20, tone="#283c4a", lit=0.4, clear=0.4)
+        tower("crown", 83, 95, 15.6, 113, -40, tone="#2b4252", trim="#d98a55", lit=0.6, clear=0.3, words="LUMENA")
+        tower("crown", 117, 104, 16.2, 121, -47, tone="#263a49", trim="#d98a55", lit=0.55, clear=0.35)
+        tower("blocks", 141, 100, 26, 125, -50, tone="#20313d", lit=0.3, clear=0.4)
+        tower("terraces", 80, 88, 34, 22, -38, tone="#34495a", lit=0.5, clear=0.3)
         tower("ribs", 64, 96, 15, 12, -30, tone="#9aa7ad", lit=0.2, clear=0.2)
         tower("gate", -195, 246, 140, 92, 12, tone="#5a7484")
         tower("blocks", -548, 700, 40, 190, tone="#6b8494", clear=-2.5)
@@ -1658,7 +1681,7 @@ def _city_of_giants(luck, towers=True):
     sign("light cactus", 8.0, 66.5, 30.6, high=4.4)
     sign("lit panels", -32, 148, 55.7, wide=15.5, high=12.0)
     sign("roof sign", 60.6, 100, 37.5, -20, words="VIA NORTE", wide=9.5, color="#e8efe9", emblem="moon", power=1.4)
-    sign("roof sign", 68.6, 75, 16.0, -40, words="TAMARIND STUDIOS", wide=19, color="#ffe6ad", power=1.8, board="#1d2a33")
+    sign("roof sign", 68.6, 75, 16.0, -40, words="TAMARIND STUDIOS", wide=16.5, color="#ffe6ad", power=1.8, board="#1d2a33")
     q = _Parts(5)
     for x, a, b in ((8.75, 8.6, 22.9), (10.1, 7.4, 22.9), (11.5, 11.8, 22.9)):  # poles of light under the white sign
         q.box((x, 66.4, (a + b) / 2), (0.26, 0.26, b - a), "glow #eafaf5 2.4", edge=0.04)
@@ -1668,6 +1691,6 @@ def _city_of_giants(luck, towers=True):
     q.box((36, 148, 89.5), (5.6, 0.5, 15), "paint #14161c", edge=0.05)
     for i, (w, c) in enumerate((("SILK", "#f2d9d0"), ("BOREAL", "#ff7a9a"), ("KINO 9", "#ff4a3a"), ("CORE", "#ff4a3a"), ("O", "#ff6a4a"))):
         _letters(q, w, (36, 147.6, 95 - i * 2.8), 1.5, "glow %s 1.6" % c, "heavy", 4.6, thick=0.1)
-    q.hoop((-17.7, 18.0, 13.6), 0.42, 0.045, "glow #ff3a30 7", "y", 40, 8)
+    q.hoop((-22.0, 18.0, 13.6), 0.42, 0.045, "glow #ff3a30 7", "y", 40, 8)
     out.append(_on_its_feet(q.done("Lights of the city")))
     return out
