@@ -429,12 +429,13 @@ def walkers(spots, who=None, seed=1, wet=0.0):
     return out
 
 
-def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0, stone=None, people=0, walker=None):
+def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0, stone=None, people=0, walker=None, bend=0):
     """A road along y that wheels, digging and rain have worked on, with kerbs, pavements, drains, manholes and worn lines.
     wet: 0 dry to 1 after rain; water stands where the road is low. crossing: how far along y, from its start, people cross.
     laid: the pavement is made of 'slabs', big 'flags', 'blocks' or 'stone'. pools: places where a puddle must be, each
     (x, y, wide, long). crust: how much of a lighter old layer is left on the road. wear: 0 new to 1 old. stone: another colour
-    for the pavements. walk: how wide they are, or (left, right). people: how many walk there; walker: see walkers()."""
+    for the pavements. walk: how wide they are, or (left, right). people: how many walk there; walker: see walkers().
+    bend: it curves with this radius in metres, more than 0 to the right."""
     luck = random.Random(seed)
     marks = []
     if lines:
@@ -444,7 +445,7 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
     if crossing is not None:
         marks.append(("zebra", 0.0, wide - 1.2, 0.45, 0.45, crossing - long / 2 - 1.6, crossing - long / 2 + 1.6))
     p, look, top = _Parts(seed), "ground %d" % seed, 0.135
-    _looks[look] = _asphalt(color, wet, marks, seed, crust, wear)
+    _looks[look] = _asphalt(color, wet, marks, seed, crust, wear, bool(bend))
     if "tar" not in _looks:
         _looks["tar"], _looks["still water"] = _tar_look(), _still_water()
     lie = _Lie(long, wide, wet, seed, pools, 0.4 + 0.6 * wear)
@@ -474,17 +475,21 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
     far = [(luck.uniform(-0.5, 0.5) * wide, luck.uniform(-0.5, 0.5) * long) for _ in range(int(long * wide * 0.8 * litter))]
     if far:
         _bits(p, [(x, y, h + 0.001) for (x, y), h in zip(far, lie(*np.array(far).T)[0])], luck)
+    if bend:
+        p.bow(bend)
     o = _on_its_feet(p.done("Road"), location, turn)
     spin = o.rotation_euler.to_matrix()
-    here = lambda x, y, z: tuple(Vector(location) + spin @ Vector((x, y, z)))
+    here = lambda x, y, z: tuple(Vector(location) + spin @ Vector(_bowed((x, y, z), bend) if bend else (x, y, z)))
+    way = lambda y: turn - math.degrees(y / bend) if bend else turn
     for i in range(max(1, int(long / 14))):
         x, y = luck.uniform(-0.25, 0.25) * wide, -long / 2 + 5 + i * 14 + luck.uniform(-3, 3)
-        put("manhole", here(x, y, lie(np.array([x]), np.array([y]))[0][0] - 0.001), turn)
+        put("manhole", here(x, y, lie(np.array([x]), np.array([y]))[0][0] - 0.001), way(y))
         for s in (-1, 1):
-            put("drain", here(s * (wide / 2 - 0.22), -long / 2 + 3 + i * 14 + luck.uniform(-2, 2), 0.001), turn + 90)
+            y = -long / 2 + 3 + i * 14 + luck.uniform(-2, 2)
+            put("drain", here(s * (wide / 2 - 0.22), y, 0.001), way(y) + 90)
     if people:
         spots = _where_people_walk(people, long, wide, walk, random.Random(seed * 31 + 3), 1.0, top=top)
-        walkers([(here(x, y - long / 2, z), t + turn) for (x, y, z), t in spots], walker, seed, wet)
+        walkers([(here(x, y - long / 2, z), t + way(y - long / 2)) for (x, y, z), t in spots], walker, seed, wet)
     return o
 
 

@@ -241,6 +241,8 @@ def _look(name):
             m = _room(color or "#ffcf94", *numbers[:2])
         elif kind == "rain":
             m = _drops()
+        elif kind == "leaf":
+            m = _leafy(color or "#7d8f3a", *numbers[:1])
         elif kind == "black":
             m = material("#050506", roughness=0.8)
             m["plain"] = True
@@ -489,6 +491,14 @@ class _Parts:
             at = (0, at[1], 0)
         return self.add(v + np.array(at, float), faces, look, bool(neon), tint=tint)
 
+    def bow(self, radius):
+        """Bends what was built along y into a curve: radius in metres, more than 0 to the right. Where a point lay before stays in
+        the mark 'place', for surfaces that draw lines along the way."""
+        flat = np.concatenate(self.verts)
+        self.marks.append(("place", 0, flat))
+        self.verts = [_bowed(v, radius) for v in self.verts]
+        return self
+
     def done(self, name):
         """The mesh of it all. Panes of glass, still water and halos become a mesh of their own: _on_its_feet() puts both there."""
         clear = [k for k, look in enumerate(self.names) if look.split()[0] in ("glass", "still", "halo")]
@@ -519,7 +529,7 @@ class _Parts:
         me.polygons.foreach_set("use_smooth", np.concatenate([np.full(len(f), k, bool) for f, _, k in some]))
         me.update(calc_edges=True)
         for name in sorted({what for what, _, _ in self.marks}):
-            size = 3 if name in ("tint", "shine") else 1
+            size = 3 if name in ("tint", "shine", "place") else 1
             every = np.zeros((self.n, size), np.float32)
             for what, first, much in self.marks:
                 if what == name:
@@ -528,6 +538,13 @@ class _Parts:
             me.attributes.new(name, "FLOAT_VECTOR" if size == 3 else "FLOAT", "POINT").data.foreach_set("vector" if size == 3 else "value", every.ravel())
         me["kit"] = len(looks) + 3
         return me
+
+
+def _bowed(q, radius):
+    """Places (x, y, z) beside a straight way along y, put beside a way that bends: radius more than 0 to the right."""
+    q = np.asarray(q, float)
+    a = q[..., 1] / radius
+    return np.stack([radius - (radius - q[..., 0]) * np.cos(a), (radius - q[..., 0]) * np.sin(a), q[..., 2]], -1)
 
 
 _panes = {}  # the glass of a mesh, by the name of that mesh
