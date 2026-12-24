@@ -41,8 +41,39 @@ _LOOKS = {"east asian": (1.5, 0, 0), "european": (0, 1.6, 0), "african": (0, 0, 
 _LIKE = {"asian": "east asian", "chinese": "east asian", "japanese": "east asian", "korean": "east asian", "white": "european", "caucasian": "european", "black": "african", "indian": "south asian", "latino": "latin", "latina": "latin", "hispanic": "latin", "arab": "middle eastern", "": "mixed"}
 
 
-def _who(sex="man", age=30, looks="mixed", face=1, heavy=0.0, own=0.5, bone=1.0):
-    """The numbers of one invented face. face is any whole number: another number, another person of the same kind."""
+# places on every face: the line of the jaw, brows, nose, eyes, lips (the usual 68 marks), and a few more
+_MARKS = np.array((1225, 1888, 1052, 367, 1719, 1722, 2199, 1447, 966, 3661, 4390, 3927, 3924, 2608, 3272, 4088, 3443, 268, 493, 1914, 2044, 1401, 3615, 4240, 4114, 2734, 2509, 978, 4527, 4942, 4857, 1140, 2075, 1147, 4269, 3360, 1507, 1542, 1537, 1528, 1518, 1511, 3742, 3751, 3756, 3721, 3725, 3732, 5708, 5695, 2081, 0, 4275, 6200, 6213, 6346, 6461, 5518, 5957, 5841, 5702, 5711, 5533, 6216, 6207, 6470, 5517, 5966))
+_SPOTS = dict(forehead=1851, glabella=2031, cheek=2751, bone=4346)
+_PLACES = dict(neck=(5.6, -11.5, 0.0), throat=(0.0, -9.6, 7.0), nape=(3.6, -7.5, -6.5))  # found on the plain face when first asked for
+
+# what a face can be told to have, in steps of how much people differ: 1 is clearly so, 2 is rare
+_TRAITS = {
+    "strong jaw": dict(jaw=0.9, low_jaw=1.0, chin=0.7, chin_out=0.6, jaw_high=-0.8, throat=-0.8), "square jaw": dict(jaw=1.6, low_jaw=1.8, chin=1.6, jaw_high=-1.2, throat=-0.5), "slim jaw": dict(jaw=-0.9, low_jaw=-1.0, chin=-0.4, throat=-1.0, neck=-0.6), "soft jaw": dict(jaw=-1.0, low_jaw=-1.0, chin_out=-0.6), "pointed chin": dict(chin=-1.6, low_jaw=-1.0),
+    "lean face": dict(cheek=-1.5, bone=0.6, neck=-1.0, throat=-1.2, nape=-0.6), "round face": dict(cheek=1.6, face=-0.9, throat=0.8), "long face": dict(face=1.5), "short face": dict(face=-1.4), "high cheekbones": dict(bone=1.6, cheek=-0.6),
+    "heavy brow": dict(ridge=1.5, brow=-1.2), "low brows": dict(brow=-1.6), "high brows": dict(brow=1.4), "deep-set eyes": dict(ridge=1.8), "flat forehead": dict(forehead=-1.4), "high forehead": dict(forehead=1.2),
+    "straight nose": dict(bridge=1.2, nose=-0.8, nose_tilt=-1.1, nose_out=-0.7, nose_long=0.5), "narrow nose": dict(nose=-1.6), "wide nose": dict(nose=1.6), "long nose": dict(nose_long=1.5), "short nose": dict(nose_long=-1.4), "small nose": dict(nose=-1.2, nose_long=-1.0, nose_out=-1.0),
+    "full lips": dict(lips=1.6), "thin lips": dict(lips=-1.4), "wide mouth": dict(mouth=1.5), "small mouth": dict(mouth=-1.4), "big eyes": dict(eyes=1.4, open=1.4), "narrow eyes": dict(open=-1.4), "tilted eyes": dict(tilt=1.5),
+}
+
+
+def _measured(v):
+    """What a face, or one way in which faces differ, does to the things one notices. v: points x 3 (or many of them), centimetres."""
+    m = v[..., _MARKS, :]
+    x, y, z = (lambda *i, k=k: m[..., list(i), k].mean(-1) for k in (0, 1, 2))
+    lid, brow = (37, 38, 43, 44), (19, 20, 23, 24)
+    out = lambda n: (v[..., _SPOTS[n], 0] + v[..., _SPOTS[n], 2]) * 0.7071
+    if "neck" not in _SPOTS:
+        plain = _shapes("face")["v"][:11248]
+        _SPOTS.update({n: int(((plain - np.array(q)) ** 2).sum(1).argmin()) for n, q in _PLACES.items()})
+    return dict(jaw=x(12) - x(4), low_jaw=x(11) - x(5), chin=x(9) - x(7), chin_out=z(8) - z(27), face=y(27) - y(8), ridge=z(*brow) - z(*lid), brow=y(*brow) - y(*lid), bridge=z(27) - z(39, 42), nose=x(35) - x(31), nose_long=y(27) - y(33),
+                nose_out=z(30) - z(33), nose_tilt=y(30) - y(33), mouth=x(54) - x(48), lips=y(51) - y(57), eyes=x(45) - x(42) + x(39) - x(36), open=y(*lid) - y(40, 41, 46, 47), tilt=y(45, 36) - y(42, 39), apart=x(42) - x(39),
+                forehead=v[..., _SPOTS["forehead"], 2] - v[..., _SPOTS["glabella"], 2], bone=out("bone") - (x(45) + z(45)) * 0.7071, cheek=out("cheek") - 0.5 * out("bone") - (x(12) + z(12)) * 0.3536,
+                neck=v[..., _SPOTS["neck"], 0], throat=v[..., _SPOTS["throat"], 2] - v[..., _SPOTS["throat"], 1] - z(8) + y(8), nape=v[..., _SPOTS["nape"], 0], jaw_high=y(12, 4) - y(8))
+
+
+def _who(sex="man", age=30, looks="mixed", face=1, heavy=0.0, own=0.5, bone=1.0, traits=()):
+    """The numbers of one invented face. face is any whole number: another number, another person of the same kind.
+    traits: what one notices about it, words out of _TRAITS ("strong jaw", "straight nose") or numbers of your own (dict(jaw=1.5))."""
     f = _shapes("face")
     mean, *ways = f["ways"].astype(float)
     kind = _LOOKS[_LIKE.get(looks.lower(), looks.lower())]
@@ -50,7 +81,17 @@ def _who(sex="man", age=30, looks="mixed", face=1, heavy=0.0, own=0.5, bone=1.0)
     c = mean * 0.6 + sum(w * a for w, a in zip(kind, ways[:3])) + 1.8 * s * bone * ways[3] + max(-0.8, (age - 38) / 20) * ways[4] + heavy * 2.5 * ways[5]
     z = np.random.default_rng(1000 + int(face)).standard_normal(len(c)).clip(-1.7, 1.7)
     q, _ = np.linalg.qr(np.array(ways).T)
-    return c + own * (z - q @ (q.T @ z))  # what is this person's own does not change age, sex or origin
+    plain, c = c, c + own * (z - q @ (q.T @ z))  # what is this person's own does not change age, sex or origin
+    want = {}
+    for t in ([traits] if isinstance(traits, dict) else [_TRAITS[t.strip()] for t in (traits.split(",") if isinstance(traits, str) else traits) if t.strip()]):
+        for k, a in t.items():
+            want[k] = want.get(k, 0) + a
+    if want:  # the smallest change of all the numbers that gives the face these measures and leaves the others as they are
+        each = _measured(f["who"][: len(c)].astype(float))
+        K = np.stack([a / np.linalg.norm(a) for a in each.values()])
+        d = np.array([K[i] @ (plain - c) + want[k] if k in want else 0.0 for i, k in enumerate(each)])
+        c = c + K.T @ np.linalg.solve(K @ K.T + 0.03 * np.eye(len(K)), d)
+    return c.clip(-3.2, 3.2)
 
 
 _MOODS = {
@@ -63,6 +104,7 @@ _MOODS = {
     "surprised": {"browInnerUp": 0.70, "browOuterUp": 0.60, "eyeWide": 0.70, "jawOpen": 0.25},
     "sad": {"browInnerUp": 0.60, "mouthFrown": 0.45, "eyeSquint": 0.10},
     "talking": {"jawOpen": 0.16, "mouthFunnel": 0.18, "mouthSmile": 0.12},
+    "sunny": {"mouthSmile": 0.40, "cheekSquint": 0.30, "eyeSquint": 0.42, "browDown": 0.28, "mouthDimple": 0.12},
     "sleepy": {"eyeBlink": 0.45, "mouthFrown": 0.08},
 }
 
@@ -70,7 +112,7 @@ _MOODS = {
 class _Head:
     """The head of one person in centimetres, y up, looking to z: skin, eyes, teeth, and the marks everything else hangs on."""
 
-    def __init__(self, who, mood="calm", gaze=(0, 0)):
+    def __init__(self, who, mood="calm", gaze=(0, 0), photo=None):
         f = self.f = _shapes("face")
         k = len(who)
         v = f["v"] + np.tensordot(who, f["who"][:k], 1)
@@ -103,7 +145,8 @@ class _Head:
             self.eyes.append((c + np.r_[c, 1] @ m[2 + i], 1.458 * grow))
         self.faces = f["f_skin"]
         self.maps = {str(n): f["maps"][:, i] / 255.0 for i, n in enumerate(f["map_names"])}
-        self.hairline = f["hair"].astype(float)
+        self.photo = _shapes("skin_" + photo) if photo else None
+        self.hairline = (self.photo or f)["hair"].astype(float)
         self.normals = self._normals(self.v)
 
     def _normals(self, v):
@@ -157,7 +200,7 @@ def _finer(o, times):
 
 # ---- skin ----
 
-_TONES = {"porcelain": "#e8c4ae", "fair": "#dfb195", "light": "#d6a585", "warm": "#cd9874", "tan": "#b97f58", "olive": "#b98a62", "brown": "#8d5a3a", "deep": "#63402b", "dark": "#472c1e"}
+_TONES = {"porcelain": "#e2c4b4", "fair": "#d7b09b", "light": "#c99d85", "warm": "#bd8d73", "tan": "#b07e61", "olive": "#ad866a", "brown": "#7f5544", "deep": "#593d31", "dark": "#3f2b23"}
 _TONE_OF = {"east asian": "light", "european": "fair", "african": "deep", "south asian": "tan", "latin": "warm", "middle eastern": "olive", "mixed": "warm"}
 
 
@@ -165,8 +208,22 @@ def _times(c, by):
     return tuple(a * b for a, b in zip(c[:3], by)) + (1.0,)
 
 
-def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", freckles=0.15, fresh=1.0):
-    """Skin as light sees it: red under it, spots and pores in it, a little oil on it. Everything is measured in centimetres on the body itself."""
+# skin from photos: who each one fits. They lie on the head point by point, so any face can wear any of them
+_SKINS = {"man-1": ("man", "east asian", 28)}
+
+
+def _skin_for(sex, looks, age, pick=0):
+    looks = _LIKE.get(looks.lower(), looks.lower())
+    s = "woman" if sex.lower() in ("woman", "female", "lady", "girl") else "man"
+    far = lambda k: (_SKINS[k][0] != s) * 100 + (_SKINS[k][1] != looks) * 30 + abs(_SKINS[k][2] - age)
+    best = sorted(_SKINS, key=far)
+    same = [k for k in best if far(k) <= far(best[0]) + 12]
+    return same[pick % len(same)]
+
+
+def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", freckles=0.15, fresh=1.0, photo=None):
+    """Skin as light sees it: red under it, spots and pores in it, a little oil on it. Everything is measured in centimetres on the body itself.
+    photo: one of _SKINS, for a head: its colours, spots, lips, stubble and brows are then those of a real skin."""
     m = bpy.data.materials.new("skin")
     m.use_nodes = True
     g = _Nodes(m.node_tree)
@@ -180,8 +237,8 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
     dark = 1 - min(1, sum(base[:3]) / 1.35)  # how dark the skin is by nature
     red, brown = _times(base, (1.10, 0.74 + 0.12 * dark, 0.68 + 0.14 * dark)), _times(base, (0.70, 0.58, 0.48))
     big, middle, small = g.noise(p, 0.42, 4, 0.6), g.noise(p, 1.6, 4, 0.6), g.noise(p, 7.0, 3, 0.65)
-    c = g.blend(base, red, g.math("ADD", g.step(big, 0.40, 0.72) * 0.22 + blush * (0.62 * fresh), g.step(small, 0.5, 0.75) * 0.16, clamp=True))
-    c = g.blend(c, brown, g.step(middle, 0.52, 0.80) * 0.20 + g.step(small, 0.55, 0.85) * 0.12)
+    c = g.blend(base, red, g.math("ADD", g.step(big, 0.40, 0.72) * 0.34 + blush * (0.80 * fresh), g.step(small, 0.5, 0.75) * 0.20, clamp=True))
+    c = g.blend(c, brown, g.step(middle, 0.48, 0.78) * 0.34 + g.step(small, 0.55, 0.85) * 0.16)
     fleck = g.noise(p, 3.4, 4, 0.7)
     c = g.blend(c, _times(base, (0.90, 0.60, 0.54)), g.step(fleck, 0.54, 0.74) * g.math("ADD", 0.10, blush * 0.30))
     c = g.blend(c, _times(base, (1.10, 1.06, 0.98)), g.step(fleck, 0.46, 0.28) * 0.22)
@@ -200,6 +257,20 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
     mouth = rgb(lips) if lips else _times(base, (0.78, 0.46, 0.44))
     c = g.blend(c, g.blend(mouth, _times(mouth, (0.72, 0.62, 0.60)), g.step(fold, 0.52, 0.72)), lip * 0.86)
     c = g.blend(c, rgb(scalp), crown * 0.45)
+    seen = None
+    if photo:
+        img = bpy.data.images.load(os.path.join(_PEOPLE, "skin_%s.jpg" % photo), check_existing=True)
+        at = g.vector("MULTIPLY", g.out(g.node("UVMap", uv_map="flat"), "UV"), (0.5, 1.0, 1.0))  # its two halves lie side by side
+        real = g.out(g.node("TexImage", {"Vector": at}, image=img, interpolation="Cubic", extension="EXTEND"), "Color")
+        known = _shapes("skin_" + photo)["tone"]
+        seen = g.vector("DOT_PRODUCT", real, (0.2126, 0.7152, 0.0722))
+        c = g.vector("MULTIPLY", real, tuple(base[i] / float(known[i]) for i in range(3)))
+        c = g.blend(c, _times(base, (1.05, 0.62, 0.55)), blush * (0.16 * fresh))
+        if lips:
+            c = g.blend(c, rgb(lips), lip * 0.6)
+        fine = bpy.data.images.load(os.path.join(_PEOPLE, "pores.jpg"), check_existing=True)
+        fine.colorspace_settings.name = "Non-Color"
+        relief = g.out(g.node("TexImage", {"Vector": at}, image=fine, interpolation="Cubic", extension="EXTEND"), "Color")
     g.put(bsdf.inputs["Base Color"], c)
     # the surface: bumps, the fine net of lines, pores where there is oil, folds in the lips
     net = g.cells(g.warp(p, 0.10, 2.5), 8.5, "DISTANCE_TO_EDGE")
@@ -215,13 +286,17 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
         high = high - g.step(lines, 0.56, 0.68) * g.step(y, 6.8, 7.8) * (0.05 * old)
         crow = g.noise(g.join(x * 0.6, y * 4.0, z * 0.9), 1.0, 3, 0.6, 0.8)
         high = high - g.step(crow, 0.54, 0.70) * socket * (0.045 * old)
+    if seen is not None:
+        r_, _, _ = g.xyz(relief)
+        high = high * 0.45 + r_ * 0.075 + seen * 0.07  # the relief of a scanned skin; and what is dark in the photo lies deeper
     g.put(bsdf.inputs["Normal"], g.out(g.node("Bump", {"Strength": 1.0, "Distance": 0.01, "Height": high}), "Normal"))
-    rough = 0.50 - oil * 0.17 - lip * 0.13 + g.line(small, 0.3, 0.7, -0.07, 0.07) + pore * 0.10 - margin * 0.22
+    rough = 0.52 - oil * 0.17 - lip * 0.13 + g.line(small, 0.3, 0.7, -0.07, 0.07) + pore * 0.10 - margin * 0.22
     g.put(bsdf.inputs["Roughness"], rough)
     bsdf.inputs["IOR"].default_value = 1.4
+    bsdf.inputs["Specular IOR Level"].default_value = 0.42
     bsdf.inputs["Subsurface Weight"].default_value = 1.0
     bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.30, 0.16)
-    bsdf.inputs["Subsurface Scale"].default_value = 0.0032
+    bsdf.inputs["Subsurface Scale"].default_value = 0.0017
     try:
         bsdf.subsurface_method = "RANDOM_WALK_SKIN"
         bsdf.inputs["Subsurface IOR"].default_value, bsdf.inputs["Subsurface Anisotropy"].default_value = 1.4, 0.75
@@ -293,7 +368,7 @@ def _eye_looks(color="dark brown", seed=1, tired=0.2):
     g = _Nodes(white.node_tree)
     b = white.node_tree.nodes["Principled BSDF"]
     own, r = g.stored("rest"), g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name="ring"), "Fac")
-    c = g.blend(rgb("#d9cfc6"), rgb("#cf9d8c"), g.step(r, 0.25, 0.75) * 0.7)
+    c = g.blend(rgb("#bdb3aa"), rgb("#b98676"), g.step(r, 0.22, 0.70) * 0.75)
     vein = g.cells(g.warp(own, 0.35, 1.8, 4), 2.6, "DISTANCE_TO_EDGE")
     c = g.blend(c, rgb("#a8352b"), g.step(vein, 0.030, 0.004) * g.step(r, 0.06, 0.45) * (0.35 + tired * 0.6))
     c = g.blend(rgb("#4a4038"), c, g.step(r, -0.03, 0.045))  # the soft dark ring where the white begins
@@ -341,7 +416,7 @@ def _strands(name, points, thick, look, tip=0.15):
     return o
 
 
-_HAIR = {"black": (0.97, 0.45), "dark brown": (0.80, 0.55), "brown": (0.62, 0.6), "auburn": (0.50, 0.95), "red": (0.32, 1.0), "blond": (0.20, 0.45), "blonde": (0.20, 0.45), "light brown": (0.42, 0.55), "grey": (0.16, 0.0), "gray": (0.16, 0.0), "white": (0.03, 0.0), "silver": (0.10, 0.0)}
+_HAIR = {"black": (0.985, 0.40), "dark brown": (0.80, 0.55), "brown": (0.62, 0.6), "auburn": (0.50, 0.95), "red": (0.32, 1.0), "blond": (0.20, 0.45), "blonde": (0.20, 0.45), "light brown": (0.42, 0.55), "grey": (0.16, 0.0), "gray": (0.16, 0.0), "white": (0.03, 0.0), "silver": (0.10, 0.0)}
 
 
 def _hair_look(color="black", rough=0.28, name="hair"):
@@ -383,18 +458,27 @@ def _hair_spots(head, weight, count, rng):
     return pick(head.v)[keep], _unit(pick(head.normals))[keep], pick(head.rest)[keep]
 
 
-_BROW = {"man": ([(1.05, 5.20), (2.3, 5.52), (3.6, 5.80), (4.8, 5.62), (5.85, 4.95)], (0.42, 0.48, 0.43, 0.30, 0.10), 1500), "woman": ([(1.15, 5.45), (2.4, 5.85), (3.6, 6.15), (4.8, 5.95), (5.75, 5.20)], (0.27, 0.32, 0.28, 0.19, 0.07), 1050)}
+_BROW = {"man": ([(0.95, 5.12), (2.3, 5.38), (3.6, 5.62), (4.8, 5.50), (5.95, 4.86)], (0.44, 0.52, 0.47, 0.32, 0.12), 1500), "woman": ([(1.15, 5.45), (2.4, 5.85), (3.6, 6.15), (4.8, 5.95), (5.75, 5.20)], (0.27, 0.32, 0.28, 0.19, 0.07), 1050)}
 
 
 def _brows(head, rng, sex="man", thick=1.0, color=None):
     """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down."""
     line, half, many = _BROW[sex]
     line = np.array(line)
+    if head.photo:  # where the photo has them; there they are painted already, these stand out of it
+        t, w = head.photo["brow"].astype(int), head.photo["brow_in"].astype(float)
+        many = min(len(t), int(1100 * thick))
+        t, w = t[:many], w[:many]
+        pick = lambda a: np.einsum("ij,ijk->ik", w, a[t])
+        return _brow_hairs(rng, line, half, pick(head.v), _unit(pick(head.normals)), pick(head.rest))
     r = head.rest[: len(head.hairline)]
     ax = np.abs(r[:, 0])
     mid, wide = np.interp(ax, line[:, 0], line[:, 1]), np.interp(ax, line[:, 0], half) * (0.75 + 0.25 * thick)
     here = _ease(wide - np.abs(r[:, 1] - mid), -0.10, 0.16) * _ease(ax, 0.85, 1.35) * _ease(-ax, -5.95, -5.5) * (r[:, 2] > 5)
-    p, n, r = _hair_spots(head, here, int(many * thick), rng)
+    return _brow_hairs(rng, line, half, *_hair_spots(head, here, int(many * thick), rng))
+
+
+def _brow_hairs(rng, line, half, p, n, r):
     s, ax = np.sign(r[:, 0]), np.abs(r[:, 0])
     t = ((ax - line[0, 0]) / (line[-1, 0] - line[0, 0])).clip(0, 1)
     off = (r[:, 1] - np.interp(ax, line[:, 0], line[:, 1])) / np.interp(ax, line[:, 0], half)
@@ -406,7 +490,7 @@ def _brows(head, rng, sex="man", thick=1.0, color=None):
     drop = np.array([0, -1.0, 0])
     path = p[:, None] + (d[:, None] * k + drop * k ** 2 * 0.12) * long[:, None, None]
     path = path + n[:, None] * (0.01 + 0.13 * k * (1 - k * 0.75)) * long[:, None, None]
-    return path, rng.uniform(0.0050, 0.0088, len(p)) * np.interp(t, [0, 0.10, 1], [0.55, 1, 0.85])
+    return path, rng.uniform(0.0055, 0.0095, len(p)) * np.interp(t, [0, 0.10, 1], [0.60, 1, 0.85])
 
 
 def _lashes(head, rng, size=1.0, many=1.0):
@@ -482,19 +566,26 @@ class _Skull:
 # lock: how much hairs keep together. loose: how much the locks differ in their way.
 _CUTS = {
     "swept": dict(long=(11.0, 10.0, 7.5, 5.0, 6.0), neck=2.2, high=(3.4, 2.7, 1.7, 0.9, 1.3), way=((-0.75, -0.10, -0.40), (-0.80, -0.45, -0.20), (-0.35, -0.55, -0.60), (0, -0.85, -0.50), (0, -1, -0.10)), part=2.9, wave=0.42, turns=0.8, lock=0.90, loose=0.20),
+    "comma": dict(long=(13.5, 13.0, 11.0, 7.0, 6.5), neck=2.0, high=(3.4, 3.0, 2.5, 1.7, 1.7), way=((-0.70, 0.55, 0.20), (-0.85, 0.15, 0.0), (-0.30, -0.40, -0.60), (0, -0.90, -0.30), (0, -1, -0.10)), fall=((-0.80, -0.85, 0.02), (-0.85, -0.85, -0.05), (-0.30, -0.85, -0.40), (0, -1, -0.30), (0, -1, -0.05)), part=1.7, over=(0, -0.45, -0.30), wave=0.30, turns=0.55, lock=0.88, loose=0.09, lie=0.93, locks=240, rough=0.26, clump=0.74, fine=0.66, even=0.80),
     "messy": dict(long=(7.0, 7.0, 6.0, 4.0, 5.0), neck=2.4, high=(2.6, 2.3, 1.6, 1.0, 1.3), way=((-0.45, -0.30, 0.55), (-0.30, -0.10, 0.80), (0.20, -0.40, 0.30), (0, -0.90, 0.10), (0, -1, -0.10)), part=None, wave=0.42, turns=0.9, lock=0.78, loose=0.42),
     "crop": dict(long=(3.4, 3.2, 2.8, 1.3, 1.7), neck=0.7, high=(1.5, 1.4, 1.0, 0.5, 0.6), way=((0.0, -0.20, 0.9), (0.0, 0.0, 0.9), (0.2, -0.4, 0.3), (0, -0.9, 0.1), (0, -1, 0)), part=None, wave=0.08, turns=0.6, lock=0.50, loose=0.30),
     "buzz": dict(long=(0.7, 0.7, 0.7, 0.45, 0.5), neck=0.3, high=(0.5, 0.5, 0.5, 0.3, 0.35), way=((0.0, 0.1, 0.9), (0.0, 0.0, 0.9), (0.2, -0.4, 0.3), (0, -0.9, 0.1), (0, -1, 0)), part=None, wave=0.0, turns=0.5, lock=0.0, loose=0.18),
     "slick": dict(long=(10.0, 10.0, 8.0, 4.5, 5.5), neck=2.2, high=(1.8, 1.4, 1.0, 0.45, 0.7), way=((0.0, 0.1, -1.0), (0.0, -0.1, -1.0), (0.0, -0.6, -0.7), (0, -0.45, -0.85), (0, -1, -0.1)), part=None, wave=0.10, turns=0.5, lock=0.62, loose=0.08),
     "side part": dict(long=(8.5, 8.5, 6.5, 3.0, 4.0), neck=1.4, high=(1.9, 1.5, 1.0, 0.45, 0.7), way=((-0.9, -0.25, 0.10), (-0.9, -0.35, 0.0), (-0.3, -0.6, -0.5), (0, -0.95, -0.2), (0, -1, 0)), part=3.6, wave=0.12, turns=0.6, lock=0.58, loose=0.09),
 }
-_CUT_LIKE = {"short messy": "messy", "textured": "messy", "short": "messy", "comma": "swept", "korean": "swept", "curtain": "swept", "wavy": "swept", "short crop": "crop", "very short": "crop", "shaved": "buzz", "slicked back": "slick", "combed": "side part", "parted": "side part"}
+_CUT_LIKE = {"short messy": "messy", "textured": "messy", "short": "messy", "korean": "comma", "curtain": "comma", "textured fringe": "comma", "wavy": "swept", "short crop": "crop", "very short": "crop", "shaved": "buzz", "slicked back": "slick", "combed": "side part", "parted": "side part"}
 
 
 def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
-    """Every hair on the head, in centimetres: hairs x steps x 3, how thick each is, and which lock it belongs to."""
+    """Every hair on the head, in centimetres: hairs x steps x 3, how thick each is, and which lock it belongs to.
+    A cut is combed to the person's right; "comma to the left" is its mirror image."""
     rng = np.random.default_rng(seed)
-    s = _CUTS[_CUT_LIKE.get(cut, cut)]
+    cut, flip = cut.replace(" to the right", ""), -1.0 if " to the left" in cut else 1.0
+    cut = cut.replace(" to the left", "")
+    s = dict(_CUTS[_CUT_LIKE.get(cut, cut)])
+    for k in ("way", "fall"):
+        if k in s:
+            s[k] = np.array(s[k], float) * np.array([flip, 1, 1])
     x_ = head.rest[: len(head.hairline)]
     begin = head.hairline - line + 0.20 * np.sin(x_[:, 0] * 2.1 + seed) + 0.12 * np.sin(x_[:, 0] * 5.3 + x_[:, 2] * 3 + seed)
     p, n, r = _hair_spots(head, _ease(begin, -0.35, 0.9), count, rng)
@@ -504,19 +595,19 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
         return np.concatenate([((x[:, None] - b[None]) ** 2).sum(-1).argmin(1) for x in np.array_split(a, max(1, len(a) * len(b) // 6000000 + 1))])
 
     # every hair belongs to a small lock, every small lock to a big one, and what is in one lock goes the same way
-    big, small = rng.choice(len(p), 380, replace=False), rng.choice(len(p), 2600, replace=False)
+    big, small = rng.choice(len(p), s.get("locks", 380), replace=False), rng.choice(len(p), 2600, replace=False)
     of_small, of_big = nearest(p, p[small]), nearest(p[small], p[big])
     use = np.where(begin > -3)[0]
     room = begin[use][nearest(p, x_[use])]  # how far inside the hairline
-    lone = rng.random(len(p)) < 0.02
+    lone = rng.random(len(p)) < 0.012
     n_wild = 8
     wild_big = rng.normal(0, 1, (len(big), n_wild))
-    wild_small = wild_big[of_big] * 0.80 + rng.normal(0, 1, (len(small), n_wild)) * 0.55
+    wild_small = wild_big[of_big] * 0.86 + rng.normal(0, 1, (len(small), n_wild)) * s.get("rough", 0.55)
     own = rng.normal(0, 1, (len(p), n_wild))
     wild = wild_small[of_small] + own * 0.14
     wild[lone] = own[lone] * 1.1
 
-    def grow(p, r, room, wild, layer):
+    def grow(p, r, room, wild, layer, ends=1.0):
         e = _unit(r - np.array([0.0, 4.4, -0.6]))
         top, ahead = _ease(e[:, 1], 0.40, 0.72), e[:, 2]
         front = top * _ease(ahead, 0.18, 0.60)
@@ -530,11 +621,15 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
         low = _ease(-r[:, 1], -3.0, 4.0) * back / np.maximum(back, 1e-6)
         long = long * (1 - low) + s["neck"] * low
         if s["part"] is not None:  # past the parting the hair falls the other way
-            over = (_ease(r[:, 0] - s["part"], -0.3, 0.3) * top)[:, None]
-            way = way * (1 - over) + (way * np.array([-0.9, 1, 0.6]) + np.array([0, -0.5, 0.1])) * over
-        long = long * (0.40 + 0.60 * _ease(room, -0.3, 1.5)) * (1 + 0.15 * wild[:, 0]).clip(0.6, 1.45)
+            over = (_ease(flip * r[:, 0] - s["part"], -0.3, 0.3) * top)[:, None]
+            way = way * (1 - over) + (way * np.array([-0.9, 1, 0.6]) + np.array(s.get("over", (0, -0.5, 0.1)))) * over
+        long = long * (0.40 + 0.60 * _ease(room, -0.3, 1.5)) * (1 + 0.15 * wild[:, 0]).clip(0.6, 1.45) * ends
         high = high * layer * (0.45 + 0.55 * _ease(room, -0.3, 2.2)) * (1 + 0.20 * wild[:, 1]).clip(0.4, 1.6)
-        way = way + wild[:, 2:5] * np.array([1, 0.45, 1]) * s["loose"]
+        end = w @ np.array(s.get("fall", s["way"]), float)
+        if s["part"] is not None:
+            end = end * (1 - over) + (end * np.array([-1.0, 1, 1]) + np.array(s.get("over", (0, 0, 0)))) * over
+        off = wild[:, 2:5] * np.array([1, 0.45, 1]) * s["loose"]
+        way, end = way + off, end + off
         steps = 15
         out, x, was = [p], p, np.zeros(len(p))
         step = long / (steps - 1)
@@ -542,8 +637,9 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
         for k in range(1, steps):
             t = k / (steps - 1)
             d = _unit(x - skull.c)
-            f = _unit(way - d * (way * d).sum(1, keepdims=True))
-            now = high * (math.sin(math.pi * min(t, 0.40) / 0.80) ** 0.75) * (1 - 0.50 * _ease(t, 0.35, 1.0))
+            go = way + (end - way) * float(_ease(t, 0.25, 0.80))
+            f = _unit(go - d * (go * d).sum(1, keepdims=True))
+            now = high * (math.sin(math.pi * min(t, 0.40) / 0.80) ** 0.75) * (1 - s.get("lie", 0.50) * _ease(t, 0.35, 1.0))
             along = np.sqrt(np.maximum(step ** 2 - (now - was) ** 2, (0.22 * step) ** 2))
             y = x + f * along[:, None]
             d = _unit(y - skull.c)
@@ -557,15 +653,16 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
     small_paths = grow(p[small], r[small], room[small], wild_small, layer)
     in_big = nearest(p[big], p[small])
     big_paths = grow(p[big], r[big], room[big], wild_small[in_big], layer[in_big])
-    hairs = grow(p, r, room, wild, (layer[of_small] + rng.normal(0, 0.10, len(p))).clip(0.15, 1.2))
+    ends = rng.uniform(s.get("even", 1.0), 1.0, len(p))
+    hairs = grow(p, r, room, wild, (layer[of_small] + rng.normal(0, 0.10, len(p))).clip(0.15, 1.2), ends)
     t = np.linspace(0, 1, hairs.shape[1])[None, :, None]
     pull = s["lock"] * _ease(t, 0.02, 0.80)
-    toward = small_paths + (big_paths[of_big] - small_paths + rng.normal(0, 0.16, (len(small), 1, 3))) * pull * 0.50
+    toward = small_paths + (big_paths[of_big] - small_paths + rng.normal(0, 0.16, (len(small), 1, 3))) * pull * s.get("clump", 0.50)
     goal = toward[of_small] + rng.normal(0, 0.05, (len(p), 1, 3)) * (0.6 + t)
-    hairs = hairs + (goal - hairs) * pull * np.where(lone, 0.0, rng.uniform(0.6, 1.0, len(p)))[:, None, None]
+    hairs = hairs + (goal - hairs) * pull * np.where(lone, 0.0, rng.uniform(0.6, 1.0, len(p)) * s.get("fine", 1.0))[:, None, None]
     hairs = hairs + np.cumsum(rng.normal(0, 0.014, hairs.shape), 1) * t
     hairs[:, 1:] = skull.out(hairs[:, 1:], 0.05)
-    return hairs, np.where(lone, 0.0070, rng.uniform(0.0100, 0.0135, len(p))), of_small  # each stands for two
+    return hairs, np.where(lone, 0.0085, rng.uniform(0.0075, 0.0105, len(p)) * 95000 / count), of_small  # a head has some 95,000: fewer are thicker
 
 
 # ---- body: a grown-up shape, a skeleton, and poses said as directions ----
@@ -2119,20 +2216,21 @@ def _only(o, show):
     return o
 
 
-def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0):
+def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, photo="auto"):
     """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair."""
     F = _shapes("face")
-    head = _Head(_who(sex, age, looks, face, heavy, bone=bone), mood, gaze)
-    skin, rigid = _on_neck(body, head, RP, nod)
+    photo = _skin_for(sex, looks, age, face) if photo == "auto" else photo
+    head = _Head(_who(sex, age, looks, face, heavy, bone=bone, traits=traits), mood, gaze, photo)
+    skin, rigid = _on_neck(body, head, RP, nod, big)
     out = []
     f = head.faces
-    o = _as_object("skin", _stand(skin), f, _flesh(tone, beard=beard, age=age, seed=seed), F["uv_skin"])
+    o = _as_object("skin", _stand(skin), f, _flesh(tone, beard=beard, age=age, seed=seed, photo=photo), F["uv_skin"])
     n = len(head.maps["lips"])
     pad = lambda a: np.r_[a, np.zeros(len(head.v) - n)]
     _keep(o, "rest", head.rest)
     for name, three in (("map1", ("lips", "blush", "beard")), ("map2", ("socket", "margin", "oil"))):
         _keep(o, name, np.stack([pad(head.maps[k]) for k in three], 1))
-    _keep(o, "map3", np.stack([pad(head.maps["ear"]), pad(head.maps["brow"]), pad(_ease(head.hairline, -0.2, 1.2) if hair not in ("bald", None) else np.zeros(n))], 1))
+    _keep(o, "map3", np.stack([pad(head.maps["ear"]), pad(head.maps["brow"]), pad(_ease(head.hairline - line, -0.2, 1.2) if hair not in ("bald", None) else np.zeros(n))], 1))
     if covers:
         low = np.where(f >= 0, head.v[f][..., 1] + 14.5 + 0.55 * head.v[f][..., 2], 99).min(1) < 3
         show = np.ones(len(f), bool)
@@ -2160,8 +2258,8 @@ def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard
     lay = lambda q: _stand(rigid(q.reshape(-1, 3))).reshape(q.shape)
     out += [_strands("brows", lay(b), bw * 0.01 * size, _hair_look(dark, 0.35, "brow")), _strands("lashes", lay(l), lw * 0.01 * size, _hair_look("black", 0.35, "lash"))]
     if hair not in ("bald", None):
-        q, qw, _ = _haircut(head, hair, seed=face * 7 + seed, count=count)
-        out.append(_strands("hair", lay(q), qw * 0.01 * size * (46000 / count) ** 0.5, _hair_look(hair_color)))
+        q, qw, _ = _haircut(head, hair, seed=face * 7 + seed, count=count, line=line)
+        out.append(_strands("hair", lay(q), qw * 0.01 * size, _hair_look(hair_color)))
     return head, rigid, out
 
 
