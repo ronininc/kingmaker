@@ -1,0 +1,412 @@
+{
+  "topic": "security",
+  "entries": [
+    {
+      "id": "sec-sql-injection",
+      "title": "User text joined into SQL",
+      "langs": [
+        "any"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "near \"[^\"]*\": syntax error",
+        "unrecognized token: \"",
+        "You have an error in your SQL syntax",
+        "unterminated quoted string at or near"
+      ],
+      "code": [
+        "(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\\n;]{0,160}(?:\\$\\{|['\"]\\s*\\+|%s['\"]\\s*%|\\{\\w+\\})"
+      ],
+      "cause": "The value becomes part of the SQL text, so a quote breaks the statement or changes what it does.",
+      "check": "Try the value O'Brien; the statement fails with a syntax error.",
+      "fix": "Use placeholders and pass the values separately. For table or column names, choose from a fixed list.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"create table u(n)\")\nname = \"O'Brien\"\ndb.execute(f\"select * from u where n = '{name}'\")\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"create table u(n)\")\nname = \"O'Brien\"\ndb.execute(\"select * from u where n = ?\", (name,))\n"
+      }
+    },
+    {
+      "id": "sec-xss-unescaped-html",
+      "title": "User text placed in HTML without escaping",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.innerHTML\\s*=|dangerouslySetInnerHTML|insertAdjacentHTML|\\|\\s*safe\\b|document\\.write\\("
+      ],
+      "cause": "Text containing < or quotes is read as markup, so a visitor's input can run as script in another person's page.",
+      "check": "Submit <b>x</b>; it is shown in bold instead of as text.",
+      "fix": "Use textContent or the template engine's automatic escaping; clean rich HTML with a maintained sanitizer.",
+      "demo": {
+        "run": "python3",
+        "bad": "name = \"<script>x()</script>\"\npage = f\"<p>{name}</p>\"\nassert \"<script>\" not in page, page\n",
+        "good": "import html\nname = \"<script>x()</script>\"\npage = f\"<p>{html.escape(name)}</p>\"\nassert \"<script>\" not in page, page\n"
+      }
+    },
+    {
+      "id": "sec-hardcoded-secret",
+      "title": "Secret stored in source code or a browser bundle",
+      "langs": [
+        "any"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "secret scanning found",
+        "Push cannot contain secrets",
+        "GH013: Repository rule violations"
+      ],
+      "code": [
+        "(?:api[_-]?key|secret|token|passw(?:or)?d)\\w*\\s*[:=]\\s*['\"][A-Za-z0-9_\\-/+]{12,}['\"]",
+        "NEXT_PUBLIC_\\w*(?:SECRET|KEY)|VITE_\\w*SECRET"
+      ],
+      "cause": "A key written in code stays in the repository history, and anything sent to the browser can be read by everyone.",
+      "check": "Search the repository history and the built files for the value.",
+      "fix": "Revoke and replace the key first, then load it from the environment or a secret store on the server."
+    },
+    {
+      "id": "sec-missing-ownership-check",
+      "title": "Record fetched by id without checking the owner",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "find(?:ById|Unique|One)\\(\\s*\\{?[^)]*(?:params|query)\\.\\w*id",
+        "WHERE\\s+id\\s*=\\s*(?:\\?|\\$1|%s)"
+      ],
+      "cause": "The code checks that someone is logged in, not that this record belongs to them, so changing the id shows another person's data.",
+      "check": "Request user A's record while logged in as user B; it is returned.",
+      "fix": "Include the owner in the query (WHERE id = ? AND owner_id = ?) and reply 404 when nothing matches.",
+      "demo": {
+        "run": "node",
+        "bad": "const orders = [{ id: 1, owner: 'ann' }];\nconst get = (user, id) => orders.find((o) => o.id === id);\nif (get('bob', 1)) throw new Error('bob can read the order of ann');\n",
+        "good": "const orders = [{ id: 1, owner: 'ann' }];\nconst get = (user, id) => orders.find((o) => o.id === id && o.owner === user);\nif (get('bob', 1)) throw new Error('bob can read the order of ann');\n"
+      }
+    },
+    {
+      "id": "sec-command-injection",
+      "title": "User text passed through a shell",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\bsh: [^\\n]{0,40}(?:syntax error|unexpected EOF|unterminated quoted string)"
+      ],
+      "code": [
+        "\\bexec(?:Sync)?\\(\\s*(?:`[^`]*\\$\\{|['\"][^'\"]*['\"]\\s*\\+)",
+        "shell\\s*=\\s*True|os\\.system\\("
+      ],
+      "cause": "The shell reads characters such as ; | $ and quotes in the value as commands.",
+      "check": "Use the value \"a; echo INJECTED\"; the extra command runs.",
+      "fix": "Run the program without a shell and pass an argument list: execFile(cmd, [args]) or subprocess.run([...]). Put -- before file names.",
+      "demo": {
+        "run": "python3",
+        "bad": "import subprocess\nname = \"it's; echo injected\"\nsubprocess.run(f\"echo {name}\", shell=True, check=True)\n",
+        "good": "import subprocess\nname = \"it's; echo injected\"\nsubprocess.run([\"echo\", name], check=True)\n"
+      }
+    },
+    {
+      "id": "sec-path-traversal",
+      "title": "User file name leaves the allowed folder",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:path\\.)?join\\([^)]*(?:req\\.|params|query|filename|user)",
+        "\\.extractall\\("
+      ],
+      "cause": "join(base, \"../../etc/passwd\") moves out of the base folder, and an absolute name can replace the base. Archive entries can do the same.",
+      "check": "Ask for ../ plus a file outside the folder; its content is returned.",
+      "fix": "Resolve the full path (following links), then require it to be inside the base folder plus separator; or look files up by id.",
+      "demo": {
+        "run": "node",
+        "bad": "import path from 'node:path';\nconst base = path.resolve('files');\nconst find = (n) => path.join(base, n);\nif (!find('../secret.txt').startsWith(base + path.sep)) throw new Error('escaped the folder');\n",
+        "good": "import path from 'node:path';\nconst base = path.resolve('files');\nconst find = (n) => { const p = path.resolve(base, n); return p.startsWith(base + path.sep) ? p : path.join(base, 'denied'); };\nif (!find('../secret.txt').startsWith(base + path.sep)) throw new Error('escaped the folder');\n"
+      }
+    },
+    {
+      "id": "sec-secret-in-logs",
+      "title": "Passwords or tokens written to logs",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "(?:console\\.log|logger?\\.\\w+|print)\\([^)]*(?:headers|password|token|req\\.body|process\\.env|os\\.environ)"
+      ],
+      "cause": "Logging whole requests, headers, config or error objects also stores the credentials in them.",
+      "check": "Search the log output for \"authorization\" and \"password\".",
+      "fix": "Log chosen fields only, and mask known secret fields in the logger.",
+      "demo": {
+        "run": "node",
+        "bad": "const req = { url: '/a', headers: { authorization: 'Bearer abc' } };\nconst line = JSON.stringify(req);\nif (/bearer/i.test(line)) throw new Error('token is in the log line');\n",
+        "good": "const req = { url: '/a', headers: { authorization: 'Bearer abc' } };\nconst line = JSON.stringify({ url: req.url });\nif (/bearer/i.test(line)) throw new Error('token is in the log line');\n"
+      }
+    },
+    {
+      "id": "sec-mass-assignment",
+      "title": "Client can set fields it should not",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:Object\\.assign\\(\\s*\\w+\\s*,\\s*req\\.body|\\.\\.\\.req\\.body|\\(\\s*\\*\\*(?:request|data|payload))"
+      ],
+      "cause": "Copying the whole request body into a record lets the client send extra fields such as role or price.",
+      "check": "Send an extra field \"role\": \"admin\"; it is saved.",
+      "fix": "Copy only named, permitted fields, or validate with a schema that rejects unknown keys.",
+      "demo": {
+        "run": "node",
+        "bad": "const user = { name: 'a', role: 'user' };\nconst body = { name: 'b', role: 'admin' };\nObject.assign(user, body);\nif (user.role !== 'user') throw new Error('client changed role');\n",
+        "good": "const user = { name: 'a', role: 'user' };\nconst body = { name: 'b', role: 'admin' };\nObject.assign(user, { name: body.name });\nif (user.role !== 'user') throw new Error('client changed role');\n"
+      }
+    },
+    {
+      "id": "sec-weak-password-hash",
+      "title": "Password stored with a fast hash or as text",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:md5|sha1|sha256)\\b[^\\n]{0,60}passw",
+        "passw[^\\n]{0,60}(?:md5|sha1|sha256)\\b"
+      ],
+      "cause": "MD5 and SHA are built for speed, so leaked hashes can be guessed quickly, and without a salt equal passwords have equal hashes.",
+      "check": "Hash the same password twice; the results are the same.",
+      "fix": "Use argon2id, scrypt or bcrypt with a random salt for each user.",
+      "demo": {
+        "run": "python3",
+        "bad": "import hashlib\ndef store(p): return hashlib.sha256(p.encode()).hexdigest()\nassert store(\"pw\") != store(\"pw\"), \"same password gives the same hash\"\n",
+        "good": "import hashlib, os\ndef store(p): s = os.urandom(16); return s + hashlib.pbkdf2_hmac(\"sha256\", p.encode(), s, 100_000)\nassert store(\"pw\") != store(\"pw\"), \"same password gives the same hash\"\n"
+      }
+    },
+    {
+      "id": "sec-predictable-random",
+      "title": "Token made with an ordinary random generator",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "Math\\.random\\(\\)[^\\n]{0,40}(?:toString\\(36\\)|token|id)",
+        "(?:token|code|secret|password)\\w*\\s*=[^\\n]{0,60}(?:Math\\.random|random\\.(?:choice|randint|random))"
+      ],
+      "cause": "Math.random and Python's random can be predicted, so reset links, codes and session ids can be guessed.",
+      "check": "Seed the generator with the same value twice; the \"secret\" repeats.",
+      "fix": "Use crypto.randomUUID() or crypto.randomBytes in Node and the secrets module in Python.",
+      "demo": {
+        "run": "python3",
+        "bad": "import random\ndef token(): return \"\".join(random.choice(\"abcdef0123456789\") for _ in range(16))\nrandom.seed(1); a = token()\nrandom.seed(1); b = token()\nassert a != b, \"token is predictable\"\n",
+        "good": "import random, secrets\ndef token(): return secrets.token_hex(8)\nrandom.seed(1); a = token()\nrandom.seed(1); b = token()\nassert a != b, \"token is predictable\"\n"
+      }
+    },
+    {
+      "id": "sec-ssrf",
+      "title": "Server fetches an address chosen by the user",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "(?:fetch|axios\\.get|requests\\.get|urlopen)\\(\\s*(?:req\\.|request\\.|params|query|\\w*url\\b)"
+      ],
+      "cause": "The user can point the server at internal addresses such as localhost or a cloud metadata service.",
+      "check": "Give it a URL on 127.0.0.1; the server connects.",
+      "fix": "Allow only known hosts. If any host must be allowed, check every resolved IP address is public, pin it for the connection, and recheck redirects.",
+      "demo": {
+        "run": "node",
+        "bad": "const allowed = (u) => u.startsWith('https://img.example.com');\nconst target = 'https://img.example.com.evil.test/x';\nif (allowed(target)) throw new Error('foreign host accepted');\n",
+        "good": "const allowed = (u) => { const { protocol, hostname } = new URL(u); return protocol === 'https:' && hostname === 'img.example.com'; };\nconst target = 'https://img.example.com.evil.test/x';\nif (allowed(target)) throw new Error('foreign host accepted');\n"
+      }
+    },
+    {
+      "id": "sec-unsafe-deserialization",
+      "title": "Untrusted data loaded in a format that runs code",
+      "langs": [
+        "py",
+        "js",
+        "java"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "pickle\\.loads?\\(|yaml\\.load\\((?![^)]*Safe)|\\beval\\(|new Function\\("
+      ],
+      "cause": "pickle, yaml.load with an unsafe loader and eval can run code hidden in the data.",
+      "check": "Look at where the data comes from; if a user or the network can change it, it is unsafe.",
+      "fix": "Use JSON, yaml.safe_load or ast.literal_eval, and validate the result.",
+      "demo": {
+        "run": "python3",
+        "bad": "ran = []\ndata = \"ran.append('code ran') or 1\"\nvalue = eval(data)\nassert not ran, ran\n",
+        "good": "import ast\nran = []\ndata = \"ran.append('code ran') or 1\"\ntry: value = ast.literal_eval(data)\nexcept ValueError: value = None\nassert not ran, ran\n"
+      }
+    },
+    {
+      "id": "sec-token-not-verified",
+      "title": "Token decoded but its signature not checked",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "jwt\\.decode\\((?![^)]*(?:algorithms|key))|verify_signature['\"]?\\s*:\\s*False|jwtDecode\\("
+      ],
+      "cause": "Decoding a JWT only reads it; anyone can write their own content if the signature is not verified.",
+      "check": "Change one field in the token's payload; the server still accepts it.",
+      "fix": "Call the verify function with the key, a fixed list of algorithms, and issuer, audience and expiry checks.",
+      "demo": {
+        "run": "node",
+        "bad": "import { createHmac } from 'node:crypto';\nconst sign = (p) => p + '.' + createHmac('sha256', 'k').update(p).digest('hex');\nconst read = (t) => JSON.parse(t.split('.')[0]);\nconst forged = sign('{\"u\":\"bob\"}').replace('bob', 'admin');\nif (read(forged)?.u === 'admin') throw new Error('forged token accepted');\n",
+        "good": "import { createHmac } from 'node:crypto';\nconst sign = (p) => p + '.' + createHmac('sha256', 'k').update(p).digest('hex');\nconst read = (t) => { const p = t.split('.')[0]; return sign(p) === t ? JSON.parse(p) : null; };\nconst forged = sign('{\"u\":\"bob\"}').replace('bob', 'admin');\nif (read(forged)?.u === 'admin') throw new Error('forged token accepted');\n"
+      }
+    },
+    {
+      "id": "sec-open-redirect",
+      "title": "Redirect target taken from the user",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "redirect\\(\\s*(?:req\\.query|request\\.(?:args|GET)|next\\b|returnTo)"
+      ],
+      "cause": "A next or returnUrl value can point to another site; //evil.test also counts as absolute even though it starts with /.",
+      "check": "Pass //example.org as the target; the browser leaves the site.",
+      "fix": "Resolve it against your own origin and accept it only if the origin is unchanged.",
+      "demo": {
+        "run": "node",
+        "bad": "const safe = (n) => (n.startsWith('/') ? n : '/');\nconst to = new URL(safe('//evil.test/x'), 'https://app.test');\nif (to.origin !== 'https://app.test') throw new Error('redirects to ' + to.origin);\n",
+        "good": "const safe = (n) => (new URL(n, 'https://app.test').origin === 'https://app.test' ? n : '/');\nconst to = new URL(safe('//evil.test/x'), 'https://app.test');\nif (to.origin !== 'https://app.test') throw new Error('redirects to ' + to.origin);\n"
+      }
+    },
+    {
+      "id": "sec-csrf",
+      "title": "Other sites can submit a logged-in form",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "CSRF (?:verification failed|token (?:missing|mismatch|invalid))",
+        "invalid csrf token",
+        "EBADCSRFTOKEN"
+      ],
+      "code": [
+        "csrf_exempt|csrf:\\s*false"
+      ],
+      "cause": "Browsers attach cookies to some cross-site requests, so another page can trigger a state change. If the error is a missing token, the form or script did not send it.",
+      "check": "Send the POST without the token or with a foreign Origin header; it should be refused.",
+      "fix": "Keep the check on: send the framework's token, set cookies SameSite=Lax or Strict, and never change state on GET."
+    },
+    {
+      "id": "sec-redos",
+      "title": "Regex takes exponential time on crafted input",
+      "langs": [
+        "any"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "catastrophic backtracking"
+      ],
+      "code": [
+        "\\([^()]*[+*]\\)[+*]"
+      ],
+      "cause": "Nested repeats such as (a+)+ can match the same text in very many ways, and a failed match tries them all.",
+      "check": "Time the regex on a long run of the repeated character plus one wrong character; each extra character doubles the time.",
+      "fix": "Remove the nested repeat, limit input length, or use a linear-time engine such as RE2.",
+      "demo": {
+        "run": "node",
+        "bad": "const re = /^(a+)+$/;\nconst t = performance.now();\nfor (let n = 18; n < 40; n++) { re.test('a'.repeat(n) + '!'); if (performance.now() - t > 300) throw new Error('catastrophic backtracking at ' + n); }\n",
+        "good": "const re = /^a+$/;\nconst t = performance.now();\nfor (let n = 18; n < 40; n++) { re.test('a'.repeat(n) + '!'); if (performance.now() - t > 300) throw new Error('catastrophic backtracking at ' + n); }\n"
+      }
+    },
+    {
+      "id": "sec-prototype-pollution",
+      "title": "Merging user keys changes every object",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "__proto__",
+        "\\w+\\[\\w+\\]\\s*=\\s*(?:deep)?merge\\(",
+        "for\\s*\\(\\s*(?:const|let)\\s+\\w+\\s+in\\s[^\\n]*\\n?[^\\n]*\\[\\w+\\]\\s*="
+      ],
+      "cause": "A deep merge or set-by-path that accepts __proto__ or constructor writes to Object.prototype, which all objects share.",
+      "check": "Merge JSON.parse('{\"__proto__\":{\"x\":1}}') and read ({}).x; it is 1.",
+      "fix": "Skip __proto__, constructor and prototype keys, or use Map or Object.create(null) for user-named keys.",
+      "demo": {
+        "run": "node",
+        "bad": "const merge = (a, b) => { for (const k in b) { if (typeof b[k] === 'object') merge(a[k] ??= {}, b[k]); else a[k] = b[k]; } };\nmerge({}, JSON.parse('{\"__proto__\":{\"isAdmin\":true}}'));\nif ({}.isAdmin) throw new Error('all objects changed');\n",
+        "good": "const merge = (a, b) => { for (const k in b) { if (k === '__proto__' || k === 'constructor') continue; if (typeof b[k] === 'object') merge(a[k] ??= {}, b[k]); else a[k] = b[k]; } };\nmerge({}, JSON.parse('{\"__proto__\":{\"isAdmin\":true}}'));\nif ({}.isAdmin) throw new Error('all objects changed');\n"
+      }
+    },
+    {
+      "id": "sec-timing-compare",
+      "title": "Secrets compared with an ordinary equals",
+      "langs": [
+        "any"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH",
+        "Input buffers must have the same byte length"
+      ],
+      "code": [
+        "(?:signature|hmac|digest|token|secret)\\w*\\s*[!=]==?\\s*\\w+"
+      ],
+      "cause": "== can stop at the first different byte, so response time leaks how much matched. timingSafeEqual itself throws when lengths differ.",
+      "check": "Look for == or === on a signature or token; for the length error, log both byte lengths.",
+      "fix": "Use hmac.compare_digest in Python; in Node, check that lengths match and then call timingSafeEqual.",
+      "demo": {
+        "run": "node",
+        "bad": "import { timingSafeEqual } from 'node:crypto';\nconst same = (a, b) => timingSafeEqual(Buffer.from(a), Buffer.from(b));\nconsole.log(same('abc', 'abcd'));\n",
+        "good": "import { timingSafeEqual } from 'node:crypto';\nconst same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };\nconsole.log(same('abc', 'abcd'));\n"
+      }
+    }
+  ]
+}

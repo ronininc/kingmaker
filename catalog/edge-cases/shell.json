@@ -1,0 +1,451 @@
+{
+  "topic": "shell",
+  "entries": [
+    {
+      "id": "sh-unquoted-variable",
+      "title": "Unquoted variable splits on spaces",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "too many arguments",
+        "binary operator expected",
+        "No such file or directory"
+      ],
+      "code": [
+        "(?:\\s|=)\\$\\w+(?:\\s|$)"
+      ],
+      "cause": "Without quotes the shell splits the value at spaces and expands wildcards, so one path becomes several arguments.",
+      "check": "Print it with printf '<%s>\\n' $var; more than one line appears.",
+      "fix": "Quote every expansion: \"$var\" and \"$@\".",
+      "demo": {
+        "run": "bash",
+        "bad": "set -e\nf=\"my file.txt\"\necho hi > \"$f\"\ncat $f\n",
+        "good": "set -e\nf=\"my file.txt\"\necho hi > \"$f\"\ncat \"$f\"\n"
+      }
+    },
+    {
+      "id": "sh-command-not-found",
+      "title": "Command not found",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "command not found",
+        ": not found(?:\\n|$)",
+        "exit(?:ed with)? (?:code|status) 127"
+      ],
+      "cause": "The program is not installed, is not on PATH in this non-interactive shell, or the name is misspelled. x = 1 with spaces also gives this.",
+      "check": "Run command -v NAME and echo \"$PATH\" in the same context as the failure.",
+      "fix": "Install it, set PATH or use a full path in the script, or remove the spaces around = in an assignment.",
+      "demo": {
+        "run": "bash",
+        "bad": "set -e\ncount = 5\necho \"$count\"\n",
+        "good": "set -e\ncount=5\necho \"$count\"\n"
+      }
+    },
+    {
+      "id": "sh-permission-denied",
+      "title": "Script is not executable",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "Permission denied",
+        "\\bEACCES\\b",
+        "exit(?:ed with)? (?:code|status) 126"
+      ],
+      "cause": "The file has no execute bit, or the user has no right to the path.",
+      "check": "Run ls -l on the path in the message and look for x in the mode.",
+      "fix": "Run chmod +x file (and commit the mode), or start it with bash file. Do not reach for sudo or 777.",
+      "demo": {
+        "run": "bash",
+        "bad": "printf '#!/bin/sh\\necho hi\\n' > run.sh\n./run.sh\n",
+        "good": "printf '#!/bin/sh\\necho hi\\n' > run.sh\nchmod +x run.sh\n./run.sh\n"
+      }
+    },
+    {
+      "id": "sh-no-errexit",
+      "title": "Script continues after a failed command",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "(?:^|\\n)\\s*cd\\s+[^\\n&|]+(?:\\n|$)"
+      ],
+      "cause": "By default the shell runs the next line even when the last one failed, so a failed cd leaves later commands in the wrong place.",
+      "check": "Run with bash -x and look for a failing command followed by more commands.",
+      "fix": "Start scripts with set -euo pipefail, and write cd dir || exit 1 for critical steps.",
+      "demo": {
+        "run": "bash",
+        "bad": "cd missing-dir 2>/dev/null\ntouch out.txt\ntest ! -e out.txt || { echo \"wrote into the wrong directory\"; exit 1; }\n",
+        "good": "if cd missing-dir 2>/dev/null; then touch out.txt; fi\ntest ! -e out.txt || { echo \"wrote into the wrong directory\"; exit 1; }\n"
+      }
+    },
+    {
+      "id": "sh-crlf-line-endings",
+      "title": "Script saved with Windows line endings",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\$'\\\\r': command not found",
+        "\\r: command not found",
+        "\\^M: (?:bad interpreter|no such file)",
+        "bad interpreter: No such file or directory",
+        "env: '?\\w+\\\\r",
+        "\\\\r': (?:command not found|No such file)",
+        "syntax error near unexpected token `\\$'\\{?\\\\r"
+      ],
+      "cause": "Each line ends with a carriage return, which becomes part of the command name or the interpreter path.",
+      "check": "Run head -1 file | od -c and look for \\r before \\n.",
+      "fix": "Convert with tr -d '\\r' < in > out, and set *.sh text eol=lf in .gitattributes.",
+      "demo": {
+        "run": "bash",
+        "bad": "printf 'true\\r\\nexit 0\\n' > s.sh\nbash -e s.sh\n",
+        "good": "printf 'true\\r\\nexit 0\\n' > crlf.sh\ntr -d '\\r' < crlf.sh > s.sh\nbash -e s.sh\n"
+      }
+    },
+    {
+      "id": "sh-single-quotes-no-expand",
+      "title": "Single quotes stop variable expansion",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "\\$\\{?\\w+\\}?'?: (?:No such file|not found)"
+      ],
+      "code": [
+        "'[^'\\n$]*\\$\\{?[A-Za-z_][^'\\n]*'"
+      ],
+      "cause": "Inside single quotes $ is an ordinary character, so the variable name is used as text.",
+      "check": "Echo the argument; the literal $NAME appears.",
+      "fix": "Use double quotes, or close and reopen the quotes around the variable.",
+      "demo": {
+        "run": "bash",
+        "bad": "f=a.txt\necho hi > a.txt\ncat '$f'\n",
+        "good": "f=a.txt\necho hi > a.txt\ncat \"$f\"\n"
+      }
+    },
+    {
+      "id": "sh-unbound-variable",
+      "title": "Unset variable under set -u",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "unbound variable",
+        "parameter not set"
+      ],
+      "cause": "set -u stops on any variable that was never set: a missing argument or environment value, or a typo. On bash 3.2 an empty array also triggers it.",
+      "check": "Print ${NAME-unset} just before the line.",
+      "fix": "Give a default \"${NAME:-}\", demand it with \"${NAME:?set NAME}\", or fix the spelling.",
+      "demo": {
+        "run": "bash",
+        "bad": "set -u\necho \"mode: $APP_MODE_DEMO\"\n",
+        "good": "set -u\necho \"mode: ${APP_MODE_DEMO:-dev}\"\n"
+      }
+    },
+    {
+      "id": "sh-pipe-hides-failure",
+      "title": "Pipeline reports only the last command's status",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\|\\s*(?:tee|grep|tail|head|sort|cat|sed|awk)\\b"
+      ],
+      "cause": "A pipeline's exit status is that of its last command, so test | tee log succeeds even when the test fails.",
+      "check": "Print \"${PIPESTATUS[@]}\" right after the pipeline; an earlier entry is not 0.",
+      "fix": "Use set -o pipefail.",
+      "demo": {
+        "run": "bash",
+        "bad": "if false | cat; then echo \"failure was hidden\"; exit 1; fi\n",
+        "good": "set -o pipefail\nif false | cat; then echo \"failure was hidden\"; exit 1; fi\n"
+      }
+    },
+    {
+      "id": "sh-subshell-variable-lost",
+      "title": "Variable set in a piped loop is lost",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\|\\s*while\\s+(?:IFS=\\S*\\s+)?read"
+      ],
+      "cause": "Each part of a pipeline runs in its own subshell, so changes made inside | while read are lost at the end.",
+      "check": "Echo the variable inside and after the loop; it goes back to its old value.",
+      "fix": "Feed the loop by redirection: while read -r x; do ...; done < file, or < <(command) in bash.",
+      "demo": {
+        "run": "bash",
+        "bad": "n=0\nprintf 'a\\nb\\n' | while read -r x; do n=$((n+1)); done\n[ \"$n\" -eq 2 ] || { echo \"n is $n\"; exit 1; }\n",
+        "good": "n=0\nwhile read -r x; do n=$((n+1)); done < <(printf 'a\\nb\\n')\n[ \"$n\" -eq 2 ] || { echo \"n is $n\"; exit 1; }\n"
+      }
+    },
+    {
+      "id": "sh-test-missing-spaces",
+      "title": "Missing spaces inside [ ]",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "\\[\\S+: command not found",
+        "missing `?\\]'?",
+        "unary operator expected"
+      ],
+      "code": [
+        "\\[[^\\s\\[\\]:!]+\\s*="
+      ],
+      "cause": "[ is a command, so it needs spaces around every argument. An empty unquoted variable also removes an argument.",
+      "check": "Look for [$x or x\"] on the failing line, or an unquoted variable that is empty.",
+      "fix": "Write [ \"$x\" = \"y\" ] with spaces and quotes.",
+      "demo": {
+        "run": "bash",
+        "bad": "x=1\nif [\"$x\" = 1 ]; then echo yes; else exit 1; fi\n",
+        "good": "x=1\nif [ \"$x\" = 1 ]; then echo yes; else exit 1; fi\n"
+      }
+    },
+    {
+      "id": "sh-missing-fi-done",
+      "title": "Unclosed if, loop or quote",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "syntax error: unexpected end of file",
+        "unexpected EOF while looking for matching",
+        "syntax error near unexpected token"
+      ],
+      "cause": "A quote, fi, done, esac or here-document end marker is missing, or the end marker is indented.",
+      "check": "Run bash -n file; then check each if, for and quote above the reported line.",
+      "fix": "Add the missing closing word or quote; put the here-document marker alone at the start of its line.",
+      "demo": {
+        "run": "bash",
+        "bad": "cat > s.sh <<'END'\nif true; then\n  echo hi\nEND\nbash s.sh\n",
+        "good": "cat > s.sh <<'END'\nif true; then\n  echo hi\nfi\nEND\nbash s.sh\n"
+      }
+    },
+    {
+      "id": "sh-gnu-bsd-flags",
+      "title": "GNU option used with macOS (BSD) tools",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "(?:illegal|invalid) option --",
+        "unrecognized option",
+        "invalid command code",
+        "extra characters at the end of"
+      ],
+      "code": [
+        "\\bsed\\s+-i\\s+(?!['\"]{2})",
+        "\\b(?:readlink\\s+-f|date\\s+-d|grep\\s+-\\w*P|xargs\\s+-d|stat\\s+-c)"
+      ],
+      "cause": "macOS ships BSD sed, date, stat and grep, whose flags differ from the GNU ones; sed -i needs a suffix argument there.",
+      "check": "Run sed --version; the BSD version fails, the GNU version prints its version.",
+      "fix": "Use portable forms: sed -i.bak ... && rm file.bak, or do date and path work in python3 or node."
+    },
+    {
+      "id": "sh-ssh-reads-stdin",
+      "title": "Loop stops after the first item",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "while\\s+(?:IFS=\\S*\\s+)?read[\\s\\S]{0,200}\\b(?:ssh|ffmpeg|docker\\s+(?:run|exec)\\s+-\\w*i)"
+      ],
+      "cause": "A command inside while read (ssh, ffmpeg, cat) also reads standard input and swallows the remaining lines.",
+      "check": "Count the loop passes; there is one although the input has more lines.",
+      "fix": "Give the inner command its own input with < /dev/null (or ssh -n), or read the list on another descriptor.",
+      "demo": {
+        "run": "bash",
+        "bad": "printf 'a\\nb\\n' > list; n=0\nwhile read -r x; do n=$((n+1)); cat > /dev/null; done < list\n[ \"$n\" -eq 2 ] || { echo \"loop ran $n time\"; exit 1; }\n",
+        "good": "printf 'a\\nb\\n' > list; n=0\nwhile read -r x; do n=$((n+1)); cat < /dev/null > /dev/null; done < list\n[ \"$n\" -eq 2 ] || { echo \"loop ran $n time\"; exit 1; }\n"
+      }
+    },
+    {
+      "id": "sh-glob-no-match",
+      "title": "Wildcard with no match stays literal",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "\\*[\\w.-]*'?: No such file or directory",
+        "no matches found:"
+      ],
+      "code": [
+        "for\\s+\\w+\\s+in\\s+[^\\n;]*\\*"
+      ],
+      "cause": "In bash a pattern that matches nothing is passed on unchanged as text such as *.log; zsh stops with an error instead.",
+      "check": "Echo the pattern in that directory; the asterisk is printed.",
+      "fix": "Test [ -e \"$f\" ] || continue inside the loop, or use shopt -s nullglob in bash.",
+      "demo": {
+        "run": "bash",
+        "bad": "set -e\nfor f in *.log; do cat \"$f\"; done\n",
+        "good": "set -e\nfor f in *.log; do [ -e \"$f\" ] || continue; cat \"$f\"; done\n"
+      }
+    },
+    {
+      "id": "sh-local-masks-status",
+      "title": "local or export hides a failed command",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\b(?:local|export|declare|readonly)\\s+\\w+=\"?\\$\\("
+      ],
+      "cause": "local x=$(cmd) returns the status of local, which is 0, so set -e and || never see that cmd failed.",
+      "check": "Print $? right after the line; it is 0 even when the command fails alone.",
+      "fix": "Declare first (local x), then assign on a separate line (x=$(cmd)).",
+      "demo": {
+        "run": "bash",
+        "bad": "f() { local v=$(false) || return 1; echo \"failure was masked\"; }\nif f; then exit 1; fi\n",
+        "good": "f() { local v; v=$(false) || return 1; echo \"failure was masked\"; }\nif f; then exit 1; fi\n"
+      }
+    },
+    {
+      "id": "sh-redirect-order",
+      "title": "2>&1 placed before the file redirect",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "2>&1\\s*>"
+      ],
+      "cause": "Redirections apply from left to right, so 2>&1 > file sends errors to the old output, not to the file.",
+      "check": "See whether error text is still on the terminal and missing from the file.",
+      "fix": "Put the file first: > file 2>&1.",
+      "demo": {
+        "run": "bash",
+        "bad": "{ echo oops >&2; } 2>&1 > log.txt\ngrep -q oops log.txt || { echo \"stderr is not in the log\"; exit 1; }\n",
+        "good": "{ echo oops >&2; } > log.txt 2>&1\ngrep -q oops log.txt || { echo \"stderr is not in the log\"; exit 1; }\n"
+      }
+    },
+    {
+      "id": "sh-read-write-same-file",
+      "title": "Reading and writing the same file",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\b(?:sort|sed|grep|awk|tr|jq|cut|uniq)\\b[^|\\n]*\\s([\\w./-]+)\\s*>\\s*\\1(?:\\s|$)"
+      ],
+      "cause": "The shell empties the output file before the command starts, so the command reads an empty file.",
+      "check": "Look at the file size after the command; it is 0.",
+      "fix": "Write to a temporary file and mv it over the original.",
+      "demo": {
+        "run": "bash",
+        "bad": "printf 'b\\na\\n' > f.txt\nsort f.txt | cat > /dev/null\ngrep a f.txt > f.txt\n[ -s f.txt ] || { echo \"file is empty\"; exit 1; }\n",
+        "good": "printf 'b\\na\\n' > f.txt\nsort f.txt | cat > /dev/null\ngrep a f.txt > t.txt && mv t.txt f.txt\n[ -s f.txt ] || { echo \"file is empty\"; exit 1; }\n"
+      }
+    },
+    {
+      "id": "sh-leading-zero-octal",
+      "title": "Number with a leading zero read as octal",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "rare",
+      "level": "intermediate",
+      "signals": [
+        "value too great for base"
+      ],
+      "code": [
+        "\\$\\(\\(\\s*\\$?\\w*(?:month|day|hour|min|num)\\w*"
+      ],
+      "cause": "In arithmetic, a leading 0 means octal, so 08 and 09 from dates are invalid and 010 is 8.",
+      "check": "Echo the value; it starts with 0.",
+      "fix": "Force base ten: $((10#$n)).",
+      "demo": {
+        "run": "bash",
+        "bad": "m=08\necho $((m + 1)) || exit 1\n",
+        "good": "m=08\necho $((10#$m + 1)) || exit 1\n"
+      }
+    },
+    {
+      "id": "sh-increment-exits-under-set-e",
+      "title": "((i++)) or let i++ stops a script under set -e",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "(?:^|\\n)\\s*\\(\\(\\s*\\w+\\+\\+\\s*\\)\\)",
+        "\\blet\\s+['\"]?\\w+\\+\\+"
+      ],
+      "cause": "let and ((expr)) return status 1 when the result is 0, and i++ gives the old value 0 on the first pass, so set -e ends the script. bash 3.2 exits only for let.",
+      "check": "Set the counter to start at 1; the script no longer stops there.",
+      "fix": "Use i=$((i+1)), whose status is always 0.",
+      "demo": {
+        "run": "bash",
+        "bad": "set -e\ni=0\nlet i++\necho \"$i\"\n",
+        "good": "set -e\ni=0\ni=$((i+1))\necho \"$i\"\n"
+      }
+    },
+    {
+      "id": "sh-errexit-off-in-condition",
+      "title": "set -e is ignored inside a function used in if",
+      "langs": [
+        "sh"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\bif\\s+!?\\s*\\w+\\s*;\\s*then",
+        "\\w+\\s*&&\\s*\\w+"
+      ],
+      "cause": "set -e is switched off for everything run as part of an if, && or || test, so a failure in the middle of the function is skipped.",
+      "check": "Call the function on its own line and in an if; only the plain call stops at the failure.",
+      "fix": "Return explicitly after each critical step (cmd || return 1), or run the function as its own script.",
+      "demo": {
+        "run": "bash",
+        "bad": "set -e\nbuild() { false; echo \"kept going\"; }\nif build; then echo \"reported success\"; exit 1; fi\n",
+        "good": "set -e\nbuild() { false || return 1; echo \"kept going\"; }\nif build; then echo \"reported success\"; exit 1; fi\n"
+      }
+    }
+  ]
+}

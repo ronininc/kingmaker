@@ -1,0 +1,260 @@
+{
+  "topic": "concurrency",
+  "entries": [
+    {
+      "id": "conc-check-then-act-await",
+      "title": "State changes between a check and its use",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "if\\s*\\([^)]*\\)\\s*\\{?[^}]{0,120}await\\b"
+      ],
+      "cause": "Another task runs during the await, so a condition checked before it (balance, \"not taken yet\") may no longer hold.",
+      "check": "Start the function twice with Promise.all; both pass the check.",
+      "fix": "Make check and change one step: reserve before awaiting, use a lock, or use one conditional database statement.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nlet stock = 1;\nconst buy = async () => { if (stock > 0) { await null; stock--; } };\nawait Promise.all([buy(), buy()]);\nassert.strictEqual(stock, 0);\n",
+        "good": "import assert from 'node:assert';\nlet stock = 1;\nconst buy = async () => { if (stock > 0) { stock--; await null; } };\nawait Promise.all([buy(), buy()]);\nassert.strictEqual(stock, 0);\n"
+      }
+    },
+    {
+      "id": "conc-lost-increment",
+      "title": "Shared counter loses updates",
+      "langs": [
+        "js",
+        "ts",
+        "py",
+        "go",
+        "java",
+        "c",
+        "cpp"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\w+\\s*=\\s*(?:await\\s+)?\\w+[^;\\n]*;?\\s*(?:\\n\\s*)?await"
+      ],
+      "cause": "Read, change and write are separate steps; two workers read the same value and one write is lost.",
+      "check": "Run many workers and compare the total with the expected count; it is lower and varies.",
+      "fix": "Hold a lock around the whole read-change-write, or use an atomic increment.",
+      "demo": {
+        "run": "python3",
+        "bad": "import threading\nn = 0; gate = threading.Barrier(2)\ndef add():\n    global n\n    seen = n; gate.wait(); n = seen + 1\nts = [threading.Thread(target=add) for _ in range(2)]\n[t.start() for t in ts]; [t.join() for t in ts]\nassert n == 2, n\n",
+        "good": "import threading\nn = 0; lock = threading.Lock()\ndef add():\n    global n\n    with lock: seen = n; n = seen + 1\nts = [threading.Thread(target=add) for _ in range(2)]\n[t.start() for t in ts]; [t.join() for t in ts]\nassert n == 2, n\n"
+      }
+    },
+    {
+      "id": "conc-duplicate-processing",
+      "title": "Retry runs the same operation twice",
+      "langs": [
+        "js",
+        "ts",
+        "py",
+        "sql"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\b(?:retry|attempt|redeliver)\\w*",
+        "\\b(?:charge|sendEmail|createOrder|send_email)\\w*\\("
+      ],
+      "cause": "A timeout does not show whether the first try worked; a retry, double click or repeated queue message then does the work again.",
+      "check": "Search the logs for two runs with the same business id.",
+      "fix": "Send an idempotency key, store it with a unique constraint, and return the saved result for repeats.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nlet charged = 0;\nconst charge = (key) => { charged += 10; };\ncharge('order-1'); charge('order-1'); // retry after a timeout\nassert.strictEqual(charged, 10);\n",
+        "good": "import assert from 'node:assert';\nlet charged = 0; const done = new Set();\nconst charge = (key) => { if (done.has(key)) return; done.add(key); charged += 10; };\ncharge('order-1'); charge('order-1'); // retry after a timeout\nassert.strictEqual(charged, 10);\n"
+      }
+    },
+    {
+      "id": "conc-unbounded-parallelism",
+      "title": "Too much work started at once",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\bEMFILE\\b|too many open files",
+        "too many (?:clients|connections)",
+        "can't start new thread",
+        "heap out of memory"
+      ],
+      "code": [
+        "Promise\\.all\\(\\s*\\w+\\.map\\(",
+        "asyncio\\.gather\\(\\s*\\*"
+      ],
+      "cause": "Promise.all or gather over a long list starts every request together and exhausts sockets, files, memory or the remote limit.",
+      "check": "Count the operations in flight; the number equals the length of the list.",
+      "fix": "Use a fixed number of workers that take from a shared queue, or a semaphore.",
+      "demo": {
+        "run": "node",
+        "bad": "let open = 0;\nconst job = async () => { if (++open > 5) throw new Error('EMFILE: too many open files'); await null; open--; };\nawait Promise.all(Array.from({ length: 20 }, job));\n",
+        "good": "let open = 0;\nconst job = async () => { if (++open > 5) throw new Error('EMFILE: too many open files'); await null; open--; };\nconst queue = Array.from({ length: 20 });\nawait Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) { queue.pop(); await job(); } }));\n"
+      }
+    },
+    {
+      "id": "conc-out-of-order-results",
+      "title": "Older reply overwrites a newer one",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.then\\(\\s*set[A-Z]\\w*\\s*\\)",
+        "await\\s+fetch[\\s\\S]{0,120}\\bset[A-Z]\\w*\\("
+      ],
+      "cause": "Two requests overlap and the first one finishes last, so its old result replaces the new one.",
+      "check": "Delay the first request; the wrong result stays on screen.",
+      "fix": "Cancel the earlier request with AbortController, or keep a request number and ignore replies that are not the latest.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nlet shown; const wait = (ms, v) => new Promise((r) => setTimeout(r, ms, v));\nconst search = async (q, ms) => { const v = await wait(ms, q); shown = v; };\nawait Promise.all([search('ca', 60), search('cat', 5)]);\nassert.strictEqual(shown, 'cat');\n",
+        "good": "import assert from 'node:assert';\nlet shown, latest = 0; const wait = (ms, v) => new Promise((r) => setTimeout(r, ms, v));\nconst search = async (q, ms) => { const id = ++latest; const v = await wait(ms, q); if (id === latest) shown = v; };\nawait Promise.all([search('ca', 60), search('cat', 5)]);\nassert.strictEqual(shown, 'cat');\n"
+      }
+    },
+    {
+      "id": "conc-sleep-based-test",
+      "title": "Test waits a fixed time instead of an event",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "(?:setTimeout\\(\\s*(?:r|res|resolve)\\s*,\\s*\\d+|time\\.sleep\\(\\s*[\\d.]+|waitForTimeout\\()"
+      ],
+      "cause": "A fixed sleep is sometimes shorter than the work on a slow or busy machine, so the test passes only at times.",
+      "check": "Run the test 50 times, or on a loaded machine; failures come and go.",
+      "fix": "Wait for the event itself, or poll for the condition with a generous upper limit.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert'; import { setTimeout as sleep } from 'node:timers/promises';\nlet ready = false; const work = sleep(150).then(() => { ready = true; });\nawait sleep(20);\nassert.ok(ready);\n",
+        "good": "import assert from 'node:assert'; import { setTimeout as sleep } from 'node:timers/promises';\nlet ready = false; const work = sleep(150).then(() => { ready = true; });\nawait work;\nassert.ok(ready);\n"
+      }
+    },
+    {
+      "id": "conc-deadlock-lock-order",
+      "title": "Deadlock from locks taken in different order",
+      "langs": [
+        "py",
+        "go",
+        "rust",
+        "java",
+        "c",
+        "cpp"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "all goroutines are asleep - deadlock",
+        "Found one Java-level deadlock",
+        "deadlock (?:detected|timeout)"
+      ],
+      "cause": "One thread holds lock A and waits for B while another holds B and waits for A, so neither moves.",
+      "check": "Dump all thread stacks while it hangs; two threads wait on each other's lock.",
+      "fix": "Take locks in one fixed order everywhere, hold them briefly, or use one lock.",
+      "demo": {
+        "run": "python3",
+        "bad": "import threading\na, b, gate = threading.Lock(), threading.Lock(), threading.Barrier(2)\ndef run(x, y):\n    with x:\n        gate.wait()\n        if y.acquire(timeout=0.5): y.release()\n        else: stuck.append(1)\nstuck = []; ts = [threading.Thread(target=run, args=p) for p in ((a, b), (b, a))]\n[t.start() for t in ts]; [t.join() for t in ts]\nassert not stuck, \"deadlock detected\"\n",
+        "good": "import threading\na, b = threading.Lock(), threading.Lock()\ndef run(x, y):\n    with x:\n        if y.acquire(timeout=0.5): y.release()\n        else: stuck.append(1)\nstuck = []; ts = [threading.Thread(target=run, args=p) for p in ((a, b), (a, b))]\n[t.start() for t in ts]; [t.join() for t in ts]\nassert not stuck, \"deadlock detected\"\n"
+      }
+    },
+    {
+      "id": "conc-toctou-file",
+      "title": "File changes between the check and the open",
+      "langs": [
+        "js",
+        "ts",
+        "py",
+        "sh",
+        "c"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "\\bEEXIST\\b",
+        "FileExistsError"
+      ],
+      "code": [
+        "(?:os\\.path\\.exists|existsSync|access)\\([^)]*\\)[\\s\\S]{0,160}(?:open|writeFile|mkdir|unlink)"
+      ],
+      "cause": "Another process creates, deletes or replaces the file after exists() and before the operation.",
+      "check": "Look for an exists or access test followed by open, mkdir or delete on the same path.",
+      "fix": "Do the operation directly and handle the error; create with an exclusive flag (open mode \"x\", flag \"wx\").",
+      "demo": {
+        "run": "python3",
+        "bad": "import os\ndef ensure(path, between=lambda: None):\n    if not os.path.exists(path):\n        between()\n        os.mkdir(path)\nensure(\"out\", between=lambda: ensure(\"out\"))  # a second worker runs in the gap\n",
+        "good": "import os\ndef ensure(path, between=lambda: None):\n    between()\n    os.makedirs(path, exist_ok=True)\nensure(\"out\", between=lambda: ensure(\"out\"))  # a second worker runs in the gap\n"
+      }
+    },
+    {
+      "id": "conc-self-deadlock",
+      "title": "Task waits for a lock or worker it already holds",
+      "langs": [
+        "py",
+        "js",
+        "go",
+        "java",
+        "c",
+        "cpp"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "threading\\.Lock\\(\\)",
+        "\\.submit\\([^)]*\\)\\.result\\("
+      ],
+      "cause": "A non-reentrant lock is taken again by its own holder, or a pool worker waits for a job that needs that same full pool.",
+      "check": "Dump the stacks; one thread waits on a lock acquired further up in the same stack.",
+      "fix": "Split out an inner function that assumes the lock is held, or use a reentrant lock (RLock).",
+      "demo": {
+        "run": "python3",
+        "bad": "import threading\nlock = threading.Lock()\ndef size():\n    if not lock.acquire(timeout=0.3): raise SystemExit(\"blocked by own lock\")\n    lock.release(); return 0\ndef add():\n    with lock: return size()\nadd()\n",
+        "good": "import threading\nlock = threading.RLock()\ndef size():\n    if not lock.acquire(timeout=0.3): raise SystemExit(\"blocked by own lock\")\n    lock.release(); return 0\ndef add():\n    with lock: return size()\nadd()\n"
+      }
+    },
+    {
+      "id": "conc-cache-stampede",
+      "title": "Many callers rebuild the same cache entry at once",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "cache\\.(?:get|has)\\([^)]*\\)[\\s\\S]{0,160}await[\\s\\S]{0,120}cache\\.set\\("
+      ],
+      "cause": "When an entry is missing, every waiting caller misses it and starts the same slow load.",
+      "check": "Count the loads for one key under parallel calls; it is more than one.",
+      "fix": "Store the promise itself in the cache so callers share one load, and remove it if it fails.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst cache = new Map(); let loads = 0;\nconst load = async () => { loads++; return 1; };\nconst get = async (k) => { if (!cache.has(k)) cache.set(k, await load()); return cache.get(k); };\nawait Promise.all([get('a'), get('a')]);\nassert.strictEqual(loads, 1);\n",
+        "good": "import assert from 'node:assert';\nconst cache = new Map(); let loads = 0;\nconst load = async () => { loads++; return 1; };\nconst get = async (k) => { if (!cache.has(k)) cache.set(k, load()); return cache.get(k); };\nawait Promise.all([get('a'), get('a')]);\nassert.strictEqual(loads, 1);\n"
+      }
+    }
+  ]
+}

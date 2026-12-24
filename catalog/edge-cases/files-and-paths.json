@@ -1,0 +1,256 @@
+{
+  "topic": "files-and-paths",
+  "entries": [
+    {
+      "id": "file-not-found-cwd",
+      "title": "Relative path depends on where the program starts",
+      "langs": [
+        "any"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "\\bENOENT\\b",
+        "FileNotFoundError",
+        "no such file or directory"
+      ],
+      "code": [
+        "(?:open|readFile(?:Sync)?)\\(\\s*['\"](?!/)"
+      ],
+      "cause": "A relative path is resolved against the current directory, not against the file that contains the code.",
+      "check": "Print the current directory and the absolute path the program tries to open.",
+      "fix": "Build the path from the module's own location (Path(__file__).parent, import.meta.url) or take it as an argument.",
+      "demo": {
+        "run": "python3",
+        "bad": "import os\nos.makedirs(\"app\"); open(\"app/conf.txt\", \"w\").write(\"ok\")\nprint(open(\"conf.txt\").read())\n",
+        "good": "import os\nos.makedirs(\"app\"); open(\"app/conf.txt\", \"w\").write(\"ok\")\nbase = os.path.join(os.getcwd(), \"app\")  # normally dirname(__file__)\nprint(open(os.path.join(base, \"conf.txt\")).read())\n"
+      }
+    },
+    {
+      "id": "file-parent-dir-missing",
+      "title": "Parent directory does not exist",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "ENOENT: no such file or directory, open",
+        "FileNotFoundError",
+        "can't create \\S+: (?:No such file|nonexistent)"
+      ],
+      "cause": "Opening a file for writing creates the file but not its missing directories.",
+      "check": "List the parent directory of the path in the message.",
+      "fix": "Create it first: mkdirSync(dir, { recursive: true }), os.makedirs(dir, exist_ok=True) or mkdir -p.",
+      "demo": {
+        "run": "node",
+        "bad": "import fs from 'node:fs';\nfs.writeFileSync('out/a/log.txt', 'x');\n",
+        "good": "import fs from 'node:fs';\nfs.mkdirSync('out/a', { recursive: true });\nfs.writeFileSync('out/a/log.txt', 'x');\n"
+      }
+    },
+    {
+      "id": "file-already-exists",
+      "title": "Directory or file already exists",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "\\bEEXIST\\b",
+        "FileExistsError",
+        "File exists"
+      ],
+      "code": [
+        "mkdir(?:Sync)?\\(\\s*[^,)]+\\)"
+      ],
+      "cause": "The path was left by an earlier run, or two runs share the same name.",
+      "check": "List the path before the program runs.",
+      "fix": "Allow it (recursive: true, exist_ok=True, mkdir -p), or use a new temporary directory for each run.",
+      "demo": {
+        "run": "node",
+        "bad": "import fs from 'node:fs';\nfor (let run = 0; run < 2; run++) fs.mkdirSync('build');\n",
+        "good": "import fs from 'node:fs';\nfor (let run = 0; run < 2; run++) fs.mkdirSync('build', { recursive: true });\n"
+      }
+    },
+    {
+      "id": "file-is-a-directory",
+      "title": "Directory used where a file is needed, or the reverse",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "\\bEISDIR\\b|\\bENOTDIR\\b",
+        "IsADirectoryError|NotADirectoryError",
+        "Is a directory|Not a directory"
+      ],
+      "cause": "The path points to a folder (often an empty file name joined to a base path), or a path part is a file.",
+      "check": "Run ls -ld on the path in the message.",
+      "fix": "Add the file name, or skip non-files when walking a directory.",
+      "demo": {
+        "run": "node",
+        "bad": "import fs from 'node:fs';\nfs.mkdirSync('d');\nfor (const f of fs.readdirSync('.')) fs.readFileSync(f);\n",
+        "good": "import fs from 'node:fs';\nfs.mkdirSync('d');\nfor (const f of fs.readdirSync('.', { withFileTypes: true })) if (f.isFile()) fs.readFileSync(f.name);\n"
+      }
+    },
+    {
+      "id": "file-not-flushed",
+      "title": "File read before the write is finished",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "Unexpected end of (?:JSON input|file)",
+        "Expecting value: line 1 column 1"
+      ],
+      "code": [
+        "createWriteStream\\(",
+        "\\w+\\s*=\\s*open\\([^)]*['\"][wa]"
+      ],
+      "cause": "Data sits in a buffer until the file is closed or flushed, so a reader sees an empty or partial file.",
+      "check": "Print the file size at the moment of reading; it is smaller than expected.",
+      "fix": "Close the file first (with open(...) in Python), or await the finish event or pipeline in Node.",
+      "demo": {
+        "run": "python3",
+        "bad": "import json\nf = open(\"o.json\", \"w\")\nf.write('{\"n\": 1}')\nprint(json.loads(open(\"o.json\").read()))\n",
+        "good": "import json\nwith open(\"o.json\", \"w\") as f:\n    f.write('{\"n\": 1}')\nprint(json.loads(open(\"o.json\").read()))\n"
+      }
+    },
+    {
+      "id": "file-write-mode-truncates",
+      "title": "Mode w erases the existing content",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "open\\([^)]*,\\s*(?:mode\\s*=\\s*)?['\"]w",
+        ">\\s*\\S+\\.(?:log|txt|csv)"
+      ],
+      "cause": "Opening with mode \"w\" (or using > in the shell) empties the file at once, even before anything is written.",
+      "check": "Compare the file before and after; only the last write remains.",
+      "fix": "Use \"a\" (or >>) to add to a file.",
+      "demo": {
+        "run": "python3",
+        "bad": "for line in (\"one\\n\", \"two\\n\"):\n    with open(\"log.txt\", \"w\") as f: f.write(line)\ngot = open(\"log.txt\").read()\nassert got == \"one\\ntwo\\n\", repr(got)\n",
+        "good": "for line in (\"one\\n\", \"two\\n\"):\n    with open(\"log.txt\", \"a\") as f: f.write(line)\ngot = open(\"log.txt\").read()\nassert got == \"one\\ntwo\\n\", repr(got)\n"
+      }
+    },
+    {
+      "id": "file-case-sensitivity",
+      "title": "File name differs only in letter case",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Cannot find module '\\./",
+        "differs from already included file name[^\\n]*only in casing",
+        "TS(?:1149|1261)\\b",
+        "\\bENOENT\\b"
+      ],
+      "cause": "macOS and Windows usually ignore case in file names and Linux does not, so an import works locally and fails on CI.",
+      "check": "Compare the import text with the name shown by git ls-files, letter by letter.",
+      "fix": "Match the case exactly; rename with git mv in two steps when only the case changes."
+    },
+    {
+      "id": "file-non-atomic-write",
+      "title": "Crash or reader during a write leaves a partial file",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "Unexpected end of JSON input",
+        "Unterminated string (?:in JSON|starting at)"
+      ],
+      "code": [
+        "writeFile(?:Sync)?\\(\\s*\\w*(?:state|config|settings|path)"
+      ],
+      "cause": "Writing in place empties the file and then fills it, so a crash or another reader sees half of it.",
+      "check": "Look at the damaged file; it stops in the middle or is empty.",
+      "fix": "Write to a temporary file in the same directory, then rename it over the target.",
+      "demo": {
+        "run": "node",
+        "bad": "import fs from 'node:fs';\nfs.writeFileSync('s.json', '{\"n\":1}');\nconst save = (crash) => { const f = fs.openSync('s.json', 'w'); fs.writeSync(f, '{\"n\":'); if (crash) return; fs.writeSync(f, '2}'); };\nsave(true);\nconsole.log(JSON.parse(fs.readFileSync('s.json', 'utf8')));\n",
+        "good": "import fs from 'node:fs';\nfs.writeFileSync('s.json', '{\"n\":1}');\nconst save = (crash) => { const f = fs.openSync('s.tmp', 'w'); fs.writeSync(f, '{\"n\":'); if (crash) return; fs.writeSync(f, '2}'); fs.renameSync('s.tmp', 's.json'); };\nsave(true);\nconsole.log(JSON.parse(fs.readFileSync('s.json', 'utf8')));\n"
+      }
+    },
+    {
+      "id": "file-tilde-not-expanded",
+      "title": "~ is not expanded by programs",
+      "langs": [
+        "any"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "no such file or directory[^\\n]*['\" ]~/"
+      ],
+      "code": [
+        "['\"]~/"
+      ],
+      "cause": "Only the shell turns ~ into the home directory; in quotes or inside a program it is an ordinary character.",
+      "check": "See whether the path in the error begins with ~.",
+      "fix": "Use os.path.expanduser(p), path.join(os.homedir(), ...) or \"$HOME/...\".",
+      "demo": {
+        "run": "node",
+        "bad": "import fs from 'node:fs';\nfs.readdirSync('~/');\n",
+        "good": "import fs from 'node:fs'; import os from 'node:os';\nfs.readdirSync(os.homedir());\n"
+      }
+    },
+    {
+      "id": "file-rename-across-devices",
+      "title": "Rename between two disks fails",
+      "langs": [
+        "any"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "\\bEXDEV\\b",
+        "cross-device link",
+        "Invalid cross-device link"
+      ],
+      "code": [
+        "\\b(?:os\\.rename|renameSync|fs\\.rename)\\("
+      ],
+      "cause": "A rename works only inside one file system; a temporary directory is often on another one, above all in containers.",
+      "check": "Run df on both paths; they show different file systems.",
+      "fix": "Copy and then delete (shutil.move in Python), or create the temporary file next to the target."
+    },
+    {
+      "id": "file-descriptor-leak",
+      "title": "Files are opened and never closed",
+      "langs": [
+        "any"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "\\bEMFILE\\b",
+        "Too many open files",
+        "ResourceWarning: unclosed file"
+      ],
+      "code": [
+        "open\\([^)]*\\)\\.read"
+      ],
+      "cause": "Each open file or socket holds a descriptor until it is closed, and the process has a limit.",
+      "check": "Count open files with lsof -p PID while it runs; the number keeps growing.",
+      "fix": "Use with open(...) in Python, close handles in finally, and limit how many are open at once.",
+      "demo": {
+        "run": "python3",
+        "bad": "import resource\nresource.setrlimit(resource.RLIMIT_NOFILE, (40, resource.getrlimit(resource.RLIMIT_NOFILE)[1]))\nopen(\"a.txt\", \"w\").close()\nkeep = [open(\"a.txt\") for _ in range(100)]\n",
+        "good": "import resource\nresource.setrlimit(resource.RLIMIT_NOFILE, (40, resource.getrlimit(resource.RLIMIT_NOFILE)[1]))\nopen(\"a.txt\", \"w\").close()\nfor _ in range(100):\n    with open(\"a.txt\") as f: f.read()\n"
+      }
+    }
+  ]
+}
