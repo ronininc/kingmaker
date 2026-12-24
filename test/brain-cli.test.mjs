@@ -12,7 +12,7 @@ import { parseLibraryArgs, pickModel, plainText, runLibraryCli, streamAnswer } f
 const recall = { search: async (q) => q.includes('match') ? { text: 'PASSAGE', parts: [{ id: 'm/p' }] } : { text: '', parts: [] }, read: async (id) => id === 'a' ? 'BODY\u001b[2J' : null };
 const say = (...words) => [...words.map((w) => `data: ${JSON.stringify({ choices: [{ delta: { content: w } }] })}\n\n`), 'data: [DONE]\n\n'].join('');
 async function model(t, reply = () => say('Hel', 'lo')) {
-  const seen = [], s = createServer(async (req, res) => { let b = ''; for await (const c of req) b += c; if (req.url === '/v1/models') return res.end('{"data":[{"id":"nomic-embed-text"},{"id":"chatty:latest"}]}'); seen.push({ body: JSON.parse(b), headers: req.headers }); res.end(reply(seen.length)); });
+  const seen = [], s = createServer(async (req, res) => { let b = ''; for await (const c of req) b += c; if (req.url === '/api/tags') { res.statusCode = 404; return res.end(); } if (req.url === '/v1/models') return res.end('{"data":[{"id":"nomic-embed-text"},{"id":"chatty:latest"}]}'); seen.push({ body: JSON.parse(b), headers: req.headers }); res.end(reply(seen.length)); });
   await new Promise((r) => s.listen(0, '127.0.0.1', r)); t.after(() => { s.closeAllConnections(); s.close(); }); return { seen, url: `http://127.0.0.1:${s.address().port}/v1` };
 }
 const sink = () => { const p = new PassThrough(); let text = ''; p.on('data', (d) => { text += d; }); return { p, get text() { return text; } }; };
@@ -37,7 +37,7 @@ test('ask streams the answer to stdout and names its sources on stderr; piped te
   const { seen, url } = await model(t), r = await run('ask', ['match', 'this'], { url, stdin: 'FILE TEXT' });
   assert.equal(r.code, 0); assert.equal(r.out, 'Hello\n'); assert.match(r.err, /chatty:latest · library: m\/p/);
   assert.equal(seen[0].body.model, 'chatty:latest'); assert.match(seen[0].body.messages[0].content, /^match this\n\nFILE TEXT\n\n<library_reference>[\s\S]*PASSAGE/); assert.equal(seen[0].headers.authorization, 'Bearer k');
-  assert.deepEqual(JSON.parse((await run('ask', ['match', '--json'], { url })).out), { model: 'chatty:latest', answer: 'Hello', library: ['m/p'] });
+  assert.deepEqual(JSON.parse((await run('ask', ['match', '--json'], { url })).out), { model: 'chatty:latest', answer: 'Hello', library: ['m/p'], finished: true });
   await run('ask', ['match', '--plain'], { url }); assert.equal(seen.at(-1).body.messages[0].content, 'match');
 });
 test('chat remembers the talk without the old passages; /new forgets it', async (t) => {
