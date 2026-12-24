@@ -312,7 +312,7 @@ def _rail(p, a, b, look, high=0.95, every=0.115, curl=0.0):
     return p
 
 
-def _platform(p, x0, x1, y0, y1, z, look, high=0.15, rails=(True, True, True), slats=True):
+def _platform(p, x0, x1, y0, y1, z, look, high=0.15, rails=(True, True, True), slats=True, bars=None):
     """A floor of flat bars in a deep steel frame. y1 is at the wall. rails: at its left end, along the front, at its right end."""
     w, d, cx, cy = x1 - x0, y1 - y0, (x0 + x1) / 2, (y0 + y1) / 2
     for y in (y0, y1 - 0.012):
@@ -325,11 +325,11 @@ def _platform(p, x0, x1, y0, y1, z, look, high=0.15, rails=(True, True, True), s
         for i in range(max(2, int(w / 0.7)) + 1):
             p.box((x0 + 0.02 + (w - 0.04) * i / max(2, int(w / 0.7)), cy, z - 0.045), (0.010, d - 0.02, 0.055), look, edge=0.002)
     if rails[1]:
-        _rail(p, (x0, y0, z), (x1, y0, z), look)
+        _rail(p, (x0, y0, z), (x1, y0, z), bars or look)
     if rails[0]:
-        _rail(p, (x0, y1, z), (x0, y0, z), look)
+        _rail(p, (x0, y1, z), (x0, y0, z), bars or look)
     if rails[2]:
-        _rail(p, (x1, y0, z), (x1, y1, z), look)
+        _rail(p, (x1, y0, z), (x1, y1, z), bars or look)
     return p
 
 
@@ -354,25 +354,26 @@ def _flight(p, x0, z0, x1, z1, y0, y1, look, treads=None, rail=True, deep=0.17):
 
 
 @_part("iron stairs", "iron fire escape", "old fire escape")
-def _iron(p, wide=5.0, floors=3, storey=3.2, deep=1.1, color="#1f1e1f", lean="same", gap=None, walk=True, long=None, ladder=None, plants=0, stairs=True, posts=False):
+def _iron(p, wide=5.0, floors=3, storey=3.2, deep=1.1, color="#1f1e1f", lean="same", gap=None, walk=True, long=None, ladder=None, plants=0, stairs=True, posts=False, rail=None):
     """A fire escape: platforms in deep steel frames, thin bars and open stairs, for a wall. z = 0 is its lowest floor.
     lean: 'same' when all flights go down to the right, or 'zigzag'. gap: (from, to) along the wall, where the stairs go through.
     walk: the platforms go on behind the stairs. long: another length for the lowest floor, (from, to). plants: how many.
-    stairs: False for balconies alone. posts: iron posts from floor to floor. ladder: where one hangs from the lowest floor."""
-    look, w = "iron " + color, wide / 2
+    stairs: False for balconies alone. posts: iron posts from floor to floor. ladder: where one hangs from the lowest floor.
+    rail: another colour for its railings."""
+    look, w, bars = "iron " + color, wide / 2, "iron " + (rail or color)
     a, b = gap or (-w + 1.1, -w + 1.1 + storey * 0.77)
     inner = -deep + min(0.85, deep * 0.62 if walk else deep * 0.5)
     for f in range(floors):
         z, turned = f * storey, lean != "same" and f % 2
         x0, x1 = (long if long and f == 0 else (-w, w))
         if f == 0 or not stairs:
-            _platform(p, x0, x1, -deep, 0, z, look)
+            _platform(p, x0, x1, -deep, 0, z, look, bars=bars)
         else:
             s0, s1 = (-b, -a) if turned else (a, b)
-            _platform(p, -w, s0, -deep, 0, z, look, rails=(True, True, False))
-            _platform(p, s1, w, -deep, 0, z, look, rails=(False, True, True))
+            _platform(p, -w, s0, -deep, 0, z, look, rails=(True, True, False), bars=bars)
+            _platform(p, s1, w, -deep, 0, z, look, rails=(False, True, True), bars=bars)
             if walk:
-                _platform(p, s0, s1, inner, 0, z, look, rails=(False, True, False))
+                _platform(p, s0, s1, inner, 0, z, look, rails=(False, True, False), bars=bars)
             _flight(p, *((s1, z, s0, z - storey) if turned else (s0, z, s1, z - storey)), -deep, inner - 0.02, look)
         for i in range(max(2, round((x1 - x0) / 1.7)) + 1):  # struts down to the wall
             x = x0 + 0.05 + (x1 - x0 - 0.10) * i / max(2, round((x1 - x0) / 1.7))
@@ -400,7 +401,7 @@ def _trail(p, wide=0.8, down=0.45):
 def _trailing(p, at, wide, down, luck, tones=("#7d7a1c", "#96901f", "#5f661d", "#aaa032")):
     """A plant that hangs over a rail."""
     x, y, z = at
-    for _ in range(int(wide * 330)):
+    for _ in range(int(wide * 560)):
         u = luck.gauss(0, 0.27)
         fall = abs(luck.gauss(0, 0.45)) * down * max(0.1, 1 - (u * 1.6) ** 2)
         c = np.array([x + u * wide, y + luck.gauss(0, 0.05), z + 0.06 + luck.uniform(-0.02, 0.06) - fall])
@@ -625,7 +626,7 @@ def _stuck(p, wide=1.6, high=2.4, much=0.75, frame="paint #a39a86", light="#ffc9
 
 # Whole houses ---------------------------------------------------------------------------------------------------------------
 _HOUSES = {  # wall, joints, stone, windows, panes across and down, what is over them, crown and its colour, size of a window, height of a floor
-    "maroon": ("clay #615257", "concrete #6c6264", "stone #857560", "#8d8f8a", (2, 4), "lintel", "dentils", "stone #6d6254", (0.85, 2.05), 3.24),
+    "maroon": ("clay #645354", "concrete #655a5a", "stone #857560", "#8d8f8a", (2, 4), "lintel", "dentils", "stone #6d6254", (0.85, 2.05), 3.24),
     "tan": ("clay #b3a68d", "concrete #a2967f", "stone #796c55", "#d3d5cf", (2, 3), "hood", "brackets", "stone #d3c6a8", (0.80, 1.86), 2.75),
     "white": ("plaster #eae9e2", "", "stone #cbc8bb", "#46382a", (2, 3), "cap", "dentils", "stone #d3d0c2", (0.78, 1.32), 2.70),
     "grey": ("clay #6d655c", "concrete #554e47", "stone #a8a08e", "#b4b2a6", (2, 2), "lintel", "dentils", "stone #8c8474", (0.85, 1.80), 2.95),
@@ -752,10 +753,10 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
         _plastered(p, -wide / 2, wide / 2, low, high, holes, wall, lambda x, z: dark(x, z) * 0.55, seed=seed)
         p.box((0, 0.17, (low + high) / 2), (wide - 0.02, 0.005, high - low), "black", None, 0.001) if not holes else None
     else:
-        pale = lambda x, z: 0.17 * _wild(np.stack([x, z], 1), 0.45, 3, seed + 5) + 0.12 * _wild(np.stack([x, z], 1), 1.6, 3, seed + 6)
+        pale = lambda x, z: 0.24 * _wild(np.stack([x, z], 1), 0.45, 3, seed + 5) + 0.16 * _wild(np.stack([x, z], 1), 1.6, 3, seed + 6)
         _brickwork(p, -wide / 2, wide / 2, low, high, holes, wall, mortar, dark, pale, seed=seed)
     for k in range(tags):
-        _tag(p, (luck.uniform(-0.46, 0.46) * wide, -0.004, max(foot, 2.6) + luck.uniform(-0.40, 0.22)), luck.uniform(0.22, 0.50), "paint " + luck.choice(["#b9bac4", "#7f86b8", "#c9c9c4", "#5a5f94", "#8a6a94", "#2a2a30", "#a9abb8"]), None, None, luck, True, 0.016)
+        _tag(p, (luck.uniform(-0.46, 0.46) * wide, -0.004, max(foot, 2.6) + luck.uniform(-0.40, 0.22)), luck.uniform(0.22, 0.50) * (0.72 if tags > 20 else 1), "paint " + luck.choice(["#b9bac4", "#7f86b8", "#c9c9c4", "#5a5f94", "#8a6a94", "#2a2a30", "#a9abb8"]), None, None, luck, True, 0.016)
     for f in range(floors):
         for x in windows:
             add("sash window", x, 0, foot + f * storey + sill, wide=round(w, 2), high=round(h, 2), down=panes[1], across=panes[0], color=paint, stone=stone_, top=over, unit=(luck.random() < units if isinstance(units, (int, float)) else (f, windows.index(x)) in units), shine=shine, drapes=drapes, dirt=0.5 * soot)
