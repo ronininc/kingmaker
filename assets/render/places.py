@@ -42,39 +42,6 @@ def _shell(p, wide, high, deep, wall="plaster #b3a58e", floor="slabs #6f6a62"):
         p.box((s * (wide / 2 + 0.02), deep / 2, high / 2), (0.05, deep, high), wall, edge=0.001)
 
 
-@_part("shopfront", "shop", "store", "shop window", "convenience store")
-def _shopfront(p, wide=3.2, high=2.9, color="#fff1da", power=130, deep=2.6):
-    _shell(p, wide, high, deep)
-    c = p.chance.choice(["dark", "steel", "paint #7a2f2a", "paint #2f4d4a"])
-    door = p.chance.choice([-1, 1]) * wide * 0.3
-    p.box((0, 0.05, high - 0.16), (wide, 0.12, 0.32), c)
-    for i in range(4):
-        x = -wide / 2 + wide * i / 3
-        p.box((min(max(x, -wide / 2 + 0.03), wide / 2 - 0.03), 0.05, high / 2), (0.06, 0.10, high), c)
-    for i in range(3):
-        x, w = -wide / 2 + wide * (i + 0.5) / 3, wide / 3 - 0.06
-        front = abs(x - door) < wide / 6 + 0.02
-        p.box((x, 0.05, (high - 0.32) / 2 + (0 if front else 0.2)), (w, 0.008, high - 0.36 - (0 if front else 0.4)), "glass", edge=0.001)
-        if front:
-            p.frame((x, 0.045, (high - 0.32) / 2), (w, high - 0.34), 0.07, 0.05, c).rod((x + w * 0.32, -0.03, 0.8), (x + w * 0.32, -0.03, 1.5), 0.013, "steel")
-            for z in (0.8, 1.5):
-                p.rod((x + w * 0.32, 0.03, z), (x + w * 0.32, -0.03, z), 0.009, "steel", 6)
-            p.box((x - w * 0.1, 0.02, 1.45), (0.22, 0.012, 0.13), "paper #c9262b").text(p.chance.choice(["OPEN", "営業中"]), (x - w * 0.1, 0.012, 1.45), 0.06, "paper", 0.001)
-        else:
-            p.box((x, 0.05, 0.2), (w, 0.09, 0.40), c)
-            for k in range(p.chance.randrange(1, 4)):
-                p.box((x + p.chance.uniform(-0.3, 0.3) * w, 0.038, p.chance.uniform(0.9, 1.9)), (p.chance.uniform(0.18, 0.34), 0.002, p.chance.uniform(0.2, 0.42)), "paper " + p.chance.choice(["#d8cfba", "#c4402f", "#e2b63c", "#2e6f7e"]), None, 0.0004)
-    for row in range(5):
-        for x, w in ((-wide * 0.25, wide * 0.46), (wide * 0.25, wide * 0.46)):
-            _goods(p, (x, deep - 0.22, 0.35 + row * 0.42), w, 0.38, 0.30)
-    for row in range(3):
-        _goods(p, (0, deep * 0.5, 0.30 + row * 0.40), wide * 0.5, 0.34, 0.34)
-    for x in (-wide * 0.25, wide * 0.25):
-        for y in (0.7, 1.7):
-            p.box((x, y, high - 0.03), (wide * 0.36, 0.10, 0.03), "glow %s 14" % color)
-    p.lamp((0, deep * 0.45, high - 0.08), power, color, wide * 0.8, deep * 0.6, (0, deep * 0.35, 0)).lamp((0, 0.35, high * 0.62), power * 0.5, color, wide * 0.7, high * 0.6, (0, -3, 0.2))
-
-
 @_part("noodle bar", "ramen bar", "bar", "eatery", "restaurant", "izakaya")
 def _noodles(p, wide=3.2, high=2.9, color="#ffb060", power=170, deep=2.6):
     _shell(p, wide, high, deep, "wood #6b4427", "slabs #4e4943")
@@ -356,56 +323,11 @@ def skyline(around=(0, 90, 0), wide=160, count=26, high=(40, 150), near=None, se
 
 
 # The ground -----------------------------------------------------------------------------------------------------------------
-def _ground(color="#2b2c2f", wet=0.0, lines=None, seed=1, laid=None):
-    """Asphalt with its grains, cracks, mended patches and worn paint, and with puddles when it is wet."""
-    m = material(color, roughness=0.9)
-    g = _Nodes(m.node_tree)
-    s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
-    at = g.vector("ADD", g.out(g.node("TexCoord"), "Object"), (seed * 13.7, seed * 5.1, 0.0))
-    x, y, _ = g.xyz(g.out(g.node("TexCoord"), "Object"))
-    big, mid, tiny = g.noise(at, 0.35, 4, 0.55), g.noise(at, 5.0, 5, 0.6), g.noise(at, 60.0, 3, 0.6)
-    stones, tone = g.cells(at, 95.0, out=("Distance", "Color"), flat=True)
-    grain = g.step(stones, 0.55, 0.1)
-    c = g.shade(rgb(color)[:3], g.line(big, 0.3, 0.7, 0.65, 1.35) * g.line(g.xyz(tone)[0], 0, 1, 0.55, 1.6) * g.line(mid, 0.3, 0.7, 0.8, 1.15))
-    mended = g.math("GREATER_THAN", g.xyz(g.cells(g.warp(at, 0.5, 0.8), 0.28, out="Color", flat=True))[0], 0.74)
-    c = g.blend(c, g.shade(rgb("#17181a")[:3], g.line(mid, 0.3, 0.7, 0.8, 1.2)), mended * 0.8)
-    crack = g.step(g.cells(g.warp(at, 0.35, 2.5), 0.55, feature="DISTANCE_TO_EDGE", flat=True), 0.022, 0.004) * g.step(big, 0.42, 0.56)
-    c = g.shade(c, 1 - crack * 0.8)
-    rough, high = g.line(mid, 0.3, 0.7, 0.78, 0.97), grain * 0.5 + tiny * 0.3 + mid * 0.6 - crack * 1.4
-    for kind, x0, w, long, gap, y0, y1 in lines or []:
-        across = g.step(g.math("ABSOLUTE", x - x0), w / 2 + 0.01, w / 2 - 0.01)
-        if kind == "zebra":
-            across = g.step(g.math("ABSOLUTE", x - x0), w / 2 + 0.01, w / 2 - 0.01) * g.step(g.math("ABSOLUTE", g.math("FRACT", (x - x0) / (long + gap)) - 0.5), long / (long + gap) / 2 + 0.01, long / (long + gap) / 2 - 0.01) * g.step(g.math("ABSOLUTE", y - (y0 + y1) / 2), abs(y1 - y0) / 2, abs(y1 - y0) / 2 - 0.02)
-        elif gap:
-            across = across * g.step(g.math("ABSOLUTE", g.math("FRACT", y / (long + gap)) - 0.5), long / (long + gap) / 2, long / (long + gap) / 2 - 0.01)
-        worn = across * g.step(mid * 0.6 + tiny * 0.25 + grain * 0.15, 0.36, 0.50)
-        c, rough, high = g.blend(c, rgb("#b9b5a6" if kind != "yellow" else "#b88f24"), worn * 0.88), g.between(rough, 0.6, worn), high + worn * 0.25
-    base, flat = g.node("NewGeometry"), None
-    if wet > 0:
-        low = g.noise(at, 0.30, 4, 0.55, 0.4) + (mid - 0.5) * 0.10
-        pool = g.step(low, 0.60 - wet * 0.14, 0.575 - wet * 0.14)
-        damp = g.step(low, 0.80 - wet * 0.14, 0.60 - wet * 0.14)
-        c = g.shade(c, 1 - damp * 0.45 - pool * 0.25)
-        rough = g.between(g.between(rough, 0.24, damp * 0.85 + 0.15 * wet), 0.015, pool)
-        ring, off = g.cells(at, 5.5, out=("Distance", "Color"), flat=True)  # rings of the drops that just fell
-        ox, oy, _ = g.xyz(off)
-        drops = g.math("SINE", ring * 260 - ox * 40) * g.step(ring, 0.10, 0.02) * g.math("GREATER_THAN", oy, 0.55)
-        water = g.out(g.node("Bump", {"Height": g.noise(at, 9.0, 2) * 0.35 + drops * 0.30, "Strength": 0.10, "Distance": 0.010}), "Normal")
-        stone = g.out(g.node("Bump", {"Height": high, "Strength": 0.55, "Distance": 0.007}), "Normal")
-        g.put(s["Normal"], g.vector("NORMALIZE", g.vector("ADD", g.shade(stone, 1 - pool), g.shade(water, pool))))
-        g.put(s["Coat Weight"], damp * 0.8)
-        s["Coat Roughness"].default_value = 0.10
-    else:
-        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.7, "Distance": 0.008}), "Normal"))
-    g.put(s["Base Color"], c)
-    g.put(s["Roughness"], rough)
-    m["plain"] = True
-    return m
-
-
-def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f"):
-    """A road along y with pavements of real slabs, kerbs, drains, manholes and worn lines. wet: 0 dry to 1 after rain.
-    crossing: how far along y, from its start, people cross."""
+def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0):
+    """A road along y that wheels, digging and rain have worked on, with kerbs, pavements, drains, manholes and worn lines.
+    wet: 0 dry to 1 after rain; water stands where the road is low. crossing: how far along y, from its start, people cross.
+    laid: the pavement is made of 'slabs', big 'flags', 'blocks' or 'stone'. pools: places where a puddle must be, each
+    (x, y, wide, long). crust: how much of a lighter old layer is left on the road. wear: 0 new to 1 old."""
     luck = random.Random(seed)
     marks = []
     if lines:
@@ -414,29 +336,42 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
             marks.append(("yellow", 0.0, 0.12, 2.2, 1.8, 0, 0))
     if crossing is not None:
         marks.append(("zebra", 0.0, wide - 1.2, 0.45, 0.45, crossing - long / 2 - 1.6, crossing - long / 2 + 1.6))
-    p = _Parts(seed)
-    _looks["ground %d" % seed] = _ground(color, wet, marks, seed)
-    p.sheet(lambda u, v: ((u - 0.5) * wide, (v - 0.5) * long, 0.05 * (1 - (2 * u - 1) ** 2)), 16, 2, "ground %d" % seed)
-    if walk > 0:
-        n = max(2, round(walk / 0.42))
-        size = (walk - 0.16) / n
-        for s in (-1, 1):
-            for i in range(int(long / 0.95)):
-                y = -long / 2 + (i + 0.5) * 0.95
-                p.box((s * (wide / 2 + 0.08), y, 0.055 + luck.uniform(-0.003, 0.003)), (0.16, 0.935, 0.17), "concrete #77736b", (0, 0, luck.uniform(-0.3, 0.3)), 0.014)
-            for i in range(int(long / size)):
-                for k in range(n):
-                    if luck.random() < 0.004:
-                        continue
-                    p.box((s * (wide / 2 + 0.16 + (k + 0.5) * size), -long / 2 + (i + 0.5) * size, 0.085 + luck.uniform(-0.004, 0.004)), (size - 0.009, size - 0.009, 0.10), "concrete " + luck.choice(["#6f6c66", "#6f6c66", "#7a766e", "#64625e"]), (luck.uniform(-0.5, 0.5), luck.uniform(-0.5, 0.5), 0), 0.006)
-            p.box((s * (wide / 2 + 0.16 + walk / 2), 0, 0.02), (walk, long, 0.06), "concrete #3a3835", None, 0.001)
+    p, look, top = _Parts(seed), "ground %d" % seed, 0.135
+    _looks[look] = _asphalt(color, wet, marks, seed, crust, wear)
+    if "tar" not in _looks:
+        _looks["tar"], _looks["still water"] = _tar_look(), _still_water()
+    lie = _Lie(long, wide, wet, seed, pools, 0.4 + 0.6 * wear)
+    _bed(p, lie, look)
+    _mended(p, lie, look, int(long * wide / 48 * wear), luck)
+    for _ in range(int(long / 6 * wear)):  # cracks that were closed with tar
+        x, y, along = luck.uniform(-0.4, 0.4) * wide, luck.uniform(-0.45, 0.45) * long, luck.random() < 0.6
+        line = [(x, y)]
+        for _ in range(luck.randint(5, 16)):
+            x, y = x + (luck.gauss(0, 0.13) if along else 0.34), y + (0.42 if along else luck.gauss(0, 0.12))
+            line.append((x, y))
+        _tar(p, lie, line, luck.uniform(0.02, 0.05), luck)
+    for s in (-1, 1) if walk > 0 else ():
+        x0, x1, edge = s * (wide / 2 + 0.16), s * (wide / 2 + 0.16 + walk), s * wide / 2
+        _kerbs(p, edge, s, -long / 2, long / 2, top, luck, wear=wear, seed=seed + s)
+        _paved(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top, luck, laid, x1, seed + s, min(1.0, wet), 1 - wear)
+        d = _LAID[laid][0]
+        _weeds(p, [(luck.choice([x0, x0, x1 - s * 0.02, x0 + s * d * luck.randrange(max(1, int(walk / d)))]), luck.uniform(-0.5, 0.5) * long, top - 0.004) for _ in range(int(long * 0.9 * wear))], luck)
+        _gum(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top + 0.0012, int(long * walk * 0.7 * wear), luck)
+        near = [(edge - s * abs(luck.gauss(0, 0.13)), luck.uniform(-0.5, 0.5) * long) for _ in range(int(long * 9 * litter))]
+        z = lie(np.array([min(max(q[0], -wide / 2 + 0.01), wide / 2 - 0.01) for q in near]), np.array([q[1] for q in near]))[0] if near else []
+        _bits(p, [(x, y, h + 0.001) for (x, y), h in zip(near, z)], luck)
+        _bits(p, [(luck.uniform(x0, x1), luck.uniform(-0.5, 0.5) * long, top + 0.002) for _ in range(int(long * walk * 1.1 * litter))], luck)
+    far = [(luck.uniform(-0.5, 0.5) * wide, luck.uniform(-0.5, 0.5) * long) for _ in range(int(long * wide * 0.8 * litter))]
+    if far:
+        _bits(p, [(x, y, h + 0.001) for (x, y), h in zip(far, lie(*np.array(far).T)[0])], luck)
     o = _stand(p.done("Road"), location, turn)
     spin = o.rotation_euler.to_matrix()
     here = lambda x, y, z: tuple(Vector(location) + spin @ Vector((x, y, z)))
     for i in range(max(1, int(long / 14))):
-        put("manhole", here(luck.uniform(-0.25, 0.25) * wide, -long / 2 + 5 + i * 14 + luck.uniform(-3, 3), 0.046), turn)
+        x, y = luck.uniform(-0.25, 0.25) * wide, -long / 2 + 5 + i * 14 + luck.uniform(-3, 3)
+        put("manhole", here(x, y, lie(np.array([x]), np.array([y]))[0][0] - 0.001), turn)
         for s in (-1, 1):
-            put("drain", here(s * (wide / 2 - 0.22), -long / 2 + 3 + i * 14 + luck.uniform(-2, 2), 0.004), turn + 90)
+            put("drain", here(s * (wide / 2 - 0.22), -long / 2 + 3 + i * 14 + luck.uniform(-2, 2), 0.001), turn + 90)
     return o
 
 
@@ -544,18 +479,18 @@ def steam(location=(0, 0, 0), high=3.0, wide=0.9, amount=1.0, color="#e8edf2", s
     return o
 
 
-def wet(amount=1.0):
-    """Everything out of the catalogue is wet: darker, and shining where it looks up."""
-    _WET[0] = amount
+def wet(amount=1.0, falling=None):
+    """Everything out of the catalogue is wet: darker, and shining where it looks up. falling: rings of drops on the puddles."""
+    _WET[0], _WET[1] = amount, _WET[1] if falling is None else falling
     for m in bpy.data.materials:
         for n in m.node_tree.nodes if m.node_tree else []:
-            if n.name == "Wet":
-                n.outputs[0].default_value = amount
+            if n.name in ("Wet", "Rain"):
+                n.outputs[0].default_value = _WET[n.name == "Rain"]
 
 
 def rain(amount=1.0, count=5200, far=18.0, slant=6, color="#dfe8f2"):
     """Rain in front of the camera, wet things and drops that jump off the ground. Call it after camera()."""
-    wet(min(1.0, 0.5 + amount * 0.5))
+    wet(min(1.0, 0.5 + amount * 0.5), min(1.0, amount * 1.4))
     cam = scene.camera
     if cam is None:
         raise ValueError("rain() falls in front of the camera: call camera() first.")

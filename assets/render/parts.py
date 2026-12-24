@@ -507,31 +507,6 @@ def _screen(p, words=None, color=None, wide=4.0, high=2.4, power=None):
     p.lamp((0, -0.5, 0), power or 42 * wide * high, a, wide * 0.9, high * 0.9, (0, -4, -1.8))
 
 
-@_part("posters", "poster", "stickers", "flyers")
-def _posters(p, wide=2.0, high=1.5, count=9):
-    for i in range(count):
-        w, h = p.chance.choice([(0.42, 0.594), (0.3, 0.42), (0.594, 0.84), (0.21, 0.297)])
-        x, z, a = p.chance.uniform(-0.5, 0.5) * (wide - w), p.chance.uniform(-0.5, 0.5) * (high - h), p.chance.uniform(-3, 3)
-        tint = p.chance.choice(["#d8cfba", "#c4402f", "#e2b63c", "#2e6f7e", "#1f2024", "#c9718f", "#7aa05a"])
-        lift = p.chance.uniform(0.0, 0.05)
-        y = -0.003 - i * 0.0012
-        p.here((x, y, z), (0, a, 0))
-        p.sheet(lambda u, v: ((u - 0.5) * w, -lift * np.maximum(0, u + v - 1.35) ** 1.5 * 2.5 - 0.0008 * np.sin(u * 9 + i) * np.sin(v * 7), (v - 0.5) * h), 8, 8, "paper " + tint)
-        dark = "paper #1b1b1e" if tint not in ("#1f2024", "#2e6f7e") else "paper #e6dfcc"
-        p.text(p.chance.choice(["LIVE", "求人", "NIGHT", "ライブ", "WANTED", "音楽", "FIGHT", "祭"]), (0, -0.003, h * 0.24), h * 0.17, dark, 0.0006, wide=w * 0.8)
-        kind = p.chance.randrange(3)
-        if kind == 0:
-            p.round([(w * 0.28, 0), (w * 0.28, 0.0008), (0, 0.0008)], (0, -0.0024, -h * 0.05), "paper " + p.chance.choice(["#c4402f", "#e2b63c", "#e6dfcc", "#2e6f7e"]), _F, 28)
-        elif kind == 1:
-            for k in range(5):
-                p.box((0, -0.0028, -h * 0.02 - k * h * 0.055), (w * p.chance.uniform(0.4, 0.76), 0.0006, h * 0.022), dark, None, 0.0001)
-        else:
-            p.box((0, -0.0028, -h * 0.06), (w * 0.7, 0.0008, h * 0.34), "paper " + p.chance.choice(["#8a8275", "#35506a", "#a86a3a"]), None, 0.0001)
-        for k in range(3):
-            p.box((0, -0.0028, -h * 0.32 - k * h * 0.045), (w * p.chance.uniform(0.3, 0.8), 0.0006, h * 0.012), dark, None, 0.0001)
-        p.back()
-
-
 @_part("lantern", "paper lantern", "red lantern")
 def _lantern(p, words=None, color="#ff3b1f", high=0.52, power=14):
     r = high * 0.36
