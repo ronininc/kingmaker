@@ -95,11 +95,13 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         g.put(s["Coat Roughness"], g.between(0.07, 0.17, dry) + (1 - damp) * 0.12)
         s["Specular IOR Level"].default_value = 0.42
     else:
-        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85 * coarse ** 1.6 * (1 - 0.6 * min(1.0, shine)), "Distance": 0.0085}), "Normal"))
+        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85 * coarse ** 1.6 * (1 - 0.3 * min(1.0, shine)), "Distance": 0.0085}), "Normal"))
         if shine:
             rough = g.between(rough, g.line(mid, 0.3, 0.7, 0.53, 0.64), min(1.0, shine))
-            s["Specular IOR Level"].default_value = 0.45
+            oil = g.math("MINIMUM", g.math("MAXIMUM", g.xyz(g.stored("tint"))[0] + 1, 0.10), 1.5)  # where oil and dust lie it shines less
+            g.put(s["Specular IOR Level"], oil * g.line(kind, 0, 1, 0.34, 0.54))
             s["Specular Tint"].default_value = (1.0, 0.90, 0.79, 1.0)
+            c = g.blend(c, g.shade(rgb("#a3978a")[:3], oil * g.line(tiny, 0.3, 0.7, 0.7, 1.2)), g.step(kind, 0.86, 0.94) * grain * 0.4)
     g.put(s["Base Color"], c)
     g.put(s["Roughness"], rough)
     m["plain"] = True

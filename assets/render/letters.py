@@ -48,7 +48,7 @@ _HAND = {  # small letters of a hand that does not lift the pen: how far each go
     "x": (0.42, ".04,.3 .14,.40 .26,.02 .42,.10", [[(0.02, 0.02), (0.38, 0.40)]]), "y": (0.50, ".02,.2 .08,.40 .08,.12 .20,.02 .34,.16 .36,.40 .32,-.2 .18,-.42 .06,-.30 .24,-.04 .50,.10"), "z": (0.38, ".04,.34 .16,.42 .32,.38 .08,.04 .22,.06 .20,-.26 .06,-.38 .02,-.26 .38,.08"),
 }
 _STYLES_OF_LETTERS = {  # thickness of a stroke that goes up, of one that goes across, slant, feet, how wide, room between letters
-    "block": (0.200, 0.180, 0.0, 0.0, 1.0, 0.24), "heavy": (0.300, 0.250, 0.0, 0.0, 1.12, 0.34), "narrow": (0.150, 0.140, 0.0, 0.0, 0.66, 0.20), "thin": (0.085, 0.085, 0.0, 0.0, 1.0, 0.20),
+    "block": (0.200, 0.180, 0.0, 0.0, 1.0, 0.24), "heavy": (0.300, 0.250, 0.0, 0.0, 1.12, 0.34), "medium": (0.150, 0.140, 0.0, 0.0, 1.0, 0.30), "narrow": (0.150, 0.140, 0.0, 0.0, 0.66, 0.20), "thin": (0.085, 0.085, 0.0, 0.0, 1.0, 0.20),
     "roman": (0.165, 0.065, 0.0, 1.0, 1.04, 0.30), "italic": (0.130, 0.055, 0.24, 1.0, 0.92, 0.24), "slant": (0.190, 0.170, 0.22, 0.0, 1.0, 0.23), "script": (0.095, 0.045, 0.30, 0.0, 1.0, 0.16), "tag": (0.120, 0.120, 0.12, 0.0, 0.92, 0.10),
 }
 
@@ -64,8 +64,9 @@ def _bend_through(points, n=6):
     return np.vstack([*out, p[-1:]])
 
 
-def _strokes(words, style="block", luck=None):
-    """The lines of the pen for some words, 1 high, from x = 0 on: [points, ...], and how wide they are together."""
+def _strokes(words, style="block", luck=None, room=0.0):
+    """The lines of the pen for some words, 1 high, from x = 0 on: [points, ...], and how wide they are together. room: more space
+    between the letters."""
     _, _, slant, _, wide, gap = _STYLES_OF_LETTERS[style]
     out, x, hand = [], 0.0, []
 
@@ -90,9 +91,9 @@ def _strokes(words, style="block", luck=None):
                 q = _bend_through(q + np.array([[luck.gauss(0, 0.03), luck.gauss(0, 0.04)] for _ in q]), 3) if len(q) < 6 else q + np.array([luck.gauss(0, 0.03), luck.gauss(0, 0.04)])
                 q = q @ np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]]) * size + (0, up)
             out.append(q + (x, 0))
-        x += far * wide * big + gap + (0.04 if style == "script" else 0.0)
+        x += far * wide * big + gap + room + (0.04 if style == "script" else 0.0)
     drop()
-    x -= 0 if words and style == "script" and words[-1] in _HAND else gap
+    x -= 0 if words and style == "script" and words[-1] in _HAND else gap + room
     return [np.stack([q[:, 0] + slant * q[:, 1], q[:, 1]], 1) for q in out], max(x, 0.05)
 
 
@@ -121,13 +122,14 @@ def _inked(line, up, across):
     return out[0], out[1], d, half
 
 
-def _letters(p, words, at, high, look, style="block", wide=None, thick=0.0, turn=None, align=0, tint=None, on=None, seed=None, fine=None, bend=None):
-    """Words out of strokes, painted on what is behind them or cut out of a thick sheet. style: block, heavy, narrow, thin, roman,
+def _letters(p, words, at, high, look, style="block", wide=None, thick=0.0, turn=None, align=0, tint=None, on=None, seed=None, fine=None, bend=None, room=0.0):
+    """Words out of strokes, painted on what is behind them or cut out of a thick sheet. style: block, heavy, medium, narrow, thin, roman,
     italic, slant, script or tag. wide: no wider than this. align: -1 from the left, 0 in the middle, 1 up to the right.
     on: a function (x, z) that says where the surface is, for paint on slats or bricks; None there means no paint sticks.
-    bend: a function (x, z, up) that says where a spot of a bent sheet is in space."""
+    bend: a function (x, z, up) that says where a spot of a bent sheet is in space. room: more space between the letters, as a share of
+    their height."""
     up, across, slant, feet, _, _ = _STYLES_OF_LETTERS[style]
-    lines, long = _strokes(words, style, random.Random(seed) if style == "tag" else None)
+    lines, long = _strokes(words, style, random.Random(seed) if style == "tag" else None, room)
     size = min(high, wide / long) if wide else high
     stretch = min(1.0, wide / (long * high)) if wide else 1.0
     size = high if stretch > 0.72 else high * stretch / 0.72  # a sign painter squeezes the letters a little before making them smaller
@@ -150,7 +152,7 @@ def _letters(p, words, at, high, look, style="block", wide=None, thick=0.0, turn
         if len(a) < 2:
             continue
         ring = np.hypot(*(line[0] - line[-1])) < 1e-6
-        if style in ("block", "heavy", "narrow", "slant") and not ring:  # square ends, as long as the stroke is thick
+        if style in ("block", "heavy", "medium", "narrow", "slant") and not ring:  # square ends, as long as the stroke is thick
             much = 0.0 if abs(d[0][1]) > 0.5 else 0.5
             a[0], b[0] = a[0] - d[0] * half[0] * much, b[0] - d[0] * half[0] * much
             much = 0.0 if abs(d[-1][1]) > 0.5 else 0.5
