@@ -147,7 +147,7 @@ export function makeFixtureLauncher(parent) {
   return pinFile;
 }
 
-export async function buildFixtureRelease({ partSize = 100_000, padBytes = 300_000, models = FIXTURE_MODELS, pins = null } = {}) {
+export async function buildFixtureRelease({ partSize = 100_000, padBytes = 300_000, models = FIXTURE_MODELS, pins = null, withLauncher = false } = {}) {
   const work = mkdtempSync(join(tmpdir(), 'km-release-'));
   ownedFixtureDirs.add(work);
   const app = makeFixtureApp(join(work, 'build'), { padBytes });
@@ -158,7 +158,7 @@ export async function buildFixtureRelease({ partSize = 100_000, padBytes = 300_0
   const launcherPin = makeFixtureLauncher(join(work, 'launcher'));
   const lines = [];
   const { main } = await import('../../scripts/release-parts.mjs');
-  const code = await main({ argv: ['--tree-repo', 'ronininc/Kingmaker', '--tree-commit', 'a'.repeat(40), '--app', app, '--out', out, '--part-size', String(partSize), '--offline', '--pins', pinsFile, '--level', '1', '--launcher', launcherPin], env: { ...process.env, KINGMAKER_ALLOW_ADHOC: '1' }, out: (l) => lines.push(l), offlineDigests: async () => models,
+  const code = await main({ argv: ['--tree-repo', 'ronininc/Kingmaker', '--tree-commit', 'a'.repeat(40), '--app', app, '--out', out, '--part-size', String(partSize), '--offline', '--pins', pinsFile, '--level', '1', ...(withLauncher ? ['--repo', 'fixture/private', '--launcher', launcherPin] : [])], env: { ...process.env, KINGMAKER_ALLOW_ADHOC: '1' }, out: (l) => lines.push(l), offlineDigests: async () => models,
     // Fixture-only dependency injection: real part hashes/tree/provenance checks;
     // synthetic certificate probe. No production env/CLI can select this probe.
     stagedVerifier: (args) => verifyStagedRelease({ ...args, pin: 'A'.repeat(40), probe: {
