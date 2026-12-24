@@ -484,15 +484,16 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
             a, r = i * 2.4, 0.05 + 0.34 * (i / 34) ** 0.6
             q = [(l * 0.36 + r * math.cos(a + k * 0.35) + 0.02 * math.sin(k + i), 0.44 + r * math.sin(a + k * 0.35)) for k in range(6)]
             c.line(q, 0.030, "#8f5a14").line(q, 0.018, "#f0c868" if i % 3 else "#e2b04c")
-        for x, z in ((0.26, 0.62), (0.47, 0.60)):
-            c.disc(l * 0.36 + (x - 0.36) * 1.6, z, 0.135, "#f3ece0", lit=0.1, tall=0.8).disc(l * 0.36 + (x - 0.36) * 1.6, z, 0.075, "#e8861c", lit=0.25, tall=0.85)
+        for x, z in ((-0.215, 0.50), (-0.06, 0.665)):  # both eggs on one side and the sausage on the other, or the bowl has a face
+            c.disc(l * 0.36 + x, z, 0.125, "#f3ece0", lit=0.1, tall=0.8).disc(l * 0.36 + x + 0.012, z, 0.070, "#e8861c", lit=0.25, tall=0.85)
         for i in range(26):
             a = i * 2.4
-            c.disc(l * 0.36 + 0.36 * math.cos(a) * (0.4 + i / 45), 0.30 + 0.14 * math.sin(a), 0.020, ["#4f9a35", "#86c04a", "#2f6b22"][i % 3])
+            c.disc(l * 0.36 - 0.03 + 0.24 * math.cos(a) * (0.4 + i / 45), 0.29 + 0.15 * math.sin(a), 0.020, ["#4f9a35", "#86c04a", "#2f6b22"][i % 3])
         for i in range(4):
-            c.disc(l * 0.36 - 0.24 + i * 0.12, 0.26 - 0.03 * (i % 2), 0.075, "#8f3a22", lit=0.3, tall=0.7).disc(l * 0.36 - 0.25 + i * 0.12, 0.27 - 0.03 * (i % 2), 0.045, "#c4694a", tall=0.6)
+            x, z = l * 0.36 + 0.19 + 0.06 * math.sin(i * 1.05), 0.655 - 0.105 * i
+            c.disc(x, z, 0.075, "#8f3a22", lit=0.3, tall=0.7).disc(x - 0.01, z + 0.01, 0.045, "#c4694a", tall=0.6)
         c.put(p, high, (0, y, 0))
-        t(luck.choice(["HOT BOWL", "SLURP", "BIG RAMEN"]), l * 0.80, 0.66, 0.24, "#f3e6c8", w=l * 0.38)
+        t(luck.choice(["HOT BOWL", "SLURP", "BIG RAMEN"]), l * 0.785, 0.66, 0.24, "#f3e6c8", w=l * 0.345)
         t("from 5 to 5", l * 0.80, 0.44, 0.10, "#f0a53a", "slant", l * 0.34)
         t("99", l * 0.83, 0.20, 0.22, "#e84a2a", w=l * 0.2)
     elif kind == "club":  # evening light, and two people who are only a shadow
@@ -598,7 +599,7 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
     return kind
 
 
-@_part("billboard", "ad board", "advertising board", "hoarding")
+@_part("ad board", "advertising board", "hoarding", "printed billboard")
 def _billboard(p, wide=6.0, high=2.1, advert=None, legs=0.0, second=None):
     """A big printed board in a steel box with lamps under it. advert: noodles, club, razor, loan, cash, scent, trip, shoes,
     watch or tea. legs: stands on posts this high. second: a smaller board under it with this advert. The board's foot is at z = 0 without
@@ -649,7 +650,7 @@ def _billboard_tower(p, levels=3, first=7.4, step=5.0, wide=6.2, adverts=None):
         z = first + i * step
         lean = luck.uniform(-4, 4)
         p.here((-1.0, -r - 1.05, z), (0, 0, lean))
-        _KIT["billboard"](p, wide, wide / 3.05, adverts[i % len(adverts)])
+        _billboard(p, wide, wide / 3.05, adverts[i % len(adverts)])
         p.back()
         k = wide / 3.05  # the closed end of the box
         p.here((wide / 2 - 0.62, -1.05, z), (0, 0, lean)).box((0, 0.10, k / 2), (0.72, 0.95, k * 0.98), "paint #34205a", edge=0.10).box((0.05, -0.385, k / 2), (0.40, 0.03, k * 0.80), "gloss #2a1650", edge=0.02)
@@ -1722,9 +1723,9 @@ def _striped_block(p, high=1.0, wide=0.44, foot=0.78):
         p.box(at, size, "concrete #a8a196", (0, 0, 0), 0.004)
 
 
-@_part("planter", "concrete planter", "flower bed")
-def _planter(p, wide=2.6, deep=1.8, high=0.62):
-    """A bed of cast concrete with earth in it."""
+@_part("concrete planter", "plant bed", "raised bed")
+def _planter(p, wide=2.6, deep=1.8, high=0.62, plants=True):
+    """A bed of cast concrete with earth and low plants in it. plants: False leaves the earth bare."""
     w, d, t = wide / 2, deep / 2, 0.13
     for c, s in (((0, -d + t / 2, high / 2), (wide, t, high)), ((0, d - t / 2, high / 2), (wide, t, high)), ((-w + t / 2, 0, high / 2), (t, deep, high)), ((w - t / 2, 0, high / 2), (t, deep, high))):
         p.box(c, s, "concrete #9a948a", edge=0.02)
@@ -1733,6 +1734,12 @@ def _planter(p, wide=2.6, deep=1.8, high=0.62):
     i = (np.arange(13)[:, None] * 18 + np.arange(17)).ravel()
     p.add(np.column_stack([q, z]), np.stack([i, i + 1, i + 19, i + 18], 1), "clay #4a3a2a", True)
     _bits(p, [(p.chance.uniform(-w + t, w - t), p.chance.uniform(-d + t, d - t), high - 0.07) for _ in range(30)], p.chance, 0.8)
+    if plants:
+        p.here((p.chance.uniform(-0.2, 0.2) * wide, 0, high - 0.12), (0, 0, p.chance.uniform(0, 360)))
+        _palm_bush(p, min(2.4, wide * 0.75), 9)
+        p.back()
+        for _ in range(max(3, round(wide * deep * 1.6))):
+            _bush(p, (p.chance.uniform(-w + 0.35, w - 0.35), p.chance.uniform(-d + 0.32, d - 0.32), high - 0.24), p.chance.uniform(0.45, 0.85), False, 60)
 
 
 @_part("snack machine", "food machine", "candy machine", "sweets machine")
@@ -1755,7 +1762,7 @@ def _snack_machine(p, color="#6e2019", lit=1.0):
     for i in range(12):
         p.box((-0.43 + i % 3 * 0.04, f - 0.027, 1.05 - i // 3 * 0.045), (0.028, 0.010, 0.030), "plastic #8d8f90", edge=0.004)
     p.box((0, f - 0.006, 0.66), (0.90, 0.014, 0.045), "glow #ff7a2a %g" % (1.3 * lit), edge=0.004).box((0.10, f - 0.012, 0.36), (0.62, 0.03, 0.24), "black", edge=0.012).box((0.10, f - 0.030, 0.40), (0.56, 0.012, 0.15), "plastic #2a2b2d", (-6, 0, 0), 0.006)
-    _letters(p, luck.choice(["NIBBLES", "HOT PIES", "CRISPY BITS", "HOT NOODLES"]), (0.0, f - 0.0035, 1.92), 0.10, "glow #ffcf6a %g" % (1.6 * lit), "heavy", 0.8, thick=0.004)
+    _letters(p, luck.choice(["NIBBLES", "HOT PIES", "CRISPY BITS", "HOT NOODLES"]), (0.0, f - 0.0035, 1.955), 0.10, "glow #ffcf6a %g" % (1.6 * lit), "heavy", 0.8, thick=0.004)
     for s in (-1, 1):  # sides: a seam, vents
         p.box((s * (w / 2 + 0.001), 0.1, h / 2), (0.006, 0.012, h - 0.2), "black")
         for i in range(6):
@@ -1911,7 +1918,7 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     add("flood lamp", -4.7, 18.0, high, -120)
     add("flood lamp", 12.5, 36.0, high, -110)
     add("palm", -9.25, 18.0, high, 0, high=21.5, thick=0.41, skirt=0.58, leaves=46, seed=0)
-    add("planter", -8.7, 17.9, high, 46, wide=3.6)
+    add("concrete planter", -8.7, 17.9, high, 46, wide=3.6, plants=False)
     add("palm bush", -8.1, 17.5, high + 0.42, 0, seed=0, high=4.3, leaves=12)
     add("palm bush", -9.3, 17.2, high + 0.42, 70, seed=1, high=3.3, leaves=7)
     add("palm bush", -6.9, 18.3, high + 0.42, 160, seed=2, high=3.5, leaves=9)
@@ -1964,9 +1971,9 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     q.box((-14.9, 14.6, 0.38), (6.2, 0.30, 0.44), "concrete #6f6d69", (0, 0, 19), 0.02).box((-12.18, 17.3, 0.38), (5.6, 0.30, 0.44), "concrete #6f6d69", (0, 0, 96), 0.02)
     out.append(_on_its_feet(q.done("Platform")))
     # right
-    add("billboard", 22.2, 19.6, 0, -104, legs=4.25, wide=4.5, high=1.6, advert="loan", second="cash")
-    add("billboard", 22.5, 44.0, 0, -16, legs=1.0, wide=4.6, high=2.7, advert="scent")
-    add("billboard", 40.0, 54.0, 0, -32, legs=2.0, wide=5.6, high=2.6, advert="tea")
+    add("ad board", 22.2, 19.6, 0, -104, legs=4.25, wide=4.5, high=1.6, advert="loan", second="cash")
+    add("ad board", 22.5, 44.0, 0, -16, legs=1.0, wide=4.6, high=2.7, advert="scent")
+    add("ad board", 40.0, 54.0, 0, -32, legs=2.0, wide=5.6, high=2.6, advert="tea")
     for k in range(6):
         add("locker", 37.4 + k * 1.72, 52.4 - k * 0.98, top, -34, 1.34, color="#8a2f24")
     if cars > 0:
