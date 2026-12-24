@@ -48,7 +48,7 @@ createServer((req, res) => {
     const ping = setInterval(() => res.write(': ping\n\n'), 20_000);
     return void req.on('close', () => clearInterval(ping));
   }
-  if (url.pathname === '/turn' || url.pathname === '/voice/turn') return send(res, 200, 'application/json', JSON.stringify({ ok: true, heard: '(sample) what’s next today' }));
+  if (['/turn', '/voice/turn', '/voice/look'].includes(url.pathname)) return send(res, 200, 'application/json', JSON.stringify({ ok: true, heard: '(sample) what’s next today' }));
   if (url.pathname === '/voice/say') return send(res, 204, 'text/plain', '');
   if (url.pathname.startsWith('/field/') || url.pathname === '/unpair' || url.pathname === '/pair-code') return send(res, 200, 'application/json', '{"ok":true}');
   const page = url.pathname === '/pair' ? PREVIEW_PAGES.pair() : url.pathname === '/setup' ? PREVIEW_PAGES.setup(`http://127.0.0.1:${PORT}`) : url.pathname === '/' ? PREVIEW_PAGES.app() : null;

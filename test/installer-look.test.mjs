@@ -24,7 +24,7 @@ test('the window moves, resizes, goes full screen and remembers where it was', (
 });
 
 test('its words follow the language setting, including the bundled Launcher', () => {
-  for (const w of ['Wake word', 'Give me a name', 'Install Kingmaker with Ronin Launcher.']) assert.ok(swift.includes(`L.t("${w}")`), w);
+  for (const w of ['Wake word', 'Give me a name', 'Install Kingmaker.']) assert.ok(swift.includes(`L.t("${w}")`), w);
   assert.ok(!swift.includes('Choose your pack'), 'the pack choice is gone from the window and its words');
   assert.match(swift, /Caps\(text: L\.t\(\{ if case \.failed/, 'the main button\'s label goes through L.t');
   for (const w of ['Download & Install', 'Download & Update', 'Try again']) assert.ok(swift.includes(`"${w}": ["es":`), `${w} is translated`);
