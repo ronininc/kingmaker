@@ -337,13 +337,15 @@ class _Parts:
             out += [s * (1 - t) ** 2 + b * 2 * t * (1 - t) + e * t * t for t in (0, 0.25, 0.5, 0.75, 1)]
         return self.tube([*out, p[-1]], r, look, sides)
 
-    def round(self, line, at, look, turn=None, sides=20, soft=True):
-        """A round part turned from its outline: [(how wide from the middle, how high), ...]."""
+    def round(self, line, at, look, turn=None, sides=20, soft=True, open=False):
+        """A round part turned from its outline: [(how wide from the middle, how high), ...]. An outline that starts at its foot
+        and ends at its top is closed there; one that goes back down inside, or an open one, stays a ring."""
         ring = np.arange(sides) * 2 * np.pi / sides
         v = np.concatenate([np.stack([r * np.cos(ring), r * np.sin(ring), np.full(sides, float(z))], 1) for r, z in line])
         a, b = np.arange(sides), np.roll(np.arange(sides), -1)
         quads = np.concatenate([np.stack([a + i * sides, b + i * sides, b + (i + 1) * sides, a + (i + 1) * sides], 1) for i in range(len(line) - 1)])
-        ends = [(a[::-1]).tolist()] * (line[0][0] > 1e-6) + [(a + (len(line) - 1) * sides).tolist()] * (line[-1][0] > 1e-6)
+        low, high = min(z for _, z in line), max(z for _, z in line)
+        ends = [(a[::-1]).tolist()] * (line[0][0] > 1e-6 and line[0][1] < low + 1e-6 and not open) + [(a + (len(line) - 1) * sides).tolist()] * (line[-1][0] > 1e-6 and line[-1][1] > high - 1e-6 and not open)
         if turn is not None:
             v = v @ np.array(Euler([math.radians(t) for t in turn]).to_matrix()).T
         self.add(v + np.array(at, float), quads, look, soft)
