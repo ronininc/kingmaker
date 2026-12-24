@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Local macOS release operator. Never imports or uploads private key material.
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { readFile, lstat, realpath, mkdtemp, rm } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -13,6 +13,7 @@ import { verifyManifestBytes } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
 import { verifyCandidateReceipt } from './release-candidate-receipt.mjs';
 import { verifyStagedRelease, treeHash } from './release-gate.mjs';
+import { RECORD_FILE, RECORD_SIG_FILE, releaseRecordProblems } from './release-record.mjs';
 const exec=promisify(execFile);
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const repo='ronininc/Kingmaker';
@@ -119,9 +120,23 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
   if(!result.ok)bad(result.problems.join('; '));
  }finally{await rm(mid,{recursive:true,force:true});}
  const sig=await checkOrSign(dir,mode,bytes);
- const assets=[mf,sig,l];
+ const assets=[mf,sig,...(l?[l]:[])];
  for(const pin of m.parts)assets.push(await exactFile(dir,pin.name));
  for(const a of assets){if(a.size>=2147483648)bad('GitHub asset is too large: '+a.name);a.sha256=await hash(a.p);}
+ // The installer people download, the checksums, and the signed list the site needs before it offers any of it.
+ const dmgName=`Kingmaker-Installer-${m.tag}.dmg`;
+ if(mode==='publish'||existsSync(join(dir,dmgName))){
+  const dmg=await exactFile(dir,dmgName);
+  await run('/usr/bin/codesign',['--verify','--strict','-R=anchor apple generic and ('+devPins.join(' or ')+')',dmg.p]);
+  await run('/usr/bin/xcrun',['stapler','validate',dmg.p]);
+  const listed=[dmg,await exactFile(dir,'SHA256SUMS')];
+  const record=[await exactFile(dir,RECORD_FILE),await exactFile(dir,RECORD_SIG_FILE)];
+  for(const a of [...listed,...record])a.sha256=await hash(a.p);
+  assets.push(...listed);
+  const wrong=releaseRecordProblems({bytes:await readFile(record[0].p),signature:await readFile(record[1].p,'utf8'),repo,tag:m.tag,assets});
+  if(wrong.length)bad(wrong.join('; '));
+  assets.push(...record);
+ }
  if(mode!=='publish'){console.log(`${m.tag} verified locally. Nothing uploaded or published.`);return;}
  const notes=await realpath(notesArg);
  if(!(await lstat(notes)).isFile())bad('Expected explicit release notes file');
@@ -133,7 +148,7 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
  const commit=type==='commit'?sha:type==='tag'?await run('gh',['api',`repos/${repo}/git/tags/${sha}`,'--jq','.object.sha']):null;
  if(commit!==m.issuance.tree.commit)bad('GitHub release tag does not identify the accepted source commit');
  // A failed upload stays a draft; never overwrite existing assets, nor flip latest early.
- await run('gh',['release','create',m.tag,'--repo',repo,'--draft','--verify-tag','--title','Kingmaker '+m.version,'--notes-file',notes,...assets.map(a=>a.p)]);
+ await run('gh',['release','create',m.tag,'--repo',repo,'--draft','--verify-tag','--title','Kingmaker '+m.version,'--notes-file',notes,...assets.map(a=>a.p)],{timeout:6*60*60*1000});
  const draft=JSON.parse(await run('gh',['api',`repos/${repo}/releases`,'--paginate','--slurp','--jq',`[.[][] | select(.tag_name=="${m.tag}" and .draft == true)][0]`]));
  if(!Number.isSafeInteger(draft?.id)||!draft.draft)bad('Cannot read back the draft');
  checkAssetReceipt(assets,draft.assets);
@@ -143,6 +158,6 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
  const live=JSON.parse(await run('gh',['api',`repos/${repo}/releases/latest`]));
  if(live.tag_name!==m.tag||live.draft||live.prerelease)bad('Production read-back disagrees; inspect GitHub release state');
  checkAssetReceipt(assets,live.assets);
- console.log(`Production feed serves ${m.tag}; signed assets verified. Record a separate clean Launcher install.`);
+ console.log(`Production feed serves ${m.tag}; signed assets verified. The site offers it once its own check of the signed release record passes.`);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))workflow(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});
