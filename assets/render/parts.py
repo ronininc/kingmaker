@@ -420,7 +420,6 @@ def _stack(p, count=5, power=None):
     """One small sign for every floor of a building, over each other."""
     w, z, luck = 0.92, 0.0, p.chance
     p.here((0, 0, 0), (0, 0, 90))
-    total = 0
     for i in range(count):
         h = luck.uniform(0.62, 1.05)
         words, tones, look = luck.choice(_SAYS), luck.choice(_FACES), luck.randrange(99)
@@ -722,7 +721,7 @@ def _manhole(p):
 
 @_part("drain", "gutter grate", "storm drain")
 def _drain(p, wide=0.6):
-    p.frame((0, 0, 0), (0.01, 0.01), 0.004, 0.004, "black").box((0, 0, 0.001), (wide, 0.36, 0.002), "black", edge=0.0005)
+    p.box((0, 0, 0.001), (wide, 0.36, 0.002), "black", edge=0.0005)
     for s in (-1, 1):
         p.box((0, s * 0.185, 0.006), (wide + 0.04, 0.02, 0.014), "steel #5d5e60").box((s * wide / 2, 0, 0.006), (0.02, 0.36, 0.014), "steel #5d5e60")
     for i in range(int(wide / 0.045)):

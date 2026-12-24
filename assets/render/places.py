@@ -123,7 +123,6 @@ def _entrance(p, wide=2.2, high=2.9, color="#d9f2ff", power=45, deep=1.6):
     p.back().box((0, deep * 0.6, 0.05), (wide, deep * 0.8, 0.12), "concrete")
     for i in range(3):
         for k in range(5):  # letter boxes
-            p.box((wide * 0.34 - 0.0 + 0.0, deep - 0.06 - 0.0 * i, 0.0), (0.001, 0.001, 0.001), "dark", None, 0.0001) if i + k == 0 else None
             p.box((wide / 2 - 0.035, 0.35 + k * 0.2, 1.0 + i * 0.17), (0.05, 0.18, 0.15), "steel", edge=0.004).box((wide / 2 - 0.062, 0.35 + k * 0.2, 1.03 + i * 0.17), (0.006, 0.12, 0.012), "black")
     p.box((-wide / 2 + 0.03, 0.5, 1.35), (0.05, 0.20, 0.34), "steel").box((-wide / 2 + 0.057, 0.5, 1.45), (0.006, 0.13, 0.09), "glow #4ad8ff 3")
     for k in range(9):
@@ -213,7 +212,6 @@ def building(location=(0, 0, 0), wide=11.0, floors=6, turn=0, style=None, color=
             for f in range(floors):
                 p.box((x, -0.05, foot + (f + 0.5) * storey), (0.32, 0.12, storey - 0.18), trim if b in (0, n) else wall, edge=0.008)
     # its other sides, and what fills it
-    side = _Parts(seed + 5)
     p.box((0, deep / 2 + 1.05, (foot + top) / 2), (wide - 0.1, deep - 2.1, top - foot), "black", None, 0.001).box((0, deep / 2 + 1.6, foot / 2), (wide - 0.1, deep - 3.2, foot), "black", None, 0.001)
     for s in (-1, 1):
         for f in range(floors + 1):
@@ -295,10 +293,7 @@ def building(location=(0, 0, 0), wide=11.0, floors=6, turn=0, style=None, color=
         for i in range(3):
             add(luck.choice(["antenna", "antenna", "roof vent"]), luck.uniform(-0.45, 0.45) * wide, luck.uniform(0.1, 0.9) * deep, top)
         add("satellite dish", wide * 0.42, 0.1, top + 1.2)
-    me = p.done("Building")
-    o = bpy.data.objects.new("Building", me)
-    scene.collection.objects.link(o)
-    o.location, o.rotation_euler = home, spin
+    o = _stand(p.done("Building"), home, turn)
     for q in every:
         q["of"] = o.name
     return o
@@ -356,11 +351,7 @@ def skyline(around=(0, 90, 0), wide=160, count=26, high=(40, 150), near=None, se
         for k in range(2):
             p.box((0, -d * 0.6, h * luck.uniform(0.1, 0.6)), (w * 1.5, 0.3, 0.35), "glow %s 5" % luck.choice(_NEON), edge=0.05) if luck.random() < 0.3 and signs else None
         _looks["far"] = looks[i % 4]
-        me = p.done("Tower")
-        o = bpy.data.objects.new("Tower", me)
-        scene.collection.objects.link(o)
-        o.location, o.rotation_euler = (x, y, around[2]), (0, 0, math.radians(luck.choice([0, 0, 8, -12, 25, 45])))
-        out.append(o)
+        out.append(_stand(p.done("Tower"), (x, y, around[2]), luck.choice([0, 0, 8, -12, 25, 45])))
     return out
 
 
@@ -439,10 +430,7 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
                         continue
                     p.box((s * (wide / 2 + 0.16 + (k + 0.5) * size), -long / 2 + (i + 0.5) * size, 0.085 + luck.uniform(-0.004, 0.004)), (size - 0.009, size - 0.009, 0.10), "concrete " + luck.choice(["#6f6c66", "#6f6c66", "#7a766e", "#64625e"]), (luck.uniform(-0.5, 0.5), luck.uniform(-0.5, 0.5), 0), 0.006)
             p.box((s * (wide / 2 + 0.16 + walk / 2), 0, 0.02), (walk, long, 0.06), "concrete #3a3835", None, 0.001)
-    me = p.done("Road")
-    o = bpy.data.objects.new("Road", me)
-    scene.collection.objects.link(o)
-    o.location, o.rotation_euler = location, (0, 0, math.radians(turn))
+    o = _stand(p.done("Road"), location, turn)
     spin = o.rotation_euler.to_matrix()
     here = lambda x, y, z: tuple(Vector(location) + spin @ Vector((x, y, z)))
     for i in range(max(1, int(long / 14))):
@@ -459,10 +447,7 @@ def wires(a, b, count=5, sag=0.7, spread=0.5, seed=1, r=0.012):
         o = np.array([luck.uniform(-1, 1), luck.uniform(-1, 1), luck.uniform(-1, 1)]) * spread * 0.5
         q = np.array([luck.uniform(-1, 1), luck.uniform(-1, 1), luck.uniform(-1, 1)]) * spread * 0.5
         p.tube(_hang(np.array(a) + o, np.array(b) + q, sag * luck.uniform(0.6, 1.4), 26), r * luck.choice([0.6, 1.0, 1.0, 1.7]), "rubber", 6)
-    me = p.done("Wires")
-    o = bpy.data.objects.new("Wires", me)
-    scene.collection.objects.link(o)
-    return o
+    return _stand(p.done("Wires"))
 
 
 _THINGS = ["trash bags", "boxes", "crates", "gas bottle", "barrel", "potted plant", "stool", "scooter", "vending machine", "terminal", "dumpster", "pallet", "tyres", "bollard", "traffic cone", "litter", "umbrella", "potted plant", "trash bags", "crates"]
@@ -588,7 +573,7 @@ def rain(amount=1.0, count=5200, far=18.0, slant=6, color="#dfe8f2"):
     keep = np.repeat((a[:, 2] > 0.05) & (b[:, 2] > 0.0), 4)
     v = v[keep]
     p.add(v, np.arange(len(v)).reshape(-1, 4), "rain " + color)
-    ground = np.stack([(luck.random(int(900 * amount)) * 2 - 1) * far * 0.6, -deep[: int(900 * amount)] if False else -(1.5 + luck.random(int(900 * amount)) * far)], 1)
+    ground = np.stack([(luck.random(int(900 * amount)) * 2 - 1) * far * 0.6, -(1.5 + luck.random(int(900 * amount)) * far)], 1)
     flat = Matrix.Rotation(math.atan2(cam.matrix_world[1][0], cam.matrix_world[0][0]), 3, "Z")
     for q in ground:
         w = flat @ Vector((q[0], -q[1], 0))
@@ -596,9 +581,7 @@ def rain(amount=1.0, count=5200, far=18.0, slant=6, color="#dfe8f2"):
         for k in range(3):
             t = luck.uniform(0, 6.283)
             p.tube([(x, y, 0.05), (x + r * math.cos(t), y + r * math.sin(t), 0.05 + r * 2.2)], [0.0012, 0.0004], "rain " + color, 3)
-    me = p.done("Rain")
-    o = bpy.data.objects.new("Rain", me)
-    scene.collection.objects.link(o)
+    o = _stand(p.done("Rain"))
     o.visible_shadow, o["air"] = False, True
     return o
 
