@@ -76,6 +76,8 @@ and give Hermes the same number.
 - The bundled training text is small. Most of the written knowledge is in the large knowledge library, where that is installed.
 - A knowledge search that takes over 3 seconds is dropped and the question goes on without it.
 
+To change a library model itself, see [the Bliterator](BLITERATOR.md).
+
 ## Licence
 
 Individuals can use this for anything, including products they sell. A company needs a paid licence. See [LICENSE](../LICENSE).
