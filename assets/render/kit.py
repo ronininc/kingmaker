@@ -490,7 +490,7 @@ class _Parts:
         return self.add(v + np.array(at, float), faces, look, bool(neon), tint=tint)
 
     def done(self, name):
-        """The mesh of it all. Panes of glass, still water and halos become a mesh of their own: _stand() puts both there."""
+        """The mesh of it all. Panes of glass, still water and halos become a mesh of their own: _on_its_feet() puts both there."""
         clear = [k for k, look in enumerate(self.names) if look.split()[0] in ("glass", "still", "halo")]
         panes = [f for f in self.faces if f[1] in clear]
         if not panes or len(panes) == len(self.faces):
@@ -533,7 +533,7 @@ class _Parts:
 _panes = {}  # the glass of a mesh, by the name of that mesh
 
 
-def _stand(me, at=(0, 0, 0), turn=(0, 0, 0), size=1.0, name=None):
+def _on_its_feet(me, at=(0, 0, 0), turn=(0, 0, 0), size=1.0, name=None):
     """Puts a finished mesh into the scene. turn: degrees around x, y and z, or only around z. Its glass is an object of its own
     that throws no shadow: light reaches what is behind it, and the dirt in corners does not take a pane for a wall."""
     o = bpy.data.objects.new(name or me.name, me)
@@ -582,7 +582,7 @@ def _hang(a, b, sag, n=14):
 
 
 # A catalogue of parts -------------------------------------------------------------------------------------------------------
-_KIT, _made = {}, {}
+_KIT, _ready_made = {}, {}
 _F = (90, 0, 0)  # a round part that points to the front
 
 
@@ -615,15 +615,15 @@ def put(name, location=(0, 0, 0), turn=0, size=1.0, seed=None, **said):
     name = _wanted(name)
     kind = (int(abs(location[0] * 7.3 + location[1] * 3.1 + location[2] * 5.7) * 10) if seed is None else seed) % 3
     key = (name, kind, repr(sorted(said.items())))
-    if key not in _made:
+    if key not in _ready_made:
         p = _Parts(kind * 97 + sum(map(ord, name)))
         _KIT[name](p, **said)
         q = np.concatenate([[v.min(0), v.max(0)] for v in p.verts if len(v)])
         if q[:, 2].min() > -0.045 and q[:, 1].min() < -0.02 and q[:, 1].max() > 0.02:  # it stands on the ground
             p.marks.append(("foot", 0, np.ones((p.n, 1))))
-        _made[key] = (p.done(name.title()), [_lamp(*one) for one in p.lamps])
-    me, lamps = _made[key]
-    obj = _stand(me, location, turn, size, name.title())
+        _ready_made[key] = (p.done(name.title()), [_lamp(*one) for one in p.lamps])
+    me, lamps = _ready_made[key]
+    obj = _on_its_feet(me, location, turn, size, name.title())
     for data, at, way in lamps:
         o = bpy.data.objects.new("Lamp", data)
         scene.collection.objects.link(o)

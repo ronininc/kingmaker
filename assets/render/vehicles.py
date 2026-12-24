@@ -112,7 +112,7 @@ def _van(p, color=None, words=None, lights=True, power=60, windows=None, load=No
         for at in (front, rear):
             d = _carve(d, np.maximum(np.hypot(y - at, z - r) - 0.385, 0.62 - x), 0.016)
         return d
-    b = _Body(form, (-0.98, -2.40, 0.20), (0.98, 2.42, 2.06), 0.022)
+    b = _CarBody(form, (-0.98, -2.40, 0.20), (0.98, 2.42, 2.06), 0.022)
     mid, way = b.v[b.f].mean(1), b.way[b.f].mean(1)
     door = _rounded([(-1.60, 1.16), (-1.14, 1.72), (-0.60, 1.78), (-0.60, 1.16)], 0.06)
     more = [_rounded([(-0.46, 1.16), (-0.46, 1.78), (0.62, 1.79), (0.62, 1.16)], 0.07), _rounded([(0.80, 1.16), (0.80, 1.79), (1.90, 1.77), (1.94, 1.16)], 0.08)] if windows else []
@@ -284,7 +284,7 @@ def _scooter(p, color=None, lights=True, dust=0.6, rust=0.5, box=None):
         d = _flow_together(d, lid, 0.02)
         d = _carve(d, np.maximum(np.hypot(y - rear, z - r) - 0.255, x - 0.070), 0.012)
         return d
-    b = _Body(form, (-0.32, -0.95, 0.18), (0.32, 1.00, 1.08), 0.0115)
+    b = _CarBody(form, (-0.32, -0.95, 0.18), (0.32, 1.00, 1.08), 0.0115)
     eaten = rust * _rust_on(b.v, [(None, 0.05, 0.27, 0.22), (None, 0.85, 0.34, 0.24), (None, -0.40, 0.27, 0.14), (None, front, 0.44, 0.10), (0.21, -0.45, 0.55, 0.10), (-0.21, -0.46, 0.66, 0.09)], seed)
     p.add(b.v, b.f, paint, True, rusty=eaten, tint=0.06 * _wild(b.v, 2.2, 2, seed))
     edge = [(0.213 * math.copysign(abs(math.cos(t)) ** 0.62, math.cos(t)), 0.560 + 0.343 * math.copysign(abs(math.sin(t)) ** 0.62, math.sin(t))) for t in np.linspace(-0.72, math.pi + 0.72, 60)]
@@ -300,7 +300,7 @@ def _scooter(p, color=None, lights=True, dust=0.6, rust=0.5, box=None):
         x = -0.15 + i * 0.05
         p.box((x, -0.16, 0.296), (0.022, 0.40, 0.012), "rubber" if i % 2 == 0 else "steel", edge=0.004)
     # the seat, for two, split along its seam; tape on it
-    seat = _Body(lambda x, y, z: _flow_together(_hull(x, y, z, [(0.00, 0.070, 0.705, 0.640), (0.05, 0.108, 0.738, 0.625), (0.26, 0.138, 0.752, 0.618), (0.44, 0.134, 0.756, 0.620), (0.52, 0.136, 0.786, 0.625), (0.74, 0.138, 0.800, 0.640), (0.86, 0.112, 0.792, 0.665), (0.90, 0.070, 0.775, 0.690)], 3.2), _egg(x, y, z, (0, 0.62, 0.745), (0.125, 0.22, 0.062)), 0.03), (-0.18, -0.04, 0.58), (0.18, 0.94, 0.84), 0.012)
+    seat = _CarBody(lambda x, y, z: _flow_together(_hull(x, y, z, [(0.00, 0.070, 0.705, 0.640), (0.05, 0.108, 0.738, 0.625), (0.26, 0.138, 0.752, 0.618), (0.44, 0.134, 0.756, 0.620), (0.52, 0.136, 0.786, 0.625), (0.74, 0.138, 0.800, 0.640), (0.86, 0.112, 0.792, 0.665), (0.90, 0.070, 0.775, 0.690)], 3.2), _egg(x, y, z, (0, 0.62, 0.745), (0.125, 0.22, 0.062)), 0.03), (-0.18, -0.04, 0.58), (0.18, 0.94, 0.84), 0.012)
     p.add(seat.v, seat.f, "cloth #1f1c1b", True, tint=0.35 * np.clip(_wild(seat.v, 9.0, 3, seed) - 0.15, 0, 1), soot=np.clip(0.3 * _wild(seat.v, 4.0, 2, seed + 1), 0, 0.4))
     p.tube(seat.on([(0.115 * math.copysign(abs(math.cos(t)) ** 0.5, math.cos(t)), 0.45 + 0.40 * math.copysign(abs(math.sin(t)) ** 0.6, math.sin(t))) for t in np.linspace(0, math.tau, 60)[:-1]], 2, 1.0, -1, 0.001, 0.6), 0.0050, "cloth #8f8a7c", 6, True)
     p.box((0.03, 0.30, 0.755), (0.10, 0.05, 0.003), "plastic #6f6d66", (0, 0, 14), 0.0008).bent([(-0.115, 0.86, 0.72), (-0.09, 0.98, 0.76), (0.09, 0.98, 0.76), (0.115, 0.86, 0.72)], 0.009, "chrome", 8, 0.04)
@@ -371,7 +371,7 @@ def _evenly(line, n):
     return np.stack([np.interp(t, far, q[:, k]) for k in range(q.shape[1])], 1)
 
 
-def _net(low, top, left, right, nu, nv):
+def _net_of(low, top, left, right, nu, nv):
     """A net of points between four lines: low and top run the same way, left and right run from low to top. nu, nv: how many
     fields, or a list of shares from 0 to 1."""
     a, b, c, d = _evenly(low, nu), _evenly(top, nu), _evenly(left, nv), _evenly(right, nv)
@@ -605,7 +605,7 @@ def _bucket_seat(p, at, tone, dark="cloth #17181b"):
         cushion = np.maximum(np.maximum(np.abs(y + 0.06) - 0.27, np.abs(z - 0.13 - 0.10 * np.clip(-y, 0, 1)) - 0.06), x - 0.26)
         thigh = np.maximum(np.maximum(np.abs(x - 0.235) - 0.035, np.abs(y + 0.06) - 0.25), np.abs(z - 0.19) - 0.08)
         return _flow_together(d, _flow_together(cushion, thigh, 0.05), 0.05)
-    b = _Body(form, (-0.32, -0.42, 0.0), (0.32, 0.62, 0.98), 0.0135)
+    b = _CarBody(form, (-0.32, -0.42, 0.0), (0.32, 0.62, 0.98), 0.0135)
     way = b.way[b.f].mean(1)
     mid = b.v[b.f].mean(1)
     hexa = lambda cx, cz, r: _within(np.stack([mid[:, 0], mid[:, 2]], 1), [(cx + r * math.cos(t) * 0.86, cz + r * math.sin(t)) for t in np.arange(6) * math.tau / 6 + math.pi / 6])
@@ -665,17 +665,17 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
     a = float(ridge(-1.89)[0])
     left = [(-x, y) for x, y in along(ridge, -1.89, -0.80)]
     u = sorted(set(np.round(np.concatenate([np.linspace(0, 1, 13), np.arange(0.07, 0.27, 0.012)]), 4)))
-    skins.append(_pressed(p, [top(_net([(x * a, float(yf(x * a))) for x in xs], [(x * float(ridge(-0.80)[0]), -0.835 + 0.035 * abs(x)) for x in xs], left, [(-x, y) for x, y in left], u, 26))], paint, tint=hood_tint))
+    skins.append(_pressed(p, [top(_net_of([(x * a, float(yf(x * a))) for x in xs], [(x * float(ridge(-0.80)[0]), -0.835 + 0.035 * abs(x)) for x in xs], left, [(-x, y) for x, y in left], u, 26))], paint, tint=hood_tint))
     nose = [(-0.420, -2.290), (-0.300, -2.215), (-0.24, -2.205), (0, -2.200), (0.24, -2.205), (0.300, -2.215), (0.420, -2.290)]
     left = [(-x, y) for x, y in along(ridge, -2.290, -1.90)]
     left[0] = nose[0]
     t = [0, 0.08, 0.165, 0.20, 0.35, 0.5, 0.65, 0.80, 0.835, 0.92, 1.0]
-    skins.append(_pressed(p, [top(_net(nose, [(x * a, float(yf(x * a)) - 0.004) for x in xs], left, [(-x, y) for x, y in left], t, 8))], paint, tint=hood_tint))
+    skins.append(_pressed(p, [top(_net_of(nose, [(x * a, float(yf(x * a)) - 0.004) for x in xs], left, [(-x, y) for x, y in left], t, 8))], paint, tint=hood_tint))
     under = [(x, y, float(lid(x, y)) - 0.004) for x, y in _evenly(nose, 24)]
     low = [(x, y + 0.028 + 0.10 * max(0.0, 1 - abs(x) / 0.27) ** 0.5, z - 0.062) for x, y, z in under]
-    _pressed(p, [_net(low, under, [low[0], under[0]], [low[-1], under[-1]], 24, 2)], paint, tint=flat)
+    _pressed(p, [_net_of(low, under, [low[0], under[0]], [low[-1], under[-1]], 24, 2)], paint, tint=flat)
     for s in (1, -1):
-        wing = _pressed(p, [top(_net([(float(ridge(-1.80)[0]), -1.80), (float(edge(-1.80)[0]), -1.80)], [(float(ridge(-0.72)[0]), -0.72), (float(edge(-0.64)[0]), -0.64)], along(ridge, -1.80, -0.72), along(edge, -1.80, -0.64), 10, 30))], paint, s, tint=flat)
+        wing = _pressed(p, [top(_net_of([(float(ridge(-1.80)[0]), -1.80), (float(edge(-1.80)[0]), -1.80)], [(float(ridge(-0.72)[0]), -0.72), (float(edge(-0.64)[0]), -0.64)], along(ridge, -1.80, -0.72), along(edge, -1.80, -0.64), 10, 30))], paint, s, tint=flat)
         skins.append(wing)
         # the louvres over the lamps: a frame of eight nets, and slats that lean in it
         xa = lambda y: float(ridge(y)[0]) + 0.002
@@ -687,11 +687,11 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
             for j in range(3):
                 if (i, j) != (1, 1):
                     line = lambda k: [spot(k, y) for y in np.linspace(ys[j], ys[j + 1], 9)]
-                    nets.append(top(_net([spot(i, ys[j]), spot(i + 1, ys[j])], [spot(i, ys[j + 1]), spot(i + 1, ys[j + 1])], line(i), line(i + 1), 8 if i == 1 else 1, 8 if j == 1 else 1)))
+                    nets.append(top(_net_of([spot(i, ys[j]), spot(i + 1, ys[j])], [spot(i, ys[j + 1]), spot(i + 1, ys[j + 1])], line(i), line(i + 1), 8 if i == 1 else 1, 8 if j == 1 else 1)))
         _pressed(p, nets, paint, s, tint=flat)
         for k in range(7):
             y0 = -2.240 + k * 0.0585
-            q = _net([spot(1, y0), spot(2, y0)], [spot(1, y0 + 0.050), spot(2, y0 + 0.050)], [spot(1, y0), spot(1, y0 + 0.050)], [spot(2, y0), spot(2, y0 + 0.050)], 8, 3)
+            q = _net_of([spot(1, y0), spot(2, y0)], [spot(1, y0 + 0.050), spot(2, y0 + 0.050)], [spot(1, y0), spot(1, y0 + 0.050)], [spot(2, y0), spot(2, y0 + 0.050)], 8, 3)
             q = top(q)
             q[..., 2] += np.linspace(0.004, -0.020, 4)[:, None]
             _pressed(p, [q], paint, s, gap=0.001, lip=0.006, tint=flat)
@@ -702,17 +702,17 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
         lo = [(0.80, -2.205, 0.300), (0.86, -2.175, 0.300), (0.905, -2.10, 0.300), (0.925, -1.98, 0.300), (float(out(-1.85, 0.30)) - 0.004, -1.85, 0.300), (float(out(-1.70, 0.30)), front - math.sqrt(arch_f ** 2 - 0.06 ** 2), 0.300)]
         wheel = [(float(out(y, z)), y, z) for y, z in arc(front, arch_f, 188.5, 152.3, 12)]
         lo[-1], hi[-1] = wheel[0], wheel[-1]
-        skins.append(_pressed(p, [_net(_bend_through(np.array(lo), 5), _bend_through(np.array(hi), 5), [lo[0], (0.72, -2.242, 0.42), hi[0]], wheel, 34, 10)], paint, s, tint=flat))
+        skins.append(_pressed(p, [_net_of(_bend_through(np.array(lo), 5), _bend_through(np.array(hi), 5), [lo[0], (0.72, -2.242, 0.42), hi[0]], wheel, 34, 10)], paint, s, tint=flat))
         # the wing over the wheel, and behind it down to the sill
         z0 = 0.628
         a0 = math.degrees(math.atan2(z0 - r, -math.sqrt(arch_f ** 2 - (z0 - r) ** 2)))
         k0 = (front + arch_f * math.cos(math.radians(a0)), z0)
         e1, e2 = (front + arch_f * math.cos(math.radians(36)), r + arch_f * math.sin(math.radians(36))), (front + arch_f * math.cos(math.radians(-9)), r + arch_f * math.sin(math.radians(-9)))
         up = lambda y: (y, float(edge(y)[1]))
-        nets = [_net([(-2.03, z0), k0], shoulder(-2.03, -1.50), [(-2.03, z0), up(-2.03)], [k0, up(-1.50)], 12, 6),
-                _net(arc(front, arch_f, a0, 36), shoulder(-1.50, -0.90), [k0, up(-1.50)], [e1, up(-0.90)], 22, 6),
-                _net([e1, (-0.602, 0.600)], shoulder(-0.90, -0.602), [e1, up(-0.90)], [(-0.602, 0.600), up(-0.602)], 8, 6),
-                _net([e2, (-0.602, 0.300)], [e1, (-0.602, 0.600)], arc(front, arch_f, -9, 36), [(-0.602, 0.300), (-0.602, 0.600)], 8, 10)]
+        nets = [_net_of([(-2.03, z0), k0], shoulder(-2.03, -1.50), [(-2.03, z0), up(-2.03)], [k0, up(-1.50)], 12, 6),
+                _net_of(arc(front, arch_f, a0, 36), shoulder(-1.50, -0.90), [k0, up(-1.50)], [e1, up(-0.90)], 22, 6),
+                _net_of([e1, (-0.602, 0.600)], shoulder(-0.90, -0.602), [e1, up(-0.90)], [(-0.602, 0.600), up(-0.602)], 8, 6),
+                _net_of([e2, (-0.602, 0.300)], [e1, (-0.602, 0.600)], arc(front, arch_f, -9, 36), [(-0.602, 0.300), (-0.602, 0.600)], 8, 10)]
         skins.append(_pressed(p, [side(q) for q in nets], paint, s, tint=flat))
 
         # the door, with its picture
@@ -724,24 +724,24 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
             return c
         fine = picture and 250 or 24
         door = [(-0.596, 0.300), (0.520, 0.300)], shoulder(-0.596, 0.552, 60), [(-0.596, 0.300), up(-0.596)], [(0.520, 0.300), (0.535, 0.55), up(0.552)]
-        skins.append(_pressed(p, [side(_net(*door, fine, fine // 2))], paint, s, tint=door_tint))
+        skins.append(_pressed(p, [side(_net_of(*door, fine, fine // 2))], paint, s, tint=door_tint))
         sill = [(-0.66, 0.790, 0.936), (-0.3, 0.846, 0.940), (0.05, 0.868, 0.946), (0.55, 0.878, 0.962), (0.75, 0.876, 0.974), (1.0, 0.868, 0.985)]
         rail = lambda a, b, n=16: [(float(_soft_line(np.array([y]), sill)[0][0]), float(y), float(_soft_line(np.array([y]), sill)[1][0])) for y in np.linspace(a, b, n)]
         rim = lambda a, b, n=16: [(float(edge(y)[0]), float(y), float(edge(y)[1])) for y in np.linspace(a, b, n)]
-        q = _net(rim(-0.596, 0.552), rail(-0.596, 0.552), [rim(-0.596, 0)[0], rail(-0.596, 0)[0]], [rim(0, 0.552)[-1], rail(0, 0.552)[-1]], 24, 4)
+        q = _net_of(rim(-0.596, 0.552), rail(-0.596, 0.552), [rim(-0.596, 0)[0], rail(-0.596, 0)[0]], [rim(0, 0.552)[-1], rail(0, 0.552)[-1]], 24, 4)
         _pressed(p, [q], paint, s, tint=flat)
         # the quarter behind the door, over the rear wheel, and the tail
         a1, a2 = 146, 189
         g1, g2 = (rear + arch_r * math.cos(math.radians(a1)), r + arch_r * math.sin(math.radians(a1))), (rear + arch_r * math.cos(math.radians(a2)), r + arch_r * math.sin(math.radians(a2)))
         h1 = (rear + arch_r * math.cos(math.radians(28)), r + arch_r * math.sin(math.radians(28)))
         h2 = (rear + arch_r * math.cos(math.radians(-6)), r + arch_r * math.sin(math.radians(-6)))
-        nets = [_net([(0.526, 0.300), g2], [(0.541, g1[1]), g1], [(0.526, 0.300), (0.541, g1[1])], arc(rear, arch_r, a2, a1), 9, 10),
-                _net([(0.541, g1[1]), g1], shoulder(0.558, 1.03), [(0.541, g1[1]), up(0.558)], [g1, up(1.03)], 9, 6),
-                _net(arc(rear, arch_r, a1, 28), shoulder(1.03, 1.86), [g1, up(1.03)], [h1, up(1.86)], 22, 6),
-                _net([h1, (2.27, h1[1])], shoulder(1.86, 2.27), [h1, up(1.86)], [(2.27, h1[1]), up(2.27)], 8, 6),
-                _net([h2, (2.27, 0.36)], [h1, (2.27, h1[1])], arc(rear, arch_r, -6, 28), [(2.27, 0.36), (2.27, h1[1])], 8, 6)]
+        nets = [_net_of([(0.526, 0.300), g2], [(0.541, g1[1]), g1], [(0.526, 0.300), (0.541, g1[1])], arc(rear, arch_r, a2, a1), 9, 10),
+                _net_of([(0.541, g1[1]), g1], shoulder(0.558, 1.03), [(0.541, g1[1]), up(0.558)], [g1, up(1.03)], 9, 6),
+                _net_of(arc(rear, arch_r, a1, 28), shoulder(1.03, 1.86), [g1, up(1.03)], [h1, up(1.86)], 22, 6),
+                _net_of([h1, (2.27, h1[1])], shoulder(1.86, 2.27), [h1, up(1.86)], [(2.27, h1[1]), up(2.27)], 8, 6),
+                _net_of([h2, (2.27, 0.36)], [h1, (2.27, h1[1])], arc(rear, arch_r, -6, 28), [(2.27, 0.36), (2.27, h1[1])], 8, 6)]
         skins.append(_pressed(p, [side(q) for q in nets], paint, s, tint=flat))
-        q = _net(rim(0.558, 1.74), rail(0.558, 1.0)[:-1] + [(0.868, 1.0, 0.985), (0.835, 1.4, 0.990), (0.80, 1.74, 0.990)], [rim(0.558, 1)[0], rail(0.558, 1)[0]], [rim(1, 1.74)[-1], (0.80, 1.74, 0.990)], 26, 4)
+        q = _net_of(rim(0.558, 1.74), rail(0.558, 1.0)[:-1] + [(0.868, 1.0, 0.985), (0.835, 1.4, 0.990), (0.80, 1.74, 0.990)], [rim(0.558, 1)[0], rail(0.558, 1)[0]], [rim(1, 1.74)[-1], (0.80, 1.74, 0.990)], 26, 4)
         _pressed(p, [q], paint, s, tint=flat)
         # black lips and liners of the wheel arches
         for at, rad, b0, b1 in ((front, arch_f, -9, 188), (rear, arch_r, -6, 189)):
@@ -798,14 +798,14 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
         _strap(p, (pillar - (0.030, -0.012, 0.012)) * m, lean * m, 0.034, 0.022, "rubber", 0.004)
         q = np.array(rail(-0.66, 0.98, 22))
         _strap(p, (q + (0.002, 0, 0.004)) * m, (1, 0, 0.1), 0.026, 0.012, "rubber", 0.004)
-        glass = _net(rail(-0.60, 0.68), [tuple(k) for k in pillar[4:]][: len(pillar) - 13], [rail(-0.60, 0)[0], tuple(pillar[4])], [rail(0, 0.68)[-1], tuple(pillar[len(pillar) - 10])], 14, 5)
+        glass = _net_of(rail(-0.60, 0.68), [tuple(k) for k in pillar[4:]][: len(pillar) - 13], [rail(-0.60, 0)[0], tuple(pillar[4])], [rail(0, 0.68)[-1], tuple(pillar[len(pillar) - 10])], 14, 5)
         i = (np.arange(5)[:, None] * 15 + np.arange(14)).ravel()
         f = np.stack([i, i + 1, i + 16, i + 15], 1)
         p.add(glass.reshape(-1, 3) * m, f if s > 0 else f[:, ::-1], "glass #c98792 0.66", True)
         # the panel behind the window with its louvres, and the fin that runs from the roof to the tail
         b0 = np.array(rail(0.70, 0.98)[0])
         _strap(p, np.array([b0 + (0, 0, -0.01), (b0 + B1) / 2 + (0.012, 0, 0.0), B1 + (0.004, 0.05, -0.006)]) * m, (0.3 * s, 1, 0), 0.075, 0.02, black, 0.004)
-        q = _net([tuple(b0 + (0, 0.05, 0)), (0.868, 1.0, 0.988), (0.835, 1.4, 0.993), tuple(D0)], [tuple(B1 + (0.004, 0.09, -0.004)), tuple(C1), tuple(C1 + (D0 - C1) * 0.5 + (0.012, 0, 0.030)), tuple(D0 + (-0.012, -0.03, 0.012))], [tuple(b0 + (0, 0.05, 0)), tuple(B1 + (0.004, 0.09, -0.004))], [tuple(D0), tuple(D0 + (-0.012, -0.03, 0.012))], 22, 7)
+        q = _net_of([tuple(b0 + (0, 0.05, 0)), (0.868, 1.0, 0.988), (0.835, 1.4, 0.993), tuple(D0)], [tuple(B1 + (0.004, 0.09, -0.004)), tuple(C1), tuple(C1 + (D0 - C1) * 0.5 + (0.012, 0, 0.030)), tuple(D0 + (-0.012, -0.03, 0.012))], [tuple(b0 + (0, 0.05, 0)), tuple(B1 + (0.004, 0.09, -0.004))], [tuple(D0), tuple(D0 + (-0.012, -0.03, 0.012))], 22, 7)
         _pressed(p, [q], paint, s, tint=flat)
         for k in range(5):  # slats
             y0 = 0.80 + k * 0.095
@@ -814,7 +814,7 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
             head = foot + (head - foot) * (0.90 - 0.03 * k)
             foot = foot + (head - foot) * 0.10
             _strap(p, np.array([foot, (foot + head) / 2, head]) * m + (s * 0.014, 0, 0.012), (0.35 * s, 0.8, 0.45), 0.060, 0.007, black, 0.002)
-        inner_ = _net([(0.50, 0.90, 1.16), (0.52, 1.74, 0.965)], [tuple(C1 + (-0.02, 0.02, 0.0)), tuple(C1 + (D0 - C1) * 0.5 + (0.0, 0, 0.028)), tuple(D0 + (-0.02, -0.03, 0.010))], [(0.50, 0.90, 1.16), tuple(C1 + (-0.02, 0.02, 0.0))], [(0.52, 1.74, 0.965), tuple(D0 + (-0.02, -0.03, 0.010))], 12, 3)
+        inner_ = _net_of([(0.50, 0.90, 1.16), (0.52, 1.74, 0.965)], [tuple(C1 + (-0.02, 0.02, 0.0)), tuple(C1 + (D0 - C1) * 0.5 + (0.0, 0, 0.028)), tuple(D0 + (-0.02, -0.03, 0.010))], [(0.50, 0.90, 1.16), tuple(C1 + (-0.02, 0.02, 0.0))], [(0.52, 1.74, 0.965), tuple(D0 + (-0.02, -0.03, 0.010))], 12, 3)
         i = (np.arange(3)[:, None] * 13 + np.arange(12)).ravel()
         f = np.stack([i, i + 13, i + 14, i + 1], 1)
         p.add(inner_.reshape(-1, 3) * m, f if s > 0 else f[:, ::-1], black, True)
@@ -874,7 +874,7 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
     # the cowl under the windscreen: slots in black
     line = [(-0.735, -0.722, 0.938), (-0.40, -0.792, 0.930), (0, -0.815, 0.928), (0.40, -0.792, 0.930), (0.735, -0.722, 0.938)]
     back_ = [(-0.735, -0.640, 0.952), (-0.40, -0.700, 0.950), (0, -0.720, 0.950), (0.40, -0.700, 0.950), (0.735, -0.640, 0.952)]
-    q = _net(line, back_, [line[0], back_[0]], [line[-1], back_[-1]], 28, 2)
+    q = _net_of(line, back_, [line[0], back_[0]], [line[-1], back_[-1]], 28, 2)
     _pressed(p, [q - (0, 0, 0.012)], black, gap=0.0, lip=0.02)
     for i in range(24):
         x = -0.60 + i * 0.052
@@ -885,14 +885,14 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
     head = [(-0.556, 0.02, 1.202), (-0.28, -0.022, 1.222), (0, -0.034, 1.228), (0.28, -0.022, 1.222), (0.556, 0.02, 1.202)]
     tail = [(-0.548, 0.86, 1.198), (-0.28, 0.885, 1.216), (0, 0.892, 1.220), (0.28, 0.885, 1.216), (0.548, 0.86, 1.198)]
     sides_ = [[(k * x, y, z) for x, y, z in (A, (0.565, 0.31, 1.219), B, C)] for k in (-1, 1)]
-    q = _net(head, tail, *sides_, 16, 14)
+    q = _net_of(head, tail, *sides_, 16, 14)
     q[..., 2] += 0.012 * np.sin(np.linspace(0, np.pi, 15))[:, None] * np.sin(np.linspace(0, np.pi, 17))[None]
     _pressed(p, [q], "plastic #3a3a3b", gap=0.022, lip=0.02)
     _strap(p, _bend_through(np.array(head), 5), (0, 1, 0.3), 0.050, 0.028, grey, 0.008)
     for x in (-0.18, 0.18):
         p.box((x, 0.44, 1.236), (0.20, 0.36, 0.006), "plastic #232425", edge=0.002)
     foot = [(-0.728, -0.700, 0.948), (-0.40, -0.765, 0.945), (0, -0.788, 0.944), (0.40, -0.765, 0.945), (0.728, -0.700, 0.948)]
-    q = _net(foot, head, [foot[0], (-0.655, -0.34, 1.085), head[0]], [foot[-1], (0.655, -0.34, 1.085), head[-1]], 18, 12)
+    q = _net_of(foot, head, [foot[0], (-0.655, -0.34, 1.085), head[0]], [foot[-1], (0.655, -0.34, 1.085), head[-1]], 18, 12)
     q[..., 1] -= 0.03 * np.sin(np.linspace(0, np.pi, 13))[:, None]
     i = (np.arange(12)[:, None] * 19 + np.arange(18)).ravel()
     p.add(q.reshape(-1, 3), np.stack([i, i + 1, i + 20, i + 19], 1), "glass #dfe9e6 0.95", True)
@@ -903,20 +903,20 @@ def _wedge(p, color="#0d4a78", stripe="#2384a8", seats="#8fb31a", trim="#8f9f14"
         y, z = 0.99 + i * 0.112, 1.165 - i * 0.0275
         p.box((0, y, z), (0.99 + 0.012 * i, 0.120, 0.012), black, (3, 0, 0), 0.004)
     p.box((0, 1.34, 1.03), (0.98, 0.90, 0.02), "black", (-13, 0, 0), 0.002)
-    deck = lambda y0, y1, n: [_net([(x, y0, 0.992 - 0.0 * abs(x)) for x in np.linspace(-0.80, 0.80, 5)], [(x, y1, 0.972) for x in np.linspace(-0.80, 0.80, 5)], [(-0.80, y0, 0.992), (-0.80, y1, 0.972)], [(0.80, y0, 0.992), (0.80, y1, 0.972)], 14, n)]
+    deck = lambda y0, y1, n: [_net_of([(x, y0, 0.992 - 0.0 * abs(x)) for x in np.linspace(-0.80, 0.80, 5)], [(x, y1, 0.972) for x in np.linspace(-0.80, 0.80, 5)], [(-0.80, y0, 0.992), (-0.80, y1, 0.972)], [(0.80, y0, 0.992), (0.80, y1, 0.972)], 14, n)]
     skins.append(_pressed(p, deck(1.76, 2.27, 7), paint, tint=flat))
     for s in (1, -1):
         a = [(s * float(edge(y)[0]), float(y), float(edge(y)[1])) for y in np.linspace(1.748, 2.27, 9)]
         b = [(s * 0.803, 1.752, 0.991), (s * 0.803, 2.27, 0.972)]
-        q = _net(a, b, [a[0], b[0]], [a[-1], b[-1]], 9, 3)
+        q = _net_of(a, b, [a[0], b[0]], [a[-1], b[-1]], 9, 3)
         _pressed(p, [q], paint, tint=flat)
     q = np.array([(x, 2.285 - 0.05 * abs(x / 0.93) ** 4, 0.985 - 0.02 * abs(x / 0.93) ** 4) for x in np.linspace(-0.93, 0.93, 25)])
     _strap(p, q, (0, 1, 0.55), 0.080, 0.016, black, 0.005)
     # the tail: a black panel with a red strip, a bumper, fins under it, two pipes
     plan = lambda grow: [(x, y + grow) for x, y in [(-0.925, 2.18), (-0.86, 2.275), (-0.60, 2.310), (0, 2.320), (0.60, 2.310), (0.86, 2.275), (0.925, 2.18)]]
     curve = lambda z, grow=0.0: [(x, y, z) for x, y in _bend_through(np.array(plan(grow)), 5)]
-    _pressed(p, [_net(curve(0.640, -0.02), curve(0.945, -0.03), [curve(0.640, -0.02)[0], curve(0.945, -0.03)[0]], [curve(0.640, -0.02)[-1], curve(0.945, -0.03)[-1]], 30, 4)], black, lip=0.02)
-    _pressed(p, [_net(curve(0.375, -0.03), curve(0.632, 0.012), [curve(0.375, -0.03)[0], curve(0.632, 0.012)[0]], [curve(0.375, -0.03)[-1], curve(0.632, 0.012)[-1]], 30, 6)], paint, tint=flat)
+    _pressed(p, [_net_of(curve(0.640, -0.02), curve(0.945, -0.03), [curve(0.640, -0.02)[0], curve(0.945, -0.03)[0]], [curve(0.640, -0.02)[-1], curve(0.945, -0.03)[-1]], 30, 4)], black, lip=0.02)
+    _pressed(p, [_net_of(curve(0.375, -0.03), curve(0.632, 0.012), [curve(0.375, -0.03)[0], curve(0.632, 0.012)[0]], [curve(0.375, -0.03)[-1], curve(0.632, 0.012)[-1]], 30, 6)], paint, tint=flat)
     _strap(p, np.array(curve(0.842, -0.008))[2:-2], (0, 0, 1), 0.050, 0.012, black, 0.003)
     _strap(p, np.array(curve(0.842, 0.001))[2:-2], (0, 0, 1), 0.026, 0.010, "glow #ff2412 %g" % (11 if lights else 0.25), 0.003)
     for i in range(5):
@@ -1013,7 +1013,7 @@ def _hull(x, y, z, spots, p=3.0, off=0.0, floor=None):
     return np.maximum(d, np.maximum(y0 - y, y - y1))
 
 
-class _Body:
+class _CarBody:
     """A skin from a form that is the same on its left and on its right. form(x, y, z) is called with x from 0 on."""
 
     def __init__(self, form, low, high, cell=0.02):
@@ -1146,7 +1146,7 @@ def _old_car(p, color="#08090c", dust=0.30, lights=False, words="4K 71 92", insi
         for at, much, up in ((rear, 0.395, 0.0), (front, 0.415, 0.01)):  # room for the wheels
             d = _carve(d, np.maximum(np.hypot(y - at, z - r - up) - much, 0.60 - x), 0.022)
         return d
-    b = _Body(form, (-1.06, -2.78, 0.20), (1.06, 2.80, 1.62), 0.020)
+    b = _CarBody(form, (-1.06, -2.78, 0.20), (1.06, 2.80, 1.62), 0.020)
     mid, way = b.v[b.f].mean(1), b.way[b.f].mean(1)
     side1 = _rounded([(-0.70, 1.115), (-0.44, 1.385), (-0.14, 1.462), (0.20, 1.482), (0.20, 1.115)], 0.07)
     side2 = _rounded([(0.27, 1.115), (0.27, 1.482), (0.56, 1.462), (0.86, 1.355), (1.05, 1.195), (1.03, 1.115)], 0.07)
