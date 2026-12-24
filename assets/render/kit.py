@@ -644,7 +644,7 @@ def _part(*names):
 def _wanted(name):
     """The part a name means: 'air conditioners' and 'AC unit' are the same thing."""
     say = " ".join(str(name).lower().replace("_", " ").replace("-", " ").split())
-    for n in (say, say.rstrip("s"), say[:-2] if say.endswith("es") else say):
+    for n in (say, say.rstrip("s"), say[:-2] if say.endswith("es") else say, say + "s"):
         if n in _KIT:
             return n
     words = set(say.split())
