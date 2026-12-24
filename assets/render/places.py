@@ -176,12 +176,12 @@ def building(location=(0, 0, 0), wide=11.0, floors=6, turn=0, style=None, color=
         if kind == "balcony":
             add("balcony", x, 0, z + 0.02, wide=round(bay * 0.94, 2), deep=0.95, full=luck.random() < 0.7, washing=washing and luck.random() < 0.6)
             if luck.random() < 0.6 * clutter:
-                add("ac unit", x + bay * 0.18, -0.35, z + 0.06)
+                add("ac unit", x + bay * 0.18, -0.35, z + 0.06, **({"hose": 0.2} if f == 0 else {}))
             continue
         if luck.random() < 0.62 * clutter:
             for q in (luck.uniform(-0.2, 0.2) * bay, -0.24 * bay, 0.22 * bay):
                 if free(x + q - 0.44, x + q + 0.60, z + low - 0.82, z + low - 0.14):
-                    add("ac unit", x + q, 0, z + low - 0.80)
+                    add("ac unit", x + q, 0, z + low - 0.80, **({"hose": 0.3} if f == 0 else {}))
                     hung(x + q - 0.44, x + q + 0.60, z + low - 0.82, z + low - 0.14)
                     drips.append((x + q, z + low - 0.75))
                     break
@@ -470,7 +470,7 @@ def street(long=60.0, wide=6.0, floors=(5, 9), wet=0.8, seed=1, walk=2.0, signs=
         out.append(put("screen", (x, long + 11, 17), wide=12.5, high=7.5, seed=seed % 3, power=2600))
         view.keep(_corners(x - 6.3, x + 6.3, long + 10.6, long + 10.7, 13.1, 20.9))
         skyline((0, long + 60, 0), 130, 18, seed=seed)
-        out.append(building((0, long + 11.4, 0.13), wide + walk * 2 + 9, max(floors) + 1, 0, "dark", seed=seed + 77, signs=signs, clutter=clutter, lit=lit, keep=[(x - 6.6, x + 6.6, 12.7, 21.0)], washing=wet < 0.5, view=view))
+        out.append(building((0, long + 11.4, 0.13), wide + walk * 2 + 9, max(floors) + 1, 0, "dark", seed=seed + 77, signs=0, clutter=clutter, lit=lit, keep=[(x - 6.6, x + 6.6, 12.7, 21.0)], washing=wet < 0.5, view=view))
     for s in (-1, 1):
         y, k = -7.0, 0
         while y < long:
@@ -641,9 +641,9 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
     keep = (a[:, 2] > 0.05) & (b[:, 2] > 0.02)
     v, glow, i = v[keep].reshape(-1, 3), glow[keep].reshape(-1, 3), np.arange(int(keep.sum()))[:, None] * 6
     p.add(v, np.concatenate([i + [0, 1, 3, 2], i + [2, 3, 5, 4]]), "rain", shine=glow)
-    # where drops burst: a small crown of water, a drop or two over it, and a jet in the middle
+    # where drops burst
     ahead = math.atan2(turned[1][0], turned[0][0])
-    m, spots = int(1100 * amount), []
+    m, spots = int(1700 * amount), []
     out = 1.3 + (min(far, 20.0) - 1.3) * luck.random(m) ** 0.8
     across = (luck.random(m) * 2 - 1) * (out * 18 / cam.data.lens * 1.1 + 0.4)
     for f, s in zip(out, across):
@@ -653,19 +653,33 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
     if spots:
         spots = np.array(spots)
         lit = np.minimum(_light_at(spots[:, :3] + (0, 0, 0.02), eye, 0.040), 0.42) + tone * (0.008 + 0.12 * day)
+        up, turn12 = np.array([0.0, 0.0, 1.0]), np.arange(13) * math.tau / 12
         for (x, y, z, f), c in zip(spots, lit):
-            r, high, thick = luck.uniform(0.006, 0.017), luck.uniform(0.008, 0.024), max(0.0005, f * 0.00017)
-            spikes, verts = luck.integers(5, 9), []
-            for k in range(spikes):
-                t = k * math.tau / spikes + luck.normal(0, 0.2)
-                e, h = r * luck.uniform(0.8, 1.35), high * luck.uniform(0.5, 1.15)
-                foot, tip = np.array([x + r * 0.55 * math.cos(t), y + r * 0.55 * math.sin(t), z]), np.array([x + e * math.cos(t), y + e * math.sin(t), z + h])
-                verts += [foot - side * thick, foot + side * thick, tip + side * thick * 0.4, tip - side * thick * 0.4]
-            for k in range(luck.integers(1, 4)):  # loose drops
-                q, d = np.array([x + luck.normal(0, r), y + luck.normal(0, r), z + high * luck.uniform(1.0, 2.0)]), max(0.0008, f * 0.0002)
-                verts += [q - side * d, q - (0, 0, d), q + side * d, q + (0, 0, d)]
-            verts = np.array(verts)
-            p.add(verts, np.arange(len(verts)).reshape(-1, 4), "rain", shine=np.broadcast_to(c * 0.85, (len(verts), 3)))
+            at, r, thick = np.array([x, y, z + 0.0015]), luck.uniform(0.007, 0.021), max(0.0005, f * 0.00016)
+            verts, faces, much = [], [], []
+
+            def quad(q, w, h, k):  # a glint of water: a small lozenge that looks at the camera
+                n = len(verts)
+                verts.extend([q - side * w, q - up * h, q + side * w, q + up * h])
+                faces.append((n, n + 1, n + 2, n + 3))
+                much.extend([k] * 4)
+            if f < 6.5:  # near: a ring that runs outwards, and a low crown whose spikes stand nearly upright
+                d = np.stack([np.cos(turn12), np.sin(turn12), 0 * turn12], 1)
+                for q in np.concatenate([at + d * r, at + d * (r + max(0.0009, thick * 1.6))]):
+                    verts.append(q)
+                    much.append(0.55)
+                faces += [(k, k + 1, k + 14, k + 13) for k in range(12)]
+                for k in range(luck.integers(4, 9)):
+                    t, h = luck.uniform(0, math.tau), r * luck.uniform(0.3, 0.9)
+                    q = at + np.array([math.cos(t), math.sin(t), 0]) * r * 0.75
+                    quad(q + up * h * 0.5, thick, h * 0.5, 0.8)
+                    if luck.random() < 0.5:
+                        quad(q + up * h * luck.uniform(1.3, 2.4), thick * 1.3, thick * 1.3, 1.0)
+            else:  # far: a flat glint on the ground and a drop or two over it
+                quad(at, r * luck.uniform(0.6, 1.2), thick, 0.6)
+                for k in range(luck.integers(0, 3)):
+                    quad(at + side * luck.normal(0, r) + up * luck.uniform(0.004, 0.03), thick * 1.2, thick * 1.2, 0.8)
+            p.add(np.array(verts), faces, "rain", shine=np.array(much)[:, None] * c * 1.1)
     o = _stand(p.done("Rain"))
     o.visible_shadow = o.visible_diffuse = False
     o["air"] = True

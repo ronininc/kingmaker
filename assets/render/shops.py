@@ -472,7 +472,7 @@ def _shopfront(p, wide=3.2, high=2.9, color=None, power=150, deep=3.0, kind=None
     color = color or {"grocery": "#f4f6e6", "electronics": "#dcecff", "books": "#ffd9a0", "laundry": "#e2f4ff", "barber": "#ffe6c0", "medicine": "#eafff4", "clothes": "#ffe0b8", "pale": "#ffd28a"}[kind]
     _room_of_shop(p, kind, wide, high, deep, luck, color)
     _front_of_shop(p, wide, high, luck, frame or luck.choice(["dark", "paint #6d2f2a", "paint #2f4540", "paint #3a4652", "paint #8a857a", "wood #5a3d26"]), kind=kind)
-    p.lamp((0, deep * 0.45, high - 0.12), power, color, wide * 0.8, deep * 0.6, (0, deep * 0.45, 0)).lamp((0, 0.30, high * 0.62), power * 0.5, color, wide * 0.8, high * 0.6, (0, 3.0, 1.0)).lamp((0, 0.02, high * 0.55), power * 0.55, color, wide * 0.8, high * 0.5, (0, -3, 0.0))
+    p.lamp((0, deep * 0.45, high - 0.12), power, color, wide * 0.8, deep * 0.6, (0, deep * 0.45, 0)).lamp((0, 0.30, high * 0.62), power * 0.5, color, wide * 0.8, high * 0.6, (0, 3.0, 1.0)).lamp((0, 0.02, high * 0.55), power * 0.42, color, wide * 0.8, high * 0.5, (0, -3, 0.0))
 
 
 def _garment(p, at, turn, luck, wide=0.44, long=None, tone=None):
