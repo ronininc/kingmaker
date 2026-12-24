@@ -133,7 +133,7 @@ def _box_van(p, color=None, words=None, lights=True, power=60, dust=0.35, bright
         for at in (front, rear):
             a = np.radians(np.linspace(-6, 186, 40))
             p.tube(b.on(np.stack([at + 0.435 * np.cos(a), r + 0.435 * np.sin(a)], 1), 0, s * 1.3, -s, 0.001), 0.024, dark, 6)
-            _steel_wheel(p, (s * 0.88, at, r), r, 0.235, s, "paint #2b2d30")
+            _steel_wheel(p, (s * 0.88, at, r), r, 0.235, s, "paint #6f7274")
         q = b.on([(-1.50, 1.29)], 0, s * 1.3, -s)[0]  # mirror
         p.bent([q, q + (s * 0.12, -0.04, 0.03), q + (s * 0.14, -0.04, 0.10)], 0.014, dark, 7, 0.03).box(q + (s * 0.15, -0.05, 0.17), (0.15, 0.07, 0.24), dark, (0, 0, s * 6), 0.03)
         # in front: a strip of light in a black slot, a square lamp below; behind: tall red ones
@@ -141,7 +141,7 @@ def _box_van(p, color=None, words=None, lights=True, power=60, dust=0.35, bright
         _strap(p, t + (0, -0.002, 0), (0, 0, 1), 0.072, 0.014, "black", 0.003)
         _strap(p, t[1:] + (0, -0.010, 0.008), (0, 0, 1), 0.026, 0.010, "glow #fff6e6 %g" % (30 * bright if lights else 0.4), 0.003)
         t = b.on([(s * 0.66, 0.565)], 1, -3.0, 1)[0]
-        p.box(t + (0, 0.0, 0), (0.24, 0.05, 0.17), "black", (0, 0, s * 4), 0.012).box(t + (0, -0.024, 0), (0.15, 0.012, 0.10), "glow #fff1d6 %g" % (1.6 if lights else 0.2), (0, 0, s * 4), 0.006)
+        p.box(t + (0, 0.0, 0), (0.24, 0.05, 0.17), "black", (0, 0, s * 4), 0.012).box(t + (0, -0.024, 0), (0.15, 0.012, 0.10), "glow #fff1d6 %g" % ((1.6 if bright <= 1 else 0.3) if lights else 0.2), (0, 0, s * 4), 0.006)
         t = b.on([(s * 0.86, 1.45)], 1, 3.0, -1)[0]
         p.box(t + (0, 0.004, 0), (0.085, 0.04, 0.62), "glow #d5161b %g" % (4 if lights else 0.3), (0, 0, s * -10), 0.012)
         if words:
@@ -161,12 +161,35 @@ def _box_van(p, color=None, words=None, lights=True, power=60, dust=0.35, bright
     t = b.on([(x, 1.12) for x in np.linspace(-0.80, 0.80, 15)], 1, -3.0, 1)
     p.tube(t, 0.0055, "black", 5).tube(b.on([(x, 0.80) for x in np.linspace(-0.88, 0.88, 17)], 1, -3.0, 1), 0.0055, "black", 5)
     c = b.on([(0.0, 0.95)], 1, -3.0, 1)[0]
-    p.plate([(-0.055, 0.02), (0, -0.03), (0.055, 0.02), (0.02, 0.012), (0, 0.022), (-0.02, 0.012)], tuple(c + (0, -0.006, 0)), 0.006, "sign #a8322c")
+    p.plate([(-0.095, 0.035), (0, -0.052), (0.095, 0.035), (0.035, 0.021), (0, 0.038), (-0.035, 0.021)], tuple(c + (0, -0.006, 0)), 0.008, "sign #8f2a26")
+    vents = b.on([(x, 1.085) for x in np.linspace(-0.80, 0.80, 41)], 1, -3.0, 1)
+    _many(p, [tuple(q + (0, -0.002, 0)) for q in vents], (0.024, 0.014, 0.016), "black")
+    for s in (-1, 1):  # deep pockets under the plate, amber lamps at the corner, small seams, a flap, a vent, old stickers
+        q = b.on([(s * 0.36, 0.475)], 1, -3.0, 1)[0]
+        p.box(q + (0, -0.001, 0), (0.20, 0.03, 0.11), "black", edge=0.02)
+        for k in range(4):
+            q = b.on([(-1.97, 0.80 + k * 0.052)], 0, s * 1.3, -s, 0.001)[0]
+            p.box(q, (0.012, 0.034, 0.036), "glow #ffab3a 1.2" if lights else "gloss #d98a2a", edge=0.004)
+        for line, look in (([(-0.40, 0.72), (0.58, 0.72), (0.58, 0.54), (-0.40, 0.54), (-0.40, 0.72)], "black"), ([(1.92, 0.98), (2.14, 0.98), (2.14, 0.78), (1.92, 0.78), (1.92, 0.98)], "black"), ([(0.74, 1.94), (2.24, 1.94), (2.24, 1.26), (0.74, 1.26), (0.74, 1.94)], "black")):
+            p.tube(b.on(_dense(line, 0.03), 0, s * 1.3, -s, -0.002), 0.0042, look, 4)
+        for k in range(5):
+            q = b.on([(-0.30 + k * 0.05, 0.63)], 0, s * 1.3, -s, 0.001)[0]
+            p.box(q, (0.008, 0.022, 0.10), "black", (0, 0, 0), 0.002)
+        for y, z, w, h, c_ in ((0.40, 0.90, 0.14, 0.05, "sign #a83a30"), (0.18, 0.60, 0.20, 0.035, "sign #4a4d50"), (1.70, 1.05, 0.10, 0.10, "sign #c9a23a")):
+            q = b.on([(y, z)], 0, s * 1.3, -s, 0.001)[0]
+            p.box(q, (0.004, w, h), c_, (0, 0, 0), 0.001)
     for ring, start, w in ((ahead, -3.0, 1), (back, 3.0, -1)):
         p.tube(b.on(_dense(ring, 0.03, True), 1, start, w, 0.001), 0.014, "rubber", 6, True)
     for x0, x1 in ((-0.62, -0.05), (0.06, 0.64)):  # wipers
         p.tube(b.on([(x0, 1.30), ((x0 + x1) / 2, 1.33), (x1, 1.36)], 1, -3.0, 1, 0.012), 0.008, "rubber", 6)
-    p.box((0, -0.52, 2.092), (1.24, 1.02, 0.095), paint, (4.6, 0, 0), 0.035).box((0, 1.0, 2.135), (1.2, 1.4, 0.03), dark, edge=0.008)
+    cap = "steel #b4b2a9"  # a higher roof of bare sheet over the load, with a hatch, and a slope towards the windscreen
+    line = [(-0.98, 2.02), (-0.72, 2.225), (-0.45, 2.262), (2.10, 2.250), (2.30, 2.190), (2.34, 2.02)]
+    v = np.array([(x * (0.86 - 0.055 * (z > 2.1)), y, z) for x in (-1, 1) for y, z in line] + [(x * 0.90, y, 2.04) for x in (-1, 1) for y in (-0.98, 2.34)])
+    n = len(line)
+    p.add(v, [(k, k + n, k + 1 + n, k + 1) for k in range(n - 1)] + [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))], cap)
+    p.box((0.40, -0.10, 2.268), (0.50, 0.56, 0.030), "gloss #c9cccb", edge=0.012).box((-0.30, 1.05, 2.27), (0.60, 0.9, 0.05), dark, edge=0.015)
+    for y in np.linspace(0.45, 2.0, 5):
+        p.box((0, y, 2.262), (1.52, 0.030, 0.018), cap, edge=0.006)
     t = b.on([(x, 1.93) for x in np.linspace(-0.74, 0.74, 9)], 1, -3.0, 1)
     _strap(p, t + (0, -0.004, 0), (0, 0, 1), 0.060, 0.02, dark, 0.006)
     t = b.on(_dense([(0.0, 2.02), (0.0, 0.50)], 0.04), 1, 3.0, -1, -0.003)
@@ -737,7 +760,7 @@ def _bucket_seat(p, at, tone, dark="cloth #17181b", frame=True):
 
 
 @_part("wedge car", "wedge sports car", "sports coupe", "street racer", "concept car")
-def _wedge(p, color="#18668c", stripe="#2f8fb0", seats="#a5cc1e", trim="#a3b51a", wheels=("#b0246a", "#14929f"), words="疾風迅雷", picture=True, lights=True, dust=0.18, power=40, steer=7):
+def _wedge(p, color="#115273", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a", wheels=("#b0246a", "#14929f"), words="疾風迅雷", picture=True, lights=True, dust=0.18, power=40, steer=7):
     """A low sports car shaped like a wedge, 4.8 m long, that looks towards -y: every panel is a sheet of its own with a rolled
     edge and a true gap. Metallic paint with scratches, louvres, strips of light, an open cabin with bright bucket seats, fat dyed
     tyres, a picture on its doors. seats, trim, wheels (rubber, ring): colours. picture: the painting on its sides. steer: how far
