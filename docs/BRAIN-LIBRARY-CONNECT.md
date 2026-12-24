@@ -1,0 +1,63 @@
+# Use the Brain Library with any agent
+
+Any agent that accepts an OpenAI-compatible model address or an MCP server can use the library. Kingmaker does not
+need to be running.
+
+## 1. As the model address
+
+Start a model server first: Ollama, LM Studio, llama.cpp or vLLM, with any model. To use a library model:
+
+```bash
+kingmaker models library pull <tag>
+```
+
+Then:
+
+```bash
+kingmaker library serve
+```
+
+Point the agent at `http://127.0.0.1:8765/v1`. Requests go to the model server that is already running. When a question
+matches the library, the passages are added to that question. Answers stream back as the model writes them, and tool
+calls pass through unchanged. If nothing matches, the request is sent on exactly as it came.
+
+| Option | What it does |
+|---|---|
+| `--upstream http://host:port/v1` | Use this model server instead of the first local one found |
+| `--knowledge DIR` | Where the large knowledge library's `.db` files are. The installed one is found by itself |
+| `--plain` | Pass requests through without the library |
+| `--port N`, `--host ADDRESS` | Where to listen. The default is this machine only, port 8765 |
+
+To serve other machines, set `KINGMAKER_LIBRARY_TOKEN` (24 characters or more) and give the agent the same text as its
+API key. Without it, only this machine is accepted. The address is plain HTTP, so use it on a private network or behind
+HTTPS. If the model server needs a key, set `KINGMAKER_UPSTREAM_KEY`.
+
+## 2. As tools
+
+For an agent that keeps its own model:
+
+```bash
+kingmaker library mcp
+```
+
+It offers `library_search`, `library_list` and `library_read`. All three only read.
+
+## Hermes
+
+```bash
+kingmaker library connect hermes
+```
+
+This prints settings for `~/.hermes/config.yaml`. `connect mcp` and `connect openai` print the general forms. Nothing
+is written to another program's files. Hermes sends long prompts, so run the model server with a large context (for Ollama, `OLLAMA_CONTEXT_LENGTH=65536`)
+and give Hermes the same number.
+
+## Limits
+
+- The connector does not run a model, and weights are not streamed into one. A library model is downloaded whole and checked, then the model server loads it.
+- The bundled training text is small. Most of the written knowledge is in the large knowledge library, where that is installed.
+- A knowledge search that takes over 3 seconds is dropped and the question goes on without it.
+
+## Licence
+
+Individuals can use this for anything, including products they sell. A company needs a paid licence. See [LICENSE](../LICENSE).
