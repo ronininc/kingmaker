@@ -7,7 +7,7 @@
 #   options: --out <dir> (default dist) · --no-dmg · --draft
 #
 # A DMG is what owners download, so it is built only when it can ship (lib/release-manifest.mjs shipProblems): a
-# manifest of this checkout's version, with the starter model set and the Ronin Launcher, the right macOS floor, and the update
+# manifest of this checkout's version, with no Ronin Launcher in a public release, the right macOS floor, and the update
 # enrollment (KINGMAKER_ENROLL_URL + KINGMAKER_ENROLL_CODE). Otherwise it stops and says why. --draft builds it anyway,
 # named …-DRAFT.dmg, for a look on this Mac; --no-dmg builds only the app.
 #
@@ -114,11 +114,13 @@ fi
 sed -e "s/@VERSION@/$version/g" -e "s/@RELEASE@/$release/g" "$here/installer/Info.plist" > "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 
+# Two certificates can share one name; KINGMAKER_SIGN_SHA1 says which one signs.
+sign="${KINGMAKER_SIGN_SHA1:-$identity}"
 if [ "$identity" = "-" ]; then
   codesign --force --sign - "$app"
   signing="ad hoc (this Mac only; another Mac needs Open Anyway once)"
 else
-  codesign --force --options runtime --timestamp --sign "$identity" "$app"
+  codesign --force --options runtime --timestamp --sign "$sign" "$app"
   signing="$identity"
 fi
 codesign --verify --deep --strict "$app"
@@ -134,7 +136,7 @@ image="$out/Kingmaker-Installer-$release$suffix.dmg"
 rm -f "$image"
 hdiutil create -quiet -volname "Kingmaker Installer" -srcfolder "$stage" -ov -format UDZO "$image"
 rm -rf "$stage"
-[ "$identity" = "-" ] || codesign --force --sign "$identity" --timestamp "$image"
+[ "$identity" = "-" ] || codesign --force --sign "$sign" --timestamp "$image"
 echo "built $image ($(du -h "$image" | cut -f1))"
 
 case "$identity" in
