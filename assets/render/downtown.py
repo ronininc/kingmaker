@@ -538,7 +538,7 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
         c = _Canvas(l, 90, "#0d0e10", "#07080a")
         c.haze(l * 0.25, 0.5, 0.5, "#3a1412", 0.6)
         c.put(p, high, (0, y, 0))
-        t("SPEED CASH", l * 0.27, 0.76, 0.24, "#e2352a", "slant", l * 0.46)
+        t("QUICK COIN", l * 0.27, 0.76, 0.24, "#e2352a", "slant", l * 0.46)
         t("IN YOUR HAND IN 40 SECONDS", l * 0.27, 0.52, 0.085, "#d9b23a", "narrow", l * 0.46)
         t("NOW", l * 0.12, 0.26, 0.15, "#f2efe6", "heavy", l * 0.14)
         t("= LATER X 3", l * 0.33, 0.26, 0.13, "#f2efe6", "narrow", l * 0.26)
@@ -552,7 +552,7 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
         c.disc(x + 0.05, 0.10, 0.26, "#8f5a5c", 0.12, 0.22).shape([(x - 0.17, 0.12), (x - 0.19, 0.56), (x - 0.10, 0.66), (x + 0.10, 0.66), (x + 0.19, 0.56), (x + 0.17, 0.12)], "#b5565e", lit=0.5).shape([(x - 0.14, 0.15), (x - 0.155, 0.42), (x + 0.155, 0.42), (x + 0.14, 0.15)], "#e08a7a", lit=0.4)
         c.shape([(x - 0.06, 0.66), (x - 0.06, 0.74), (x + 0.06, 0.74), (x + 0.06, 0.66)], "#c9a45a", lit=0.5).shape([(x - 0.085, 0.74), (x - 0.085, 0.90), (x + 0.085, 0.90), (x + 0.085, 0.74)], "#2a1a20", lit=0.8)
         c.put(p, high, (0, y, 0))
-        t(luck.choice(["Mira", "Osmia", "Lune Noire"]), l * 0.70, 0.60, 0.26, "#5a1f2c", "thin", l * 0.48)
+        t(luck.choice(["Mira", "Osmara", "Brume Basse"]), l * 0.70, 0.60, 0.26, "#5a1f2c", "thin", l * 0.48)
         t("EAU DE NUIT", l * 0.70, 0.36, 0.070, "#5a1f2c", "narrow", l * 0.4)
     elif kind == "trip":  # the sun over the sea
         c = _Canvas(l, 90, "#e9683a", "#f6c65c")
@@ -585,7 +585,7 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
         c.put(p, high, (0, y, 0))
         t("TIME IS", l * 0.28, 0.66, 0.17, "#e8dfc8", "roman", l * 0.44)
         t("NOT MONEY", l * 0.28, 0.42, 0.17, "#e8dfc8", "roman", l * 0.44)
-        t("HALLER 1911", l * 0.28, 0.16, 0.06, "#c79a4a", "narrow", l * 0.4)
+        t("OLMERO 1911", l * 0.28, 0.16, 0.06, "#c79a4a", "narrow", l * 0.4)
     else:  # tea
         c = _Canvas(l, 90, "#a9c46a", "#5f8f3a")
         for i in range(9):
@@ -1755,7 +1755,7 @@ def _snack_machine(p, color="#6e2019", lit=1.0):
     for i in range(12):
         p.box((-0.43 + i % 3 * 0.04, f - 0.027, 1.05 - i // 3 * 0.045), (0.028, 0.010, 0.030), "plastic #8d8f90", edge=0.004)
     p.box((0, f - 0.006, 0.66), (0.90, 0.014, 0.045), "glow #ff7a2a %g" % (1.3 * lit), edge=0.004).box((0.10, f - 0.012, 0.36), (0.62, 0.03, 0.24), "black", edge=0.012).box((0.10, f - 0.030, 0.40), (0.56, 0.012, 0.15), "plastic #2a2b2d", (-6, 0, 0), 0.006)
-    _letters(p, luck.choice(["NIBBLES", "HOT PIES", "CRUNCHO", "NOODLE BOX"]), (0.0, f - 0.0035, 1.92), 0.10, "glow #ffcf6a %g" % (1.6 * lit), "heavy", 0.8, thick=0.004)
+    _letters(p, luck.choice(["NIBBLES", "HOT PIES", "CRISPY BITS", "HOT NOODLES"]), (0.0, f - 0.0035, 1.92), 0.10, "glow #ffcf6a %g" % (1.6 * lit), "heavy", 0.8, thick=0.004)
     for s in (-1, 1):  # sides: a seam, vents
         p.box((s * (w / 2 + 0.001), 0.1, h / 2), (0.006, 0.012, h - 0.2), "black")
         for i in range(6):

@@ -600,7 +600,7 @@ def haze(amount=0.02, color="#aebfd6", height=30.0, glow=0.0, around=(0, 40, 0),
     t.links.new(v.outputs[0], g.node("OutputMaterial").inputs["Volume"])
     m["plain"] = True
     o.data.materials.append(m)
-    o.visible_shadow = False
+    o.visible_shadow = bpy.app.version < (4, 5, 0)  # hidden from shadows, Blender 4.2 lets no light of the sky or a sun into it
     _WET[2] = max(_WET[2], min(1.0, 0.25 + amount * 90))
     _weather()
     return o

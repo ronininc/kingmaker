@@ -258,7 +258,7 @@ def _page(p, luck, w=0.58, h=0.40, soaked=0.6):
         a, b, top = s * w / 4 - w * 0.21, s * w / 4 + w * 0.21, h * 0.45
         if luck.random() < 0.7:
             for k in range(luck.randint(1, 2)):
-                _letters(p, luck.choice(["THE EVENING POST ROAD", "HARBOR STRIKE ENDS", "RAIN ALL WEEK", "CITY TAKES THE BRIDGE", "LIGHTS OUT ON 9TH"]), ((a + b) / 2, 0, top - 0.02), h * 0.055, _PAPER, "roman", (b - a) * 0.96, tint=ink, fine=0.012, bend=lambda x, z, c: leaf.bend(x, z, 0.0005 + c))
+                _letters(p, luck.choice(["THE EVENING LANTERN", "HARBOR STRIKE ENDS", "RAIN ALL WEEK", "CITY TAKES THE BRIDGE", "LIGHTS OUT ON 9TH"]), ((a + b) / 2, 0, top - 0.02), h * 0.055, _PAPER, "roman", (b - a) * 0.96, tint=ink, fine=0.012, bend=lambda x, z, c: leaf.bend(x, z, 0.0005 + c))
                 top -= h * 0.09
         if luck.random() < 0.6:
             c, d = a + (b - a) * luck.uniform(0, 0.4), luck.uniform(0.25, 0.4) * h
