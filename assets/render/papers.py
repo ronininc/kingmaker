@@ -304,10 +304,10 @@ def _posters(p, wide=2.0, high=1.5, count=9, old=0.65, words=None):
 
 
 @_part("papers", "newspapers", "newspaper", "old papers", "wet papers")
-def _papers(p, wide=1.6, count=5, soaked=0.7):
-    """Pages of newspapers and flat cartons on the ground."""
+def _papers(p, wide=1.6, count=5, soaked=0.7, cartons=0.3):
+    """Pages of newspapers and flat cartons on the ground. cartons: how many of the sheets are cardboard."""
     luck = p.chance
     for i in range(count):
         p.here((luck.uniform(-0.5, 0.5) * wide, luck.uniform(-0.5, 0.5) * wide, 0.003 + i * 0.004), (-90, 0, luck.uniform(0, 360)))
-        _flat_box(p, luck, luck.uniform(0.45, 0.8), luck.uniform(0.35, 0.55)) if luck.random() < 0.3 else _page(p, luck, luck.choice([0.58, 0.29]), 0.40, soaked)
+        _flat_box(p, luck, luck.uniform(0.45, 0.8), luck.uniform(0.35, 0.55)) if luck.random() < cartons else _page(p, luck, luck.choice([0.58, 0.29]), 0.40, soaked)
         p.back()

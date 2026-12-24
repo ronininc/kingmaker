@@ -323,11 +323,12 @@ def skyline(around=(0, 90, 0), wide=160, count=26, high=(40, 150), near=None, se
 
 
 # The ground -----------------------------------------------------------------------------------------------------------------
-def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0):
+def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0, stone=None):
     """A road along y that wheels, digging and rain have worked on, with kerbs, pavements, drains, manholes and worn lines.
     wet: 0 dry to 1 after rain; water stands where the road is low. crossing: how far along y, from its start, people cross.
     laid: the pavement is made of 'slabs', big 'flags', 'blocks' or 'stone'. pools: places where a puddle must be, each
-    (x, y, wide, long). crust: how much of a lighter old layer is left on the road. wear: 0 new to 1 old."""
+    (x, y, wide, long). crust: how much of a lighter old layer is left on the road. wear: 0 new to 1 old. stone: another colour
+    for the pavements. walk: how wide they are, or (left, right)."""
     luck = random.Random(seed)
     marks = []
     if lines:
@@ -350,17 +351,14 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
             x, y = x + (luck.gauss(0, 0.13) if along else 0.34), y + (0.42 if along else luck.gauss(0, 0.12))
             line.append((x, y))
         _tar(p, lie, line, luck.uniform(0.02, 0.05), luck)
-    for s in (-1, 1) if walk > 0 else ():
-        x0, x1, edge = s * (wide / 2 + 0.16), s * (wide / 2 + 0.16 + walk), s * wide / 2
-        _kerbs(p, edge, s, -long / 2, long / 2, top, luck, wear=wear, seed=seed + s)
-        _paved(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top, luck, laid, x1, seed + s, min(1.0, wet), 1 - wear)
-        d = _LAID[laid][0]
-        _weeds(p, [(luck.choice([x0, x0, x1 - s * 0.02, x0 + s * d * luck.randrange(max(1, int(walk / d)))]), luck.uniform(-0.5, 0.5) * long, top - 0.004) for _ in range(int(long * 0.9 * wear))], luck)
-        _gum(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top + 0.0012, int(long * walk * 0.7 * wear), luck)
+    for s, w in zip((-1, 1), walk if isinstance(walk, (tuple, list)) else (walk, walk)):
+        if w <= 0:
+            continue
+        edge = s * wide / 2
+        _walk(p, edge, s, w, long, top, luck, laid, seed + s, wet, wear, litter, stone)
         near = [(edge - s * abs(luck.gauss(0, 0.13)), luck.uniform(-0.5, 0.5) * long) for _ in range(int(long * 9 * litter))]
         z = lie(np.array([min(max(q[0], -wide / 2 + 0.01), wide / 2 - 0.01) for q in near]), np.array([q[1] for q in near]))[0] if near else []
         _bits(p, [(x, y, h + 0.001) for (x, y), h in zip(near, z)], luck)
-        _bits(p, [(luck.uniform(x0, x1), luck.uniform(-0.5, 0.5) * long, top + 0.002) for _ in range(int(long * walk * 1.1 * litter))], luck)
     far = [(luck.uniform(-0.5, 0.5) * wide, luck.uniform(-0.5, 0.5) * long) for _ in range(int(long * wide * 0.8 * litter))]
     if far:
         _bits(p, [(x, y, h + 0.001) for (x, y), h in zip(far, lie(*np.array(far).T)[0])], luck)
@@ -373,6 +371,15 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
         for s in (-1, 1):
             put("drain", here(s * (wide / 2 - 0.22), -long / 2 + 3 + i * 14 + luck.uniform(-2, 2), 0.001), turn + 90)
     return o
+
+
+def pavement(long=20.0, walk=2.0, location=(0, 0, 0), turn=0, laid="slabs", wet=0.0, seed=1, litter=1.0, wear=1.0, stone=None):
+    """A strip of pavement along x: its kerb looks towards -y, and houses stand behind it, `walk` metres away."""
+    p = _Parts(seed)
+    if "still water" not in _looks:
+        _looks["tar"], _looks["still water"] = _tar_look(), _still_water()
+    _walk(p, 0.0, 1, walk - 0.16, long, 0.135, random.Random(seed * 77 + 5), laid, seed, wet, wear, litter, stone)
+    return _stand(p.done("Pavement"), location, turn + 90)
 
 
 def wires(a, b, count=5, sag=0.7, spread=0.5, seed=1, r=0.012):
@@ -430,12 +437,21 @@ def street(long=60.0, wide=6.0, floors=(5, 9), wet=0.8, seed=1, walk=2.0, signs=
 
 
 # The air --------------------------------------------------------------------------------------------------------------------
+def _air_box(name, at, size):
+    """A bare box for air. shape("cube") would be cut into pieces one pixel wide, and around the camera that takes many gigabytes."""
+    m = bpy.data.meshes.new(name)
+    q = [(x, y, z) for z in (-0.5, 0.5) for y in (-0.5, 0.5) for x in (-0.5, 0.5)]
+    m.from_pydata(q, [], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)])
+    o = bpy.data.objects.new(name, m)
+    scene.collection.objects.link(o)
+    o.location, o.scale, o["air"] = at, size, True
+    return o
+
+
 def haze(amount=0.02, color="#aebfd6", height=30.0, glow=0.0, around=(0, 40, 0), size=140.0):
     """Damp air: lamps and signs get a glow around them and far things fade. amount: 0.005 clear night to 0.05 thick fog.
     glow: light of its own, in its colour, as over a city at night."""
-    o = shape("cube", (around[0], around[1], around[2] + height / 2 - 0.5), 1)
-    o.scale = (size, size, height)
-    o.name = "Haze"
+    o = _air_box("Haze", (around[0], around[1], around[2] + height / 2 - 0.5), (size, size, height))
     m = bpy.data.materials.new("Haze")
     if m.node_tree is None:
         m.use_nodes = True
@@ -445,18 +461,14 @@ def haze(amount=0.02, color="#aebfd6", height=30.0, glow=0.0, around=(0, 40, 0),
     v = g.node("VolumePrincipled", {"Color": rgb(color), "Density": amount, "Anisotropy": 0.35, "Emission Strength": glow * amount, "Emission Color": rgb(color)})
     t.links.new(v.outputs[0], g.node("OutputMaterial").inputs["Volume"])
     m["plain"] = True
-    o.data.materials.clear()
     o.data.materials.append(m)
     o.visible_shadow = False
-    o["air"] = True
     return o
 
 
 def steam(location=(0, 0, 0), high=3.0, wide=0.9, amount=1.0, color="#e8edf2", seed=1):
     """Steam that rises from a grate or a pot and thins out."""
-    o = shape("cube", (location[0], location[1], location[2] + high / 2), 1)
-    o.scale = (wide * 2.2, wide * 2.2, high)
-    o.name = "Steam"
+    o = _air_box("Steam", (location[0], location[1], location[2] + high / 2), (wide * 2.2, wide * 2.2, high))
     m = bpy.data.materials.new("Steam")
     if m.node_tree is None:
         m.use_nodes = True
@@ -473,9 +485,7 @@ def steam(location=(0, 0, 0), high=3.0, wide=0.9, amount=1.0, color="#e8edf2", s
     v = g.node("VolumePrincipled", {"Color": rgb(color), "Density": body * puff * g.step(z, 1.0, 0.35) * g.step(z, 0.0, 0.05) * amount * 2.2, "Anisotropy": 0.3})
     t.links.new(v.outputs[0], g.node("OutputMaterial").inputs["Volume"])
     m["plain"] = True
-    o.data.materials.clear()
     o.data.materials.append(m)
-    o["air"] = True
     return o
 
 

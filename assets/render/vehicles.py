@@ -25,6 +25,8 @@ def _lacquer(color="#0c0d10", flakes=0.0, dust=0.35):
     c = g.vector("MULTIPLY", c, g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
     g.put(s["Base Color"], g.blend(c, g.shade(rgb("#5f594f")[:3], g.line(mid, 0.3, 0.7, 0.70, 1.15)), d))
     g.put(s["Roughness"], g.between(0.30, 0.86, d))
+    if not flakes:
+        g.put(s["Specular IOR Level"], 0.04)  # only the lacquer shines, so black stays black
     g.put(s["Coat Weight"], 1 - d * 0.92)
     g.put(s["Coat Roughness"], g.line(big, 0.3, 0.7, 0.018, 0.045) + d * 0.35)
     swirl = g.noise(g.join(x * 260, y * 19, z * 260), 1.0, 1) + g.noise(g.join(x * 23, y * 210, z * 190), 1.0, 1)

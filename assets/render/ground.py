@@ -50,11 +50,16 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
     c = g.shade(c, 1 - track * 0.34)
     rough, high = g.line(mid, 0.3, 0.7, 0.80, 0.97) - track * 0.10, grain * 0.62 + tiny * 0.22 + mid * 0.5 + fine * 0.35 - crack * 1.5
     up = 0.0
-    if crust:  # what is left of the layer on top: lighter, dry, with a broken edge
-        left = g.noise(g.warp(at, 0.5, 3.0), 0.75, 6, 0.66)
-        up = g.step(left, 0.700 - crust * 0.12, 0.706 - crust * 0.12) * g.step(fine * 0.6 + mid * 0.4, 0.40, 0.46)
-        c = g.blend(c, g.shade(rgb("#77746b")[:3], g.line(fine, 0.3, 0.7, 0.6, 1.15) * g.line(kind, 0, 1, 0.75, 1.2)), up * 0.75)
-        high = high + up * 1.6
+    hole = 0.0
+    if crust:  # the top layer came off in small places: a light broken rim around a dark and lower middle
+        left = g.noise(g.warp(at, 0.45, 3.0), 1.15, 6, 0.68)
+        edge = 0.735 - crust * 0.13
+        rag = (fine - 0.5) * 0.05 + (mid - 0.5) * 0.04
+        gone = g.step(left + rag, edge, edge + 0.006)
+        hole = g.step(left + rag, edge + 0.030, edge + 0.046)
+        up = gone * (1 - hole) * g.step(fine * 0.6 + mid * 0.4, 0.36, 0.46)
+        c = g.blend(g.shade(c, 1 - hole * 0.45), g.shade(rgb("#8a867c")[:3], g.line(fine, 0.3, 0.7, 0.6, 1.15) * g.line(kind, 0, 1, 0.75, 1.2)), up * 0.72)
+        high = high + up * 1.4 - hole * 1.8
     for what, x0, w, long, gap, y0, y1 in lines or []:
         across = g.step(g.math("ABSOLUTE", x - x0), w / 2 + 0.01, w / 2 - 0.01)
         if what == "zebra":
@@ -65,7 +70,7 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         paint = {"yellow": "#b08a2a", "red": "#93372c"}.get(what, "#b3afa0")
         c, rough, high = g.blend(c, g.shade(rgb(paint)[:3], g.line(fine, 0.3, 0.7, 0.72, 1.08)), worn * 0.88), g.between(rough, 0.62, worn), high + worn * 0.20
     if wet > 0:
-        low = _mark(g, "pool") + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.55 - up * 0.6
+        low = _mark(g, "pool") + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.55 - up * 0.6 + hole * 0.30
         pool = g.step(low - grain * 0.10, -0.02, 0.07)
         damp = g.math("MAXIMUM", g.step(low, -1.5, -0.10), min(1.0, wet) * g.line(big, 0.3, 0.7, 0.55, 0.95)) * (1 - up * 0.6)
         c = g.shade(c, (1 - damp * 0.52) * (1 - pool * 0.42))
@@ -262,10 +267,11 @@ _LAID = {  # length, width, how the rows shift, gap, colours, share that broke, 
 }
 
 
-def _paved(p, x0, x1, y0, y1, top, luck, laid="slabs", wall=None, seed=1, water=0.0, clean=0.0):
+def _paved(p, x0, x1, y0, y1, top, luck, laid="slabs", wall=None, seed=1, water=0.0, clean=0.0, color=None):
     """Slabs over a stretch of ground: some broke, some sank, some were laid anew in another tone. wall: at which x a house stands,
     where the dirt gathers. water: 0 to 1, how much stands on them."""
     long, wide, shift, gap, looks, broke, tones = _LAID[laid]
+    looks = ["concrete " + color] if color else looks
     n, m = max(1, round((x1 - x0) / wide)), max(1, round((y1 - y0) / long))
     a, b = (x1 - x0) / n, (y1 - y0) / m
     p.box(((x0 + x1) / 2, (y0 + y1) / 2, top - 0.055), (x1 - x0, y1 - y0, 0.06), "concrete #2e2b27", None, 0.001)
@@ -331,6 +337,17 @@ def _kerbs(p, x, side, y0, y1, top, luck, look="concrete #77736b", wide=0.16, lo
         p.add(v, f if side < 0 else f[:, ::-1], look, False, tint=np.full(len(v), luck.gauss(0, 0.08)), soot=np.clip(black, 0, 0.9))
         ring = list(range(7))
         p.sides([ring if side > 0 else ring[::-1], [q + (len(t) - 1) * 7 for q in (ring[::-1] if side > 0 else ring)]], look, False, p.n - len(v))
+
+
+def _walk(p, edge, side, walk, long, top, luck, laid, seed, wet=0.0, wear=1.0, litter=1.0, color=None):
+    """A pavement along y with its kerb at x = edge, weeds in its joints and what people drop. side: 1 when it lies at larger x."""
+    x0, x1 = edge + side * 0.16, edge + side * (0.16 + walk)
+    _kerbs(p, edge, side, -long / 2, long / 2, top, luck, *(["concrete " + color] if color else []), wear=wear, seed=seed)
+    _paved(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top, luck, laid, x1, seed, min(1.0, wet), 1 - wear, color)
+    d = _LAID[laid][0]
+    _weeds(p, [(luck.choice([x0, x0, x1 - side * 0.02, x0 + side * d * luck.randrange(max(1, int(walk / d)))]), luck.uniform(-0.5, 0.5) * long, top - 0.004) for _ in range(int(long * 0.9 * wear))], luck)
+    _gum(p, min(x0, x1), max(x0, x1), -long / 2, long / 2, top + 0.0012, int(long * walk * 0.7 * wear), luck)
+    _bits(p, [(luck.uniform(x0, x1), luck.uniform(-0.5, 0.5) * long, top + 0.002) for _ in range(int(long * walk * 1.1 * litter))], luck)
 
 
 def _weeds(p, spots, luck, high=0.07):
