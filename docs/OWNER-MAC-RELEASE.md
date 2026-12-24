@@ -1,20 +1,56 @@
-# Owner Mac release workflow
+# Releasing Kingmaker from the owner's Mac
 
-The Mac signs with the existing Developer ID identity, notarizes via its existing Apple keychain profile, and signs the exact Kingmaker release manifest with the separate pinned Ronin release key. Never rotate either key here or put private material in Git, GitHub Actions, release archives, logs, or chat. Use an absolute, owner-readable-only file path outside the checkout for `KINGMAKER_RELEASE_SIGNING_KEY`. GitHub CLI uses the owner's existing authentication.
+One script does it: `scripts/mac-release.mjs`. It has to run on the owner's Mac, because only that Mac has the Apple certificate, the saved Apple login and the offline release key. Never put any of them in Git, GitHub Actions, a release, a log or a chat, and never replace them here.
 
-1. Build the exact app and Launcher from tracked source, sign their nested code and outer bundles, notarize and staple them. Create the app receipt with `node scripts/release-candidate-receipt.mjs describe <Kingmaker.app>`.
-2. On the committed release tree, use the existing `release-parts.mjs` packager and pinned Launcher ZIP to stage the archive, parts and manifest; use the committed source and Launcher provenance. Keep assets private. No user data or locally enrolled keys belong in the app archive.
-3. Run the local workflow to verify and sign with an owner-staging receipt. Validate a clean Launcher install of those exact signed artifacts in an isolated test channel, launch and restart Kingmaker, then verify distinct per-device identities and pairing. For the OroSolu Studio additionally test both apps concurrently with separate profiles/grants. A successful direct launch or Apple acceptance alone is not acceptance of Launcher install.
-4. Only after acceptance, publish that accepted tag. The workflow uploads a draft, verifies the listed GitHub asset hashes, then marks the release latest. It checks the live tag and assets again. Production downloads on the website are separate; this workflow does not restore the website links and does not update the legacy R2 pointer. Launcher resolves the latest GitHub release itself.
+Kingmaker stands alone, so a public release carries no Ronin Launcher.
 
-Run from Kingmaker's repository with Node on the owner Mac:
+## Before the first run
+
+- A clean copy of Kingmaker's `main`, with `package.json` at the version to release and `docs/releases/<version>-notes.md` written.
+- The engine's source folder, on its latest `main`. Use the copy that already has the voice, guardrails, agent and knowledge parts downloaded; a fresh copy does not.
+- The current Kingmaker installed. The build takes its public trust keys from there, so installed copies keep trusting the new one.
+- About 30 GB free.
+
+Tell the script where three things are:
 
 ```sh
-# Set this to an existing owner-only local key file; never paste key contents.
+export KINGMAKER_ENGINE_SRC="/path/to/the/engine"
+export KINGMAKER_NOTARY_PROFILE="name-of-the-saved-apple-login"
 export KINGMAKER_RELEASE_SIGNING_KEY="/path/to/offline-release-key.pem"
-node scripts/owner-mac-release.mjs sign "<release-dir>" "<Kingmaker.app>" "<Ronin Launcher.app>" "<NOTES.txt>" "<staging.json>"
-node scripts/owner-mac-release.mjs check "<release-dir>" "<Kingmaker.app>" "<Ronin Launcher.app>" "<NOTES.txt>" "<acceptance.json>"
-KINGMAKER_CONFIRM_PUBLISH=vX.Y.Z node scripts/owner-mac-release.mjs publish "<release-dir>" "<Kingmaker.app>" "<Ronin Launcher.app>" "<NOTES.txt>" "<acceptance.json>"
 ```
 
-The receipt has `schema` (`ronin.kingmaker.owner-staging/1` or `ronin.kingmaker.production-acceptance/1`), the exact `tag`, `candidate` from the app receipt command, and `launcherArchiveSha256` from the validated archive. A production acceptance receipt adds verified `launcherInstall`, `macAppLaunch`, `uniqueDevicePairing`, and `relaunch` booleans. Record only tests that actually ran. A failed upload stays a draft; review it before resuming. The workflow won’t overwrite an existing release or publish an equal or older version. The existing GitHub tag must already identify the exact, remotely reachable accepted source commit.
+## The four steps
+
+```sh
+node scripts/mac-release.mjs check
+```
+
+Looks at everything and lists what is missing, in one go. It changes nothing.
+
+```sh
+node scripts/mac-release.mjs build
+```
+
+Builds the engine and the app, signs every program in it with the Developer ID and Apple's timestamp, has Apple notarize it, packs and signs the release, builds the installer, and checks the finished files. Nothing is published. The files go to `dist/release/v<version>`. If it stops after the app is built, `build --from-app <Kingmaker.app>` starts again at the signing step.
+
+It ends by printing the line that opens the new installer against those local files. Install it, talk to it, pair a phone, quit it and open it again. A second Mac that never had Kingmaker is the better test.
+
+```sh
+node scripts/mac-release.mjs accept
+```
+
+Asks whether each of those four things worked, in a window with buttons. One "No" stops it. Answer only for what you tried.
+
+```sh
+node scripts/mac-release.mjs publish
+```
+
+Checks the files again, asks once more with a button, tags the source commit, uploads a draft, compares every uploaded file with the local one, and only then makes it the latest release. A failed upload stays a draft. It never replaces a published release or goes back to an older version.
+
+## What it does not do
+
+- It does not deploy the website. The site offers the new installer once its own check of the signed file list (`kingmaker-release-record.json`) passes.
+- It does not update the older update host (`scripts/publish-update.sh`), which Macs with their own update key read.
+- If Apple refuses the app, its reasons are in `xcrun notarytool log <submission id> --keychain-profile <name>`.
+
+`scripts/owner-mac-release.mjs` is the last check and the upload behind `build` and `publish`. A release for a private repository can still carry a Launcher; run it by hand for that, with the Launcher app in place of `none`.
