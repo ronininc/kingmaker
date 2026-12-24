@@ -1,0 +1,1197 @@
+{
+  "topic": "javascript",
+  "entries": [
+    {
+      "id": "js-read-property-of-undefined",
+      "title": "Reading a property of undefined or null",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "Cannot (?:read|set) propert(?:y|ies)(?: '[^']*')? of (?:undefined|null)",
+        "(?:undefined|null) is not an object"
+      ],
+      "code": [
+        "\\.\\w+\\.\\w+\\.\\w+"
+      ],
+      "cause": "A value expected to be an object is missing: a lookup returned nothing, a field is absent, or a function returned undefined.",
+      "check": "Log the expression just left of the property named in the message; it is undefined or null.",
+      "fix": "Find out why the value is missing and supply it; use ?. with a default only when absence is a normal case.",
+      "demo": {
+        "run": "node",
+        "bad": "const user = { name: 'Ann' };\nif (user.address.city !== undefined) throw new Error('x');\n",
+        "good": "const user = { name: 'Ann' };\nif (user.address?.city !== undefined) throw new Error('x');\n"
+      }
+    },
+    {
+      "id": "js-missing-await",
+      "title": "Promise used without await",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "Promise \\{ ?(?:<pending>|[^}]{0,80}\\})",
+        "\\[object Promise\\]"
+      ],
+      "code": [
+        "=\\s*(?!await)\\b(?:fetch|load|get|read|save)\\w*\\([^)]*\\);"
+      ],
+      "cause": "An async function was called without await, so the code holds a Promise object instead of its result.",
+      "check": "Log the value; it prints as Promise { ... } rather than data.",
+      "fix": "Add await (and make the enclosing function async), or return the promise and use .then.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst load = async () => 5;\nconst n = load();\nassert.strictEqual(n, 5);\n",
+        "good": "import assert from 'node:assert';\nconst load = async () => 5;\nconst n = await load();\nassert.strictEqual(n, 5);\n"
+      }
+    },
+    {
+      "id": "js-not-defined-typo",
+      "title": "Misspelled or undeclared name",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "ReferenceError: (?!require\\b|module\\b|exports\\b|__dirname\\b|__filename\\b)\\w+ is not defined"
+      ],
+      "cause": "The name was never declared or imported in this scope, usually a typo or a forgotten import.",
+      "check": "Search the file for the exact name in the message; there is no matching declaration or import.",
+      "fix": "Correct the spelling, or declare or import the name.",
+      "demo": {
+        "run": "node",
+        "bad": "const total = 3;\nconsole.log(totl);\n",
+        "good": "const total = 3;\nconsole.log(total);\n"
+      }
+    },
+    {
+      "id": "js-not-a-function",
+      "title": "Calling something that is not a function",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "TypeError: [^\\n]{1,200} is not a function"
+      ],
+      "cause": "The method name is misspelled, the value has a different type than expected, or an import or export does not have that name.",
+      "check": "Log typeof the thing being called and the keys of its parent object.",
+      "fix": "Use the correct method name, or convert the value to the type that has the method.",
+      "demo": {
+        "run": "node",
+        "bad": "const s = 42;\nconsole.log(s.toUpperCase());\n",
+        "good": "const s = 42;\nconsole.log(String(s).toUpperCase());\n"
+      }
+    },
+    {
+      "id": "js-off-by-one-loop",
+      "title": "Loop runs one step too far",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "<=\\s*\\w+(?:\\.\\w+)*\\.length"
+      ],
+      "cause": "The loop condition uses <= length, so the last pass reads past the end of the array and gets undefined.",
+      "check": "Log the index and value on the final pass; the index equals the length and the value is undefined.",
+      "fix": "Use < length, or iterate with for...of.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst a = [1, 2, 3]; let sum = 0;\nfor (let i = 0; i <= a.length; i++) sum += a[i];\nassert.strictEqual(sum, 6);\n",
+        "good": "import assert from 'node:assert';\nconst a = [1, 2, 3]; let sum = 0;\nfor (let i = 0; i < a.length; i++) sum += a[i];\nassert.strictEqual(sum, 6);\n"
+      }
+    },
+    {
+      "id": "js-string-number-concat",
+      "title": "Numbers joined as text instead of added",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\+\\s*(?:req\\.|process\\.env|\\w+\\.value\\b|input\\b)"
+      ],
+      "cause": "One operand of + is a string (form field, env var, query value), so + joins text.",
+      "check": "Log typeof both operands; one is \"string\" and the result looks like digits stuck together.",
+      "fix": "Convert at the boundary with Number(x) and reject NaN before doing arithmetic.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst qty = '1';\nassert.strictEqual(qty + 2, 3);\n",
+        "good": "import assert from 'node:assert';\nconst qty = '1';\nassert.strictEqual(Number(qty) + 2, 3);\n"
+      }
+    },
+    {
+      "id": "js-module-not-found",
+      "title": "Import path or package cannot be found",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "ERR_MODULE_NOT_FOUND",
+        "Cannot find (?:module|package) '"
+      ],
+      "cause": "The path is wrong, the file extension is missing in an ES module import, or the package is not installed.",
+      "check": "See whether the exact path in the message exists; compare it with the real file name and extension.",
+      "fix": "Correct the relative path and include the extension (./util.js), or install the package.",
+      "demo": {
+        "run": "node",
+        "bad": "import { writeFileSync } from 'node:fs';\nwriteFileSync('util.mjs', 'export const x = 1;');\nawait import('./util');\n",
+        "good": "import { writeFileSync } from 'node:fs';\nwriteFileSync('util.mjs', 'export const x = 1;');\nawait import('./util.mjs');\n"
+      }
+    },
+    {
+      "id": "js-missing-return",
+      "title": "Function or arrow body returns nothing",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "=>\\s*\\{\\s*(?!return)[\\w.]+\\s*[+*?-]"
+      ],
+      "cause": "The function never reaches a return statement; an arrow function with braces does not return its last expression.",
+      "check": "Log the call result; it is undefined even though the inner value is right.",
+      "fix": "Add return, or drop the braces. To return an object literal from an arrow, wrap it in parentheses.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst doubled = [1, 2].map((n) => { n * 2; });\nassert.deepStrictEqual(doubled, [2, 4]);\n",
+        "good": "import assert from 'node:assert';\nconst doubled = [1, 2].map((n) => n * 2);\nassert.deepStrictEqual(doubled, [2, 4]);\n"
+      }
+    },
+    {
+      "id": "js-object-identity-equality",
+      "title": "Comparing objects or arrays with ===",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "Values have same structure but are not reference-equal",
+        "serializes to the same string"
+      ],
+      "code": [
+        "===?\\s*[\\[{]"
+      ],
+      "cause": "=== on objects and arrays compares identity, not contents, so two equal-looking values are different.",
+      "check": "Compare JSON.stringify of both sides; the text matches while === is false.",
+      "fix": "Use assert.deepStrictEqual or toEqual in tests; in code compare the fields or a stable key.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nassert.strictEqual([1, 2], [1, 2]);\n",
+        "good": "import assert from 'node:assert';\nassert.deepStrictEqual([1, 2], [1, 2]);\n"
+      }
+    },
+    {
+      "id": "js-require-in-esm",
+      "title": "require used inside an ES module",
+      "langs": [
+        "js"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "require is not defined",
+        "module is not defined in ES module scope"
+      ],
+      "code": [
+        "\\brequire\\(['\"]"
+      ],
+      "cause": "The file is loaded as an ES module (.mjs or \"type\": \"module\"), where require and module.exports do not exist.",
+      "check": "Look at the file extension and the nearest package.json \"type\" field.",
+      "fix": "Use import/export, or make a loader with createRequire(import.meta.url) for a CommonJS-only need.",
+      "demo": {
+        "run": "node",
+        "bad": "const path = require('node:path');\nconsole.log(path.sep);\n",
+        "good": "import path from 'node:path';\nconsole.log(path.sep);\n"
+      }
+    },
+    {
+      "id": "js-assignment-in-condition",
+      "title": "Single = used in a condition",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\bif\\s*\\(\\s*[\\w.]+\\s*=\\s*[^=>]"
+      ],
+      "cause": "= assigns and yields the assigned value, so the condition ignores the original value and also overwrites it.",
+      "check": "Log the variable right after the if; it has changed to the value on the right.",
+      "fix": "Use === for comparison.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nlet role = 'guest', admin = false;\nif (role = 'admin') admin = true;\nassert.strictEqual(admin, false);\n",
+        "good": "import assert from 'node:assert';\nlet role = 'guest', admin = false;\nif (role === 'admin') admin = true;\nassert.strictEqual(admin, false);\n"
+      }
+    },
+    {
+      "id": "js-import-in-commonjs",
+      "title": "import statement in a CommonJS file",
+      "langs": [
+        "js"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Cannot use import statement outside a module",
+        "Unexpected token 'export'"
+      ],
+      "cause": "A file using import or export is being loaded as CommonJS because of its extension or package.json type.",
+      "check": "Confirm the file ends in .cjs, or in .js with no \"type\": \"module\" in the nearest package.json.",
+      "fix": "Rename to .mjs or set \"type\": \"module\"; otherwise switch the file to require/module.exports.",
+      "demo": {
+        "run": "node",
+        "bad": "import { writeFileSync } from 'node:fs';\nwriteFileSync('a.cjs', \"import os from 'node:os';\");\nawait import('./a.cjs');\n",
+        "good": "import { writeFileSync } from 'node:fs';\nwriteFileSync('a.cjs', \"const os = require('node:os');\");\nawait import('./a.cjs');\n"
+      }
+    },
+    {
+      "id": "js-named-export-missing",
+      "title": "Imported name is not exported",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "does not provide an export named",
+        "Named export '[^']+' not found",
+        "has no exported member"
+      ],
+      "cause": "The import uses a name the module does not export: a typo, a default/named mix-up, or a CommonJS package without static names.",
+      "check": "Print Object.keys(await import(path)) and compare the names.",
+      "fix": "Match the exported name; import a default without braces. For CommonJS, import the default and destructure it.",
+      "demo": {
+        "run": "node",
+        "bad": "import { writeFileSync } from 'node:fs';\nwriteFileSync('m.mjs', 'export default function go() {}');\nwriteFileSync('n.mjs', \"import { go } from './m.mjs'; go();\");\nawait import('./n.mjs');\n",
+        "good": "import { writeFileSync } from 'node:fs';\nwriteFileSync('m.mjs', 'export default function go() {}');\nwriteFileSync('n.mjs', \"import go from './m.mjs'; go();\");\nawait import('./n.mjs');\n"
+      }
+    },
+    {
+      "id": "js-numeric-sort-default",
+      "title": "sort() orders numbers as text",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.(?:sort|toSorted)\\(\\s*\\)"
+      ],
+      "cause": "Without a comparator, sort converts items to strings, so 10 comes before 9.",
+      "check": "Sort [10, 9, 1] with the same call; it gives 1, 10, 9.",
+      "fix": "Pass a comparator: (a, b) => a - b for numbers, localeCompare for text.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nassert.deepStrictEqual([10, 9, 1].sort(), [1, 9, 10]);\n",
+        "good": "import assert from 'node:assert';\nassert.deepStrictEqual([10, 9, 1].sort((a, b) => a - b), [1, 9, 10]);\n"
+      }
+    },
+    {
+      "id": "js-foreach-async",
+      "title": "async callback inside forEach is not awaited",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.forEach\\(\\s*async\\b"
+      ],
+      "cause": "forEach ignores the promises its callback returns, so the code after it runs before the work is done.",
+      "check": "Log after the loop and inside the callback; the \"after\" line prints first.",
+      "fix": "Use for...of with await for sequence, or await Promise.all(items.map(async ...)) for parallel work.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst out = [];\n[1, 2].forEach(async (n) => { await null; out.push(n); });\nassert.deepStrictEqual(out, [1, 2]);\n",
+        "good": "import assert from 'node:assert';\nconst out = [];\nfor (const n of [1, 2]) { await null; out.push(n); }\nassert.deepStrictEqual(out, [1, 2]);\n"
+      }
+    },
+    {
+      "id": "js-unhandled-rejection",
+      "title": "Rejected promise with no handler",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "ERR_UNHANDLED_REJECTION",
+        "unhandledRejection"
+      ],
+      "cause": "A promise was started and not awaited or caught, so its failure ends the process or fails an unrelated test.",
+      "check": "Follow the stack in the message to a call whose returned promise is not awaited, returned or caught.",
+      "fix": "Await it inside try/catch, return it to the caller, or attach .catch at the point where it is started.",
+      "demo": {
+        "run": "node",
+        "bad": "const job = async () => { throw 'boom'; };\njob();\n",
+        "good": "const job = async () => { throw 'boom'; };\ntry { await job(); } catch { console.log('handled'); }\n"
+      }
+    },
+    {
+      "id": "js-shared-default-mutation",
+      "title": "Changing an object someone else also holds",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:const|let)\\s+\\w+\\s*=\\s*(?:defaults|config|initial\\w*|base\\w*)\\s*;"
+      ],
+      "cause": "Assigning an object copies the reference, so editing the \"copy\" edits the original too.",
+      "check": "Compare original === copy; it is true.",
+      "fix": "Make a copy before editing: {...obj} for one level, structuredClone(obj) for nested data.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst defaults = { size: 1 };\nconst mine = defaults; mine.size = 9;\nassert.strictEqual(defaults.size, 1);\n",
+        "good": "import assert from 'node:assert';\nconst defaults = { size: 1 };\nconst mine = { ...defaults }; mine.size = 9;\nassert.strictEqual(defaults.size, 1);\n"
+      }
+    },
+    {
+      "id": "js-shallow-copy-nested",
+      "title": "Spread copy still shares nested objects",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\{\\s*\\.\\.\\.\\w+\\s*\\}",
+        "Object\\.assign\\(\\{\\}"
+      ],
+      "cause": "Spread, Object.assign and slice copy only the top level; nested objects are still the same objects.",
+      "check": "Compare copy.child === original.child; it is true.",
+      "fix": "Use structuredClone, or spread each nested level that you change.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst a = { opts: { on: false } };\nconst b = { ...a }; b.opts.on = true;\nassert.strictEqual(a.opts.on, false);\n",
+        "good": "import assert from 'node:assert';\nconst a = { opts: { on: false } };\nconst b = structuredClone(a); b.opts.on = true;\nassert.strictEqual(a.opts.on, false);\n"
+      }
+    },
+    {
+      "id": "js-lost-this",
+      "title": "Method loses this when passed as a callback",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "Cannot read properties of undefined \\(reading '",
+        "undefined is not an object \\(evaluating 'this"
+      ],
+      "code": [
+        "(?:setTimeout|addEventListener|\\.on|\\.then|\\.map)\\([^)]*\\b(?:this|\\w+)\\.\\w+\\s*[,)]"
+      ],
+      "cause": "Passing obj.method hands over only the function; when it is called later, this is no longer obj.",
+      "check": "Log this inside the method; it is undefined or some other object.",
+      "fix": "Pass () => obj.method(), or bind it once with obj.method.bind(obj).",
+      "demo": {
+        "run": "node",
+        "bad": "class C { n = 1; get() { return this.n; } }\nconst c = new C();\nconst f = c.get;\nconsole.log(f());\n",
+        "good": "class C { n = 1; get() { return this.n; } }\nconst c = new C();\nconst f = () => c.get();\nconsole.log(f());\n"
+      }
+    },
+    {
+      "id": "js-or-default-swallows-zero",
+      "title": "|| replaces valid 0, empty string or false",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\|\\|\\s*(?:\\d+|true|['\"])"
+      ],
+      "cause": "|| falls back on any falsy value, so a deliberate 0, \"\" or false is replaced by the default.",
+      "check": "Pass 0 or false explicitly; the default comes back.",
+      "fix": "Use ??, which falls back only on null and undefined.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst limit = (o) => o.limit || 10;\nassert.strictEqual(limit({ limit: 0 }), 0);\n",
+        "good": "import assert from 'node:assert';\nconst limit = (o) => o.limit ?? 10;\nassert.strictEqual(limit({ limit: 0 }), 0);\n"
+      }
+    },
+    {
+      "id": "js-json-parse-invalid",
+      "title": "JSON.parse on text that is not JSON",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Unexpected end of JSON input",
+        "is not valid JSON",
+        "in JSON at position"
+      ],
+      "cause": "The text is empty, truncated, an HTML error page, or was already parsed into an object.",
+      "check": "Log typeof and the first 100 characters of the input just before parsing.",
+      "fix": "Handle the empty and error-response cases first, and do not parse a value that is already an object.",
+      "demo": {
+        "run": "node",
+        "bad": "const body = '';\nconsole.log(JSON.parse(body));\n",
+        "good": "const body = '';\nconsole.log(body ? JSON.parse(body) : null);\n"
+      }
+    },
+    {
+      "id": "js-const-reassign",
+      "title": "Assigning to a const",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Assignment to constant variable",
+        "Attempted to assign to readonly property"
+      ],
+      "cause": "A variable declared with const is given a new value later.",
+      "check": "Find the declaration of the variable on the failing line; it says const.",
+      "fix": "Declare it with let if it must change, or use a new name for the new value.",
+      "demo": {
+        "run": "node",
+        "bad": "const n = 1;\nn += 1;\n",
+        "good": "let n = 1;\nn += 1;\n"
+      }
+    },
+    {
+      "id": "js-temporal-dead-zone",
+      "title": "Using let, const or class before its line runs",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "Cannot access '[^']+' before initialization"
+      ],
+      "cause": "The name is used before its declaration executes, through ordering, an inner variable of the same name, or a circular import.",
+      "check": "Compare the use and declaration lines; if they are in different files, look for an import cycle.",
+      "fix": "Move the declaration above the use, rename the shadowing variable, or break the import cycle.",
+      "demo": {
+        "run": "node",
+        "bad": "start();\nconst port = 80;\nfunction start() { console.log(port); }\n",
+        "good": "const port = 80;\nstart();\nfunction start() { console.log(port); }\n"
+      }
+    },
+    {
+      "id": "js-parseint-map",
+      "title": "map(parseInt) receives the index as the radix",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.map\\(\\s*parseInt\\s*\\)"
+      ],
+      "cause": "map calls its callback with (value, index, array), so parseInt uses the index as the number base.",
+      "check": "Run [\"1\",\"2\",\"3\"].map(parseInt); it gives 1, NaN, NaN.",
+      "fix": "Wrap it: map((s) => parseInt(s, 10)), or use map(Number).",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nassert.deepStrictEqual(['1', '2', '3'].map(parseInt), [1, 2, 3]);\n",
+        "good": "import assert from 'node:assert';\nassert.deepStrictEqual(['1', '2', '3'].map(Number), [1, 2, 3]);\n"
+      }
+    },
+    {
+      "id": "js-array-mutating-method",
+      "title": "sort, reverse or splice changes the original",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "=\\s*[\\w.]+\\.(?:sort|reverse|splice)\\("
+      ],
+      "cause": "sort, reverse and splice edit the array in place, so other code holding that array sees the change.",
+      "check": "Log the source array before and after the call; its order or length changed.",
+      "fix": "Copy first ([...arr].sort()), or use toSorted and toReversed where available; use slice instead of splice to read.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst log = [1, 2, 3];\nconst newestFirst = log.reverse();\nassert.strictEqual(newestFirst[0], 3); assert.strictEqual(log[0], 1);\n",
+        "good": "import assert from 'node:assert';\nconst log = [1, 2, 3];\nconst newestFirst = [...log].reverse();\nassert.strictEqual(newestFirst[0], 3); assert.strictEqual(log[0], 1);\n"
+      }
+    },
+    {
+      "id": "js-not-iterable",
+      "title": "Spreading or looping a non-iterable value",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "is not iterable",
+        "Spread syntax requires \\.\\.\\.iterable"
+      ],
+      "cause": "for...of, spread or destructuring was given a plain object, undefined or a promise instead of an array, Map or Set.",
+      "check": "Log the value and Array.isArray(value) just before the line.",
+      "fix": "Use Object.entries(obj) for plain objects, await a promise first, and default missing lists to [].",
+      "demo": {
+        "run": "node",
+        "bad": "const prices = { tea: 2 };\nfor (const [k, v] of prices) console.log(k, v);\n",
+        "good": "const prices = { tea: 2 };\nfor (const [k, v] of Object.entries(prices)) console.log(k, v);\n"
+      }
+    },
+    {
+      "id": "js-regex-global-state",
+      "title": "Regex with g or y flag remembers its position",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "/[gimsuy]*[gy][gimsuy]*\\.(?:test|exec)\\(",
+        "=\\s*/.+/[imsu]*[gy]"
+      ],
+      "cause": "test and exec on a g or y regex start from lastIndex, so a reused regex gives alternating true and false.",
+      "check": "Call re.test(sameString) twice in a row; the answers differ.",
+      "fix": "Remove the g flag for yes/no tests, or set re.lastIndex = 0 before each use.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst re = /cat/g;\nassert.deepStrictEqual(['cat', 'cat'].map((s) => re.test(s)), [true, true]);\n",
+        "good": "import assert from 'node:assert';\nconst re = /cat/;\nassert.deepStrictEqual(['cat', 'cat'].map((s) => re.test(s)), [true, true]);\n"
+      }
+    },
+    {
+      "id": "js-nan-comparison",
+      "title": "Comparing with NaN using ===",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "[!=]==?\\s*NaN\\b"
+      ],
+      "cause": "NaN is not equal to anything, including itself, so x === NaN is always false. indexOf(NaN) misses it too.",
+      "check": "Evaluate the comparison with x set to NaN; it is still false.",
+      "fix": "Use Number.isNaN(x), or Number.isFinite(x) to accept only usable numbers.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst n = Number('abc');\nassert.ok(n === NaN);\n",
+        "good": "import assert from 'node:assert';\nconst n = Number('abc');\nassert.ok(Number.isNaN(n));\n"
+      }
+    },
+    {
+      "id": "js-typeof-null-array",
+      "title": "typeof says object for null and arrays",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "typeof\\s+[\\w.]+\\s*===?\\s*['\"]object['\"]"
+      ],
+      "cause": "typeof null and typeof [] are both \"object\", so a typeof check lets them through.",
+      "check": "Run the same check with null and with []; both pass.",
+      "fix": "Test value !== null && typeof value === \"object\" && !Array.isArray(value).",
+      "demo": {
+        "run": "node",
+        "bad": "const isObj = (v) => typeof v === 'object';\nif (isObj(null)) throw new Error('null accepted as object');\n",
+        "good": "const isObj = (v) => v !== null && typeof v === 'object';\nif (isObj(null)) throw new Error('null accepted as object');\n"
+      }
+    },
+    {
+      "id": "js-for-in-array",
+      "title": "for...in used on an array",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "for\\s*\\(\\s*(?:const|let|var)\\s+\\w+\\s+in\\s"
+      ],
+      "cause": "for...in gives keys as strings, including added and inherited ones, not the array values.",
+      "check": "Log the loop variable and its typeof; it is \"0\", \"1\" and a string.",
+      "fix": "Use for...of for values, or arr.entries() when the index is needed.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nlet sum = 0;\nfor (const n in [5, 6]) sum += n;\nassert.strictEqual(sum, 11);\n",
+        "good": "import assert from 'node:assert';\nlet sum = 0;\nfor (const n of [5, 6]) sum += n;\nassert.strictEqual(sum, 11);\n"
+      }
+    },
+    {
+      "id": "js-array-fill-shared",
+      "title": "fill() puts the same object in every slot",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.fill\\(\\s*(?:\\[|\\{|new\\b)"
+      ],
+      "cause": "Array(n).fill([]) stores one object n times, so changing one row changes all rows.",
+      "check": "Compare grid[0] === grid[1]; it is true.",
+      "fix": "Create each item separately: Array.from({ length: n }, () => []).",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst grid = Array(2).fill([]);\ngrid[0].push(1);\nassert.strictEqual(grid[1].length, 0);\n",
+        "good": "import assert from 'node:assert';\nconst grid = Array.from({ length: 2 }, () => []);\ngrid[0].push(1);\nassert.strictEqual(grid[1].length, 0);\n"
+      }
+    },
+    {
+      "id": "js-try-without-await",
+      "title": "try/catch misses an async error",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "try\\s*\\{\\s*return\\s+(?!await)\\w+\\("
+      ],
+      "cause": "return promise inside try leaves the block before the promise fails, so catch never runs.",
+      "check": "Put a log in the catch block; it does not print although the promise rejects.",
+      "fix": "Write return await promise inside the try block.",
+      "demo": {
+        "run": "node",
+        "bad": "const load = async () => { throw new Error('escaped catch'); };\nconst safe = async () => { try { return load(); } catch { return 0; } };\nawait safe();\n",
+        "good": "const load = async () => { throw new Error('escaped catch'); };\nconst safe = async () => { try { return await load(); } catch { return 0; } };\nawait safe();\n"
+      }
+    },
+    {
+      "id": "js-eaddrinuse",
+      "title": "Port already in use",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "EADDRINUSE",
+        "address already in use"
+      ],
+      "code": [
+        "\\.listen\\(\\s*\\d+"
+      ],
+      "cause": "Another process, or an earlier test server that was never closed, is already listening on the port.",
+      "check": "Run lsof -i :PORT with the port in the message to see the owner.",
+      "fix": "Close servers in test teardown, and listen on port 0 in tests so the system picks a free one.",
+      "demo": {
+        "run": "node",
+        "bad": "import net from 'node:net';\nconst a = net.createServer().listen(0, '127.0.0.1', () => {\n  const port = a.address().port;\n  net.createServer().listen(port, '127.0.0.1');\n});\n",
+        "good": "import net from 'node:net';\nconst a = net.createServer().listen(0, '127.0.0.1', () => {\n  const b = net.createServer().listen(0, '127.0.0.1', () => { a.close(); b.close(); });\n});\n"
+      }
+    },
+    {
+      "id": "js-reduce-empty",
+      "title": "reduce on an empty array without a start value",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "Reduce of empty array with no initial value"
+      ],
+      "code": [
+        "\\.reduce\\(\\s*\\([^)]*\\)\\s*=>\\s*[^,{]+\\)"
+      ],
+      "cause": "reduce with no initial value needs at least one item to start from.",
+      "check": "Log the array length before the call; it is 0.",
+      "fix": "Pass an initial value as the second argument, such as 0 or [].",
+      "demo": {
+        "run": "node",
+        "bad": "const items = [];\nconsole.log(items.reduce((a, b) => a + b));\n",
+        "good": "const items = [];\nconsole.log(items.reduce((a, b) => a + b, 0));\n"
+      }
+    },
+    {
+      "id": "js-stack-overflow",
+      "title": "Recursion never reaches its end",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Maximum call stack size exceeded",
+        "too much recursion"
+      ],
+      "cause": "The base case is missing or never met, two functions call each other, a setter sets itself, or the data has a cycle.",
+      "check": "Look at the stack trace for the same function repeating, and log its argument for a few calls.",
+      "fix": "Fix the stopping condition; track visited nodes for cyclic data; use a loop for very deep input.",
+      "demo": {
+        "run": "node",
+        "bad": "const count = (n) => (n === 0 ? 0 : 1 + count(n - 2));\nconsole.log(count(5));\n",
+        "good": "const count = (n) => (n <= 0 ? 0 : 1 + count(n - 2));\nconsole.log(count(5));\n"
+      }
+    },
+    {
+      "id": "js-circular-json",
+      "title": "JSON.stringify on data that refers to itself",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Converting circular structure to JSON",
+        "cyclic object value"
+      ],
+      "cause": "The object graph contains a loop, common with parent links, sockets, request objects and DOM nodes.",
+      "check": "Read the property path in the message; it shows which field points back.",
+      "fix": "Build a plain object with only the fields you need, or drop the back-reference in a toJSON method.",
+      "demo": {
+        "run": "node",
+        "bad": "const a = { name: 'a' }; a.self = a;\nconsole.log(JSON.stringify(a));\n",
+        "good": "const a = { name: 'a' }; a.self = a;\nconsole.log(JSON.stringify({ name: a.name }));\n"
+      }
+    },
+    {
+      "id": "js-json-drops-values",
+      "title": "JSON.stringify silently drops or changes values",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "JSON\\.parse\\(\\s*JSON\\.stringify\\("
+      ],
+      "cause": "JSON has no undefined, functions, Map, Set, Date or NaN; they are dropped, emptied, turned into text or become null.",
+      "check": "Compare the object with JSON.parse(JSON.stringify(obj)); fields are missing or have a new type.",
+      "fix": "Convert first (Object.fromEntries(map), [...set]) and rebuild on read; use structuredClone for copies.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst m = new Map([['a', 1]]);\nassert.strictEqual(JSON.stringify(m), '{\"a\":1}');\n",
+        "good": "import assert from 'node:assert';\nconst m = new Map([['a', 1]]);\nassert.strictEqual(JSON.stringify(Object.fromEntries(m)), '{\"a\":1}');\n"
+      }
+    },
+    {
+      "id": "js-replace-first-only",
+      "title": "replace() changes only the first match",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.replace\\(\\s*['\"]"
+      ],
+      "cause": "replace with a string pattern replaces only the first occurrence.",
+      "check": "Log the result for input with two matches; the second one is unchanged.",
+      "fix": "Use replaceAll, or a regex with the g flag.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nassert.strictEqual('a-b-c'.replace('-', '_'), 'a_b_c');\n",
+        "good": "import assert from 'node:assert';\nassert.strictEqual('a-b-c'.replaceAll('-', '_'), 'a_b_c');\n"
+      }
+    },
+    {
+      "id": "js-replace-dollar-pattern",
+      "title": "$ in a replacement string is special",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\.replace(?:All)?\\([^,]+,\\s*[a-z_]\\w*\\s*\\)"
+      ],
+      "cause": "In replacement text, $&, $1, $$ and similar have special meaning, so inserted user text containing $ is altered.",
+      "check": "Try a replacement containing $&; the matched text appears in the output.",
+      "fix": "Pass a function as the replacement: s.replace(x, () => text).",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst price = 'US$$5';\nassert.strictEqual('cost: X'.replace('X', price), 'cost: US$$5');\n",
+        "good": "import assert from 'node:assert';\nconst price = 'US$$5';\nassert.strictEqual('cost: X'.replace('X', () => price), 'cost: US$$5');\n"
+      }
+    },
+    {
+      "id": "js-asi-return-newline",
+      "title": "Line break after return",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\breturn[ \\t]*\\r?\\n\\s*[\\[{(\\w]"
+      ],
+      "cause": "A newline right after return ends the statement, so the function returns undefined.",
+      "check": "See whether the returned value starts on the line below return.",
+      "fix": "Start the value on the same line as return, or open a parenthesis there.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nfunction cfg() {\n  return\n  { on: true }\n}\nassert.deepStrictEqual(cfg(), { on: true });\n",
+        "good": "import assert from 'node:assert';\nfunction cfg() {\n  return { on: true };\n}\nassert.deepStrictEqual(cfg(), { on: true });\n"
+      }
+    },
+    {
+      "id": "js-asi-leading-bracket",
+      "title": "Missing semicolon before a line starting with [ or (",
+      "langs": [
+        "js"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "\\(\\.\\.\\.\\) is not a function"
+      ],
+      "code": [
+        "[\\w)\\]'\"][ \\t]*\\r?\\n\\s*[\\[(]"
+      ],
+      "cause": "Without a semicolon, a next line beginning with [ or ( is read as an index or a call on the line before.",
+      "check": "Look at the line above the failing one for a missing semicolon.",
+      "fix": "End the previous line with a semicolon.",
+      "demo": {
+        "run": "node",
+        "bad": "const log = console.log\n(() => log('hi'))()\n",
+        "good": "const log = console.log;\n(() => log('hi'))()\n"
+      }
+    },
+    {
+      "id": "js-closure-var-loop",
+      "title": "Callbacks all see the last loop value",
+      "langs": [
+        "js"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "for\\s*\\(\\s*var\\s"
+      ],
+      "cause": "var creates one variable for the whole function, so delayed callbacks all read its final value.",
+      "check": "Log the variable inside the callback; every callback prints the same number.",
+      "fix": "Declare the loop variable with let.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst fns = [];\nfor (var i = 0; i < 3; i++) fns.push(() => i);\nassert.deepStrictEqual(fns.map((f) => f()), [0, 1, 2]);\n",
+        "good": "import assert from 'node:assert';\nconst fns = [];\nfor (let i = 0; i < 3; i++) fns.push(() => i);\nassert.deepStrictEqual(fns.map((f) => f()), [0, 1, 2]);\n"
+      }
+    },
+    {
+      "id": "js-remove-while-iterating",
+      "title": "Removing items while looping forward",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.splice\\(\\s*\\w+\\s*,\\s*1\\s*\\)"
+      ],
+      "cause": "splice shifts later items down, so a forward loop skips the item after each removed one.",
+      "check": "Use two matching neighbours as input; one of them stays.",
+      "fix": "Build a new array with filter, or loop from the end to the start.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst a = [2, 2, 3];\na.forEach((n, i) => { if (n === 2) a.splice(i, 1); });\nassert.deepStrictEqual(a, [3]);\n",
+        "good": "import assert from 'node:assert';\nconst a = [2, 2, 3];\nconst kept = a.filter((n) => n !== 2);\nassert.deepStrictEqual(kept, [3]);\n"
+      }
+    },
+    {
+      "id": "js-dirname-in-esm",
+      "title": "__dirname missing in ES modules",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "__(?:dir|file)name is not defined"
+      ],
+      "code": [
+        "\\b__(?:dir|file)name\\b"
+      ],
+      "cause": "__dirname and __filename exist only in CommonJS files.",
+      "check": "Confirm the file is an ES module by its extension or package.json type.",
+      "fix": "Build paths from import.meta.url: fileURLToPath(new URL(\"./data.json\", import.meta.url)).",
+      "demo": {
+        "run": "node",
+        "bad": "import path from 'node:path';\nconsole.log(path.join(__dirname, 'data.json'));\n",
+        "good": "import { fileURLToPath } from 'node:url';\nconsole.log(fileURLToPath(new URL('./data.json', import.meta.url)));\n"
+      }
+    },
+    {
+      "id": "js-comparator-boolean",
+      "title": "Sort comparator returns true or false",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.(?:sort|toSorted)\\(\\s*\\(?\\s*\\w+\\s*,\\s*\\w+\\s*\\)?\\s*=>\\s*[\\w.]+\\s*[<>]\\s*[\\w.]+\\s*\\)"
+      ],
+      "cause": "A comparator must return negative, zero or positive; false becomes 0 (\"equal\"), so items are left in the wrong order.",
+      "check": "Sort a small reversed list; it comes back unsorted.",
+      "fix": "Return a - b for numbers, or a < b ? -1 : a > b ? 1 : 0.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nassert.deepStrictEqual([1, 2, 3].sort((a, b) => a < b), [3, 2, 1]);\n",
+        "good": "import assert from 'node:assert';\nassert.deepStrictEqual([1, 2, 3].sort((a, b) => b - a), [3, 2, 1]);\n"
+      }
+    },
+    {
+      "id": "js-stream-chunk-boundary",
+      "title": "Treating each stream chunk as a whole message",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\.on\\(\\s*['\"]data['\"][^\\n]{0,80}(?:JSON\\.parse|split|toString)"
+      ],
+      "cause": "Chunks end at arbitrary byte positions, so a line, JSON document or multi-byte character can be split across two chunks.",
+      "check": "Log each chunk length and its end; records are cut in the middle.",
+      "fix": "Collect chunks and process complete records only; keep the unfinished tail, and decode with setEncoding or TextDecoder.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nimport { Readable } from 'node:stream';\nconst b = Buffer.from('é'); let s = '';\nfor await (const c of Readable.from([b.subarray(0, 1), b.subarray(1)])) s += c.toString();\nassert.strictEqual(s, 'é');\n",
+        "good": "import assert from 'node:assert';\nimport { Readable } from 'node:stream';\nconst b = Buffer.from('é'); const parts = [];\nfor await (const c of Readable.from([b.subarray(0, 1), b.subarray(1)])) parts.push(c);\nassert.strictEqual(Buffer.concat(parts).toString(), 'é');\n"
+      }
+    },
+    {
+      "id": "js-unhandled-error-event",
+      "title": "EventEmitter or stream error without a listener",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Unhandled 'error' event",
+        "ERR_UNHANDLED_ERROR"
+      ],
+      "cause": "When an emitter emits \"error\" and nobody listens, Node throws it. try/catch around the creation does not help.",
+      "check": "Find the stream, socket or child process named in the stack; it has no .on(\"error\").",
+      "fix": "Add an error listener, or use stream/promises pipeline inside try/catch.",
+      "demo": {
+        "run": "node",
+        "bad": "import fs from 'node:fs';\nfs.createReadStream('missing.txt');\n",
+        "good": "import fs from 'node:fs';\nfs.createReadStream('missing.txt').on('error', (e) => console.log(e.code));\n"
+      }
+    },
+    {
+      "id": "js-exports-reassigned",
+      "title": "Assigning to exports instead of module.exports",
+      "langs": [
+        "js"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "is not a (?:function|constructor)"
+      ],
+      "code": [
+        "(?:^|\\n)\\s*exports\\s*="
+      ],
+      "cause": "exports is only a local alias; giving it a new value leaves module.exports as the original empty object.",
+      "check": "Log require(\"./file\"); it prints {}.",
+      "fix": "Assign module.exports = value, or add fields with exports.name = value.",
+      "demo": {
+        "run": "node",
+        "bad": "import { writeFileSync } from 'node:fs';\nwriteFileSync('m.cjs', 'exports = () => 1;');\nconst { default: f } = await import('./m.cjs');\nf();\n",
+        "good": "import { writeFileSync } from 'node:fs';\nwriteFileSync('m.cjs', 'module.exports = () => 1;');\nconst { default: f } = await import('./m.cjs');\nf();\n"
+      }
+    },
+    {
+      "id": "js-process-hangs-open-handle",
+      "title": "Process or test run never exits",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Promise resolution is still pending but the event loop has already resolved",
+        "test timed out after",
+        "did not exit one second after the test run"
+      ],
+      "code": [
+        "\\bsetInterval\\("
+      ],
+      "cause": "An open timer, server, socket or database pool keeps the event loop alive after the work is finished.",
+      "check": "Call process.getActiveResourcesInfo() at the end to see what is still open.",
+      "fix": "Close servers and pools and clear intervals in teardown; call unref() on background timers.",
+      "demo": {
+        "run": "node",
+        "bad": "setTimeout(() => { console.log('test timed out after 300ms'); process.exit(1); }, 300).unref();\nconst beat = setInterval(() => {}, 50);\n",
+        "good": "setTimeout(() => { console.log('test timed out after 300ms'); process.exit(1); }, 300).unref();\nconst beat = setInterval(() => {}, 50);\nclearInterval(beat);\n"
+      }
+    },
+    {
+      "id": "js-top-level-await-unsettled",
+      "title": "Process exits with code 13 on a promise that never settles",
+      "langs": [
+        "js"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "unsettled top-level await"
+      ],
+      "cause": "Top-level await waits on a promise that nothing will resolve, and no other work keeps the process alive.",
+      "check": "Confirm the exit code is 13 and look at the awaited promise for a path that never calls resolve.",
+      "fix": "Make every path resolve or reject, including the error event and early returns.",
+      "demo": {
+        "run": "node",
+        "bad": "const wait = (ok) => new Promise((resolve) => { if (ok) resolve(); });\nawait wait(false);\n",
+        "good": "const wait = (ok) => new Promise((resolve) => { resolve(ok); });\nawait wait(false);\n"
+      }
+    },
+    {
+      "id": "js-getter-prototype-lost-spread",
+      "title": "Spreading a class instance loses its methods",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "is not a function"
+      ],
+      "code": [
+        "\\{\\s*\\.\\.\\.(?:this|\\w*(?:instance|user|model|entity)\\w*)\\b"
+      ],
+      "cause": "Spread copies own fields only; methods and accessors live on the prototype and are left behind.",
+      "check": "Check copy instanceof TheClass; it is false.",
+      "fix": "Create a new instance with the class constructor, or add a clone or with method on the class.",
+      "demo": {
+        "run": "node",
+        "bad": "class User { constructor(n) { this.n = n; } hi() { return this.n; } }\nconst copy = { ...new User('a'), n: 'b' };\nconsole.log(copy.hi());\n",
+        "good": "class User { constructor(n) { this.n = n; } hi() { return this.n; } }\nconst copy = Object.assign(new User('a'), { n: 'b' });\nconsole.log(copy.hi());\n"
+      }
+    },
+    {
+      "id": "js-error-instanceof-realm",
+      "title": "instanceof fails across copies of a module or realm",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "instanceof\\s+(?:Error|Array|Date|\\w+Error)\\b"
+      ],
+      "cause": "Each realm (vm context, iframe) and each installed copy of a package has its own classes, so instanceof is false for foreign objects.",
+      "check": "Compare err.constructor === ExpectedClass; it is false although the names match.",
+      "fix": "Check a stable field such as err.code or err.name, use Array.isArray, and remove duplicate package versions.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert'; import vm from 'node:vm';\nconst list = vm.runInNewContext('[1, 2]');\nassert.ok(list instanceof Array);\n",
+        "good": "import assert from 'node:assert'; import vm from 'node:vm';\nconst list = vm.runInNewContext('[1, 2]');\nassert.ok(Array.isArray(list));\n"
+      }
+    },
+    {
+      "id": "js-microtask-starvation",
+      "title": "Promise loop blocks timers and I/O",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "while\\s*\\([^)]*\\)\\s*(?:\\{\\s*)?await\\s+(?:null|Promise\\.resolve\\(\\))"
+      ],
+      "cause": "Awaiting already-resolved promises only queues microtasks, which all run before any timer or I/O gets a turn.",
+      "check": "Start a 0 ms timer before the loop; it does not fire until the loop ends.",
+      "fix": "Yield to the event loop with a real macrotask, such as setImmediate from node:timers/promises.",
+      "demo": {
+        "run": "node",
+        "bad": "let done = false, n = 0;\nsetTimeout(() => { done = true; }, 0);\nwhile (!done) { await null; if (++n > 200000) throw new Error('timer starved by microtasks'); }\n",
+        "good": "import { setImmediate as tick } from 'node:timers/promises';\nlet done = false, n = 0;\nsetTimeout(() => { done = true; }, 0);\nwhile (!done) { await tick(); if (++n > 200000) throw new Error('timer starved by microtasks'); }\n"
+      }
+    }
+  ]
+}

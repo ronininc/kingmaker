@@ -286,6 +286,7 @@ test('feedAudio biases whisper with the meeting vocabulary: base + roster names 
   await p.feedAudio('owner', 'Ericka', new Int16Array(1600));
   assert.ok(seenPrompt, 'transcriber received a prompt');
   for (const term of ['Kingmaker', 'Robbie', 'Ericka', 'Pizza Studio', 'Taco la Lomita']) assert.match(seenPrompt, new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `${term} in the whisper vocab`);
+  await p.stop(); // hang up: an open call holds its network sockets, and then this file never ends
 });
 
 test('resolveParticipantConfig + crmOrigin read env', () => {
@@ -303,4 +304,26 @@ test('ships neutral: no default CRM, no Mia, no Ronin/Orosolu wiring', () => {
   assert.equal(cfg.token, null);
   assert.equal(cfg.name, 'Notes');
   // Nothing in the module source hardcodes a Ronin/Orosolu host or the name Mia as a default.
+});
+
+test('a dropped floor line is dialled again until it is back, and a dropped room is filed and re-entered', async (t) => {
+  const floor = fakeFloor(), mcp = fakeMcp({ settings: { enabled: true, voice: 'listen', min_people: 2 } }), log = [];
+  let down = 0; const opener = async (url) => { if (down > 0) { down -= 1; throw new Error('no network'); } return floor.opener(url); };
+  const p = new MeetingParticipant({ mcp, name: 'Mia', wsBase: 'wss://crm.test/ws', openTransport: opener, retryMs: [5, 5], log: (e) => log.push(e) }); t.after(() => p.stop());
+  const until = async (fn) => { for (let i = 0; i < 200 && !fn(); i += 1) await sleep(5); assert.ok(fn(), log.join()); };
+  const people = (c) => { for (const [id, name] of [['u1', 'Ana'], ['u2', 'Ben']]) c.deliver({ t: 'joined', peer: { id: `${id}.a`, userId: id, name, room: 'owner' } }); };
+  assert.equal(await p.start(), true); people(floor.conns[0]); await until(() => p.status().rooms.length === 1);
+  const room = floor.conns.at(-1); room.deliver({ t: 'chat', room: 'owner', name: 'Ana', text: "I'll send the plan" });
+  room.close(); await until(() => floor.conns.at(-1) !== room && p.status().rooms.length === 1);
+  assert.equal(mcp.calls.filter((c) => c.tool === 'meeting_propose').length, 1, 'what was heard before the drop was filed');
+  down = 2; p.home.close(); assert.equal(p.status().connected, false); await until(() => log.includes('floor_back')); assert.equal(p.status().connected, true);
+});
+test('a reply that no voice call can carry goes in the chat, and never when the owner set listen only', async (t) => {
+  for (const voice of ['full', 'listen']) {
+    const floor = fakeFloor(), heard = [], p = new MeetingParticipant({ mcp: fakeMcp({ settings: { enabled: true, voice, min_people: 2 } }), name: 'Mia', wsBase: 'wss://crm.test/ws', openTransport: floor.opener, onHeard: (h) => heard.push(h),
+      transcriber: async () => '', speaker: async () => null, audioBridgeFactory: async () => ({ talk: true, peers: new Map(), peerEntered() {}, peerLeft() {}, speak: async () => false, stop: async () => {} }) }); t.after(() => p.stop());
+    await p.start(); for (const id of ['u1', 'u2']) floor.conns[0].deliver({ t: 'joined', peer: { id: `${id}.a`, userId: id, name: id, room: 'owner' } }); await sleep(40);
+    floor.conns[1].deliver({ t: 'chat', room: 'owner', name: 'u1', text: 'Mia, are you there?' }); assert.equal(heard[0].to_you, true);
+    assert.equal(await p.say('owner', 'Here.'), voice === 'full'); assert.equal(floor.conns[1].sent.some((m) => m.text === 'Here.'), voice === 'full'); assert.equal(await p.say('elsewhere', 'x'), false);
+  }
 });

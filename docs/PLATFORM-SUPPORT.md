@@ -5,8 +5,8 @@ Kingmaker has a shared governed runtime and platform-specific surfaces. Native a
 | Platform | Availability and requirements | Acceptance boundary |
 |---|---|---|
 | Apple silicon macOS | Native app/installer target; macOS 14+, macOS 15+ for the current accessibility app-control adapter | A release requires its complete signed runtime and fresh install/launch acceptance. |
-| Windows x64 | Governed runtime installer candidate; Node.js 22+ | Native UI, voice, credential-store parity and the exact refreshed archive's customer installation remain unverified. |
-| Linux x64 | Governed runtime installer candidate; Node.js 22+ | Native UI, voice, credential-store parity and the exact refreshed archive's customer installation remain unverified. |
+| Windows x64 | Governed runtime installer candidate; Node.js 24.22.1+ | Native UI, voice, credential-store parity and the exact refreshed archive's customer installation remain unverified. |
+| Linux x64 | Governed runtime installer candidate; Node.js 24.22.1+ | Native UI, voice, credential-store parity and the exact refreshed archive's customer installation remain unverified. |
 | Intel macOS / other architectures | No supported native installer established here | Do not infer support from a source checkout. |
 
 ## Published platform evidence

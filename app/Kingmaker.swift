@@ -1891,10 +1891,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   func setSharing(_ on: Bool) { sharingOn = on }
   /** The overnight card is no longer current (approved, or replaced): take it down, and drop it if it was still waiting. */
-  func closeApprovalBox() {
-    if (pendingShareBox?["kind"] as? String) == "nightly" { pendingShareBox = nil }
-    waitingBoxes.removeAll { $0.kind == "nightly" }
-    if shownBoxKind == "nightly", shareCard != nil { closeShareBox() }
+  func closeApprovalBox(_ kind: String = "nightly") {
+    if (pendingShareBox?["kind"] as? String) == kind { pendingShareBox = nil }
+    waitingBoxes.removeAll { $0.kind == kind }
+    if shownBoxKind == kind, shareCard != nil { closeShareBox() }
   }
   func showShareBox(_ box: [String: Any]) {
     let kind = boxKind(box)
@@ -6064,7 +6064,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
         if let stage = obj["stage"] as? Bool { bar.setStage(stage) } else if (obj["stage"] as? String) == "aside" { bar.stageAside() }
         if let box = obj["shareAsk"] as? [String: Any] { bar.showShareBox(box) }
         if let box = obj["approvalAsk"] as? [String: Any] { bar.showShareBox(box) }
-        if obj["approvalAskClose"] != nil { bar.closeApprovalBox() }
+        if let kind = obj["approvalAskClose"] { bar.closeApprovalBox((kind as? String) ?? "nightly") }
         if let list = obj["extensions"] as? [[String: Any]] { bar.setExtensions(list) }
         if let p = obj["extInstall"] as? [String: Any] { bar.extInstalling(p) }
         if let id = obj["kBrowserCancel"] as? String { bar.cancelBrowserTask(id) }
