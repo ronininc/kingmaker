@@ -9,6 +9,7 @@ if scene.world is None:
 def rgb(value, alpha=1.0):
     """'#ff8800' as the linear colour Blender wants."""
     v = value.lstrip("#")
+    v = "".join(c * 2 for c in v) if len(v) == 3 else v
     parts = [int(v[i : i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts) + (alpha,)
 
@@ -18,7 +19,8 @@ def background(color, strength=1.0):
     w = scene.world
     if w.node_tree is None:
         w.use_nodes = True
-    node = next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
+    w["flat"] = True
+    node = next((n for n in w.node_tree.nodes if n.name == "Seen"), None) or next((n for n in w.node_tree.nodes if n.type == "BACKGROUND"), None)
     if node is None:
         node = w.node_tree.nodes.new("ShaderNodeBackground")
         out = next((n for n in w.node_tree.nodes if n.type == "OUTPUT_WORLD"), None) or w.node_tree.nodes.new("ShaderNodeOutputWorld")
@@ -79,51 +81,17 @@ def light(kind, location, power, color="#ffffff", size=1.0, to=(0, 0, 0)):
     return look_at(obj, to)
 
 
-def camera(location, to=(0, 0, 0), lens=50):
-    """The camera, looking at a point. A smaller lens shows more."""
+def camera(location, to=(0, 0, 0), lens=50, blur=0.0):
+    """The camera, looking at a point. A smaller lens shows more. blur: how soft things nearer and farther get (0 to 1)."""
     obj = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     scene.collection.objects.link(obj)
     obj.location = location
     obj.data.lens = lens
+    if blur > 0:
+        far = (Vector(to) - Vector(location)).length
+        obj.data.dof.use_dof, obj.data.dof.focus_distance = True, far
+        obj.data.dof.aperture_fstop = max(0.05, lens / 1000 / max(1e-6, far * 0.03 * blur))
     scene.camera = look_at(obj, to)
-    return obj
-
-
-def shape(kind, location=(0, 0, 0), size=2.0, color=None, turn=(0, 0, 0), roughness=0.5, metallic=0.0, glow=0.0, glass=0.0, bevel=0.0):
-    """One object with its place, size (a number, or width, depth and height), colour and turn in degrees.
-    kind: 'ball', 'box', 'cylinder', 'cone', 'ring' or 'floor'."""
-    kind, mesh = kind.lower(), bpy.ops.mesh
-    w, d, h = (size,) * 3 if isinstance(size, (int, float)) else (tuple(size) + (size[-1],) * 3)[:3]
-    if kind in ("ball", "sphere"):
-        mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=0.5)
-    elif kind in ("box", "cube"):
-        mesh.primitive_cube_add(size=1)
-    elif kind == "cylinder":
-        mesh.primitive_cylinder_add(vertices=96, radius=0.5, depth=1)
-    elif kind == "cone":
-        mesh.primitive_cone_add(vertices=96, radius1=0.5, radius2=0, depth=1)
-    elif kind in ("ring", "torus"):
-        mesh.primitive_torus_add(major_segments=96, minor_segments=24, major_radius=0.4, minor_radius=0.1)
-    elif kind in ("floor", "plane"):
-        mesh.primitive_plane_add(size=1)
-        h = 1.0
-    else:
-        raise ValueError("shape() makes 'ball', 'box', 'cylinder', 'cone', 'ring' or 'floor', not %r" % kind)
-    obj = bpy.context.object
-    obj.name = kind.title()
-    obj.location, obj.scale = location, (w, d, h)
-    obj.rotation_euler = [math.radians(a) for a in turn]
-    if kind in ("ball", "sphere", "ring", "torus"):
-        for p in obj.data.polygons:
-            p.use_smooth = True
-    elif kind in ("cylinder", "cone"):
-        for p in obj.data.polygons:
-            p.use_smooth = len(p.vertices) <= 4  # the sides, not the flat ends
-    if bevel > 0:
-        m = obj.modifiers.new("Bevel", "BEVEL")
-        m.width, m.segments = bevel, 4
-    if color is not None:
-        material(color, roughness=roughness, metallic=metallic, glow=glow, glass=glass, obj=obj)
     return obj
 
 
