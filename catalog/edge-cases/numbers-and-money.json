@@ -1,0 +1,240 @@
+{
+  "topic": "numbers-and-money",
+  "entries": [
+    {
+      "id": "num-float-equality",
+      "title": "Decimal fractions are not exact in floating point",
+      "langs": [
+        "any"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "\\b\\d+\\.\\d*(?:0{8,}\\d+|9{8,}\\d*)\\b"
+      ],
+      "code": [
+        "===?\\s*\\d+\\.\\d+"
+      ],
+      "cause": "Binary floats cannot store values such as 0.1 exactly, so results differ in the last digits.",
+      "check": "Print the value with 17 digits; it ends like 0.30000000000000004.",
+      "fix": "Compare with a tolerance (math.isclose, Math.abs(a - b) < 1e-9), or use integers or decimals for exact amounts.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nassert.strictEqual(0.1 + 0.2, 0.3);\n",
+        "good": "import assert from 'node:assert';\nassert.ok(Math.abs(0.1 + 0.2 - 0.3) < 1e-9);\n"
+      }
+    },
+    {
+      "id": "num-money-as-float",
+      "title": "Money kept in floating point",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "\\b\\d+\\.\\d*(?:0{8,}\\d+|9{8,}\\d*)\\b"
+      ],
+      "code": [
+        "(?:price|amount|total|cost)\\w*\\s*\\*\\s*\\d*\\.\\d+",
+        "float\\(\\s*\\w*(?:price|amount|total)"
+      ],
+      "cause": "Cents stored as float fractions gather small errors, so totals are wrong by a cent or a comparison fails.",
+      "check": "Add 0.10 ten times in a loop and compare with 1.00.",
+      "fix": "Store whole cents as integers, or use Decimal built from strings; round once at a defined point.",
+      "demo": {
+        "run": "python3",
+        "bad": "total = 0.0\nfor price in [0.10] * 10: total += price\nassert total == 1.00, total\n",
+        "good": "from decimal import Decimal\ntotal = Decimal(\"0\")\nfor price in [Decimal(\"0.10\")] * 10: total += price\nassert total == Decimal(\"1.00\"), total\n"
+      }
+    },
+    {
+      "id": "num-division-by-zero",
+      "title": "Division by zero or an empty average",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "ZeroDivisionError",
+        "division by zero",
+        "integer divide by zero"
+      ],
+      "code": [
+        "/\\s*(?:len\\(|\\w+\\.length\\b|count\\b|total\\b)"
+      ],
+      "cause": "The divisor is 0, usually because a list is empty. JavaScript gives NaN or Infinity instead of an error.",
+      "check": "Print the divisor just before the line.",
+      "fix": "Handle the empty case first and decide what it should return.",
+      "demo": {
+        "run": "python3",
+        "bad": "items = []\nprint(sum(items) / len(items))\n",
+        "good": "items = []\nprint(sum(items) / len(items) if items else 0)\n"
+      }
+    },
+    {
+      "id": "num-integer-vs-float-division",
+      "title": "Wrong kind of division",
+      "langs": [
+        "any"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "'float' object cannot be interpreted as an integer",
+        "(?:list|string|tuple) indices must be integers or slices, not float"
+      ],
+      "code": [
+        "\\[\\s*\\w+(?:\\([^)]*\\))?\\s*/\\s*2\\s*\\]"
+      ],
+      "cause": "In Python and JavaScript / gives a fraction, while in Go, Java, C and Rust dividing integers drops it.",
+      "check": "Print the result of the division and its type.",
+      "fix": "Use // or Math.floor for whole numbers; convert one side to a float where a fraction is wanted.",
+      "demo": {
+        "run": "python3",
+        "bad": "a = [1, 2, 3]\nprint(a[len(a) / 2])\n",
+        "good": "a = [1, 2, 3]\nprint(a[len(a) // 2])\n"
+      }
+    },
+    {
+      "id": "num-negative-modulo",
+      "title": "Remainder of a negative number is negative",
+      "langs": [
+        "js",
+        "ts",
+        "go",
+        "java",
+        "c",
+        "cpp",
+        "rust"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\(\\s*\\w+\\s*-\\s*\\w+\\s*\\)\\s*%\\s*\\w+",
+        "\\w+\\s*-\\s*1\\s*\\)\\s*%"
+      ],
+      "cause": "In JavaScript, C, Java, Go and Rust, -1 % 5 is -1, so wrapping an index backwards gives a negative index. Python gives 4.",
+      "check": "Print the index for the step from 0 backwards.",
+      "fix": "Use ((n % m) + m) % m.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst days = ['mon', 'tue', 'wed'];\nassert.strictEqual(days[(0 - 1) % days.length], 'wed');\n",
+        "good": "import assert from 'node:assert';\nconst days = ['mon', 'tue', 'wed'];\nassert.strictEqual(days[(0 - 1 + days.length) % days.length], 'wed');\n"
+      }
+    },
+    {
+      "id": "num-python-bankers-rounding",
+      "title": "round() sends halves to the even number",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\bround\\("
+      ],
+      "cause": "Python rounds a tie to the nearest even number, so round(2.5) is 2; values like 2.675 are also stored slightly low.",
+      "check": "Compare round(0.5), round(1.5) and round(2.5): 0, 2, 2.",
+      "fix": "For money use Decimal(text).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP).",
+      "demo": {
+        "run": "python3",
+        "bad": "r = round(2.5)\nassert r == 3, r\n",
+        "good": "from decimal import Decimal, ROUND_HALF_UP\nr = Decimal(\"2.5\").quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)\nassert r == 3, r\n"
+      }
+    },
+    {
+      "id": "num-js-unsafe-integer",
+      "title": "Large integer id loses its last digits",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:Number|parseInt)\\(\\s*\\w*[iI]d\\b",
+        "\\b\\d{17,}\\b(?!n)"
+      ],
+      "cause": "JavaScript numbers are exact only up to 9007199254740991, so 64-bit ids are changed when parsed as numbers.",
+      "check": "Compare the id text with String(Number(text)); the last digits differ.",
+      "fix": "Keep ids as strings in JSON and code, or use BigInt for arithmetic.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst { id } = JSON.parse('{\"id\":9007199254740993}');\nassert.strictEqual(String(id), '9007199254740993');\n",
+        "good": "import assert from 'node:assert';\nconst { id } = JSON.parse('{\"id\":\"9007199254740993\"}');\nassert.strictEqual(String(id), '9007199254740993');\n"
+      }
+    },
+    {
+      "id": "num-lenient-number-parse",
+      "title": "Number parsing accepts junk or empty text",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\bparse(?:Int|Float)\\(",
+        "\\bNumber\\(\\s*(?:req|input|process|\\w+\\.value)"
+      ],
+      "cause": "parseInt(\"12abc\") is 12 and Number(\"\") is 0, so bad input passes as a valid number.",
+      "check": "Feed the parser \"12abc\", \"\" and \" \"; it does not reject them.",
+      "fix": "Check the text against a pattern such as /^-?\\d+$/ first, then convert.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst age = (s) => parseInt(s, 10);\nassert.ok(Number.isNaN(age('12abc')));\n",
+        "good": "import assert from 'node:assert';\nconst age = (s) => (/^\\d+$/.test(s) ? Number(s) : NaN);\nassert.ok(Number.isNaN(age('12abc')));\n"
+      }
+    },
+    {
+      "id": "num-bigint-mix",
+      "title": "BigInt mixed with ordinary numbers",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "intermediate",
+      "signals": [
+        "Cannot mix BigInt and other types",
+        "Do not know how to serialize a BigInt"
+      ],
+      "cause": "Arithmetic operators do not convert between BigInt and Number, and JSON.stringify does not accept BigInt.",
+      "check": "Log typeof both operands; one is \"bigint\".",
+      "fix": "Convert explicitly with BigInt(n) or Number(b) when it is in the safe range, and turn it into a string for JSON.",
+      "demo": {
+        "run": "node",
+        "bad": "const total = 10n;\nconsole.log(total + 1);\n",
+        "good": "const total = 10n;\nconsole.log(total + BigInt(1));\n"
+      }
+    },
+    {
+      "id": "num-bitwise-32-bit",
+      "title": "Bitwise operators cut numbers to 32 bits",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\|\\s*0\\b|~~\\s*\\w|1\\s*<<\\s*\\w+|>>>?\\s*\\d"
+      ],
+      "cause": "JavaScript bit operators convert to signed 32-bit integers, so values above 2147483647 wrap or turn negative.",
+      "check": "Evaluate 3000000000 | 0; it is negative.",
+      "fix": "Use Math.trunc to drop fractions, and BigInt or multiplication for large bit work.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst ms = 1700000000000.5;\nassert.strictEqual(ms | 0, 1700000000000);\n",
+        "good": "import assert from 'node:assert';\nconst ms = 1700000000000.5;\nassert.strictEqual(Math.trunc(ms), 1700000000000);\n"
+      }
+    }
+  ]
+}

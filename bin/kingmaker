@@ -2,7 +2,7 @@
 # Run Kingmaker (`sol-ghost` is a compatibility alias of this script). No window is ever opened. Which
 # engine runs, first match wins (lib/paths.mjs agrees):
 #   bundle  inside a Kingmaker.app that carries the engine: its own Contents/MacOS/KingmakerEngine as Node.
-#   fork    an operator checkout that carries the engine's source: this Mac's Node >=22.
+#   fork    an operator checkout that carries the engine's source: this Mac's Node >=24.22.1, the oldest a release may bundle (scripts/release-parts.mjs).
 #   app     otherwise the installed Kingmaker.app's engine binary as Node (KINGMAKER_RUNTIME_APP); with none, this Mac's Node.
 # SOL_GHOST_RUNTIME=app skips fork mode.
 self="$0"
@@ -18,9 +18,9 @@ if [ -x "$bundled" ] && { [ -d "$here/../kingmaker-runtime" ] || [ -d "$here/../
   bin="$(cd "$(dirname "$bundled")" && pwd -P)/$(basename "$bundled")"
 elif [ -f "$here/solomon/server/src/index.ts" ] && [ "${SOL_GHOST_RUNTIME:-}" != "app" ]; then
   node_bin="$(command -v node || true)"
-  major="$([ -n "$node_bin" ] && "$node_bin" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
-  if [ "$major" -ge 22 ] 2>/dev/null; then exec "$node_bin" "$here/lib/kingmaker.mjs" "$@"; fi
-  echo "kingmaker: Node 22 or newer is needed to run the engine from its source (brew install node)" >&2
+  new="$([ -n "$node_bin" ] && "$node_bin" -p 'const [a, b, c] = process.versions.node.split(".").map(Number); a > 24 || (a === 24 && (b > 22 || (b === 22 && c >= 1)))' 2>/dev/null || echo false)"
+  if [ "$new" = true ]; then exec "$node_bin" "$here/lib/kingmaker.mjs" "$@"; fi
+  echo "kingmaker: Node 24.22.1 or newer is needed to run the engine from its source (brew install node@24)" >&2
   exit 78
 else
   app="${KINGMAKER_RUNTIME_APP:-/Applications/Kingmaker.app}"

@@ -1,0 +1,247 @@
+{
+  "topic": "time-and-dates",
+  "entries": [
+    {
+      "id": "time-js-month-zero-based",
+      "title": "JavaScript months start at 0",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "new Date\\(\\s*\\d{4}\\s*,\\s*\\d{1,2}",
+        "\\.getMonth\\(\\)"
+      ],
+      "cause": "getMonth() and the Date constructor count months from 0, so 1 means February.",
+      "check": "Print the date; it is one month off.",
+      "fix": "Subtract 1 when building a date, add 1 when showing getMonth(), or build from an ISO string.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nconst d = new Date(Date.UTC(2024, 1, 15)); // meant January\nassert.strictEqual(d.toISOString().slice(0, 7), '2024-01');\n",
+        "good": "import assert from 'node:assert';\nconst d = new Date(Date.UTC(2024, 0, 15)); // January\nassert.strictEqual(d.toISOString().slice(0, 7), '2024-01');\n"
+      }
+    },
+    {
+      "id": "time-date-only-is-utc",
+      "title": "Date-only string is read as UTC and shows the day before",
+      "langs": [
+        "js",
+        "ts"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "new Date\\(\\s*['\"]\\d{4}-\\d{2}-\\d{2}['\"]\\s*\\)",
+        "toISOString\\(\\)\\.(?:slice|split|substring)"
+      ],
+      "cause": "new Date(\"2024-03-05\") means midnight UTC, so local getters west of UTC give March 4.",
+      "check": "Run with TZ=America/New_York and with TZ=UTC; the day differs.",
+      "fix": "Keep calendar dates as plain strings, or use one zone for both parsing and reading (the UTC getters).",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nprocess.env.TZ = 'America/New_York';\nassert.strictEqual(new Date('2024-03-05').getDate(), 5);\n",
+        "good": "import assert from 'node:assert';\nprocess.env.TZ = 'America/New_York';\nassert.strictEqual(new Date('2024-03-05').getUTCDate(), 5);\n"
+      }
+    },
+    {
+      "id": "time-seconds-vs-milliseconds",
+      "title": "Seconds and milliseconds mixed up",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "\\b1970-01-(?:0|1|2)\\d",
+        "year \\d{5,} is out of range"
+      ],
+      "code": [
+        "new Date\\(\\s*\\w*(?:unix|epoch|exp|iat|seconds|ts)\\w*\\s*\\)"
+      ],
+      "cause": "JavaScript uses milliseconds, while Unix time, JWT exp and most APIs use seconds; a wrong unit gives January 1970 or the far future.",
+      "check": "Count the digits: 10 means seconds, 13 means milliseconds.",
+      "fix": "Multiply or divide by 1000 at the boundary, and put the unit in the variable name.",
+      "demo": {
+        "run": "node",
+        "bad": "const seconds = 1700000000;\nconst d = new Date(seconds).toISOString();\nif (!d.startsWith('2023')) throw new Error('got ' + d);\n",
+        "good": "const seconds = 1700000000;\nconst d = new Date(seconds * 1000).toISOString();\nif (!d.startsWith('2023')) throw new Error('got ' + d);\n"
+      }
+    },
+    {
+      "id": "time-invalid-date",
+      "title": "Date could not be parsed",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Invalid time value",
+        "Invalid Date",
+        "time data '[^']*' does not match format",
+        "Invalid isoformat string"
+      ],
+      "cause": "The text is not in a supported format, is empty, or puts day and month the other way round.",
+      "check": "Print the raw text and the parsed result; Number.isNaN(date.getTime()) is true.",
+      "fix": "Parse with an explicit format, use ISO 8601 between systems, and check validity right after parsing.",
+      "demo": {
+        "run": "node",
+        "bad": "const d = new Date('31/12/2024');\nconsole.log(d.toISOString());\n",
+        "good": "const [day, month, year] = '31/12/2024'.split('/').map(Number);\nconst d = new Date(Date.UTC(year, month - 1, day));\nconsole.log(d.toISOString());\n"
+      }
+    },
+    {
+      "id": "time-naive-aware-mix",
+      "title": "Dates with and without a time zone mixed",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "can't compare offset-naive and offset-aware",
+        "can't subtract offset-naive and offset-aware"
+      ],
+      "code": [
+        "\\.utcnow\\(\\)|datetime\\.now\\(\\s*\\)"
+      ],
+      "cause": "One datetime has tzinfo and the other does not; utcnow() returns one without a zone.",
+      "check": "Print .tzinfo of both values; one is None.",
+      "fix": "Use datetime.now(timezone.utc) everywhere, and attach the known zone to outside values when they are read.",
+      "demo": {
+        "run": "python3",
+        "bad": "from datetime import datetime, timezone\nstart = datetime.now()\nprint(datetime.now(timezone.utc) - start)\n",
+        "good": "from datetime import datetime, timezone\nstart = datetime.now(timezone.utc)\nprint(datetime.now(timezone.utc) - start)\n"
+      }
+    },
+    {
+      "id": "time-dst-24-hours",
+      "title": "A day is not always 24 hours",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "(?:24\\s*\\*\\s*60\\s*\\*\\s*60|86400(?:000)?|864e5)"
+      ],
+      "cause": "On daylight-saving days a local day lasts 23 or 25 hours, so adding 86,400 seconds changes the clock time or the date.",
+      "check": "Run the calculation across a clock change in a zone such as America/New_York.",
+      "fix": "Add calendar days (setDate(getDate() + 1) or date + timedelta(days=1)), and count day differences on UTC dates.",
+      "demo": {
+        "run": "node",
+        "bad": "import assert from 'node:assert';\nprocess.env.TZ = 'America/New_York';\nconst d = new Date(2024, 2, 9, 12);\nconst next = new Date(d.getTime() + 24 * 60 * 60 * 1000);\nassert.strictEqual(next.getHours(), 12);\n",
+        "good": "import assert from 'node:assert';\nprocess.env.TZ = 'America/New_York';\nconst d = new Date(2024, 2, 9, 12);\nconst next = new Date(d); next.setDate(d.getDate() + 1);\nassert.strictEqual(next.getHours(), 12);\n"
+      }
+    },
+    {
+      "id": "time-month-end-overflow",
+      "title": "Adding a month to the 31st skips a month",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "day is out of range for month",
+        "day \\d+ must be in range 1\\.\\.\\d+"
+      ],
+      "code": [
+        "setMonth\\(\\s*\\w+\\.getMonth\\(\\)\\s*[+-]",
+        "\\.replace\\(\\s*month\\s*="
+      ],
+      "cause": "January 31 plus one month is February 31, which does not exist: JavaScript rolls into March and Python raises an error.",
+      "check": "Try the calculation with day 29, 30 and 31.",
+      "fix": "Limit the day to the last day of the target month.",
+      "demo": {
+        "run": "python3",
+        "bad": "from datetime import date\nprint(date(2024, 1, 31).replace(month=2))\n",
+        "good": "from datetime import date; import calendar\nd = date(2024, 1, 31)\nprint(d.replace(month=2, day=min(d.day, calendar.monthrange(d.year, 2)[1])))\n"
+      }
+    },
+    {
+      "id": "time-wall-clock-duration",
+      "title": "Elapsed time measured with the wall clock",
+      "langs": [
+        "js",
+        "ts",
+        "py",
+        "go"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "Date\\.now\\(\\)\\s*-\\s*\\w+",
+        "time\\.time\\(\\)\\s*-\\s*\\w+"
+      ],
+      "cause": "The system clock can jump back or forward when it is synchronised, giving negative or huge durations.",
+      "check": "See whether both times come from Date.now() or time.time().",
+      "fix": "Use a monotonic clock: performance.now(), process.hrtime.bigint() or time.monotonic().",
+      "demo": {
+        "run": "python3",
+        "bad": "import time\nfrom unittest.mock import patch\nwith patch(\"time.time\", side_effect=[100.0, 99.0]):  # clock set back\n    start = time.time(); elapsed = time.time() - start\nassert elapsed >= 0, elapsed\n",
+        "good": "import time\nfrom unittest.mock import patch\nwith patch(\"time.time\", side_effect=[100.0, 99.0]):  # clock set back\n    start = time.monotonic(); elapsed = time.monotonic() - start\nassert elapsed >= 0, elapsed\n"
+      }
+    },
+    {
+      "id": "time-test-depends-on-today",
+      "title": "Test fails on some dates or in some zones",
+      "langs": [
+        "js",
+        "ts",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:new Date\\(\\)|date\\.today\\(\\)|datetime\\.now\\(\\))"
+      ],
+      "cause": "The test or the code reads the current time or the machine's zone, so it breaks at midnight, at month end, in leap years or on CI.",
+      "check": "Run it with TZ=UTC and TZ=Asia/Tokyo, and with a fixed date such as February 29.",
+      "fix": "Pass the current time in as an argument and use a fixed value and fixed zone in tests.",
+      "demo": {
+        "run": "python3",
+        "bad": "from datetime import date\ndef is_new_year(today=None): return (today or date(2024, 7, 1)).month == 1  # stands for date.today()\nassert is_new_year(), \"true only in January\"\n",
+        "good": "from datetime import date\ndef is_new_year(today=None): return (today or date(2024, 7, 1)).month == 1  # stands for date.today()\nassert is_new_year(date(2025, 1, 1)), \"true only in January\"\n"
+      }
+    },
+    {
+      "id": "time-ambiguous-local-time",
+      "title": "Local time that occurs twice or never",
+      "langs": [
+        "py",
+        "js",
+        "ts"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\.replace\\(\\s*tzinfo\\s*="
+      ],
+      "cause": "When clocks go back, one hour happens twice; when they go forward, one hour does not exist, so a local time alone is not enough.",
+      "check": "Convert the local time to UTC with fold=0 and fold=1; the results differ.",
+      "fix": "Store the UTC instant, or store local time with the zone name and an explicit rule (fold) for repeated times.",
+      "demo": {
+        "run": "python3",
+        "bad": "from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\nny = ZoneInfo(\"America/New_York\")\nutc = datetime(2024, 11, 3, 6, 30, tzinfo=timezone.utc)\nsaved = utc.astimezone(ny).strftime(\"%Y-%m-%d %H:%M\")\nback = datetime.strptime(saved, \"%Y-%m-%d %H:%M\").replace(tzinfo=ny).astimezone(timezone.utc)\nassert back == utc, f\"{back} != {utc}\"\n",
+        "good": "from datetime import datetime, timezone\nutc = datetime(2024, 11, 3, 6, 30, tzinfo=timezone.utc)\nsaved = utc.isoformat()\nback = datetime.fromisoformat(saved)\nassert back == utc, f\"{back} != {utc}\"\n"
+      }
+    }
+  ]
+}

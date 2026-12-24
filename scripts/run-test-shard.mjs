@@ -30,7 +30,7 @@ async function testFiles() {
 function runFile(file) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, ['--test', '--test-force-exit', file], { env: process.env, detached: process.platform !== 'win32' });
+    const child = spawn(process.execPath, ['--test', file], { env: process.env, detached: process.platform !== 'win32' });
     const chunks = [];
     const collect = (chunk) => { chunks.push(chunk); process.stdout.write(chunk); };
     child.stdout.on('data', collect);
