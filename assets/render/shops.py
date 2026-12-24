@@ -107,6 +107,16 @@ def _stock(p, x0, x1, y, z, high, deep, luck, kind=None):
                     _label(p, q + w / 2, y + 0.0036, z + h * 0.66, w * 0.7, h * 0.3, luck, luck.choice(["#c9b36a", "#d6cfbb", "#1d1b1c"]))
                 q += w
             q += luck.choice([0, 0, 0.05])
+        elif kind == "covers":  # books and records that show their front
+            w, h = min(room, luck.uniform(0.13, 0.22)), min(high * 0.95, luck.uniform(0.18, 0.29))
+            p.here((q + w / 2, y + 0.07, z), (-10, 0, luck.gauss(0, 3)))
+            p.box((0, 0.012, h / 2), (w, 0.022, h), "paper " + tone, edge=0.002)
+            two = luck.choice(["#d6cfbb", "#c9b36a", "#1d1b1c", *_GOODS])
+            _label(p, 0, -0.0005, h * luck.uniform(0.35, 0.6), w * luck.uniform(0.5, 0.86), h * luck.uniform(0.25, 0.5), luck, two)
+            for t in (0.86, 0.12):
+                p.add([(-w * 0.4, -0.0006, h * t), (w * 0.4, -0.0006, h * t), (w * 0.4, -0.0006, h * (t + 0.07)), (-w * 0.4, -0.0006, h * (t + 0.07))], [[0, 1, 2, 3]], _PAPER, tint=_dye(two))
+            p.back()
+            q += w + luck.uniform(0.01, 0.05)
         elif kind == "radios":
             w, h = min(room, luck.uniform(0.24, 0.52)), min(high * 0.9, luck.uniform(0.18, 0.34))
             (_old_tv if h > 0.24 and luck.random() < 0.6 else _old_radio)(p, (q + w / 2, y + 0.10, z), w, h, luck)
@@ -184,6 +194,13 @@ def _rack(p, x, y, z, wide, rows, step, luck, kind=None, deep=0.34, look="paint 
     return p
 
 
+def _along(p, side, wide, y0, y1, rows, step, luck, kind=None, deep=0.32, look="paint #b9b7ae", back="paint #a9a598"):
+    """The same along a side wall. From the street one sees mostly these, because one looks along the fronts. side: 1 is right."""
+    p.here((side * wide / 2, (y0 + y1) / 2, 0), (0, 0, -side * 90))
+    _rack(p, 0, -deep, 0, y1 - y0, rows, step, luck, kind, deep, look, back)
+    return p.back()
+
+
 def _counter(p, x, y, wide, luck, look="wood #6b4a2e", high=0.95, till=True):
     """A counter with a till, a bell, a pile of papers and small things to take along."""
     p.box((x, y + 0.25, high / 2), (wide, 0.5, high), look, edge=0.008).box((x, y + 0.24, high + 0.02), (wide + 0.06, 0.6, 0.04), luck.choice(["wood #8a6238", "zinc", "gloss #5b5a55"]), edge=0.010)
@@ -252,7 +269,7 @@ def _chair(p, x, y, turn, luck, tone="cloth #6d2a26"):
 def _room_of_shop(p, kind, wide, high, deep, luck, color):
     """What stands in the room behind the glass. kind: grocery, electronics, books, laundry, barber, medicine, clothes or pale."""
     w, bright = wide - 0.10, color
-    walls = {"grocery": ("paint #b9b4a2", "tiled #a9a8a0"), "electronics": ("paint #4b5560", "slabs #54514c"), "books": ("wood #5f4128", "wood #6b4a2e"), "laundry": ("tiled #a9bcbc", "tiled #8f9692"), "barber": ("tiled #b9b8ae", "tiled #4a4a48"), "medicine": ("paint #c2cbc6", "tiled #b5b5ae"), "clothes": ("plaster #a89a88", "wood #7a5533"), "pale": ("plaster #a3947a", "wood #5a4330")}[kind]
+    walls = {"grocery": ("paint #b9b4a2", "tiled #a9a8a0"), "electronics": ("paint #5c4a38", "slabs #54514c"), "books": ("wood #5f4128", "wood #6b4a2e"), "laundry": ("tiled #a9bcbc", "tiled #8f9692"), "barber": ("tiled #b9b8ae", "tiled #4a4a48"), "medicine": ("paint #c2cbc6", "tiled #b5b5ae"), "clothes": ("plaster #a89a88", "wood #7a5533"), "pale": ("plaster #a3947a", "wood #5a4330")}[kind]
     _shell(p, wide, high, deep, *walls)
     back = deep - 0.05
     if kind == "grocery":
@@ -262,18 +279,19 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
         _rack(p, side * w * 0.05, deep * 0.42, 0, w * 0.46, 3, 0.36, luck, None, 0.40)
         _counter(p, -side * w * 0.30, deep * 0.50, w * 0.32, luck, "paint #8f8a7c")
         _board(p, (side * w * 0.10, back - 0.10, high - 0.36), w * 0.5, 0.42, luck, rows=4)
+        for s in (-1, 1):
+            _along(p, s, w, deep * 0.14, deep * (0.46 if s == -side else 0.74), 5, 0.38, luck)
     elif kind == "electronics":
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.42, 0, w * 0.46, 4, 0.50, luck, "radios", 0.38, "dark", "paint #3a4048", bright)
-        _rack(p, 0, deep * 0.36, 0, w * 0.62, 2, 0.46, luck, "radios", 0.40, "wood #5a3d26", "wood #4a321f")
+        for s in (-1, 1):
+            _along(p, s, w, deep * 0.12, deep * 0.80, 4, 0.48, luck, "radios", 0.34, "wood #5a3d26", "wood #4a321f")
         _counter(p, w * 0.30, deep * 0.55, w * 0.3, luck)
     elif kind == "books":
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.30, 0, w * 0.46, 7, 0.33, luck, "books", 0.26, "wood #5a3d26", "wood #3e2a19")
         for s in (-1, 1):
-            p.here((s * (w / 2 - 0.02), deep * 0.45, 0), (0, 0, s * 90))
-            _rack(p, 0, -0.30, 0, deep * 0.6, 7, 0.33, luck, "books", 0.26, "wood #5a3d26", "wood #3e2a19")
-            p.back()
+            _along(p, s, w, deep * 0.12, deep * 0.80, 7, 0.33, luck, "books", 0.26, "wood #5a3d26", "wood #3e2a19")
         p.box((0, deep * 0.42, 0.40), (w * 0.44, 0.62, 0.80), "wood #6b4a2e", edge=0.01)
         for i in range(int(w * 0.44 / 0.17)):
             for j in range(3):
@@ -308,7 +326,9 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
     elif kind == "medicine":
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.30, 0.0, w * 0.46, 7, 0.29, luck, luck.choice(["boxes", "jars", "boxes"]), 0.24, "paint #ccd2ce", "paint #b9c2bd", bright)
-        _counter(p, 0, deep * 0.52, w * 0.72, luck, "paint #b9c2bd")
+        for s in (-1, 1):
+            _along(p, s, w, deep * 0.14, deep * 0.80, 6, 0.31, luck, luck.choice(["boxes", "jars", "bottles"]), 0.22, "paint #ccd2ce", "paint #b9c2bd")
+        _counter(p, 0, deep * 0.52, w * 0.60, luck, "paint #b9c2bd")
         for a, b in ((0.40, 0.13), (0.13, 0.40)):
             p.box((0, back - 0.40, high - 0.34), (a, 0.05, b), "glow #4dff9a 5", None, 0.004)
     elif kind == "clothes":
@@ -326,7 +346,15 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
     else:
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.34, 0, w * 0.46, 5, 0.44, luck, "pale", 0.32, "wood #6b4f33", "wood #4f3a26")
-        _counter(p, 0, deep * 0.55, w * 0.5, luck)
+        for s in (-1, 1):  # piled up to the ceiling
+            _along(p, s, w, 0.42, deep * 0.84, max(4, int((high - 0.5) / 0.42)), 0.42, luck, "pale", 0.36, "wood #6b4f33", "wood #5d4630")
+            for _ in range(int(deep * 3)):
+                a, b, c = luck.uniform(0.22, 0.44), luck.uniform(0.22, 0.40), luck.uniform(0.16, 0.36)
+                x, y, z = s * (w / 2 - 0.40 - a / 2 - luck.uniform(0, 0.12)), luck.uniform(0.5, deep * 0.85), 0.0
+                for _ in range(luck.randint(1, 4)):
+                    p.box((x, y, z + c / 2), (a, b, c - 0.002), "paper " + luck.choice(["#b9ad8f", "#cbc1a6", "#a89a7a", "#8f7d5c", "#c2b391"]), (0, 0, luck.gauss(0, 6)), 0.004)
+                    z += c
+        _counter(p, 0, deep * 0.62, w * 0.4, luck)
     for x in (-w * 0.25, w * 0.25) if w > 2.0 else (0,):
         if kind in ("books", "clothes", "pale", "barber"):
             for y in (deep * 0.28, deep * 0.62):
@@ -335,7 +363,40 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
             _strip_light(p, (x, deep * 0.45, high), deep * 0.72, bright, 14, True)
 
 
-def _front_of_shop(p, wide, high, luck, frame, glass="#c4d6d4", sill=0.45, panes=None):
+_SHOWN = {"grocery": ("boxes", "cans", "bottles", "snacks"), "electronics": ("radios",), "books": ("covers",), "medicine": ("bottles", "jars", "boxes"), "clothes": ("linen", "boxes"), "pale": ("pale", "radios", "pale")}
+
+
+def _shown(p, kind, x, w, sill, luck):
+    """What a shop puts right behind its glass, on two steps under a cloth."""
+    if kind not in _SHOWN:
+        return
+    cloth = "cloth " + luck.choice(["#6d2f2a", "#c2b79a", "#2f4038", "#8a7a5c", "#3a3f4c"])
+    for k, (y, up) in enumerate(((0.13, 0.05), (0.40, 0.24))):
+        p.box((x, y + 0.14, (sill + up) / 2), (w, 0.28, sill + up), cloth, edge=0.006)
+        _stock(p, x - w / 2 + 0.02, x + w / 2 - 0.02, y + 0.02, sill + up, 0.34 + 0.10 * k, 0.24, luck, luck.choice(_SHOWN[kind]))
+    for _ in range(luck.choice([0, 1, 1, 2])):  # and small cards with a price
+        q = x + luck.uniform(-0.4, 0.4) * w
+        p.box((q, 0.115, sill + 0.095), (0.09, 0.004, 0.06), "paper " + luck.choice(["#d9cfae", "#c9a83a", "#cfc8b6"]), (-12, 0, luck.gauss(0, 6)), 0.001)
+        _letters(p, "%d.%d0" % (luck.randint(2, 48), luck.randint(0, 9)), (q, 0.1115, sill + 0.095), 0.034, "paper #8a2a20", "heavy", 0.08)
+
+
+def _barber_pole(p, x, z):
+    """Red, white and blue bands that wind around a glass tube beside the door."""
+    p.here((x, -0.13, z))
+    for s in (0, 1):
+        p.round([(0.0, -0.05), (0.04, -0.045), (0.062, -0.02), (0.066, 0.02), (0.058, 0.03)] if s == 0 else [(0.058, 0.58), (0.066, 0.59), (0.062, 0.63), (0.05, 0.66), (0.03, 0.68), (0.022, 0.71), (0, 0.72)], (0, 0, 0), "chrome", None, 24)
+        p.box((0, 0.07, 0.02 + s * 0.57), (0.05, 0.13, 0.03), "chrome", edge=0.006)
+    n, m = 24, 26
+    a, h = np.meshgrid(np.arange(n + 1) * math.tau / n, np.linspace(0.03, 0.58, m + 1))
+    v = np.stack([0.048 * np.cos(a), 0.048 * np.sin(a), h], 2).reshape(-1, 3)
+    for k, look in enumerate(("glow #ff4a3a 1.3", "glow #fff4e6 1.6", "glow #4a7aff 1.3", "glow #fff4e6 1.6")):
+        f = [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i] for j in range(m) for i in range(n) if ((i + j) // 3) % 4 == k]
+        p.add(v, f, look, True)
+    p.round([(0.054, 0.03), (0.054, 0.58)], (0, 0, 0), "glass #dfe6e6 0.92", None, 24, open=True)
+    return p.back()
+
+
+def _front_of_shop(p, wide, high, luck, frame, glass="#c4d6d4", sill=0.45, panes=None, kind=""):
     """The front: a wall to the knee, panes in frames, small ones above them, and a door that was opened a thousand times."""
     n = panes or max(2, round(wide / 1.05))
     door, bay, head = luck.choice([0, n - 1]), wide / n, high - 0.62
@@ -354,19 +415,23 @@ def _front_of_shop(p, wide, high, luck, frame, glass="#c4d6d4", sill=0.45, panes
             p.rod((q, -0.030, 0.86), (q, -0.030, 1.22), 0.011, "steel", 8).bent([(q, 0.03, 0.88), (q, -0.030, 0.88)], 0.008, "steel", 6).bent([(q, 0.03, 1.20), (q, -0.030, 1.20)], 0.008, "steel", 6).box((q, 0.030, 0.74), (0.036, 0.006, 0.09), "steel", edge=0.002)
             p.box((x - s * w * 0.24, 0.018, h - 0.06), (0.24, 0.045, 0.055), "zinc", edge=0.008)
             p.here((x, 0.049, 1.42), (0, luck.gauss(0, 1.5), 0))
-            p.box((0, 0, 0), (0.24, 0.004, 0.13), "sign #a3332a" if luck.random() < 0.5 else "sign #d8d0ba", edge=0.001)
-            _letters(p, "OPEN", (0, -0.0026, 0.018), 0.052, "sign #e4dcc6" if p.names[-1].endswith("#a3332a") else "sign #a3332a", "heavy", 0.2)
+            two = luck.choice([("sign #a3332a", "sign #e4dcc6"), ("sign #d8d0ba", "sign #a3332a")])
+            p.box((0, 0, 0), (0.24, 0.004, 0.13), two[0], edge=0.001)
+            _letters(p, "OPEN", (0, -0.0026, 0.018), 0.052, two[1], "heavy", 0.2)
             _small_print(p, _FLAT, -0.09, 0.09, -0.05, -0.018, 0.012, _dye("#d9d2bf"), luck, 0.0028, 0.0)
             p.back()
         else:
             p.box((x, 0.055, sill / 2), (w, 0.10, sill), frame, edge=0.008).frame((x, 0.0, sill / 2 + 0.01), (w - 0.07, sill - 0.10), 0.045, 0.022, frame).box((x, -0.012, sill + 0.012), (w + 0.03, 0.20, 0.035), frame, edge=0.010)
             p.box((x, 0.05, (sill + 0.03 + head - 0.035) / 2), (w, 0.008, head - sill - 0.065), "glass " + glass, (luck.gauss(0, 0.25), 0, luck.gauss(0, 0.25)), 0.001)
+            _shown(p, kind, x, w - 0.02, sill, luck)
             for k in range(luck.choice([0, 1, 1, 2, 3])):  # flyers on the glass, near its edges and never in the middle
                 a, b = luck.choice([(0.21, 0.297), (0.148, 0.21), (0.297, 0.42)])
                 q = x + luck.choice([-1, 1]) * (w / 2 - a / 2 - luck.uniform(0.02, 0.07))
                 p.here((q, 0.0445, sill + 0.06 + b / 2 + luck.uniform(0, 0.4) + k * 0.32), (0, luck.gauss(0, 1.5), 0))
                 _flyer(p, a, b, luck, 0.35)
                 p.back()
+    if kind == "barber":
+        _barber_pole(p, (-wide / 2 + bay) if door == 0 else (wide / 2 - bay), 1.25)
     return p
 
 
@@ -389,5 +454,5 @@ def _shopfront(p, wide=3.2, high=2.9, color=None, power=150, deep=3.0, kind=None
         raise ValueError("shopfront knows the kinds pale, %s, not %r" % (", ".join(_SHOPS), kind))
     color = color or {"grocery": "#f4f6e6", "electronics": "#dcecff", "books": "#ffd9a0", "laundry": "#e2f4ff", "barber": "#ffe6c0", "medicine": "#eafff4", "clothes": "#ffe0b8", "pale": "#ffd28a"}[kind]
     _room_of_shop(p, kind, wide, high, deep, luck, color)
-    _front_of_shop(p, wide, high, luck, frame or luck.choice(["dark", "paint #6d2f2a", "paint #2f4540", "paint #3a4652", "paint #8a857a", "wood #5a3d26"]))
+    _front_of_shop(p, wide, high, luck, frame or luck.choice(["dark", "paint #6d2f2a", "paint #2f4540", "paint #3a4652", "paint #8a857a", "wood #5a3d26"]), kind=kind)
     p.lamp((0, deep * 0.45, high - 0.12), power, color, wide * 0.8, deep * 0.6, (0, deep * 0.45, 0)).lamp((0, 0.30, high * 0.62), power * 0.5, color, wide * 0.8, high * 0.6, (0, 3.0, 1.0)).lamp((0, 0.02, high * 0.55), power * 0.35, color, wide * 0.8, high * 0.5, (0, -3, 0.0))

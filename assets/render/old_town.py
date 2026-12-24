@@ -78,8 +78,7 @@ def _bricks(p, x0, x1, z0, z1, holes=(), look="clay #7c4433", mortar="concrete #
         for x, right, out in ((a, (0, 1), (1, 0)), (b, (0, -1), (-1, 0))):
             if x <= x0 + 0.03 or x >= x1 - 0.03:
                 continue
-            half = np.where(np.arange(first, last) % 2, 0.5, 0.0) * 0
-            u0, u1 = (0.012 + half, np.full(len(lo), deep)) if right[1] > 0 else (np.full(len(lo), -deep), -0.012 - half)
+            u0, u1 = (np.full(len(lo), 0.012), np.full(len(lo), deep)) if right[1] > 0 else (np.full(len(lo), -deep), np.full(len(lo), -0.012))
             v, f = _brick(u0, u1, lo, lo + step, luck, gap)
             _placed(p, (x, 0, 0), right, out).add(v, f, look, tint=np.repeat(_shades(luck, len(lo)), 12, 0) - 0.05, soot=np.full(len(v), 0.18))
             p.add([(u0[0], 0.0095, lo[0]), (u1[0], 0.0095, lo[0]), (u1[0], 0.0095, lo[-1] + step), (u0[0], 0.0095, lo[-1] + step)], [[0, 1, 2, 3]], mortar).back()
@@ -179,9 +178,10 @@ def _grime(holes, x0, x1, z0, z1, much=1.0, seed=1, ground=True):
 
 # What is set into walls -----------------------------------------------------------------------------------------------------
 @_part("sash window", "old window")
-def _sash(p, wide=1.0, high=1.95, down=4, across=2, color="#8f918c", stone="stone #94866c", top="lintel", deep=0.15, inside=None, unit=None, dirt=0.5, shine=0.05):
+def _sash(p, wide=1.0, high=1.95, down=4, across=2, color="#8f918c", stone="stone #94866c", top="lintel", deep=0.15, inside=None, unit=None, dirt=0.5, shine=0.05, drapes=0.8):
     """A window with two sashes that slide past each other. down, across: how many panes; top: 'lintel', 'hood', 'cap' or 'none';
-    unit: an air conditioner in it. shine: how much its panes mirror the street, 0.05 to 0.8. Its hole goes from z = 0 to `high`;
+    unit: an air conditioner in it. shine: how much its panes mirror the street, 0.05 to 0.8. drapes: how often a curtain
+    or a blind hangs in it. Its hole goes from z = 0 to `high`;
     the sill and the stone over it are part of it."""
     c, luck = "paint " + color, p.chance
     unit = luck.random() < 0.15 if unit is None else unit
@@ -208,7 +208,7 @@ def _sash(p, wide=1.0, high=1.95, down=4, across=2, color="#8f918c", stone="ston
         for q, s in (((0, r, high * 0.5), (wide * 1.9, 0.04, high * 1.25)), ((0, y + 0.85, -0.10), (wide * 1.9, 1.5, 0.04)), ((0, y + 0.85, high * 1.10), (wide * 1.9, 1.5, 0.04)), ((-wide * 0.95, y + 0.85, high * 0.5), (0.04, 1.5, high * 1.25)), ((wide * 0.95, y + 0.85, high * 0.5), (0.04, 1.5, high * 1.25))):
             p.box(q, s, tone, None, 0.001)
         p.box((wide * luck.uniform(-0.5, 0.5), r - 0.25, high * 0.25), (0.7, 0.45, high * 0.7), "wood #4a3423").box((luck.uniform(-0.3, 0.3), r - 0.03, high * 0.62), (0.45, 0.02, 0.6), "paper #a99c7e", (0, luck.uniform(-3, 3), 0))
-        kind = luck.randrange(5)
+        kind = luck.randrange(4) if luck.random() < drapes else 4
         if kind in (0, 1):  # net or cloth curtains, drawn more or less
             tint = luck.choice(["cloth #b9b2a0", "cloth #8a6d5a", "cloth #a59a86", "cloth #6f5560", "cloth #c5bfae"])
             for s in (-1, 1):
@@ -228,16 +228,16 @@ def _sash(p, wide=1.0, high=1.95, down=4, across=2, color="#8f918c", stone="ston
     if top == "lintel":
         _block(p, (0, 0.045, high + 0.115), (w + 0.22, 0.17, 0.23), stone, 0.0045, 0.010, soot=dirt * 0.35)
     elif top == "hood":  # a heavy one that throws the rain off, and is black from it
-        _block(p, (0, 0.03, high + 0.09), (w - 0.02, 0.20, 0.19), stone, 0.007, 0.016, soot=dirt)
-        _block(p, (0, -0.06, high + 0.235), (w + 0.16, 0.34, 0.12), stone, 0.012, 0.022, soot=dirt * 0.8)
+        _block(p, (0, 0.03, high + 0.09), (w - 0.02, 0.20, 0.17), stone, 0.007, 0.016, soot=dirt * 0.8)
+        _block(p, (0, -0.06, high + 0.235), (w + 0.16, 0.30, 0.10), stone, 0.012, 0.022, soot=dirt * 0.35)
         for s in (-1, 1):
-            _block(p, (s * (w / 2 - 0.05), -0.045, high + 0.10), (0.13, 0.17, 0.20), stone, 0.007, 0.020, soot=dirt)
+            _block(p, (s * (w / 2 - 0.05), -0.045, high + 0.10), (0.12, 0.17, 0.17), stone, 0.007, 0.020, soot=dirt * 0.7)
     elif top == "cap":  # a thin moulding all around, with a small roof
         for s in (-1, 1):
-            p.box((s * (wide / 2 + 0.065), -0.012, high / 2), (0.13, 0.05, high + 0.06), stone, edge=0.008).box((s * (wide / 2 + 0.115), -0.03, high / 2), (0.03, 0.05, high + 0.06), stone, edge=0.010)
-        p.box((0, -0.012, high + 0.075), (wide + 0.26, 0.05, 0.15), stone, edge=0.008)
-        _run(p, [(0.0, 0.14), (-0.03, 0.14), (-0.05, 0.16), (-0.055, 0.19), (-0.10, 0.215), (-0.12, 0.225), (-0.12, 0.25), (0.0, 0.275)], -w / 2 - 0.10, w / 2 + 0.10, stone, (0, 0, high), rough=0.002, soot=dirt * 0.4)
-        _run(p, [(0.0, -0.20), (-0.02, -0.20), (-0.045, -0.15), (-0.05, -0.13), (0.0, -0.13)], -w / 2, w / 2, stone, rough=0.002, soot=dirt * 0.5)
+            p.box((s * (wide / 2 + 0.045), -0.010, high / 2), (0.09, 0.034, high + 0.04), stone, edge=0.006).box((s * (wide / 2 + 0.080), -0.022, high / 2), (0.022, 0.03, high + 0.04), stone, edge=0.007)
+        p.box((0, -0.010, high + 0.055), (wide + 0.18, 0.034, 0.11), stone, edge=0.006)
+        _run(p, [(0.0, 0.09), (-0.03, 0.09), (-0.045, 0.105), (-0.05, 0.125), (-0.10, 0.145), (-0.115, 0.155), (-0.115, 0.172), (0.0, 0.19)], -w / 2 - 0.02, w / 2 + 0.02, stone, (0, 0, high), rough=0.002, soot=dirt * 0.8)
+        _run(p, [(0.0, -0.18), (-0.02, -0.18), (-0.04, -0.15), (-0.045, -0.13), (0.0, -0.13)], -w / 2, w / 2, stone, rough=0.002, soot=dirt * 0.7)
 
 
 def _here_unit(p, wide, y, luck):
@@ -284,7 +284,7 @@ def _cornice(p, wide=8.0, kind="brackets", color="stone #bfae88", soot=0.35, hig
 
 
 # Iron in front of the walls -------------------------------------------------------------------------------------------------
-def _rail(p, a, b, look, high=0.95, every=0.125, curl=0.0):
+def _rail(p, a, b, look, high=0.95, every=0.115, curl=0.0):
     """A railing of thin bars between two places on a platform, with a flat rail on top. curl: the rail bends down at its far end."""
     a, b = np.array(a, float), np.array(b, float)
     long = np.linalg.norm(b - a)
@@ -293,7 +293,7 @@ def _rail(p, a, b, look, high=0.95, every=0.125, curl=0.0):
     p.box((a + b) / 2 + up, (long, 0.034, 0.010), look, turn, 0.003).box((a + b) / 2 + up * 0.10, (long, 0.026, 0.008), look, turn, 0.003)
     for i in range(1, max(2, int(long / every))):
         q = a + way * long * i / max(2, int(long / every))
-        p.rod(q + up * 0.10, q + up, 0.0062, look, 5)
+        p.rod(q + up * 0.10, q + up, 0.0078, look, 5)
     for q in (a, b):
         p.rod(q - up * 0.1, q + up * 1.01, 0.011, look, 6)
     if curl:
@@ -380,10 +380,16 @@ def _iron(p, wide=5.0, floors=3, storey=3.2, deep=1.1, color="#1f1e1f", lean="sa
         _trailing(p, (p.chance.uniform(-w, w), -deep - 0.01, f * storey + 0.90), p.chance.uniform(0.5, 1.1), p.chance.uniform(0.25, 0.6), p.chance)
 
 
-def _trailing(p, at, wide, down, luck, tones=("#6f6b1d", "#837a22", "#565a1c", "#8f8430")):
+@_part("trailing plant", "hanging plant", "plant on a rail", "ivy")
+def _trail(p, wide=0.8, down=0.45):
+    """A plant that hangs over a rail: z = 0 is the rail, and it falls `down` metres on both of its sides."""
+    _trailing(p, (0, 0, -0.05), wide, down, p.chance)
+
+
+def _trailing(p, at, wide, down, luck, tones=("#7d7a1c", "#96901f", "#5f661d", "#aaa032")):
     """A plant that hangs over a rail."""
     x, y, z = at
-    for _ in range(int(wide * 190)):
+    for _ in range(int(wide * 330)):
         u = luck.gauss(0, 0.27)
         fall = abs(luck.gauss(0, 0.45)) * down * max(0.1, 1 - (u * 1.6) ** 2)
         c = np.array([x + u * wide, y + luck.gauss(0, 0.05), z + 0.06 + luck.uniform(-0.02, 0.06) - fall])
@@ -442,11 +448,11 @@ def _old_shutter(p, wide=2.6, high=2.9, color="#3c3d3f", top=None, tags=2, face=
     def on(x, z):
         x, z = np.asarray(x, float), np.asarray(z, float)
         t = np.mod(z, slat) / slat
-        y = -0.016 * np.sin(np.clip(t * 1.12, 0, 1) * np.pi) ** 0.75
+        y = -0.27 * slat * np.sin(np.clip(t * 1.14, 0, 1) * np.pi) ** 0.62  # round slats that hang in each other
         y = y + sum(d * np.exp(-((x - a) ** 2 + ((z - b) * 0.8) ** 2) / r ** 2) for a, b, r, d in dents) + 0.004 * np.sin(np.floor(z / slat) * 2.3 + seed)
         return np.where((np.abs(x) > wide / 2 - 0.02) | (z > high - 0.02) | (z < 0.05), np.nan, y)
     n, rows = max(6, int(wide / 0.10)), int(high / slat)
-    u, k = np.linspace(-wide / 2 + 0.021, wide / 2 - 0.021, n + 1), np.linspace(0, 1, 8)
+    u, k = np.linspace(-wide / 2 + 0.021, wide / 2 - 0.021, n + 1), np.array([0, 0.03, 0.10, 0.22, 0.40, 0.58, 0.72, 0.82, 0.877, 0.94, 1.0])
     z = np.concatenate([(r + k[:-1]) * slat for r in range(rows)] + [[rows * slat]])
     z = z[(z > 0.055) & (z < high - 0.025)]
     gx, gz = np.meshgrid(u, z)
@@ -500,9 +506,10 @@ def _rusty(wide, high, seed, much=0.35):
 
 
 @_part("painted board", "shop board", "old sign", "sign board")
-def _painted(p, wide=4.0, high=0.8, color="#d8cfb6", lines=None, frame="wood #4a3b2c", old=0.5, deep=0.07, end=None):
+def _painted(p, wide=4.0, high=0.8, color="#d8cfb6", lines=None, frame="wood #4a3b2c", old=0.5, deep=0.07, lamps=None):
     """A board a sign painter lettered. lines: [(words, style, colour, how high as a share, where from the foot as a share)], the
-    styles are block, heavy, narrow, roman, italic, slant, script and tag. end: words of their own at the right end."""
+    styles are block, heavy, narrow, roman, italic, slant, script and tag; two more numbers say how wide and where from the middle,
+    as shares of the board. lamps: with two lamps on arms over it."""
     luck, seed = p.chance, p.chance.randrange(999)
     lines = lines or [(luck.choice(["RADIO REPAIR", "LAMPS & SHADES", "HARDWARE", "TAILOR", "SHOE REPAIR", "KEYS CUT", "FINE CLOCKS", "PAINTS & BRUSHES"]), luck.choice(["roman", "block", "heavy"]), luck.choice(["#8f2f26", "#26262a", "#24395c"]), 0.42, 0.62), (luck.choice(["Quality Goods", "Since 1951", "Bought & Sold", "Wholesale & Retail"]), luck.choice(["script", "italic", "roman"]), luck.choice(["#24395c", "#26262a"]), 0.20, 0.24)]
     n, m = max(2, int(wide / 0.10)), max(2, int(high / 0.07))
@@ -519,7 +526,7 @@ def _painted(p, wide=4.0, high=0.8, color="#d8cfb6", lines=None, frame="wood #4a
         k = room[0] if room else 0.94
         x = (room[1] if len(room) > 1 else 0.0) * wide
         _letters(p, words, (x, 0, -high / 2 + at * high), h * high, "sign " + tone, style, wide * k, on=bow, fine=0.05)
-    if luck.random() < 0.7:
+    if luck.random() < 0.5 if lamps is None else lamps:
         for s in (-0.3, 0.3):
             p.bent([(s * wide, -deep * 0.5, high / 2), (s * wide, -deep * 0.5, high / 2 + 0.16), (s * wide, -deep - 0.36, high / 2 + 0.20), (s * wide, -deep - 0.42, high / 2 + 0.06)], 0.010, "dark", 6, 0.08).round([(0.0, 0.05), (0.03, 0.045), (0.05, 0.02), (0.095, -0.05), (0.09, -0.05), (0.03, 0.03)], (s * wide, -deep - 0.42, high / 2 + 0.05), "paint #2b3532", (28, 0, 0), 18, open=True)
 
@@ -541,7 +548,7 @@ def _hung(p, words="FOR RENT", wide=0.62, high=0.42, color="#8f2a26", ink="#d9d2
 
 
 @_part("old awning", "canvas awning", "dark awning")
-def _canvas(p, wide=3.0, deep=1.1, drop=0.55, color="#26262a", side=True):
+def _canvas(p, wide=3.0, deep=1.1, drop=0.55, color="#26262a"):
     """Canvas over a frame of thin rods, sagging between them and torn at its lower edge. Its back hangs on the wall at z = 0."""
     n, seed = max(8, int(wide / 0.07)), p.chance.randrange(99)
     ribs = max(2, round(wide / 1.1))
@@ -607,9 +614,9 @@ def _stuck(p, wide=1.6, high=2.4, much=0.75, frame="paint #a39a86", light="#ffc9
 
 # Whole houses ---------------------------------------------------------------------------------------------------------------
 _HOUSES = {  # wall, joints, stone, windows, panes across and down, what is over them, crown and its colour, size of a window, height of a floor
-    "maroon": ("clay #4a3230", "concrete #3a3230", "stone #857560", "#8d8f8a", (2, 4), "lintel", "dentils", "stone #6d6254", (0.85, 2.05), 3.24),
-    "tan": ("clay #a4937a", "concrete #8f836e", "stone #5d5444", "#c9cbc4", (2, 3), "hood", "brackets", "stone #bdae8f", (0.80, 1.86), 2.75),
-    "white": ("plaster #d8d6ca", "", "stone #c9c6b8", "#4d3b2a", (2, 3), "cap", "dentils", "stone #d3d0c2", (0.78, 1.32), 2.70),
+    "maroon": ("clay #615257", "concrete #6c6264", "stone #857560", "#8d8f8a", (2, 4), "lintel", "dentils", "stone #6d6254", (0.85, 2.05), 3.24),
+    "tan": ("clay #b3a68d", "concrete #a2967f", "stone #796c55", "#d3d5cf", (2, 3), "hood", "brackets", "stone #d3c6a8", (0.80, 1.86), 2.75),
+    "white": ("plaster #eae9e2", "", "stone #cbc8bb", "#46382a", (2, 3), "cap", "dentils", "stone #d3d0c2", (0.78, 1.32), 2.70),
     "grey": ("clay #6d655c", "concrete #554e47", "stone #a8a08e", "#b4b2a6", (2, 2), "lintel", "dentils", "stone #8c8474", (0.85, 1.80), 2.95),
     "red": ("clay #7a4334", "concrete #6d5f54", "stone #a39275", "#6a6e68", (2, 2), "hood", "brackets", "stone #8f7d62", (0.95, 1.90), 3.10),
     "brown": ("clay #6b4a38", "concrete #5a4d42", "stone #7b6a55", "#a49a84", (2, 4), "cap", "brackets", "stone #6f5c45", (0.90, 1.95), 3.15),
@@ -653,23 +660,26 @@ def _foot_repair(add, luck, w, foot, words):
     """Three boards over each other, a black door, a window full of stickers and a warm lit shop."""
     add("pier", -w / 2 + 0.30, 0, 0, wide=0.58, high=round(foot, 2), deep=0.16, color="stone #a8987a")
     x0, r = -w / 2 + 0.62, w - 0.75
-    add("painted board", x0 + r / 2, -0.10, foot - 0.32, wide=round(r, 2), high=0.76, color="#cfc6b0", frame="paint #9a8f78", lines=[("COMMERCIAL AND HOUSEHOLD SETS REPAIRED WHILE YOU WAIT", "narrow", "#9a3b2c", 0.13, 0.84, 0.90), (words or "T.V. RADIO SALES - SERVICE - REPAIR", "roman", "#2b2a2a", 0.34, 0.54), ("Electrical Contractors - Electrical Repairs", "italic", "#3a3632", 0.21, 0.19, 0.84)])
-    add("painted board", x0 + r * 0.60, 0.0, foot - 0.90, wide=round(r * 0.80, 2), high=0.36, color="#26305c", frame=None, lines=[("VALVES   TUBES   AERIALS   SPEAKERS   CABLE", "narrow", "#a9b0c4", 0.42, 0.5)])
-    add("painted board", x0 + r / 2, -0.08, foot - 1.28, wide=round(r, 2), high=0.46, color="#c39a22", frame=None, lines=[("T.V. VIDEO ETC. REPAIR CENTER", "roman", "#7a2a18", 0.66, 0.5)])
+    a = min(0.94, 5.0 / r)  # the words begin at the left end, as on boards that were made longer later
+    b = -0.485 + a / 2
+    add("painted board", x0 + r / 2, -0.10, foot - 0.32, wide=round(r, 2), high=0.76, color="#c0b8a3", frame="paint #8f8570", lines=[("COMMERCIAL AND HOUSEHOLD SETS REPAIRED WHILE YOU WAIT", "narrow", "#9a3b2c", 0.13, 0.84, a, b), (words or "T.V. RADIO SALES - SERVICE - REPAIR", "roman", "#2b2a2a", 0.32, 0.54, a, b), ("Electrical Contractors - Electrical Repairs", "italic", "#3a3632", 0.20, 0.19, a * 0.9, b)])
+    add("painted board", x0 + r * 0.60, 0.0, foot - 0.90, wide=round(r * 0.80, 2), high=0.36, color="#26305c", frame=None, lamps=False, lines=[("VALVES   TUBES   AERIALS   SPEAKERS   CABLE", "narrow", "#a9b0c4", 0.42, 0.5)])
+    add("painted board", x0 + r / 2, -0.08, foot - 1.28, wide=round(r, 2), high=0.46, color="#c0900e", frame=None, lamps=False, lines=[("T.V. VIDEO ETC. REPAIR CENTER", "heavy", "#7a2418", 0.60, 0.5, a, b), ("VIDEO & HI-FI", "block", "#2b2a2a", 0.5, 0.5, max(0.05, 0.9 - a), 0.48 - max(0.05, 0.9 - a) / 2)])
     d, h = 1.02, foot - 1.62
-    add("old door", x0 + d / 2 + 0.1, 0.02, 0.04, wide=d, high=round(min(2.35, h - 0.5), 2), number="336")
+    add("old door", x0 + d / 2 + 0.1, 0.02, 0.04, wide=d, high=round(min(2.35, h - 0.5), 2), number="336", color="#0c0c0d")
     add("covered window", x0 + d + 0.95, 0.03, 0.14, wide=1.24, high=round(h - 0.5, 2), much=1.1, seed=1)
     q = x0 + d + 1.62
-    add("shopfront", (q + w / 2 - 0.1) / 2, 0.06, 0.12, wide=round(w / 2 - 0.1 - q, 2), high=round(h - 0.28, 2), kind="electronics", color="#ffc24a", power=190, frame="paint #a39a86")
-    add("painted board", (x0 + d + 0.3 + w / 2) / 2, -0.16, foot - 1.68, wide=round(w / 2 - x0 - d - 0.35, 2), high=0.36, color="#b8a78f", frame=None, lines=[(" ", "block", "#000000", 0.5, 0.5)])
+    add("shopfront", (q + w / 2 - 0.1) / 2, 0.06, 0.12, wide=round(w / 2 - 0.1 - q, 2), high=round(h - 0.28, 2), kind="electronics", color="#ffb63a", power=230, frame="paint #7d7566")
+    add("painted board", (x0 + d + 0.3 + w / 2) / 2, -0.16, foot - 1.68, wide=round(w / 2 - x0 - d - 0.35, 2), high=0.36, color="#b8a78f", frame=None, lamps=False, lines=[(" ", "block", "#000000", 0.5, 0.5)])
 
 
 _FEET = {"shutters": _foot_shutters, "lamps": _foot_lamps, "pawn": _foot_pawn, "repair": _foot_repair}
 
 
 @_part("dark shop", "pawn shop", "closed shop")
-def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH", "4 GOLD"), panel="paint #4a2422"):
-    """A dim shop: letters painted on the glass, a red panel below it and a doorway set back into the front."""
+def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH", "4 GOLD"), panel="paint #4a2422", inks=("#7d2a1e", "#7a2218"), ground="#b0862a"):
+    """A dim shop: letters painted on the glass, a red panel below it and a doorway set back into the front. The words from the third
+    line on stand on a coloured ground."""
     luck = p.chance
     _shell(p, wide, high, 2.0, "paint #2a2622", "tiled #4a4742")
     d, x0 = min(1.05, wide * 0.36), -wide / 2
@@ -685,7 +695,7 @@ def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH",
     z, room = high - 0.16, (high - 1.0) * 0.66 / max(1, len(lines))
     for i, words in enumerate(lines):
         h = room * 0.70
-        tone, back = [("#8a2b20", None), ("#7d3426", None), ("#7a2218", "#b0862a"), ("#7a2218", "#b0862a")][min(i, 3)]
+        tone, back = (inks[0], None) if i < 2 else (inks[1], ground)
         if back:
             p.box((x, 0.047, z - room / 2), (w * 0.94, 0.003, room * 0.97), "sign " + back, None, 0.0005)
         _letters(p, words, (x, 0.0445, z - room / 2), h, "sign " + tone, "heavy", w * 0.86)
@@ -695,12 +705,14 @@ def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH",
     p.lamp((x, 0.5, high - 0.15), 14, "#ffd9a0", w * 0.7, 0.3, (x, 0.35, 0))
 
 
-def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=None, escape=None, seed=1, foot=4.4, windows=None, sill=0.75, storey=None, window=None, units=0.16, words=None, deep=9.0, soot=1.0, shine=0.05, top=None, roof=True, color=None, stone=None, frame=None, tags=0):
+def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=None, escape=None, seed=1, foot=4.4, windows=None, sill=0.75, storey=None, window=None, units=0.16, words=None, deep=9.0, soot=1.0, shine=0.05, drapes=0.8, top=None, roof=True, color=None, stone=None, frame=None, tags=0, gaps=()):
     """An old town house of real bricks with sash windows, a crown, a shop at its foot and iron stairs. It stands on `location`
     with its front, `wide` metres, towards -y; turn 90 or -90 for one along a street.
     kind: maroon, tan, white, grey, red or brown. shop: shutters, lamps, pawn, repair, a kind of shopfront such as 'books', or
     'none'. escape: a colour for a fire escape, True or False. windows: how many on a floor, or where along the front they are.
-    shine: how much its windows mirror the street. tags: how many names are sprayed on the bricks over the shop."""
+    units: how many of its windows have an air conditioner, or which: [(floor, window), ...] from 0. shine: how much its windows
+    mirror the street. drapes: how often they have curtains. tags: how many names are sprayed on the bricks over the shop. shop 'free' leaves the foot open for your own;
+    gaps: openings in a wall that goes down to the ground, for doors and shops of your own: [(from, to, how high), ...]."""
     luck = random.Random(seed * 6151 + 11)
     kind = kind or luck.choice(sorted(_HOUSES))
     if kind not in _HOUSES:
@@ -709,6 +721,7 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
     wall, stone_, paint = (wall.split()[0] + " " + color if color else wall), ("stone " + stone if stone else stone_), frame or paint
     (w, h), storey, over = window or size, storey or tall, top or over
     shop = luck.choice(["shutters", "lamps", "pawn", "repair", "books", "barber", "medicine"]) if shop is None else shop
+    solid = shop == "none"
     foot = 0.0 if shop == "none" and foot == 4.4 else foot
     high = foot + floors * storey + 0.35
     if windows is None or isinstance(windows, int):
@@ -721,21 +734,20 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
         every.append(put(name, tuple(home + spin @ Vector((x, y, z))), turn + turned, seed=luck.randrange(3) if seed is None else seed, **said))
         return every[-1]
     p = _Parts(seed)
-    holes = [(x - w / 2, x + w / 2, foot + f * storey + sill, foot + f * storey + sill + h) for f in range(floors) for x in windows]
-    low = max(0.0, foot - 0.95) if shop != "none" else 0.0
-    dark = _grime(holes, -wide / 2, wide / 2, low, high, soot, seed, shop == "none")
+    holes = [(x - w / 2, x + w / 2, foot + f * storey + sill, foot + f * storey + sill + h) for f in range(floors) for x in windows] + [(a, b, -0.01, h_) for a, b, h_ in gaps]
+    low = 0.0 if solid else max(0.0, foot - 0.95)
+    dark = _grime(holes, -wide / 2, wide / 2, low, high, soot, seed, solid)
     if wall.startswith("plaster"):
         _plastered(p, -wide / 2, wide / 2, low, high, holes, wall, lambda x, z: dark(x, z) * 0.55, seed=seed)
         p.box((0, 0.17, (low + high) / 2), (wide - 0.02, 0.005, high - low), "black", None, 0.001) if not holes else None
     else:
-        pale = lambda x, z: 0.10 * _wild(np.stack([x, z], 1), 0.45, 3, seed + 5) + 0.06 * _wild(np.stack([x, z], 1), 1.6, 2, seed + 6)
+        pale = lambda x, z: 0.17 * _wild(np.stack([x, z], 1), 0.45, 3, seed + 5) + 0.12 * _wild(np.stack([x, z], 1), 1.6, 3, seed + 6)
         _bricks(p, -wide / 2, wide / 2, low, high, holes, wall, mortar, dark, pale, seed=seed)
     for k in range(tags):
-        q = (luck.uniform(-0.45, 0.45) * wide, luck.uniform(0.15, 0.75) * 0.95 + low)
-        _tag(p, (q[0], -0.004, q[1]), luck.uniform(0.25, 0.55), "paint " + luck.choice(["#b9bac4", "#7f86b8", "#c9c9c4", "#5a5f94", "#8a6a94", "#2a2a30"]), None, None, luck, True, 0.016)
+        _tag(p, (luck.uniform(-0.46, 0.46) * wide, -0.004, max(foot, 2.6) + luck.uniform(-0.40, 0.22)), luck.uniform(0.22, 0.50), "paint " + luck.choice(["#b9bac4", "#7f86b8", "#c9c9c4", "#5a5f94", "#8a6a94", "#2a2a30", "#a9abb8"]), None, None, luck, True, 0.016)
     for f in range(floors):
         for x in windows:
-            add("sash window", x, 0, foot + f * storey + sill, wide=round(w, 2), high=round(h, 2), down=panes[1], across=panes[0], color=paint, stone=stone_, top=over, unit=luck.random() < units, shine=shine, dirt=0.5 * soot)
+            add("sash window", x, 0, foot + f * storey + sill, wide=round(w, 2), high=round(h, 2), down=panes[1], across=panes[0], color=paint, stone=stone_, top=over, unit=(luck.random() < units if isinstance(units, (int, float)) else (f, windows.index(x)) in units), shine=shine, drapes=drapes, dirt=0.5 * soot)
     # what is behind the front, its sides and its roof
     for s in (-1, 1):
         p.box((s * (wide / 2 - 0.11), deep / 2 + 0.05, high / 2), (0.22, deep - 0.1, high), "bricks " + wall.split()[1] if not wall.startswith("plaster") else wall, None, 0.002)
@@ -743,7 +755,7 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
     for f in range(floors + 1):
         p.box((0, 1.3, foot + f * storey), (wide - 0.4, 2.2, 0.10), "black", None, 0.001)
     if crown:
-        add("cornice", 0, 0, high - 0.02, wide=round(wide, 2), kind=crown, color=crown_look, soot=0.35 * soot)
+        add("cornice", 0, 0, high - 0.02, wide=round(wide, 2), kind=crown, color=crown_look, soot=0.22 * soot)
     if roof:
         p.box((0, deep / 2, high + 0.25), (wide, deep, 0.12), "dark").box((0, deep - 0.1, high + 0.5), (wide, 0.22, 1.0), "concrete #6a645a")
         add("water tank", -wide * 0.2, deep * 0.6, high + 0.3)
@@ -751,7 +763,7 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
         add("antenna", wide * 0.1, deep * 0.4, high + 0.3)
     if shop in _FEET:
         _FEET[shop](add, luck, wide, foot, words)
-    elif shop != "none":
+    elif shop not in ("none", "free"):
         add("shopfront", 0, 0.06, 0.10, wide=round(wide - 0.5, 2), high=round(foot - 1.0, 2), kind=shop)
         add("painted board", 0, -0.04, foot - 0.45, wide=round(wide - 0.3, 2), high=0.8, **({"lines": [(words, "roman", "#26262a", 0.6, 0.5)]} if words else {}))
     if escape is None:
