@@ -146,7 +146,7 @@ def building(location=(0, 0, 0), wide=11.0, floors=6, turn=0, style=None, color=
                 break
     if signs > 0 and floors > 3 and luck.random() < 0.7:
         for _ in range(8):
-            x, z, words = luck.uniform(-0.25, 0.25) * wide, foot + storey * luck.randint(1, floors - 2) - 0.10, luck.choice(_SAYS)
+            x, z, words = luck.uniform(-0.25, 0.25) * wide, foot + storey * luck.randint(1, floors - 2) - 0.10, luck.choice(_SIGN_SAYS)
             w = max(0.8, len(words) * 0.5 * (1.25 if ord(words[0]) > 999 else 0.85))
             if free(x - w / 2, x + w / 2, z - 0.34, z + 0.34):
                 add("neon", x, -0.16, z, high=0.5, words=words, color=luck.choice(_NEON))
@@ -261,7 +261,7 @@ def building(location=(0, 0, 0), wide=11.0, floors=6, turn=0, style=None, color=
         for i in range(3):
             add(luck.choice(["antenna", "antenna", "roof vent"]), luck.uniform(-0.45, 0.45) * wide, luck.uniform(0.1, 0.9) * deep, top)
         add("satellite dish", wide * 0.42, 0.1, top + 1.2)
-    o = _stand(p.done("Building"), home, turn)
+    o = _on_its_feet(p.done("Building"), home, turn)
     for q in every:
         q["of"] = o.name
     return o
@@ -376,17 +376,65 @@ def skyline(around=(0, 90, 0), wide=160, count=26, high=(40, 150), near=None, se
         for k in range(2):
             p.box((0, -d * 0.6, h * luck.uniform(0.1, 0.6)), (w * 1.5, 0.3, 0.35), "glow %s 5" % luck.choice(_NEON), edge=0.05) if luck.random() < 0.3 and signs else None
         _looks["far"] = looks[i % 4]
-        out.append(_stand(p.done("Tower"), (x, y, around[2]), luck.choice([0, 0, 8, -12, 25, 45])))
+        out.append(_on_its_feet(p.done("Tower"), (x, y, around[2]), luck.choice([0, 0, 8, -12, 25, 45])))
     return out
 
 
 # The ground -----------------------------------------------------------------------------------------------------------------
-def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0, stone=None):
+# People -------------------------------------------------------------------------------------------------------------------------
+def _where_people_walk(count, long, wide, walk, luck, start=6.5, on_road=0.35, top=0.13):
+    """Places for people along a road that begins at y = 0: [((x, y, z), turn), ...]. No two stand in one another."""
+    spots, sides = [], walk if isinstance(walk, (tuple, list)) else (walk, walk)
+    for i in range(count):
+        for _ in range(12):
+            y = start + long * 0.72 * ((i + luck.random()) / max(1, count)) ** 1.25
+            s = luck.choice([-1, 1])
+            street_ = luck.random() < on_road or sides[(s + 1) // 2] < 0.6
+            x = luck.uniform(-0.3, 0.3) * wide if street_ else s * (wide / 2 + 0.16 + sides[(s + 1) // 2] * luck.uniform(0.25, 0.5))
+            if all(math.hypot(x - a[0], y - a[1]) > 0.8 for a, _ in spots):
+                break
+        spots.append(((x, y, 0.03 if street_ else top), luck.choice([0, 180]) + luck.uniform(-20, 20)))
+    return spots
+
+
+def walkers(spots, who=None, seed=1, wet=0.0):
+    """Puts people at places: spots = [((x, y, z), turn), ...]; at turn 0 somebody looks towards -y, like everything here.
+    who: a function that makes one person and gives back its object or objects. It is called with location, turn, seed, size,
+    umbrella and light, as far as it takes them. Or a list of people that are ready: objects, or lists of objects that belong
+    together. Each is moved to one spot, the place of its first object on the spot. Without `who` it takes person(), if the kit
+    has that command, else the plain figure of the catalogue. Gives back a list of what stands there."""
+    luck, out = random.Random(seed * 53 + 7), []
+    who = who if who is not None else globals().get("person")
+    if who is not None and not callable(who):
+        for one, (at, turn) in zip(who, spots):
+            group = list(one) if isinstance(one, (list, tuple)) else [one]
+            roots = [o for o in group if o.parent is None or o.parent not in group]
+            foot = roots[0].matrix_basis.translation.copy()
+            move = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Translation(-foot)
+            for o in roots:
+                o.matrix_basis = move @ o.matrix_basis
+            out.append(one)
+        return out
+    takes = None
+    if who is not None:
+        import inspect
+        said = inspect.signature(who).parameters
+        takes = None if any(k.kind == k.VAR_KEYWORD for k in said.values()) else set(said)
+    for i, (at, turn) in enumerate(spots):
+        told = dict(location=tuple(at), turn=turn, seed=luck.randrange(1000), size=luck.uniform(0.94, 1.06), umbrella=luck.random() < 0.6 if wet > 0.3 else False, light=luck.choice([None, None, "#22e6ff", "#ff2e6e", "#ffb02e"]))
+        if who is None:
+            out.append(put("person", told["location"], turn, told["size"], told["seed"] % 3, umbrella=told["umbrella"], light=told["light"]))
+        else:
+            out.append(who(**{k: v for k, v in told.items() if takes is None or k in takes}))
+    return out
+
+
+def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lines=True, seed=1, crossing=None, color="#2b2c2f", laid="slabs", pools=None, crust=0.0, litter=1.0, wear=1.0, stone=None, people=0, walker=None):
     """A road along y that wheels, digging and rain have worked on, with kerbs, pavements, drains, manholes and worn lines.
     wet: 0 dry to 1 after rain; water stands where the road is low. crossing: how far along y, from its start, people cross.
     laid: the pavement is made of 'slabs', big 'flags', 'blocks' or 'stone'. pools: places where a puddle must be, each
     (x, y, wide, long). crust: how much of a lighter old layer is left on the road. wear: 0 new to 1 old. stone: another colour
-    for the pavements. walk: how wide they are, or (left, right)."""
+    for the pavements. walk: how wide they are, or (left, right). people: how many walk there; walker: see walkers()."""
     luck = random.Random(seed)
     marks = []
     if lines:
@@ -426,7 +474,7 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
     far = [(luck.uniform(-0.5, 0.5) * wide, luck.uniform(-0.5, 0.5) * long) for _ in range(int(long * wide * 0.8 * litter))]
     if far:
         _bits(p, [(x, y, h + 0.001) for (x, y), h in zip(far, lie(*np.array(far).T)[0])], luck)
-    o = _stand(p.done("Road"), location, turn)
+    o = _on_its_feet(p.done("Road"), location, turn)
     spin = o.rotation_euler.to_matrix()
     here = lambda x, y, z: tuple(Vector(location) + spin @ Vector((x, y, z)))
     for i in range(max(1, int(long / 14))):
@@ -434,6 +482,9 @@ def road(long=60.0, wide=7.0, location=(0, 0, 0), turn=0, walk=2.2, wet=0.0, lin
         put("manhole", here(x, y, lie(np.array([x]), np.array([y]))[0][0] - 0.001), turn)
         for s in (-1, 1):
             put("drain", here(s * (wide / 2 - 0.22), -long / 2 + 3 + i * 14 + luck.uniform(-2, 2), 0.001), turn + 90)
+    if people:
+        spots = _where_people_walk(people, long, wide, walk, random.Random(seed * 31 + 3), 1.0, top=top)
+        walkers([(here(x, y - long / 2, z), t + turn) for (x, y, z), t in spots], walker, seed, wet)
     return o
 
 
@@ -443,7 +494,7 @@ def pavement(long=20.0, walk=2.0, location=(0, 0, 0), turn=0, laid="slabs", wet=
     if "still water" not in _looks:
         _looks["tar"], _looks["still water"] = _tar_look(), _still_water()
     _walk(p, 0.0, 1, walk - 0.16, long, 0.135, random.Random(seed * 77 + 5), laid, seed, wet, wear, litter, stone)
-    return _stand(p.done("Pavement"), location, turn + 90)
+    return _on_its_feet(p.done("Pavement"), location, turn + 90)
 
 
 def wires(a, b, count=5, sag=0.7, spread=0.5, seed=1, r=0.012):
@@ -453,15 +504,16 @@ def wires(a, b, count=5, sag=0.7, spread=0.5, seed=1, r=0.012):
         o = np.array([luck.uniform(-1, 1), luck.uniform(-1, 1), luck.uniform(-1, 1)]) * spread * 0.5
         q = np.array([luck.uniform(-1, 1), luck.uniform(-1, 1), luck.uniform(-1, 1)]) * spread * 0.5
         p.tube(_hang(np.array(a) + o, np.array(b) + q, sag * luck.uniform(0.6, 1.4), 26), r * luck.choice([0.6, 1.0, 1.0, 1.7]), "rubber", 6)
-    return _stand(p.done("Wires"))
+    return _on_its_feet(p.done("Wires"))
 
 
 _THINGS = ["trash bags", "boxes", "crates", "gas bottle", "barrel", "potted plant", "stool", "scooter", "vending machine", "terminal", "dumpster", "pallet", "tyres", "bollard", "traffic cone", "litter", "umbrella", "potted plant", "trash bags", "crates"]
 
 
-def street(long=60.0, wide=6.0, floors=(5, 9), wet=0.8, seed=1, walk=2.0, signs=1.0, clutter=1.0, lit=0.68, styles=None, end=True, lamps=True, people=10, cars=2):
+def street(long=60.0, wide=6.0, floors=(5, 9), wet=0.8, seed=1, walk=2.0, signs=1.0, clutter=1.0, lit=0.68, styles=None, end=True, lamps=True, people=10, cars=2, walker=None):
     """A whole street along y, from the camera at y = 0 into the distance: road, pavements, buildings on both sides with shops,
-    signs and cables, and things standing about. Then put(), haze(), rain(), camera() and film() make it yours."""
+    signs and cables, and things standing about. Then put(), haze(), rain(), camera() and film() make it yours. people: how many
+    walk there; walker: who they are, a function or a list of ready ones, see walkers()."""
     luck, out, view = random.Random(seed * 101 + 3), [], _View((0.0, -3.0, 1.5))
     out.append(road(long + 24, wide, (0, long / 2 - 4, 0), walk=walk, wet=wet, seed=seed, lines=wide > 5))
     edge = wide / 2 + 0.16 + walk
@@ -498,11 +550,8 @@ def street(long=60.0, wide=6.0, floors=(5, 9), wet=0.8, seed=1, walk=2.0, signs=
             ways.append((view.crossed(_hang(a, b, sag, 60)), not 0.10 < (z - sag - 1.5) / (y + 3) < 0.44 if i % 2 else 0, k, a, b, sag))
         *_, a, b, sag = min(ways)
         out.append(wires(a, b, luck.randint(1, 5), sag, 0.35, seed + i))
-    for i in range(people):
-        y = 6.5 + (long * 0.72) * ((i + luck.random()) / max(1, people)) ** 1.25
-        on_road = luck.random() < 0.35
-        x = luck.uniform(-0.3, 0.3) * wide if on_road else luck.choice([-1, 1]) * (wide / 2 + 0.16 + walk * luck.uniform(0.25, 0.5))
-        out.append(put("person", (x, y, 0.03 if on_road else 0.13), luck.choice([0, 180]) + luck.uniform(-20, 20), luck.uniform(0.94, 1.06), seed=luck.randrange(3), umbrella=luck.random() < 0.6 if wet > 0.3 else False, light=luck.choice([None, None, "#22e6ff", "#ff2e6e", "#ffb02e"])))
+    if people:
+        out += walkers(_where_people_walk(people, long, wide, walk, luck), walker, seed, wet)
     for i in range(cars):
         s = -1 if i % 2 else 1
         out.append(put("van" if i % 3 == 0 else "car", (s * (wide / 2 - 1.15), 13 + i * 11 + luck.uniform(-2, 2), 0.02), 0 if s < 0 else 180, seed=luck.randrange(3)))
@@ -680,7 +729,7 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
                 for k in range(luck.integers(0, 3)):
                     quad(at + side * luck.normal(0, r) + up * luck.uniform(0.004, 0.03), thick * 1.2, thick * 1.2, 0.8)
             p.add(np.array(verts), faces, "rain", shine=np.array(much)[:, None] * c * 1.1)
-    o = _stand(p.done("Rain"))
+    o = _on_its_feet(p.done("Rain"))
     o.visible_shadow = o.visible_diffuse = False
     o["air"] = True
     return o

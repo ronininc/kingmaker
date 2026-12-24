@@ -487,7 +487,7 @@ def _bush(p, at, high=0.6, pot=True, count=90):
 
 # Signs that glow ------------------------------------------------------------------------------------------------------------
 _NEON = ["#ff2e6e", "#22e6ff", "#ffb02e", "#8a5cff", "#3dff9a", "#ff5a2a", "#ff4fd8", "#4a8cff"]
-_SAYS = ["ラーメン", "居酒屋", "カラオケ", "薬局", "電気街", "食堂", "HOTEL", "NOODLES", "ARCADE", "24H OPEN", "SYNTH BAR", "CLINIC", "RAMEN", "TATTOO", "PAWN", "酒場", "茶", "夜市", "マッサージ", "餃子"]
+_SIGN_SAYS = ["ラーメン", "居酒屋", "カラオケ", "薬局", "電気街", "食堂", "HOTEL", "NOODLES", "ARCADE", "24H OPEN", "SYNTH BAR", "CLINIC", "RAMEN", "TATTOO", "PAWN", "酒場", "茶", "夜市", "マッサージ", "餃子"]
 _DOWN = ["ホテル", "居酒屋", "ラーメン", "カラオケ", "麻雀", "薬局", "電気", "HOTEL", "BAR", "CLINIC", "歌舞伎", "寿司", "焼肉", "24H"]
 
 
@@ -577,7 +577,7 @@ def _stack(p, count=5, power=None):
     p.here((0, 0, 0), (0, 0, 90))
     for i in range(count):
         h = luck.uniform(0.62, 1.05)
-        words, tones, look = luck.choice(_SAYS), luck.choice(_FACES), luck.randrange(99)
+        words, tones, look = luck.choice(_SIGN_SAYS), luck.choice(_FACES), luck.randrange(99)
         p.box((-0.36 - w / 2, 0, z + h / 2), (w, 0.17, h - 0.03), "dark", edge=0.01)
         for s in (-1, 1):
             p.here((-0.36 - w / 2, 0, 0), (0, 0, 0 if s < 0 else 180))
@@ -594,7 +594,7 @@ def _stack(p, count=5, power=None):
 
 @_part("sign", "shop sign", "light box", "lightbox sign")
 def _sign(p, words=None, color=None, wide=None, high=0.62, power=None):
-    words = words or p.chance.choice(_SAYS)
+    words = words or p.chance.choice(_SIGN_SAYS)
     a, look = color or p.chance.choice(_NEON), p.chance.randrange(3)
     wide = wide or max(1.4, len(words) * high * (0.85 if ord(words[0]) > 999 else 0.55) + 0.9)
     p.box((0, -0.11, 0), (wide, 0.20, high), "dark", edge=0.012)
@@ -615,7 +615,7 @@ def _sign(p, words=None, color=None, wide=None, high=0.62, power=None):
 
 @_part("neon", "neon sign", "neon words", "neon light")
 def _neon(p, words=None, color=None, high=0.42, power=None, back=False):
-    words = words or p.chance.choice(_SAYS)
+    words = words or p.chance.choice(_SIGN_SAYS)
     a = color or p.chance.choice(_NEON)
     wide = max(0.8, len(words) * high * (1.25 if ord(words[0]) > 999 else 0.85))
     if back:

@@ -54,7 +54,7 @@ def _label(p, x, y, z, w, h, luck, tone=None):
     return p.add([(x - a, y - 0.0006, q - b), (x + a, y - 0.0006, q - b), (x + a, y - 0.0006, q + b), (x - a, y - 0.0006, q + b)], [[0, 1, 2, 3]], _PAPER, tint=_dye(luck.choice(_GOODS)))
 
 
-def _stock(p, x0, x1, y, z, high, deep, luck, kind=None):
+def _shop_stock(p, x0, x1, y, z, high, deep, luck, kind=None):
     """One shelf full of goods between x0 and x1, whose front is at y. kind: snacks, cans, bottles, boxes, books, jars, radios,
     linen or pale (old boxes and lamps)."""
     kinds = ["snacks", "cans", "bottles", "boxes", "jars", "boxes"]
@@ -195,7 +195,7 @@ def _rack(p, x, y, z, wide, rows, step, luck, kind=None, deep=0.34, look="paint 
             if luck.random() < 0.8:
                 q = x - wide / 2 + 0.11 + k * 0.22 + luck.uniform(-0.04, 0.04)
                 p.add([(q - 0.022, y - 0.0082, a - 0.024), (q + 0.022, y - 0.0082, a - 0.024), (q + 0.022, y - 0.0082, a), (q - 0.022, y - 0.0082, a)], [[0, 1, 2, 3]], _PAPER, tint=_dye(luck.choice(["#d6cfbb", "#c9a83a", "#b8493a"])))
-        _stock(p, x - wide / 2 + 0.01, x + wide / 2 - 0.01, y + 0.02, a, step - 0.05, deep, luck, kind if kind != "mixed" else None)
+        _shop_stock(p, x - wide / 2 + 0.01, x + wide / 2 - 0.01, y + 0.02, a, step - 0.05, deep, luck, kind if kind != "mixed" else None)
     if lit:
         p.box((x, y - 0.02, z + high + 0.02), (wide, 0.10, 0.05), look, edge=0.005).box((x, y - 0.03, z + high - 0.008), (wide - 0.06, 0.03, 0.008), "glow %s 10" % lit, None, 0.002)
     return p
@@ -223,7 +223,7 @@ def _counter(p, x, y, wide, luck, look="wood #6b4a2e", high=0.95, till=True):
     for i in range(int(wide / 0.30)):
         q, k = x - wide / 2 + 0.15 + i * 0.30 + luck.uniform(-0.05, 0.05), luck.randrange(5)
         if k == 0:
-            _stock(p, q - 0.08, q + 0.08, y + 0.06, t, 0.16, 0.12, luck, "jars")
+            _shop_stock(p, q - 0.08, q + 0.08, y + 0.06, t, 0.16, 0.12, luck, "jars")
         elif k == 1:
             p.round([(0.06, 0), (0.07, 0.01), (0.07, 0.15), (0.055, 0.17), (0.055, 0.19), (0, 0.19)], (q, y + 0.14, t), "glass #cfd6d2 0.9", None, 16)
             for _ in range(9):
@@ -243,7 +243,7 @@ def _fridge(p, x, y, wide, high, luck, color="#e6f4ff"):
     for r in range(rows):
         z = 0.16 + r * (high - 0.40) / rows
         p.box((x, y + 0.30, z - 0.006), (wide - 0.06, 0.42, 0.010), "zinc")
-        _stock(p, x - wide / 2 + 0.05, x + wide / 2 - 0.05, y + 0.12, z, (high - 0.40) / rows - 0.03, 0.34, luck, luck.choice(["bottles", "cans", "bottles", "jars"]))
+        _shop_stock(p, x - wide / 2 + 0.05, x + wide / 2 - 0.05, y + 0.12, z, (high - 0.40) / rows - 0.03, 0.34, luck, luck.choice(["bottles", "cans", "bottles", "jars"]))
     n = max(1, round(wide / 0.62))
     for i in range(n):
         q, w = x - wide / 2 + wide * (i + 0.5) / n, wide / n
@@ -333,7 +333,7 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
         for i in range(n):
             x = -w / 2 + w * (i + 0.5) / n
             p.box((x, back - 0.02, 1.50), (0.80, 0.02, 1.0), "mirror", edge=0.004).frame((x, back - 0.03, 1.50), (0.86, 1.06), 0.04, 0.04, "wood #4a3220").box((x, back - 0.16, 0.92), (0.96, 0.30, 0.04), "gloss #cfccc2", edge=0.01)
-            _stock(p, x - 0.42, x + 0.42, back - 0.26, 0.94, 0.24, 0.16, luck, "jars")
+            _shop_stock(p, x - 0.42, x + 0.42, back - 0.26, 0.94, 0.24, 0.16, luck, "jars")
             for s in (-1, 1):
                 p.round([(0, 0), (0.035, 0.02), (0.045, 0.05), (0.035, 0.08), (0, 0.095)], (x + s * 0.47, back - 0.08, 1.78), "glow #fff0d0 9", None, 14)
             _chair(p, x, deep * 0.52, 180 + luck.uniform(-20, 20), luck, luck.choice(["cloth #6d2a26", "cloth #25384a", "cloth #2b2b2c"]))
@@ -390,7 +390,7 @@ def _shown(p, kind, x, w, sill, luck):
     cloth = "cloth " + luck.choice(["#6d2f2a", "#c2b79a", "#2f4038", "#8a7a5c", "#3a3f4c"])
     for k, (y, up) in enumerate(((0.13, 0.05), (0.40, 0.24))):
         p.box((x, y + 0.14, (sill + up) / 2), (w, 0.28, sill + up), cloth, edge=0.006)
-        _stock(p, x - w / 2 + 0.02, x + w / 2 - 0.02, y + 0.02, sill + up, 0.34 + 0.10 * k, 0.24, luck, luck.choice(_SHOWN[kind]))
+        _shop_stock(p, x - w / 2 + 0.02, x + w / 2 - 0.02, y + 0.02, sill + up, 0.34 + 0.10 * k, 0.24, luck, luck.choice(_SHOWN[kind]))
     for _ in range(luck.choice([0, 1, 1, 2])):  # and small cards with a price
         q = x + luck.uniform(-0.4, 0.4) * w
         p.box((q, 0.115, sill + 0.095), (0.09, 0.004, 0.06), "paper " + luck.choice(["#d9cfae", "#c9a83a", "#cfc8b6"]), (-12, 0, luck.gauss(0, 6)), 0.001)
@@ -435,7 +435,7 @@ def _front_of_shop(p, wide, high, luck, frame, glass="#c4d6d4", sill=0.45, panes
             two = luck.choice([("sign #a3332a", "sign #e4dcc6"), ("sign #d8d0ba", "sign #a3332a")])
             p.box((0, 0, 0), (0.24, 0.004, 0.13), two[0], edge=0.001)
             _letters(p, "OPEN", (0, -0.0026, 0.018), 0.052, two[1], "heavy", 0.2)
-            _small_print(p, _FLAT, -0.09, 0.09, -0.05, -0.018, 0.012, _dye("#d9d2bf"), luck, 0.0028, 0.0)
+            _small_print(p, _FLAT_SIDE, -0.09, 0.09, -0.05, -0.018, 0.012, _dye("#d9d2bf"), luck, 0.0028, 0.0)
             p.back()
         else:
             p.box((x, 0.055, sill / 2), (w, 0.10, sill), frame, edge=0.008).frame((x, 0.0, sill / 2 + 0.01), (w - 0.07, sill - 0.10), 0.045, 0.022, frame).box((x, -0.012, sill + 0.012), (w + 0.03, 0.20, 0.035), frame, edge=0.010)
@@ -458,7 +458,7 @@ class _Flat:
         return np.stack([np.asarray(x, float), 0 * np.asarray(x, float) - up, np.asarray(z, float)], 1)
 
 
-_FLAT = _Flat()
+_FLAT_SIDE = _Flat()
 _SHOPS = ["grocery", "electronics", "books", "laundry", "barber", "medicine", "clothes"]
 
 
@@ -526,7 +526,7 @@ def _side_of_clothes(p, side, w, y0, y1, high, luck):
         for x in (-l / 2 + 0.05, l / 2 - 0.05):
             p.bent([(x, 0, z + 0.03), (x, -0.27, z + 0.03), (x, -0.27, z)], 0.010, "steel", 8, 0.04)
     p.box((0, -0.17, 2.14), (l, 0.34, 0.025), "wood #7a5533", edge=0.004)
-    _stock(p, -l / 2 + 0.03, l / 2 - 0.03, -0.32, 2.155, min(0.42, high - 2.25), 0.28, luck, "linen")
+    _shop_stock(p, -l / 2 + 0.03, l / 2 - 0.03, -0.32, 2.155, min(0.42, high - 2.25), 0.28, luck, "linen")
     return p.back()
 
 
@@ -541,7 +541,7 @@ def _side_of_barber(p, side, w, y0, y1, high, luck):
         p.box((x, -0.15, 0.88), (l / n - 0.06, 0.30, 0.035), "gloss #b9b4a8", edge=0.008).box((x, -0.14, 0.62), (l / n - 0.12, 0.26, 0.48), "wood #5a3d26", edge=0.006)
         for k in range(2):
             p.frame((x + (k - 0.5) * (l / n - 0.14) / 2, -0.272, 0.62), ((l / n - 0.16) / 2, 0.44), 0.035, 0.012, "wood #5a3d26").rod((x + (k - 0.5) * 0.12, -0.29, 0.70), (x + (k - 0.5) * 0.12, -0.29, 0.62), 0.006, "copper", 6)
-        _stock(p, x - l / n / 2 + 0.08, x + l / n / 2 - 0.08, -0.26, 0.90, 0.24, 0.16, luck, "jars")
+        _shop_stock(p, x - l / n / 2 + 0.08, x + l / n / 2 - 0.08, -0.26, 0.90, 0.24, 0.16, luck, "jars")
         for s in (-1, 1):
             q = (x + s * (l / n / 2 - 0.04), -0.09, 1.74)
             p.round([(0.028, 0), (0.034, 0.012), (0.020, 0.030), (0, 0.032)], (q[0], 0, 1.74), "copper", _F, 14).round([(0, 0), (0.030, 0.014), (0.042, 0.046), (0.034, 0.078), (0, 0.092)], (q[0], q[1] - 0.012, 1.70), "jar #ffd9a8 12", None, 16)
@@ -582,7 +582,7 @@ def _side_to_wait(p, side, w, y0, y1, high, luck):
         x, r = luck.uniform(-0.4, 0.4) * l, luck.uniform(0.11, 0.17)
         p.sheet(lambda u, v: (x + r * 1.3 * np.cos(u * math.tau) * np.sin(np.pi * (0.04 + 0.92 * v)) ** 0.5 * (1 + 0.08 * np.sin(u * 19 + x * 9)), -0.22 + r * 0.8 * np.sin(u * math.tau) * np.sin(np.pi * (0.04 + 0.92 * v)) ** 0.5 * (1 + 0.08 * np.sin(u * 13)), 0.47 + r * 1.9 * v + 0.012 * np.sin(u * 11 + v * 9)), 26, 14, "cloth " + luck.choice(_GOODS))
     p.box((0, -0.10, 1.62), (l * 0.62, 0.18, 0.022), "wood #7a5533", edge=0.004)
-    _stock(p, -l * 0.30, l * 0.30, -0.17, 1.632, 0.30, 0.14, luck, "bottles")
+    _shop_stock(p, -l * 0.30, l * 0.30, -0.17, 1.632, 0.30, 0.14, luck, "bottles")
     p.box((0, -0.012, 1.34), (l * 0.9, 0.022, 0.07), "wood #6b4a2e", edge=0.004)
     for x in np.arange(-l * 0.42, l * 0.42, 0.2):
         p.tube([(x, -0.02, 1.33), (x, -0.07, 1.325), (x, -0.08, 1.36)], 0.006, "copper", 6)
@@ -684,7 +684,7 @@ def _noodles(p, wide=3.2, high=2.9, color="#ffb060", power=170, deep=2.6):
             for j in range(luck.randint(3, 8)):
                 p.round([(0.034, 0), (0.038, 0.010), (0.066, 0.034), (0.080, 0.066), (0.077, 0.066), (0.060, 0.034), (0, 0.022)], (x, 0.54, 1.27 + j * 0.019), "gloss " + luck.choice(["#c9c2b0", "#c9c2b0", "#8f2a26", "#23324a"]), None, 22)
         elif k < 0.85:
-            _stock(p, x - 0.09, x + 0.09, 0.48, 1.27, 0.30, 0.12, luck, "bottles")
+            _shop_stock(p, x - 0.09, x + 0.09, 0.48, 1.27, 0.30, 0.12, luck, "bottles")
         else:
             _lucky_cat(p, (x, 0.53, 1.27), luck)
         x += luck.uniform(0.20, 0.30)
@@ -717,13 +717,13 @@ def _noodles(p, wide=3.2, high=2.9, color="#ffb060", power=170, deep=2.6):
     for i in range(2):  # shelves on the back wall, seen under the hood
         a = 1.38 + i * 0.32
         p.box((0, deep - 0.17, a), (w - 0.1, 0.26, 0.022), "steel", edge=0.003)
-        _stock(p, -w / 2 + 0.1, w / 2 - 0.1, deep - 0.28, a + 0.012, 0.28, 0.2, luck, luck.choice(["bottles", "jars", "cans"]))
+        _shop_stock(p, -w / 2 + 0.1, w / 2 - 0.1, deep - 0.28, a + 0.012, 0.28, 0.2, luck, luck.choice(["bottles", "jars", "cans"]))
     for s in (-1, 1):  # side walls: a shelf of bottles, a fridge or crates below, paper on the wall
         _side_wall(p, s, w, 0.75, deep - 0.75)
         l = deep - 1.5
         for z in (1.50, 1.86):
             p.box((0, -0.11, z), (l, 0.20, 0.022), "wood #6b4427", edge=0.004)
-            _stock(p, -l / 2 + 0.02, l / 2 - 0.02, -0.19, z + 0.012, 0.30, 0.15, luck, "bottles")
+            _shop_stock(p, -l / 2 + 0.02, l / 2 - 0.02, -0.19, z + 0.012, 0.30, 0.15, luck, "bottles")
         p.back()
         _side_wall(p, s, w, 0.05, 0.72)
         _papers_on(p, [(-0.17, 1.92, 0.26, 0.36), (0.16, 1.80, 0.24, 0.34), (-0.15, 1.46, 0.24, 0.32), (0.17, 1.38, 0.22, 0.30)], luck, 0.6)

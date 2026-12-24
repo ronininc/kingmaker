@@ -543,7 +543,7 @@ def _painted(p, wide=4.0, high=0.8, color="#d8cfb6", lines=None, frame="wood #4a
 
 
 @_part("hanging board", "small sign", "for rent", "notice")
-def _hung(p, words="FOR RENT", wide=0.62, high=0.42, color="#8f2a26", ink="#d9d2c4", foot=0.26):
+def _hung_board(p, words="FOR RENT", wide=0.62, high=0.42, color="#8f2a26", ink="#d9d2c4", foot=0.26):
     """A small board on two chains, with a white strip below for the number to call. It hangs from z = 0."""
     p.here((0, 0, -0.10 - high / 2), (0, p.chance.gauss(0, 1.5), 0))
     p.box((0, 0, 0), (wide, 0.012, high), "sign #cfcabb", edge=0.003).box((0, -0.0075, high * foot / 2), (wide * 0.95, 0.003, high * (1 - foot) - 0.02), "sign " + color, None, 0.001)
@@ -711,7 +711,7 @@ def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH",
             p.box((x, 0.047, z - room / 2), (w * 0.94, 0.003, room * 0.97), "sign " + back, None, 0.0005)
         _letters(p, words, (x, 0.0445, z - room / 2), h, "sign " + tone, "heavy", w * 0.86)
         z -= room
-    _stock(p, x - w / 2 + 0.1, x + w / 2 - 0.1, 0.22, 0.95, 0.5, 0.4, luck, "pale")
+    _shop_stock(p, x - w / 2 + 0.1, x + w / 2 - 0.1, 0.22, 0.95, 0.5, 0.4, luck, "pale")
     p.box((x, 0.42, 0.93), (w - 0.06, 0.60, 0.03), "wood #4a3726").box((x, 0.75, 1.5), (w - 0.06, 0.02, 1.2), "cloth #3a2a26")
     p.lamp((x, 0.5, high - 0.15), 14, "#ffd9a0", w * 0.7, 0.3, (x, 0.35, 0))
 
@@ -782,7 +782,7 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
     if escape and len(windows) > 1:
         span = min(wide * 0.62, 5.0)
         add("iron stairs", luck.uniform(-0.12, 0.12) * wide, 0, foot + sill - 0.10, wide=round(span, 2), floors=floors, storey=storey, color=escape if isinstance(escape, str) else luck.choice(["#1f1e1f", "#1f1e1f", "#7a3d3e", "#4a4f4c"]), plants=luck.choice([0, 0, 3]), ladder=0.0)
-    o = _stand(p.done("Old house"), home, turn)
+    o = _on_its_feet(p.done("Old house"), home, turn)
     for q in every:
         q["of"] = o.name
     return o
