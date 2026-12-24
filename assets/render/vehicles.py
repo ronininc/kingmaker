@@ -476,7 +476,7 @@ def _scooter(p, color=None, lights=True, dust=0.6, rust=0.5, box=None):
     p.back()
 
 
-def _evenly(line, n):
+def _even_places(line, n):
     """Points along a line: n + 1 evenly by length, or at the shares of its length that n lists."""
     q = np.asarray(line, float)
     far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
@@ -487,7 +487,7 @@ def _evenly(line, n):
 def _net_of(low, top, left, right, nu, nv):
     """A net of points between four lines: low and top run the same way, left and right run from low to top. nu, nv: how many
     fields, or a list of shares from 0 to 1."""
-    a, b, c, d = _evenly(low, nu), _evenly(top, nu), _evenly(left, nv), _evenly(right, nv)
+    a, b, c, d = _even_places(low, nu), _even_places(top, nu), _even_places(left, nv), _even_places(right, nv)
     u = (np.linspace(0, 1, nu + 1) if isinstance(nu, int) else np.asarray(nu, float))[None, :, None]
     v = (np.linspace(0, 1, nv + 1) if isinstance(nv, int) else np.asarray(nv, float))[:, None, None]
     return (1 - v) * a[None] + v * b[None] + (1 - u) * c[:, None] + u * d[:, None] - ((1 - u) * (1 - v) * a[0] + u * (1 - v) * a[-1] + (1 - u) * v * b[0] + u * v * b[-1])
@@ -819,7 +819,7 @@ def _wedge(p, color="#115273", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a"
     left[0] = nose[0]
     t = [0, 0.04, 0.08, 0.12, 0.1727, 0.2094, 0.28, 0.35, 0.5, 0.65, 0.72, 0.7906, 0.8273, 0.88, 0.92, 0.96, 1.0]
     skins.append(_pressed(p, [top(_net_of(nose, [(x, seam(x) - 0.004) for x in xs], left, [(-x, y) for x, y in left], t, 8))], paint, tint=hood_tint))
-    under = np.array([(x, y, float(lid(x, y)) - 0.004) for x, y in _evenly(nose, 24)])
+    under = np.array([(x, y, float(lid(x, y)) - 0.004) for x, y in _even_places(nose, 24)])
     _strap(p, under + (0, 0.020, -0.012), (0, 0, 1), 0.034, 0.030, "black", 0.004)
     beam = [(-0.700, -2.458, 0.506), (-0.640, -2.482, 0.506), (-0.470, -2.476, 0.508), (-0.390, -2.434, 0.519), (-0.267, -2.392, 0.526), (0, -2.386, 0.524)]
     beam = np.array(_dense(beam + [(-x, y, z) for x, y, z in beam[-2::-1]], 0.02))
@@ -920,7 +920,7 @@ def _wedge(p, color="#115273", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a"
             p.box((s * (float(out(y, 0.23)) + 0.014), y, 0.215), (0.012, 0.035, 0.05), "black", (0, 0, 0), 0.003)
         # lamps: a strip in front, a corner, three slashes on the side
         lit = "glow #fff3df %g" % (9 if lights else 0.5)
-        q = np.array([(s * x, y - 0.002, 0.553) for x, y in _evenly([(0.460, -2.487), (0.58, -2.488), (0.665, -2.481), (0.704, -2.462)], 16)])
+        q = np.array([(s * x, y - 0.002, 0.553) for x, y in _even_places([(0.460, -2.487), (0.58, -2.488), (0.665, -2.481), (0.704, -2.462)], 16)])
         _strap(p, q, (0, 0, 1), 0.052, 0.018, "black").add(np.array([(s * x, y, z) for x, y, z in ((0.45, -2.42, 0.520), (0.72, -2.38, 0.520), (0.72, -2.38, 0.575), (0.45, -2.42, 0.575))]), [(0, 1, 2, 3)], "black")
         _strap(p, q[3:15] + (0, -0.009, 0.0), (0, 0, 1), 0.021, 0.010, lit, 0.003)
         _strap(p, q[1:15] + (0, -0.010, 0.018), (0, 0, 1), 0.003, 0.012, grey, 0.001)
@@ -1010,7 +1010,7 @@ def _wedge(p, color="#115273", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a"
             _show_wheel(p, (0, 0, 0), r, wide, s, *wheels, trim)
             p.back()
         # the floor's edge in front: a splitter, and a bright line under the painted corner
-        q = np.array([(s * x, y, 0.180) for x, y in _evenly([(0.0, -2.436), (0.35, -2.434), (0.52, -2.426), (0.650, -2.410), (0.695, -2.22), (0.79, -1.93)], 34)])
+        q = np.array([(s * x, y, 0.180) for x, y in _even_places([(0.0, -2.436), (0.35, -2.434), (0.52, -2.426), (0.650, -2.410), (0.695, -2.22), (0.79, -1.93)], 34)])
         t = np.gradient(q, axis=0)
         _strap(p, q, np.stack([-t[:, 1], t[:, 0], 0 * t[:, 0]], 1), 0.062, 0.028, black, 0.010)
         q = np.array([(s * 0.555, -2.408, 0.222)] + [(s * (float(out(y, 0.207)) + 0.004), y, 0.207) for y in np.linspace(-2.355, -1.955, 14)])

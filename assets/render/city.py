@@ -12,10 +12,10 @@ def _ground_size(q):
 def _outline(points):
     """An outline as places (x, y), counter-clockwise, no place twice and none that lies straight between two others."""
     q = np.array([p[:2] for p in points], float)
-    for _ in range(2):
+    for straight in (False, True, True):
         a, b = q - np.roll(q, 1, 0), np.roll(q, -1, 0) - q
         la, lb = np.hypot(*a.T), np.hypot(*b.T)
-        keep = (la > 0.05) & (np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) > 0.006 * la * lb)
+        keep = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) > 0.006 * la * lb if straight else la > 0.05
         if keep.sum() < 3:
             break
         q = q[keep]
@@ -123,6 +123,43 @@ def _cut_up(q, big, street, luck, out, lines=None, skew=4.0, least=13.0, narrow=
     return out
 
 
+def _across(q, at, way):
+    """Where a line through `at` runs inside an outline: [(from, to), ...]."""
+    n, s = np.array([-way[1], way[0]]), []
+    for p0, p1 in zip(q, np.roll(q, -1, 0)):
+        d0, d1 = (p0 - at) @ n, (p1 - at) @ n
+        if (d0 < 0) != (d1 < 0):
+            s.append((p0 + (p1 - p0) * d0 / (d0 - d1) - at) @ way)
+    s.sort()
+    return [(at + way * a, at + way * b) for a, b in zip(s[::2], s[1::2]) if b - a > 1]
+
+
+def _in_strips(q, turn, wide, long, street, luck, out, lines=None):
+    """Cuts ground into blocks of one size in rows, all turned the same way, the way planned towns are. It gives what _cut_up gives."""
+    a = math.radians(turn)
+    u, w = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+    y, top = float((q @ w).min()) + luck.uniform(-0.4, 0) * wide, float((q @ w).max())
+    while y < top:
+        y1 = y + wide * luck.uniform(0.92, 1.10)
+        strip = _clipped(q, w * y, w)
+        strip = None if strip is None or len(strip) < 3 else _clipped(strip, w * y1, -w)
+        if strip is not None and len(strip) > 2 and _ground_size(strip) > 60:
+            x, end = float((strip @ u).min()) - luck.uniform(0, 0.6) * long, float((strip @ u).max())
+            while x < end:
+                x1 = x + long * luck.uniform(0.8, 1.25)
+                cell = _clipped(strip, u * x, u)
+                cell = None if cell is None or len(cell) < 3 else _clipped(cell, u * x1, -u)
+                if cell is not None and len(cell) > 2 and _ground_size(cell) > 220:
+                    out.append(cell)
+                if lines is not None and x1 + street < end:
+                    lines += [(*k, street) for k in _across(strip, u * (x1 + street / 2) + w * (y + y1) / 2, w)]
+                x = x1 + street
+        if lines is not None and y1 + street < top:
+            lines += [(*k, street) for k in _across(q, w * (y1 + street / 2), u)]
+        y = y1 + street
+    return out
+
+
 # What a city is made of -----------------------------------------------------------------------------------------------------
 def _city_matter(kind):
     """The surfaces of a town. One of each is enough for all of it: the mark 'tint' gives every house, roof and field its colour."""
@@ -135,7 +172,7 @@ def _city_matter(kind):
     one = g.out(g.node("ObjectInfo"), "Random")
     s["Specular IOR Level"].default_value = 0.30
     if kind == "city wall":  # weather: broad stains, and streaks that run down from every edge
-        much = g.line(g.noise(at, 0.035, 3), 0.3, 0.7, 0.88, 1.08) * g.line(g.noise(at, 0.40, 4, 0.62), 0.3, 0.7, 0.88, 1.09)
+        much = g.line(g.noise(at, 0.035, 3), 0.3, 0.7, 0.84, 1.12) * g.line(g.noise(at, 0.40, 4, 0.62), 0.3, 0.7, 0.84, 1.12)
         c = g.shade(tone, much * g.line(g.noise(g.join(x * 1.4, y * 1.4, z * 0.06), 1.0, 3, 0.6), 0.36, 0.70, 1.05, 0.82))
     elif kind == "city roof":  # sheets side by side, some of them new, and the marks that puddles leave
         px, py, own = g.xyz(g.stored("place"))
@@ -156,7 +193,7 @@ def _city_matter(kind):
         g.put(s["Normal"], g.out(g.node("Bump", {"Height": g.noise(at, 2.6, 3, 0.7), "Strength": 0.5, "Distance": 0.35}), "Normal"))
     elif kind == "city leaves":  # every tree has its own green
         c = g.blend(tone, g.vector("MULTIPLY", tone, (1.55, 1.18, 0.75)), g.step(one, 0.35, 1.0) * 0.75)
-        c = g.shade(c, g.line(g.chance(g.join(one * 77, 1.0, 5.0)), 0, 1, 0.74, 1.18))
+        c = g.shade(c, g.line(g.chance(g.join(one * 77, 1.0, 5.0)), 0, 1, 0.80, 1.34))
         t = m.node_tree
         through = g.node("BsdfTranslucent", {"Color": g.vector("MULTIPLY", c, (1.35, 1.25, 0.55))})
         both = g.node("MixShader", {"Fac": 0.32})
@@ -176,15 +213,17 @@ def _city_matter(kind):
         fu, fv = g.math("FRACT", u), g.math("FRACT", v)
         cell = g.join(g.math("FLOOR", u), g.math("FLOOR", v), own * 517)
         luck, more = g.xyz(g.out(g.node("TexWhiteNoise", {"Vector": cell}, noise_dimensions="3D"), "Color"))[:2]
-        c = g.shade(tone, g.line(luck, 0, 1, 0.50, 1.45))
-        blind = g.math("GREATER_THAN", fv, 1 - g.step(more, 0.52, 1.0) * 0.85)
+        sheer = g.math("GREATER_THAN", own, 5.0)  # walls all of glass: calmer panes, and large dim shapes as if the houses across stood in them
+        shapes = g.noise(g.join(u * 0.13 + own * 7, v * 0.075, own * 3), 1.0, 4, 0.62)
+        c = g.shade(tone, g.between(g.line(luck, 0, 1, 0.50, 1.45), g.line(luck, 0, 1, 0.84, 1.16) * g.line(shapes, 0.32, 0.68, 0.45, 1.65), sheer))
+        blind = g.math("GREATER_THAN", fv, 1 - g.step(more, 0.52, 1.0) * 0.85) * (1 - sheer * 0.8)
         c = g.blend(c, g.vector("ADD", g.shade(tone, 0.55), (0.20, 0.19, 0.17)), blind * 0.75)
         bar = g.math("MAXIMUM", g.step(g.math("ABSOLUTE", fu - 0.5), 0.035, 0.015), g.step(g.math("ABSOLUTE", fv - 0.55), 0.03, 0.012) * 0.6)
         c = g.blend(c, g.vector("ADD", g.shade(tone, 0.8), (0.07, 0.07, 0.07)), bar * 0.6)
         shop = g.math("LESS_THAN", v, 0.0)  # the ground floor: some of it lit, all of it darker
         c = g.blend(c, g.blend(g.shade(tone, 0.45), (0.42, 0.31, 0.19, 1), g.step(luck, 0.62, 0.9) * 0.8), shop)
         lean = g.vector("SUBTRACT", g.out(g.node("TexWhiteNoise", {"Vector": g.vector("ADD", cell, (3.0, 5.0, 7.0))}, noise_dimensions="3D"), "Color"), (0.5, 0.5, 0.5))
-        g.put(s["Normal"], g.vector("NORMALIZE", g.vector("ADD", g.out(g.node("NewGeometry"), "Normal"), g.shade(lean, 0.030))))
+        g.put(s["Normal"], g.vector("NORMALIZE", g.vector("ADD", g.out(g.node("NewGeometry"), "Normal"), g.shade(lean, g.between(0.030, 0.010, sheer)))))
         g.put(s["Roughness"], g.between(0.07, 0.5, blind * 0.5))
         s["Specular IOR Level"].default_value = 0.85
     else:
@@ -268,13 +307,42 @@ class _Dyed(_Parts):
 _FRONTS = {  # how wide a bay is, how high a floor; upright parts: how wide, how far out; level parts: how high, how far out; the ground floor
     "grid": (3.0, 3.7, 0.85, 0.42, 1.25, 0.34, 5.5), "fine": (1.75, 3.6, 0.66, 0.50, 1.20, 0.34, 6.5), "bands": (7.0, 3.8, 0.35, 0.03, 1.95, 0.32, 6.0), "ribs": (1.7, 3.8, 0.55, 0.66, 1.05, 0.08, 8.0),
     "glass": (1.6, 3.9, 0.10, 0.12, 0.50, 0.07, 6.0), "frame": (4.6, 3.9, 0.30, 0.30, 0.40, 0.22, 6.0), "brick": (2.9, 3.5, 1.50, 0.26, 1.70, 0.22, 4.4), "stone": (3.1, 3.9, 1.30, 0.36, 1.50, 0.26, 5.5),
-    "row": (2.1, 3.1, 1.12, 0.16, 1.50, 0.14, 3.4), "flats": (3.4, 3.0, 1.20, 0.26, 1.30, 0.30, 4.0), "works": (5.4, 4.7, 1.15, 0.34, 1.60, 0.26, 5.2), "blank": (0, 4.0, 0, 0, 0, 0, 0),
+    "lines": (4.8, 3.8, 0.75, 0.80, 0.34, 0.06, 7.0), "row": (2.1, 3.1, 1.12, 0.16, 1.50, 0.14, 3.4), "flats": (3.4, 3.0, 1.20, 0.26, 1.30, 0.30, 4.0), "works": (5.4, 4.7, 1.15, 0.34, 1.60, 0.26, 5.2), "blank": (0, 4.0, 0, 0, 0, 0, 0),
 }
-_BRICKS = ("#8a4b3c", "#7d4a40", "#95574a", "#6e3f38", "#9c6350", "#805c4b", "#8d5548", "#74504a")
-_STONES = ("#b5a78f", "#a3978a", "#c2b7a2", "#958c80", "#bdb5a8", "#a99c86", "#8f8a86", "#b3a9a4")
-_GREYS = ("#9a9da0", "#878b90", "#aeb0b0", "#74787e", "#bfc1c0", "#8f9296")
+_BRICKS = ("#86554a", "#7a514a", "#8f6157", "#6d4a46", "#956c5e", "#7f6357", "#89605a", "#755a56")
+_STONES = ("#b1a48f", "#a3978a", "#bcb2a0", "#958c80", "#b3aca2", "#a0957f", "#8f8a86", "#aba19c", "#857d76", "#79726c")
+_GREYS = ("#9a9da0", "#878b90", "#aeb0b0", "#74787e", "#bfc1c0", "#8f9296", "#676b72")
 _PANES = ("#2f3d49", "#364653", "#2b3a40", "#3a4650", "#33454a", "#40505c")
 _ROOFS = ("#666a70", "#777b80", "#868a8e", "#585c62", "#94979a", "#9d9a94", "#70747a", "#4e5258", "#a8aaab", "#7b7a78")
+_ROOFS_LIGHT, _ROOFS_DARK, _ROOFS_WARM = ("#f4f4f1", "#dcdddb", "#fbfbf9", "#cfd2d2", "#f8f7f2", "#e4e1d8"), ("#3c4046", "#474b51", "#51555b", "#44474b", "#5a5d62"), ("#a48d74", "#8d7a68", "#94614f", "#b09c80", "#7d6a5c")
+
+
+def _roof_tone(luck, light=0.26, dark=0.30, warm=0.08):
+    """The colour of a flat roof. From above it tells one house from the next: white, tarred, gravel, warm stone, now and then copper."""
+    r = luck.random()
+    if r > 0.965:
+        return _varied(luck, luck.choice(("#7fa99a", "#8fb5a6", "#6d8ba6", "#a4675a", "#6f8f86")), 0.12)
+    return _varied(luck, luck.choice(_ROOFS_LIGHT if r < light else _ROOFS_DARK if r < light + dark else _ROOFS_WARM if r < light + dark + warm else _ROOFS), 0.10)
+
+
+def _coping(color):
+    """The stone on top of a wall of this colour: greyer than the wall, and never as dark."""
+    c = np.array(rgb(color)[:3] if isinstance(color, str) else color[:3])
+    return tuple(c * 0.25 + (float(c @ (0.21, 0.72, 0.07)) * 0.62 + 0.22) * np.array((1.0, 0.97, 0.92)) * 0.75)
+
+
+def _notched(q, luck):
+    """An outline of four corners with a bite out of one side, for a yard, or with one corner gone: old blocks need light inside."""
+    if len(q) != 4:
+        return q
+    q = np.roll(q, -luck.randrange(4), 0)
+    a, b, c, d = q
+    at = lambda u, v: a + (b - a) * u + (d - a) * v + (a - b + c - d) * u * v
+    if luck.random() < 0.62:
+        w, h, m = luck.uniform(0.12, 0.22), luck.uniform(0.35, 0.62), luck.uniform(0.40, 0.60)
+        return _outline([a, at(m - w, 0), at(m - w, h), at(m + w, h), at(m + w, 0), b, c, d])
+    u, v = luck.uniform(0.38, 0.62), luck.uniform(0.38, 0.62)
+    return _outline([at(u, 0), b, c, d, at(0, v), at(u, v)])
 
 
 class _Town:
@@ -287,6 +355,7 @@ class _Town:
 
     def flat(self, q, z, color, look="city ground", own=None, axis=None):
         """A level field over an outline: a roof, a square, a lawn."""
+        q = np.asarray(q, float)
         u, w, _, _, mid = _lying(q) if axis is None else (axis, np.array([-axis[1], axis[0]]), 0, 0, q.mean(0))
         self.flats.append((look, q, z, _tone(color), np.column_stack([(q - mid) @ u, (q - mid) @ w, np.full(len(q), self.luck.random() if own is None else own)])))
         return self
@@ -302,9 +371,10 @@ class _Town:
         self.spots.setdefault(what, []).append((x, y, z, turn, size))
         return self
 
-    def ring(self, q, z0, z1, face, wall, trim, glass, own, par=0.0, blind=(), first=None):
-        """Walls along an outline. blind: the numbers of those without windows."""
+    def ring(self, q, z0, z1, face, wall, trim, glass, own, par=0.0, blind=(), first=None, fit=(1.0, 1.0)):
+        """Walls along an outline. blind: the numbers of those without windows. fit: how much wider and higher than usual the windows are."""
         bay, storey, pw, po, bh, bo, ground = _FRONTS[face]
+        bay, pw, storey, bh, own = bay * fit[0], pw * fit[0], storey * fit[1], bh * fit[1], own + 10 * (face in ("glass", "frame", "lines"))
         e = np.roll(q, -1, 0) - q
         long = np.hypot(*e.T)
         way = np.arctan2(e[:, 1], e[:, 0])
@@ -327,22 +397,27 @@ class _Town:
     def house(self, q, high, face="brick", wall="#8a4b3c", glass="#36434e", roof="#70747a", trim=None, z=0.0, par=0.9, steps=(), blind=(), first=None, things=1.0, extra=True):
         """A house over an outline. steps: [(share of the height, metres), ...] where it draws in. things: how much stands on its roof."""
         q, luck, own = _outline(q), self.luck, self.luck.random()
-        trim, levels = trim or wall, [(0.0, q)]
+        trim, levels, fit = trim or wall, [(0.0, q)], (luck.uniform(0.86, 1.28), luck.uniform(0.94, 1.10)) if extra else (1.0, 1.0)
+        belts = extra and face in ("brick", "stone", "grid") and luck.random() < 0.6
         for share, d in steps:
             r = _inwards(levels[-1][1], d)
             if r is not None:
                 levels.append((share, r))
         for k, (share, r) in enumerate(levels):
             z0, z1 = z + high * share, z + high * (levels[k + 1][0] if k + 1 < len(levels) else 1.0)
-            n = self.ring(r, z0, z1, face, wall, trim, glass, own, par, blind if k == 0 else (), first)
+            n = self.ring(r, z0, z1, face, wall, trim, glass, own, par, blind if k == 0 else (), first, fit)
             out = max(_FRONTS[face][3], _FRONTS[face][5]) if face != "blank" else 0.0
             self.flat(r, z1 - 0.02, roof, "city roof", own)
-            self.rim(r, z1 - 0.05, par + 0.05, 0.38, trim, 0.0)
+            self.rim(r, z1 - 0.05, par + 0.05, 0.38, _coping(trim), _FRONTS[face][5])
             if extra and face in ("brick", "stone", "row") and k == len(levels) - 1:  # a moulding under the edge of the roof
                 for i in range(len(r)):
                     if i not in blind:
                         l = math.dist(r[i], r[(i + 1) % len(r)])
                         self.bar(n + i, -0.4, l + 0.4, z1 + par - 0.95, z1 + par - 0.25, 0.0, out + 0.30, trim, 7)
+            for i in range(len(r)) if belts else ():  # bands of stone over the ground floor and under the top one
+                floors, first_, storey = self.walls[n + i][9:12]
+                for f in {0, floors - 1} if floors > 3 and i not in blind else ():
+                    self.bar(n + i, -0.2, math.dist(r[i], r[(i + 1) % len(r)]) + 0.2, z0 + first_ + f * storey - 0.5, z0 + first_ + f * storey + 0.2, 0.0, out + 0.16, trim, 7)
             if extra and face == "flats":
                 for i in range(len(r)):
                     w = self.walls[n + i]
@@ -374,19 +449,32 @@ class _Town:
                 return False
             taken.append((x, y, a, b))
             return True
-        for _ in range(int(min(5, room / 260) * luck.uniform(0.4, 1.4))):  # sheets of another age
-            a, b = luck.uniform(0.10, 0.30) * long, luck.uniform(0.15, 0.40) * wide
+        for _ in range(int(min(7, 0.6 + room / 200) * luck.uniform(0.5, 1.5))):  # sheets of another age
+            a, b = luck.uniform(0.08, 0.30) * long, luck.uniform(0.12, 0.42) * wide
             x, y = luck.uniform(-0.4, 0.4) * long, luck.uniform(-0.35, 0.35) * wide
             c = np.array([at(x + i * a, y + j * b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
             if _holds(inner, c).all():
-                self.flat(c, z + 0.01 + 0.004 * _, _varied(luck, luck.choice(_ROOFS), 0.12), "city roof", luck.random(), u)
-        if room > 700 and luck.random() < 0.78 * much:  # a big room for machines, with its own roof
-            a, b, h = long * luck.uniform(0.12, 0.23), wide * luck.uniform(0.14, 0.25), luck.uniform(3.0, 5.2)
-            x, y = luck.uniform(-0.14, 0.14) * long, luck.uniform(-0.10, 0.10) * wide
+                self.flat(c, z + 0.01 + 0.004 * _, _roof_tone(luck), "city roof", luck.random(), u)
+        if room > 420 and face in ("brick", "stone", "works", "row"):  # wells that bring light down into deep houses
+            for _ in range(1 + (room > 1100)):
+                x, y, a, b = luck.uniform(-0.3, 0.3) * long, luck.uniform(-0.2, 0.2) * wide, luck.uniform(1.6, 4.5), luck.uniform(1.4, 2.6)
+                if luck.random() < 0.5 * much and free(x, y, a + 0.4, b + 0.4):
+                    c = np.array([at(x + i * a, y + j * b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                    self.flat(c, z + 0.05, "#1b1d21", "city roof", 0.5, u)
+                    self.rim(c, z, 0.7, 0.3, "#8d8a85")
+        if room > 260 and luck.random() < 0.05 * much:  # a garden on the roof
+            x, y, a, b = luck.uniform(-0.2, 0.2) * long, luck.uniform(-0.15, 0.15) * wide, 0.2 * long, 0.22 * wide
+            if free(x, y, a, b):
+                self.flat([at(x + i * a, y + j * b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], z + 0.12, luck.choice(("#6f8f3f", "#7c9446", "#5f7f3a")), "city grass", 0.5, u)
+        for size in ((0.12, 0.23, 0.14, 0.25), (0.06, 0.12, 0.10, 0.18), (0.05, 0.09, 0.08, 0.16)):  # rooms for machines, with their own roofs
+            if room < (600, 420, 900)[(size[0] < 0.1) + (size[0] < 0.055)] or luck.random() > 0.78 * much:
+                continue
+            a, b, h = long * luck.uniform(*size[:2]), wide * luck.uniform(*size[2:]), luck.uniform(2.6, 5.2)
+            x, y = luck.uniform(-0.30, 0.30) * long, luck.uniform(-0.24, 0.24) * wide
             if free(x, y, a, b):
                 c, tone = np.array([at(x + i * a, y + j * b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), _varied(luck, luck.choice(_GREYS + _STONES[:3]), 0.1)
                 self.ring(c, z, z + h, "blank", tone, tone, "#333333", own)
-                self.flat(c, z + h, _varied(luck, luck.choice(_ROOFS), 0.1), "city roof", luck.random(), u)
+                self.flat(c, z + h, _roof_tone(luck), "city roof", luck.random(), u)
                 self.rim(c, z + h - 0.02, 0.4, 0.25, tone)
                 for i in range(max(1, int(a / 1.8))):
                     for j in range(max(1, int(b / 2.4))):
@@ -425,6 +513,15 @@ class _Town:
         self.more.add(v, [(1, 2, 5), (3, 0, 4)], wall)
         return self
 
+    def slope(self, q, z, inward, rise, color):
+        """A sloping storey of slate on top of the walls. It gives the outline of the flat part above, or None where there is no room."""
+        top, k = _inwards(q, inward), len(q)
+        if top is None or len(top) != k:
+            return None
+        i, j = np.arange(k), (np.arange(k) + 1) % k
+        self.more.add(np.concatenate([np.column_stack([q, np.full(k, z)]), np.column_stack([top, np.full(k, z + rise)])]), np.stack([i, j, j + k, i + k], 1), color)
+        return top
+
     def _boxes(self, d, out, a, k, u0, u1, z0, z1, o0, o1, sides, tint):
         n = len(k)
         v = np.empty((n, 8, 3))
@@ -455,7 +552,7 @@ class _Town:
             j = np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n)
             z, top = z0[k] + first[k] + j * storey[k], j == floors[k]
             lo, hi = np.where(top, z1[k] - 0.5 * bh[k], np.maximum(z - 0.42 * bh[k], z0[k])), np.where(top, z1[k] + par[k], z + 0.58 * bh[k])
-            stone.add(*self._swap(self._boxes(d, out, a, k, -ea[k] * bo[k], long[k] + eb[k] * bo[k], lo, hi, 0 * lo, bo[k], np.full(len(k), 7), wall[k] + rng.normal(0, 0.012, (len(k), 1)) * (1 + wall[k]))))
+            stone.add(*self._swap(self._boxes(d, out, a, k, -ea[k] * bo[k], long[k] + eb[k] * bo[k], lo, hi, 0 * lo, bo[k], np.where(top, 5, 7), wall[k] + rng.normal(0, 0.012, (len(k), 1)) * (1 + wall[k]))))
             n = bays[i].astype(int) + 1  # the upright parts
             k = np.repeat(i, n)
             j = np.arange(len(k)) - np.repeat(np.cumsum(n) - n, n)
@@ -658,7 +755,7 @@ def _small_tree(i, name):
     _of_city("city leaves", "city wall")
     bush = name.startswith("bush")
     wide, high, many = (3.0, 2.0, 420) if bush else ((11.0, 12.0, 1500), (9.0, 11.0, 1200), (13.0, 13.5, 1900), (7.5, 9.0, 900), (10.0, 13.5, 1400), (6.0, 7.5, 700))[i]
-    green = np.array(rgb(("#4f7030", "#46682f", "#547434", "#5d7a34", "#3f602e", "#648038", "#4a6a30", "#5b7a35")[i])[:3])
+    green = np.array(rgb(("#5c8234", "#527a33", "#628838", "#6e9039", "#4a7032", "#77963d", "#567c34", "#6a8d3a")[i])[:3])
     n = 6 if bush else rng.integers(9, 15)
     a, r = np.arange(n) * 2.4 + rng.normal(0, 0.3, n), wide * 0.31 * np.sqrt((np.arange(n) + 0.4) / n)
     c = np.stack([r * np.cos(a), r * np.sin(a), high * (0.66 if not bush else 0.5) + high * 0.17 * (1 - (r / (wide * 0.31)) ** 2) + rng.normal(0, high * 0.03, n)], 1)
