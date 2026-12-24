@@ -1,6 +1,6 @@
 # Use the Brain Library with any agent
 
-Any agent that accepts an OpenAI-compatible model address or an MCP server can use the library. Kingmaker does not
+From a terminal, with no agent at all, see [the last way](#3-from-a-terminal). Any agent that accepts an OpenAI-compatible model address or an MCP server can use the library. Kingmaker does not
 need to be running.
 
 ## 1. As the model address
@@ -41,6 +41,24 @@ kingmaker library mcp
 ```
 
 It offers `library_search`, `library_list` and `library_read`. All three only read.
+
+## 3. From a terminal
+
+```bash
+kingmaker library search "writing a method file"
+```
+
+```bash
+kingmaker library ask "What goes in a method file?"
+```
+
+```bash
+kingmaker library chat
+```
+
+`search` and `read <id>` need no model. `ask` and `chat` use the model server already running; `--model NAME` picks the
+model. Text piped into `ask` is added to the question. Answers go to stdout and the sources to stderr, so an answer can be
+saved or piped. `--json` prints one JSON object, and `--plain` leaves the library out.
 
 ## Hermes
 
