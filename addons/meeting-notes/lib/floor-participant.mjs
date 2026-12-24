@@ -278,7 +278,8 @@ export function buildNotes(utterances, { name = DEFAULT_NAME, participants = [],
  * (as a chat line — the AI can chat; it never dials audio). In 'listen' (the default) it is silent.
  */
 export class MeetingParticipant {
-  constructor({ mcp, name = DEFAULT_NAME, wsBase, openTransport = webSocketTransport, now = AT, log = noop, transcriber = null, reply = null, speaker = null, audio = true, audioBridgeFactory = null, vocab = '', vocabProvider = null } = {}) {
+  constructor({ mcp, name = DEFAULT_NAME, wsBase, openTransport = webSocketTransport, now = AT, log = noop, transcriber = null, reply = null, speaker = null, audio = true, audioBridgeFactory = null, vocab = '', vocabProvider = null, onHeard = noop, retryMs = [1000, 2000, 5000, 15_000, 60_000], pingMs = 30_000 } = {}) {
+    this.onHeard = onHeard; this.retryMs = retryMs; this.pingMs = pingMs; this.pinger = null; this.returning = false;
     if (!mcp) throw new Error('MeetingParticipant needs a crmMcpClient.');
     if (!wsBase) throw new Error('MeetingParticipant needs the floor WebSocket base URL.');
     this.mcp = mcp; this.name = name || DEFAULT_NAME; this.wsBase = wsBase;
@@ -312,8 +313,13 @@ export class MeetingParticipant {
   async start() {
     const tk = await this.#ticket();
     if (!tk) { this.log('floor_disabled', {}); return false; }
-    this.home = await this.#open(tk.ticket);
-    if (!this.home || this.home.status !== 101) { this.log('home_refused', { status: this.home?.status }); return false; }
+    const home = await this.#open(tk.ticket);
+    if (!home || home.status !== 101 || !home.init || home.closed) { this.log('home_refused', { status: home?.status }); home?.close(); return false; }
+    if (this.stopped) { home.close(); return false; }
+    this.home = home;
+    // A quiet socket is dropped by the networks in between, so say something now and then. The hub answers a ping by itself.
+    clearInterval(this.pinger); this.pinger = setInterval(() => { for (const c of [this.home, ...[...this.meetings.values()].map((m) => m?.conn)]) if (c && !c.closed) c.send({ t: 'ping' }); }, this.pingMs); this.pinger.unref?.();
+    home.on('_close', () => { if (this.home === home && !this.stopped) void this.#comeBack(); });
     this.roster = new Roster(this.home.init);
     for (const t of ['joined', 'left', 'moved', 'media']) this.home.on(t, (m) => { this.roster.onEvent(m); this.#evaluate(); });
     // "Call Mia": a single person can call her and get the same notes as a meeting. The hub forwards these to the AI member.
@@ -322,6 +328,30 @@ export class MeetingParticipant {
     this.#evaluate();
     this.log('floor_watching', { name: this.name, voice: this.settings.voice, min_people: this.settings.min_people });
     return true;
+  }
+
+  /** The floor connection dropped: keep trying, with longer waits, until it is back or the participant is told to leave. */
+  async #comeBack() {
+    if (this.returning) return; this.returning = true; this.log('floor_lost', {});
+    try {
+      for (let n = 0; !this.stopped; n += 1) {
+        await new Promise((ok) => { setTimeout(ok, this.retryMs[Math.min(n, this.retryMs.length - 1)]); });
+        if (this.stopped) return;
+        try { if (await this.start()) { this.log('floor_back', { tries: n + 1 }); return; } } catch (e) { this.log('floor_retry', { error: String(e?.message || e) }); }
+      }
+    } finally { this.returning = false; if (!this.stopped && this.home?.closed) void this.#comeBack(); }
+  }
+
+  /** Whether the participant is connected to the floor right now, and the rooms it is in. */
+  status() { return { connected: !!this.home && !this.home.closed && !this.stopped, rooms: [...this.meetings].filter(([, m]) => m).map(([room]) => room) }; }
+
+  /** Say one line in a room the participant is in. Only when the owner's setting lets it speak ("full"). → said or not */
+  async say(room, text) {
+    const m = this.meetings.get(room), line = clean(text, 1000);
+    if (!m || !line || m.conn.closed || this.settings.voice !== 'full') return false;
+    if (m.bridge?.talk) { try { if (await m.bridge.speak(line)) return true; } catch { /* below */ } }
+    if (m.conn.closed) return false;
+    m.conn.send({ t: 'chat', text: line }); return true; // no voice reached anyone: it goes in the chat, not nowhere
   }
 
   async #open(ticket) {
@@ -370,12 +400,16 @@ export class MeetingParticipant {
     if (!tk) { this.meetings.delete(room); return; }
     const conn = await this.#open(tk.ticket);
     if (!conn || conn.status !== 101) { this.meetings.delete(room); return; }
+    if (this.stopped) { conn.close(); this.meetings.delete(room); return; }
     const spot = this.spots[room] || FALLBACK_SPOTS[room] || this.spots.hall || FALLBACK_SPOTS.hall;
     conn.send({ t: 'move', x: spot.x, y: spot.y, dir: 'down', room });
     conn.send({ t: 'media', mic: false, cam: false, share: false }); // present and visibly not dialing anyone
     const people = this.roster.peopleInRoom(room);
     const m = { room, conn, startedAt: this.now(), utterances: [], participants: new Map(people.map((p) => [p.name, { name: p.name, guest: p.guest }])), bridge: null, pending: [], crmVocab: [] };
     this.meetings.set(room, m);
+    // Dropped mid-meeting: file what was heard so far, then #evaluate() puts it straight back in the room if people are still there.
+    conn.on('_close', () => { if (this.meetings.get(room) !== m || this.stopped) return; const called = this.calledRooms.has(room); this.log('room_lost', { room });
+      void this.wrapUp(room, 'dropped').then(() => { if (this.home?.closed || this.stopped) return; if (called && this.roster.peopleInRoom(room).length) { this.calledRooms.add(room); void this.joinRoom(room); } else this.#evaluate(); }); });
     conn.on('chat', (msg) => { if (msg.room === room && msg.name !== this.name) this.#heard(room, { speaker: msg.name, guest: !!this.#guestByName(room, msg.name), text: msg.text }); });
     this.log('joined_room', { room, people: people.length });
     if (this.vocabProvider) { try { m.crmVocab = (await this.vocabProvider(room)) || []; } catch { m.crmVocab = []; } } // the CRM's own names, once per meeting
@@ -421,6 +455,7 @@ export class MeetingParticipant {
     if (!m || !clean_) return;
     m.utterances.push({ at: this.now(), speaker: clean(speaker, 80) || 'Someone', guest: !!guest, text: clean_ });
     if (!m.participants.has(speaker) && speaker !== this.name) m.participants.set(speaker, { name: speaker, guest: !!guest });
+    try { this.onHeard({ room, speaker: clean(speaker, 80) || 'Someone', guest: !!guest, text: clean_, to_you: isAddressedTo(clean_, this.name) }); } catch { /* the listener's own trouble */ }
     if (isWrapCommand(clean_, this.name)) { void this.wrapUp(room, 'asked'); return; }
     if (this.settings.voice === 'full' && isAddressedTo(clean_, this.name)) void this.#answer(m, clean_);
   }
@@ -429,10 +464,8 @@ export class MeetingParticipant {
     if (!this.reply) return;
     let line; try { line = await this.reply(text, { room: m.room }); } catch { line = null; }
     line = clean(line, 1000);
-    if (!line) return;
     // In full voice with a live call mesh, Mia SPEAKS the reply (TTS → outbound audio). Otherwise she answers as chat.
-    if (m.bridge?.talk) { await m.bridge.speak(line).catch(() => {}); return; }
-    if (!m.conn.closed) m.conn.send({ t: 'chat', text: line });
+    if (line) await this.say(m.room, line);
   }
 
   /** On-Mac STT path: hand it audio for one speaker and it transcribes (lib/voice.mjs) and records the line. The audio
@@ -471,7 +504,7 @@ export class MeetingParticipant {
   }
 
   async stop() {
-    this.stopped = true;
+    this.stopped = true; clearInterval(this.pinger);
     for (const room of [...this.meetings.keys()]) await this.wrapUp(room, 'shutdown');
     this.home?.close();
   }
@@ -487,7 +520,7 @@ export async function register(host) {
   host.log?.('meeting_notes_ready', { version: host?.version, api: host?.apiVersion });
   const svc = host?.services || {};
   let active = null;
-  const start = async () => {
+  const start = async (extra = {}) => {
     if (active) return `${active.name} is already on the floor`;
     const cfg = resolveParticipantConfig({ env: process.env });
     if (!cfg.mcpUrl || !cfg.token) return 'No CRM configured — set RONIN_CRM_MCP_URL and RONIN_CRM_MCP_TOKEN.';
@@ -500,13 +533,27 @@ export async function register(host) {
       wsBase: `${crmOrigin(cfg.mcpUrl)}/api/office/ws`,
       transcriber: svc.transcriber || null, speaker, reply: svc.turn || null,
       vocab: svc.vocab || '', vocabProvider: svc.vocabProvider || null,
-      log: (e, d) => host.log?.(e, d),
+      log: (e, d) => host.log?.(e, d), ...extra,
     });
     if (!(await p.start())) return 'could not get onto the floor (switched off, bad token, or the CRM is unreachable)';
     active = p; return `${cfg.name} is on the floor`;
   };
   const stop = async () => { if (active) { await active.stop(); active = null; } return 'left the floor'; };
-  host.command?.('floor', async (argv = []) => (String(argv[0] || '') === 'stop' ? stop() : start()));
+/**
+   * `floor join` goes in and stays until it is told to leave: { ok, message, stop } (a refusal is its reason). With `hear` (--json) the meeting is
+   * handed to another agent: hear({room, speaker, text, to_you}) gets each line, and say(room, text) speaks as the participant.
+   */
+  const join = async ({ hear = null } = {}) => {
+    const message = await start(hear ? { onHeard: hear, reply: null } : {}).catch((e) => `could not get onto the floor: ${e?.message || e}`);
+    if (!active) return message;
+    return { ok: true, message, stop, say: (room, text) => (active ? active.say(room, text) : false), status: () => active?.status() ?? { connected: false, rooms: [] } };
+  };
+  host.command?.('floor', async (argv = [], io = {}) => {
+    const verb = String(argv[0] || 'join');
+    if (verb === 'stop' || verb === 'leave') return stop();
+    if (verb !== 'join') return 'usage: kingmaker meeting join [--name NAME] [--json]';
+    return join(io);
+  });
   return { start, stop };
 }
 
