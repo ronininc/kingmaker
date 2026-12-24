@@ -6,7 +6,7 @@
 //
 //   node scripts/release-parts.mjs [--app <Kingmaker.app>] [--out <dir>] [--tag v0.2.0]
 //                                  [--part-size <bytes>] [--level 1-9] [--dry-run] [--offline] [--pins <file>]
-//                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] --launcher <ronin-launcher-pin.json>
+//                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] [--launcher <pin.json>]
 //                                  [--platforms <platforms.json>] [--tree-repo <owner/name>] [--tree-commit <sha>]
 //
 //   --platforms  pins for the NON-mac platforms (lib/release-platforms.mjs): { "linux": {...}, "windows": {...} },
@@ -44,7 +44,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Ronin's signing check needs its private tooling; without it (the public repo) every app counts as unverified.
 const { verifyKingmakerSignature } = await import('./kingmaker-mac-signing.mjs').catch(() => ({ verifyKingmakerSignature: () => ({ ok: false, adhoc: false }) }));
-import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts } from '../lib/release-manifest.mjs';
+import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts, PUBLIC_REPO } from '../lib/release-manifest.mjs';
 import { verifyStagedRelease } from './release-gate.mjs';
 import { signManifestBytes, verifyManifestBytes, pubkeyFingerprint } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
@@ -340,11 +340,13 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   const searxng = searxngPlan(app);
   print(`· knowledge library: ${knowledge ? `${knowledge.corpora.length} confirmed corpora, ${(knowledge.totalMB / 1024).toFixed(1)} GB` : 'no bootstrap script in this app'}`);
 
-  // THE RONIN LAUNCHER (required): its pin, and its zip checked against it and carried in the same release.
+  // THE RONIN LAUNCHER is private and by appointment. Kingmaker stands alone, so a release carries none. A pin is taken
+  // only for a release that goes to a private repository; its zip is then checked and carried as before.
   const pinFile = arg(argv, '--launcher');
-  if (!pinFile) { print('✗ --launcher <ronin-launcher-pin.json> is required: the Ronin Launcher installs with Kingmaker.'); return 1; }
-  let launcher;
-  try {
+  if (pinFile && PUBLIC_REPO.test(arg(argv, '--repo', DEFAULT_REPO))) { print('✗ The Ronin Launcher is private and must not go into a public release. Leave --launcher out, or name a private --repo.'); return 1; }
+  let launcher = null;
+  if (!pinFile) print('· no Ronin Launcher in this release: Kingmaker installs by itself');
+  else try {
     launcher = JSON.parse(readFileSync(pinFile, 'utf8'));
     const zip = join(dirname(resolve(pinFile)), String(launcher.archive));
     const bytes = readFileSync(zip), got = createHash('sha256').update(bytes).digest('hex');
@@ -354,7 +356,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   } catch (error) { print(`✗ The Ronin Launcher pin doesn't check out: ${error.message}`); return 1; }
   // The issued-build list rides in the signed manifest once it lists this release's launcher. Until that entry is
   // added (scripts/launcher-ledger.mjs add), the release is built exactly as before and says what is missing.
-  {
+  if (launcher) {
     const ledger = readLedger();
     const bad = ledgerProblems(ledger);
     if (bad.length) { print(`✗ lib/launcher-issued.json is not sound: ${bad.join('; ')}`); return 1; }
@@ -416,11 +418,11 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   const issuance = {
     tree: { repo: treeRepo, commit: treeCommit, version: facts.version },
     installer: { repo: treeRepo, commit: treeCommit, version: facts.version },
-    launcher: { repo: launcher.sourceRepo ?? launcher.source?.repo ?? null, commit: launcher.sourceCommit ?? launcher.source?.commit ?? null, version: launcher.version },
+    launcher: launcher && { repo: launcher.sourceRepo ?? launcher.source?.repo ?? null, commit: launcher.sourceCommit ?? launcher.source?.commit ?? null, version: launcher.version },
   };
   const issProblems = issuanceProblems({ version: facts.version, issuance });
   if (issProblems.length) { for (const p of issProblems) print(`✗ Not issuable: ${p}`); print('✗ Record the build provenance (tree --tree-commit; launcher pin sourceRepo/sourceCommit from a launcher built from this tree) and rebuild. Nothing was written.'); return 1; }
-  print(`· issuance: tree ${treeRepo}@${String(treeCommit).slice(0, 12)}; installer matches the release tree; launcher has its own pinned provenance`);
+  print(`· issuance: tree ${treeRepo}@${String(treeCommit).slice(0, 12)}; installer matches the release tree${launcher ? '; launcher has its own pinned provenance' : ''}`);
 
   // Pin the install/update engine's sha256 in the (signed) manifest, so the installed app can authenticate the engine
   // it downloads before running it. This is the SAME engine.sh publish-update.sh ships; it verifies the match.
@@ -465,7 +467,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     print('! NOT signed: set KINGMAKER_RELEASE_SIGNING_KEY (or pass --sign-key) to the OFFLINE private key so the installer can verify this release. The installer refuses unsigned releases; sign before distributing.');
   }
 
-  writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, { name: launcher.archive, sha256: launcher.sha256 }, { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
+  writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, ...(launcher ? [{ name: launcher.archive, sha256: launcher.sha256 }] : []), { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
   const check = await verifyParts(manifest, outDir);
   if (!check.ok) { print(`✗ The parts just written do not verify: ${check.problems.join('; ')}`); return 1; }
   print(`✓ ${split.parts.length} part(s) + ${MANIFEST_FILE} + SHA256SUMS in ${outDir}, re-read and verified.`);
@@ -478,7 +480,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its installer and launcher match their pinned provenance (issuance)');
   print('Not published. To publish (the operator\'s call):');
   const sigAsset = keyPath ? ` ${JSON.stringify(join(outDir, sigName))}` : '';
-  print(`  gh release create ${tag} --repo ${manifest.repo} --draft --title "Kingmaker ${facts.version}" ${split.parts.map((p) => JSON.stringify(join(outDir, p.name))).join(' ')} ${JSON.stringify(join(outDir, launcher.archive))} ${JSON.stringify(join(outDir, MANIFEST_FILE))}${sigAsset} ${JSON.stringify(join(outDir, 'SHA256SUMS'))} "<Kingmaker Installer DMG>"`);
+  print(`  gh release create ${tag} --repo ${manifest.repo} --draft --title "Kingmaker ${facts.version}" ${split.parts.map((p) => JSON.stringify(join(outDir, p.name))).join(' ')} ${launcher ? `${JSON.stringify(join(outDir, launcher.archive))} ` : ''}${JSON.stringify(join(outDir, MANIFEST_FILE))}${sigAsset} ${JSON.stringify(join(outDir, 'SHA256SUMS'))} "<Kingmaker Installer DMG>"`);
   print(`Then build the installer around this manifest: scripts/build-installer.sh --manifest ${join(outDir, MANIFEST_FILE)}`);
   return 0;
 }
