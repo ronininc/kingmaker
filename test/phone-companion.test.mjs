@@ -445,3 +445,25 @@ test('the phone needs nothing from the engine: pairing page, app page, manifest,
   const sw = await get(`${app}/sw.js`); assert.equal(sw.status, 200); assert.match(sw.type, /javascript/);
   assert.ok(!/solomon-runtime|kingmaker-runtime|app\/dist/.test(JSON.stringify([setup.body, page.body, manifest.body])), 'nothing points into the engine runtime');
 });
+
+test('the Scripture Armor phone companion can pair, and gets Armor\u2019s tools only when paired and only from a checked install', { timeout: 60_000 }, async (t) => {
+  const state = mkdtempSync(join(tmpdir(), 'km-companion-armor-'));
+  let tools = () => ({ 'mobile/mobile-tools.json': Buffer.from('{"tools":1}'), 'mobile/mobile-tools.js': Buffer.from('// tools') });
+  const companion = createCompanion({ state, port: 0, setupPort: 0, host: 'localhost', icon: null, tailscale: () => null, phoneTools: () => tools() });
+  t.after(async () => { await companion.stop(); rmSync(state, { recursive: true, force: true }); });
+  const up = await companion.start(), ca = readFileSync(join(state, 'phone-tls', 'ca.pem')), port = up.port ?? Number(new URL(up.app).port);
+  const go = (path, more = {}) => call(ca, { port, path, ...more });
+  for (const p of ['/family', '/arsenal/mobile-tools.js', '/arsenal/mobile-tools.json', '/arsenal/boxed']) assert.equal((await go(p)).status, 401, p);
+  const link = (await go('/admin/pair-link', { method: 'POST' })).json;
+  const cookie = cookieFrom(await go('/pair-code', { method: 'POST', body: { code: link.code } }));
+  const family = await go('/family', { cookie }), mac = family.json.family.macs[0];
+  assert.equal(family.status, 200); assert.equal(family.json.family.macs.length, 1); assert.equal(mac.local, true);
+  // The app finds this Mac with this pattern (CompanionProtocol.localMacId).
+  assert.equal(/"id"\s*:\s*"([^"]+)"[^}]*"local"\s*:\s*true/.exec(family.text)[1], mac.id);
+  assert.equal((await go('/family/pair-macs', { method: 'POST', cookie, body: { macIds: [mac.id] } })).status, 200);
+  for (const macIds of [[], ['other'], [mac.id, 'other'], 'mac-local']) assert.equal((await go('/family/pair-macs', { method: 'POST', cookie, body: { macIds } })).status, 400);
+  assert.equal((await go('/arsenal/mobile-tools.json', { cookie })).text, '{"tools":1}'); assert.match((await go('/arsenal/mobile-tools.js', { cookie })).headers['content-type'], /javascript/);
+  assert.equal((await go('/arsenal/run', { method: 'POST', cookie, body: {} })).status, 409);
+  tools = () => { throw Object.assign(new Error('x'), { code: 'ARMOR_TAMPERED' }); };
+  const refused = await go('/arsenal/mobile-tools.js', { cookie }); assert.equal(refused.status, 404); assert.equal(refused.json.code, 'ARMOR_TAMPERED');
+});
