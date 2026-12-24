@@ -41,13 +41,13 @@ _LOOKS = {"east asian": (1.5, 0, 0), "european": (0, 1.6, 0), "african": (0, 0, 
 _LIKE = {"asian": "east asian", "chinese": "east asian", "japanese": "east asian", "korean": "east asian", "white": "european", "caucasian": "european", "black": "african", "indian": "south asian", "latino": "latin", "latina": "latin", "hispanic": "latin", "arab": "middle eastern", "": "mixed"}
 
 
-def _who(sex="man", age=30, looks="mixed", face=1, heavy=0.0, own=0.5):
+def _who(sex="man", age=30, looks="mixed", face=1, heavy=0.0, own=0.5, bone=1.0):
     """The numbers of one invented face. face is any whole number: another number, another person of the same kind."""
     f = _shapes("face")
     mean, *ways = f["ways"].astype(float)
     kind = _LOOKS[_LIKE.get(looks.lower(), looks.lower())]
     s = -1 if sex.lower() in ("woman", "female", "lady", "girl") else 1
-    c = mean * 0.6 + sum(w * a for w, a in zip(kind, ways[:3])) + 1.8 * s * ways[3] + max(-0.8, (age - 38) / 20) * ways[4] + heavy * 2.5 * ways[5]
+    c = mean * 0.6 + sum(w * a for w, a in zip(kind, ways[:3])) + 1.8 * s * bone * ways[3] + max(-0.8, (age - 38) / 20) * ways[4] + heavy * 2.5 * ways[5]
     z = np.random.default_rng(1000 + int(face)).standard_normal(len(c)).clip(-1.7, 1.7)
     q, _ = np.linalg.qr(np.array(ways).T)
     return c + own * (z - q @ (q.T @ z))  # what is this person's own does not change age, sex or origin
@@ -181,7 +181,10 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
     red, brown = _times(base, (1.10, 0.74 + 0.12 * dark, 0.68 + 0.14 * dark)), _times(base, (0.70, 0.58, 0.48))
     big, middle, small = g.noise(p, 0.42, 4, 0.6), g.noise(p, 1.6, 4, 0.6), g.noise(p, 7.0, 3, 0.65)
     c = g.blend(base, red, g.math("ADD", g.step(big, 0.40, 0.72) * 0.22 + blush * (0.62 * fresh), g.step(small, 0.5, 0.75) * 0.16, clamp=True))
-    c = g.blend(c, brown, g.step(middle, 0.52, 0.80) * 0.16 + g.step(small, 0.55, 0.85) * 0.07)
+    c = g.blend(c, brown, g.step(middle, 0.52, 0.80) * 0.20 + g.step(small, 0.55, 0.85) * 0.12)
+    fleck = g.noise(p, 3.4, 4, 0.7)
+    c = g.blend(c, _times(base, (0.90, 0.60, 0.54)), g.step(fleck, 0.54, 0.74) * g.math("ADD", 0.10, blush * 0.30))
+    c = g.blend(c, _times(base, (1.10, 1.06, 0.98)), g.step(fleck, 0.46, 0.28) * 0.22)
     spot, which = g.cells(p, 1.15, out=("Distance", "Color"))
     r1, r2, _ = g.xyz(which)
     c = g.blend(c, _times(base, (0.42, 0.28, 0.20)), g.step(spot, 0.075, 0.03) * g.math("LESS_THAN", r1, 0.05 + 0.25 * freckles) * 0.62)
@@ -198,12 +201,13 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
     c = g.blend(c, g.blend(mouth, _times(mouth, (0.72, 0.62, 0.60)), g.step(fold, 0.52, 0.72)), lip * 0.86)
     c = g.blend(c, rgb(scalp), crown * 0.45)
     g.put(bsdf.inputs["Base Color"], c)
-    # the surface: soft bumps, the fine net of lines, pores where there is oil, folds in the lips
+    # the surface: bumps, the fine net of lines, pores where there is oil, folds in the lips
     net = g.cells(g.warp(p, 0.10, 2.5), 8.5, "DISTANCE_TO_EDGE")
     pit, some = g.cells(p, 9.5, out=("Distance", "Color"))
     s1, _, _ = g.xyz(some)
-    high = g.noise(p, 1.5, 3, 0.55) * 0.012 + g.step(net, 0.0, 0.16) * 0.0020 + small * 0.0030
-    high = high - g.step(pit, 0.26, 0.04) * g.math("GREATER_THAN", s1, 0.35) * (oil * 0.0052 + 0.0012)
+    high = g.noise(p, 1.5, 3, 0.55) * 0.014 + g.step(net, 0.0, 0.16) * 0.0042 + small * 0.0075 + g.noise(p, 17.0, 2, 0.6) * 0.0022
+    pore = g.step(pit, 0.30, 0.05) * g.math("GREATER_THAN", s1, 0.30)
+    high = high - pore * (oil * 0.0135 + 0.0040)
     high = high - g.step(fold, 0.46, 0.66) * lip * 0.016
     if age > 34:
         old = _ease(age, 34, 80)
@@ -212,12 +216,12 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
         crow = g.noise(g.join(x * 0.6, y * 4.0, z * 0.9), 1.0, 3, 0.6, 0.8)
         high = high - g.step(crow, 0.54, 0.70) * socket * (0.045 * old)
     g.put(bsdf.inputs["Normal"], g.out(g.node("Bump", {"Strength": 1.0, "Distance": 0.01, "Height": high}), "Normal"))
-    rough = 0.50 - oil * 0.15 - lip * 0.13 + g.line(small, 0.3, 0.7, -0.05, 0.05) - margin * 0.22
+    rough = 0.50 - oil * 0.17 - lip * 0.13 + g.line(small, 0.3, 0.7, -0.07, 0.07) + pore * 0.10 - margin * 0.22
     g.put(bsdf.inputs["Roughness"], rough)
     bsdf.inputs["IOR"].default_value = 1.4
     bsdf.inputs["Subsurface Weight"].default_value = 1.0
     bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.30, 0.16)
-    bsdf.inputs["Subsurface Scale"].default_value = 0.0042
+    bsdf.inputs["Subsurface Scale"].default_value = 0.0032
     try:
         bsdf.subsurface_method = "RANDOM_WALK_SKIN"
         bsdf.inputs["Subsurface IOR"].default_value, bsdf.inputs["Subsurface Anisotropy"].default_value = 1.4, 0.75
@@ -379,7 +383,7 @@ def _hair_spots(head, weight, count, rng):
     return pick(head.v)[keep], _unit(pick(head.normals))[keep], pick(head.rest)[keep]
 
 
-_BROW = {"man": ([(1.05, 5.20), (2.3, 5.52), (3.6, 5.80), (4.8, 5.62), (5.85, 4.95)], (0.40, 0.46, 0.42, 0.30, 0.10), 3400), "woman": ([(1.15, 5.45), (2.4, 5.85), (3.6, 6.15), (4.8, 5.95), (5.75, 5.20)], (0.27, 0.32, 0.28, 0.19, 0.07), 2300)}
+_BROW = {"man": ([(1.05, 5.20), (2.3, 5.52), (3.6, 5.80), (4.8, 5.62), (5.85, 4.95)], (0.42, 0.48, 0.43, 0.30, 0.10), 1500), "woman": ([(1.15, 5.45), (2.4, 5.85), (3.6, 6.15), (4.8, 5.95), (5.75, 5.20)], (0.27, 0.32, 0.28, 0.19, 0.07), 1050)}
 
 
 def _brows(head, rng, sex="man", thick=1.0, color=None):
@@ -402,7 +406,7 @@ def _brows(head, rng, sex="man", thick=1.0, color=None):
     drop = np.array([0, -1.0, 0])
     path = p[:, None] + (d[:, None] * k + drop * k ** 2 * 0.12) * long[:, None, None]
     path = path + n[:, None] * (0.01 + 0.13 * k * (1 - k * 0.75)) * long[:, None, None]
-    return path, rng.uniform(0.0045, 0.0072, len(p)) * _ease(np.interp(t, [0, 0.06, 1], [0.35, 1, 1]), 0, 1)
+    return path, rng.uniform(0.0050, 0.0088, len(p)) * np.interp(t, [0, 0.10, 1], [0.55, 1, 0.85])
 
 
 def _lashes(head, rng, size=1.0, many=1.0):
@@ -477,7 +481,7 @@ class _Skull:
 # neck: how long at the neck. part: where it divides, cm from the middle to the person's left. wave, turns: how much it bends and how often.
 # lock: how much hairs keep together. loose: how much the locks differ in their way.
 _CUTS = {
-    "swept": dict(long=(11.0, 10.0, 7.5, 5.0, 6.0), neck=2.2, high=(3.4, 2.7, 1.7, 0.9, 1.3), way=((-0.75, -0.10, -0.40), (-0.80, -0.45, -0.20), (-0.35, -0.55, -0.60), (0, -0.85, -0.50), (0, -1, -0.10)), part=2.9, wave=0.50, turns=1.0, lock=0.72, loose=0.24),
+    "swept": dict(long=(11.0, 10.0, 7.5, 5.0, 6.0), neck=2.2, high=(3.4, 2.7, 1.7, 0.9, 1.3), way=((-0.75, -0.10, -0.40), (-0.80, -0.45, -0.20), (-0.35, -0.55, -0.60), (0, -0.85, -0.50), (0, -1, -0.10)), part=2.9, wave=0.42, turns=0.8, lock=0.90, loose=0.20),
     "messy": dict(long=(7.0, 7.0, 6.0, 4.0, 5.0), neck=2.4, high=(2.6, 2.3, 1.6, 1.0, 1.3), way=((-0.45, -0.30, 0.55), (-0.30, -0.10, 0.80), (0.20, -0.40, 0.30), (0, -0.90, 0.10), (0, -1, -0.10)), part=None, wave=0.42, turns=0.9, lock=0.78, loose=0.42),
     "crop": dict(long=(3.4, 3.2, 2.8, 1.3, 1.7), neck=0.7, high=(1.5, 1.4, 1.0, 0.5, 0.6), way=((0.0, -0.20, 0.9), (0.0, 0.0, 0.9), (0.2, -0.4, 0.3), (0, -0.9, 0.1), (0, -1, 0)), part=None, wave=0.08, turns=0.6, lock=0.50, loose=0.30),
     "buzz": dict(long=(0.7, 0.7, 0.7, 0.45, 0.5), neck=0.3, high=(0.5, 0.5, 0.5, 0.3, 0.35), way=((0.0, 0.1, 0.9), (0.0, 0.0, 0.9), (0.2, -0.4, 0.3), (0, -0.9, 0.1), (0, -1, 0)), part=None, wave=0.0, turns=0.5, lock=0.0, loose=0.18),
@@ -504,7 +508,7 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
     of_small, of_big = nearest(p, p[small]), nearest(p[small], p[big])
     use = np.where(begin > -3)[0]
     room = begin[use][nearest(p, x_[use])]  # how far inside the hairline
-    lone = rng.random(len(p)) < 0.045
+    lone = rng.random(len(p)) < 0.02
     n_wild = 8
     wild_big = rng.normal(0, 1, (len(big), n_wild))
     wild_small = wild_big[of_big] * 0.80 + rng.normal(0, 1, (len(small), n_wild)) * 0.55
@@ -549,19 +553,19 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0):
             out.append(x + (a * bend[:, None] + d * (0.45 * np.cos(phase * 1.7 + turns * 2 * math.pi * t))[:, None]) * (s["wave"] * t ** 0.8))
         return np.stack(out, 1)
 
-    layer = rng.uniform(0.30, 1.05, len(small))
+    layer = 1.06 - 0.72 * rng.random(len(small)) ** 1.7  # most of it lies near the outside, so the outline is closed
     small_paths = grow(p[small], r[small], room[small], wild_small, layer)
     in_big = nearest(p[big], p[small])
     big_paths = grow(p[big], r[big], room[big], wild_small[in_big], layer[in_big])
     hairs = grow(p, r, room, wild, (layer[of_small] + rng.normal(0, 0.10, len(p))).clip(0.15, 1.2))
     t = np.linspace(0, 1, hairs.shape[1])[None, :, None]
-    pull = s["lock"] * _ease(t, 0.05, 0.95)
+    pull = s["lock"] * _ease(t, 0.02, 0.80)
     toward = small_paths + (big_paths[of_big] - small_paths + rng.normal(0, 0.16, (len(small), 1, 3))) * pull * 0.50
     goal = toward[of_small] + rng.normal(0, 0.05, (len(p), 1, 3)) * (0.6 + t)
     hairs = hairs + (goal - hairs) * pull * np.where(lone, 0.0, rng.uniform(0.6, 1.0, len(p)))[:, None, None]
     hairs = hairs + np.cumsum(rng.normal(0, 0.014, hairs.shape), 1) * t
     hairs[:, 1:] = skull.out(hairs[:, 1:], 0.05)
-    return hairs, np.where(lone, 0.0055, rng.uniform(0.0062, 0.0088, len(p))), of_small
+    return hairs, np.where(lone, 0.0070, rng.uniform(0.0100, 0.0135, len(p))), of_small  # each stands for two
 
 
 # ---- body: a grown-up shape, a skeleton, and poses said as directions ----
@@ -631,7 +635,7 @@ _POSES = {
     "sit": dict(hips=(-6, 0, 0), chest=(8, 0, 0), head=(4, 0, 0),
                 arm_L=dict(upper=(0.18, -1, 0.22), fore=(-0.10, -0.45, 1), palm=(-0.3, -1, 0.0), **_LOOSE), arm_R=dict(upper=(0.18, -1, 0.22), fore=(-0.10, -0.45, 1), palm=(-0.3, -1, 0.0), **_LOOSE),
                 leg_L=dict(thigh=(0.20, -0.06, 1), shin=(0.03, -1, 0.05), toes=(0.18, 0, 1)), leg_R=dict(thigh=(0.20, -0.06, 1), shin=(0.03, -1, 0.05), toes=(0.18, 0, 1)), rest="seat"),
-    "sit on the edge": dict(hips=(-10, 0, 0), chest=(9, 0, 6), head=(-8, 0, 6),
+    "sit on the edge": dict(hips=(-10, 0, 0), chest=(9, 0, 6), head=(-6, 0, -20),
                             arm_R=dict(upper=(0.26, -1, -0.02), fore=(-0.52, 0.02, 1), palm=(-0.25, -1, 0.1), hand=(-0.62, -0.10, 0.9), fingers=(0.10, 0.22, 0.26, 0.30, 0.34)), arm_L=dict(upper=(0.18, -1, 0.30), fore=(-0.10, 0.02, 1), palm=(-0.45, 0.9, 0.1), hand=(-0.25, 0.05, 1), fingers=(0.30, 0.42, 0.45, 0.48, 0.5)),
                             leg_R=dict(thigh=(0.02, -0.50, 1), shin=(-0.12, -1, 0.10), toes=(-0.15, -0.50, 1)), leg_L=dict(thigh=(0.60, -0.24, 0.86), shin=(-0.24, -1, -0.34), toes=(-0.1, -1, 0.25)), rest="seat"),
     "flying kick": dict(hips=(-26, 6, 14), chest=(12, -4, -8), head=(12, 0, -4),
@@ -821,6 +825,32 @@ class _Body:
         return self.move(self.v, self.b["bone"], self.weight, RP)
 
 
+def _reach(body, p, **hands):
+    """Bends the arms so that the hands come to where they are wanted. hands: L or R = dict(at=(x, y, z), by="wrist", elbow=(x, y, z)): the place in
+    centimetres in the posed body's own measure, what is to be there (the wrist or the tip of a bone like "finger2-3"), and where the elbow points."""
+    p = dict(p, **{"arm_" + s: dict(p["arm_" + s]) for s in hands})
+    J, at = body.joint, body.at
+    for _ in range(7):
+        R, P = body.pose(p)
+        for s, q in hands.items():
+            sign = 1 if s == "L" else -1
+            a, e, w = (at[n + "." + s] for n in ("upperarm01", "lowerarm01", "wrist"))
+            l1, l2 = np.linalg.norm(J[e, 0] - J[a, 0]), np.linalg.norm(J[w, 0] - J[e, 0])
+            by = q.get("by", "wrist")
+            i = at[by + "." + s]
+            now = P[i] if by == "wrist" else R[i] @ (J[i, 1] - J[i, 0]) + P[i]
+            d = P[w] + np.asarray(q["at"], float) - now - P[a]
+            far = float(np.clip(np.linalg.norm(d), abs(l1 - l2) + 3, (l1 + l2) * 0.995))
+            d = _unit(d)
+            hint = np.asarray(q.get("elbow", (0.5, -1, -0.4)), float) * np.array([sign, 1, 1])
+            hint = _unit(hint - d * (hint @ d))
+            c = float(np.clip((l1 ** 2 + far ** 2 - l2 ** 2) / (2 * l1 * far), -1, 1))
+            elbow = d * l1 * c + hint * l1 * math.sqrt(1 - c * c)
+            out = np.array([sign, 1, 1.0])
+            p["arm_" + s]["upper"], p["arm_" + s]["fore"] = tuple(_unit(elbow) * out), tuple(_unit(d * far - elbow) * out)
+    return p
+
+
 # ---- clothes: cut flat like real ones, sewn, put on, and left to hang and fold ----
 
 _DRESSING = dict(hips=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), rest="feet",
@@ -859,7 +889,7 @@ class _Cut:
 
     def __init__(self):
         self.p, self.f, self.part, self.parts, self.at, self.n = [], [], [], [], [], 0
-        self.hold = self.run = self.map = self.wide = None
+        self.hold = self.run = self.map = self.wide = self.side = self.stiff = self.grips = None
 
     def add(self, net, layer, part, sewn=""):
         """sewn: which edges of this net join front and back, of l(eft) r(ight) b(ottom) t(op)."""
@@ -958,10 +988,11 @@ class _Fit:
         self.crotch = front[front[:, 1] < self.hip[1] + 5][:, 1].min()
 
 
-def _shirt(fit, sleeve=3.0, long=0.0, loose=16.0, arm=21.0, cuff=8.6, end=12.5, rib=6.5, hem_rib=6.5, neck=(8.6, 8.5, 2.0), collar=2.2, size=1.2, drop=4.0, grip=0.86):
+def _shirt(fit, sleeve=3.0, long=0.0, loose=16.0, arm=21.0, cuff=8.6, end=12.5, rib=6.5, hem_rib=6.5, neck=(8.6, 8.5, 2.0), collar=2.2, size=1.2, drop=4.0, grip=0.86, blouse=0.0):
     """A top laid flat, in centimetres: T-shirt, sweatshirt, pullover, jacket.
     sleeve: how far it reaches past the wrist (less than 0: short of it). loose: how much wider than the chest. arm: height of the sleeve
-    at the body, end: just above the cuff, cuff: the cuff itself. rib, hem_rib: how broad the ribbed bands are, grip: how long the lower one is beside the hips. neck: half as wide, how deep in front, behind."""
+    at the body, end: just above the cuff, cuff: the cuff itself. rib, hem_rib: how broad the ribbed bands are, grip: how long the lower one is beside the hips,
+    blouse: how much higher than its cloth is long it is worn, so that the cloth hangs over it. neck: half as wide, how deep in front, behind."""
     c = _Cut()
     W = (fit.chest + loose) / 2
     d = _unit((fit.wrist - fit.shoulder)[:2])  # the way the arm goes on the table
@@ -1018,8 +1049,16 @@ def _shirt(fit, sleeve=3.0, long=0.0, loose=16.0, arm=21.0, cuff=8.6, end=12.5, 
     if sleeve > -1.5:
         bent = (fit.elbow[:2] - tip) @ d - 3.0  # what is too long gathers below the elbow
         al = np.maximum(along, 0)
-        put = np.where(al < bent, al, bent + (al - bent) * (reach - 1.5 - bent) / max(out - bent, 1e-6))
+        band = rib if rib and cuff < end else 0.0  # the band itself keeps its length and lies on the wrist
+        stop_at = reach + 0.6
+        free = (stop_at - band - bent) / max(out - band - bent, 1e-6)
+        put = np.where(al < bent, al, np.where(al < out - band, bent + (al - bent) * free, al - out + stop_at))
         c.start[on] += (put - al)[on, None] * d * np.stack([np.where(s < 0, -1, 1), np.ones(len(f))], 1)[on]
+    if blouse:
+        lo, hi = hem + hem_rib, pit[1] - 6.0
+        y_ = f[:, 1]
+        put = np.where(y_ < lo, y_ + blouse, np.where(y_ < hi, hi - (hi - y_) * (hi - lo - blouse) / (hi - lo), y_))
+        c.start[~on, 1] = put[~on]
     # the bands: ribbed cloth that is shorter and draws the rest together
     r = f.copy()
     if hem_rib and grip:
@@ -1054,7 +1093,18 @@ def _shirt(fit, sleeve=3.0, long=0.0, loose=16.0, arm=21.0, cuff=8.6, end=12.5, 
         return dict(seam=seams, edge=edges, rib=np.stack([band, round_], 1))
 
     c.marks = marks
-    c.hold = np.where(on & (along > out - 0.35 * size))[0] if rib and sleeve > -1.5 else None  # a ribbed cuff grips the wrist
+    c.stiff = np.where(c.seam, 0.04, np.where((on & (along > out - rib)) | (~on & (f[:, 1] < hem + hem_rib) & bool(hem_rib)), 1.0, 0.33))
+
+    def grips(q, wide=None, side=None):
+        """The cuffs hold on to the wrists: which points, where round the arm (0 to 1), how far from the end, and between which joints."""
+        one = np.stack([np.abs(q[:, 0]), q[:, 1]], 1)
+        al, ac = (one - tip) @ d, (one - tip) @ down
+        there = (one[:, 0] > pit[0]) & (al > out - rib + 0.2)
+        t = 0.5 * (ac / np.interp(al, [0, out], [arm, end])).clip(0, 1)
+        t = np.where(q[:, 2] >= 0, t, 1 - t)
+        return [(np.where(there & (q[:, 0] * k > 0))[0], t, out - al, ("lowerarm02." + n, "wrist." + n), 0.6, rib) for n, k in (("L", 1), ("R", -1))] if rib and cuff < end and sleeve > -1.5 else []
+
+    c.grips = grips
     return c
 
 
@@ -1195,6 +1245,17 @@ def _trousers(fit, long=4.0, thigh=5.0, knee=44.0, end=37.0, cuff=0.0, rib=0.0, 
         band = np.maximum(_ease(v, v_end - 0.15, v_end + 0.15) * bool(rib and cuff), _ease(-v, -v_band - 0.15, -v_band + 0.15) * bool(rib and cuff))
         return dict(seam=seams, edge=rows[best, np.arange(len(q))], rib=np.stack([band, u], 1))
 
+    c.stiff = np.where(p[:, 1] > waist - 0.2, 1.0, 0.33)
+
+    c.side = np.sign(np.round(p[:, 0], 3))
+
+    def grips(q, wide, side):
+        u, v, z = q.T
+        t = 0.5 * (u / np.maximum(wide, 1e-6)).clip(0, 1)
+        t = np.where(z >= 0, t, 1 - t)
+        return [(np.where((v > out - rib + 0.2) & (side * k > 0))[0], t, out - v, ("lowerleg02." + n, "foot." + n), -1.0, rib) for n, k in (("L", 1), ("R", -1))] if rib and cuff else []
+
+    c.grips = grips
     c.marks = marks
     c.along, c.on_leg, c.out, c.first, c.waist, c.band, c.cuff_rib, c.leg_way, c.fork = np.where(leg, along, -99.0), leg, out, first, waist, band, rib, t, fork
     return c
@@ -1374,7 +1435,7 @@ def _bunch(points, rest, faces, run, seed=1, long=6.5, most=1.3):
     return p + _unit(normal) * ((wave * 0.5 + 0.5) * high)[:, None]
 
 
-def _drape(start, rest, faces, bodies, cloth="fleece", steps=40, quality=7, hold=None, touch=False, down=(0, 0, -9.81), room=0.003, softer=1.0, seams=None, rub=3.0, heavy=40.0, air=3.0, calm=5.0):
+def _drape(start, rest, faces, bodies, cloth="fleece", steps=40, quality=7, hold=None, touch=False, down=(0, 0, -9.81), room=0.003, softer=1.0, seams=None, rub=3.0, heavy=40.0, air=3.0, calm=5.0, stiff=None):
     """Lets cloth fall, stretch and fold on bodies that stand still, and gives back where it comes to rest.
     start, rest: points of the cloth, metres (z up): where it is, and the lengths it wants. bodies: (points, faces) each. hold: points that stay."""
     old = bpy.context.scene
@@ -1415,9 +1476,13 @@ def _drape(start, rest, faces, bodies, cloth="fleece", steps=40, quality=7, hold
         c.tension_damping = c.compression_damping = c.shear_damping = calm
         c.bending_damping = calm * 0.1
         c.rest_shape_key = key
-        if seams is not None:  # laid flat, a seam is a sharp fold; worn, it must open freely
+        if stiff is not None or seams is not None:  # laid flat, a seam is a sharp fold; worn, it must open freely. Bands are double cloth
             g = o.vertex_groups.new(name="stiff")
-            g.add([int(i) for i in np.where(~seams)[0]], 1.0, "REPLACE")
+            k_ = np.where(seams, 0.0, 1.0) if stiff is None else np.asarray(stiff, float)
+            c.bending_stiffness *= 1.0 if stiff is None else 3.0
+            for w in np.unique(np.round(k_, 2)):
+                if w > 0:
+                    g.add([int(i) for i in np.where(np.abs(k_ - w) < 0.006)[0]], float(w), "REPLACE")
             c.vertex_group_bending = "stiff"
             c.bending_stiffness_max, c.bending_stiffness = c.bending_stiffness, 0.0
         if hold is not None:
@@ -1445,59 +1510,123 @@ def _drape(start, rest, faces, bodies, cloth="fleece", steps=40, quality=7, hold
         bpy.data.scenes.remove(s)
 
 
+def _finer_cut(c):
+    """The same garment with four times as many points, for the small folds."""
+    plain = dict(rest=c.rest, map=c.map, side=np.sign(c.flat[:, 0]) if c.side is None else c.side, stiff=c.stiff, run=c.run)
+    if c.wide is not None:
+        plain["wide"] = c.wide
+    _, faces, at = _fine(c.rest, c.faces, 1, "SIMPLE", **plain)
+    d = _Cut()
+    d.__dict__.update(c.__dict__)
+    d.faces, d.part, d.hold = faces, np.repeat(c.part, 4), None
+    d.rest, d.map, d.side, d.stiff, d.run, d.wide = at["rest"], at["map"], at["side"], at["stiff"], at["run"], at.get("wide")
+    if c.hold is not None:
+        x = np.zeros(len(c.rest))
+        x[c.hold] = 1
+        d.hold = np.where(_fine(c.rest, c.faces, 1, "SIMPLE", x=x)[2]["x"] > 0.99)[0]
+    d.flat, d.seam, d.fine = d.map, None, True
+    return d
+
+
+def _limbs(body, pose):
+    """The arms and legs in a pose, for bands to be laid round."""
+    return _ball_tree(body.posed(pose), np.concatenate([body.b["f_arms"], body.b["f_legs"]]))
+
+
+def _band_round(points, cut, body, pose, limbs, lift=0.30):
+    """Lays the bands that grip evenly round the wrists and ankles. Gives the points, and which ones those are."""
+    p, all_ = np.array(points, float), []
+    P = pose[1]
+    for idx, t, s, (a, b), more, broad in (cut.grips(cut.map, cut.wide, cut.side) if cut.grips else []):
+        if not len(idx):
+            continue
+        A, B = P[body.at[a]], P[body.at[b]]
+        u = _unit(B - A)
+        e1 = _unit(np.cross(u, [0.3, 0.2, 0.93]))
+        e2 = np.cross(u, e1)
+        q = p[idx] - B
+        led = np.arctan2(q @ e2, q @ e1)
+        best = max(((abs(np.exp(1j * (led - k * 2 * np.pi * t[idx])).mean()), k) for k in (1, -1)))[1]
+        phase = np.angle(np.exp(1j * (led - best * 2 * np.pi * t[idx])).mean())
+        phi = best * 2 * np.pi * t[idx] + phase
+        way = np.cos(phi)[:, None] * e1 + np.sin(phi)[:, None] * e2
+        mid = B + u * (more - s[idx])[:, None]
+        for i, m, w, k in zip(idx, mid, way, s[idx] / broad):
+            h = limbs.ray_cast(Vector(m), Vector(w), 14)
+            p[i] = m + w * ((h[3] if h[0] is not None else 3.0) + lift + 0.35 * max(k, 0) ** 2)
+        all_.append(idx)
+    return p, np.concatenate(all_) if all_ else np.zeros(0, int)
+
+
 def _put_on(body, before, pose, cut, start, cloth, under=(), room=0.6, seed=1, rounds=(10, 10, 14), **how):
     """Puts a garment on a body in a pose. start: the garment as put on in the pose before (centimetres, that body's own height).
     under: what is worn below it, (points, faces) each, centimetres. Gives centimetres."""
-    from mathutils.bvhtree import BVHTree
     v = body.posed(pose)
     f = body.b["f_shell"]
     layers = [(v, f)] + list(under)
     first = np.cumsum([0] + [len(p) for p, _ in layers])
-    tree = BVHTree.FromPolygons(np.concatenate([p for p, _ in layers]).tolist(), np.concatenate([q + i for (_, q), i in zip(layers, first)]).tolist())
+    tree = _ball_tree(np.concatenate([p for p, _ in layers]), np.concatenate([q + i for (_, q), i in zip(layers, first)]))
     p = _led(body, before, [pose], start, cut.faces, soft=6)[0]
     p = _push_out(p, tree, room, cut.faces)
     if cut.hold is not None:  # bands that grip lie close to the skin
         for i in cut.hold:
             h = tree.find_nearest(p[i])
             p[i] = np.array(h[0]) + np.array(h[1]) * room
-    p = _slide_home(p, cut.rest, cut.faces, tree, room, cut.hold)
+    p, bands = _band_round(p, cut, body, pose, _limbs(body, pose))
+    held = bands if cut.hold is None else np.union1d(bands, cut.hold)
+    p = _slide_home(p, cut.rest, cut.faces, tree, room, held)
     if cut.run is not None:
-        p = _bunch(p, cut.rest, cut.faces, cut.run, seed)
+        k = 1.0 if cut.stiff is None else _ease(-cut.stiff, -0.9, -0.5)[:, None]  # bands stay flat
+        p = p + (_bunch(p, cut.rest, cut.faces, cut.run, seed) - p) * k
     p += np.random.default_rng(seed).normal(0, 0.05, p.shape)  # no cloth lies perfectly even
+    return _settle(body, pose, cut, p, cloth, under, room, rounds, held, tree, **how)
+
+
+def _settle(body, pose, cut, p, cloth, under=(), room=0.6, rounds=(10,), held=None, tree=None, touch=False, **how):
+    """Lets a garment that is already in place hang, round after round."""
+    v, f = body.posed(pose), body.b["f_shell"]
+    if tree is None:
+        layers = [(v, f)] + list(under)
+        first = np.cumsum([0] + [len(q) for q, _ in layers])
+        tree = _ball_tree(np.concatenate([q for q, _ in layers]), np.concatenate([q + i for (_, q), i in zip(layers, first)]))
+    if held is None:
+        p, held = _band_round(p, cut, body, pose, _limbs(body, pose))
+        held = held if cut.hold is None else np.union1d(held, cut.hold)
     use = np.unique(f)
     no = np.zeros(len(v), int)
     no[use] = np.arange(len(use))
     bodies = [(_stand(v[use]), no[f])] + [(_stand(q), g) for q, g in under]
-    touch = how.pop("touch", False)
     for turn, steps in enumerate(rounds):
         # cloth caught in a crease, where the body closes on itself, stays caught
         deep = np.zeros(len(p))
         for i, q in enumerate(p):
             h = tree.find_nearest(q)
-            deep[i] = (np.array(q) - np.array(h[0])) @ np.array(h[1])
-        hold = np.where(deep < room * 0.35)[0]
-        hold = hold if cut.hold is None else np.union1d(hold, cut.hold)
+            deep[i] = (q[0] - h[0].x) * h[1].x + (q[1] - h[0].y) * h[1].y + (q[2] - h[0].z) * h[1].z
+        hold = np.union1d(np.where(deep < room * 0.35)[0], held).astype(int)
         for feel in ((touch and turn > 0), False):  # cloth that feels itself is the better picture; where that goes wrong, once more without
-            q = _drape(_stand(p), _stand(cut.rest), cut.faces, bodies, cloth, steps, hold=hold, seams=cut.seam, room=room * 0.005, touch=feel, **how)
+            q = _drape(_stand(p), _stand(cut.rest), cut.faces, bodies, cloth, steps, hold=hold, seams=cut.seam, stiff=cut.stiff, room=room * 0.005, touch=feel, **how)
             q = np.stack([q[:, 0], q[:, 2], -q[:, 1]], 1) * 100
             if np.isfinite(q).all() and np.linalg.norm(q - p, axis=1).max() < 45:
                 break
         else:
             q = _slide_home(p, cut.rest, cut.faces, tree, room, hold)
+        q[held] = p[held]
         p = _push_out(q, tree, room * 0.4, cut.faces)
+        p[held] = q[held]
     return p
 
 
 # ---- cloth as it looks ----
 
-def _fine(points, faces, times, **keep):
-    """A net rounded off into many more points, given back as numbers together with what was kept on it."""
+def _fine(points, faces, times, way="CATMULL_CLARK", **keep):
+    """A net rounded off (or, way "SIMPLE", only divided) into many more points, given back as numbers together with what was kept on it."""
     o = _as_object("fine", points, faces)
     try:
         for k, a in keep.items():
             _keep(o, k, a)
         m = o.modifiers.new("finer", "SUBSURF")
         m.levels = m.render_levels = times
+        m.subdivision_type = way
         ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
         me = ev.to_mesh()
         n = len(me.vertices)
@@ -1518,9 +1647,10 @@ def _fine(points, faces, times, **keep):
         bpy.data.meshes.remove(me)
 
 
-def _made_up(name, cut, points, look, thick=0.22, times=2):
+def _made_up(name, cut, points, look, thick=0.22, times=None):
     """The finished garment: rounded off, with its seams, hems and bands marked for the shader, and as thick as its cloth at every opening.
     Gives the object and its fine points (centimetres), so pockets, prints and cords can be laid on."""
+    times = times or (1 if getattr(cut, "fine", False) else 2)
     keep = dict(flat=cut.map) if cut.wide is None else dict(flat=cut.map, wide=cut.wide)
     v, f, at = _fine(points, cut.faces, times, **keep)
     marks = cut.marks(*at.values())
@@ -1577,8 +1707,10 @@ def _fabric(kind="fleece", color="#4b2a6a", thread=None, faded=0.0, seed=1, crum
     # seams: a groove, cloth drawn together beside it, stitches in rows
     draw = g.noise(g.join(along * 0.95, d * 0.30, seed), 1.0, 2, 0.5)
     high = high + (draw - 0.5) * g.step(d, 2.6, 0.25) * (look["seam"] * 0.75)
-    high = high - g.step(d, 0.16, 0.0) * 0.16 - g.step(e, 0.13, 0.0) * 0.12
-    c = g.shade(c, g.step(d, 0.0, 0.22, 0.42, 1.0) * g.step(e, 0.0, 0.18, 0.50, 1.0))
+    dip = dict(fleece=0.07, jersey=0.05, wool=0.08).get(kind, 0.13)
+    high = high - g.step(d, 0.16, 0.0) * dip - g.step(e, 0.13, 0.0) * (dip * 0.8)
+    dim = dict(fleece=0.70, jersey=0.72, wool=0.66).get(kind, 0.45)
+    c = g.shade(c, g.step(d, 0.0, 0.20, dim, 1.0) * g.step(e, 0.0, 0.18, dim, 1.0))
     if kind == "denim":
         c = g.blend(c, g.shade(c, 1.7), g.step(draw, 0.50, 0.72) * g.step(d, 1.3, 0.2) * (0.6 * faded))
     dash = lambda a: g.step(g.math("SINE", a * (2 * math.pi / 0.36)), -0.55, -0.15)
@@ -1801,7 +1933,7 @@ def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, r
     return out
 
 
-def _hood(cut, top, body, pose, others, cloth="fleece", size=1.4, high=34.0, deep=26.0, seed=1, thrown=None):
+def _hood(cut, top, body, pose, others, cloth="fleece", size=1.4, high=33.0, deep=25.0, crown_=13.0, seed=1, thrown=None):
     """A hood sewn to the neckline of a top, thrown back: it starts drawn up over the head, falls behind the neck and settles on the shoulders.
     others: what it may lie on, (points, faces) in centimetres. Gives its cut and its points."""
     # the neckline, from the nape round to the middle of the front, both ways
@@ -1831,12 +1963,16 @@ def _hood(cut, top, body, pose, others, cloth="fleece", size=1.4, high=34.0, dee
     z = b[None, :, 2] * (1 - w) + (-13.0 + 21.0 * a) * w - 2.5 * np.sin(w * np.pi) * (1 - a)
     p = np.stack([x, y, z], -1)
     p[-1, :, 0] = 0
-    # flat on the table: two panels, sewn along the back and over the top
+    # flat on the table: two panels, sewn along the back and over the round crown
     long = np.linalg.norm(np.diff(base, axis=0), axis=1).sum() / 2
-    wide = long + (deep - long) * np.minimum(1, w * 2.2)
-    r = np.stack([a * wide + 4.5 * w ** 3 * (1 - a), w * high - 5.0 * (1 - a) ** 2 * w ** 2, s * 0.4], -1)
+    bow = np.linspace(0, np.pi / 2, 24)
+    crown = np.stack([crown_ * (1 - np.cos(bow)), high - crown_ + crown_ * np.sin(bow)], 1)
+    panel = _net(_line([(0, 0), (long, 0)], half), _line([(crown_, high), (deep, high)], half), _line(np.concatenate([[(0, 0)], crown]), rows), _line([(long, 0), (deep, high * 0.4), (deep, high)], rows))
+    panel = panel[:, np.abs(np.arange(2 * half + 1) - half)]
+    r = np.concatenate([panel, (s * 0.4)[..., None]], -1)
     r[-1, :, 2] = 0
-    flat = np.stack([wide * (1 - a), w * high, s], -1)
+    front_edge = panel[:, :1, 0]
+    flat = np.stack([front_edge - panel[..., 0], panel[..., 1], s], -1)
     k = np.arange(u.size).reshape(u.shape)
     weld = k.copy()
     weld[-1] = np.minimum(k[-1], k[-1][::-1])  # over the top the two sides are one
@@ -1847,7 +1983,8 @@ def _hood(cut, top, body, pose, others, cloth="fleece", size=1.4, high=34.0, dee
     hood.faces, hood.part, hood.parts = back.reshape(-1, 4), np.zeros(len(f), int), ["hood"]
     hood.rest, hood.map, hood.seam = r.reshape(-1, 3)[used], flat.reshape(-1, 3)[used], (a.reshape(-1)[used] < 1e-6) | (w.reshape(-1)[used] > 1 - 1e-6)
     hood.hold = np.where(w.reshape(-1)[used] < 1e-6)[0]
-    hood.u, hood.w, hood.deep = u.reshape(-1)[used], w.reshape(-1)[used], deep
+    hood.u, hood.w, hood.deep, hood.side = u.reshape(-1)[used], w.reshape(-1)[used], deep, s.reshape(-1)[used]
+    hood.stiff, hood.run = np.where(hood.seam, 0.06, 0.33), w.reshape(-1)[used] * high
 
     def marks(q):
         """Its front edge is a channel for the cord."""
@@ -1921,8 +2058,9 @@ def _on_neck(body, head, RP, nod=6.0, size=0.96):
     return np.einsum("nij,nj->ni", turn, q) + shift, rigid
 
 
-def _in_sight(v, faces, covers, far=16.0, more=3):
-    """The faces of the skin that no garment covers, and a few rows more so that no edge shows. covers: trees of garments."""
+def _in_sight(v, faces, covers, far=16.0, more=3, ends=None):
+    """The faces of the skin that no garment covers, and a few rows more so that no edge shows. covers: trees of garments.
+    ends: points that are certainly bare, like fingers: what does not hang together with them is skin seen through a gap, and is left out."""
     n = _outward(v, faces)
     use = np.unique(faces[faces >= 0])
     free = np.zeros(len(v), bool)
@@ -1931,6 +2069,16 @@ def _in_sight(v, faces, covers, far=16.0, more=3):
         free[i] = not any(t.ray_cast(o, Vector(n[i]), far)[0] is not None for t in covers)
     ok = faces >= 0
     show = (free[faces] & ok).any(1)
+    if ends is not None:
+        reach = np.zeros(len(v), bool)
+        reach[ends] = True
+        while True:
+            near = show & (reach[faces] & ok).any(1)
+            n = reach.sum()
+            reach[faces[near][ok[near]]] = True
+            if reach.sum() == n:
+                break
+        show = near
     for _ in range(more):
         near = np.zeros(len(v), bool)
         near[faces[show][ok[show]]] = True
@@ -1971,10 +2119,10 @@ def _only(o, show):
     return o
 
 
-def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2):
+def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0):
     """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair."""
     F = _shapes("face")
-    head = _Head(_who(sex, age, looks, face), mood, gaze)
+    head = _Head(_who(sex, age, looks, face, heavy, bone=bone), mood, gaze)
     skin, rigid = _on_neck(body, head, RP, nod)
     out = []
     f = head.faces
@@ -2031,3 +2179,33 @@ def _curves_of(d):
             for bag in st.channelbags:
                 out += list(bag.fcurves)
     return out
+
+
+def _shod(body, RP, kind="sneaker", colors=None, sock=9.0, seed=1, worn=0.25, detail=1.0):
+    """Both shoes on the feet, turned and lifted with them. Gives the two empties the shoes hang on, in the person's own frame, and which points of the body they hide."""
+    J, (R, P), at = body.joint[:, 0], RP, body.at
+    out, gone = [], np.zeros(len(body.v), bool)
+    colors, sock = dict(colors or {}, **({} if sock else {"sock": None})), sock or 9.0
+    way = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)  # from the body's measure (y up) to the scene's (z up)
+    legs = np.unique(body.b["f_legs"][body.b["f_legs"] >= 0])
+    for s, sign in (("L", 1), ("R", -1)):
+        i = at["foot." + s]
+        mine = legs[body.v[legs, 0] * sign > 0]
+        low = mine[body.v[mine, 1] < 5.0]
+        gone[mine[body.v[mine, 1] < J[i, 1] - 1.0]] = True
+        d = np.array([0, 0, 1.0])
+        for _ in range(3):  # the line through the middle of the heel and the middle of the ball of the foot
+            c = np.array([d[2], 0, -d[0]])
+            a, b = body.v[low] @ d, body.v[low] @ c
+            t = (a - a.min()) / np.ptp(a)
+            heel, ball = (b[(t > u) & (t < w)] for u, w in ((0.10, 0.24), (0.64, 0.76)))
+            d = _unit(d * np.ptp(a) * 0.53 + c * ((ball.min() + ball.max()) - (heel.min() + heel.max())) / 2)
+        long, wide = np.ptp(a), np.ptp(b)
+        o = _shoe(kind, length=long, width=min(wide, long * 0.385), side=s, colors=colors, seed=seed, worn=worn, detail=detail, sock=sock)
+        rest = d * (a.min() + long * 0.25) + c * (b.min() + b.max()) / 2 + np.array([0, -o["sole"] * 100, 0])
+        turn = way @ R[i] @ way.T @ np.array(_spin((0, 0, 1), math.degrees(math.atan2(d[0], d[2]))))
+        m = np.eye(4)
+        m[:3, :3], m[:3, 3] = turn, way @ (R[i] @ (rest - J[i]) + P[i]) * 0.01
+        o.matrix_basis = Matrix(m.tolist())
+        out.append(o)
+    return out, gone
