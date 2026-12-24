@@ -1,0 +1,445 @@
+{
+  "topic": "shapes",
+  "entries": [
+    {
+      "id": "shape-from-primitives",
+      "title": "Build a thing from simple parts",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "object",
+        "robot",
+        "car",
+        "house",
+        "furniture",
+        "chair",
+        "table",
+        "toy",
+        "build"
+      ],
+      "cause": "Most made things are boxes, cylinders and spheres of the right proportions. Wrong proportions, not missing detail, make them hard to recognise.",
+      "check": "Measure widths and heights of the main parts in the reference and compare the ratios.",
+      "fix": "Write a small part function with size and location in metres, list the parts in a table and parent them to one empty so that the whole can be moved.",
+      "demo": {
+        "good": "root = bpy.data.objects.new('Table', None); scene.collection.objects.link(root)\ndef box(name, size, loc):\n    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)\n    o = bpy.context.object; o.name = name; o.scale = size; o.parent = root\n    return o\nbox('Top', (1.6, 0.9, 0.05), (0, 0, 0.75))\nfor x in (-0.72, 0.72):\n    for y in (-0.37, 0.37):\n        box('Leg', (0.06, 0.06, 0.72), (x, y, 0.36))\nroot.rotation_euler.z = math.radians(20)\n"
+      }
+    },
+    {
+      "id": "shape-bevel-edges",
+      "title": "Round the edges",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "sharp edges",
+        "rounded",
+        "realistic",
+        "box",
+        "soft edges",
+        "product"
+      ],
+      "cause": "Real edges are never perfectly sharp; a tiny round edge catches a highlight. Its absence is the clearest sign of computer graphics.",
+      "check": "Look for a thin bright line along the edges in the reference.",
+      "fix": "Bevel modifier: width 1 to 3 percent of the object, 3 segments, limited by angle, then smooth shading. Apply a non-uniform object scale first or the bevel is uneven.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object\no.scale = (2, 1, 0.6)\nbpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\nb = o.modifiers.new('Bevel', 'BEVEL')\nb.width = 0.06; b.segments = 3; b.limit_method = 'ANGLE'\no.data.shade_smooth()\n"
+      }
+    },
+    {
+      "id": "shape-smooth-organic",
+      "title": "Soft rounded forms",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "organic",
+        "smooth",
+        "rounded",
+        "cushion",
+        "character",
+        "blob",
+        "clay",
+        "balloon"
+      ],
+      "cause": "A Subdivision Surface modifier turns a rough cage into a smooth form.",
+      "check": "Facets on the outline mean too few levels.",
+      "fix": "Model with few faces, add SUBSURF with render_levels 2 or 3 and shade smooth. Keep an edge sharper with a second edge loop next to it, or a bevel.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cube_add(size=2); o = bpy.context.object\nfor v in o.data.vertices:\n    if v.co.z > 0:\n        v.co.x *= 0.6; v.co.y *= 0.6\ns = o.modifiers.new('Sub', 'SUBSURF'); s.levels = 2; s.render_levels = 3\no.data.shade_smooth()\n"
+      }
+    },
+    {
+      "id": "shape-lathe",
+      "title": "Turned forms: bottle, vase, glass",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "bottle",
+        "vase",
+        "cup",
+        "glass",
+        "bowl",
+        "lamp",
+        "chess piece",
+        "round",
+        "column"
+      ],
+      "cause": "Anything made on a wheel is one outline turned around an axis.",
+      "check": "Compare the outline at the bottom, belly, neck and rim.",
+      "fix": "List (radius, height) points from bottom to top, build rings with from_pydata, shade smooth. Add Solidify for a wall and Subdivision for smooth curves.",
+      "demo": {
+        "good": "outline = [(0.0, 0), (0.5, 0), (0.62, 0.4), (0.6, 1.0), (0.25, 1.5), (0.2, 2.0), (0.28, 2.1)]\nn = 32\nverts = [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z) for r, z in outline for i in range(n)]\nfaces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i)\n         for k in range(len(outline) - 1) for i in range(n)]\nme = bpy.data.meshes.new('Vase'); me.from_pydata(verts, [], faces); me.validate(); me.shade_smooth()\no = bpy.data.objects.new('Vase', me); scene.collection.objects.link(o)\no.modifiers.new('Wall', 'SOLIDIFY').thickness = 0.04\no.modifiers.new('Sub', 'SUBSURF').render_levels = 2\n"
+      }
+    },
+    {
+      "id": "shape-text",
+      "title": "Letters and logos in 3D",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "text",
+        "title",
+        "logo",
+        "letters",
+        "words",
+        "sign",
+        "typography",
+        "name"
+      ],
+      "cause": "Text is a curve object with depth and a round edge.",
+      "check": "Is it readable and facing the camera, and is it centred?",
+      "fix": "FONT curve: body, align_x and align_y CENTER, extrude, bevel_depth. It lies flat on the floor at first; turn it 90 degrees around X to stand up.",
+      "demo": {
+        "good": "cu = bpy.data.curves.new('Title', 'FONT')\ncu.body = 'BLENDER'\ncu.align_x = 'CENTER'; cu.align_y = 'CENTER'\ncu.size = 1; cu.extrude = 0.12; cu.bevel_depth = 0.015; cu.bevel_resolution = 2\no = bpy.data.objects.new('Title', cu); scene.collection.objects.link(o)\no.rotation_euler = (math.pi / 2, 0, 0)\nm = bpy.data.materials.new('Red'); m.use_nodes = True; cu.materials.append(m)\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.7, 0.03, 0.03, 1)\n"
+      }
+    },
+    {
+      "id": "shape-tube-along-path",
+      "title": "Tubes, cables and pipes",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "cable",
+        "wire",
+        "pipe",
+        "rope",
+        "tube",
+        "hose",
+        "neon sign",
+        "railing",
+        "spiral",
+        "spring"
+      ],
+      "cause": "A curve with a thickness is a tube, and it can follow any formula.",
+      "check": "Compare the thickness with the length.",
+      "fix": "CURVE with dimensions 3D and bevel_depth as radius. POLY points are (x, y, z, 1). use_fill_caps closes the ends.",
+      "demo": {
+        "good": "cu = bpy.data.curves.new('Spring', 'CURVE')\ncu.dimensions = '3D'; cu.bevel_depth = 0.07; cu.bevel_resolution = 4; cu.use_fill_caps = True\nn = 200\ns = cu.splines.new('POLY'); s.points.add(n - 1)\nfor i, p in enumerate(s.points):\n    a = i / n * 2 * math.pi * 6\n    p.co = (math.cos(a) * 0.7, math.sin(a) * 0.7, i / n * 3, 1)\nscene.collection.objects.link(bpy.data.objects.new('Spring', cu))\n"
+      }
+    },
+    {
+      "id": "shape-outline-extrude",
+      "title": "Flat outline with thickness",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "star",
+        "heart",
+        "arrow",
+        "icon",
+        "badge",
+        "coin",
+        "cookie",
+        "floor plan",
+        "silhouette"
+      ],
+      "cause": "Icons and cut-out things are one closed outline with depth.",
+      "check": "Compare the outline from the front.",
+      "fix": "2D CURVE, POLY spline with use_cyclic_u, fill_mode BOTH, extrude for the thickness. A second spline inside the first makes a hole.",
+      "demo": {
+        "good": "cu = bpy.data.curves.new('Star', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'\ncu.extrude = 0.15; cu.bevel_depth = 0.03\ns = cu.splines.new('POLY'); s.points.add(9); s.use_cyclic_u = True\nfor i, p in enumerate(s.points):\n    r = 1.0 if i % 2 == 0 else 0.42\n    a = math.pi / 2 + i * math.pi / 5\n    p.co = (r * math.cos(a), r * math.sin(a), 0, 1)\no = bpy.data.objects.new('Star', cu); scene.collection.objects.link(o)\no.rotation_euler = (math.pi / 2, 0, 0)\n"
+      }
+    },
+    {
+      "id": "shape-repeat-array",
+      "title": "Rows and grids of the same thing",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "row",
+        "grid",
+        "stairs",
+        "fence",
+        "windows",
+        "columns",
+        "repeat",
+        "building",
+        "shelves"
+      ],
+      "cause": "Repeated parts are best made once; many thousand objects made with bpy.ops are slow.",
+      "check": "Count the parts in the reference.",
+      "fix": "ARRAY modifiers for rows (two for a grid), or new objects that share one mesh. Both cost almost no memory.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object\no.scale = (0.4, 0.1, 0.6)\nbpy.ops.object.transform_apply(location=False, rotation=False, scale=True)\nfor count, offset in ((8, (0.6, 0, 0)), (5, (0, 0, 0.8))):\n    a = o.modifiers.new('Array', 'ARRAY')\n    a.count = count\n    a.use_relative_offset = False; a.use_constant_offset = True\n    a.constant_offset_displace = offset\n"
+      }
+    },
+    {
+      "id": "shape-scatter",
+      "title": "Scatter many copies on a surface",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "grass",
+        "stones",
+        "flowers",
+        "forest",
+        "trees",
+        "leaves",
+        "pebbles",
+        "crowd",
+        "scatter"
+      ],
+      "cause": "Natural fields are irregular: place, turn and size vary, and things do not overlap much.",
+      "check": "Compare how dense they are near the camera and far away.",
+      "fix": "One mesh, many objects with bpy.data.objects.new(name, mesh). Seed the random numbers, vary Z rotation and scale (0.6 to 1.3) and skip places that are too near to another.",
+      "demo": {
+        "good": "random.seed(3)\nbpy.ops.mesh.primitive_plane_add(size=12)\nbpy.ops.mesh.primitive_cone_add(vertices=7, radius1=0.35, depth=1.4); tree = bpy.context.object\ntree.location = (0, 0, 0.7); placed = [(0, 0)]\nwhile len(placed) < 60:\n    x, y = random.uniform(-5.5, 5.5), random.uniform(-5.5, 5.5)\n    if min((x - a) ** 2 + (y - b) ** 2 for a, b in placed) < 0.5:\n        continue\n    placed.append((x, y)); s = random.uniform(0.6, 1.3)\n    o = bpy.data.objects.new('Tree', tree.data); scene.collection.objects.link(o)\n    o.location = (x, y, 0.7 * s); o.scale = (s, s, s); o.rotation_euler.z = random.uniform(0, 6.28)\n"
+      }
+    },
+    {
+      "id": "shape-terrain",
+      "title": "Land, hills and mountains",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "landscape",
+        "mountains",
+        "hills",
+        "terrain",
+        "desert",
+        "dunes",
+        "valley",
+        "island"
+      ],
+      "cause": "Land is a height map: large noise for hills plus smaller noise for detail.",
+      "check": "Compare the height of the skyline with the width of the frame.",
+      "fix": "Build a grid with heights from mathutils.noise.fractal. Use ridged_multi_fractal for sharp mountains, low octaves for dunes.",
+      "demo": {
+        "good": "from mathutils import noise\nn, size = 120, 20.0\ndef height(x, y):\n    return 2.5 * noise.fractal(Vector((x, y, 0)) * 0.18, 0.9, 2.1, 6)\nverts = [(x, y, height(x, y)) for j in range(n) for i in range(n)\n         for x, y in [((i / (n - 1) - 0.5) * size, (j / (n - 1) - 0.5) * size)]]\nfaces = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]\nme = bpy.data.meshes.new('Land'); me.from_pydata(verts, [], faces); me.shade_smooth()\nscene.collection.objects.link(bpy.data.objects.new('Land', me))\n"
+      }
+    },
+    {
+      "id": "shape-boolean-cut",
+      "title": "Cut holes and slots",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "hole",
+        "cut out",
+        "window opening",
+        "slot",
+        "door",
+        "carved",
+        "drill"
+      ],
+      "cause": "A hole is one object taken away from another.",
+      "check": "If nothing is cut, check that the cutter goes right through the body.",
+      "fix": "BOOLEAN modifier with DIFFERENCE and solver EXACT. Let the cutter stick out on both sides and hide it with hide_render.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_cube_add(size=2); wall = bpy.context.object\nwall.scale = (1.5, 0.2, 1)\nfor x in (-0.7, 0.7):\n    bpy.ops.mesh.primitive_cylinder_add(radius=0.4, depth=2, location=(x, 0, 0), rotation=(math.pi / 2, 0, 0))\n    cut = bpy.context.object\n    cut.hide_render = True; cut.display_type = 'WIRE'\n    mod = wall.modifiers.new('Hole', 'BOOLEAN')\n    mod.operation = 'DIFFERENCE'; mod.solver = 'EXACT'; mod.object = cut\n"
+      }
+    },
+    {
+      "id": "shape-mirror",
+      "title": "Symmetric things",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "symmetric",
+        "symmetry",
+        "face",
+        "mask",
+        "vehicle",
+        "butterfly",
+        "both sides"
+      ],
+      "cause": "Faces, vehicles and tools are the same on both sides; modelling both by hand drifts apart.",
+      "check": "Compare left and right.",
+      "fix": "Build one half with its middle at x = 0 and add a MIRROR modifier. For several parts give them all the same mirror_object.",
+      "demo": {
+        "good": "centre = bpy.data.objects.new('Centre', None); scene.collection.objects.link(centre)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1); head = bpy.context.object\nbpy.ops.mesh.primitive_cone_add(radius1=0.35, depth=0.8, location=(0.6, 0, 1.0), rotation=(0, 0.5, 0)); ear = bpy.context.object\nbpy.ops.mesh.primitive_uv_sphere_add(radius=0.18, location=(0.38, -0.9, 0.25)); eye = bpy.context.object\nfor part in (ear, eye):\n    mod = part.modifiers.new('Mirror', 'MIRROR')\n    mod.use_axis = (True, False, False); mod.mirror_object = centre\nhead.data.shade_smooth()\n"
+      }
+    },
+    {
+      "id": "shape-rock",
+      "title": "Rocks and lumps",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "rock",
+        "stone",
+        "boulder",
+        "asteroid",
+        "meteor",
+        "potato",
+        "lump",
+        "coral"
+      ],
+      "cause": "A rock is a ball pushed in and out by noise in two or three sizes, then flattened.",
+      "check": "The outline should be uneven, not a circle.",
+      "fix": "Ico sphere with 4 to 5 subdivisions; scale each vertex by 1 + noise. Another offset in the noise gives another rock.",
+      "demo": {
+        "good": "from mathutils import noise\nrandom.seed(1)\nfor i in range(3):\n    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5, location=(i * 2.6, 0, 0)); o = bpy.context.object\n    off = Vector((random.uniform(0, 50), 0, 0))\n    for v in o.data.vertices:\n        p = v.co + off\n        v.co *= 1 + 0.45 * noise.noise(p * 1.1) + 0.12 * noise.noise(p * 4) + 0.03 * noise.noise(p * 14)\n    o.scale = (1.2, 1, 0.75)\n"
+      }
+    },
+    {
+      "id": "shape-cloth-drape",
+      "title": "Draped cloth without a simulation",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "cloth",
+        "tablecloth",
+        "curtain",
+        "flag",
+        "blanket",
+        "folds",
+        "sail"
+      ],
+      "cause": "Folds are waves whose depth grows with the distance from the place where the cloth is held.",
+      "check": "Folds should start at the support and get deeper downwards.",
+      "fix": "Make a fine grid and set each vertex by a formula. This is repeatable and quick; a cloth simulation has to be played frame by frame.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=60, size=2); o = bpy.context.object\nfor v in o.data.vertices:\n    x, drop = v.co.x * 1.8, (1 - v.co.y) / 2          # drop: 0 at the rail, 1 at the hem\n    depth = 0.05 + 0.16 * drop\n    wave = math.sin(x * 9 + 0.6 * math.sin(x * 3)) + 0.3 * math.sin(x * 21)\n    v.co = (x, depth * wave, 2 - 2.4 * drop)\no.data.shade_smooth()\nm = bpy.data.materials.new('Cloth'); m.use_nodes = True; o.data.materials.append(m)\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0.35, 0.02, 0.03, 1); b.inputs['Roughness'].default_value = 0.8\n"
+      }
+    },
+    {
+      "id": "shape-city-blocks",
+      "title": "City of simple blocks",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "city",
+        "skyline",
+        "buildings",
+        "skyscraper",
+        "street",
+        "town"
+      ],
+      "cause": "From far away a city is boxes of different heights on a street grid, with lit windows at night.",
+      "check": "Compare the skyline and the width of the streets.",
+      "fix": "Grid of boxes that share one cube mesh, height by random with a peak in the middle, gaps for streets. Windows come from a Brick texture on the material.",
+      "demo": {
+        "good": "random.seed(5)\nbpy.ops.mesh.primitive_plane_add(size=60)\nbpy.ops.mesh.primitive_cube_add(size=1); cube = bpy.context.object\nfor i in range(-7, 8):\n    for j in range(-7, 8):\n        o = bpy.data.objects.new('House', cube.data); scene.collection.objects.link(o)\n        h = random.uniform(0.8, 2.5) + 11 * math.exp(-(i * i + j * j) / 14) * random.random()\n        o.scale = (1.2, 1.2, h)\n        o.location = (i * 1.8, j * 1.8, h / 2)\nbpy.data.objects.remove(cube)\n"
+      }
+    },
+    {
+      "id": "shape-branching-plant",
+      "title": "Trees and plants by branching",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "tree",
+        "plant",
+        "branches",
+        "coral",
+        "lightning",
+        "roots",
+        "bush"
+      ],
+      "cause": "A plant repeats one rule: each branch splits into shorter, thinner ones at an angle.",
+      "check": "Compare the number of splits and how wide the crown is.",
+      "fix": "Recursive function that adds POLY splines to one curve; the point radius makes branches thinner. Put leaf objects at the ends.",
+      "demo": {
+        "good": "random.seed(4)\ncu = bpy.data.curves.new('Tree', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.12; cu.bevel_resolution = 1\ndef branch(p, d, length, r, level):\n    q = p + d * length\n    s = cu.splines.new('POLY'); s.points.add(1)\n    s.points[0].co = (*p, 1); s.points[0].radius = r\n    s.points[1].co = (*q, 1); s.points[1].radius = r * 0.7\n    if level:\n        for _ in range(3):\n            turn = Vector([random.gauss(0, 0.45) for _ in range(3)])\n            branch(q, (d + turn).normalized(), length * 0.75, r * 0.65, level - 1)\nbranch(Vector((0, 0, 0)), Vector((0, 0, 1)), 1.4, 1.0, 5)\nscene.collection.objects.link(bpy.data.objects.new('Tree', cu))\n"
+      }
+    },
+    {
+      "id": "shape-instances-nodes",
+      "title": "Thousands of copies with Geometry Nodes",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "thousands",
+        "many",
+        "dense",
+        "field",
+        "instancing",
+        "points",
+        "lawn"
+      ],
+      "cause": "For ten thousand and more copies single objects get slow. Geometry Nodes places instances that share one mesh.",
+      "check": "If memory or start time grows quickly, switch to this.",
+      "fix": "Object modifier NODES with a small tree: Distribute Points on Faces, then Instance on Points. Do not add Realize Instances.",
+      "demo": {
+        "good": "t = bpy.data.node_groups.new('Field', 'GeometryNodeTree')\nfor io in ('INPUT', 'OUTPUT'):\n    t.interface.new_socket(name='Geometry', in_out=io, socket_type='NodeSocketGeometry')\nnew = t.nodes.new; gi, go = new('NodeGroupInput'), new('NodeGroupOutput')\npts, inst = new('GeometryNodeDistributePointsOnFaces'), new('GeometryNodeInstanceOnPoints')\ncone, size = new('GeometryNodeMeshCone'), new('FunctionNodeRandomValue')\ncone.inputs['Radius Bottom'].default_value = 0.04; cone.inputs['Depth'].default_value = 0.6\ncone.inputs['Vertices'].default_value = 5\npts.inputs['Density'].default_value = 60\nlow, high = [s for s in size.inputs if s.type == 'VALUE'][:2]      # places differ between versions\nlow.default_value = 0.4; high.default_value = 1.2\nscale = next(s for s in size.outputs if s.type == 'VALUE')\nfor a, b in ((gi.outputs[0], pts.inputs[0]), (pts.outputs['Points'], inst.inputs['Points']), (cone.outputs[0], inst.inputs['Instance']),\n             (pts.outputs['Rotation'], inst.inputs['Rotation']), (scale, inst.inputs['Scale']), (inst.outputs[0], go.inputs[0])):\n    t.links.new(a, b)\nbpy.ops.mesh.primitive_plane_add(size=8)\nbpy.context.object.modifiers.new('Field', 'NODES').node_group = t\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); scene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 4); cam.rotation_euler = (math.radians(66), 0, 0)\n"
+      }
+    }
+  ]
+}

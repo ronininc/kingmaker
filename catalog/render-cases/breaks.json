@@ -1,0 +1,1457 @@
+{
+  "topic": "breaks",
+  "entries": [
+    {
+      "id": "br-eevee-engine-name",
+      "title": "EEVEE engine has a different name in each version",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "enum \"\\w*EEVEE\\w*\" not found"
+      ],
+      "code": [
+        "engine\\s*=\\s*['\\\"]\\w*EEVEE"
+      ],
+      "words": [
+        "eevee",
+        "render engine",
+        "fast preview"
+      ],
+      "cause": "The name is BLENDER_EEVEE_NEXT in 4.2 to 4.5 and BLENDER_EEVEE again from 5.0. The wrong one raises a TypeError.",
+      "check": "Read the allowed names at the end of the message.",
+      "fix": "Try both names in a loop. In a machine without a display or GPU use CYCLES instead.",
+      "demo": {
+        "bad": "scene.render.engine = 'EEVEE'\n",
+        "good": "for name in ('BLENDER_EEVEE_NEXT', 'BLENDER_EEVEE'):\n    try:\n        scene.render.engine = name\n        break\n    except TypeError:\n        pass\nassert 'EEVEE' in scene.render.engine\n# no display or GPU: scene.render.engine = 'CYCLES'\n"
+      }
+    },
+    {
+      "id": "br-principled-sockets",
+      "title": "Principled BSDF inputs were renamed in 4.0",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "key \"(?:Specular|Emission|Transmission|Subsurface|Subsurface Color|Clearcoat|Clearcoat Roughness|Sheen)\" not found"
+      ],
+      "code": [
+        "inputs\\[['\\\"](?:Specular|Emission|Transmission|Subsurface|Subsurface Color|Clearcoat|Clearcoat Roughness|Sheen)['\\\"]\\]"
+      ],
+      "words": [
+        "material",
+        "shiny",
+        "glow",
+        "transparent",
+        "clearcoat"
+      ],
+      "cause": "Old names fail: Specular, Emission, Transmission, Subsurface, Clearcoat, Sheen. New ones: Specular IOR Level, Emission Color, Transmission Weight, Subsurface Weight, Coat Weight, Sheen Weight.",
+      "check": "Print [i.name for i in bsdf.inputs]; the name in the KeyError is not in the list.",
+      "fix": "Use the new names. Emission needs both Emission Color and Emission Strength.",
+      "demo": {
+        "bad": "m = bpy.data.materials.new('Glow'); m.use_nodes = True\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Specular'].default_value = 0.5\n",
+        "good": "m = bpy.data.materials.new('Glow'); m.use_nodes = True\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Specular IOR Level'].default_value = 0.5\nb.inputs['Transmission Weight'].default_value = 0.0\nb.inputs['Coat Weight'].default_value = 0.3\nb.inputs['Emission Color'].default_value = (1, 0.4, 0.1, 1)\nb.inputs['Emission Strength'].default_value = 1.0\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-no-camera",
+      "title": "Render without a camera",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "Cannot render, no camera"
+      ],
+      "words": [
+        "no camera",
+        "camera"
+      ],
+      "cause": "The scene has no camera, or one was made but never set as scene.camera.",
+      "check": "Print scene.camera; it is None.",
+      "fix": "Create the camera, link it to scene.collection, then set scene.camera = cam.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add()\nbpy.ops.render.render()\n",
+        "good": "bpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam)\ncam.location = (5, -5, 4)\ncam.rotation_euler = (Vector((0, 0, 0)) - cam.location).to_track_quat('-Z', 'Y').to_euler()\nscene.camera = cam\n"
+      }
+    },
+    {
+      "id": "br-black-no-light",
+      "title": "Black picture because nothing gives light",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "black",
+        "all black",
+        "dark",
+        "empty picture"
+      ],
+      "cause": "There is no light object, no world light and no emissive surface. An emptied scene does not even have a world.",
+      "check": "Print scene.world and count the objects with type LIGHT.",
+      "fix": "Add a world with a weak background and at least one strong light.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -6, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\n",
+        "good": "bpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -6, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nw.node_tree.nodes['Background'].inputs['Color'].default_value = (0.2, 0.25, 0.35, 1)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun)\nsun.data.energy = 3; sun.rotation_euler = (0.9, 0, 0.6)\n"
+      }
+    },
+    {
+      "id": "br-camera-looks-away",
+      "title": "Camera does not point at the object",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "empty picture",
+        "nothing visible",
+        "only background",
+        "object out of view"
+      ],
+      "cause": "A camera looks along its own -Z axis, so with rotation (0, 0, 0) it looks straight down. Setting only the location does not aim it.",
+      "check": "The picture shows only the background. Compare the camera's forward direction with the direction to the object.",
+      "fix": "Aim it with (target - cam.location).to_track_quat('-Z', 'Y').to_euler().",
+      "demo": {
+        "bad": "w = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nbpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (4, -5, 3)\n",
+        "good": "w = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nbpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (4, -5, 3)\ntarget = Vector((0, 0, 0))\ncam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.data.energy = 3; sun.rotation_euler = (0.6, 0.3, 0)\n"
+      }
+    },
+    {
+      "id": "br-light-too-weak",
+      "title": "Lights are far too weak",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "energy\\s*=\\s*\\d(?:\\.\\d+)?\\s*$"
+      ],
+      "words": [
+        "too dark",
+        "dim",
+        "almost black",
+        "underexposed"
+      ],
+      "cause": "POINT, AREA and SPOT energy is in watts and falls with the square of the distance; 1 to 10 W at a few metres is nearly black. SUN is different: 1 to 5 is normal.",
+      "check": "Raise every light 100 times; if the picture appears, power was the problem.",
+      "fix": "Start with 100 to 1000 W for an area light 3 to 5 m away, and use 4 times more at twice the distance.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_uv_sphere_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nkey = bpy.data.objects.new('Key', bpy.data.lights.new('Key', 'AREA'))\nscene.collection.objects.link(key); key.location = (4, -5, 4)\nkey.rotation_euler = (-key.location).to_track_quat('-Z', 'Y').to_euler()\nkey.data.size = 2; key.data.energy = 1\n",
+        "good": "bpy.ops.mesh.primitive_uv_sphere_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nkey = bpy.data.objects.new('Key', bpy.data.lights.new('Key', 'AREA'))\nscene.collection.objects.link(key); key.location = (4, -5, 4)\nkey.rotation_euler = (-key.location).to_track_quat('-Z', 'Y').to_euler()\nkey.data.size = 2; key.data.energy = 800\n"
+      }
+    },
+    {
+      "id": "br-color-needs-alpha",
+      "title": "Colour given with 3 numbers where 4 are needed",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "sequences of dimension 0 should contain [34] items, not [34]"
+      ],
+      "words": [
+        "colour",
+        "color",
+        "rgb",
+        "rgba"
+      ],
+      "cause": "Colour sockets of nodes and diffuse_color take red, green, blue and alpha. Light colours take only 3.",
+      "check": "The message says how many items the target wants.",
+      "fix": "Add 1 at the end for nodes: (r, g, b, 1). Use 3 numbers for light.color.",
+      "demo": {
+        "bad": "m = bpy.data.materials.new('Red'); m.use_nodes = True\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.8, 0.05, 0.05)\n",
+        "good": "m = bpy.data.materials.new('Red'); m.use_nodes = True\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.8, 0.05, 0.05, 1)\nlamp = bpy.data.lights.new('L', 'POINT')\nlamp.color = (1, 0.8, 0.6)\nbpy.ops.mesh.primitive_cube_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-auto-smooth",
+      "title": "Auto smooth settings are gone from the mesh",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "has no attribute '(?:use_auto_smooth|auto_smooth_angle|calc_normals)'",
+        "keyword \"use_auto_smooth\" unrecognized"
+      ],
+      "code": [
+        "\\bauto_smooth\\b|use_auto_smooth|\\bcalc_normals\\("
+      ],
+      "words": [
+        "smooth",
+        "shading",
+        "facets",
+        "faceted",
+        "round"
+      ],
+      "cause": "use_auto_smooth, auto_smooth_angle and calc_normals were removed in 4.1.",
+      "check": "Search the script for auto_smooth and calc_normals.",
+      "fix": "Use mesh.shade_smooth() and, to keep hard edges, mesh.set_sharp_from_angle(angle=radians). Normals are computed when needed; delete calc_normals().",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cylinder_add(vertices=48)\nbpy.context.object.data.use_auto_smooth = True\n",
+        "good": "bpy.ops.mesh.primitive_cylinder_add(vertices=48)\nme = bpy.context.object.data\nme.shade_smooth()\nme.set_sharp_from_angle(angle=math.radians(30))\n"
+      }
+    },
+    {
+      "id": "br-action-fcurves",
+      "title": "action.fcurves is gone in 5.0",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [
+        "'Action' object has no attribute '(?:fcurves|groups)'"
+      ],
+      "code": [
+        "\\.action\\.fcurves|\\baction\\.fcurves"
+      ],
+      "words": [
+        "keyframe",
+        "animation",
+        "linear motion",
+        "easing"
+      ],
+      "cause": "Since 4.4 an action holds slots, layers and strips; the old action.fcurves list was removed in 5.0.",
+      "check": "Print hasattr(action, 'fcurves').",
+      "fix": "Read the curves through a small function: action.fcurves if it exists, else the channelbags of action.layers[0].strips[0].",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.keyframe_insert('location', frame=1)\nfor c in o.animation_data.action.fcurves:\n    c.keyframe_points[0].interpolation = 'LINEAR'\n",
+        "since": "5.0",
+        "good": "def fcurves(obj):\n    act = obj.animation_data.action\n    if hasattr(act, 'fcurves'):\n        return list(act.fcurves)\n    return [c for bag in act.layers[0].strips[0].channelbags for c in bag.fcurves]\nbpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.keyframe_insert('location', frame=1)\no.location.x = 3; o.keyframe_insert('location', frame=20)\nfor c in fcurves(o):\n    for k in c.keyframe_points:\n        k.interpolation = 'LINEAR'\nassert len(fcurves(o)) == 3\n"
+      }
+    },
+    {
+      "id": "br-compositor-tree",
+      "title": "Compositor nodes: scene.node_tree is gone in 5.0",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [
+        "'Scene' object has no attribute '(?:node_tree|compositing_node_group)'",
+        "Node type CompositorNodeComposite undefined"
+      ],
+      "code": [
+        "scene\\.node_tree",
+        "CompositorNodeComposite['\\\"]"
+      ],
+      "words": [
+        "compositor",
+        "post processing",
+        "glow",
+        "bloom",
+        "vignette",
+        "film grain"
+      ],
+      "cause": "Up to 4.5 the compositor is scene.node_tree with a Composite node. From 5.0 it is a node group in scene.compositing_node_group that ends in a Group Output node.",
+      "check": "Print hasattr(scene, 'compositing_node_group').",
+      "fix": "Branch on that, as in the example. In 5.x add an output socket named Image to the group first.",
+      "demo": {
+        "bad": "scene.use_nodes = True\ntree = scene.node_tree\ntree.nodes.new('CompositorNodeRLayers')\n",
+        "since": "5.0",
+        "good": "def compositor(scene):\n    if hasattr(scene, 'compositing_node_group'):  # 5.0+\n        t = bpy.data.node_groups.new('Comp', 'CompositorNodeTree')\n        t.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')\n        scene.compositing_node_group = t\n        out = t.nodes.new('NodeGroupOutput')\n    else:\n        scene.use_nodes = True; t = scene.node_tree; t.nodes.clear()\n        out = t.nodes.new('CompositorNodeComposite')\n    return t, t.nodes.new('CompositorNodeRLayers'), out\nscene.render.compositor_device = 'CPU'  # needed without a GPU\nt, layers, out = compositor(scene)\nt.links.new(layers.outputs['Image'], out.inputs[0])\nbpy.ops.mesh.primitive_cube_add()\n"
+      }
+    },
+    {
+      "id": "br-world-none",
+      "title": "The scene has no world yet",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "'NoneType' object has no attribute '(?:node_tree|use_nodes|color)'"
+      ],
+      "code": [
+        "\\bscene\\.world\\.(?:node_tree|use_nodes|color)"
+      ],
+      "words": [
+        "background",
+        "sky",
+        "ambient light"
+      ],
+      "cause": "After read_factory_settings(use_empty=True) scene.world is None, so scene.world.node_tree fails.",
+      "check": "Print scene.world.",
+      "fix": "Create one: w = bpy.data.worlds.new('World'); scene.world = w; w.use_nodes = True.",
+      "demo": {
+        "bad": "scene.world.use_nodes = True\n",
+        "good": "w = scene.world or bpy.data.worlds.new('World')\nscene.world = w\nw.use_nodes = True\nbg = w.node_tree.nodes['Background']\nbg.inputs['Color'].default_value = (0.3, 0.5, 0.9, 1)\nbg.inputs['Strength'].default_value = 0.6\nbpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, -1))\nbpy.ops.mesh.primitive_uv_sphere_add()\n"
+      }
+    },
+    {
+      "id": "br-srgb-as-linear",
+      "title": "Hex or picked colours look washed out",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "/\\s*255"
+      ],
+      "words": [
+        "colour",
+        "color",
+        "hex",
+        "pale",
+        "washed out",
+        "wrong colour",
+        "too bright"
+      ],
+      "cause": "Blender colour inputs are linear light. A colour picked from a picture or a hex code is sRGB, so typing value/255 makes it too light.",
+      "check": "Mid grey 808080 must become about 0.216, not 0.50.",
+      "fix": "Convert each channel: c/12.92 if c <= 0.04045, else ((c + 0.055)/1.055)**2.4. Alpha is not converted.",
+      "demo": {
+        "bad": "grey = tuple(int('808080'[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)\nassert abs(grey[0] - 0.216) < 0.001, 'grey is too bright'\n",
+        "good": "def lin(hexa):\n    c = [int(hexa[i:i + 2], 16) / 255 for i in (0, 2, 4)]\n    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1,)\ngrey = lin('808080')\nassert abs(grey[0] - 0.216) < 0.001\nm = bpy.data.materials.new('Teal'); m.use_nodes = True\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = lin('1F8A8C')\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-agx-shifts-colour",
+      "title": "Default view transform changes colours",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "colour",
+        "dull",
+        "grey",
+        "faded",
+        "desaturated",
+        "flat colours",
+        "logo colour",
+        "cartoon"
+      ],
+      "cause": "The default AgX view compresses bright and saturated colours, so a pure red looks softer and white is not full white.",
+      "check": "Render a plain emission plane of the wanted colour and compare the pixel.",
+      "fix": "For flat graphics, logos or exact colours set view_transform = 'Standard'. Keep AgX for photo-like scenes, with a contrast look if it is flat.",
+      "demo": {
+        "good": "scene.view_settings.view_transform = 'Standard'\nscene.view_settings.look = 'None'\nscene.view_settings.exposure = 0\nm = bpy.data.materials.new('Flat'); m.use_nodes = True\nnt = m.node_tree\ne = nt.nodes.new('ShaderNodeEmission'); e.inputs['Color'].default_value = (1, 0.05, 0.02, 1)\nnt.links.new(e.outputs[0], nt.nodes['Material Output'].inputs['Surface'])\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-ops-wrong-context",
+      "title": "bpy.ops call refused: context is incorrect",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [
+        "\\.poll\\(\\) (?:failed|expected|Context missing)",
+        "context is incorrect"
+      ],
+      "code": [
+        "bpy\\.ops\\.(?:view3d|transform|screen)\\.|bpy\\.ops\\.mesh\\.(?!primitive_)"
+      ],
+      "words": [
+        "operator",
+        "edit mode"
+      ],
+      "cause": "Most operators need an active object, a mode such as Edit, or a 3D view window. A background script has no window, and nothing may be active.",
+      "check": "Read which operator the message names; print bpy.context.mode and bpy.context.view_layer.objects.active.",
+      "fix": "Set the active object and mode first, or avoid the operator: change bpy.data, bmesh, modifiers and matrices directly. View operators never work in background.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add()\nbpy.ops.mesh.subdivide(number_cuts=2)\n",
+        "good": "bpy.ops.mesh.primitive_cube_add()\no = bpy.context.object\nbpy.context.view_layer.objects.active = o\no.select_set(True)\nbpy.ops.object.mode_set(mode='EDIT')\nbpy.ops.mesh.select_all(action='SELECT')\nbpy.ops.mesh.subdivide(number_cuts=2)\nbpy.ops.object.mode_set(mode='OBJECT')\nassert len(o.data.vertices) > 8\n"
+      }
+    },
+    {
+      "id": "br-active-object-none",
+      "title": "bpy.context.object is None",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "'NoneType' object has no attribute '(?:name|data|location|rotation_euler|scale|modifiers|select_set)'"
+      ],
+      "code": [
+        "bpy\\.context\\.(?:active_)?object\\."
+      ],
+      "words": [
+        "selected object"
+      ],
+      "cause": "Nothing is active: the scene is empty, the object was deleted, or it was made with bpy.data, which does not make it active.",
+      "check": "Print bpy.context.object just before the failing line.",
+      "fix": "Keep your own variable for each object. Set view_layer.objects.active when an operator needs it.",
+      "demo": {
+        "bad": "bpy.context.object.name = 'Sail'\n",
+        "good": "me = bpy.data.meshes.new('Tri')\nme.from_pydata([(0, 0, 0), (2, 0, 0), (0, 0, 2)], [], [(0, 1, 2)])\no = bpy.data.objects.new('Tri', me)\nscene.collection.objects.link(o)\nbpy.context.view_layer.objects.active = o\no.name = 'Sail'\nassert bpy.context.object is o\n"
+      }
+    },
+    {
+      "id": "br-not-linked",
+      "title": "Object made but never linked to the scene",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "already in collection '"
+      ],
+      "words": [
+        "missing object",
+        "nothing visible",
+        "object not there"
+      ],
+      "cause": "bpy.data.objects.new only creates the data. Until it is linked to a collection it is not rendered.",
+      "check": "Check that the name is in scene.objects.",
+      "fix": "Call scene.collection.objects.link(obj) once for each new object. Objects from bpy.ops are already linked; linking them again is an error.",
+      "demo": {
+        "bad": "w = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nme = bpy.data.meshes.new('Tri')\nme.from_pydata([(-1, 0, -1), (1, 0, -1), (0, 0, 1)], [], [(0, 1, 2)])\no = bpy.data.objects.new('Tri', me)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -5, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\n",
+        "good": "w = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nme = bpy.data.meshes.new('Tri')\nme.from_pydata([(-1, 0, -1), (1, 0, -1), (0, 0, 1)], [], [(0, 1, 2)])\no = bpy.data.objects.new('Tri', me)\nscene.collection.objects.link(o)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -5, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1.2, 0, 0); sun.data.energy = 4\n"
+      }
+    },
+    {
+      "id": "br-default-objects",
+      "title": "Script expects the start-up Cube, Camera or Light",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "key \"(?:Cube|Camera|Light|Lamp|Collection|Plane|Sphere)(?:\\.\\d+)?\" not found"
+      ],
+      "code": [
+        "bpy\\.data\\.objects\\[['\\\"](?:Cube|Camera|Light)['\\\"]\\]"
+      ],
+      "words": [
+        "default cube"
+      ],
+      "cause": "The scene was emptied, or a second object got a name such as Cube.001, so a lookup by name fails.",
+      "check": "Print [o.name for o in bpy.data.objects].",
+      "fix": "Create what you need and keep the returned object in a variable. To look one up safely use bpy.data.objects.get(name).",
+      "demo": {
+        "bad": "bpy.data.objects['Cube'].location.x = 1\n",
+        "good": "old = bpy.data.objects.get('Cube')\nif old:\n    bpy.data.objects.remove(old, do_unlink=True)\nbpy.ops.mesh.primitive_cube_add()\ncube = bpy.context.object\ncube.name = 'Box'\n"
+      }
+    },
+    {
+      "id": "br-op-keyword",
+      "title": "Operator called with an argument it does not have",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "keyword \"\\w+\" unrecognized"
+      ],
+      "words": [
+        "primitive",
+        "cube",
+        "sphere",
+        "cylinder",
+        "cone"
+      ],
+      "cause": "Names differ by shape: cube size; UV sphere radius, segments, ring_count; ico sphere subdivisions; cylinder vertices, radius, depth; cone vertices, radius1, radius2, depth. None takes name, color or material.",
+      "check": "The message names the unknown keyword.",
+      "fix": "Use the names above. Set the object's name and material after creating it, and light power as light.data.energy.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(radius=1)\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(size=2)\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=32, ring_count=16, location=(3, 0, 0))\nbpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1, depth=2, location=(6, 0, 0))\nbpy.ops.mesh.primitive_cone_add(vertices=32, radius1=1, radius2=0, depth=2, location=(9, 0, 0))\nbpy.context.object.name = 'Cone'\nbpy.ops.object.light_add(type='AREA', location=(0, 0, 5))\nbpy.context.object.data.energy = 500\n"
+      }
+    },
+    {
+      "id": "br-override-dict",
+      "title": "Old context override dictionary",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "1-2 args execution context is supported"
+      ],
+      "code": [
+        "bpy\\.ops\\.\\w+\\.\\w+\\(\\s*(?:\\{|override\\b|ctx\\b)"
+      ],
+      "words": [
+        "operator",
+        "override"
+      ],
+      "cause": "Passing a dictionary as the first argument of bpy.ops was removed in 4.0.",
+      "check": "Look for bpy.ops calls that start with a dict or a variable named override or ctx.",
+      "fix": "Use with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]): and call the operator inside.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\nmod = o.modifiers.new('Bevel', 'BEVEL')\nbpy.ops.object.modifier_apply({'object': o}, modifier=mod.name)\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\nmod = o.modifiers.new('Bevel', 'BEVEL')\nwith bpy.context.temp_override(object=o, active_object=o):\n    bpy.ops.object.modifier_apply(modifier=mod.name)\nassert not o.modifiers and len(o.data.vertices) > 8\n"
+      }
+    },
+    {
+      "id": "br-degrees",
+      "title": "Angles given in degrees",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "rotation_euler(?:\\.[xyz]|\\[\\d\\])?\\s*=\\s*\\(?[^\\n#r]{0,30}\\b(?:15|30|45|60|75|90|120|180|270|360)\\b"
+      ],
+      "words": [
+        "rotation",
+        "tilted",
+        "wrong angle",
+        "crooked"
+      ],
+      "cause": "rotation_euler, camera angle, spot size and every other angle in Python are in radians.",
+      "check": "A value above about 6.3 is almost surely degrees.",
+      "fix": "Wrap it: math.radians(60).",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.rotation_euler = (0, 0, 90)\nbpy.context.view_layer.update()\nassert abs(o.matrix_world.to_3x3().col[0].y - 1) < 1e-3, 'not a quarter turn'\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.rotation_euler = (0, 0, math.radians(90))\nbpy.context.view_layer.update()\nassert abs(o.matrix_world.to_3x3().col[0].y - 1) < 1e-3\n"
+      }
+    },
+    {
+      "id": "br-old-27-api",
+      "title": "Calls from Blender 2.7",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "has no attribute '(?:lamps|dof_distance|select)'",
+        "'Scene' object has no attribute 'update'",
+        "bpy_prop_collection: attribute \"(?:link|active|unlink)\" not found",
+        "bpy\\.ops\\.object\\.lamp_add\" error"
+      ],
+      "code": [
+        "bpy\\.data\\.lamps|scene\\.objects\\.(?:link|active)|\\.select\\s*=\\s*(?:True|False)|\\bscene\\.update\\(\\)|lamp_add"
+      ],
+      "words": [
+        "old script",
+        "tutorial"
+      ],
+      "cause": "Old names were removed in 2.80: scene.objects.link, scene.objects.active, obj.select = True, scene.update, bpy.data.lamps, lamp_add, dof_distance.",
+      "check": "Compare the failing line with this list.",
+      "fix": "Use scene.collection.objects.link, view_layer.objects.active, obj.select_set(True), view_layer.update(), bpy.data.lights, light_add, camera.dof.focus_distance.",
+      "demo": {
+        "bad": "light = bpy.data.lamps.new('Key', 'POINT')\n",
+        "good": "light = bpy.data.lights.new('Key', 'POINT')\no = bpy.data.objects.new('Key', light)\nscene.collection.objects.link(o)\nbpy.context.view_layer.objects.active = o\no.select_set(True)\nbpy.context.view_layer.update()\n"
+      }
+    },
+    {
+      "id": "br-node-undefined",
+      "title": "Node type undefined",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Node type (?!CompositorNodeComposite\\b)\\w+ undefined"
+      ],
+      "code": [
+        "TexMusgrave|(?:Separate|Combine)RGB|BsdfVelvet"
+      ],
+      "words": [
+        "noise",
+        "musgrave",
+        "node"
+      ],
+      "cause": "The node was removed or misspelled. Musgrave went in 4.1; its look is now in the Noise node (noise_type). Separate RGB and Combine RGB became ShaderNodeSeparateColor and ShaderNodeCombineColor.",
+      "check": "The message gives the type name; try hasattr(bpy.types, name).",
+      "fix": "Use ShaderNodeTexNoise with noise_type = 'RIDGED_MULTIFRACTAL', 'FBM', and so on, and the Color versions of the split and join nodes.",
+      "demo": {
+        "bad": "m = bpy.data.materials.new('Rock'); m.use_nodes = True\nm.node_tree.nodes.new('ShaderNodeTexMusgrave')\n",
+        "good": "m = bpy.data.materials.new('Rock'); m.use_nodes = True; nt = m.node_tree\nn = nt.nodes.new('ShaderNodeTexNoise')\nn.noise_type = 'RIDGED_MULTIFRACTAL'\nn.inputs['Scale'].default_value = 3\nnt.links.new(n.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])\nnt.nodes.new('ShaderNodeSeparateColor'); nt.nodes.new('ShaderNodeCombineColor')\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-mix-node-sockets",
+      "title": "Mix node has several sockets with the same name",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "key \"(?:Color1|Color2)\" not found"
+      ],
+      "code": [
+        "ShaderNodeMix(?:RGB)?[\\'\"]"
+      ],
+      "words": [
+        "mix",
+        "blend colours",
+        "blend two colours"
+      ],
+      "cause": "ShaderNodeMix has separate A, B and Result sockets for numbers, vectors and colours, and no Color1 or Color2. inputs['A'] returns the number one.",
+      "check": "Print [(i, s.name, s.type) for i, s in enumerate(node.inputs)].",
+      "fix": "Set data_type = 'RGBA', then use inputs[0] for the factor, inputs[6] and inputs[7] for the colours, outputs[2] for the result.",
+      "demo": {
+        "bad": "m = bpy.data.materials.new('Mix'); m.use_nodes = True\nmix = m.node_tree.nodes.new('ShaderNodeMix')\nmix.inputs['Color1'].default_value = (1, 0, 0, 1)\n",
+        "good": "m = bpy.data.materials.new('Mix'); m.use_nodes = True; nt = m.node_tree\nnoise = nt.nodes.new('ShaderNodeTexNoise')\nmix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'\nmix.inputs[6].default_value = (0.8, 0.1, 0.05, 1)\nmix.inputs[7].default_value = (0.05, 0.1, 0.8, 1)\nnt.links.new(noise.outputs[0], mix.inputs[0])\nnt.links.new(mix.outputs[2], nt.nodes['Principled BSDF'].inputs['Base Color'])\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-fac-or-factor",
+      "title": "Socket called Fac or Factor",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "key \"(?:Fac|Factor)\" not found"
+      ],
+      "words": [
+        "noise",
+        "node output"
+      ],
+      "cause": "Many Fac sockets are labelled Factor in 5.x. In 5.0 to 5.3 the old key 'Fac' still works for the common nodes, but 'Factor' fails in 4.x.",
+      "check": "Print the socket names of the node.",
+      "fix": "Use an index: outputs[0] of Noise and inputs[0] of Mix Shader and Color Ramp are the factor in every version.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Bands'); m.use_nodes = True; nt = m.node_tree\nnoise = nt.nodes.new('ShaderNodeTexNoise')\nramp = nt.nodes.new('ShaderNodeValToRGB')\nnt.links.new(noise.outputs[0], ramp.inputs[0])\nnt.links.new(ramp.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])\nramp.color_ramp.elements[0].position = 0.45\nramp.color_ramp.elements[1].position = 0.55\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-keyframe-path",
+      "title": "Keyframe on a property that does not exist",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "keyframe_insert\\(\\) property \"[^\"]*\" not found",
+        "'Object' object has no attribute 'rotation'"
+      ],
+      "words": [
+        "keyframe",
+        "animate",
+        "rotate"
+      ],
+      "cause": "The path must be the exact property name: rotation_euler, not rotation. Lens, light power and node values sit on the data or the socket, not on the object.",
+      "check": "Print hasattr(obj, 'the_name').",
+      "fix": "Call keyframe_insert on the owner of the property: cam.data.keyframe_insert('lens'), light.data.keyframe_insert('energy'), socket.keyframe_insert('default_value').",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.keyframe_insert('rotation', frame=1)\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.keyframe_insert('rotation_euler', frame=1)\no.rotation_euler.z = math.pi\no.keyframe_insert('rotation_euler', frame=48)\nlamp = bpy.data.lights.new('L', 'POINT')\nlamp.energy = 10; lamp.keyframe_insert('energy', frame=1)\nscene.frame_set(48)\nassert abs(o.rotation_euler.z - math.pi) < 1e-3\n"
+      }
+    },
+    {
+      "id": "br-material-slot",
+      "title": "Object has no material slot yet",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "bpy_prop_collection\\[index\\](?: = value)?: index 0 out of range, size 0",
+        "IDMaterials\\.append\\(\\): error with argument"
+      ],
+      "code": [
+        "materials\\[0\\]\\s*="
+      ],
+      "words": [
+        "material",
+        "colour stays grey",
+        "grey object"
+      ],
+      "cause": "A new mesh has an empty materials list, so data.materials[0] fails; a material that was made but not added leaves the object grey.",
+      "check": "Print len(obj.data.materials).",
+      "fix": "Use obj.data.materials.append(mat) with the material itself, not its name. Replace with [0] only when the list is not empty.",
+      "demo": {
+        "bad": "m = bpy.data.materials.new('Blue')\nbpy.ops.mesh.primitive_cube_add()\nbpy.context.object.data.materials[0] = m\n",
+        "good": "m = bpy.data.materials.new('Blue'); m.use_nodes = True\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.05, 0.1, 0.8, 1)\nbpy.ops.mesh.primitive_cube_add(); mats = bpy.context.object.data.materials\nif mats:\n    mats[0] = m\nelse:\n    mats.append(m)\n"
+      }
+    },
+    {
+      "id": "br-use-nodes-off",
+      "title": "Material has no node tree in 4.x",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "'NoneType' object has no attribute 'nodes'"
+      ],
+      "words": [
+        "material",
+        "node"
+      ],
+      "cause": "In 4.x a new material or world has node_tree = None until use_nodes = True. In 5.x nodes are always there and use_nodes is only kept for old scripts.",
+      "check": "Print mat.node_tree.",
+      "fix": "Set use_nodes = True right after creating it; that is still accepted in 5.3, with a deprecation warning.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Any')\nif m.node_tree is None:\n    m.use_nodes = True\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Roughness'].default_value = 0.3\nbpy.ops.mesh.primitive_cube_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-nodes-clear",
+      "title": "nodes.clear() removes the output too",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "key \"(?:Principled BSDF|Material Output|Background|World Output)\" not found"
+      ],
+      "code": [
+        "nodes\\.clear\\(\\)"
+      ],
+      "words": [
+        "material",
+        "black object",
+        "node missing"
+      ],
+      "cause": "Clearing the tree deletes Principled BSDF and Material Output. Later lookups fail, or the object renders black because nothing is connected to an output.",
+      "check": "Print the node names after the clear.",
+      "fix": "Create both again and link BSDF to Surface, or do not clear and edit the default nodes.",
+      "demo": {
+        "bad": "m = bpy.data.materials.new('New'); m.use_nodes = True\nm.node_tree.nodes.clear()\nb = m.node_tree.nodes['Principled BSDF']\n",
+        "good": "m = bpy.data.materials.new('New'); m.use_nodes = True; nt = m.node_tree\nnt.nodes.clear()\nout = nt.nodes.new('ShaderNodeOutputMaterial')\nb = nt.nodes.new('ShaderNodeBsdfPrincipled')\nnt.links.new(b.outputs[0], out.inputs['Surface'])\nb.inputs['Base Color'].default_value = (0.1, 0.6, 0.2, 1)\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "br-light-properties",
+      "title": "Light property that this light type does not have",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "'(?:Point|Spot|Sun|Area)Light' object has no attribute '\\w+'"
+      ],
+      "code": [
+        "\\b(?:light|lamp|sun|key|fill|rim|data)\\.(?:strength|intensity)\\s*="
+      ],
+      "words": [
+        "light",
+        "softbox",
+        "spot"
+      ],
+      "cause": "size exists only on AREA lights; POINT and SPOT use shadow_soft_size (radius); SUN uses angle. Power is called energy, never strength or intensity.",
+      "check": "Print light.type.",
+      "fix": "Use energy for power, and size, shadow_soft_size or angle for softness.",
+      "demo": {
+        "bad": "lamp = bpy.data.lights.new('L', 'POINT')\nlamp.strength = 50\n",
+        "good": "soft = {'AREA': 'size', 'POINT': 'shadow_soft_size', 'SPOT': 'shadow_soft_size', 'SUN': 'angle'}\nfor kind, prop in soft.items():\n    lamp = bpy.data.lights.new(kind, kind)\n    lamp.energy = 3 if kind == 'SUN' else 300\n    setattr(lamp, prop, 0.2)\n"
+      }
+    },
+    {
+      "id": "br-int-or-float",
+      "title": "Whole number expected",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "expected an int type, not float"
+      ],
+      "words": [
+        "frame",
+        "samples",
+        "resolution"
+      ],
+      "cause": "Frames, samples, resolution, fps and segment counts must be int. A division gives a float.",
+      "check": "The message names the property and both types.",
+      "fix": "Wrap the value in int() or round(), or use //. For a frame rate such as 29.97 set fps = 30 and fps_base = 1.001.",
+      "demo": {
+        "bad": "scene.render.resolution_x = 1080 * 16 / 9\n",
+        "good": "seconds = 2.5\nscene.render.fps = 30; scene.render.fps_base = 1.001\nscene.frame_end = round(seconds * scene.render.fps)\nscene.render.resolution_x = int(1080 * 16 / 9)\nscene.frame_set(scene.frame_end // 2)\nassert scene.frame_end == 75\n"
+      }
+    },
+    {
+      "id": "br-render-too-slow",
+      "title": "Render takes far too long",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "slow",
+        "timeout",
+        "time limit",
+        "takes too long"
+      ],
+      "cause": "Cycles starts with 4096 samples at 1920x1080. That is much too slow on a CPU, above all with volumes or glass.",
+      "check": "Print scene.cycles.samples and the resolution.",
+      "fix": "For a try use resolution_percentage 25, 16 to 64 samples, few bounces and denoising. Raise them only for the last picture.",
+      "demo": {
+        "good": "scene.render.engine = 'CYCLES'\nscene.cycles.device = 'CPU'\nscene.cycles.samples = 32\nscene.cycles.use_denoising = True\nscene.cycles.max_bounces = 6\nscene.cycles.time_limit = 60  # seconds for one frame\nscene.render.resolution_percentage = 25\nbpy.ops.mesh.primitive_cube_add()\n"
+      }
+    },
+    {
+      "id": "br-file-not-written",
+      "title": "Render ran but no file was saved",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "render\\.render\\(\\s*\\)"
+      ],
+      "words": [
+        "no output",
+        "missing file"
+      ],
+      "cause": "bpy.ops.render.render() keeps the picture in memory only, or the path is relative and points elsewhere.",
+      "check": "Print bpy.path.abspath(scene.render.filepath) and check that the file exists.",
+      "fix": "Set an absolute render.filepath and call render(write_still=True) for one picture, render(animation=True) for all frames.",
+      "demo": {
+        "bad": "import os, tempfile\nbpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -6, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nsun.rotation_euler = (1, 0, 0.5); scene.collection.objects.link(sun)\nscene.render.engine = 'CYCLES'; scene.cycles.samples = 1\nscene.render.resolution_x = 16; scene.render.resolution_y = 9\npath = os.path.join(tempfile.mkdtemp(), 'out.png')\nscene.render.filepath = path\nbpy.ops.render.render()\nassert os.path.exists(path), 'no file'\n",
+        "good": "import os, tempfile\nbpy.ops.mesh.primitive_cube_add()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -6, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nsun.rotation_euler = (1, 0, 0.5); scene.collection.objects.link(sun)\nscene.render.engine = 'CYCLES'; scene.cycles.samples = 1\nscene.render.resolution_x = 16; scene.render.resolution_y = 9\npath = os.path.join(tempfile.mkdtemp(), 'out.png')\nscene.render.filepath = path\nbpy.ops.render.render(write_still=True)\nassert os.path.exists(path)\n"
+      }
+    },
+    {
+      "id": "br-video-output",
+      "title": "Setting a movie file as output",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "enum \"(?:FFMPEG|MP4|MPEG4|AVI_JPEG|H264)\" not found"
+      ],
+      "code": [
+        "file_format\\s*=\\s*['\\\"](?:FFMPEG|MP4|AVI)"
+      ],
+      "words": [
+        "video",
+        "mp4",
+        "movie",
+        "clip"
+      ],
+      "cause": "file_format has no MP4. It is 'FFMPEG', and from 5.0 media_type must be set to 'VIDEO' first.",
+      "check": "The message lists the allowed formats.",
+      "fix": "Set media_type if it exists, then file_format = 'FFMPEG', then the container and codec. Rendering PNG frames and joining them later is safer.",
+      "demo": {
+        "bad": "scene.render.image_settings.file_format = 'MP4'\n",
+        "good": "img = scene.render.image_settings\nif hasattr(img, 'media_type'):  # 5.0+\n    img.media_type = 'VIDEO'\nimg.file_format = 'FFMPEG'\nscene.render.ffmpeg.format = 'MPEG4'\nscene.render.ffmpeg.codec = 'H264'\nscene.render.ffmpeg.constant_rate_factor = 'HIGH'\n"
+      }
+    },
+    {
+      "id": "br-eevee-options-gone",
+      "title": "Old EEVEE options such as use_bloom",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "'SceneEEVEE' object has no attribute '\\w+'",
+        "'Material' object has no attribute 'shadow_method'"
+      ],
+      "code": [
+        "eevee\\.(?:use_bloom|bloom_\\w+|use_gtao|use_ssr\\w*|use_soft_shadows)|\\.shadow_method"
+      ],
+      "words": [
+        "bloom",
+        "glow",
+        "eevee",
+        "reflections"
+      ],
+      "cause": "use_bloom, use_gtao, use_ssr, use_soft_shadows and material.shadow_method still exist in 4.2 but are gone in 4.5 and 5.x. EEVEE has had no bloom of its own since 4.2.",
+      "check": "The message names SceneEEVEE and the option.",
+      "fix": "Delete these lines. Make bloom with the Glare node in the compositor; reflections are switched on with eevee.use_raytracing.",
+      "demo": {
+        "bad": "scene.eevee.use_bloom = True\n",
+        "since": "4.5",
+        "good": "if hasattr(scene.eevee, 'use_raytracing'):\n    scene.eevee.use_raytracing = True\nscene.eevee.taa_render_samples = 32\n"
+      }
+    },
+    {
+      "id": "br-addon-operator",
+      "title": "Operator from an add-on that is not there",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Calling operator \"bpy\\.ops\\.(?!object\\.lamp_add)[\\w.]+\" error, could not be found"
+      ],
+      "code": [
+        "landscape_add|rock_add|tree_add|round_cube_add|_gear\\b"
+      ],
+      "words": [
+        "tree",
+        "landscape",
+        "rock",
+        "gear",
+        "add-on"
+      ],
+      "cause": "landscape_add, primitive_rock_add, curve.tree_add, primitive_round_cube_add and similar come from add-ons, which are not enabled here.",
+      "check": "The message says the operator could not be found.",
+      "fix": "Build the shape yourself: a grid moved by noise for land, a displaced ico sphere for a rock, a bevel modifier for a round cube.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_rock_add()\n",
+        "good": "from mathutils import noise\nbpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4)\nrock = bpy.context.object\nfor v in rock.data.vertices:\n    v.co *= 1 + 0.35 * noise.noise(v.co * 1.5) + 0.08 * noise.noise(v.co * 6)\nrock.scale = (1.3, 1, 0.7)\n"
+      }
+    },
+    {
+      "id": "br-overexposed-white",
+      "title": "Picture is plain white",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "white",
+        "too bright",
+        "overexposed",
+        "blown out"
+      ],
+      "cause": "Sun energy was given as watts (hundreds), or world strength is far above 1.",
+      "check": "Print the energy of each SUN and the strength of the world background.",
+      "fix": "Sun 1 to 5, world 0.1 to 1. For small corrections change scene.view_settings.exposure by 1 (one stop) up or down.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_plane_add(size=50)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 5); cam.rotation_euler = (math.radians(60), 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun)\nsun.rotation_euler = (0.5, 0.5, 0); sun.data.energy = 5000\n",
+        "good": "bpy.ops.mesh.primitive_plane_add(size=50)\nbpy.ops.mesh.primitive_cube_add(location=(0, 0, 1))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 5); cam.rotation_euler = (math.radians(60), 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun)\nsun.rotation_euler = (0.5, 0.5, 0); sun.data.energy = 3\n"
+      }
+    },
+    {
+      "id": "br-camera-inside",
+      "title": "Camera is inside an object",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "black",
+        "one colour",
+        "blocked view"
+      ],
+      "cause": "The camera stands inside a wall, a room box, a big sphere or the terrain, so it sees only the back of a surface.",
+      "check": "Compare the camera location with each object's bounding box; hide objects one by one.",
+      "fix": "Move the camera out, or leave out the wall on the camera side. For a closed room put the camera and the lights inside it.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(size=4)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -1, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1, 0, 0.5); sun.data.energy = 3\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(size=4)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -12, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1, 0, 0.5); sun.data.energy = 3\n"
+      }
+    },
+    {
+      "id": "br-random-not-seeded",
+      "title": "Every try looks different",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "random\\.(?:uniform|random|choice|randint)\\("
+      ],
+      "words": [
+        "random",
+        "scatter",
+        "flicker",
+        "comparison"
+      ],
+      "cause": "random without a seed places things differently each run, so two tries cannot be compared and animation frames can jump.",
+      "check": "Run the script twice and compare one object's location.",
+      "fix": "Call random.seed(7) at the top and make all random choices once, before the frames are rendered.",
+      "demo": {
+        "bad": "a = [random.random() for _ in range(5)]\nb = [random.random() for _ in range(5)]\nassert a == b, 'not repeatable'\n",
+        "good": "random.seed(7)\na = [random.uniform(-3, 3) for _ in range(5)]\nrandom.seed(7)\nassert a == [random.uniform(-3, 3) for _ in range(5)]\nfor x in a:\n    bpy.ops.mesh.primitive_cube_add(size=0.5, location=(x, random.uniform(-2, 2), 0))\n"
+      }
+    },
+    {
+      "id": "br-text-body",
+      "title": "Text object: the text is in body",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "'TextCurve' object has no attribute 'text'",
+        "keyword \"(?:text|body)\" unrecognized",
+        "enum \"TEXT\" not found"
+      ],
+      "words": [
+        "text",
+        "letters",
+        "title",
+        "sign"
+      ],
+      "cause": "A text object's words are in data.body; text_add has no text argument and the curve type is 'FONT', not 'TEXT'.",
+      "check": "Print obj.data.body.",
+      "fix": "Make it with bpy.data.curves.new(name, 'FONT') and set body, size, extrude and align_x.",
+      "demo": {
+        "bad": "bpy.ops.object.text_add()\nbpy.context.object.data.text = 'HELLO'\n",
+        "good": "cu = bpy.data.curves.new('Title', 'FONT')\ncu.body = 'HELLO'\ncu.align_x = 'CENTER'\ncu.extrude = 0.1\no = bpy.data.objects.new('Title', cu)\no.rotation_euler.x = math.pi / 2\nscene.collection.objects.link(o)\n"
+      }
+    },
+    {
+      "id": "br-curve-points",
+      "title": "Curve points of the wrong kind",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "bpy_prop_collection\\[index\\](?: = value)?: index \\d+ out of range, size [01]\\b"
+      ],
+      "code": [
+        "splines\\.new\\("
+      ],
+      "words": [
+        "curve",
+        "path",
+        "line",
+        "cable"
+      ],
+      "cause": "BEZIER splines use bezier_points; POLY and NURBS use points, and each point is x, y, z, w. A new spline already has one point.",
+      "check": "Print spline.type and the length of both lists.",
+      "fix": "Add len(coords) - 1 points to the right list. For POLY write (x, y, z, 1).",
+      "demo": {
+        "bad": "cu = bpy.data.curves.new('Wire', 'CURVE')\ns = cu.splines.new('BEZIER')\ns.points[0].co = (0, 0, 0, 1)\n",
+        "good": "coords = [(0, 0, 0), (1, 0, 1), (2, 0, 0), (3, 0, 1)]\ncu = bpy.data.curves.new('Wire', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.08\ns = cu.splines.new('BEZIER')\ns.bezier_points.add(len(coords) - 1)\nfor p, c in zip(s.bezier_points, coords):\n    p.co = c\n    p.handle_left_type = p.handle_right_type = 'AUTO'\nscene.collection.objects.link(bpy.data.objects.new('Wire', cu))\n"
+      }
+    },
+    {
+      "id": "br-look-name",
+      "title": "Contrast look has another name under AgX",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "enum \"[\\w -]*Contrast\" not found"
+      ],
+      "code": [
+        "\\.look\\s*="
+      ],
+      "words": [
+        "contrast",
+        "look",
+        "flat"
+      ],
+      "cause": "Looks belong to a view transform. Under AgX they are called 'AgX - High Contrast' and so on; under Standard and Filmic just 'High Contrast'.",
+      "check": "The message lists the allowed looks.",
+      "fix": "Set view_transform first, then the look with the matching name.",
+      "demo": {
+        "bad": "scene.view_settings.view_transform = 'AgX'\nscene.view_settings.look = 'Medium High Contrast'\n",
+        "good": "v = scene.view_settings\nv.view_transform = 'AgX'\nv.look = 'AgX - Medium High Contrast'\nv.view_transform = 'Standard'\nv.look = 'Medium High Contrast'\n"
+      }
+    },
+    {
+      "id": "br-stale-matrix",
+      "title": "matrix_world is not up to date",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\.matrix_world"
+      ],
+      "words": [
+        "wrong place",
+        "position",
+        "parent"
+      ],
+      "cause": "matrix_world is recalculated later, not when location, rotation or parent changes. Reading it at once gives the old value.",
+      "check": "Print matrix_world.translation just after the change.",
+      "fix": "Call bpy.context.view_layer.update() before reading matrix_world, bounding boxes or constraint results.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.location.z = 5\nassert abs(o.matrix_world.translation.z - 5) < 1e-6, 'old matrix'\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.location.z = 5\nbpy.context.view_layer.update()\nassert abs(o.matrix_world.translation.z - 5) < 1e-6\n"
+      }
+    },
+    {
+      "id": "br-modifier-not-in-data",
+      "title": "Mesh data without the modifier result",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "modifier",
+        "subdivision",
+        "vertex count"
+      ],
+      "cause": "obj.data is the mesh before its modifiers. Their result exists only on the evaluated copy.",
+      "check": "Compare len(obj.data.vertices) with the evaluated count.",
+      "fix": "Read obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data. To keep it, copy it with bpy.data.meshes.new_from_object.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.modifiers.new('Sub', 'SUBSURF').levels = 2\nassert len(o.data.vertices) > 8, 'modifier is not in the data'\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\no.modifiers.new('Sub', 'SUBSURF').levels = 2\ndg = bpy.context.evaluated_depsgraph_get()\nme = o.evaluated_get(dg).data\nassert len(me.vertices) > 8\no.data = bpy.data.meshes.new_from_object(o.evaluated_get(dg))\no.modifiers.clear()\n"
+      }
+    },
+    {
+      "id": "br-bmesh-lookup",
+      "title": "BMesh index table is outdated",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "outdated internal index table",
+        "BMElemSeq\\[index\\]"
+      ],
+      "code": [
+        "\\b(?:bm|bmesh)\\.(?:verts|edges|faces)\\[\\d"
+      ],
+      "words": [
+        "bmesh",
+        "vertices"
+      ],
+      "cause": "bm.verts[i], bm.edges[i] and bm.faces[i] need a table that is thrown away whenever something is added or removed.",
+      "check": "The failing line uses an index right after new() or an operator.",
+      "fix": "Call bm.verts.ensure_lookup_table() (same for edges and faces), or keep the vertices in your own list.",
+      "demo": {
+        "bad": "import bmesh\nbm = bmesh.new()\nfor c in ((0, 0, 0), (2, 0, 0), (0, 0, 2)): bm.verts.new(c)\nprint(bm.verts[0].co)\n",
+        "good": "import bmesh\nbm = bmesh.new()\nvs = [bm.verts.new(c) for c in ((0, 0, 0), (2, 0, 0), (0, 0, 2))]\nbm.verts.ensure_lookup_table()\nassert bm.verts[0] is vs[0]\nbm.faces.new(vs)\nme = bpy.data.meshes.new('Tri'); bm.to_mesh(me); bm.free()\nscene.collection.objects.link(bpy.data.objects.new('Tri', me))\n"
+      }
+    },
+    {
+      "id": "br-bmesh-argument",
+      "title": "bmesh.ops uses radius, not diameter",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "keyword \"\\w+\" is invalid for this operator"
+      ],
+      "code": [
+        "\\bdiameter[12]?\\s*="
+      ],
+      "words": [
+        "bmesh",
+        "sphere",
+        "cone"
+      ],
+      "cause": "The diameter, diameter1 and diameter2 arguments were renamed to radius, radius1 and radius2.",
+      "check": "The message names the invalid keyword.",
+      "fix": "Use radius for spheres and circles, radius1 and radius2 for cones and cylinders. The value is the radius.",
+      "demo": {
+        "bad": "import bmesh\nbm = bmesh.new()\nbmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, diameter=1)\n",
+        "good": "import bmesh\nbm = bmesh.new()\nbmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1)\nbmesh.ops.create_cone(bm, segments=24, radius1=0.3, radius2=0.3, depth=4, cap_ends=True)\nme = bpy.data.meshes.new('Part'); bm.to_mesh(me); bm.free()\nscene.collection.objects.link(bpy.data.objects.new('Part', me))\n"
+      }
+    },
+    {
+      "id": "br-removed-object",
+      "title": "Using an object after it was removed",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "StructRNA of type \\w+ has been removed"
+      ],
+      "words": [
+        "delete",
+        "clean up"
+      ],
+      "cause": "The Python variable still points to data that was deleted by remove(), a delete operator or loading a new file.",
+      "check": "Look for a remove or read_factory_settings call before the failing line.",
+      "fix": "Read the values you need before removing, and get new references after a file is loaded.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\nbpy.data.objects.remove(o, do_unlink=True)\nprint(o.name)\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(); o = bpy.context.object\nname, me = o.name, o.data\nbpy.data.objects.remove(o, do_unlink=True)\nbpy.data.meshes.remove(me)\nprint('removed', name)\n"
+      }
+    },
+    {
+      "id": "br-matrix-star",
+      "title": "Matrix multiplied with *",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "Element-wise multiplication: not supported"
+      ],
+      "code": [
+        "matrix_world\\s*\\*|Matrix[^\\n]{0,60}\\*\\s*Vector\\("
+      ],
+      "words": [
+        "rotate",
+        "transform"
+      ],
+      "cause": "Since 2.80 a matrix is applied with @. The * sign works element by element and fails for a matrix with a vector.",
+      "check": "The message says Element-wise multiplication.",
+      "fix": "Write matrix @ vector and matrix_a @ matrix_b.",
+      "demo": {
+        "bad": "from mathutils import Matrix\nv = Matrix.Rotation(math.radians(90), 4, 'Z') * Vector((1, 0, 0))\n",
+        "good": "from mathutils import Matrix\nv = Matrix.Rotation(math.radians(90), 4, 'Z') @ Vector((1, 0, 0))\nassert abs(v.y - 1) < 1e-6\n"
+      }
+    },
+    {
+      "id": "br-sky-type",
+      "title": "Nishita sky was renamed",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "enum \"NISHITA\" not found",
+        "has no attribute 'dust_density'"
+      ],
+      "code": [
+        "NISHITA|dust_density"
+      ],
+      "words": [
+        "sky",
+        "daylight",
+        "sun",
+        "outdoor"
+      ],
+      "cause": "The sky type NISHITA became SINGLE_SCATTERING and MULTIPLE_SCATTERING in 5.0, and dust_density became aerosol_density.",
+      "check": "The message lists the allowed sky types.",
+      "fix": "Try the names in turn, as in the example. Keep the world strength low (about 0.1 to 0.3): this sky is very bright.",
+      "demo": {
+        "bad": "w = bpy.data.worlds.new('Sky'); w.use_nodes = True\nw.node_tree.nodes.new('ShaderNodeTexSky').sky_type = 'NISHITA'\n",
+        "since": "5.0",
+        "good": "w = bpy.data.worlds.new('Sky'); scene.world = w; w.use_nodes = True; nt = w.node_tree\nsky = nt.nodes.new('ShaderNodeTexSky')\nfor kind in ('NISHITA', 'MULTIPLE_SCATTERING'):\n    try:\n        sky.sky_type = kind; break\n    except TypeError:\n        pass\nsky.sun_elevation = math.radians(25)\nnt.links.new(sky.outputs[0], nt.nodes['Background'].inputs[0])\nnt.nodes['Background'].inputs[1].default_value = 0.1\nbpy.ops.mesh.primitive_plane_add(size=40); bpy.ops.mesh.primitive_cube_add(location=(0, 0, 1))\n"
+      }
+    },
+    {
+      "id": "br-boolean-solver",
+      "title": "Boolean solver FAST was renamed",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "enum \"(?:FAST|FLOAT)\" not found"
+      ],
+      "code": [
+        "solver\\s*=\\s*['\\\"]FAST"
+      ],
+      "words": [
+        "boolean",
+        "cut",
+        "hole"
+      ],
+      "cause": "The solver called FAST is called FLOAT from 5.0.",
+      "check": "The message lists the allowed solvers.",
+      "fix": "Leave the solver at EXACT, which exists in all versions.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(); box = bpy.context.object\nbox.modifiers.new('Hole', 'BOOLEAN').solver = 'FAST'\n",
+        "since": "5.0",
+        "good": "bpy.ops.mesh.primitive_cube_add(); box = bpy.context.object\nbpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=4); hole = bpy.context.object\nhole.hide_render = True\nb = box.modifiers.new('Hole', 'BOOLEAN')\nb.object = hole; b.operation = 'DIFFERENCE'; b.solver = 'EXACT'\n"
+      }
+    },
+    {
+      "id": "br-world-fog-black",
+      "title": "Fog on the world makes everything black",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "fog",
+        "mist",
+        "haze",
+        "black"
+      ],
+      "cause": "A volume on the world is endless, so light from a SUN and from the world background is swallowed on its way.",
+      "check": "Disconnect the world volume; if the picture comes back, this was it.",
+      "fix": "Put the fog in a large box around the scene, with density 0.01 to 0.1, and leave the world without a volume.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add()\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True; nt = w.node_tree\nv = nt.nodes.new('ShaderNodeVolumeScatter'); v.inputs['Density'].default_value = 0.02\nnt.links.new(v.outputs[0], nt.nodes['World Output'].inputs['Volume'])\nnt.nodes['Background'].inputs['Strength'].default_value = 0\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1, 0, 0.5); sun.data.energy = 4\n",
+        "good": "bpy.ops.mesh.primitive_cube_add()\nbpy.ops.mesh.primitive_cube_add(size=30); box = bpy.context.object\nm = bpy.data.materials.new('Fog'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nv = nt.nodes.new('ShaderNodeVolumeScatter'); v.inputs['Density'].default_value = 0.02\nnt.links.new(v.outputs[0], nt.nodes.new('ShaderNodeOutputMaterial').inputs['Volume'])\nbox.data.materials.append(m)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1, 0, 0.5); sun.data.energy = 4\n"
+      }
+    },
+    {
+      "id": "br-clip-end",
+      "title": "Object is beyond the camera clip distance",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "far away",
+        "large scene",
+        "mountain missing",
+        "city"
+      ],
+      "cause": "The camera shows nothing farther than clip_end, 1000 m on a new camera. Scenes built in the wrong unit are often larger than that.",
+      "check": "Compare the distance to the object with cam.data.clip_end.",
+      "fix": "Set clip_end above the farthest distance, or build the scene at a normal size: 1 unit is 1 metre.",
+      "demo": {
+        "bad": "bpy.ops.mesh.primitive_cube_add(size=1000, location=(0, 5000, 0))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.rotation_euler = (math.pi / 2, 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1, 0, 0.5); sun.data.energy = 3\n",
+        "good": "bpy.ops.mesh.primitive_cube_add(size=1000, location=(0, 5000, 0))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.rotation_euler = (math.pi / 2, 0, 0)\ncam.data.clip_end = 20000\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.rotation_euler = (1, 0, 0.5); sun.data.energy = 3\n"
+      }
+    },
+    {
+      "id": "br-node-group-sockets",
+      "title": "Node group sockets moved to interface",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "'\\w*NodeTree' object has no attribute '(?:inputs|outputs)'"
+      ],
+      "code": [
+        "(?:tree|group|t|ng)\\.(?:inputs|outputs)\\.new\\("
+      ],
+      "words": [
+        "geometry nodes",
+        "node group"
+      ],
+      "cause": "tree.inputs.new and tree.outputs.new were removed in 4.0.",
+      "check": "The message says the node tree has no attribute inputs or outputs.",
+      "fix": "Use tree.interface.new_socket(name=..., in_out='INPUT' or 'OUTPUT', socket_type='NodeSocketGeometry').",
+      "demo": {
+        "bad": "t = bpy.data.node_groups.new('Ball', 'GeometryNodeTree')\nt.outputs.new('NodeSocketGeometry', 'Geometry')\n",
+        "good": "t = bpy.data.node_groups.new('Ball', 'GeometryNodeTree')\nt.interface.new_socket(name='Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')\nout = t.nodes.new('NodeGroupOutput')\nball = t.nodes.new('GeometryNodeMeshIcoSphere')\nball.inputs['Subdivisions'].default_value = 3\nt.links.new(ball.outputs[0], out.inputs[0])\nbpy.ops.mesh.primitive_cube_add()\nbpy.context.object.modifiers.new('GN', 'NODES').node_group = t\n"
+      }
+    },
+    {
+      "id": "br-pydata-arguments",
+      "title": "from_pydata called wrongly",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "from_pydata\\(\\) missing"
+      ],
+      "words": [
+        "mesh",
+        "vertices",
+        "faces"
+      ],
+      "cause": "from_pydata needs three lists: vertices, edges and faces. Leaving one out fails; a face with a wrong index gives a broken mesh or a crash.",
+      "check": "Check that max index in the faces is below the number of vertices.",
+      "fix": "Pass [] for edges, and call mesh.validate() after building.",
+      "demo": {
+        "bad": "me = bpy.data.meshes.new('Quad')\nme.from_pydata([(0, 0, 0), (1, 0, 0), (0, 1, 0)], [(0, 1, 2)])\n",
+        "good": "verts = [(-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1)]\nfaces = [(0, 1, 2, 3)]\nassert max(i for f in faces for i in f) < len(verts)\nme = bpy.data.meshes.new('Quad')\nme.from_pydata(verts, [], faces)\nme.validate(); me.update()\nscene.collection.objects.link(bpy.data.objects.new('Quad', me))\n"
+      }
+    },
+    {
+      "id": "br-opengl-background",
+      "title": "Viewport render does not work without a window",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [
+        "Cannot use OpenGL render in background mode"
+      ],
+      "code": [
+        "render\\.opengl\\("
+      ],
+      "words": [
+        "preview",
+        "viewport"
+      ],
+      "cause": "bpy.ops.render.opengl and screen captures need a window.",
+      "check": "The message says background mode.",
+      "fix": "Use bpy.ops.render.render with a small resolution and few samples.",
+      "demo": {
+        "bad": "bpy.ops.render.opengl()\n",
+        "good": "bpy.ops.mesh.primitive_cube_add()\nscene.render.engine = 'CYCLES'\nscene.cycles.samples = 8\nscene.render.resolution_percentage = 25\n"
+      }
+    },
+    {
+      "id": "br-compositor-needs-gpu",
+      "title": "Blender quits when the compositor starts",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "Couldn't open libEGL",
+        "Unable to initialize a Vulkan"
+      ],
+      "words": [
+        "compositor",
+        "crash",
+        "quits",
+        "no gpu"
+      ],
+      "cause": "In 5.3 the compositor runs on the GPU by default. On a machine without one the whole process ends during the render, without a Python error.",
+      "check": "The last lines speak of libEGL or Vulkan, and no picture was saved. The same scene without compositor nodes works.",
+      "fix": "Set scene.render.compositor_device = 'CPU' before rendering. The setting exists from 4.2 on.",
+      "demo": {
+        "good": "scene.render.compositor_device = 'CPU'\nscene.render.use_compositing = True\nbpy.ops.mesh.primitive_cube_add()\n"
+      }
+    },
+    {
+      "id": "br-volume-slow",
+      "title": "Fire, smoke or fog renders very slowly in 5.x",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "slow fire",
+        "slow smoke",
+        "slow fog",
+        "volume",
+        "takes too long",
+        "timeout"
+      ],
+      "cause": "From 5.0 Cycles follows procedural volumes in an exact way that can take several times longer than in 4.x on a CPU.",
+      "check": "Render once without the volume object; if that is many times faster, this is the cause.",
+      "fix": "Set cycles.volume_biased = True with volume_max_steps 128, volume_bounces 0. In 5.3 this made the fire and smoke demos about 7 times faster with nearly the same picture. Keep volume boxes small.",
+      "demo": {
+        "good": "c = scene.cycles\nif hasattr(c, 'volume_biased'):      # 5.0+\n    c.volume_biased = True\nc.volume_max_steps = 128\nc.volume_bounces = 0\nm = bpy.data.materials.new('Fog'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nv = nt.nodes.new('ShaderNodeVolumeScatter'); v.inputs['Density'].default_value = 1.5\nnt.links.new(v.outputs[0], nt.nodes.new('ShaderNodeOutputMaterial').inputs['Volume'])\nbpy.ops.mesh.primitive_uv_sphere_add()\nbpy.context.object.data.materials.append(m)\n"
+      }
+    }
+  ]
+}
