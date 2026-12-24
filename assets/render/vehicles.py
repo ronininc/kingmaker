@@ -3,9 +3,10 @@
 # A car looks towards -y and stands on z = 0.
 
 
-def _lacquer(color="#0c0d10", flakes=0.0, dust=0.35, clear=1.0):
+def _lacquer(color="#0c0d10", flakes=0.0, dust=0.35, clear=1.0, chips=1.0, soft=0.0):
     """Car paint: colour under clear lacquer, with fine scratches around every light, metal flakes if wanted, and road dust that
-    lies on what looks up and sticks low on the sides. dust: 0 fresh from the wash to 1. clear: how much the clear lacquer mirrors.
+    lies on what looks up and sticks low on the sides. dust: 0 fresh from the wash to 1. clear: how much the clear lacquer mirrors,
+    chips: how much of it is gone at the edges, soft: how much its mirroring is spread, as on paint that is washed with a brush.
     In the rain drops stand on it. The mark 'rusty' on its points says where rust eats through."""
     m = material(color, roughness=0.30, metallic=min(1.0, flakes * 0.75))
     g = _Nodes(m.node_tree)
@@ -33,14 +34,16 @@ def _lacquer(color="#0c0d10", flakes=0.0, dust=0.35, clear=1.0):
     eaten = g.step(mid * 0.55 + big * 0.30 + tiny * 0.15 + rusty * 0.26, 0.665, 0.700) * g.step(rusty, 0.0, 0.05)
     c = g.blend(g.blend(c, rgb("#6b3a1e"), g.step(mid * 0.6 + big * 0.3 + rusty * 0.28, 0.60, 0.72) * rusty * 0.5), g.blend(rgb("#74401f"), rgb("#2c160c"), g.step(tiny * 0.6 + mid * 0.4, 0.42, 0.60)), eaten)
     rim = _mark(g, "rim")  # paint chips off at the edges of a sheet, down to bare metal
-    chip = g.step(mid * 0.45 + tiny * 0.35 + big * 0.20 + rim * 0.18, 0.690, 0.705) * g.step(rim, 0.1, 0.3)
+    chip = g.step(mid * 0.45 + tiny * 0.35 + big * 0.20 + rim * 0.18 * chips, 0.690, 0.705) * g.step(rim, 0.1, 0.3)
     c = g.blend(c, g.shade(rgb("#a9afb2")[:3], g.line(tiny, 0.3, 0.7, 0.6, 1.1)), chip)
     g.put(s["Base Color"], c)
     g.put(s["Roughness"], g.between(g.between(g.between(0.30, 0.86, d), 0.92, eaten), 0.5, chip))
-    if not flakes:
-        g.put(s["Specular IOR Level"], 0.04)  # only the lacquer shines, so black stays black
+    g.put(s["Specular IOR Level"], 0.04 if not flakes else 0.10)  # only the lacquer shines, so black stays black
+    if flakes:  # and metal keeps its colour where one looks along it
+        top = max(rgb(color)[:3])
+        s["Specular Tint"].default_value = (*[min(1.0, 0.10 + 0.75 * v / top) for v in rgb(color)[:3]], 1.0)
     g.put(s["Coat Weight"], (1 - d * 0.92) * (1 - eaten) * (1 - chip) * clear)
-    g.put(s["Coat Roughness"], g.line(big, 0.3, 0.7, 0.018, 0.045) + d * 0.35)
+    g.put(s["Coat Roughness"], g.line(big, 0.3, 0.7, 0.018, 0.045) + soft + d * 0.35)
     swirl = g.noise(g.join(x * 260, y * 19, z * 260), 1.0, 1) + g.noise(g.join(x * 23, y * 210, z * 190), 1.0, 1)
     bead, one = g.cells(at, 105.0, out=("Distance", "Color"))  # drops that stand on the paint
     some = g.xyz(one)
@@ -94,9 +97,9 @@ def _panes_cut(p, b, looks, paint, rusty=None, tint=None):
 
 
 @_part("box van", "modern van", "city van", "new van", "electric van")
-def _box_van(p, color=None, words=None, lights=True, power=60, dust=0.35, glow_far=0.0):
+def _box_van(p, color=None, words=None, lights=True, power=60, dust=0.35, bright=1.0):
     """A big plain van of today, 4.9 m long, that looks towards -y: a blunt nose, one wide dark windscreen under a cap of the roof,
-    thin strips of light, sheets with straight seams, black below. words: on its sides."""
+    thin strips of light, sheets with straight seams, black below. words: on its sides. bright: how much its lamps dazzle; by day 4."""
     luck = p.chance
     color = color or luck.choice(["#d4d1c7", "#d4d1c7", "#4f1b20", "#1c2026", "#5d6a70"])
     paint, dark = _paint_of_car(color, 0.0, dust, 0.7), "plastic #1b1c1f"
@@ -136,7 +139,7 @@ def _box_van(p, color=None, words=None, lights=True, power=60, dust=0.35, glow_f
         # in front: a strip of light in a black slot, a square lamp below; behind: tall red ones
         t = b.on([(s * k, 1.035) for k in (0.36, 0.50, 0.64, 0.78, 0.86)], 1, -3.0, 1)
         _strap(p, t + (0, -0.002, 0), (0, 0, 1), 0.072, 0.014, "black", 0.003)
-        _strap(p, t[1:] + (0, -0.010, 0.008), (0, 0, 1), 0.026, 0.010, "glow #fff6e6 %g" % (30 if lights else 0.4), 0.003)
+        _strap(p, t[1:] + (0, -0.010, 0.008), (0, 0, 1), 0.026, 0.010, "glow #fff6e6 %g" % (30 * bright if lights else 0.4), 0.003)
         t = b.on([(s * 0.66, 0.565)], 1, -3.0, 1)[0]
         p.box(t + (0, 0.0, 0), (0.24, 0.05, 0.17), "black", (0, 0, s * 4), 0.012).box(t + (0, -0.024, 0), (0.15, 0.012, 0.10), "glow #fff1d6 %g" % (1.6 if lights else 0.2), (0, 0, s * 4), 0.006)
         t = b.on([(s * 0.86, 1.45)], 1, 3.0, -1)[0]
@@ -467,10 +470,11 @@ def _net_of(low, top, left, right, nu, nv):
     return (1 - v) * a[None] + v * b[None] + (1 - u) * c[:, None] + u * d[:, None] - ((1 - u) * (1 - v) * a[0] + u * (1 - v) * a[-1] + (1 - u) * v * b[0] + u * v * b[-1])
 
 
-def _pressed(p, nets, look, s=1, gap=0.0028, lip=0.014, tint=None, middle=(0.0, 0.4), **marks):
+def _pressed(p, nets, look, s=1, gap=0.0028, lip=0.014, tint=None, middle=(0.0, 0.4), whole=None, **marks):
     """Sheet metal: nets that share their edge points become one panel with a crisp rolled edge all around it, a little smaller
     than its outline, so that a true gap stays between two panels. s: -1 puts it on the other side of the car. middle: x and z of
-    a place inside the car, to tell which side is out. The mark 'rim' is 1 on its edge, where paint chips off first."""
+    a place inside the car, to tell which side is out. whole: says for places whether they lie where the sheet goes on in the next one,
+    without a gap. The mark 'rim' is 1 on its edge, where paint chips off first."""
     v, f, n = [], [], 0
     for q in nets:
         m, k = q.shape[:2]
@@ -501,6 +505,9 @@ def _pressed(p, nets, look, s=1, gap=0.0028, lip=0.014, tint=None, middle=(0.0, 
     key = np.sort(e, 1) @ np.array([len(v), 1])
     _, where, count = np.unique(key, return_index=True, return_counts=True)
     e = e[where[count == 1]]
+    if whole is not None:
+        on = whole(v)
+        e = e[~(on[e[:, 0]] & on[e[:, 1]])]
     d = v[e[:, 1]] - v[e[:, 0]]
     d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-12)
     out = np.zeros_like(v)
@@ -572,72 +579,78 @@ def _scratch(p, v, f, count, luck, look="paint #a9bcc8", way=(0, 1, 0), long=(0.
 
 
 def _show_wheel(p, at, r, wide, side, tone="#a81f62", ring="#0f7f8c", mark="#8f9f14", words="HAYATE"):
-    """A fat street tyre of dyed rubber with black grooves, a raised ring in another colour, and a dark cover over the rim
-    with a bright slice. side: 1 or -1, its outside."""
+    """A fat street tyre of dyed rubber: dusty blocks outside, thin ribs in the middle, slanted blocks inside. On its wall a broad
+    ring in another colour, behind that a deep gap and a dark cover with a bright slice. side: 1 or -1, its outside."""
     p.here(at, (0, side * 90, 0))
-    w = wide / 2
-    dyed = "rubber " + tone
-    p.round([(r * 0.60, -w * 0.80), (r * 0.80, -w * 0.98), (r * 0.90, -w), (r * 0.945, -w * 0.93), (r * 0.962, -w * 0.78), (r * 0.968, 0), (r * 0.962, w * 0.78), (r * 0.945, w * 0.93), (r * 0.90, w), (r * 0.82, w * 1.0), (r * 0.74, w * 0.96)], (0, 0, 0), dyed, None, 88)
+    w, luck = wide / 2, np.random.default_rng(5)
+    dyed, worn = "rubber " + tone, "rubber #665a55"
+    p.round([(r * 0.60, -w * 0.80), (r * 0.80, -w * 0.98), (r * 0.90, -w), (r * 0.945, -w * 0.93), (r * 0.958, -w * 0.78), (r * 0.962, 0), (r * 0.962, w * 0.74), (r * 0.955, w * 0.86), (r * 0.935, w * 0.95), (r * 0.90, w), (r * 0.82, w * 1.0), (r * 0.74, w * 0.96)], (0, 0, 0), dyed, None, 96, open=True)
+    pink = np.array(rgb(tone)[:3]) / np.array(rgb("#665a55")[:3]) - 1
 
-    worn = "rubber #" + "".join("%02x" % int(int(tone[k : k + 2], 16) * 0.80 + 6) for k in (1, 3, 5))  # the tread, dusty
-    p.round([(r * 0.9695, -w * 0.80), (r * 0.9695, w * 0.80)], (0, 0, 0), "rubber #141416", None, 88, open=True)
-
-    def blocks(n, w0, w1, r0, r1, share, lean, off, fold=0.0, look=worn):
-        """A row of tread blocks: they follow the round of the tyre, lean, and fold over its shoulder."""
-        a = (np.arange(n) + off) * math.tau / n
-        half, e, verts, faces = math.tau / n * share / 2, 0.0022, [], []
-        steps = np.linspace(-1, 1, 4)
-        for k, a0 in enumerate(a):
-            for depth, small in ((r0, 0.0), (r1 - e * 0.6, 0.0), (r1, e)):
-                for z, turn in ((w0 + small * np.sign(w1 - w0), 0.0), (w1 - small * np.sign(w1 - w0), lean)):
-                    for t in steps:
-                        q = a0 + turn + t * (half - small / r)
-                        verts.append((depth * math.cos(q), depth * math.sin(q), z))
-            b = k * 24
-            for i in range(3):
-                faces.append((b + 16 + i, b + 17 + i, b + 21 + i, b + 20 + i))
-                for l in (0, 8):
-                    faces.append((b + l + i, b + l + 1 + i, b + l + 9 + i, b + l + 8 + i))
-                    faces.append((b + l + 5 + i, b + l + 4 + i, b + l + 12 + i, b + l + 13 + i))
-            for l in (0, 8):
-                faces.append((b + l + 4, b + l, b + l + 8, b + l + 12))
-                faces.append((b + l + 3, b + l + 7, b + l + 15, b + l + 11))
-        f = np.array(faces)
-        p.add(np.array(verts), f if (w1 > w0) else f[:, ::-1], look)
-    n = 34
-    blocks(n, -w * 0.13, w * 0.13, r * 0.955, r * 0.992, 0.88, 0.030, 0.0)
-    for s in (-1, 1):
-        blocks(n, s * w * 0.21, s * w * 0.48, r * 0.955, r * 0.990, 0.74, 0.075, 0.25)
-        blocks(n, s * w * 0.56, s * w * 0.85, r * 0.950, r * 0.984, 0.72, 0.050, 0.62)
-    # the outer blocks reach down on the shoulder
-    for s in (-1, 1):
-        for i in range(n):
-            a, half = (i + 0.74) * math.tau / n, math.tau / n * 0.36
-            q = []
-            for rad, z in ((r * 0.980, w * 0.875), (r * 0.966, w * 0.935), (r * 0.944, w * 0.976), (r * 0.930, w * 0.990)):
-                q += [(rad * math.cos(a + t), rad * math.sin(a + t), s * z) for t in (-half, half)]
-            q = np.array(q)
-            f = np.array([(0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6)])
-            p.add(q, f if s > 0 else f[:, ::-1], worn, True)
+    def blocks(n, w0, w1, r0, r1, share, lean, off, round_=0.0):
+        """A row of tread blocks: they follow the round of the tyre, lean, and bend down over its shoulder by round_."""
+        steps, across, e = np.linspace(-1, 1, 5), np.linspace(0, 1, 5), 0.0030
+        half = math.tau / n * share / 2
+        k = np.arange(n)
+        a = (k + off) * math.tau / n
+        t, c = np.meshgrid(steps, across, indexing="ij")
+        verts, faces, tint = [], [], []
+        for low in (0, 1):  # 0: the top of the blocks with its rounded rim, 1: the foot of their walls
+            rim = np.maximum(np.abs(t), np.abs(c * 2 - 1)) > 0.99
+            z = w0 + (w1 - w0) * c
+            fall = round_ * np.clip((np.abs(z) - abs(w1) + 0.45 * abs(w1 - w0)) / (0.45 * abs(w1 - w0)), 0, 1) ** 2
+            rad = (r1 - fall - e * 0.45 * rim) if not low else np.minimum(r0, r1 - fall - 0.004)
+            turn = a[:, None, None] + t * half + lean * (c - 0.5)
+            verts.append(np.stack([rad * np.cos(turn), rad * np.sin(turn), np.broadcast_to(z, turn.shape)], -1))
+            stain = np.clip(luck.random((n, 5, 5)) * 1.5 - 0.95 + 0.30 * rim, 0, 1)[..., None] * 0.8
+            tint.append(stain * pink if not low else np.broadcast_to(pink, (n, 5, 5, 3)))
+        v = np.stack(verts, 1).reshape(-1, 3)  # n, 2, 5, 5
+        spot = lambda q, l, i, m: q * 50 + l * 25 + i * 5 + m
+        for i in range(4):
+            for m in range(4):
+                faces.append([spot(k, 0, i, m), spot(k, 0, i + 1, m), spot(k, 0, i + 1, m + 1), spot(k, 0, i, m + 1)])
+            faces.append([spot(k, 0, i, 0), spot(k, 1, i, 0), spot(k, 1, i + 1, 0), spot(k, 0, i + 1, 0)])
+            faces.append([spot(k, 0, i + 1, 4), spot(k, 1, i + 1, 4), spot(k, 1, i, 4), spot(k, 0, i, 4)])
+            faces.append([spot(k, 0, 0, i + 1), spot(k, 1, 0, i + 1), spot(k, 1, 0, i), spot(k, 0, 0, i)])
+            faces.append([spot(k, 0, 4, i), spot(k, 1, 4, i), spot(k, 1, 4, i + 1), spot(k, 0, 4, i + 1)])
+        f = np.stack([np.stack(q, 1) for q in faces]).reshape(-1, 4)
+        p.add(v, f if w1 > w0 else f[:, ::-1], worn, tint=np.stack(tint, 1).reshape(-1, 3))
+    n = 27
+    blocks(n, w * 0.490, w * 0.810, r * 0.945, r * 0.992, 0.86, 0.0, 0.0, 0.010)
+    blocks(n, w * 0.205, w * 0.420, r * 0.950, r * 0.995, 0.86, 0.03, 0.42)
+    blocks(n, -w * 0.225, -w * 0.460, r * 0.950, r * 0.995, 0.85, 0.13, 0.15)
+    blocks(n, -w * 0.535, -w * 0.900, r * 0.945, r * 0.992, 0.85, 0.16, 0.45, 0.012)
+    for z in (-0.155, -0.060, 0.035, 0.130):
+        p.round([(r * 0.955, w * (z - 0.034)), (r * 0.990, w * (z - 0.030)), (r * 0.992, w * z), (r * 0.990, w * (z + 0.030)), (r * 0.955, w * (z + 0.034))], (0, 0, 0), "rubber #453b38", None, 96, open=True)
     o = w * 1.0
-    p.round([(r * 0.810, o * 0.94), (r * 0.806, o * 1.045), (r * 0.785, o * 1.085), (r * 0.745, o * 1.10), (r * 0.690, o * 1.085), (r * 0.655, o * 1.03), (r * 0.645, o * 0.93)], (0, 0, 0), "rubber " + ring, None, 88, open=True)
-    p.round([(r * 0.650, o * 0.86), (r * 0.600, o * 0.80), (r * 0.590, o * 0.90), (r * 0.570, o * 0.925), (r * 0.440, o * 0.945), (r * 0.432, o * 0.935), (r * 0.424, o * 0.945), (r * 0.30, o * 0.955), (r * 0.292, o * 0.945), (r * 0.284, o * 0.957), (r * 0.12, o * 0.965), (r * 0.11, o * 0.99), (0, o * 0.995)], (0, 0, 0), "plastic #55544f", None, 72, open=True)
-    p.round([(r * 0.646, o * 0.95), (r * 0.640, o * 1.0), (r * 0.625, o * 1.01), (r * 0.52, o * 1.0), (r * 0.512, o * 0.985), (r * 0.508, o * 0.93)], (0, 0, 0), "plastic #1b1c1f", None, 72, open=True)
-    a0 = 0.55
-    for i in range(2):  # the bright slice, and thin lines beside it
-        a = np.linspace(a0 + i * 0.02, a0 + 0.62 - i * 0.02, 12)
-        q = np.concatenate([np.stack([r * k * np.cos(a), r * k * np.sin(a), np.full(12, o * z)], 1) for k, z in ((0.15, 0.970), (0.500, 0.944))])
-        if i == 0:
-            p.add(q, np.array([(k, k + 12, k + 13, k + 1) for k in range(11)]), "sign " + mark, True)
-    for i in range(9):
-        a = a0 + 0.70 + i * 0.045
-        p.box((r * 0.45 * math.cos(a), r * 0.45 * math.sin(a), o * 0.950), (r * 0.09, 0.0022, 0.002), "sign " + mark, (0, 0, math.degrees(a)), 0.0004)
-    for a in (3.9, 4.05, 4.2):
-        p.round([(0.0045, 0), (0.0035, 0.002), (0, 0.0025)], (r * 0.44 * math.cos(a), r * 0.44 * math.sin(a), o * 0.948), "glow #ffd9a0 3", (0, 0, 0), 10)
-    p.bolts([(r * 0.21 * math.cos(a), r * 0.21 * math.sin(a), o * 0.955) for a in np.arange(5) * math.tau / 5 + 0.3], 0.008, "steel", (0, 0, 0))
+    p.round([(r * 0.826, o * 0.94), (r * 0.822, o * 1.040), (r * 0.806, o * 1.080), (r * 0.770, o * 1.100), (r * 0.690, o * 1.095), (r * 0.635, o * 1.065), (r * 0.610, o * 1.010), (r * 0.602, o * 0.86), (r * 0.598, o * 0.60)], (0, 0, 0), "rubber " + ring, None, 96, open=True)
+    for k in (0.800, 0.655):  # fine lines in the ring
+        p.hoop((0, 0, o * (1.087 if k > 0.7 else 1.080)), r * k, 0.0012, "rubber #5fa9ad", "z", 96, 4)
+    p.round([(r * 0.600, o * 0.62), (r * 0.560, o * 0.58), (r * 0.480, o * 0.60), (r * 0.476, o * 0.70)], (0, 0, 0), "black", None, 72, open=True)
+    p.round([(r * 0.478, o * 0.70), (r * 0.476, o * 0.840), (r * 0.468, o * 0.862), (r * 0.450, o * 0.868), (r * 0.446, o * 0.860), (r * 0.440, o * 0.868), (r * 0.12, o * 0.880), (r * 0.112, o * 0.870), (0, o * 0.872)], (0, 0, 0), "plastic #4b423d", None, 72)
+    face = lambda k: o * (0.8795 - 0.012 * (k - 0.12) / 0.32) + 0.0006
+    a0 = math.pi / 2 + side * 1.22  # the bright slice points up, thin lines beside it
+    q, m = [], 14
+    for k, spread in ((0.095, 0.95), (0.18, 0.72), (0.30, 0.60), (0.445, 0.56)):
+        a = a0 + np.linspace(-0.5, 0.5, m) * spread
+        q.append(np.stack([r * k * np.cos(a), r * k * np.sin(a), np.full(m, face(k))], 1))
+    j = np.arange(m - 1)
+    p.add(np.concatenate(q), np.concatenate([np.stack([j + b * m, j + (b + 1) * m, j + (b + 1) * m + 1, j + b * m + 1], 1) for b in range(3)]), "sign " + mark, True)
+    for i in range(11):
+        k = 0.13 + i * 0.027
+        a = a0 - 0.36 - 0.02 * i
+        p.box((r * k * math.cos(a), r * k * math.sin(a), face(k)), (0.012, 0.0016, 0.0008), "sign #d9d2c0", (0, 0, math.degrees(a) + 90), 0.0002)
+    for k, n_ in ((0.265, 44), (0.375, 60)):  # broken circles
+        a = np.arange(n_) * math.tau / n_
+        t = 0.30 * math.tau / n_
+        q = np.stack([np.stack([r * (k + e_) * np.cos(a + u), r * (k + e_) * np.sin(a + u), np.full(n_, face(k))], 1) for e_, u in ((0, -t), (0.006, -t), (0.006, t), (0, t))], 1)
+        p.add(q.reshape(-1, 3), np.arange(n_ * 4).reshape(-1, 4), "sign #b5aca4")
+    for a in (a0 + 3.05, a0 + 3.32):
+        p.round([(0.0062, 0), (0.0050, 0.002), (0, 0.0028)], (r * 0.345 * math.cos(a), r * 0.345 * math.sin(a), face(0.345)), "glow #ffd9a0 4", (0, 0, 0), 12)
+    p.bolts([(r * 0.075 * math.cos(a), r * 0.075 * math.sin(a), face(0.12)) for a in np.arange(5) * math.tau / 5 + 0.3], 0.005, "steel", (0, 0, 0))
     for i, c in enumerate(words):  # its name on the side wall
         a = math.pi / 2 + (len(words) / 2 - i - 0.5) * 0.115
-        p.text(c, (r * 0.845 * math.cos(a), r * 0.845 * math.sin(a), o * 1.0135), r * 0.055, "rubber #d9a5bd", 0.0008, turn=(-90, 0, math.degrees(a) - 90))
+        p.text(c, (r * 0.872 * math.cos(a), r * 0.872 * math.sin(a), o * 1.0035), r * 0.050, "rubber #d9a5bd", 0.0008, turn=(-90, 0, math.degrees(a) - 90))
     return p.back()
 
 
@@ -658,34 +671,34 @@ def _koi(y, z):
         c, r = 0.06 + i * 0.20 + 0.03 * math.sin(i * 2), 0.17 + 0.02 * math.cos(i * 3)
         d = np.hypot(y - c, (z + 0.03) * 1.1)
         for k in range(4):
-            lay(edge(np.abs(d - r + k * 0.034) - 0.0095) * (z > -0.02) * (d < r + 0.02), "#4f8f94" if k % 2 == 0 else "#9fb7b0")
+            lay(edge(np.abs(d - r + k * 0.034) - 0.0095) * (z > -0.02) * (d < r + 0.02), "#3a86a0" if k % 2 == 0 else "#8d9a98")
         for k in range(3):  # foam
             lay(edge(np.hypot(y - c - 0.10 - k * 0.028, z - 0.155 - 0.02 * math.sin(i + k * 1.7)) - 0.013 + k * 0.002), "#b9c4bc")
     t = np.clip((y - 0.05) / 0.86, 0, 1)
-    spine = 0.16 + 0.27 * np.sin(np.clip(t, 0, 1) * 2.25) - 0.045 * np.sin(t * 6.3)
-    half = 0.075 * np.sin(np.clip(t * 0.94 + 0.045, 0, 1) * math.pi) ** 0.75 + 0.006
+    spine = 0.17 + 0.20 * np.sin(np.clip(t, 0, 1) * 2.25) - 0.050 * np.sin(t * 6.3)
+    half = 0.118 * np.sin(np.clip(t * 0.94 + 0.045, 0, 1) * math.pi) ** 0.75 + 0.006
     off = (z - spine) / np.maximum(half, 1e-3)
     body = edge((np.abs(off) - 1) * half) * (y > 0.055) * (y < 0.925)
     leaf = lambda a, b, w: (lambda u, v: edge((np.abs(v) - w * np.sin(np.clip(u, 0, 1) * math.pi) ** 0.8) * 1.0) * (u > 0) * (u < 1))(*(lambda dy, dz, l: (((y - a[0]) * dy + (z - a[1]) * dz) / l ** 2, ((z - a[1]) * dy - (y - a[0]) * dz) / l))(b[0] - a[0], b[1] - a[1], math.hypot(b[0] - a[0], b[1] - a[1])))
-    for a, b, w in (((0.11, 0.18), (-0.12, 0.34), 0.040), ((0.11, 0.17), (-0.14, 0.10), 0.045), ((0.10, 0.17), (-0.15, 0.22), 0.026), ((0.58, 0.33), (0.44, 0.17), 0.036), ((0.66, 0.35), (0.60, 0.18), 0.030), ((0.40, 0.44), (0.60, 0.575), 0.030), ((0.33, 0.40), (0.46, 0.53), 0.026)):
-        lay(leaf(a, b, w), "#a8502c")
-        lay(leaf(a, b, w * 0.55), "#c98a5c")
-    lay(body, "#b5532b")
-    lay(body * (off < -0.35), "#d9cdb4")
+    for a, b, w in (((0.11, 0.18), (-0.12, 0.34), 0.040), ((0.11, 0.17), (-0.14, 0.10), 0.045), ((0.10, 0.17), (-0.15, 0.22), 0.026), ((0.58, 0.33), (0.44, 0.17), 0.036), ((0.66, 0.35), (0.60, 0.18), 0.030), ((0.40, 0.42), (0.62, 0.575), 0.040), ((0.33, 0.40), (0.46, 0.53), 0.026)):
+        lay(leaf(a, b, w), "#a86558")
+        lay(leaf(a, b, w * 0.55), "#86625a")
+    lay(body, "#8d6a60")
+    lay(body * (off < -0.35), "#a89a90")
     scale = np.hypot((np.mod(t * 24 + 0.5 * (np.floor(off * 3.2) % 2), 1) - 0.25), np.mod(off * 3.2, 1) - 0.5)
-    lay(body * (np.abs(scale - 0.48) < 0.09) * (t < 0.80) * (off > -0.3), "#5f2413")
-    lay(body * (_wild(np.stack([y, z], 1), 9.0, 2, 3) > 0.22) * (off > -0.4), "#23201f")
+    lay(body * (np.abs(scale - 0.48) < 0.09) * (t < 0.80) * (off > -0.3), "#4a2a24")
+    lay(body * (_wild(np.stack([y, z], 1), 9.0, 2, 3) > 0.12) * (off > -0.4), "#2f7f9d")
     lay(edge(np.hypot(y - 0.852, z - 0.390) - 0.0125), "#e8e0c8")
     lay(edge(np.hypot(y - 0.854, z - 0.390) - 0.0070), "#141312")
-    lay(edge(np.abs((np.abs(off) - 1) * half) - 0.0022) * (y > 0.06) * (y < 0.925), "#1b1715")
+    lay(edge(np.abs((np.abs(off) - 1) * half) - 0.0045) * (y > 0.06) * (y < 0.925), "#c2776a")
     for a, b in (((0.90, 0.355), (0.97, 0.30)), ((0.90, 0.365), (0.985, 0.36))):
         lay(leaf(a, b, 0.0045), "#1b1715")
     worn = np.clip((_wild(np.stack([y, z], 1), 14.0, 4, 8) + 0.42) * 4, 0, 1) * np.clip((_wild(np.stack([y * 0.3, z], 1), 60.0, 2, 4) + 0.55) * 4, 0, 1)
     return much * worn, tone
 
 
-def _bucket_seat(p, at, tone, dark="cloth #17181b"):
-    """A racing seat: a shell in one bright colour with dark pads."""
+def _bucket_seat(p, at, tone, dark="cloth #17181b", frame=True):
+    """A racing seat: a shell in one bright colour with dark pads. frame: a dark six-sided frame on its head rest."""
     p.here(at)
 
     def form(x, y, z):
@@ -699,30 +712,46 @@ def _bucket_seat(p, at, tone, dark="cloth #17181b"):
     b = _CarBody(form, (-0.32, -0.42, 0.0), (0.32, 0.62, 0.98), 0.0135)
     way = b.way[b.f].mean(1)
     mid = b.v[b.f].mean(1)
-    hexa = lambda cx, cz, r: _within(np.stack([mid[:, 0], mid[:, 2]], 1), [(cx + r * math.cos(t) * 0.86, cz + r * math.sin(t)) for t in np.arange(6) * math.tau / 6 + math.pi / 6])
     front = way[:, 1] < -0.3
-    pad = front & (hexa(0, 0.66, 0.095) | ((np.abs(mid[:, 0]) < 0.115 - 0.02 * np.sin(mid[:, 2] * 40) ** 2) & (mid[:, 2] < 0.50) & (mid[:, 2] > 0.20)))
+    pad = front & (np.abs(mid[:, 0]) < 0.115 - 0.02 * np.sin(mid[:, 2] * 40) ** 2) & (mid[:, 2] < 0.40) & (mid[:, 2] > 0.20)
     pad |= (way[:, 2] > 0.5) & (np.abs(mid[:, 0]) < 0.12) & (mid[:, 1] < 0.12) & (mid[:, 1] > -0.27)
     p.add(b.v, b.f[~pad], tone, True).add(b.v, b.f[pad], dark, True)
     for x in (-0.14, 0.14):  # seams
         p.tube(b.on(_dense([(x, 0.22), (x * 0.9, 0.50), (x * 0.62, 0.60)], 0.02), 1, -0.6, 1, 0.0015, 1.6), 0.0028, dark, 5)
-    for x in (-0.055, 0.055):
-        q = b.on([(x, 0.555)], 1, -0.6, 1, 0.004, 1.6)[0]
-        p.box(q, (0.05, 0.012, 0.022), "black", (-16, 0, 0), 0.004)
+    if frame:
+        six = np.array([(-0.52, 1.0), (0.52, 1.0), (1.0, 0.0), (0.40, -1.0), (-0.40, -1.0), (-1.0, 0.0)])
+        ring = np.array(_dense([tuple(k) for k in six], 0.12, True))
+        m = len(ring)
+        lay = lambda q, lift: b.on(q, 1, -0.6, 1, lift, 1.6)
+        q = np.concatenate([lay(np.array([0, 0.585]) + ring * (0.150 * k, 0.178 * k), h) for k, h in ((1.0, 0.0), (0.985, 0.006), (0.87, 0.009), (0.76, 0.006), (0.745, 0.0))])
+        j = np.arange(m)
+        p.add(q, np.concatenate([np.stack([j + k * m, (j + 1) % m + k * m, (j + 1) % m + (k + 1) * m, j + (k + 1) * m], 1) for k in range(4)])[:, ::-1], dark, True)
+        c = np.array([-0.018, 0.632])
+        q = np.concatenate([lay(c + ring * (0.056 * k, 0.062 * k), h) for k, h in ((1.0, 0.0), (0.96, 0.003), (0.5, 0.003), (0.02, 0.003))])
+        p.add(q, np.concatenate([np.stack([j + k * m, (j + 1) % m + k * m, (j + 1) % m + (k + 1) * m, j + (k + 1) * m], 1) for k in range(3)])[:, ::-1], "black", True)
+        for k in range(26):  # small lights in the comb
+            x, z = (k * 0.618) % 1 * 2 - 1, (k * 0.7548) % 1 * 2 - 1
+            if abs(x) < 0.8 - 0.35 * abs(z):
+                p.box(tuple(lay([c + (x * 0.052, z * 0.056)], 0.0035)[0]), (0.004, 0.002, 0.004), "sign #a9b7a0", edge=0.0005)
     return p.back()
 
 
 @_part("wedge car", "wedge sports car", "sports coupe", "street racer", "concept car")
-def _wedge(p, color="#0a568c", stripe="#2384a8", seats="#a5cc1e", trim="#a3b51a", wheels=("#a81f62", "#0f7f8c"), words="疾風迅雷", picture=True, lights=True, dust=0.18, power=40):
-    """A low sports car shaped like a wedge, 4.6 m long, that looks towards -y: every panel is a sheet of its own with a rolled
+def _wedge(p, color="#18668c", stripe="#2f8fb0", seats="#a5cc1e", trim="#a3b51a", wheels=("#b0246a", "#14929f"), words="疾風迅雷", picture=True, lights=True, dust=0.18, power=40, steer=7):
+    """A low sports car shaped like a wedge, 4.8 m long, that looks towards -y: every panel is a sheet of its own with a rolled
     edge and a true gap. Metallic paint with scratches, louvres, strips of light, an open cabin with bright bucket seats, fat dyed
-    tyres, a picture on its doors. seats, trim, wheels (rubber, ring): colours. picture: the painting on its sides."""
+    tyres, a picture on its doors. seats, trim, wheels (rubber, ring): colours. picture: the painting on its sides. steer: how far
+    the front wheels are turned, in degrees."""
     luck = p.chance
-    paint, black, grey = _paint_of_car(color, 0.75, dust, 0.55), "plastic #1a1b1d", "steel #a09d96"
-    front, rear, r, arch_f, arch_r = -1.54, 1.42, 0.358, 0.404, 0.416
+    paint, black, grey, matt = _paint_of_car(color, 0.75, dust, 0.14, 0.4, 0.25), "plastic #1a1b1d", "steel #a09d96", "rubber #26272a"
+    front, rear, r, arch_f, arch_r, end = -1.55, 1.30, 0.358, 0.440, 0.405, 1.76
     # the two lines that make the shape: the ridge on the lid, and the shoulder where top and side meet: (y, x, z)
-    ridge = lambda y: _soft_line(np.asarray(y, float), [(-2.24, 0.415, 0.510), (-1.96, 0.455, 0.604), (-1.54, 0.530, 0.742), (-1.10, 0.610, 0.838), (-0.50, 0.695, 0.934), (0.3, 0.70, 0.95)])
-    edge = lambda y: _soft_line(np.asarray(y, float), [(-2.24, 0.880, 0.494), (-2.05, 0.945, 0.582), (-1.85, 0.976, 0.704), (-1.54, 0.997, 0.828), (-1.25, 0.992, 0.864), (-0.90, 0.978, 0.873), (-0.44, 0.968, 0.886), (0.10, 0.968, 0.898), (0.70, 0.982, 0.924), (1.0, 1.000, 0.944), (1.42, 1.012, 0.966), (1.9, 0.988, 0.968), (2.32, 0.930, 0.950)])
+    line_of = lambda table: lambda y: _soft_line(np.asarray(y, float), table)
+    ridge = line_of([(-2.49, 0.440, 0.572), (-2.34, 0.456, 0.645), (-2.20, 0.468, 0.700), (-1.95, 0.482, 0.764), (-1.55, 0.530, 0.848), (-1.10, 0.610, 0.897), (-0.66, 0.690, 0.930), (0.3, 0.70, 0.95)])
+    edge = line_of([(-2.49, 0.700, 0.578), (-2.35, 0.712, 0.660), (-2.15, 0.745, 0.722), (-1.95, 0.800, 0.775), (-1.75, 0.845, 0.828), (-1.55, 0.861, 0.864), (-1.25, 0.866, 0.901), (-0.95, 0.857, 0.917), (-0.65, 0.872, 0.932), (-0.20, 0.885, 0.945), (0.60, 0.900, 0.955), (0.82, 0.928, 0.963), (1.00, 0.948, 0.950), (1.20, 0.955, 0.903), (1.40, 0.944, 0.838), (1.60, 0.912, 0.768), (1.80, 0.862, 0.705)])
+    valley = ([-2.49, -2.385, -2.235, -1.9, -1.5, -1.0, -0.6], [0.0, 0.048, 0.052, 0.045, 0.022, 0.008, 0.0])  # how much lower the middle of the lid is
+    swell = ([-2.50, -2.42, -2.30, -2.20, -2.10, -2.00, -1.90, -1.55, -1.20, -0.90, 0.70, 1.00, 1.30, 1.60, 1.80], [0.0, 0.004, 0.038, 0.072, 0.098, 0.120, 0.142, 0.145, 0.112, 0.085, 0.080, 0.056, 0.048, 0.045, 0.025])
+    soft = ([-2.5, -1.2, -0.7, 0.8, 1.2], [0.05, 0.05, 0.12, 0.12, 0.05])
 
     def lid(x, y):
         x = np.abs(x)
@@ -730,50 +759,56 @@ def _wedge(p, color="#0a568c", stripe="#2384a8", seats="#a5cc1e", trim="#a3b51a"
         t = np.clip((x - a) / (c - a), 0, 1.2)
         rise = np.minimum(t, 1) ** 2 * (3 - 2 * np.minimum(t, 1)) + np.maximum(t - 1, 0)  # the wing swells up beside the lid
         over = 0.008 + 0.018 * np.exp(-((y - front) / 0.42) ** 2)
-        return np.where(x < a, b - 0.013 * (1 - np.clip(x / a, 0, 1) ** 5) + 0.010 * (1 - (x / a) ** 2), b + (d - b) * rise + over * 4 * t * (1 - t))
+        k = np.interp((1 - x / a) / 0.34, [0, 0.10, 0.90, 1], [0, 0.04, 0.96, 1])  # flat faces with a crisp fold between them
+        return np.where(x < a, b - 0.008 * (1 - np.clip(x / a, 0, 1) ** 5) - np.interp(y, *valley) * k, b + (d - b) * rise + over * 4 * t * (1 - t))
 
     def out(y, z):
+        """How far the side stands out: under the shoulder it swells down to the wheels, low down it draws in."""
         c, d = edge(y)
-        far = d - z
-        return c + 0.013 * np.sin(np.pi * np.clip(far / 0.24, 0, 1)) - 0.115 * np.clip((far - 0.20) / 0.46, 0, 1.3) ** 1.5
+        low = np.clip((0.50 - z) / 0.30, 0, 1.3) ** 1.2 * np.where(np.asarray(y) < front, 0.125, 0.045)
+        return c + np.interp(y, *swell) * (1 - np.exp(-np.maximum(d - z, 0) / np.interp(y, *soft))) - low
     top = lambda q: np.stack([q[..., 0], q[..., 1], lid(q[..., 0], q[..., 1])], -1)
     side = lambda q: np.stack([out(q[..., 0], q[..., 1]), q[..., 0], q[..., 1]], -1)
     along = lambda line, a, b, n=24: [(float(line(y)[0]), float(y)) for y in np.linspace(a, b, n)]
     shoulder = lambda a, b, n=24: [(float(y), float(edge(y)[1])) for y in np.linspace(a, b, n)]
     arc = lambda at, rad, a, b, n=24: [(at + rad * math.cos(t), r + rad * math.sin(t)) for t in np.radians(np.linspace(a, b, n))]
     base = np.array(rgb(color)[:3])
+    crest = lambda v: (np.hypot(np.abs(v[:, 0]) - edge(v[:, 1])[0], v[:, 2] - edge(v[:, 1])[1]) < 4e-4) & (v[:, 1] < -0.598)  # top and side of the wing are one skin
 
     def flat(v):  # tiny differences from panel to panel, as after repairs
         return np.zeros((len(v), 3)) + luck.gauss(0, 0.018)
 
     def hood_tint(v):  # one lighter stripe along the lid
         a = ridge(v[:, 1])[0]
-        on = np.clip((0.018 - np.abs(v[:, 0] / a + 0.66 + (v[:, 1] + 1.9) * 0.05) + 0.17) / 0.006, 0, 1) * (np.clip(_wild(v, 16.0, 3, 3) * 3 + 2.0, 0, 1))
-        dim = np.clip((0.015 - np.abs(v[:, 0] / a - 0.70 - (v[:, 1] + 1.9) * 0.05) + 0.15) / 0.006, 0, 1) * (v[:, 1] > -1.93)
-        return on[:, None] * (np.array(rgb(stripe)[:3]) / base - 1) * 0.8 - dim[:, None] * 0.42
+        on = np.clip((0.018 - np.abs(v[:, 0] / a + 0.82 + (v[:, 1] + 2.2) * 0.05) + 0.17) / 0.006, 0, 1) * (np.clip(_wild(v, 16.0, 3, 3) * 3 + 2.0, 0, 1))
+        dim = np.clip((0.015 - np.abs(v[:, 0] / a - 0.74 - (v[:, 1] + 2.2) * 0.03) + 0.13) / 0.006, 0, 1) * (v[:, 1] > -2.24)
+        return on[:, None] * (np.array(rgb(stripe)[:3]) / base - 1) * 0.25 - dim[:, None] * 0.42
     skins = []
     # the lid, its nose, the wings
-    yf = lambda x: -1.905 - 0.045 * np.abs(x) / 0.46
-    xs = np.linspace(-1, 1, 9)
-    a = float(ridge(-1.95)[0])
-    left = [(-x, y) for x, y in along(ridge, -1.95, -0.525)]
-    u = sorted(set(np.round(np.concatenate([np.linspace(0, 1, 13), np.arange(0.07, 0.27, 0.012), np.arange(0.75, 0.95, 0.012)]), 4)))
-    skins.append(_pressed(p, [top(_net_of([(x * a, float(yf(x * a))) for x in xs], [(x * float(ridge(-0.525)[0]), -0.560 + 0.035 * abs(x)) for x in xs], left, [(-x, y) for x, y in left], u, 34))], paint, tint=hood_tint))
-    nose = [(-0.420, -2.232), (-0.320, -2.158), (-0.25, -2.146), (0, -2.140), (0.25, -2.146), (0.320, -2.158), (0.420, -2.232)]
-    left = [(-x, y) for x, y in along(ridge, -2.232, -1.954)]
+    a = float(ridge(-2.20)[0])
+    seam = lambda x: -2.235 + 0.035 * float(np.clip((abs(x) / a - 0.66) / 0.34, 0, 1))  # the corners of the lid are cut
+    xs = [k * a for k in (-1, -0.83, -0.66, -0.33, 0, 0.33, 0.66, 0.83, 1)]
+    left = [(-x, y) for x, y in along(ridge, -2.20, -0.705, 40)]
+    u = sorted(set(np.round(np.concatenate([np.linspace(0, 1, 13), np.arange(0.02, 0.22, 0.012), np.arange(0.78, 0.98, 0.012), [0.1727, 0.8273]]), 4)))
+    skins.append(_pressed(p, [top(_net_of([(x, seam(x)) for x in xs], [(x / a * float(ridge(-0.705)[0]), float(np.interp(abs(x / a), [0, 0.33, 0.66, 0.83, 1], [-0.862, -0.828, -0.745, -0.722, -0.705]))) for x in xs], left, [(-x, y) for x, y in left], u, 44))], paint, tint=hood_tint))
+    nose = [(-0.445, -2.458), (-0.267, -2.385), (0, -2.380), (0.267, -2.385), (0.445, -2.458)]
+    left = [(-x, y) for x, y in along(ridge, -2.458, -2.204)]
     left[0] = nose[0]
-    t = [0, 0.08, 0.165, 0.20, 0.35, 0.5, 0.65, 0.80, 0.835, 0.92, 1.0]
-    skins.append(_pressed(p, [top(_net_of(nose, [(x * a, float(yf(x * a)) - 0.004) for x in xs], left, [(-x, y) for x, y in left], t, 8))], paint, tint=hood_tint))
-    under = [(x, y, float(lid(x, y)) - 0.004) for x, y in _evenly(nose, 24)]
-    low = [(x, y + 0.028 + 0.05 * max(0.0, 1 - abs(x) / 0.27) ** 0.5, z - 0.062) for x, y, z in under]
-    _pressed(p, [_net_of(low, under, [low[0], under[0]], [low[-1], under[-1]], 24, 2)], paint, tint=flat)
+    t = [0, 0.04, 0.08, 0.12, 0.1727, 0.2094, 0.28, 0.35, 0.5, 0.65, 0.72, 0.7906, 0.8273, 0.88, 0.92, 0.96, 1.0]
+    skins.append(_pressed(p, [top(_net_of(nose, [(x, seam(x) - 0.004) for x in xs], left, [(-x, y) for x, y in left], t, 8))], paint, tint=hood_tint))
+    under = np.array([(x, y, float(lid(x, y)) - 0.004) for x, y in _evenly(nose, 24)])
+    _strap(p, under + (0, 0.020, -0.012), (0, 0, 1), 0.034, 0.030, "black", 0.004)
+    beam = [(-0.700, -2.458, 0.506), (-0.640, -2.482, 0.506), (-0.470, -2.476, 0.508), (-0.390, -2.434, 0.519), (-0.267, -2.392, 0.526), (0, -2.386, 0.524)]
+    beam = np.array(_dense(beam + [(-x, y, z) for x, y, z in beam[-2::-1]], 0.02))
+    _strap(p, beam + (0, 0.010, 0), (0, 0.15, 1), 0.040, 0.026, paint, 0.007)
+    _strap(p, beam + (0, 0.032, -0.012), (0, 0, 1), 0.050, 0.030, "black", 0.004)
     for s in (1, -1):
-        wing = _pressed(p, [top(_net_of([(float(ridge(-1.885)[0]), -1.885), (float(edge(-1.885)[0]), -1.885)], [(float(ridge(-0.46)[0]), -0.46), (float(edge(-0.385)[0]), -0.385)], along(ridge, -1.885, -0.46), along(edge, -1.885, -0.385), 16, 40))], paint, s, tint=flat)
+        wing = _pressed(p, [top(_net_of([(float(ridge(-2.212)[0]), -2.212), (float(edge(-2.212)[0]), -2.212)], [(float(ridge(-0.655)[0]), -0.655), (float(edge(-0.600)[0]), -0.600)], along(ridge, -2.212, -0.655, 40), along(edge, -2.212, -0.600, 40), 16, 48))], paint, s, tint=flat, whole=crest)
         skins.append(wing)
         # the louvres over the lamps: a frame of eight nets, and slats that lean in it
         xa = lambda y: float(ridge(y)[0]) + 0.002
-        xb = lambda y: float(edge(y)[0]) - 0.002
-        ys, share = [-2.226, -2.196, -1.916, -1.888], [0.0, 0.07, 0.90, 1.0]
+        xb = lambda y: float(edge(y)[0])
+        ys, share = [-2.474, -2.428, -2.240, -2.216], [0.0, 0.13, 0.92, 1.0]
         spot = lambda i, y: (xa(y) + (xb(y) - xa(y)) * share[i], y)
         nets = []
         for i in range(3):
@@ -781,294 +816,322 @@ def _wedge(p, color="#0a568c", stripe="#2384a8", seats="#a5cc1e", trim="#a3b51a"
                 if (i, j) != (1, 1):
                     line = lambda k: [spot(k, y) for y in np.linspace(ys[j], ys[j + 1], 9)]
                     nets.append(top(_net_of([spot(i, ys[j]), spot(i + 1, ys[j])], [spot(i, ys[j + 1]), spot(i + 1, ys[j + 1])], line(i), line(i + 1), 8 if i == 1 else 1, 8 if j == 1 else 1)))
-        _pressed(p, nets, paint, s, tint=flat)
+        _pressed(p, nets, paint, s, tint=flat, whole=crest)
         for k in range(6):
-            y0 = -2.193 + k * 0.0462
-            q = _net_of([spot(1, y0), spot(2, y0)], [spot(1, y0 + 0.0385), spot(2, y0 + 0.0385)], [spot(1, y0), spot(1, y0 + 0.0385)], [spot(2, y0), spot(2, y0 + 0.0385)], 8, 3)
+            y0 = -2.426 + k * 0.0310
+            q = _net_of([spot(1, y0), spot(2, y0)], [spot(1, y0 + 0.0250), spot(2, y0 + 0.0250)], [spot(1, y0), spot(1, y0 + 0.0250)], [spot(2, y0), spot(2, y0 + 0.0250)], 8, 3)
             q = top(q)
             q[..., 2] += np.linspace(0.002, -0.004, 4)[:, None]
-            _pressed(p, [q], paint, s, gap=0.0, lip=0.006, tint=flat)
-        p.box((s * 0.68, -2.055, float(lid(0.68, -2.055)) - 0.026), (0.40, 0.30, 0.010), "black", (math.degrees(math.atan2(float(lid(0.68, -1.95) - lid(0.68, -2.15)), 0.20)), 0, 0), 0.002)
+            _pressed(p, [q], paint, s, gap=0.0, lip=0.005, tint=flat)
+        p.box((s * 0.585, -2.334, float(lid(0.585, -2.334)) - 0.022), (0.24, 0.215, 0.010), "black", (math.degrees(math.atan2(float(lid(0.585, -2.25) - lid(0.585, -2.41)), 0.16)), 0, 0), 0.002)
         # the front corner: a sheet that runs from the lamp around to the wheel
-        band = lambda y: 0.503 + 0.33 * np.maximum(0.0, np.asarray(y, float) + 2.13)
-        q0 = [(0.640, -2.214), (0.76, -2.198), (0.865, -2.152), (0.928, -2.08), (float(out(-2.0, 0.50)), -2.0)]
-        hi = [(x, y, float(band(y)) - 0.040) for x, y in q0] + [(float(out(-1.927, 0.537)), -1.927, 0.537)]
-        lo = [(0.725, -2.165, 0.232), (0.765, -2.138, 0.232), (0.800, -2.085, 0.232), (0.825, -2.02, 0.232), (0.838, -1.936, 0.235)]
-        tuck = lambda y, z: float(out(y, z)) - 0.125 * min(1.0, max(0.0, (0.56 - z) / 0.32)) ** 1.3 * (y < front)  # low down the front draws in
-        wheel = [(tuck(y, z), y, z) for y, z in arc(front, arch_f, 199.5, 157.3, 12)]
+        band = lambda y: 0.553 + 0.150 * np.maximum(0.0, np.asarray(y, float) + 2.46)
+        hi = [(x, y, float(band(y)) - 0.036) for x, y in [(0.640, -2.476), (0.684, -2.468), (0.706, -2.430)] + [(float(out(y, 0.52)), y) for y in (-2.36, -2.28, -2.20, -2.12, -2.04, -1.97)]] + [None]
+        lo = [(float(out(y, z)), y, z) for y, z in ((-2.36, 0.243), (-2.27, 0.230), (-2.16, 0.222), (-2.05, 0.216))] + [None]
+        wheel = [(float(out(y, z)), y, z) for y, z in arc(front, arch_f, 199.2, 146.5, 12)]
         lo[-1], hi[-1] = wheel[0], wheel[-1]
-        skins.append(_pressed(p, [_net_of(_bend_through(np.array(lo), 5), _bend_through(np.array(hi), 5), [lo[0], (0.690, -2.198, 0.36), hi[0]], wheel, 34, 10)], paint, s, tint=flat))
+        skins.append(_pressed(p, [_net_of(_bend_through(np.array(lo), 5), _bend_through(np.array(hi), 5), [lo[0], (0.662, -2.415, 0.38), hi[0]], wheel, 40, 10)], paint, s, tint=flat))
         # the wing over the wheel, and behind it down to the sill
-        z0 = 0.635
+        z0 = 0.672
         a0 = math.degrees(math.atan2(z0 - r, -math.sqrt(arch_f ** 2 - (z0 - r) ** 2)))
         k0 = (front + arch_f * math.cos(math.radians(a0)), z0)
         e1, e2 = (front + arch_f * math.cos(math.radians(36)), r + arch_f * math.sin(math.radians(36))), (front + arch_f * math.cos(math.radians(-9)), r + arch_f * math.sin(math.radians(-9)))
         up = lambda y: (y, float(edge(y)[1]))
-        nets = [_net_of([(-2.0, 0.5925), k0], shoulder(-2.0, -1.74), [(-2.0, 0.5925), up(-2.0)], [k0, up(-1.74)], 12, 6),
-                _net_of(arc(front, arch_f, a0, 36), shoulder(-1.74, -1.14), [k0, up(-1.74)], [e1, up(-1.14)], 22, 6),
-                _net_of([e1, (-0.346, 0.600)], shoulder(-1.14, -0.346), [e1, up(-1.14)], [(-0.346, 0.600), up(-0.346)], 16, 6),
-                _net_of([e2, (-0.346, 0.300)], [e1, (-0.346, 0.600)], arc(front, arch_f, -9, 36), [(-0.346, 0.300), (-0.346, 0.600)], 16, 10)]
-        skins.append(_pressed(p, [side(q) for q in nets], paint, s, tint=flat))
+        nets = [_net_of([(y, float(band(y)) + 0.030) for y in np.linspace(-2.45, k0[0], 12)][:-1] + [k0], shoulder(-2.45, -1.80), [(-2.45, float(band(-2.45)) + 0.030), up(-2.45)], [k0, up(-1.80)], 22, 5),
+                _net_of(arc(front, arch_f, a0, 36), shoulder(-1.80, -1.10), [k0, up(-1.80)], [e1, up(-1.10)], 22, 7),
+                _net_of([e1, (-0.566, 0.600)], shoulder(-1.10, -0.566), [e1, up(-1.10)], [(-0.566, 0.600), up(-0.566)], 16, 7),
+                _net_of([e2, (-0.566, 0.300)], [e1, (-0.566, 0.600)], arc(front, arch_f, -9, 36), [(-0.566, 0.300), (-0.566, 0.600)], 16, 10)]
+        skins.append(_pressed(p, [side(q) for q in nets], paint, s, tint=flat, whole=crest))
 
         # the door, with its picture
         def door_tint(v):
             c = np.zeros((len(v), 3))
             if picture:
-                much, tone = _koi((v[:, 1] + 0.20) / 0.90, (v[:, 2] - 0.385) / 0.90)
+                much, tone = _koi((v[:, 1] + 0.42) / 1.10, (v[:, 2] - 0.400) / 0.98)
                 c = much[:, None] * (tone / base - 1)
             return c
         fine = picture and 250 or 24
-        door = [(-0.340, 0.300), (0.690, 0.300)], shoulder(-0.340, 0.722, 60), [(-0.340, 0.300), up(-0.340)], [(0.690, 0.300), (0.705, 0.55), up(0.722)]
+        door = [(-0.560, 0.300), (0.690, 0.300)], shoulder(-0.560, 0.722, 60), [(-0.560, 0.300), up(-0.560)], [(0.690, 0.300), (0.705, 0.55), up(0.722)]
         skins.append(_pressed(p, [side(_net_of(*door, fine, fine // 2))], paint, s, tint=door_tint))
-        sill = [(-0.40, 0.790, 0.936), (-0.04, 0.846, 0.941), (0.28, 0.868, 0.948), (0.72, 0.878, 0.964), (0.86, 0.876, 0.975), (1.0, 0.868, 0.985)]
+        sill = [(-0.62, 0.800, 0.948), (-0.20, 0.838, 0.955), (0.20, 0.858, 0.961), (0.72, 0.874, 0.966), (0.86, 0.876, 0.962), (1.0, 0.873, 0.950), (1.25, 0.850, 0.924), (1.5, 0.80, 0.898)]
         rail = lambda a, b, n=16: [(float(_soft_line(np.array([y]), sill)[0][0]), float(y), float(_soft_line(np.array([y]), sill)[1][0])) for y in np.linspace(a, b, n)]
         rim = lambda a, b, n=16: [(float(edge(y)[0]), float(y), float(edge(y)[1])) for y in np.linspace(a, b, n)]
-        q = _net_of(rim(-0.340, 0.722), rail(-0.340, 0.722), [rim(-0.340, 0)[0], rail(-0.340, 0)[0]], [rim(0, 0.722)[-1], rail(0, 0.722)[-1]], 24, 4)
+        q = _net_of(rim(-0.560, 0.722), rail(-0.560, 0.722), [rim(-0.560, 0)[0], rail(-0.560, 0)[0]], [rim(0, 0.722)[-1], rail(0, 0.722)[-1]], 24, 4)
         _pressed(p, [q], paint, s, tint=flat)
         # the quarter behind the door, over the rear wheel, and the tail
-        a1, a2 = 146, 189
+        a1, a2 = 148, 189
         g1, g2 = (rear + arch_r * math.cos(math.radians(a1)), r + arch_r * math.sin(math.radians(a1))), (rear + arch_r * math.cos(math.radians(a2)), r + arch_r * math.sin(math.radians(a2)))
         h1 = (rear + arch_r * math.cos(math.radians(28)), r + arch_r * math.sin(math.radians(28)))
         h2 = (rear + arch_r * math.cos(math.radians(-6)), r + arch_r * math.sin(math.radians(-6)))
         nets = [_net_of([(0.696, 0.300), g2], [(0.711, g1[1]), g1], [(0.696, 0.300), (0.711, g1[1])], arc(rear, arch_r, a2, a1), 9, 10),
-                _net_of([(0.711, g1[1]), g1], shoulder(0.728, 1.05), [(0.711, g1[1]), up(0.728)], [g1, up(1.05)], 9, 6),
-                _net_of(arc(rear, arch_r, a1, 28), shoulder(1.05, 1.86), [g1, up(1.05)], [h1, up(1.86)], 22, 6),
-                _net_of([h1, (2.27, h1[1])], shoulder(1.86, 2.27), [h1, up(1.86)], [(2.27, h1[1]), up(2.27)], 8, 6),
-                _net_of([h2, (2.27, 0.36)], [h1, (2.27, h1[1])], arc(rear, arch_r, -6, 28), [(2.27, 0.36), (2.27, h1[1])], 8, 6)]
+                _net_of([(0.711, g1[1]), g1], shoulder(0.728, 0.94), [(0.711, g1[1]), up(0.728)], [g1, up(0.94)], 9, 8),
+                _net_of(arc(rear, arch_r, a1, 28), shoulder(0.94, end - 0.06), [g1, up(0.94)], [h1, up(end - 0.06)], 26, 7),
+                _net_of([h1, (end, h1[1])], shoulder(end - 0.06, end), [h1, up(end - 0.06)], [(end, h1[1]), up(end)], 4, 6),
+                _net_of([h2, (end, 0.33)], [h1, (end, h1[1])], arc(rear, arch_r, -6, 28), [(end, 0.33), (end, h1[1])], 4, 6)]
         skins.append(_pressed(p, [side(q) for q in nets], paint, s, tint=flat))
-        q = _net_of(rim(0.728, 1.74), rail(0.728, 1.0)[:-1] + [(0.868, 1.0, 0.985), (0.835, 1.4, 0.990), (0.80, 1.74, 0.990)], [rim(0.728, 1)[0], rail(0.728, 1)[0]], [rim(1, 1.74)[-1], (0.80, 1.74, 0.990)], 26, 4)
+        q = _net_of(rim(0.728, 1.50), rail(0.728, 1.50), [rim(0.728, 1)[0], rail(0.728, 1)[0]], [rim(1, 1.50)[-1], rail(1, 1.50)[-1]], 26, 6)
         _pressed(p, [q], paint, s, tint=flat)
         # black lips and liners of the wheel arches
-        for at, rad, b0, b1 in ((front, arch_f, -9, 188), (rear, arch_r, -6, 189)):
-            q = np.array([(s * ((tuck(y, z) if at == front else float(out(y, z))) + 0.001), y, z) for y, z in arc(at, rad - 0.003, b0, b1, 46)])
-            _strap(p, q, (1, 0, 0), 0.030, 0.012, black)
-            deep, in_ = (0.20, rad - 0.022) if at == front else (0.30, rad - 0.004)
-            p.round([(in_, -deep), (rad + 0.004, 0.0)], (s * 0.93, at, r), "black", (0, 90 * s, 0), 40, open=True).round([(0.0, -deep - 0.001), (in_, -deep)], (s * 0.93, at, r), "black", (0, 90 * s, 0), 40, open=True)
+        for at, rad, b0, b1 in ((front, arch_f, -9, 199), (rear, arch_r, -6, 189)):
+            q = np.array([(s * (float(out(y, z)) + 0.001), y, z) for y, z in arc(at, rad - 0.003, b0, b1, 46)])
+            _strap(p, q - (s * 0.012, 0, 0), (1, 0, 0), 0.018, 0.008, black)
+            deep, in_ = (0.32, rad - 0.010) if at == front else (0.34, rad - 0.004)
+            p.round([(in_, -deep), (rad + 0.002, 0.0)], (s * 0.945, at, r), "black", (0, 90 * s, 0), 40, open=True).round([(0.0, -deep - 0.001), (in_, -deep)], (s * 0.945, at, r), "black", (0, 90 * s, 0), 40, open=True)
         # a black band along the side with a bright inlay, the skirt, and the coloured line over it
-        for a, b, za, zb, w in ((-2.125, -1.895, 0.5047, 0.5806, 0.070), (-1.225, -0.350, 0.655, 0.672, 0.042), (-0.336, 0.700, 0.673, 0.716, 0.042), (0.718, 1.150, 0.717, 0.734, 0.042)):
+        for a, b, za, zb, w in ((-2.455, -1.880, float(band(-2.455)), float(band(-1.880)), 0.060), (-1.215, -0.575, 0.680, 0.703, 0.044), (-0.552, -0.200, 0.704, 0.712, 0.042)):
             q = np.array([(s * (float(out(y, z)) + 0.002), y, z) for y, z in zip(np.linspace(a, b, 24), np.linspace(za, zb, 24))])
             _strap(p, q, (0, 0, 1), w, 0.010, black)
             if a > -1.5:
-                _strap(p, q[2:-2] + (s * 0.0045, 0, -0.006), (0, 0, 1), 0.012, 0.004, grey, 0.001)
+                _strap(p, q[1:-1] + (s * 0.0045, 0, -0.002), (0, 0, 1), w * 0.66, 0.004, "plastic #6d675f", 0.001)
+                _strap(p, q[1:-1] + (s * 0.0055, 0, w * 0.30), (0, 0, 1), 0.005, 0.005, "steel #b9b4aa", 0.001)
         skirt = np.array([(s * (float(out(y, 0.29)) - 0.012), y, 0.225) for y in np.linspace(front + arch_f - 0.03, rear - arch_r + 0.03, 26)])
         _strap(p, skirt, (0.12 * s, 0, 1), 0.150, 0.05, black, 0.012)
         _strap(p, skirt + (s * 0.030, 0, -0.080), (1, 0, 0), 0.10, 0.012, black)
-        line = [(-1.112, 0.262), (-0.80, 0.262), (-0.44, 0.372), (0.62, 0.405), (0.985, 0.445)]
+        line = [(-1.105, 0.226), (-0.89, 0.236), (-0.69, 0.305), (-0.56, 0.343), (-0.07, 0.382), (0.62, 0.440), (0.900, 0.452)]
         q = np.array([(s * (float(out(y, z)) + 0.010), y, z) for y, z in _dense(line, 0.02)])
         _strap(p, q, (0, 0, 1), 0.012, 0.007, "sign " + trim, 0.001)
-        low = [(float(out(y, 0.2)) + 0.006, float(y), 0.165) for y in np.linspace(-1.105, 0.98, 30)]
+        low = [(float(out(y, 0.2)) + 0.006, float(y), 0.165) for y in np.linspace(-1.105, 0.895, 30)]
         high = [(float(out(y, z)) + 0.007, float(y), float(z)) for y, z in _dense(line, 0.02)]
-        _pressed(p, [_net_of(low, high, [low[0], high[0]], [low[-1], high[-1]], 60, 5)], black, s, gap=0.0, lip=0.02)
+        _pressed(p, [_net_of(low, high, [low[0], high[0]], [low[-1], high[-1]], 60, 5)], "plastic #6a6157", s, gap=0.0, lip=0.02)
         for y in np.linspace(-0.2, 0.44, 9):
             p.box((s * (float(out(y, 0.23)) + 0.014), y, 0.215), (0.012, 0.035, 0.05), "black", (0, 0, 0), 0.003)
         # lamps: a strip in front, a corner, three slashes on the side
-        lit = "glow #fff3df %g" % (26 if lights else 0.5)
-        q = np.array([(s * x, y - 0.002, 0.503) for x, y in _evenly([(0.425, -2.226), (0.60, -2.216), (0.76, -2.198), (0.866, -2.152)], 16)])
-        _strap(p, q, (0, 0, 1), 0.066, 0.018, black).add(np.array([(s * x, y, z) for x, y, z in ((0.40, -2.15, 0.470), (0.90, -2.07, 0.470), (0.90, -2.07, 0.520), (0.40, -2.15, 0.520))]), [(0, 1, 2, 3)], "black")
-        _strap(p, q[3:12] + (0, -0.009, 0.002), (0, 0, 1), 0.026, 0.010, lit, 0.003)
-        _strap(p, q[1:14] + (0, -0.010, 0.021), (0, 0, 1), 0.004, 0.012, grey, 0.001)
-        for a, b in ((-2.112, -2.030), (-2.010, -1.997), (-1.985, -1.972), (-1.960, -1.947)):
-            q = np.array([(s * (float(out(y, 0.52)) + 0.0085), y, float(band(y))) for y in np.linspace(a, b, 5)])
-            _strap(p, q, (0, 0.3 if b - a < 0.05 else 0, 1), 0.026, 0.005, lit, 0.001)
-        q = np.array([(s * (float(out(y, 0.56)) + 0.0085), y, float(band(y)) + 0.004) for y in np.linspace(-1.934, -1.905, 5)])
-        _strap(p, q, (0, 0.35, 1), 0.030, 0.004, "steel #a7a9a8", 0.001)
+        lit = "glow #fff3df %g" % (9 if lights else 0.5)
+        q = np.array([(s * x, y - 0.002, 0.553) for x, y in _evenly([(0.460, -2.487), (0.58, -2.488), (0.665, -2.481), (0.704, -2.462)], 16)])
+        _strap(p, q, (0, 0, 1), 0.052, 0.018, "black").add(np.array([(s * x, y, z) for x, y, z in ((0.45, -2.42, 0.520), (0.72, -2.38, 0.520), (0.72, -2.38, 0.575), (0.45, -2.42, 0.575))]), [(0, 1, 2, 3)], "black")
+        _strap(p, q[3:15] + (0, -0.009, 0.0), (0, 0, 1), 0.021, 0.010, lit, 0.003)
+        _strap(p, q[1:15] + (0, -0.010, 0.018), (0, 0, 1), 0.003, 0.012, grey, 0.001)
+        for a, b in ((-2.435, -2.300), (-2.274, -2.260), (-2.236, -2.222), (-2.198, -2.184)):
+            q = np.array([(s * (float(out(y, band(y))) + 0.0085), y, float(band(y))) for y in np.linspace(a, b, 5)])
+            _strap(p, q, (0, 1.0 if b - a < 0.05 else 0, 1), 0.030 if b - a < 0.05 else 0.022, 0.005, lit, 0.001)
+        q = np.array([(s * (float(out(y, band(y))) + 0.0085), y, float(band(y)) + 0.004) for y in np.linspace(-2.10, -1.975, 5)])
+        _strap(p, q, (0, 0.35, 1), 0.024, 0.004, "steel #a7a9a8", 0.001)
         # the black corner under the lamp: a mesh in a bright outline
-        ring = [(0.385, 0.210), (0.392, 0.360), (0.455, 0.415), (0.655, 0.435), (0.742, 0.225), (0.640, 0.170), (0.470, 0.170)]
-        depth = lambda x, z: -2.198 + 0.24 * max(0.0, x - 0.45) + (0.46 - z) * 0.08
+        ring = [(0.409, 0.283), (0.405, 0.395), (0.505, 0.467), (0.645, 0.484), (0.672, 0.262), (0.630, 0.226), (0.525, 0.236)]
+        depth = lambda x, z: -2.452 + 0.22 * max(0.0, x - 0.50) + (0.48 - z) * 0.10
         ring = [(s * x, depth(x, z), z) for x, z in ring]
         c = np.mean(ring, 0) + (0, 0.05, 0)
         p.add(np.array(ring + [tuple(c)]) + (0, 0.02, 0), [(k, (k + 1) % 7, 7) if s < 0 else ((k + 1) % 7, k, 7) for k in range(7)], black)
         q = np.array(_dense([tuple(k) for k in _rounded(np.array([ring[k] for k in (4, 3, 2, 1, 0, 6, 5)]), 0.03, 4)], 0.012))
-        q = q[(np.abs(q[:, 0]) < 0.652) | (q[:, 2] < 0.2)]
-        _strap(p, q + (0, 0.002, 0), (0, 1, 0), 0.034, 0.012, "sign " + trim, 0.002)
-        p.box((s * 0.62, -2.075, 0.335), (0.44, 0.02, 0.28), "black", edge=0.002)
-        for k in range(9):
-            z = 0.196 + k * 0.026
-            x0, x1 = 0.398 + 0.06 * max(0.0, (z - 0.36) / 0.06), 0.728 - (z - 0.215) * 0.40
-            p.tube([(s * x0, depth(x0, z) + 0.026, z), (s * x1, depth(x1, z) + 0.026, z)], 0.0050, black, 6)
-        for k in range(8):
-            x = 0.43 + k * 0.034
-            p.rod((s * x, depth(x, 0.2) + 0.032, 0.185), (s * x, depth(x, 0.4) + 0.032, 0.415), 0.0035, black, 5)
+        q = q[(np.abs(q[:, 0]) < 0.640) | (q[:, 2] < 0.245)]
+        q = np.roll(q, -1 - int(np.argmax(np.linalg.norm(np.roll(q, -1, 0) - q, axis=1))), 0)
+        _strap(p, q + (0, 0.002, 0), (0, 1, 0), 0.030, 0.010, "sign " + trim, 0.002)
+        p.box((s * 0.515, -2.30, 0.365), (0.27, 0.02, 0.27), "black", edge=0.002)
+        for k in range(15):
+            z = 0.250 + k * 0.0148
+            x0, x1 = 0.418 + 0.10 * max(0.0, (z - 0.395) / 0.07) + 0.10 * max(0.0, (0.283 - z) / 0.047), 0.672 - (z - 0.26) * 0.12
+            _strap(p, np.array([(s * x0, depth(x0, z) + 0.018, z), (s * (x0 + x1) / 2, depth((x0 + x1) / 2, z) + 0.014, z), (s * x1, depth(x1, z) + 0.018, z)]), (0, 1, 0.5), 0.022, 0.0045, black, 0.001)
         # pillar, rail and window of the cabin
-        A0, A1, B1, C1, D0 = np.array([0.765, -0.462, 0.936]), np.array([0.556, 0.285, 1.210]), np.array([0.566, 0.82, 1.222]), np.array([0.548, 1.02, 1.202]), np.array([0.796, 1.74, 0.994])
+        A0, A1, B1, C1, D0 = np.array([0.805, -0.632, 0.957]), np.array([0.650, 0.075, 1.234]), np.array([0.645, 0.70, 1.205]), np.array([0.610, 1.0, 1.150]), np.array([0.80, 1.50, 0.900])
         m = np.array([s, 1, 1])
-        pillar = _bend_through(np.array([A0, A0 + (A1 - A0) * 0.5 + (0.018, 0, 0.012), A1, (A1 + B1) / 2 + (0.008, 0, 0.010), B1, C1]), 9)
+        pillar = _bend_through(np.array([A0, A0 + (A1 - A0) * 0.5 + (0.012, 0, 0.014), A1, (A1 + B1) / 2 + (0.008, 0, 0.020), B1, C1]), 9)
         t = np.gradient(pillar, axis=0)
-        lean = np.where((pillar[:, 1] < 0.265)[:, None], np.array([0.62, -0.30, -0.05]), np.array([0.70, 0, -0.62]))
-        _strap(p, pillar * m, lean * m, 0.062, 0.030, grey, 0.008)
-        _strap(p, (pillar - (0.030, -0.012, 0.012)) * m, lean * m, 0.034, 0.022, "rubber", 0.004)
-        q = np.array(rail(-0.40, 0.99, 22))
+        k = np.clip((pillar[:, 1:2] + 0.02) / 0.30, 0, 1)
+        lean = (1 - k) * np.array([0.96, -0.26, 0.10]) + k * np.array([0.72, 0, -0.62])
+        _strap(p, (pillar + lean * 0.046 * k) * m, lean * m, 0.118 - 0.020 * k.mean(), 0.030, grey, 0.008)
+        for k in (-0.026, -0.008, 0.012):  # grooves along it
+            _strap(p, (pillar[:20] + lean[:20] * k + (0, -0.012, 0.0125)) * m, lean[:20] * m, 0.005, 0.010, "black", 0.001)
+        _strap(p, (pillar - (0.058, -0.022, 0.012)) * m, lean * m, 0.026, 0.022, "rubber", 0.004)
+        q = np.array(rail(-0.60, 0.99, 26))
         _strap(p, (q + (0.002, 0, 0.004)) * m, (1, 0, 0.1), 0.026, 0.012, "rubber", 0.004)
         glass = _net_of(rail(-0.345, 0.84), [tuple(k) for k in pillar[4:]][: len(pillar) - 13], [rail(-0.345, 0)[0], tuple(pillar[4])], [rail(0, 0.84)[-1], tuple(pillar[len(pillar) - 10])], 14, 5)
         i = (np.arange(5)[:, None] * 15 + np.arange(14)).ravel()
         f = np.stack([i, i + 1, i + 16, i + 15], 1)
-        p.add(glass.reshape(-1, 3) * m, f if s > 0 else f[:, ::-1], "glass #c98792 0.66", True)
+        p.add(glass.reshape(-1, 3) * m, f if s > 0 else f[:, ::-1], "glass #c98792 0.66 0.04 0.6", True)
         # the panel behind the window with its louvres, and the fin that runs from the roof to the tail
         b0 = np.array(rail(0.86, 0.99)[0])
         _strap(p, np.array([b0 + (0, 0, -0.01), (b0 + B1) / 2 + (0.012, 0, 0.0), B1 + (0.004, 0.05, -0.006)]) * m, (0.3 * s, 1, 0), 0.075, 0.02, black, 0.004)
-        q = _net_of([tuple(b0 + (0, 0.05, 0)), (0.868, 1.0, 0.988), (0.835, 1.4, 0.993), tuple(D0)], [tuple(B1 + (0.004, 0.09, -0.004)), tuple(C1), tuple(C1 + (D0 - C1) * 0.5 + (0.012, 0, 0.030)), tuple(D0 + (-0.012, -0.03, 0.012))], [tuple(b0 + (0, 0.05, 0)), tuple(B1 + (0.004, 0.09, -0.004))], [tuple(D0), tuple(D0 + (-0.012, -0.03, 0.012))], 22, 7)
+        q = _net_of([tuple(b0 + (0, 0.05, 0)), (0.873, 1.0, 0.952), (0.850, 1.25, 0.926), tuple(D0)], [tuple(B1 + (0.002, 0.09, -0.016)), tuple(C1), tuple(C1 + (D0 - C1) * 0.5 + (0.012, 0, 0.018)), tuple(D0 + (-0.012, -0.03, 0.012))], [tuple(b0 + (0, 0.05, 0)), tuple(B1 + (0.002, 0.09, -0.016))], [tuple(D0), tuple(D0 + (-0.012, -0.03, 0.012))], 22, 7)
         _pressed(p, [q], paint, s, tint=flat)
         for k in range(5):  # slats
-            y0 = 0.955 + k * 0.080
-            foot = np.array([0.872 - 0.010 * k, y0 + 0.02, 0.992])
-            head = np.array([0.592 + 0.026 * k * 0.6, y0 + 0.035, 1.178 - 0.025 * k])
+            y0 = 0.925 + k * 0.072
+            foot = np.array([0.874 - 0.010 * k, y0 + 0.02, 0.957 - 0.011 * k])
+            head = np.array([np.interp(y0 + 0.035, [0.70, 1.0, 1.5], q_) for q_ in ([0.645, 0.61, 0.80], [0, 0, 0], [1.205, 1.150, 0.90])]) + (0, y0 + 0.035, 0.012)
             head = foot + (head - foot) * (0.90 - 0.03 * k)
             foot = foot + (head - foot) * 0.10
             _strap(p, np.array([foot, (foot + head) / 2, head]) * m + (s * 0.014, 0, 0.012), (0.35 * s, 0.8, 0.45), 0.060, 0.007, black, 0.002)
-        inner_ = _net_of([(0.50, 1.05, 1.16), (0.52, 1.74, 0.965)], [tuple(C1 + (-0.02, 0.02, 0.0)), tuple(C1 + (D0 - C1) * 0.5 + (0.0, 0, 0.028)), tuple(D0 + (-0.02, -0.03, 0.010))], [(0.50, 1.05, 1.16), tuple(C1 + (-0.02, 0.02, 0.0))], [(0.52, 1.74, 0.965), tuple(D0 + (-0.02, -0.03, 0.010))], 12, 3)
+        inner_ = _net_of([(0.52, 1.03, 1.11), (0.66, 1.48, 0.87)], [tuple(C1 + (-0.02, 0.02, 0.0)), tuple(C1 + (D0 - C1) * 0.5 + (0.0, 0, 0.018)), tuple(D0 + (-0.02, -0.03, 0.010))], [(0.52, 1.03, 1.11), tuple(C1 + (-0.02, 0.02, 0.0))], [(0.66, 1.48, 0.87), tuple(D0 + (-0.02, -0.03, 0.010))], 12, 3)
         i = (np.arange(3)[:, None] * 13 + np.arange(12)).ravel()
         f = np.stack([i, i + 13, i + 14, i + 1], 1)
         p.add(inner_.reshape(-1, 3) * m, f if s > 0 else f[:, ::-1], black, True)
-        # a camera instead of a mirror, a filler cap with a sign, a light that stands on the rear corner
-        q = np.array([0.905, -0.285, 0.925])
+        # a camera instead of a mirror, a filler cap with a sign, a light that stands on the rear wing
+        q = np.array([0.878, -0.585, 0.930])
         p.tube([q * m, (q + (0.06, -0.01, 0.022)) * m, (q + (0.115, -0.005, 0.026)) * m], 0.010, black, 8)
         _strap(p, np.array([q + (0.075, -0.03, 0.028), q + (0.125, 0.0, 0.028), q + (0.185, 0.045, 0.026)]) * m, (0, 0, 1), 0.040, 0.030, black, 0.008)
         p.box((q + (0.150, -0.002, 0.026)) * m, (0.012, 0.012, 0.010), "glow #ffc13a 4", (0, 0, 40 * s), 0.002)
-        y, z = -0.715, 0.800
+        y, z = -0.785, 0.812
+        q = _dense(_rounded([(-1.010, 0.765), (-0.655, 0.758), (-0.690, 0.892), (-1.000, 0.876)], 0.035, 5), 0.02, True)
+        p.tube([(s * (float(out(a, b)) + 0.0004), a, b) for a, b in q], 0.0016, "black", 5, True)
         p.here((s * (float(out(y, z)) + 0.002), y, z), (0, 0, 90 * s)).round([(0.047, 0), (0.047, 0.004), (0.043, 0.006), (0.038, 0.005), (0, 0.005)], (0, 0, 0), black, _F, 32)
-        p.hoop((0, -0.007, 0), 0.033, 0.0028, "sign #d5d7d6", "y", 32, 5).box((0, -0.007, 0), (0.030, 0.002, 0.007), "sign #d5d7d6", (0, 38, 0), 0.0005).box((0, -0.007, 0), (0.018, 0.002, 0.006), "sign #d5d7d6", (0, -52, 0), 0.0005).back()
-        p.tube([(s * 0.955, 2.10, 0.955), (s * 0.957, 2.13, 1.02), (s * 0.950, 2.165, 1.165)], 0.0065, "glow #cfe6ff %g" % (9 if lights else 0.5), 8)
-        _strap(p, np.array([(s * 0.958, 2.115, 0.95), (s * 0.960, 2.146, 1.02), (s * 0.953, 2.182, 1.170)]), (0, 1, 0), 0.022, 0.010, black, 0.003)
+        p.hoop((0, -0.007, 0), 0.036, 0.0048, "sign #d5d7d6", "y", 32, 6).box((0, -0.007, 0), (0.030, 0.002, 0.007), "sign #d5d7d6", (0, 38, 0), 0.0005).box((0, -0.007, 0), (0.018, 0.002, 0.006), "sign #d5d7d6", (0, -52, 0), 0.0005).back()
+        q = np.array([0.925, 1.17, float(edge(1.17)[1]) - 0.004])
+        p.tube([q * m, (q + (0.002, 0.012, 0.10)) * m, (q + (-0.004, 0.035, 0.215)) * m], 0.0075, "glow #cfe6ff %g" % (9 if lights else 0.5), 8)
+        _strap(p, np.array([q + (0.002, 0.016, -0.006), q + (0.004, 0.028, 0.10), q + (-0.002, 0.051, 0.220)]) * m, (0, 1, 0), 0.022, 0.010, black, 0.003)
         # words behind the wheel, small ones here and there
-        y, z = -0.665, 0.468
+        y, z = -0.80, 0.447
         p.here((s * (float(out(y, z)) + 0.0035), y, z), (0, 0, 90 * s))
-        p.text(words, (0, 0, 0), 0.118, "sign #b9c9d2", 0.0006, turn=(-3, 0, 0), wide=0.42).back()
+        p.text(words, (0, 0, 0), 0.125, "sign #c4d6dc", 0.0006, turn=(-3, 0, 0), wide=0.50).back()
         y, z = 0.30, 0.330
         p.here((s * (float(out(y, z)) + 0.0095), y, z), (0, 0, 90 * s))
         _letters(p, "NIGHT RUN  04", (0, 0, 0), 0.026, "sign #b9c9d2", "narrow", 0.3, thick=0.0006)
         p.back()
         q = [(s * (float(out(y, 0.832)) + 0.004), y, 0.832) for y in (0.47, 0.51, 0.59, 0.63)]  # the handle, a flap in the door
         _strap(p, np.array(q), (0, 0, 1), 0.030, 0.006, "plastic #0f1012", 0.002)
-        for at, wide in ((front, 0.285), (rear, 0.310)):
-            _show_wheel(p, (s * (1.022 - wide / 2), at, r), r, wide, s, *wheels, trim)
-        # the floor's edge in front: a splitter with a bright line
-        q = np.array([(s * x, y, 0.150) for x, y in _evenly([(0.0, -2.168), (0.40, -2.176), (0.62, -2.165), (0.77, -2.075), (0.825, -1.985), (0.845, -1.915)], 30)])
+        for at, wide, turn in ((front, 0.300, steer), (rear, 0.315, 0)):
+            p.here((s * (1.040 - wide / 2), at, r), (0, 0, turn))
+            _show_wheel(p, (0, 0, 0), r, wide, s, *wheels, trim)
+            p.back()
+        # the floor's edge in front: a splitter, and a bright line under the painted corner
+        q = np.array([(s * x, y, 0.180) for x, y in _evenly([(0.0, -2.436), (0.35, -2.434), (0.52, -2.426), (0.650, -2.410), (0.695, -2.22), (0.79, -1.93)], 34)])
         t = np.gradient(q, axis=0)
-        across = np.stack([-t[:, 1], t[:, 0], 0 * t[:, 0]], 1)
-        _strap(p, q, across, 0.110, 0.030, black, 0.010)
-        _strap(p, q[14:] + (0, 0, 0.020), across[14:], 0.012, 0.012, "sign " + trim, 0.002)
-        q = q * (0.985, 0.992, 1) + (0, 0.012, 0.050)
-        _strap(p, q[12:], (0.15 * s, 0, 1), 0.075, 0.030, black, 0.008)
+        _strap(p, q, np.stack([-t[:, 1], t[:, 0], 0 * t[:, 0]], 1), 0.062, 0.028, black, 0.010)
+        q = np.array([(s * 0.555, -2.408, 0.222)] + [(s * (float(out(y, 0.207)) + 0.004), y, 0.207) for y in np.linspace(-2.355, -1.955, 14)])
+        _strap(p, q, (0, 0, 1), 0.014, 0.012, "sign " + trim, 0.002)
+        q = np.array(_dense([tuple(k) for k in q], 0.02))
+        _strap(p, q - (s * 0.018, -0.004, 0.014), (0, 0, 1), 0.050, 0.022, black, 0.006)
     # the mouth: a dark hollow, a blade across it with slots, a radiator behind
-    p.box((0, -1.975, 0.335), (1.34, 0.05, 0.30), "black", edge=0.002)
+    p.box((0, -2.16, 0.38), (1.10, 0.05, 0.36), "black", edge=0.002)
     for i in range(8):
-        p.box((0, -2.010, 0.235 + i * 0.026), (1.24, 0.012, 0.006), "zinc", (18, 0, 0), 0.001)
-    _strap(p, np.array([(-0.42, -2.125, 0.270), (-0.30, -2.140, 0.262), (0, -2.146, 0.258), (0.30, -2.140, 0.262), (0.42, -2.125, 0.270)]), (0, 1, 0.42), 0.150, 0.024, black, 0.008)
-    for x in (-0.20, 0.0, 0.20):
-        p.box((x, -2.160, 0.262), (0.125, 0.05, 0.028), "black", (22, 0, 0), 0.004)
-    p.box((0, -2.02, 0.170), (1.3, 0.30, 0.02), black, edge=0.004)
+        p.box((0, -2.20, 0.275 + i * 0.028), (1.0, 0.012, 0.006), "zinc", (18, 0, 0), 0.001)
+    lip = [(-0.50, -2.422, 0.184), (-0.25, -2.434, 0.202), (0, -2.438, 0.208), (0.25, -2.434, 0.202), (0.50, -2.422, 0.184)]
+    top_ = [(-0.42, -2.335, 0.335), (-0.21, -2.305, 0.372), (0, -2.297, 0.386), (0.21, -2.305, 0.372), (0.42, -2.335, 0.335)]
+    q = _net_of(lip, top_, [lip[0], top_[0]], [lip[-1], top_[-1]], 30, 6)
+    _pressed(p, [q], "plastic #14181b", gap=0.0, lip=0.012)
+    _strap(p, _bend_through(np.array(top_), 6) + (0, 0.012, 0.0), (0, 1, -0.2), 0.030, 0.012, "plastic #22262a", 0.004)
+    for x in (-0.205, 0.0, 0.205):
+        p.box((x, -2.4030, 0.2545), (0.112, 0.040, 0.0016), "glow #010101 1", (51.6, 0, 0), 0.0004).box((x, -2.4170, 0.2368), (0.116, 0.004, 0.005), "plastic #2c3236", (51.6, 0, 0), 0.001)
+    p.box((0, -2.18, 0.180), (1.2, 0.36, 0.02), black, edge=0.004)
     # the emblem on the nose
     slope = lambda x, y: math.degrees(math.atan2(float(lid(x, y + 0.03) - lid(x, y - 0.03)), 0.06))
-    y = -2.035
+    y = -2.312
     p.here((0.0, y, float(lid(0.0, y)) + 0.002), (-(90 - slope(0, y)), 0, 0))
     p.hoop((0, 0, 0.0), 0.036, 0.0032, "sign #cfd8dc", "y", 36, 6)
     p.tube([(-0.016, -0.001, -0.022), (-0.016, -0.001, 0.022)], 0.0032, "sign #cfd8dc", 6).tube([(-0.014, -0.001, 0.0), (0.016, -0.001, 0.021)], 0.0032, "sign #cfd8dc", 6).tube([(-0.006, -0.001, 0.004), (0.018, -0.001, -0.021)], 0.0032, "sign #cfd8dc", 6)
     _letters(p, "KITSUNE", (0, -0.001, -0.056), 0.015, "sign #cfd8dc", "heavy", 0.11, thick=0.0008)
     p.back()
-    # a round vent in the lid, with a red sign
-    y = -0.88
-    line = [(-0.42, -1.00), (-0.34, -1.10), (-0.17, -1.145), (0.01, -1.09), (0.10, -0.96), (0.20, -0.72), (0.31, -0.546)]
-    _pressed(p, [top(_net_of(line, [(-0.47, -0.62), (-0.30, -0.558), (0.0, -0.556), (0.31, -0.540)], [line[0], (-0.47, -0.62)], [line[-1], (0.31, -0.540)], 30, 10)) + (0, 0, 0.0035)], black, gap=0.0, lip=0.02)
-    p.here((-0.155, y, float(lid(0.155, y)) + 0.0045), (slope(0.155, y), 0, 0), 1.30)
-    p.round([(0.170, 0.0), (0.170, 0.006), (0.160, 0.009), (0.150, 0.004), (0.092, 0.003), (0.088, 0.007), (0.080, 0.007), (0.076, 0.003), (0, 0.003)], (0, 0, 0), black, None, 56)
-    for i in range(26):
-        t = i * math.tau / 26
-        p.box((0.121 * math.cos(t), 0.121 * math.sin(t), 0.005), (0.050, 0.006, 0.006), "black", (0, 0, math.degrees(t)), 0.001)
-    p.hoop((0, 0, 0.0042), 0.066, 0.0016, "sign #8f2a24", "z", 40, 5).box((0.02, 0.0, 0.0045), (0.05, 0.006, 0.001), "sign #8f2a24", (0, 0, 24), 0.0003).box((-0.02, 0.012, 0.0045), (0.045, 0.004, 0.001), "sign #8f2a24", (0, 0, -30), 0.0003).back()
-    # the cowl under the windscreen: slots in black
-    line = [(-0.735, -0.452, 0.938), (-0.40, -0.522, 0.930), (0, -0.545, 0.928), (0.40, -0.522, 0.930), (0.735, -0.452, 0.938)]
-    back_ = [(-0.735, -0.370, 0.952), (-0.40, -0.430, 0.950), (0, -0.450, 0.950), (0.40, -0.430, 0.950), (0.735, -0.370, 0.952)]
-    q = _net_of(line, back_, [line[0], back_[0]], [line[-1], back_[-1]], 28, 2)
-    _pressed(p, [q - (0, 0, 0.012)], black, gap=0.0, lip=0.02)
-    for i in range(24):
-        x = -0.60 + i * 0.052
-        k = -0.498 + 0.085 * (x / 0.7) ** 2
-        p.box((x, k, 0.934), (0.036, 0.052, 0.012), "black", (10, 0, 0), 0.003)
+    # a dark plate in the lid: a round cover with a printed sign, a row of slots under the glass
+    line = [(-0.500, -0.905), (-0.530, -1.02), (-0.518, -1.148), (-0.462, -1.252), (-0.285, -1.362), (-0.141, -1.402), (0.038, -1.425), (0.146, -1.412), (0.212, -1.333), (0.228, -1.219), (0.244, -1.08), (0.290, -0.942), (0.372, -0.835)]
+    far = [(-0.500, -0.785), (-0.30, -0.842), (0.0, -0.876), (0.20, -0.862), (0.372, -0.812)]
+    q = _net_of(line, far, [line[0], far[0]], [line[-1], far[-1]], 44, 12)
+    _pressed(p, [top(q) + (0, 0, 0.004)], matt, gap=0.0, lip=0.012)
+    x, y = -0.150, -1.195
+    tilt = math.degrees(math.atan2(float(lid(x + 0.1, y) - lid(x - 0.1, y)), 0.2))
+    p.here((x, y, float(lid(x, y)) + 0.006), (slope(x, y), -tilt, 0))
+    p.round([(0.222, 0.0), (0.220, 0.007), (0.212, 0.009), (0.206, 0.003), (0.200, 0.003), (0.197, 0.0072), (0.190, 0.0082), (0.10, 0.0086), (0, 0.0088)], (0, 0, 0), "plastic #35322f", None, 72)
+    p.hoop((0, 0, 0.0088), 0.150, 0.0009, "sign #a0948c", "z", 60, 4)
+    for i in range(22):  # printed: dots in a row, red words
+        k = -0.15 + i * 0.0143
+        p.box((k, k * 0.35 - 0.02, 0.0095), (0.007, 0.003, 0.0006), "sign #b9aea6", (0, 0, 19), 0.0002)
+    _letters(p, "HOT", (-0.055, 0.045, 0.0092), 0.040, "sign #a8433c", "heavy", 0.10, thick=0.0006, turn=(-90, 0, 19))
+    for i, (w, k) in enumerate(((0.12, 0.010), (0.09, -0.004), (0.13, -0.075), (0.07, -0.090))):
+        p.box((0.03 + 0.01 * i, k + 0.01, 0.0093), (w, 0.0045, 0.0006), "sign #8f3a34", (0, 0, 19), 0.0002)
+    p.back()
+    for i in range(13):
+        x = -0.355 + i * 0.0605
+        y = -0.905 - 0.030 * (1 - (x / 0.40) ** 2)
+        z = float(lid(x, y))
+        p.box((x, y, z + 0.010), (0.044, 0.060, 0.010), "black", (slope(x, y), 0, 0), 0.003).box((x + 0.030, y, z + 0.011), (0.012, 0.072, 0.020), "plastic #232426", (slope(x, y), 0, 16), 0.004)
+    q = np.array([(x, -0.905 - 0.030 * (1 - (x / 0.40) ** 2)) for x in np.linspace(-0.40, 0.40, 13)])
+    for k in (-0.040, 0.040):
+        _strap(p, np.stack([q[:, 0], q[:, 1] + k, lid(q[:, 0], q[:, 1] + k) + 0.010], 1), (0, 1, 0.1), 0.014, 0.018, "plastic #2a2b2d", 0.004)
+    # the cowl under the windscreen
+    line = [(-0.800, -0.655, 0.942), (-0.58, -0.722, 0.936), (-0.35, -0.800, 0.930), (0, -0.868, 0.924), (0.35, -0.800, 0.930), (0.58, -0.722, 0.936), (0.800, -0.655, 0.942)]
+    back_ = [(-0.785, -0.560, 0.958), (-0.40, -0.690, 0.946), (0, -0.770, 0.938), (0.40, -0.690, 0.946), (0.785, -0.560, 0.958)]
+    q = _net_of(line, back_, [line[0], back_[0]], [line[-1], back_[-1]], 32, 3)
+    _pressed(p, [q - (0, 0, 0.006)], matt, gap=0.0, lip=0.02)
     # the roof, its front beam, the windscreen
-    A, B, C = (0.556, 0.285, 1.210), (0.566, 0.82, 1.222), (0.548, 1.02, 1.202)
-    head = [(-0.556, 0.285, 1.210), (-0.28, 0.243, 1.230), (0, 0.231, 1.236), (0.28, 0.243, 1.230), (0.556, 0.285, 1.210)]
-    tail = [(-0.548, 1.02, 1.202), (-0.28, 1.045, 1.220), (0, 1.052, 1.224), (0.28, 1.045, 1.220), (0.548, 1.02, 1.202)]
-    sides_ = [[(k * x, y, z) for x, y, z in (A, (0.565, 0.55, 1.226), B, C)] for k in (-1, 1)]
+    A, B, C = (0.650, 0.075, 1.234), (0.645, 0.70, 1.205), (0.610, 1.0, 1.150)
+    head = [(-0.650, 0.075, 1.234), (-0.32, 0.026, 1.248), (0, 0.012, 1.252), (0.32, 0.026, 1.248), (0.650, 0.075, 1.234)]
+    tail = [(-0.610, 1.0, 1.150), (-0.30, 1.03, 1.172), (0, 1.04, 1.178), (0.30, 1.03, 1.172), (0.610, 1.0, 1.150)]
+    sides_ = [[(k * x, y, z) for x, y, z in (A, (0.655, 0.40, 1.242), B, C)] for k in (-1, 1)]
     q = _net_of(head, tail, *sides_, 16, 14)
-    q[..., 2] += 0.012 * np.sin(np.linspace(0, np.pi, 15))[:, None] * np.sin(np.linspace(0, np.pi, 17))[None]
+    q[..., 2] += 0.022 * np.sin(np.linspace(0, np.pi, 15))[:, None] * np.sin(np.linspace(0, np.pi, 17))[None]
+    high = q[7]
     _pressed(p, [q], "plastic #6f6c67", gap=0.022, lip=0.02)
     _strap(p, _bend_through(np.array(head), 5), (0, 1, 0.3), 0.050, 0.028, grey, 0.008)
-    for x in (-0.18, 0.18):
-        p.box((x, 0.65, 1.243), (0.20, 0.36, 0.006), "plastic #232425", edge=0.002)
-    foot = [(-0.750, -0.428, 0.948), (-0.40, -0.495, 0.945), (0, -0.518, 0.944), (0.40, -0.495, 0.945), (0.750, -0.428, 0.948)]
-    q = _net_of(foot, head, [foot[0], (-0.665, -0.07, 1.092), head[0]], [foot[-1], (0.665, -0.07, 1.092), head[-1]], 18, 12)
+    for k in (4, 12):
+        p.box(tuple(high[k] + (0, 0, 0.004)), (0.24, 0.34, 0.006), "plastic #232425", (-2, 0, 0), 0.002)
+    foot = [(-0.775, -0.622, 0.960), (-0.40, -0.752, 0.947), (0, -0.835, 0.938), (0.40, -0.752, 0.947), (0.775, -0.622, 0.960)]
+    q = _net_of(foot, head, [foot[0], (-0.725, -0.275, 1.107), head[0]], [foot[-1], (0.725, -0.275, 1.107), head[-1]], 18, 12)
     q[..., 1] -= 0.03 * np.sin(np.linspace(0, np.pi, 13))[:, None]
     i = (np.arange(12)[:, None] * 19 + np.arange(18)).ravel()
-    p.add(q.reshape(-1, 3), np.stack([i, i + 1, i + 20, i + 19], 1), "glass #eef4f2 0.98", True)
-    for x0, x1 in ((-0.55, -0.05), (0.10, 0.58)):
-        p.tube([(x0, -0.465, 0.965), ((x0 + x1) / 2, -0.420, 0.982), (x1, -0.385, 0.992)], 0.0055, "rubber", 6).round([(0.012, 0), (0.012, 0.02), (0, 0.024)], (x0, -0.475, 0.945), black, None, 12)
+    p.add(q.reshape(-1, 3), np.stack([i, i + 1, i + 20, i + 19], 1), "glass #eef4f2 0.98 0.03 0.22", True)
+    _strap(p, q[11, 1:-1] * 0.55 + q[10, 1:-1] * 0.45 - (0, 0, 0.012), (0, 1, 0.5), 0.075, 0.006, "glow #010101 1", 0.002)
     # behind the cabin: louvres over the engine, the deck, a lip at its end
     for i in range(7):
-        y, z = 1.12 + i * 0.096, 1.160 - i * 0.0262
-        p.box((0, y, z), (0.99 + 0.012 * i, 0.120, 0.012), black, (3, 0, 0), 0.004)
-    p.box((0, 1.41, 1.02), (0.98, 0.76, 0.02), "black", (-14, 0, 0), 0.002)
-    deck = lambda y0, y1, n: [_net_of([(x, y0, 0.992 - 0.0 * abs(x)) for x in np.linspace(-0.80, 0.80, 5)], [(x, y1, 0.972) for x in np.linspace(-0.80, 0.80, 5)], [(-0.80, y0, 0.992), (-0.80, y1, 0.972)], [(0.80, y0, 0.992), (0.80, y1, 0.972)], 14, n)]
-    skins.append(_pressed(p, deck(1.76, 2.27, 7), paint, tint=flat))
-    for s in (1, -1):
-        a = [(s * float(edge(y)[0]), float(y), float(edge(y)[1])) for y in np.linspace(1.748, 2.27, 9)]
-        b = [(s * 0.803, 1.752, 0.991), (s * 0.803, 2.27, 0.972)]
-        q = _net_of(a, b, [a[0], b[0]], [a[-1], b[-1]], 9, 3)
-        _pressed(p, [q], paint, tint=flat)
-    q = np.array([(x, 2.285 - 0.05 * abs(x / 0.93) ** 4, 0.985 - 0.02 * abs(x / 0.93) ** 4) for x in np.linspace(-0.93, 0.93, 25)])
-    _strap(p, q, (0, 1, 0.55), 0.080, 0.016, black, 0.005)
+        y, z = 1.08 + i * 0.070, 1.140 - i * 0.034
+        p.box((0, y, z), (1.10 + 0.045 * i, 0.105, 0.012), black, (3, 0, 0), 0.004)
+    p.box((0, 1.30, 0.985), (1.05, 0.62, 0.02), "black", (-27, 0, 0), 0.002)
+    deck = [_net_of([(x, 1.51, 0.896) for x in np.linspace(-0.80, 0.80, 5)], [(x, end, 0.796) for x in np.linspace(-0.74, 0.74, 5)], [(-0.80, 1.51, 0.896), (-0.74, end, 0.796)], [(0.80, 1.51, 0.896), (0.74, end, 0.796)], 14, 5)]
+    skins.append(_pressed(p, deck, paint, tint=flat))
+    for s in (1, -1):  # the round of the wing beside the deck
+        a = np.array([(float(edge(y)[0]), float(y), float(edge(y)[1])) for y in np.linspace(1.505, end, 9)])
+        b = np.stack([np.linspace(0.803, 0.743, 9), np.linspace(1.505, end, 9), np.linspace(0.897, 0.797, 9)], 1)
+        k = np.linspace(0, 1, 6)[:, None, None]
+        q = a * (1 - k) + b * k + np.array([0.25, 0, 1.0]) * 0.022 * np.sin(k * np.pi)
+        _pressed(p, [q * (s, 1, 1)], paint, s, tint=flat)
+    q = np.array([(x, end + 0.012 - 0.05 * abs(x / 0.86) ** 4, 0.808 - 0.045 * abs(x / 0.86) ** 4) for x in np.linspace(-0.85, 0.85, 25)])
+    _strap(p, q, (0, 1, 0.55), 0.070, 0.016, black, 0.005)
     # the tail: a black panel with a red strip, a bumper, fins under it, two pipes
-    plan = lambda grow: [(x, y + grow) for x, y in [(-0.925, 2.18), (-0.86, 2.275), (-0.60, 2.310), (0, 2.320), (0.60, 2.310), (0.86, 2.275), (0.925, 2.18)]]
+    plan = lambda grow: [(x, y + grow) for x, y in [(-0.880, end - 0.07), (-0.80, end + 0.020), (-0.55, end + 0.050), (0, end + 0.060), (0.55, end + 0.050), (0.80, end + 0.020), (0.880, end - 0.07)]]
     curve = lambda z, grow=0.0: [(x, y, z) for x, y in _bend_through(np.array(plan(grow)), 5)]
-    _pressed(p, [_net_of(curve(0.640, -0.02), curve(0.945, -0.03), [curve(0.640, -0.02)[0], curve(0.945, -0.03)[0]], [curve(0.640, -0.02)[-1], curve(0.945, -0.03)[-1]], 30, 4)], black, lip=0.02)
-    _pressed(p, [_net_of(curve(0.375, -0.03), curve(0.632, 0.012), [curve(0.375, -0.03)[0], curve(0.632, 0.012)[0]], [curve(0.375, -0.03)[-1], curve(0.632, 0.012)[-1]], 30, 6)], paint, tint=flat)
-    _strap(p, np.array(curve(0.842, -0.008))[2:-2], (0, 0, 1), 0.050, 0.012, black, 0.003)
-    _strap(p, np.array(curve(0.842, 0.001))[2:-2], (0, 0, 1), 0.026, 0.010, "glow #ff2412 %g" % (11 if lights else 0.25), 0.003)
+    _pressed(p, [_net_of(curve(0.590, -0.02), curve(0.765, -0.03), [curve(0.590, -0.02)[0], curve(0.765, -0.03)[0]], [curve(0.590, -0.02)[-1], curve(0.765, -0.03)[-1]], 30, 4)], black, lip=0.02)
+    _pressed(p, [_net_of(curve(0.345, -0.03), curve(0.582, 0.012), [curve(0.345, -0.03)[0], curve(0.582, 0.012)[0]], [curve(0.345, -0.03)[-1], curve(0.582, 0.012)[-1]], 30, 6)], paint, tint=flat)
+    _strap(p, np.array(curve(0.705, -0.008))[2:-2], (0, 0, 1), 0.050, 0.012, black, 0.003)
+    _strap(p, np.array(curve(0.705, 0.001))[2:-2], (0, 0, 1), 0.026, 0.010, "glow #ff2412 %g" % (11 if lights else 0.25), 0.003)
     for i in range(5):
-        p.box((0, 2.302, 0.690 + i * 0.022), (0.86, 0.008, 0.007), "black", edge=0.001)
-    p.box((0, 2.22, 0.265), (1.56, 0.12, 0.22), "black", edge=0.01)
+        p.box((0, end + 0.042, 0.612 + i * 0.013), (0.86, 0.008, 0.006), "black", edge=0.001)
+    p.box((0, end - 0.04, 0.245), (1.50, 0.12, 0.20), "black", edge=0.01)
     for i in range(7):
-        p.box((-0.60 + i * 0.20, 2.24, 0.235), (0.012, 0.26, 0.17), black, edge=0.003)
+        p.box((-0.60 + i * 0.20, end - 0.03, 0.215), (0.012, 0.26, 0.16), black, edge=0.003)
     for x in (-0.30, 0.30):
-        p.round([(0.040, -0.12), (0.046, 0.0), (0.050, 0.004), (0.050, 0.010), (0.042, 0.010), (0.038, -0.10), (0, -0.10)], (x, 2.325, 0.300), "steel #6f6a64", (-90, 0, 0), 26, open=True)
-    p.here((0, 2.330, 0.500), (4, 0, 180)).box((0, 0, 0), (0.36, 0.008, 0.115), "sign #c5c3b8", edge=0.004)
+        p.round([(0.040, -0.12), (0.046, 0.0), (0.050, 0.004), (0.050, 0.010), (0.042, 0.010), (0.038, -0.10), (0, -0.10)], (x, end + 0.065, 0.275), "steel #6f6a64", (-90, 0, 0), 26, open=True)
+    p.here((0, end + 0.070, 0.470), (4, 0, 180)).box((0, 0, 0), (0.36, 0.008, 0.115), "sign #c5c3b8", edge=0.004)
     _letters(p, "%d%s %d" % (luck.randint(1, 9), luck.choice("KLMRST"), luck.randint(100, 999)), (0, -0.0055, 0), 0.066, "sign #22262c", "heavy", 0.30, thick=0.001)
     p.back()
     # under it all, and the cabin
-    p.box((0, 0.05, 0.200), (1.50, 3.9, 0.06), "black", edge=0.01)
-    dark, lime, cream = "plastic #1b1c1f", "gloss " + seats, "plastic #b9b38f"
-    p.box((0, -1.25, 0.42), (1.02, 0.80, 0.34), "black", edge=0.01).box((0, 1.40, 0.62), (1.02, 1.0, 0.60), "black", edge=0.01).box((0, 1.06, 0.78), (1.42, 0.05, 0.76), dark, edge=0.01)
+    p.box((0, -0.24, 0.205), (1.24, 3.80, 0.05), "black", edge=0.01).box((0, -0.10, 0.200), (1.72, 1.90, 0.05), "black", edge=0.01)
+    dark, lime, cream = "plastic #1b1c1f", "gloss " + seats, "plastic #e4dfc4"
+    p.box((-0.075, -0.655, 0.950), (0.92, 0.30, 0.030), "plastic #212326", (3, 0, -5), 0.012).box((0.275, -0.700, 0.967), (0.165, 0.105, 0.008), "black", (3, 0, -5), 0.004)
+    for i in range(3):
+        p.box((-0.33 + i * 0.062, -0.575 - i * 0.006, 0.968), (0.046, 0.050, 0.006), "black", (3, 0, -5), 0.003)
+    for i in range(16):
+        p.box((-0.44 + (i % 8) * 0.075 + luck.uniform(-0.01, 0.01), -0.655 - (i // 8) * 0.050 - (i % 8) * 0.006, 0.9665), (luck.uniform(0.010, 0.030), 0.005, 0.003), luck.choice(["sign #a9a49c", "sign #a9a49c", "sign #b5443c", "glow #ff5a3a 1.2"]), (3, 0, -5), 0.0006)
+    p.box((-0.655, -0.30, 0.962), (0.22, 0.52, 0.036), cream, (0, 5, 9), 0.016).box((-0.60, -0.27, 0.930), (0.24, 0.50, 0.030), lime, (0, 5, 9), 0.012)
+    p.box((0.520, -0.44, 0.950), (0.44, 0.52, 0.062), cream, (4, 0, -9), 0.022).box((0.50, -0.36, 0.978), (0.20, 0.24, 0.014), "plastic #8d877c", (4, 0, -9), 0.006)
+    p.here((0, -0.165, 0.012))
+    p.box((0, 0.90, 0.92), (1.10, 0.05, 0.36), lime, (-8, 0, 0), 0.02).box((0, 0.868, 0.94), (0.16, 0.02, 0.26), dark, (-8, 0, 0), 0.01)
+    p.box((0, -1.25, 0.42), (1.02, 0.80, 0.34), "black", edge=0.01).box((0, 1.40, 0.50), (1.02, 0.86, 0.50), "black", edge=0.01).box((0, 1.06, 0.70), (1.42, 0.05, 0.60), dark, edge=0.01).box((0, 1.04, 1.03), (1.14, 0.05, 0.20), dark, edge=0.01)
     p.box((0, 0.32, 0.255), (1.60, 1.50, 0.03), "cloth #1a1b1d", edge=0.004)
     for s in (-1, 1):
         p.box((s * 0.845, 0.29, 0.60), (0.05, 1.30, 0.62), dark, edge=0.01).box((s * 0.812, 0.26, 0.80), (0.030, 0.95, 0.14), lime, edge=0.012).box((s * 0.800, 0.14, 0.66), (0.07, 0.42, 0.035), dark, edge=0.012)
-        _bucket_seat(p, (s * 0.385, 0.50, 0.285), lime)
-        p.box((s * 0.40, -0.20, 0.908), (0.44, 0.26, 0.070), cream, (4, 0, -5 * s), 0.024).box((s * 0.40, -0.082, 0.870), (0.42, 0.05, 0.050), dark, edge=0.012)
-    p.box((0, -0.23, 0.79), (1.56, 0.40, 0.22), dark, edge=0.05).box((0, -0.235, 0.915), (0.34, 0.36, 0.055), dark, (6, 0, 0), 0.012).box((0, 0.17, 0.44), (0.22, 1.10, 0.26), dark, edge=0.04)
-    for i in range(4):
-        for j in range(3):
-            p.box((-0.11 + i * 0.073, -0.35 + j * 0.085, 0.9445 - j * 0.0085), (0.052, 0.030, 0.012), luck.choice([dark, "plastic #4a4c4e", "glow #ff5a3a 1.2", "black"]), (6, 0, 0), 0.003)
-    p.box((0, -0.030, 0.855), (0.30, 0.012, 0.115), "glow #46c7c2 1.1", (-22, 0, 0), 0.003).box((-0.40, -0.035, 0.905), (0.26, 0.012, 0.060), "glow #ff6a3a 1.4", (-16, 0, 0), 0.003)
+        p.here((s * 0.310, 0.42, 0.330), (0, 0, 0), 1.10)
+        _bucket_seat(p, (0, 0, 0), lime, frame=s < 0)
+        p.back()
+    p.box((0, -0.23, 0.78), (1.56, 0.40, 0.20), dark, edge=0.05).box((0, 0.17, 0.44), (0.22, 1.10, 0.26), dark, edge=0.04)
+    p.box((0, -0.030, 0.815), (0.30, 0.012, 0.100), "glow #46c7c2 1.1", (-22, 0, 0), 0.003).box((-0.40, -0.035, 0.845), (0.26, 0.012, 0.050), "glow #ff6a3a 1.4", (-16, 0, 0), 0.003)
     p.here((-0.385, 0.09, 0.80), (68, 0, 0)).tube(_dense(_rounded([(-0.165, -0.105, 0), (0.165, -0.105, 0), (0.185, 0.04, 0), (0.13, 0.105, 0), (-0.13, 0.105, 0), (-0.185, 0.04, 0)], 0.05, 6), 0.02, True), 0.0135, "rubber", 10, True).box((0, -0.01, 0), (0.30, 0.055, 0.020), dark, edge=0.008).box((0, -0.01, 0.012), (0.10, 0.06, 0.012), lime, edge=0.006).back().rod((-0.385, 0.09, 0.80), (-0.385, -0.15, 0.72), 0.022, dark, 10)
     p.rod((0.0, 0.26, 0.56), (0.0, 0.24, 0.70), 0.008, "steel", 8).round([(0, -0.025), (0.020, -0.018), (0.026, 0.0), (0.018, 0.022), (0, 0.027)], (0.0, 0.24, 0.715), lime, None, 16)
-    p.box((0, 0.36, 1.158), (0.16, 0.035, 0.045), dark, edge=0.01)
+    p.box((0, 0.36, 1.158), (0.16, 0.035, 0.045), dark, edge=0.01).back()
     # what years on the street did: scratches along the edges and across the sheets
     for v, f in skins:
-        _scratch(p, v, f, int(5 + 10 * min(1.0, len(f) / 1500)), luck)
+        _scratch(p, v, f, int(8 + 24 * min(1.0, len(f) / 1500)), luck, long=(0.02, 0.17), wide=(0.0003, 0.0012))
         ends = np.array([k for k in f])  # near the rim most of all
         mid = v[ends].mean(1)
         low, high = v.min(0), v.max(0)
         near = ends[(np.minimum(np.abs(mid - low), np.abs(mid - high))[:, :2].min(1) < 0.045)]
         if len(near) > 8:
-            _scratch(p, v, near, 9, luck, long=(0.01, 0.07))
+            _scratch(p, v, near, 4, luck, long=(0.01, 0.05))
     if lights:
         for s in (-1, 1):
-            p.lamp((s * 0.62, -2.28, 0.503), power, "#fff3df", 0.30, 0.03, (s * 0.6, -8, 0.1))
-        p.lamp((0, 2.36, 0.842), 6, "#ff2412", 1.5, 0.03, (0, 6, 0.4))
+            p.lamp((s * 0.60, -2.58, 0.55), power, "#fff3df", 0.22, 0.03, (s * 0.6, -8, 0.1))
+        p.lamp((0, end + 0.10, 0.705), 6, "#ff2412", 1.5, 0.03, (0, 6, 0.4))
 
 
-def _paint_of_car(color, flakes=0.0, dust=0.35, clear=1.0):
-    name = "carpaint %s %g %g %g" % (color, flakes, dust, clear)
+def _paint_of_car(color, flakes=0.0, dust=0.35, clear=1.0, chips=1.0, soft=0.0):
+    name = "carpaint %s %g %g %g %g %g" % (color, flakes, dust, clear, chips, soft)
     if name not in _looks:
-        _looks[name] = _lacquer(color, flakes, dust, clear)
+        _looks[name] = _lacquer(color, flakes, dust, clear, chips, soft)
         _looks[name].name = name
     return name
 

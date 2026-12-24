@@ -143,10 +143,11 @@ def _halo(color="#ffd9a0", power=0.4):
     return m
 
 
-def _pane(color="#c4d6d4", clear=0.90, shine=0.05):
+def _pane(color="#c4d6d4", clear=0.90, shine=0.05, glare=1.0):
     """Window glass: it mirrors at a flat angle and lets the light through, without the noise of real refraction. clear: how much
     light comes through the whole pane, in its color. A pane has two faces, so each of them takes the root of that. shine: how
-    much it mirrors when seen straight on; a dark room behind old glass looks like 0.3."""
+    much it mirrors when seen straight on; a dark room behind old glass looks like 0.3. glare: less than 1 takes from all mirroring,
+    as a filter before the lens does."""
     m = material("#ffffff", roughness=0.04, metallic=1.0)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -159,7 +160,7 @@ def _pane(color="#c4d6d4", clear=0.90, shine=0.05):
     mix = m.node_tree.nodes.new("ShaderNodeMixShader")
     # Not the Fresnel node: on the far face of the pane that one thinks light leaves the glass and stops all that comes askew.
     straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
-    part = g.math("MINIMUM", (1 - straight) ** 5 * (1 - shine) + shine + g.step(smear, 0.55, 0.8) * 0.03, 1.0)
+    part = g.math("MINIMUM", ((1 - straight) ** 5 * (1 - shine) + shine + g.step(smear, 0.55, 0.8) * 0.03) * glare, 1.0)
     m.node_tree.links.new(part.out, mix.inputs[0])
     m.node_tree.links.new(through.outputs[0], mix.inputs[1])
     m.node_tree.links.new(s.outputs[0], mix.inputs[2])
@@ -236,7 +237,7 @@ def _look(name):
             tones = [w for w in said if w.startswith("#")]
             m = _panel(*tones[:2], *numbers[:1])
         elif kind == "glass":
-            m = _pane(color or "#c4d6d4", *numbers[:2])
+            m = _pane(color or "#c4d6d4", *numbers[:3])
         elif kind == "room":
             m = _room(color or "#ffcf94", *numbers[:2])
         elif kind == "rain":

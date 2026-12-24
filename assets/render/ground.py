@@ -27,11 +27,12 @@ def _rings(g, at, size=6.0):
     return out * _raining(g)
 
 
-def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0, bent=False, coarse=1.0):
+def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0, bent=False, coarse=1.0, shine=0.0):
     """Asphalt with its grains, cracks and worn paint. Where the mark 'pool' (in centimetres) is over 0 water stands on it, just
     under 0 it is damp, and the rest is only as wet as the weather. crust: how much is left of a lighter layer on top. lines: each
     (colour, x, width, long, gap, from, to); for a broken line 'from' says where a gap's middle is. bent: the road was bowed. coarse: how much its
-    stones stand out, 1 as on an old back street, 0.4 on a smooth wide road."""
+    stones stand out, 1 as on an old back street, 0.4 on a smooth wide road. shine: how polished it is by tyres, 0 to 1: such a road is
+    dark when seen from above and bright towards the sun."""
     m = material(color, roughness=0.9)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
@@ -42,6 +43,8 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
     stones, tone = g.cells(at, 88.0, out=("Distance", "Color"), flat=True)
     grain, kind, _ = g.step(stones, 0.62, 0.12), *g.xyz(tone)[:2]
     c = g.shade(rgb(color)[:3], g.line(big, 0.3, 0.7, 0.72, 1.28) * g.line(kind, 0, 1, 1 - 0.55 * coarse, 1 + 0.75 * coarse) * g.line(mid, 0.3, 0.7, 0.78, 1.18) * g.line(fine, 0.3, 0.7, 0.86, 1.12))
+    if coarse < 1:  # a wide road is worn in long bands, the way it is driven
+        c = g.shade(c, g.line(g.noise(g.join(x * 0.9, y * 0.05, 7.0), 1.0, 4, 0.6), 0.3, 0.7, 0.80, 1.16))
     c = g.vector("MULTIPLY", c, g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
     bent = g.warp(at, 0.35, 2.5)
     split = g.step(g.cells(bent, 0.55, feature="DISTANCE_TO_EDGE", flat=True), 0.016, 0.003) * g.step(big, 0.40, 0.54)
@@ -92,7 +95,11 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         g.put(s["Coat Roughness"], g.between(0.07, 0.17, dry) + (1 - damp) * 0.12)
         s["Specular IOR Level"].default_value = 0.42
     else:
-        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85 * coarse ** 0.7, "Distance": 0.0085}), "Normal"))
+        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85 * coarse ** 1.6 * (1 - 0.6 * min(1.0, shine)), "Distance": 0.0085}), "Normal"))
+        if shine:
+            rough = g.between(rough, g.line(mid, 0.3, 0.7, 0.53, 0.64), min(1.0, shine))
+            s["Specular IOR Level"].default_value = 0.45
+            s["Specular Tint"].default_value = (1.0, 0.90, 0.79, 1.0)
     g.put(s["Base Color"], c)
     g.put(s["Roughness"], rough)
     m["plain"] = True
