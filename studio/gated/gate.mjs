@@ -1,37 +1,27 @@
 #!/usr/bin/env node
-// Owner-facing command for the gate. `approve` needs a person at a terminal and the owner's private key file.
+// Command for the gate. The owner answers with a button (here or in the Kingmaker app) or aloud in the app.
 //   gate.mjs status  <gate-folder>
 //   gate.mjs request <gate-folder> <tenant> <action> <subject.json>
-//   gate.mjs approve <gate-folder> <nonce> <owner-private-key.pem>
+//   gate.mjs ask     <gate-folder> <nonce> [owner-private-key.pem]
 //   gate.mjs run     <gate-folder> <tenant> <owner-public-key.pem> <stage-folder>   (local tool files only)
-import { createPrivateKey, sign } from 'node:crypto';
-import { constants, closeSync, fstatSync, mkdirSync, openSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { askOwner } from '../../lib/ask-owner.mjs';
 import { inspect } from '../../lib/rea.mjs';
-import { approvalBytes, createOwnerGate, subjectDigest } from './owner-gate.mjs';
-import { fileRequest, gateStatus, readPrivateJson, runApproved, writeOnce } from './gated-runner.mjs';
+import { ownerKey, readQuestion, recordAnswer } from '../../lib/ask-gate.mjs';
+import { createOwnerGate } from './owner-gate.mjs';
+import { fileRequest, gateStatus, runApproved } from './gated-runner.mjs';
 import { createToolAcquisition } from './tool-acquisition.mjs';
 
-async function approve(root, nonce, keyFile) {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) throw Error('Approval needs a person at a terminal.');
-  if (!/^[A-Za-z0-9_-]{4,80}$/.test(nonce ?? '')) throw Error('Name one request.');
-  const { request, subject } = readPrivateJson(join(root, 'requests', `${nonce}.json`));
-  if (request.nonce !== nonce || request.subjectSha256 !== subjectDigest(subject)) throw Error('The request does not match its subject.');
-  console.log(`Action: ${request.action}\nExpires: ${new Date(request.expiresAt).toISOString()}\n${JSON.stringify(subject, null, 2)}`);
-  const code = request.subjectSha256.slice(0, 8), rl = createInterface({ input: process.stdin, output: process.stdout });
-  const typed = await rl.question(`Type ${code} to approve exactly this: `); rl.close();
-  if (typed.trim() !== code) throw Error('Not approved.');
-  const fd = openSync(keyFile, constants.O_RDONLY | constants.O_NOFOLLOW);
-  let key;
-  try {
-    const st = fstatSync(fd);
-    if (!st.isFile() || st.uid !== process.getuid() || st.mode & 0o077) throw Error('The owner key must be readable by its owner only.');
-    key = createPrivateKey(readFileSync(fd));
-  } finally { closeSync(fd); }
-  writeOnce(join(root, 'approvals', `${nonce}.json`), { ...request, signature: sign(null, approvalBytes(request), key).toString('base64url') });
-  console.log('Approved once.');
+/** Asks with real buttons. Return presses No; there is no way to answer by passing text. */
+async function answer(root, nonce, keyFile) {
+  const question = readQuestion(root, nonce);
+  if (!gateStatus({ root }).some(row => row.nonce === nonce && row.state === 'waiting-for-owner')) throw Error('That request is not waiting for an answer.');
+  const said = await askOwner({ title: question.title, body: question.body, yes: 'Approve once', no: 'No' });
+  if (said.answer === 'unanswerable') throw Error('There is no screen here to ask on. Answer it in the Kingmaker app, by button or by voice.');
+  if (said.answer === 'timeout') throw Error('No answer. Nothing was approved.');
+  console.log(recordAnswer({ root, question, keyFile: keyFile ?? ownerKey(`${root.replace(/\/+$/, '')}-key`), word: said.answer, by: said.by }) === 'approved' ? 'Approved once.' : 'Declined.');
 }
 async function run(root, tenant, publicKeyFile, stageRoot) {
   mkdirSync(stageRoot, { recursive: true, mode: 0o700 });
@@ -45,10 +35,10 @@ async function run(root, tenant, publicKeyFile, stageRoot) {
 }
 try {
   const [command, root, ...rest] = process.argv.slice(2);
-  if (!root) throw Error('usage: gate.mjs status|request|approve|run <gate-folder> …');
+  if (!root) throw Error('usage: gate.mjs status|request|ask|run <gate-folder> …');
   if (command === 'status') console.log(JSON.stringify(gateStatus({ root }), null, 1));
   else if (command === 'request') console.log(JSON.stringify(fileRequest({ root, tenant: rest[0], action: rest[1], subject: JSON.parse(readFileSync(rest[2], 'utf8')) }), null, 1));
-  else if (command === 'approve') await approve(root, ...rest);
+  else if (command === 'ask') await answer(root, ...rest);
   else if (command === 'run') console.log(JSON.stringify(await run(root, ...rest), null, 1));
-  else throw Error('usage: gate.mjs status|request|approve|run <gate-folder> …');
+  else throw Error('usage: gate.mjs status|request|ask|run <gate-folder> …');
 } catch (error) { console.error(error.message); process.exitCode = 1; }
