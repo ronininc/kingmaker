@@ -169,17 +169,19 @@ def _pane(color="#c4d6d4", clear=0.90, shine=0.05):
 
 
 def _room(color="#ffcf94", power=1.0, share=0.6):
-    """The inside of a room seen through a window: lit in some windows and dark in others, each in its own shade."""
+    """The inside of a room seen through a window: lit in some windows and dark in others, each in its own shade. The mark 'tint'
+    says how much light reaches a point and which colour it is (see _lit_room in parts.py)."""
     m = material(color, roughness=0.9)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
     one = g.out(g.node("ObjectInfo"), "Random")
     at = g.out(g.node("NewGeometry"), "Position")
-    on = g.math("LESS_THAN", one, share) * g.line(g.chance(g.join(one * 91, one * 17, 3.0)), 0, 1, 0.25, 1.25)
-    tone = g.blend(g.blend(rgb(color), rgb("#ffe9cf"), g.chance(g.join(one * 13, 1.0, one * 7))), rgb("#9fd0ff"), g.math("GREATER_THAN", g.chance(g.join(one * 37, one * 5, 9.0)), 0.80))
-    g.put(s["Base Color"], g.shade(rgb(color)[:3], 0.35))
-    g.put(s["Emission Color"], tone)
-    g.put(s["Emission Strength"], on * power * g.line(g.noise(at, 1.7, 2), 0.3, 0.7, 0.55, 1.3))
+    on = g.math("LESS_THAN", one, share) * g.line(g.chance(g.join(one * 91, one * 17, 3.0)), 0, 1, 0.35, 1.25)
+    tone = g.blend(g.blend(rgb(color), rgb("#ffe0b8"), g.chance(g.join(one * 13, 1.0, one * 7))), rgb("#a8cfff"), g.math("GREATER_THAN", g.chance(g.join(one * 37, one * 5, 9.0)), 0.84))
+    here = g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0))
+    g.put(s["Base Color"], g.vector("MULTIPLY", g.shade(rgb(color)[:3], 0.30), here))
+    g.put(s["Emission Color"], g.vector("MULTIPLY", tone, here))
+    g.put(s["Emission Strength"], on * power * g.line(g.noise(at, 1.7, 2), 0.3, 0.7, 0.8, 1.15))
     m.cycles.emission_sampling = "NONE"
     m["plain"] = True
     return m

@@ -70,22 +70,24 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         paint = {"yellow": "#b08a2a", "red": "#93372c"}.get(what, "#b3afa0")
         c, rough, high = g.blend(c, g.shade(rgb(paint)[:3], g.line(fine, 0.3, 0.7, 0.72, 1.08)), worn * 0.88), g.between(rough, 0.62, worn), high + worn * 0.20
     if wet > 0:
+        # water stands between the stones up to some level: in a puddle it covers them all, on damp ground they look out of it and
+        # each draws its own small lights, so that a lamp leaves a long grainy streak and not a varnished one
         low = _mark(g, "pool") + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.55 - up * 0.6 + hole * 0.30
+        far2, tone2 = g.cells(at, 41.0, out=("Distance", "Color"), flat=True)
+        big_one = g.step(far2, 0.60, 0.10) * g.math("GREATER_THAN", g.xyz(tone2)[0], 0.55)
+        stone_ = g.math("MAXIMUM", grain * (kind * 0.5 + 0.5), big_one * 1.1)
+        damp = g.math("MAXIMUM", g.step(low, -1.5, -0.10), min(1.0, wet) * g.line(big * 0.6 + mid * 0.4, 0.36, 0.62, 0.42, 1.0)) * (1 - up * 0.6) * (1 - g.math("MINIMUM", track, 1.0) * 0.35)
+        level = g.line(low, -0.85, 0.10, 0.17, 1.15) + (damp - 0.7) * 0.25 + (fine - 0.5) * 0.35 + (mid - 0.5) * 0.35
+        dry = g.step(stone_ - level, -0.10, 0.12)  # 1 where a stone looks out
         pool = g.step(low - grain * 0.16, -0.06, 0.13)
-        damp = g.math("MAXIMUM", g.step(low, -1.5, -0.10), min(1.0, wet) * g.line(big, 0.3, 0.7, 0.55, 0.95)) * (1 - up * 0.6)
-        c = g.shade(c, (1 - damp * 0.52) * (1 - pool * 0.42))
+        c = g.shade(c, (1 - damp * 0.64) * (1 - pool * 0.42))
         rough = g.between(g.between(rough, 0.46, damp * 0.9), 0.012, pool)
         water = g.out(g.node("Bump", {"Height": g.noise(at, 7.0, 2) * 0.35 + _rings(g, at) * 2.6, "Strength": 0.14, "Distance": 0.012, "Normal": (0.0, 0.0, 1.0)}), "Normal")
-        stone = g.out(g.node("Bump", {"Height": high, "Strength": 0.75, "Distance": 0.0085}), "Normal")
-        flat = g.vector("NORMALIZE", g.vector("ADD", g.shade(stone, 1 - pool), g.shade(water, pool)))
-        # the film of water between the stones is flatter than they are, most of all near the puddles: lights draw long broken
-        # streaks on it, while the drier parts stay rough and dark
-        full = (g.step(low, -2.6, -0.15) * 0.7 + g.step(mid * 0.55 + big * 0.30 + fine * 0.15, 0.40, 0.58) * 0.3) * (1 - g.math("MINIMUM", track, 1.0) * 0.55)
-        film_ = g.vector("NORMALIZE", g.vector("ADD", g.shade(stone, g.line(full, 0.0, 1.0, 0.24, 0.055) * (1 - pool)), g.vector("ADD", (0.0, 0.0, 0.8), g.shade(water, pool))))
-        g.put(s["Normal"], flat)
-        g.put(s["Coat Normal"], film_)
-        g.put(s["Coat Weight"], damp * (1 - pool) * g.line(full, 0.1, 0.9, 0.12, 1.0) * (1 - up * 0.8))
-        g.put(s["Coat Roughness"], g.line(full, 0.1, 0.9, 0.28, 0.095) + tiny * 0.05)
+        stone = g.out(g.node("Bump", {"Height": high + stone_ * 0.35, "Strength": 0.75, "Distance": 0.0085}), "Normal")
+        g.put(s["Normal"], g.vector("NORMALIZE", g.vector("ADD", g.shade(stone, 1 - pool), g.shade(water, pool))))
+        g.put(s["Coat Normal"], g.vector("NORMALIZE", g.vector("ADD", g.vector("ADD", g.shade(stone, dry * 0.46), (0.0, 0.0, 0.30)), g.shade(water, 1 - dry * 0.75))))
+        g.put(s["Coat Weight"], damp * (1 - pool) * g.between(1.0, 0.85, dry) * (1 - up * 0.8))
+        g.put(s["Coat Roughness"], g.between(0.07, 0.17, dry) + (1 - damp) * 0.12)
         s["Specular IOR Level"].default_value = 0.42
     else:
         g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85, "Distance": 0.0085}), "Normal"))
@@ -128,7 +130,7 @@ class _Lie:
         rng = np.random.default_rng(seed)
         q = np.stack([rng.uniform(-0.5, 0.5, 6000) * wide, rng.uniform(-0.5, 0.5, 6000) * long], 1)
         self.need = 0.0
-        self.need = np.quantile(self._deep(q[:, 0], q[:, 1]), 1 - 0.27 * min(1.0, wet) ** 1.4) if wet > 0 else 0.05
+        self.need = np.quantile(self._deep(q[:, 0], q[:, 1]), 1 - 0.21 * min(1.0, wet) ** 1.4) if wet > 0 else 0.05
 
     def _deep(self, x, y):
         q = np.stack([x, y], 1)

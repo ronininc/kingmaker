@@ -4,7 +4,8 @@
 
 # On walls -----------------------------------------------------------------------------------------------------------------
 @_part("ac unit", "air conditioner", "aircon", "condenser", "air conditioning")
-def _ac(p, color=None):
+def _ac(p, color=None, hose=None):
+    """hose: how far its pipes run down the wall."""
     c = "paint " + (color or p.chance.choice(["#cfcbbd", "#b9bcb8", "#d8d4c6"]))
     w, d, h, y, z, x = 0.82, 0.30, 0.56, -0.26, 0.34, -0.125
     front = y - d / 2
@@ -33,7 +34,7 @@ def _ac(p, color=None):
         p.rod((s, -0.39, 0.026), (s, -0.02, -0.22), 0.011, "zinc").bolts([(s, -0.025, -0.02), (s, -0.025, -0.19)], 0.010)
         p.box((s, y, 0.056), (0.05, 0.10, 0.012), "rubber")
     p.box((0.43, y, z - 0.10), (0.05, 0.12, 0.17), c)
-    low = p.chance.uniform(0.7, 1.5)
+    low = hose or p.chance.uniform(0.7, 1.5)
     p.bent([(0.44, -0.27, 0.20), (0.53, -0.27, 0.20), (0.53, -0.05, 0.10), (0.53, -0.05, -low)], 0.021, "cloth #cfc9b8", 8)
     p.bent([(0.44, -0.23, 0.24), (0.565, -0.23, 0.24), (0.575, -0.045, 0.15), (0.575, -0.045, -low)], 0.012, "rubber", 6)
     p.bent([(-0.2, -0.3, 0.05), (-0.2, -0.3, -0.06), (-0.16, -0.05, -0.12), (-0.15, -0.03, -low * 0.8)], 0.009, "plastic #9aa39d", 6)
@@ -293,38 +294,35 @@ def _bulkhead(p, color="#ffc27a", power=30, kind=None):
 
 @_part("window")
 def _window(p, wide=1.4, high=1.5, room="#ffcf94", power=2.2, share=0.6, color=None, open=None, deep=0.24, inside=True):
-    c = p.chance.choice(["dark", "paint #8c8f8c", "paint #5d5247", "paint #b5b2a8"]) if color is None else "paint " + color
+    luck = p.chance
+    c = luck.choice(["dark", "paint #8c8f8c", "paint #5d5247", "paint #b5b2a8"]) if color is None else "paint " + color
     z = high / 2
     p.frame((0, deep - 0.05, z), (wide, high), 0.05, 0.09, c)
-    kind = p.chance.randrange(4)
+    kind = luck.randrange(5)
     cols = 2 if wide < 1.7 else 3
     for i in range(cols):
         w = wide / cols
-        x = -wide / 2 + w * (i + 0.5)
-        p.frame((x, deep - 0.05 - 0.02 * (i % 2), z), (w + 0.01, high - 0.06), 0.04, 0.035, c).box((x, deep - 0.05 - 0.02 * (i % 2), z), (w - 0.06, 0.006, high - 0.12), "glass", edge=0.001)
+        x, y = -wide / 2 + w * (i + 0.5), deep - 0.05 - 0.02 * (i % 2)
+        p.frame((x, y, z), (w + 0.01, high - 0.06), 0.04, 0.035, c).box((x, y, z), (w - 0.06, 0.006, high - 0.12), "glass", edge=0.001)
         if kind == 2:
-            p.box((x, deep - 0.055 - 0.02 * (i % 2), z + high * 0.18), (w - 0.06, 0.03, 0.03), c)
+            p.box((x, y - 0.005, z + high * 0.18), (w - 0.06, 0.03, 0.03), c)
+        p.box((x + (w / 2 - 0.02) * (1 if i % 2 else -1), y - 0.024, z - 0.06), (0.016, 0.014, 0.09), "zinc", edge=0.004)
     p.box((0, 0.10, -0.03), (wide + 0.12, 0.34, 0.055), "concrete", (3, 0, 0), 0.008)
     if inside:
-        look, back = "room %s %s %s" % (room, power, share), deep + 1.5
-        p.sheet(lambda u, v: ((u - 0.5) * wide * 1.5, back, v * high * 1.1 - 0.05), 1, 1, look, False)
-        for s in (-1, 1):
-            p.sheet(lambda u, v: (s * wide * 0.75, deep + u * 1.5 if s > 0 else back - u * 1.5, v * high * 1.1 - 0.05), 1, 1, look, False)
-        p.sheet(lambda u, v: ((u - 0.5) * wide * 1.5, back - v * 1.5, high * 1.04), 1, 1, look, False).sheet(lambda u, v: ((u - 0.5) * wide * 1.5, deep + v * 1.5, -0.04), 1, 1, look, False)
-        if kind == 0:  # blinds, half way down
-            low = high * p.chance.choice([0.15, 0.45, 0.6])
+        look = "room %s %s %s" % (room, power, share)
+        _lit_room(p, wide, high, deep + 0.02, look, luck)
+        if kind == 0:  # blinds, half way down; one slat hangs askew
+            low, askew = high * luck.choice([0.15, 0.45, 0.6]), luck.randrange(5, 14)
             for i in range(int((high - low) / 0.035)):
-                p.box((0, deep + 0.05, high - 0.06 - i * 0.035), (wide - 0.12, 0.026, 0.003), "plastic #b8b4a6", (28, 0, 0), 0.0008)
-        elif kind in (1, 3):  # curtains
-            tint = p.chance.choice(["cloth #7c6a58", "cloth #58606b", "cloth #8a7a6c", "cloth #6b4a44"])
-            for s in (-1, 1):
-                w = wide * p.chance.choice([0.18, 0.28, 0.42])
-                p.sheet(lambda u, v: (s * (wide / 2 - 0.05 - u * w), deep + 0.07 + 0.03 * np.sin(u * w * 55) * (0.5 + 0.5 * (1 - v)), 0.02 + v * (high - 0.08)), int(w * 70) + 8, 4, tint)
-        for i in range(p.chance.randrange(3)):  # what stands on the sill
-            q = p.chance.uniform(-0.4, 0.4) * wide
-            p.round([(0.03, 0), (0.045, 0.02), (0.05, 0.09), (0.02, 0.14), (0.02, 0.2)], (q, deep + 0.10, 0.02), p.chance.choice(["plastic #3c5a4a", "plastic #6a3b30", "steel"]), None, 12)
-        p.box((wide * 0.25, back - 0.25, high * 0.28), (wide * 0.5, 0.4, high * 0.6), "wood #3a2c22").round([(0.10, 0), (0.17, -0.2), (0.16, -0.2)], (-wide * 0.2, back - 0.5, high * 0.95), "glow #ffe2b0 8", None, 16)
-    if p.chance.random() < 0.35:  # bars in front of it
+                p.box((0, deep + 0.05, high - 0.06 - i * 0.035), (wide - 0.12, 0.026, 0.003), "plastic #b8b4a6", (28, 4 if i == askew else 0, 0), 0.0008)
+            for s in (-0.32, 0.32):
+                p.rod((s * wide, deep + 0.05, low - 0.02), (s * wide, deep + 0.05, high - 0.03), 0.0015, "plastic #b8b4a6", 4)
+        elif kind in (1, 3, 4):
+            _drapes(p, wide - 0.06, high - 0.06, deep + 0.10, look, luck)
+        for i in range(luck.randrange(4)):  # what stands on the sill
+            q = luck.uniform(-0.42, 0.42) * wide
+            p.round([(0.03, 0), (0.045, 0.02), (0.05, 0.09), (0.02, 0.14), (0.02, 0.2)] if luck.random() < 0.6 else [(0.05, 0), (0.07, 0.12), (0.06, 0.12), (0, 0.10)], (q, deep + 0.07, 0.02), luck.choice(["plastic #3c5a4a", "plastic #6a3b30", "steel", "clay"]), None, 12)
+    if luck.random() < 0.35:  # bars in front of it
         for i in range(int(wide / 0.13)):
             p.rod((-wide / 2 + 0.07 + i * 0.13, -0.05, 0.04), (-wide / 2 + 0.07 + i * 0.13, -0.05, high - 0.04), 0.007, "dark", 6)
         for h in (0.12, high - 0.12):
@@ -1491,3 +1489,130 @@ def _escape(p, floors=3, wide=2.6, storey=3.1):
                 p.box((way * (wide / 2 - 0.5 - t * (wide - 1.0)), -0.72, z + storey * t), (0.24, 0.52, 0.03), "dark")
             for y in (-0.99, -0.45):
                 p.rod((way * (wide / 2 - 0.4), y, z), (-way * (wide / 2 - 0.45), y, z + storey), 0.026, "dark").rod((way * (wide / 2 - 0.4), y, z + 0.9), (-way * (wide / 2 - 0.45), y, z + storey + 0.9), 0.014, "dark")
+
+
+def _lit_room(p, wide, high, front, look, luck, deep=1.7, near=0.0):
+    """A furnished room behind a window, as one sees it from the street: walls, a ceiling lamp, and what stands there. Its light
+    is worked out here for every point, so it costs no lamp. The look makes some rooms dark. front: where it begins; near: how
+    far curtains hang behind that."""
+    w, top = wide * 0.5 + luck.uniform(0.25, 0.7), high + luck.uniform(0.04, 0.22)
+    lamp = np.array([luck.uniform(-0.45, 0.45) * wide, front + deep * luck.uniform(0.35, 0.7), top - luck.uniform(0.22, 0.45)])
+    shade = lambda tone, k=1.0: np.array(rgb(tone)[:3]) * k
+
+    def lit(q, n, tone):
+        to = lamp - q
+        far = np.linalg.norm(to, axis=1)
+        e = 0.13 + 0.62 * np.clip((to @ np.asarray(n, float)) / far, 0, 1) / (far ** 2 + 0.22) ** 0.8
+        return np.minimum(e, 1.6)[:, None] * np.asarray(tone) - 1
+
+    def face(o, a, b, tone, nu=1, nv=1, dirt=0.0):
+        o, a, b = (np.asarray(k, float) for k in (o, a, b))
+        n = np.cross(a, b)
+        u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1))
+        q = o + a * u.reshape(-1, 1) + b * v.reshape(-1, 1)
+        i = (np.arange(nv)[:, None] * (nu + 1) + np.arange(nu)).ravel()
+        t = np.asarray(tone) * (1 + dirt * _wild(q, 2.2, 3, 5)[:, None]) if dirt else tone
+        p.add(q, np.stack([i, i + 1, i + nu + 2, i + nu + 1], 1), look, True, tint=lit(q, n / np.linalg.norm(n), t))
+
+    def block(x0, x1, y0, y1, z0, z1, tone):
+        face((x0, y0, z0), (x1 - x0, 0, 0), (0, 0, z1 - z0), tone)
+        face((x0, y1, z0), (0, y0 - y1, 0), (0, 0, z1 - z0), tone)
+        face((x1, y0, z0), (0, y1 - y0, 0), (0, 0, z1 - z0), tone)
+        face((x0, y0, z1), (x1 - x0, 0, 0), (0, y1 - y0, 0), tone)
+        face((x0, y1, z0), (x1 - x0, 0, 0), (0, y0 - y1, 0), tone)
+    back, wall = front + deep, shade(luck.choice(["#d8c39c", "#c9cfc4", "#cfae96", "#b9c4cc", "#d9d0ba", "#a9b59a"]))
+    face((-w, back, -0.4), (2 * w, 0, 0), (0, 0, top + 0.4), wall, 10, 8, 0.16)
+    face((-w, front, -0.4), (0, deep, 0), (0, 0, top + 0.4), wall * 0.94, 7, 8, 0.16)
+    face((w, back, -0.4), (0, -deep, 0), (0, 0, top + 0.4), wall * 0.94, 7, 8, 0.16)
+    face((-w, back, top), (2 * w, 0, 0), (0, -deep, 0), shade("#ddd6c6"), 10, 7, 0.12)
+    face((-w, front, -0.4), (2 * w, 0, 0), (0, deep, 0), shade("#6b523c"), 6, 5)
+    face((-w, back - 0.02, top - 0.07), (2 * w, 0, 0), (0, 0, 0.07), shade("#e4dccb"), 8, 1)
+    kind, y = luck.choice(["bulb", "bowl", "tube", "paper"]), lamp[1]
+    if kind == "tube":
+        p.box((lamp[0], y, top - 0.05), (min(1.1, wide * 0.7), 0.13, 0.05), "plastic #c9c6bb", edge=0.01)
+        for s in (-0.035, 0.035):
+            p.rod((lamp[0] - min(0.5, wide * 0.32), y + s, top - 0.09), (lamp[0] + min(0.5, wide * 0.32), y + s, top - 0.09), 0.013, look, 8)
+        lamp[2] = top - 0.16
+    else:
+        p.rod((lamp[0], y, top), (lamp[0], y, lamp[2] + 0.06), 0.005, "rubber", 5)
+        line = {"bulb": [(0, 0.05), (0.016, 0.045), (0.036, 0.0), (0.024, -0.026), (0, -0.034)], "bowl": [(0.03, 0.09), (0.10, 0.06), (0.17, -0.02), (0.165, -0.022), (0, -0.01)], "paper": [(0.03, 0.17), (0.11, 0.13), (0.17, 0.02), (0.13, -0.10), (0.05, -0.14)]}[kind]
+        q, f = [], []
+        for i, (r, z) in enumerate(line):
+            for k in range(14):
+                q.append((lamp[0] + r * math.cos(k * math.tau / 14), y + r * math.sin(k * math.tau / 14), lamp[2] + z))
+                if i:
+                    n = (i - 1) * 14
+                    f.append((n + k, n + (k + 1) % 14, n + 14 + (k + 1) % 14, n + 14 + k))
+        p.add(np.array(q), f, look, True, tint={"bulb": 3.0, "bowl": 0.5, "paper": 0.9}[kind] * np.ones(len(q)))
+    # against the back wall: a door, shelves with books and jars, a wardrobe with boxes on it, a kitchen; pictures between them
+    x = -w + 0.08
+    while x < w - 0.35:
+        what, much = luck.choice(["shelf", "wardrobe", "door", "pictures", "pictures", "kitchen", "clothes"]), luck.uniform(0.5, 0.95)
+        much = min(much, w - 0.05 - x)
+        x1, m = x + much, x + much / 2
+        if what == "shelf":
+            for z in np.arange(0.25, top - 0.3, 0.34):
+                block(x, x1, back - 0.24, back - 0.01, z - 0.02, z, shade("#7a5a3c"))
+                q = x + 0.02
+                while q < x1 - 0.05:
+                    d, h = luck.uniform(0.02, 0.06), luck.uniform(0.13, 0.27)
+                    if luck.random() < 0.88:
+                        block(q, q + d, back - 0.20, back - 0.04, z, z + h, shade(luck.choice(["#8f3a2c", "#2f4a5c", "#c9b98e", "#4a5a3a", "#d8d2c4", "#6b4a6a", "#a8762c"])))
+                    q += d + 0.004
+        elif what == "wardrobe":
+            z = min(top - 0.25, luck.uniform(1.2, 1.7))
+            block(x, x1, back - 0.5, back - 0.01, -0.4, z, shade("#6b4a30"))
+            face((m - 0.004, back - 0.505, -0.3), (0.008, 0, 0), (0, 0, z + 0.25), shade("#1f160e"))
+            for k in range(luck.randint(1, 3)):
+                block(x + 0.05 + k * 0.24, x + 0.26 + k * 0.24, back - 0.42, back - 0.1, z, z + luck.uniform(0.12, 0.28), shade(luck.choice(["#a8865a", "#b9b2a2", "#5a6a72"])))
+        elif what == "door":
+            block(m - 0.42, m + 0.42, back - 0.05, back, -0.4, min(top - 0.12, 1.75), shade("#8c8474"))
+            for z in (0.35, 1.05):
+                face((m - 0.28, back - 0.055, z), (0.56, 0, 0), (0, 0, 0.5), shade("#79715f"))
+        elif what == "kitchen":
+            block(x, x1, back - 0.34, back - 0.01, top - 0.75, top - 0.12, shade("#c4beb0"))
+            for q in np.arange(x + 0.4, x1, 0.4):
+                face((q - 0.004, back - 0.345, top - 0.74), (0.008, 0, 0), (0, 0, 0.6), shade("#4a463e"))
+            for k in range(5):
+                block(x + 0.05 + k * 0.13, x + 0.12 + k * 0.13, back - 0.2, back - 0.1, 0.62, 0.62 + luck.uniform(0.10, 0.24), shade(luck.choice(["#a8432c", "#c9c2ae", "#3a5a5c", "#c79a3a"])))
+        elif what == "clothes":
+            for k in range(luck.randint(3, 6)):
+                q, d = x + 0.06 + k * 0.13, luck.uniform(0.08, 0.12)
+                block(q, q + d, back - 0.36, back - 0.14, top - 0.35 - luck.uniform(0.5, 0.9), top - 0.35, shade(luck.choice(["#3a4452", "#7a2f2c", "#b9ae96", "#46523c", "#1f2226"])))
+            block(x, x1, back - 0.26, back - 0.24, top - 0.34, top - 0.32, shade("#9a9a94"))
+        else:
+            for k in range(luck.randint(1, 3)):
+                a, h = luck.uniform(0.16, 0.34), luck.uniform(0.18, 0.42)
+                q, z = luck.uniform(x, max(x, x1 - a)), luck.uniform(0.55, max(0.6, top - 0.6))
+                block(q - 0.02, q + a + 0.02, back - 0.022, back, z - 0.02, z + h + 0.02, shade(luck.choice(["#2a221a", "#b08a4a", "#e0dccf"])))
+                face((q, back - 0.024, z), (a, 0, 0), (0, 0, h), shade(luck.choice(["#5a7f8f", "#c9b07a", "#8f4a3a", "#6a7a4a", "#d0c8b4"])))
+        x = x1 + luck.uniform(0.05, 0.25)
+    if luck.random() < 0.45:  # a plant near the window
+        q, z = np.array([luck.choice([-1, 1]) * wide * 0.3, front + 0.45]), luck.uniform(0.15, 0.4)
+        block(q[0] - 0.08, q[0] + 0.08, q[1] - 0.08, q[1] + 0.08, -0.3, z, shade("#8f5a3c"))
+        for k in range(22):
+            t, r, h = luck.uniform(0, math.tau), luck.uniform(0.12, 0.34), luck.uniform(0.15, 0.62)
+            tip = np.array([q[0] + r * math.cos(t), q[1] + r * math.sin(t), z + h])
+            foot, wide_ = np.array([q[0], q[1], z]), np.array([-math.sin(t), math.cos(t), 0]) * 0.028
+            mid_ = (foot + tip) / 2 + (0, 0, 0.08)
+            v = np.array([foot - wide_ * 0.2, foot + wide_ * 0.2, mid_ + wide_, tip, mid_ - wide_])
+            p.add(v, [(0, 1, 2, 4), (4, 2, 3)], look, tint=lit(v, (0, 0, 1), shade("#3f6a34", 1.2)))
+
+
+def _drapes(p, wide, high, y, look, luck):
+    """Curtains that hang behind a window and glow with the light of their room: heavy ones at the sides, or thin ones all over."""
+    thin = luck.random() < 0.35
+    tone = np.array(rgb(luck.choice(["#e9dfc8", "#dfe3e0"] if thin else ["#8f5a4a", "#5d6f7f", "#a88f5e", "#7f8a68", "#93708a", "#b9a98c"]))[:3])
+    sides = [(-1, luck.uniform(0.40, 0.98)), (1, luck.uniform(0.40, 0.98))] if thin else [(-1, luck.choice([0.2, 0.3, 0.48, 0.7])), (1, luck.choice([0.2, 0.3, 0.48]))]
+    for s, share in sides:
+        w = wide * 0.5 * share if thin else wide * share * 0.75
+        n, m = max(10, int(w * 90)), 7
+        u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m))
+        u, v = u.ravel(), v.ravel()
+        wave = u * w * 52 + 0.9 * np.sin(u * 7 + luck.random() * 6)
+        fold = np.sin(wave)
+        q = np.stack([s * (wide / 2 + 0.03 - u * w * (0.93 + 0.07 * v)), y + 0.028 * fold * (1.1 - 0.5 * v), -0.03 + v * (high + 0.02)], 1)
+        glow = (0.50 if thin else 0.23) * (0.62 + 0.38 * np.cos(wave + 0.8)) * (0.72 + 0.42 * v) * (0.85 + 0.15 * np.sin(wave * 0.31))
+        k = (np.arange(m - 1)[:, None] * n + np.arange(n - 1)).ravel()
+        p.add(q, np.stack([k, k + 1, k + n + 1, k + n], 1), look, True, tint=glow[:, None] * tone / tone.max() * 1.15 - 1)
+    p.rod((-wide / 2, y + 0.01, high - 0.01), (wide / 2, y + 0.01, high - 0.01), 0.011, "wood #4a3a2a", 7)
