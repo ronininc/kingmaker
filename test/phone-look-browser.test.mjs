@@ -74,8 +74,8 @@ test('look and talk, in a real browser', { skip, timeout: 170_000 }, async (t) =
   const dir = mkdtempSync(join(tmpdir(), 'km-look-browser-')), state = join(dir, 'state'); mkdirSync(join(state, 'logs'), { recursive: true });
   writeFileSync(join(dir, 'mic.wav'), voiceWav({ before: 1.6, speech: 1.6, after: 1.8 })); writeFileSync(join(dir, 'camera.y4m'), numberedFilm());
   const turns = [], said = [], heard = [], sent = [], broken = []; let words = 'what is this', quiet = false, transcribed = null;
-  const answer = voiceWav({ before: 0.05, speech: 0.3, after: 0.05, rate: 16_000 });
-  const voice = { hear: async (buf) => { heard.push(buf.length / 32_000); return words; }, speak: async (text) => { said.push(text); return { bytes: answer, type: 'audio/wav' }; } };
+  let sound = voiceWav({ before: 0.05, speech: 0.3, after: 0.05, rate: 16_000 });
+  const voice = { hear: async (buf) => { heard.push(buf.length / 32_000); return words; }, speak: async (text) => { said.push(text); return { bytes: await sound, type: 'audio/wav' }; } };
   const companion = createCompanion({ state, port: 0, setupPort: 0, host: 'localhost', icon: null, tailscale: () => null, tailscaleEvery: 0, voice, onTurn: async (text, meta) => { turns.push({ text, ...meta }); if (!quiet) say(`That is picture ${turns.length}.`); } });
   const say = (line) => appendFileSync(join(state, 'logs', 'bar.log'), `${new Date().toISOString()} Kingmaker: ${line}\n`);   // the engine's answer
   await companion.start();
@@ -219,6 +219,35 @@ test('look and talk, in a real browser', { skip, timeout: 170_000 }, async (t) =
     await page.tap('#lookB');
     await page.waitForFunction(() => /camera isn’t allowed/.test(C.line.textContent));
     assert.deepEqual(await page.evaluate(() => [L.on, C.on, C.state]), [false, true, 'listening']);
+  });
+
+  // Hung up while the sound of a line is still being made: the call screen stays closed, and nothing is said.
+  const hungUpBefore = async (line, tell) => {
+    let made; sound = new Promise((done) => { made = done; }); tell(line); await until('its sound is being made', () => said.includes(line));
+    await page.tap('#endB'); assert.equal(await page.evaluate(() => C.on), false);
+    const late = page.waitForResponse((r) => r.url().endsWith('/voice/say')); made(voiceWav({ before: 0.05, speech: 1, after: 0.05, rate: 16_000 })); await (await late).finished(); await page.waitForTimeout(150);
+    assert.deepEqual(await page.evaluate(() => [C.el.classList.contains('on'), C.audio.paused]), [false, true], line);
+  };
+  await t.test('hung up is hung up: no late answer brings the call back, and no late microphone stays open', async () => {
+    await hungUpBefore('An answer nobody waits for.', say);
+    // Call and End in the same instant: the microphone opens when the call is already over, and has to be let go.
+    await page.evaluate(() => { const stop = MediaStreamTrack.prototype.stop; window.stopped = 0; MediaStreamTrack.prototype.stop = function () { stopped++; stop.call(this); }; document.getElementById('callB').click(); document.getElementById('endB').click(); });
+    await page.waitForFunction(() => stopped === 1, null, { timeout: 5000 }); await page.waitForTimeout(100);
+    assert.deepEqual(await page.evaluate(() => [C.el.classList.contains('on'), C.stream]), [false, null]);
+  });
+
+  await t.test('a ring in the middle of an answer stops it and can be answered, on one microphone that closes after it', async () => {
+    sound = voiceWav({ before: 0.05, speech: 10, after: 0.05, rate: 16_000 });
+    await page.tap('#callB'); await page.waitForFunction(() => C.stream && C.state === 'listening'); await page.tap('#muteB');   // muted: the owner says nothing here
+    const first = await page.evaluateHandle(() => C.stream), mic = (stream) => stream.evaluate((s) => s.getAudioTracks()[0].readyState);
+    say('A long answer.'); await page.waitForFunction(() => C.speaking);
+    await companion.ringer.ring({ id: 'r2', callerName: 'Kingmaker' }); await page.waitForFunction(() => C.audio.paused && !C.speaking, null, { timeout: 6000 });   // it would go on for ten seconds
+    assert.deepEqual([await page.evaluate(() => C.state), await page.isVisible('#ansB')], ['incoming', true]);
+    await page.tap('#ansB'); await until('the ring is answered', () => companion.ringer.connected());
+    const second = await page.evaluateHandle(() => C.stream);
+    assert.deepEqual([await mic(first), await mic(second)], ['ended', 'live']);
+    let line; await hungUpBefore('One more thing.', (text) => { line = companion.ringer.say(text); });
+    assert.deepEqual(await line, { hangup: true }); assert.equal(await mic(second), 'ended');
   });
 
   assert.deepEqual(broken, [], 'the page\'s script never failed');
