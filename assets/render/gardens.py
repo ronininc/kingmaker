@@ -21,7 +21,7 @@ def _strewn(outline, per, rng):
     return q[_lies_in(q, ring)]
 
 
-def _wet_block_look(color="#53667c", film=1.0):
+def _wet_block_look(color="#5b6672", film=1.0):
     """Stone blocks in the rain: a thin film of water lies on them, broken by their grain, so that lamps leave long soft streaks."""
     m = material(color, roughness=0.7)
     g = _Nodes(m.node_tree)
@@ -34,18 +34,20 @@ def _wet_block_look(color="#53667c", film=1.0):
     s["Roughness"].default_value = 0.5
     grain = fine * 0.55 + tiny * 0.45
     g.put(s["Normal"], g.out(g.node("Bump", {"Height": grain, "Strength": 0.5, "Distance": 0.004}), "Normal"))
-    film_ = g.line(big * 0.55 + mid * 0.45, 0.36, 0.62, 0.55, 1.0) * film
+    s["Coat IOR"].default_value = 1.9  # more than water has: the film hides all that is rough beneath it
+    film_ = g.line(big * 0.55 + mid * 0.45, 0.36, 0.62, 0.70, 1.0) * film
     g.put(s["Coat Weight"], film_)
-    g.put(s["Coat Roughness"], g.line(mid * 0.5 + big * 0.5, 0.35, 0.62, 0.23, 0.10))
-    g.put(s["Coat Normal"], g.out(g.node("Bump", {"Height": grain, "Strength": 0.16, "Distance": 0.0025}), "Normal"))
-    s["Specular IOR Level"].default_value = 0.35
+    g.put(s["Coat Roughness"], g.line(mid * 0.5 + big * 0.5, 0.35, 0.62, 0.17, 0.06))
+    g.put(s["Coat Normal"], g.out(g.node("Bump", {"Height": grain, "Strength": 0.12, "Distance": 0.0025}), "Normal"))
+    s["Specular IOR Level"].default_value = 0.55
     m["plain"] = True
     return m
 
 
-def _blocks_in(p, outline, turn, luck, wide=0.125, longs=(0.125, 0.1875, 0.25, 0.25), thick=0.05, look="wet blocks", lie=None, tones=0.30, gap=0.006, edge=0.004):
+def _blocks_in(p, outline, turn, luck, wide=0.127, longs=(0.142, 0.15, 0.15, 0.158, 0.19), thick=0.05, look="wet blocks", lie=None, tones=0.40, gap=(0.012, 0.0075), edge=0.0025):
     """Small blocks laid in courses, within an outline (x, y). turn: which way the courses run, in degrees. lie: says for many places
-    (n, 2) how high the ground is there. Every block has its own shade and leans a little its own way."""
+    (n, 2) how high the ground is there. gap: between their ends and between the courses. Every block has its own shade and leans a
+    little its own way."""
     rng = np.random.default_rng(luck.randrange(99999))
     a = math.radians(turn)
     u, w = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
@@ -67,7 +69,7 @@ def _blocks_in(p, outline, turn, luck, wide=0.125, longs=(0.125, 0.1875, 0.25, 0
     rise = np.stack([(lie(q + d * 0.1) - lie(q - d * 0.1)) / 0.2 if lie else np.zeros(n) for d in (u, w)], 1) + rng.normal(0, 0.0045, (n, 2))
     h = h + rng.normal(0, 0.0006, n)
     sign = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], float)
-    half = np.stack([l / 2 - gap / 2, np.full(n, wide / 2 - gap / 2)], 1)
+    half = np.stack([l / 2 - gap[0] / 2, np.full(n, wide / 2 - gap[1] / 2)], 1)
     rows = []
     for inset, down in ((0.0, thick), (0.0, edge), (edge, 0.0)):
         at = sign[None] * (half[:, None] - inset)
@@ -79,14 +81,14 @@ def _blocks_in(p, outline, turn, luck, wide=0.125, longs=(0.125, 0.1875, 0.25, 0
     f = np.concatenate([np.stack([k + b, np.roll(k, -1) + b, np.roll(k, -1) + b + 4, k + b + 4], 1) for b in (0, 4)] + [[(8, 9, 10, 11)]])
     kind = rng.random(n)
     shade_ = rng.normal(0, tones * 0.55, n) + np.where(kind > 0.72, tones * 1.6, 0) - np.where(kind < 0.24, tones * 1.25, 0)
-    cool = rng.normal(0, 0.05, n)
+    cool = rng.normal(0, 0.03, n)
     tint = np.repeat(np.stack([shade_ - cool, shade_, shade_ + cool], 1), 12, 0)
     p.add(v, (np.arange(n)[:, None, None] * 12 + f[None]).reshape(-1, 4), look, tint=tint)
     return p
 
 
-def _water_on(p, outline, lie, level=0.0, cell=0.07):
-    """Water that stands where the ground lies lower than this level."""
+def _water_on(p, outline, lie, level=0.0, cell=0.07, rings=9):
+    """Water that stands where the ground lies lower than this level. rings: from drops, on a square metre."""
     ring = np.asarray(outline, float)
     lo, hi = ring.min(0), ring.max(0)
     x, y = np.arange(lo[0], hi[0], cell), np.arange(lo[1], hi[1], cell)
@@ -102,6 +104,16 @@ def _water_on(p, outline, lie, level=0.0, cell=0.07):
     if "still water" not in _looks:
         _looks["still water"] = _still_water()
     p.add(np.column_stack([q[used], np.full(len(used), level)]), f.reshape(-1, 4), "still water", True)
+    rng = np.random.default_rng(len(used))  # rings where drops have just fallen
+    at = q[used][rng.integers(0, len(used), int(rings * len(used) * cell * cell))] + rng.uniform(-cell / 2, cell / 2, (int(rings * len(used) * cell * cell), 2))
+    t = np.arange(25) * math.tau / 24
+    for x, y in at:
+        r = rng.uniform(0.018, 0.075)
+        for k in range(rng.integers(1, 4)):
+            a = r * (1 - 0.30 * k)
+            v = np.concatenate([np.stack([x + (a + d) * np.cos(t), y + (a + d) * np.sin(t), np.full(25, level + h)], 1) for d, h in ((-0.006, 0.0004), (0.0, 0.0030), (0.006, 0.0004))])
+            i = np.concatenate([np.arange(24), np.arange(24) + 25])
+            p.add(v, np.stack([i, i + 1, i + 26, i + 25], 1), "still water", True)
     return p
 
 
@@ -163,17 +175,17 @@ def _button(r, high, look_rows=3, n=8, at=0.0):
     return np.concatenate(rows), f
 
 _BLOOMS = {  # colours; radius of a flower; height, radius and flowers of one plant; its leaves: how many, how long, how wide; their colour
-    "wine": (("#5a1530", "#6b1c38", "#541a42", "#74202a"), 0.060, 0.47, 0.17, 10, 46, 0.13, 0.044, "#33452a"),
-    "yellow": (("#b97a1c", "#c48824", "#a96c18"), 0.043, 0.42, 0.18, 15, 40, 0.17, 0.046, "#3a5230"),
-    "violet": (("#7f55a4", "#8c62b2", "#6e4896", "#9a74bc"), 0.021, 0.46, 0.20, 74, 150, 0.075, 0.013, "#3a4d30"),
-    "white": (("#cfc3ae", "#d8ceba", "#c2b49e"), 0.040, 0.46, 0.17, 12, 62, 0.09, 0.022, "#36492c"),
-    "pink": (("#b67a92", "#c28ea0", "#a5607c"), 0.040, 0.42, 0.17, 11, 60, 0.09, 0.024, "#36492c"),
-    "orange": (("#b4561c", "#bf6a28", "#a3441a", "#c4862e"), 0.040, 0.44, 0.18, 13, 46, 0.12, 0.026, "#3a5030"),
+    "wine": (("#5a1530", "#6b1c38", "#541a42", "#74202a"), 0.062, 0.47, 0.17, 7, 58, 0.15, 0.048, "#46603a"),
+    "yellow": (("#b97a1c", "#c48824", "#a96c18"), 0.043, 0.42, 0.18, 13, 46, 0.17, 0.048, "#466238"),
+    "violet": (("#7f55a4", "#8c62b2", "#6e4896", "#9a74bc"), 0.021, 0.46, 0.20, 56, 170, 0.080, 0.014, "#48603a"),
+    "white": (("#cfc3ae", "#d8ceba", "#c2b49e"), 0.036, 0.46, 0.17, 12, 70, 0.09, 0.022, "#445a36"),
+    "pink": (("#b67a92", "#c28ea0", "#a5607c"), 0.037, 0.42, 0.17, 10, 70, 0.09, 0.024, "#445a36"),
+    "orange": (("#b4561c", "#bf6a28", "#a3441a", "#c4862e"), 0.038, 0.44, 0.18, 10, 60, 0.12, 0.026, "#486038"),
 }
 _plants = {}
 
 
-def _plant(kind, form):
+def _bed_plant(kind, form):
     """One plant of a flower bed: leaves, stalks and flowers from one root. The mesh is made once for each form and then shared."""
     if (kind, form) in _plants:
         return _plants[kind, form]
@@ -218,7 +230,7 @@ def _plant(kind, form):
     return _plants[kind, form]
 
 
-def _spread(outline, per, luck):
+def _bed_spots(outline, per, luck):
     """Places on the ground within an outline, so many on a square metre, neither in rows nor in heaps."""
     rng, cell, ring = np.random.default_rng(luck.randrange(99999)), 1 / math.sqrt(per), np.asarray(outline, float)
     lo, hi = ring.min(0), ring.max(0)
@@ -233,14 +245,14 @@ def _planted(outline, kind, luck, per=22, where=None, tall=None, z=0.03, forms=6
     """Plants of one kind all over an outline (x, y), each turned its own way. kind: wine, yellow, violet, white, pink or orange. per:
     plants on a square metre. where: says for many places (n, 2) how likely one stands there, 0 to 1. tall: how tall they are
     there, 1 is usual."""
-    q, rng = _spread(outline, per, luck)
+    q, rng = _bed_spots(outline, per, luck)
     if where is not None:
         q = q[rng.random(len(q)) < where(q)]
     high = np.ones(len(q)) if tall is None else np.asarray(tall(q), float)
     out = []
     for (x, y), h in zip(q, high):
         s = rng.uniform(0.86, 1.14)
-        o = _on_its_feet(_plant(kind, int(rng.integers(0, forms))), (x, y, z), (rng.normal(0, 4), rng.normal(0, 4), rng.uniform(0, 360)), 1.0, "Plant")
+        o = _on_its_feet(_bed_plant(kind, int(rng.integers(0, forms))), (x, y, z), (rng.normal(0, 4), rng.normal(0, 4), rng.uniform(0, 360)), 1.0, "Plant")
         o.scale = (s * (0.55 + 0.45 * h), s * (0.55 + 0.45 * h), s * h)
         out.append(o)
     return out
@@ -269,10 +281,10 @@ def _tuft(form, look, high=0.045, wide=0.0030, around=0.060, blades=130):
     return _plants[key]
 
 
-def _lawn_on(p, outline, luck, z=0.0, look="leaf #24401b 0.25", under="concrete #131b0d", per=230, inset=0.045):
+def _lawn_on(p, outline, luck, z=0.0, look="leaf #35602a 0.25", under="concrete #1c2a14", per=230, inset=0.045):
     """A lawn within an outline (x, y): a dark ground and tufts of short grass that stand close."""
     _flat_round(p, outline, z + 0.012, under)
-    q, rng = _spread(outline, per, luck)
+    q, rng = _bed_spots(outline, per, luck)
     ring = np.asarray(outline, float)
     a, b = ring, np.roll(ring, -1, 0)
     d = b - a
@@ -292,7 +304,7 @@ def _bloom_form(kind, r, rng):
     """One flower of a kind that looks up, in up to three parts: (points, faces, tint, look or None for the petal colour)."""
     parts = []
     if kind == "wine":  # broad ruffled petals with a pale rim
-        for n, long, lift, cup, turn in ((5, 1.0, 0.0, 0.16, 0.0), (5, 0.74, 0.06, 0.34, 0.63), (3, 0.42, 0.12, 0.75, 0.2)):
+        for n, long, lift, cup, turn in ((5, 1.0, 0.0, 0.10, 0.0), (4, 0.72, 0.04, 0.24, 0.63), (3, 0.30, 0.08, 0.60, 0.2)):
             v, f, o, u = _petals(n, r * long, (0.30, 0.90, 1.34, 1.42, 0.86), cup, 0.085, 0.10, 5, 5, 0.06, turn + rng.uniform(-0.2, 0.2), lift, rng)
             rim = np.clip((np.maximum(o, np.abs(u) * np.clip(o * 1.6, 0, 1)) - 0.84) / 0.16, 0, 1)
             t = (-0.62 + 0.75 * o)[:, None] + rim[:, None] * np.array([1.3, 2.6, 1.9]) + 0.12 * np.sin(u * 19)[:, None]
@@ -399,11 +411,11 @@ def _flower_border(p, wide=2.4, deep=0.9, kinds="wine yellow violet"):
     part = wide / len(kinds)
     for i, kind in enumerate(kinds):
         x0 = -wide / 2 + i * part
-        q, rng = _spread([(x0 - 0.06, -deep + 0.10), (x0 + part + 0.06, -deep + 0.10), (x0 + part + 0.06, -0.10), (x0 - 0.06, -0.10)], 24, luck)
+        q, rng = _bed_spots([(x0 - 0.06, -deep + 0.10), (x0 + part + 0.06, -deep + 0.10), (x0 + part + 0.06, -0.10), (x0 - 0.06, -0.10)], 24, luck)
         for x, y in q:
             if abs(x) < wide / 2 - 0.10:
                 h = 0.62 + 0.45 * min(1.0, (y + deep) / (deep * 0.6))
-                p.lent(_plant(kind, int(rng.integers(0, 6))), (x, y, 0.03), (rng.normal(0, 4), rng.normal(0, 4), rng.uniform(0, 360)), h * rng.uniform(0.9, 1.1))
+                p.lent(_bed_plant(kind, int(rng.integers(0, 6))), (x, y, 0.03), (rng.normal(0, 4), rng.normal(0, 4), rng.uniform(0, 360)), h * rng.uniform(0.9, 1.1))
 
 
 @_part("lawn", "grass patch", "turf")
@@ -412,6 +424,6 @@ def _lawn(p, wide=3.0, deep=2.0, color="#24401b"):
     luck = p.chance
     ring = [(-wide / 2, -deep), (wide / 2, -deep), (wide / 2, 0), (-wide / 2, 0)]
     _flat_round(p, ring, 0.012, "concrete #131b0d")
-    q, rng = _spread(ring, 230, luck)
+    q, rng = _bed_spots(ring, 230, luck)
     for x, y in q:
         p.lent(_tuft(int(rng.integers(0, 4)), "leaf %s 0.25" % color), (min(max(x, -wide / 2 + 0.05), wide / 2 - 0.05), min(max(y, -deep + 0.05), -0.05), 0.008), (0, 0, rng.uniform(0, 360)), rng.uniform(0.85, 1.15))

@@ -642,7 +642,7 @@ def _light_at(spots, eye, share=1.0):
     to_eye = eye - spots
     to_eye /= np.maximum(np.linalg.norm(to_eye, axis=1), 1e-6)[:, None]
     for o in scene.objects:
-        if o.type != "LIGHT" or o.data.type == "SUN":
+        if o.type != "LIGHT" or o.data.type == "SUN" or o.get("indoors"):
             continue
         q = spots - np.array(o.matrix_world.translation)
         far = np.linalg.norm(q, axis=1)
@@ -668,9 +668,10 @@ def _lands(x, y, top=40.0):
     return None
 
 
-def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
+def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2", thick=1.0, long=1.0):
     """Rain in front of the camera: short thin lines, finer and denser far away, and only as bright as the lamps and signs near
-    them make them. Things are wet, and drops burst on the ground, on roofs and awnings. Call it after camera() and the lamps."""
+    them make them. Things are wet, and drops burst on the ground, on roofs and awnings. Call it after camera() and the lamps. thick and
+    long: how wide and how long the lines are, 1 is usual."""
     cam = scene.camera
     if cam is None:
         raise ValueError("rain() falls in front of the camera: call camera() first.")
@@ -686,10 +687,10 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
     a = (np.stack([(luck.random(n) * 2 - 1) * wide, (luck.random(n) * 2 - 1) * wide * 0.75, -deep, np.ones(n)], 1) @ turned.T)[:, :3]
     gust = math.radians(slant) + 0.035 * _wild(a, 0.35, 2, 3) + luck.normal(0, 0.012, n)
     fall = np.stack([np.sin(gust), luck.normal(0, 0.02, n), -np.cos(gust)], 1)
-    b = a + fall * (luck.uniform(0.045, 0.125, n) * np.clip(0.75 + deep * 0.03, 0.8, 1.5))[:, None]
+    b = a + fall * (luck.uniform(0.045, 0.125, n) * long * np.clip(0.75 + deep * 0.03, 0.8, 1.5))[:, None]
     near = np.clip((2.4 - deep) / 1.6, 0, 1)  # the nearest are out of focus: wider and fainter
-    half = np.maximum(0.00045 + 0.0016 * near, deep * 0.00021)
-    dim = 0.00045 / half * (1 - 0.35 * near)
+    half = np.maximum(0.00045 + 0.0016 * near, deep * 0.00021) * thick
+    dim = 0.00045 / half * thick * (1 - 0.35 * near)
     shine = np.minimum(_light_at((a + b) / 2, eye, 0.34), 1.3) + tone * (0.016 + 0.16 * day)
     side = np.array(cam.matrix_world.to_3x3() @ Vector((1, 0, 0)))
     wide = side * half[:, None]

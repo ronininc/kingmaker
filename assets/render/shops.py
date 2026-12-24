@@ -201,7 +201,7 @@ def _rack(p, x, y, z, wide, rows, step, luck, kind=None, deep=0.34, look="paint 
     return p
 
 
-def _along(p, side, wide, y0, y1, rows, step, luck, kind=None, deep=0.32, look="paint #b9b7ae", back="paint #a9a598"):
+def _shelf_along(p, side, wide, y0, y1, rows, step, luck, kind=None, deep=0.32, look="paint #b9b7ae", back="paint #a9a598"):
     """The same along a side wall. From the street one sees mostly these, because one looks along the fronts. side: 1 is right."""
     p.here((side * wide / 2, (y0 + y1) / 2, 0), (0, 0, -side * 90))
     _rack(p, 0, -deep, 0, y1 - y0, rows, step, luck, kind, deep, look, back)
@@ -287,18 +287,18 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
         _counter(p, -side * w * 0.30, deep * 0.50, w * 0.32, luck, "paint #8f8a7c")
         _board(p, (side * w * 0.10, back - 0.10, high - 0.36), w * 0.5, 0.42, luck, rows=4)
         for s in (-1, 1):
-            _along(p, s, w, deep * 0.14, deep * (0.46 if s == -side else 0.74), 5, 0.38, luck)
+            _shelf_along(p, s, w, deep * 0.14, deep * (0.46 if s == -side else 0.74), 5, 0.38, luck)
     elif kind == "electronics":
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.42, 0, w * 0.46, 4, 0.50, luck, "radios", 0.38, "dark", "paint #3a4048", bright)
         for s in (-1, 1):
-            _along(p, s, w, deep * 0.12, deep * 0.80, 4, 0.48, luck, "radios", 0.34, "wood #5a3d26", "wood #4a321f")
+            _shelf_along(p, s, w, deep * 0.12, deep * 0.80, 4, 0.48, luck, "radios", 0.34, "wood #5a3d26", "wood #4a321f")
         _counter(p, w * 0.30, deep * 0.55, w * 0.3, luck)
     elif kind == "books":
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.30, 0, w * 0.46, 7, 0.33, luck, "books", 0.26, "wood #5a3d26", "wood #3e2a19")
         for s in (-1, 1):
-            _along(p, s, w, deep * 0.12, deep * 0.80, 7, 0.33, luck, "books", 0.26, "wood #5a3d26", "wood #3e2a19")
+            _shelf_along(p, s, w, deep * 0.12, deep * 0.80, 7, 0.33, luck, "books", 0.26, "wood #5a3d26", "wood #3e2a19")
         p.box((0, deep * 0.42, 0.40), (w * 0.44, 0.62, 0.80), "wood #6b4a2e", edge=0.01)
         for i in range(int(w * 0.44 / 0.17)):
             for j in range(3):
@@ -343,7 +343,7 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.30, 0.0, w * 0.46, 7, 0.29, luck, luck.choice(["boxes", "jars", "boxes"]), 0.24, "paint #ccd2ce", "paint #b9c2bd", bright)
         for s in (-1, 1):
-            _along(p, s, w, deep * 0.14, deep * 0.80, 6, 0.31, luck, luck.choice(["boxes", "jars", "bottles"]), 0.22, "paint #ccd2ce", "paint #b9c2bd")
+            _shelf_along(p, s, w, deep * 0.14, deep * 0.80, 6, 0.31, luck, luck.choice(["boxes", "jars", "bottles"]), 0.22, "paint #ccd2ce", "paint #b9c2bd")
         _counter(p, 0, deep * 0.52, w * 0.60, luck, "paint #b9c2bd")
         for a, b in ((0.40, 0.13), (0.13, 0.40)):
             p.box((0, back - 0.40, high - 0.34), (a, 0.05, b), "glow #4dff9a 5", None, 0.004)
@@ -364,7 +364,7 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.34, 0, w * 0.46, 5, 0.44, luck, "pale", 0.32, "wood #6b4f33", "wood #4f3a26")
         for s in (-1, 1):  # piled up to the ceiling
-            _along(p, s, w, 0.42, deep * 0.84, max(4, int((high - 0.5) / 0.42)), 0.42, luck, "pale", 0.36, "wood #6b4f33", "wood #5d4630")
+            _shelf_along(p, s, w, 0.42, deep * 0.84, max(4, int((high - 0.5) / 0.42)), 0.42, luck, "pale", 0.36, "wood #6b4f33", "wood #5d4630")
             for _ in range(int(deep * 3)):
                 a, b, c = luck.uniform(0.22, 0.44), luck.uniform(0.22, 0.40), luck.uniform(0.16, 0.36)
                 x, y, z = s * (w / 2 - 0.40 - a / 2 - luck.uniform(0, 0.12)), luck.uniform(0.5, deep * 0.85), 0.0
