@@ -402,11 +402,12 @@ def walkers(spots, who=None, seed=1, wet=0.0):
     who: a function that makes one person and gives back its object or objects. It is called with location, turn, seed, size,
     umbrella and light, as far as it takes them. Or a list of people that are ready: objects, or lists of objects that belong
     together. Each is moved to one spot, the place of its first object on the spot. Without `who` it takes person(), if the kit
-    has that command, else the plain figure of the catalogue. Gives back a list of what stands there."""
+    has that command, else the plain figure of the catalogue. A spot may hold a third thing, what else to say about the one who
+    stands there: {"umbrella": True, "doing": "sit"}. Gives back a list of what stands there."""
     luck, out = random.Random(seed * 53 + 7), []
     who = who if who is not None else globals().get("person")
     if who is not None and not callable(who):
-        for one, (at, turn) in zip(who, spots):
+        for one, (at, turn, *_) in zip(who, spots):
             group = list(one) if isinstance(one, (list, tuple)) else [one]
             roots = [o for o in group if o.parent is None or o.parent not in group]
             foot = roots[0].matrix_basis.translation.copy()
@@ -420,8 +421,9 @@ def walkers(spots, who=None, seed=1, wet=0.0):
         import inspect
         said = inspect.signature(who).parameters
         takes = None if any(k.kind == k.VAR_KEYWORD for k in said.values()) else set(said)
-    for i, (at, turn) in enumerate(spots):
+    for at, turn, *more in spots:
         told = dict(location=tuple(at), turn=turn, seed=luck.randrange(1000), size=luck.uniform(0.94, 1.06), umbrella=luck.random() < 0.6 if wet > 0.3 else False, light=luck.choice([None, None, "#22e6ff", "#ff2e6e", "#ffb02e"]))
+        told.update(more[0] if more else {})
         if who is None:
             out.append(put("person", told["location"], turn, told["size"], told["seed"] % 3, umbrella=told["umbrella"], light=told["light"]))
         else:
@@ -677,6 +679,7 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2"):
     bpy.context.view_layer.update()
     luck, p, eye = np.random.default_rng(5), _Parts(5), np.array(cam.matrix_world.translation)
     day = 0.0 if not scene.world else 1.0 if any(o.type == "LIGHT" and o.data.type == "SUN" and o.data.energy > 1 for o in scene.objects) else 0.0
+    day = max(day, scene.get("open sky", 0.0))
     tone, n, turned = np.array(rgb(color)[:3]), int(count * amount), np.array(cam.matrix_world)
     deep = 0.9 + (far - 0.9) * luck.random(n) ** 0.52
     wide = deep * 36 / cam.data.lens * 0.56

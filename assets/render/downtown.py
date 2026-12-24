@@ -1505,8 +1505,9 @@ def far_haze(clear=620.0, color="#8cb6d4", bright="#dbe2df", sun=(154, 65), star
     """Air over great distances, without the noise and the time that haze() takes: the farther a thing is, the more it takes on the
     colour of the air, and towards the sun the air is brighter. clear: at how many metres half of a thing is gone in it. sun: as in
     surroundings(). low: how much more of it lies near the ground, in the first 25 metres. Say it after everything else stands. A
-    thing with obj["clear air"] = 0.7 keeps 70 percent of its colours."""
+    thing with obj["clear air"] = 0.7 keeps 70 percent of its colours. A colour may also be three numbers, which can be more than 1."""
     to = tuple(_toward(*sun))
+    color, bright = (rgb(c) if isinstance(c, str) else (*c[:3], 1.0) for c in (color, bright))
     for m in bpy.data.materials:
         if m.node_tree is None or m.name.startswith(("Haze", "Steam", "halo", "rain", "Dots Stroke")):
             continue
@@ -1516,8 +1517,11 @@ def far_haze(clear=620.0, color="#8cb6d4", bright="#dbe2df", sun=(154, 65), star
             continue
         old = t.nodes.get("Far air")
         if old is not None:
-            t.links.new(old.inputs[1].links[0].from_socket, end.inputs["Surface"])
+            t.links.new(old.inputs[1].links[0].from_socket, old.outputs[0].links[0].to_socket)
             t.nodes.remove(old)
+        hole = end.inputs["Surface"]
+        if m.name.startswith("glass ") and hole.links[0].from_node.type == "MIX_SHADER":  # what lies behind a pane has its own air
+            hole = hole.links[0].from_node.inputs[2]
         g = _Nodes(t)
         far = g.out(g.node("CameraData"), "View Distance")
         keep = g.out(g.node("Attribute", attribute_type="OBJECT", attribute_name="clear air"), "Fac")
@@ -1526,13 +1530,13 @@ def far_haze(clear=620.0, color="#8cb6d4", bright="#dbe2df", sun=(154, 65), star
         gone = 1 - g.math("POWER", 0.5, g.math("MAXIMUM", far - start, 0.0) / clear * thick * (1 - keep))
         see = g.math("MULTIPLY", gone, g.out(g.node("LightPath"), "Is Camera Ray"))
         near = g.math("MAXIMUM", g.vector("DOT_PRODUCT", g.out(g.node("NewGeometry"), "Incoming"), (-to[0], -to[1], -to[2])), 0.0)
-        air = g.node("Emission", {"Color": g.blend(rgb(color), rgb(bright), g.math("POWER", near, 4.0) * 0.9), "Strength": 1.0})
+        air = g.node("Emission", {"Color": g.blend(color, bright, g.math("POWER", near, 4.0) * 0.9), "Strength": 1.0})
         mix = t.nodes.new("ShaderNodeMixShader")
         mix.name = "Far air"
         g.put(mix.inputs[0], see)
-        t.links.new(end.inputs["Surface"].links[0].from_socket, mix.inputs[1])
+        t.links.new(hole.links[0].from_socket, mix.inputs[1])
         t.links.new(air.outputs[0], mix.inputs[2])
-        t.links.new(mix.outputs[0], end.inputs["Surface"])
+        t.links.new(mix.outputs[0], hole)
 
 
 def _strip(p, x0, x1, y0, y1, z, look, luck, long=2.0, gap=0.0, thick=0.010):
