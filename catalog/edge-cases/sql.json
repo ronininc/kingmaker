@@ -1,0 +1,454 @@
+{
+  "topic": "sql",
+  "entries": [
+    {
+      "id": "sql-no-such-column",
+      "title": "Column or table name does not exist",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "no such (?:column|table)",
+        "(?:column|relation) \"[^\"]+\" does not exist",
+        "Unknown column '",
+        "Table '[^']+' doesn't exist"
+      ],
+      "cause": "The name is misspelled, a migration has not run on this database, or the program is connected to a different database file.",
+      "check": "List the real columns of the table in the same connection (PRAGMA table_info, \\d table, or information_schema).",
+      "fix": "Correct the name, run the pending migration, or point the program at the right database.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table t(id integer, email text)\")\ndb.execute(\"select e_mail from t\")\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table t(id integer, email text)\")\ndb.execute(\"select email from t\")\n"
+      }
+    },
+    {
+      "id": "sql-null-comparison",
+      "title": "= NULL never matches",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "(?:=|<>|!=)\\s*NULL\\b"
+      ],
+      "cause": "Any comparison with NULL gives unknown rather than true, so = NULL and <> NULL return no rows.",
+      "check": "Run the filter with IS NULL; rows appear.",
+      "fix": "Use IS NULL or IS NOT NULL; for two nullable values use IS NOT DISTINCT FROM (IS in SQLite, <=> in MySQL).",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(x); insert into t values (null);\")\nn = db.execute(\"select count(*) from t where x = null\").fetchone()[0]\nassert n == 1, n\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(x); insert into t values (null);\")\nn = db.execute(\"select count(*) from t where x is null\").fetchone()[0]\nassert n == 1, n\n"
+      }
+    },
+    {
+      "id": "sql-unique-violation",
+      "title": "Duplicate value in a unique column",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [
+        "UNIQUE constraint failed",
+        "duplicate key value violates unique constraint",
+        "Duplicate entry '",
+        "\\bSQLSTATE\\W{0,3}23505\\b"
+      ],
+      "cause": "The row already exists: a retry, a re-run seed, two requests at once, or tests that share data.",
+      "check": "Select the existing row by the key in the message.",
+      "fix": "Use INSERT ... ON CONFLICT DO UPDATE or DO NOTHING, or give each test clean data. A prior SELECT alone is not safe.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table t(k text primary key, v)\")\nfor v in (1, 2):\n    db.execute(\"insert into t values ('a', ?)\", (v,))\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table t(k text primary key, v)\")\nfor v in (1, 2):\n    db.execute(\"insert into t values ('a', ?) on conflict(k) do update set v = excluded.v\", (v,))\n"
+      }
+    },
+    {
+      "id": "sql-missing-commit",
+      "title": "Changes disappear because nothing was committed",
+      "langs": [
+        "sql",
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\.execute\\(\\s*[frb]*['\"]{1,3}\\s*(?:insert|update|delete)"
+      ],
+      "cause": "The driver opened a transaction, and the connection closed without a commit, so the changes were rolled back.",
+      "check": "Read the row from a second connection before closing the first; it is not there.",
+      "fix": "Call commit(), or use the connection as a context manager (with conn: ...).",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\na = sqlite3.connect(\"d.db\"); a.execute(\"create table t(x)\"); a.commit()\na.execute(\"insert into t values (1)\")\na.close()\nn = sqlite3.connect(\"d.db\").execute(\"select count(*) from t\").fetchone()[0]\nassert n == 1, \"row was not saved\"\n",
+        "good": "import sqlite3\na = sqlite3.connect(\"d.db\"); a.execute(\"create table t(x)\"); a.commit()\na.execute(\"insert into t values (1)\"); a.commit()\na.close()\nn = sqlite3.connect(\"d.db\").execute(\"select count(*) from t\").fetchone()[0]\nassert n == 1, \"row was not saved\"\n"
+      }
+    },
+    {
+      "id": "sql-parameter-count",
+      "title": "Placeholders and values do not match",
+      "langs": [
+        "sql",
+        "py",
+        "js"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "Incorrect number of bindings supplied",
+        "could not determine data type of parameter",
+        "bind message supplies \\d+ parameters",
+        "not all arguments converted during string formatting",
+        "Error binding parameter"
+      ],
+      "code": [
+        "\\.execute\\([^)]*,\\s*\\(\\s*\\w+\\s*\\)\\s*\\)"
+      ],
+      "cause": "The number or kind of values does not fit the placeholders; in Python, (x) is not a tuple, so a string is taken letter by letter.",
+      "check": "Count the placeholders, and print the parameters and their type.",
+      "fix": "Pass a one-item tuple (x,) or a list, with one value per placeholder.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"select ?\", (\"ann\"))\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"select ?\", (\"ann\",))\n"
+      }
+    },
+    {
+      "id": "sql-foreign-key-violation",
+      "title": "Foreign key points to a missing row",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [
+        "FOREIGN KEY constraint failed",
+        "violates foreign key constraint",
+        "a foreign key constraint fails"
+      ],
+      "cause": "A child row refers to a parent that does not exist yet, or a parent is deleted while children remain.",
+      "check": "Select the parent row by the id used in the failing statement.",
+      "fix": "Insert parents first and delete children first, or define ON DELETE CASCADE where that is really wanted.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"pragma foreign_keys=on; create table p(id integer primary key); create table c(p references p(id));\")\ndb.execute(\"insert into c values (1)\")\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"pragma foreign_keys=on; create table p(id integer primary key); create table c(p references p(id));\")\ndb.execute(\"insert into p values (1)\")\ndb.execute(\"insert into c values (1)\")\n"
+      }
+    },
+    {
+      "id": "sql-join-multiplies-rows",
+      "title": "JOIN repeats rows and inflates sums",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "(?:SUM|COUNT|AVG)\\([^)]*\\)[\\s\\S]{0,200}JOIN[\\s\\S]{0,200}JOIN"
+      ],
+      "cause": "Joining one parent to two child tables pairs every child with every other child, so each amount is counted several times.",
+      "check": "Remove the aggregate and look at the joined rows for one parent; amounts repeat.",
+      "fix": "Aggregate each child table in its own subquery, then join the totals. DISTINCT usually only hides it.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table o(id); create table pay(o,amt); create table tag(o); insert into o values(1); insert into pay values(1,10); insert into tag values(1),(1);\")\ns = db.execute(\"select sum(amt) from o join pay on pay.o=o.id join tag on tag.o=o.id\").fetchone()[0]\nassert s == 10, s\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table o(id); create table pay(o,amt); create table tag(o); insert into o values(1); insert into pay values(1,10); insert into tag values(1),(1);\")\ns = db.execute(\"select sum(amt) from pay where exists (select 1 from tag where tag.o=pay.o)\").fetchone()[0]\nassert s == 10, s\n"
+      }
+    },
+    {
+      "id": "sql-left-join-where",
+      "title": "WHERE turns a LEFT JOIN into an inner join",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "LEFT\\s+(?:OUTER\\s+)?JOIN[\\s\\S]{0,300}WHERE"
+      ],
+      "cause": "Unmatched rows have NULL in the right table, so a WHERE condition on that table removes them.",
+      "check": "Move the condition out of WHERE; the missing left rows come back.",
+      "fix": "Put the right-table condition in the ON clause.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table u(id); create table o(u, st); insert into u values(1),(2); insert into o values(1,'paid');\")\nn = len(db.execute(\"select * from u left join o on o.u=u.id where o.st='paid'\").fetchall())\nassert n == 2, n\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table u(id); create table o(u, st); insert into u values(1),(2); insert into o values(1,'paid');\")\nn = len(db.execute(\"select * from u left join o on o.u=u.id and o.st='paid'\").fetchall())\nassert n == 2, n\n"
+      }
+    },
+    {
+      "id": "sql-no-order-by",
+      "title": "Row order assumed without ORDER BY",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "\\bLIMIT\\s+\\d+(?![\\s\\S]*ORDER\\s+BY)"
+      ],
+      "cause": "Without ORDER BY the database may return rows in any order, and it can change with an index, an update or a new version.",
+      "check": "Look for ORDER BY in the query; for ties, check that the sort columns are unique.",
+      "fix": "Add ORDER BY with a unique last column such as id.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(id integer primary key, n); insert into t values(1,9),(2,3); create index i on t(n);\")\nids = [r[0] for r in db.execute(\"select id from t where n > 0\")]\nassert ids == [1, 2], ids\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(id integer primary key, n); insert into t values(1,9),(2,3); create index i on t(n);\")\nids = [r[0] for r in db.execute(\"select id from t where n > 0 order by id\")]\nassert ids == [1, 2], ids\n"
+      }
+    },
+    {
+      "id": "sql-locked-database",
+      "title": "Database is locked or waits on a lock",
+      "langs": [
+        "sql",
+        "py",
+        "js"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [
+        "database (?:table )?is locked",
+        "SQLITE_BUSY",
+        "Lock wait timeout exceeded",
+        "could not obtain lock"
+      ],
+      "cause": "Another connection holds a write transaction open, often one that was never committed or closed.",
+      "check": "Find other open connections to the same database and any transaction without a commit.",
+      "fix": "Commit quickly, close connections, set a busy timeout, and use WAL mode in SQLite.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\na = sqlite3.connect(\"d.db\"); a.execute(\"create table t(x)\"); a.commit()\na.execute(\"insert into t values (1)\")\nb = sqlite3.connect(\"d.db\", timeout=0.1)\nb.execute(\"insert into t values (2)\")\n",
+        "good": "import sqlite3\na = sqlite3.connect(\"d.db\"); a.execute(\"create table t(x)\"); a.commit()\na.execute(\"insert into t values (1)\"); a.commit()\nb = sqlite3.connect(\"d.db\", timeout=0.1)\nb.execute(\"insert into t values (2)\")\n"
+      }
+    },
+    {
+      "id": "sql-not-in-null",
+      "title": "NOT IN with a NULL returns nothing",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "\\bNOT\\s+IN\\s*\\(\\s*SELECT\\b"
+      ],
+      "cause": "If the subquery returns one NULL, NOT IN is unknown for every row, so no row matches.",
+      "check": "Count the NULLs in the subquery column.",
+      "fix": "Use NOT EXISTS, or filter with WHERE col IS NOT NULL in the subquery.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table a(x); create table b(x); insert into a values(1),(2); insert into b values(1),(null);\")\nr = db.execute(\"select x from a where x not in (select x from b)\").fetchall()\nassert r == [(2,)], r\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table a(x); create table b(x); insert into a values(1),(2); insert into b values(1),(null);\")\nr = db.execute(\"select x from a where not exists (select 1 from b where b.x = a.x)\").fetchall()\nassert r == [(2,)], r\n"
+      }
+    },
+    {
+      "id": "sql-n-plus-one",
+      "title": "One query per row in a loop",
+      "langs": [
+        "sql",
+        "js",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "for\\b[^\\n]*\\n\\s+[^\\n]*(?:\\.execute|\\.query|findOne|findUnique|findById)\\("
+      ],
+      "cause": "The code loads a list, then runs another query for each item, so 100 items cost 101 queries.",
+      "check": "Log queries during one request; the same statement repeats with different ids.",
+      "fix": "Load the related rows in one query with a JOIN or WHERE id IN (...), or use the ORM's eager loading.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); q = []\ndb.executescript(\"create table o(id, u); create table u(id, n); insert into o values(1,1),(2,1),(3,1); insert into u values(1,'a');\")\ndb.set_trace_callback(q.append)\nfor _, u in db.execute(\"select * from o\").fetchall():\n    db.execute(\"select n from u where id=?\", (u,)).fetchone()\nassert len(q) == 1, f\"{len(q)} queries\"\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); q = []\ndb.executescript(\"create table o(id, u); create table u(id, n); insert into o values(1,1),(2,1),(3,1); insert into u values(1,'a');\")\ndb.set_trace_callback(q.append)\ndb.execute(\"select o.id, u.n from o join u on u.id = o.u\").fetchall()\nassert len(q) == 1, f\"{len(q)} queries\"\n"
+      }
+    },
+    {
+      "id": "sql-group-by-bare-column",
+      "title": "Selected column is not in GROUP BY",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [
+        "must appear in the GROUP BY clause",
+        "only_full_group_by",
+        "is not (?:in|contained in either an aggregate function or) (?:GROUP BY|the GROUP BY)"
+      ],
+      "code": [
+        "GROUP\\s+BY"
+      ],
+      "cause": "A selected column is neither grouped nor aggregated. Strict databases reject it; SQLite picks a value from some row.",
+      "check": "Compare the SELECT list with the GROUP BY list.",
+      "fix": "Group by it, aggregate it, or use a window function to pick the wanted row."
+    },
+    {
+      "id": "sql-like-wildcards",
+      "title": "_ and % in user text act as wildcards",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "\\bLIKE\\b(?![^;\\n]*ESCAPE)"
+      ],
+      "cause": "In LIKE, _ matches any single character and % any run, so a search for a_b also finds axb.",
+      "check": "Search for a value containing _; unrelated rows match.",
+      "fix": "Escape %, _ and the escape character in the input and add ESCAPE '\\'.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table f(n); insert into f values('a_b'),('axb');\")\nr = db.execute(\"select n from f where n like ?\", (\"a_b\",)).fetchall()\nassert r == [(\"a_b\",)], r\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table f(n); insert into f values('a_b'),('axb');\")\nr = db.execute(\"select n from f where n like ? escape '\\\\'\", (\"a\\\\_b\",)).fetchall()\nassert r == [(\"a_b\",)], r\n"
+      }
+    },
+    {
+      "id": "sql-integer-division",
+      "title": "Integer division drops the fraction",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "code": [
+        "(?:COUNT|SUM)\\([^)]*\\)\\s*/"
+      ],
+      "cause": "In PostgreSQL, SQLite and SQL Server, dividing two integers gives an integer, so 1/2 is 0.",
+      "check": "Run select 1/2; it returns 0.",
+      "fix": "Multiply by 1.0 or cast one side first, and guard the divisor with NULLIF(x, 0).",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\nr = sqlite3.connect(\":memory:\").execute(\"select 1 / 2\").fetchone()[0]\nassert r == 0.5, r\n",
+        "good": "import sqlite3\nr = sqlite3.connect(\":memory:\").execute(\"select 1 * 1.0 / 2\").fetchone()[0]\nassert r == 0.5, r\n"
+      }
+    },
+    {
+      "id": "sql-deadlock",
+      "title": "Two transactions lock rows in opposite order",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "deadlock detected",
+        "Deadlock found when trying to get lock",
+        "\\b40P01\\b"
+      ],
+      "cause": "Transaction A holds row 1 and wants row 2 while B holds row 2 and wants row 1; the database cancels one of them.",
+      "check": "Read the database's deadlock report and compare the order in which each transaction touches rows.",
+      "fix": "Always lock rows in the same order (for example by id), keep transactions short, and retry the cancelled one."
+    },
+    {
+      "id": "sql-lost-update",
+      "title": "Read then write loses a concurrent change",
+      "langs": [
+        "sql",
+        "js",
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "SELECT[\\s\\S]{0,300}UPDATE\\s+\\w+\\s+SET\\s+\\w+\\s*=\\s*[?$:%]"
+      ],
+      "cause": "Two workers read the same value, each computes a new one, and the second write replaces the first.",
+      "check": "Run the operation twice at once; the total goes up only once.",
+      "fix": "Update in one statement (SET n = n + 1), or lock with SELECT ... FOR UPDATE, or check a version column.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(n); insert into t values(0);\")\nread = lambda: db.execute(\"select n from t\").fetchone()[0]\na = read(); b = read()\nfor v in (a, b): db.execute(\"update t set n = ?\", (v + 1,))\nassert read() == 2, read()\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(n); insert into t values(0);\")\nread = lambda: db.execute(\"select n from t\").fetchone()[0]\nfor _ in range(2): db.execute(\"update t set n = n + 1\")\nassert read() == 2, read()\n"
+      }
+    },
+    {
+      "id": "sql-serialization-failure",
+      "title": "Transaction refused because of a concurrent change",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [
+        "could not serialize access",
+        "\\bSQLSTATE\\W{0,3}40001\\b",
+        "restart transaction"
+      ],
+      "cause": "Under serializable or repeatable-read isolation, the database cancels one of two conflicting transactions. This is expected behaviour, not corruption.",
+      "check": "Look for the isolation level and for two transactions that change the same rows.",
+      "fix": "Run the whole transaction again from its first read, a limited number of times and with a short random wait."
+    },
+    {
+      "id": "sql-between-timestamps",
+      "title": "BETWEEN misses the last day",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "code": [
+        "BETWEEN\\s+\\S+\\s+AND\\s+\\S+"
+      ],
+      "cause": "A plain end date means midnight at the start of that day, so rows later on the last day fall outside.",
+      "check": "Look for rows on the end date with a time after 00:00; they are missing.",
+      "fix": "Use a half-open range: ts >= start AND ts < the day after the end.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(ts); insert into t values('2024-01-31 15:00:00');\")\nn = db.execute(\"select count(*) from t where ts between '2024-01-01' and '2024-01-31'\").fetchone()[0]\nassert n == 1, n\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table t(ts); insert into t values('2024-01-31 15:00:00');\")\nn = db.execute(\"select count(*) from t where ts >= '2024-01-01' and ts < '2024-02-01'\").fetchone()[0]\nassert n == 1, n\n"
+      }
+    },
+    {
+      "id": "sql-aborted-transaction",
+      "title": "Statements fail after an earlier error in the transaction",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [
+        "current transaction is aborted",
+        "\\b25P02\\b"
+      ],
+      "cause": "In PostgreSQL, after one statement fails, every later statement in that transaction is refused.",
+      "check": "Scroll up to the first database error in the log; that is the real cause.",
+      "fix": "Fix the first error, roll back, and use a savepoint around steps that may fail."
+    },
+    {
+      "id": "sql-index-unused-function",
+      "title": "Function on a column stops the index from being used",
+      "langs": [
+        "sql"
+      ],
+      "frequency": "rare",
+      "level": "advanced",
+      "signals": [],
+      "code": [
+        "WHERE\\s+(?:LOWER|UPPER|DATE|CAST|SUBSTR|TRIM|YEAR)\\s*\\("
+      ],
+      "cause": "An index on a column holds the plain values, so WHERE lower(col) = ... or date(col) = ... scans the whole table.",
+      "check": "Run EXPLAIN (EXPLAIN QUERY PLAN in SQLite); it shows a full scan.",
+      "fix": "Create an index on the same expression, or rewrite the condition as a range on the bare column.",
+      "demo": {
+        "run": "python3",
+        "bad": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table u(email, x); create index i on u(email);\")\np = str(db.execute(\"explain query plan select * from u where lower(email) = 'a'\").fetchall())\nassert \"USING INDEX\" in p, p\n",
+        "good": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table u(email, x); create index i on u(lower(email));\")\np = str(db.execute(\"explain query plan select * from u where lower(email) = 'a'\").fetchall())\nassert \"USING INDEX\" in p, p\n"
+      }
+    }
+  ]
+}

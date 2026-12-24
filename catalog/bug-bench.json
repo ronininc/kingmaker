@@ -1,0 +1,184 @@
+{
+ "schema": "kingmaker.bug-bench/1",
+ "about": "Planted bugs for kingmaker fix --self-test. The hidden test is never shown to the model.",
+ "bugs": [
+  {
+   "id": "page-count",
+   "level": "basic",
+   "report": "The last page of orders is missing.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "pages.mjs": "export function pageCount(total, size) {\n  return Math.floor(total / size);\n}\n\nexport function page(items, number, size) {\n  const start = (number - 1) * size;\n  return items.slice(start, start + size);\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { pageCount } from './pages.mjs';\ntest('a part page counts', () => { assert.equal(pageCount(11, 5), 3); assert.equal(pageCount(10, 5), 2); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { pageCount } from './pages.mjs';\ntest('h', () => { assert.equal(pageCount(0, 5), 0); assert.equal(pageCount(1, 5), 1); assert.equal(pageCount(101, 10), 11); assert.equal(pageCount(100, 10), 10); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "score-order",
+   "level": "basic",
+   "report": "High scores show in a strange order.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "scores.mjs": "export function topScores(scores, howMany = 3) {\n  return scores.sort().reverse().slice(0, howMany);\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { topScores } from './scores.mjs';\ntest('highest first', () => { assert.deepEqual(topScores([5, 100, 25, 9]), [100, 25, 9]); });\ntest('the list given is left alone', () => { const s = [3, 1, 2]; topScores(s); assert.deepEqual(s, [3, 1, 2]); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { topScores } from './scores.mjs';\ntest('h', () => { const s = [80, 9, 1000, 70]; assert.deepEqual(topScores(s, 2), [1000, 80]); assert.deepEqual(s, [80, 9, 1000, 70]); assert.deepEqual(topScores([-1, -10, 0]), [0, -1, -10]); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "zero-discount",
+   "level": "basic",
+   "report": "A discount of 0 is ignored and the default is used.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "price.mjs": "const DEFAULTS = { discount: 10, tax: 8 };\n\nexport function total(price, options = {}) {\n  const discount = options.discount || DEFAULTS.discount;\n  const tax = options.tax || DEFAULTS.tax;\n  const net = price - (price * discount) / 100;\n  return Math.round((net + (net * tax) / 100) * 100) / 100;\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { total } from './price.mjs';\ntest('no discount', () => { assert.equal(total(100, { discount: 0 }), 108); });\ntest('defaults', () => { assert.equal(total(100), 97.2); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { total } from './price.mjs';\ntest('h', () => { assert.equal(total(100, { discount: 0, tax: 0 }), 100); assert.equal(total(100, { tax: 0 }), 90); assert.equal(total(200, { discount: 50, tax: 10 }), 110); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "lost-saves",
+   "level": "intermediate",
+   "report": "saveAll says it is done before anything is saved.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "save.mjs": "export async function saveAll(items, store) {\n  let saved = 0;\n  items.forEach(async (item) => {\n    await store.put(item.id, item);\n    saved += 1;\n  });\n  return saved;\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { saveAll } from './save.mjs';\ntest('all saved', async () => { const m = new Map(); const store = { put: async (k, v) => { await new Promise((r) => setTimeout(r, 5)); m.set(k, v); } }; assert.equal(await saveAll([{ id: 1 }, { id: 2 }], store), 2); assert.equal(m.size, 2); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { saveAll } from './save.mjs';\ntest('h', async () => { assert.equal(await saveAll([], { put: async () => {} }), 0); await assert.rejects(saveAll([{ id: 1 }], { put: async () => { throw new Error('full'); } }), /full/); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "sticky-regex",
+   "level": "intermediate",
+   "report": "Every second email address is called invalid.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "check.mjs": "const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/gi;\n\nexport function isEmail(text) {\n  return EMAIL.test(text);\n}\n",
+    "list.mjs": "import { isEmail } from './check.mjs';\n\nexport const validEmails = (list) => list.filter((entry) => isEmail(entry));\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { validEmails } from './list.mjs';\ntest('all valid', () => { assert.deepEqual(validEmails(['a@b.co', 'c@d.co', 'e@f.co', 'nope']), ['a@b.co', 'c@d.co', 'e@f.co']); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { isEmail } from './check.mjs';\ntest('h', () => { for (let i = 0; i < 6; i += 1) assert.equal(isEmail('X@Y.COM'), true); assert.equal(isEmail('x@y'), false); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "shared-default",
+   "level": "intermediate",
+   "report": "Settings changed for one user show up for another.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "defaults.mjs": "export const DEFAULTS = { theme: 'light', alerts: { email: true, sms: false } };\n",
+    "settings.mjs": "import { DEFAULTS } from './defaults.mjs';\n\nconst users = new Map();\n\nexport function settingsFor(name) {\n  if (!users.has(name)) users.set(name, { ...DEFAULTS });\n  return users.get(name);\n}\n\nexport function setAlert(name, kind, on) {\n  settingsFor(name).alerts[kind] = on;\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { settingsFor, setAlert } from './settings.mjs';\ntest('users are apart', () => { setAlert('ann', 'sms', true); assert.equal(settingsFor('ann').alerts.sms, true); assert.equal(settingsFor('bob').alerts.sms, false); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { settingsFor, setAlert } from './settings.mjs';\nimport { DEFAULTS } from './defaults.mjs';\ntest('h', () => { settingsFor('a'); settingsFor('b'); setAlert('a', 'email', false); assert.equal(settingsFor('b').alerts.email, true); assert.equal(DEFAULTS.alerts.email, true); assert.equal(settingsFor('a').alerts.email, false); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "double-charge",
+   "level": "advanced",
+   "report": "Two clicks at once charge the customer twice.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "pay.mjs": "const done = new Map();\n\nexport async function charge(orderId, amount, bank) {\n  if (done.has(orderId)) return done.get(orderId);\n  const receipt = await bank.take(amount);\n  done.set(orderId, receipt);\n  return receipt;\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { charge } from './pay.mjs';\ntest('one charge', async () => { let n = 0; const bank = { take: async (a) => { n += 1; await new Promise((r) => setTimeout(r, 5)); return { a, n }; } }; const [x, y] = await Promise.all([charge('o1', 5, bank), charge('o1', 5, bank)]); assert.equal(n, 1); assert.deepEqual(x, y); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { charge } from './pay.mjs';\ntest('h', async () => { let n = 0; const bad = { take: async () => { n += 1; throw new Error('down'); } }, good = { take: async (a) => ({ a }) }; await assert.rejects(charge('z', 1, bad)); assert.deepEqual(await charge('z', 1, good), { a: 1 }); let k = 0; const c = { take: async () => { k += 1; await null; return k; } }; await Promise.all([charge('p', 1, c), charge('q', 1, c), charge('p', 1, c)]); assert.equal(k, 2); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "split-letters",
+   "level": "advanced",
+   "report": "Names with accents turn into odd symbols now and then.",
+   "files": {
+    "package.json": "{\"type\":\"module\"}\n",
+    "read.mjs": "export async function readText(stream) {\n  let text = '';\n  for await (const chunk of stream) {\n    text += chunk.toString('utf8');\n  }\n  return text;\n}\n",
+    "main.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { readText } from './read.mjs';\ntest('letters stay whole', async () => { const b = Buffer.from('José Núñez'); async function* s() { for (const x of b) yield Buffer.from([x]); } assert.equal(await readText(s()), 'José Núñez'); });\n"
+   },
+   "test": "node --test main.test.mjs",
+   "hidden": {
+    "hidden.test.mjs": "import test from 'node:test'; import assert from 'node:assert/strict';\nimport { readText } from './read.mjs';\ntest('h', async () => { const b = Buffer.from('a😀b'); async function* s() { yield b.subarray(0, 3); yield b.subarray(3); } assert.equal(await readText(s()), 'a😀b'); async function* e() {} assert.equal(await readText(e()), ''); });\n"
+   },
+   "hiddenTest": "node --test hidden.test.mjs"
+  },
+  {
+   "id": "growing-list",
+   "level": "basic",
+   "report": "Each new cart starts with the last customer's things in it.",
+   "files": {
+    "cart.py": "def add(item, cart=[]):\n    cart.append(item)\n    return cart\n\n\ndef total(cart):\n    return sum(item[\"price\"] for item in cart)\n",
+    "test_main.py": "from cart import add\nassert add({\"price\": 1}) == [{\"price\": 1}]\nassert add({\"price\": 2}) == [{\"price\": 2}], \"a new cart must start empty\"\n"
+   },
+   "test": "python3 test_main.py",
+   "hidden": {
+    "test_hidden.py": "from cart import add, total\na = add({\"price\": 1})\nadd({\"price\": 2}, a)\nassert total(a) == 3\nmine = []\nassert add({\"price\": 5}, mine) is mine\nassert add({\"price\": 9}) == [{\"price\": 9}]\n"
+   },
+   "hiddenTest": "python3 test_hidden.py"
+  },
+  {
+   "id": "late-lambda",
+   "level": "intermediate",
+   "report": "All the buttons do what the last one does.",
+   "files": {
+    "buttons.py": "def make_buttons(names, press):\n    actions = {}\n    for name in names:\n        actions[name] = lambda: press(name)\n    return actions\n",
+    "test_main.py": "from buttons import make_buttons\nb = make_buttons([\"a\", \"b\"], lambda n: n)\nassert b[\"a\"]() == \"a\", b[\"a\"]()\nassert b[\"b\"]() == \"b\"\n"
+   },
+   "test": "python3 test_main.py",
+   "hidden": {
+    "test_hidden.py": "from buttons import make_buttons\nseen = []\nb = make_buttons([\"x\", \"y\", \"z\"], seen.append)\nfor k in (\"z\", \"x\", \"y\"):\n    b[k]()\nassert seen == [\"z\", \"x\", \"y\"], seen\nassert make_buttons([], print) == {}\n"
+   },
+   "hiddenTest": "python3 test_hidden.py"
+  },
+  {
+   "id": "money-split",
+   "level": "advanced",
+   "report": "Splitting a bill loses a cent.",
+   "files": {
+    "split.py": "def split(total_cents, people):\n    \"\"\"Whole cents for each person. The first people pay any cents left over.\"\"\"\n    share = round(total_cents / people)\n    return [share] * people\n",
+    "test_main.py": "from split import split\nassert split(100, 3) == [34, 33, 33], split(100, 3)\nassert sum(split(200, 3)) == 200\n"
+   },
+   "test": "python3 test_main.py",
+   "hidden": {
+    "test_hidden.py": "from split import split\nfor t in (0, 1, 7, 99, 1000, 12345):\n    for p in range(1, 9):\n        s = split(t, p)\n        assert sum(s) == t and len(s) == p and max(s) - min(s) <= 1 and s == sorted(s, reverse=True), (t, p, s)\n        assert all(isinstance(x, int) for x in s)\n"
+   },
+   "hiddenTest": "python3 test_hidden.py"
+  },
+  {
+   "id": "used-up",
+   "level": "advanced",
+   "report": "The average is always zero for big files.",
+   "files": {
+    "stats.py": "def readings(lines):\n    for line in lines:\n        line = line.strip()\n        if line:\n            yield float(line)\n\n\ndef summary(lines):\n    values = readings(lines)\n    count = sum(1 for _ in values)\n    total = sum(values)\n    return {\"count\": count, \"average\": total / count if count else 0}\n",
+    "test_main.py": "from stats import summary\nassert summary([\"1\", \"\", \"3\"]) == {\"count\": 2, \"average\": 2}, summary([\"1\", \"\", \"3\"])\n"
+   },
+   "test": "python3 test_main.py",
+   "hidden": {
+    "test_hidden.py": "from stats import summary\nassert summary([]) == {\"count\": 0, \"average\": 0}\nassert summary(iter([\"2\", \"4\", \"6\\n\"])) == {\"count\": 3, \"average\": 4}\n"
+   },
+   "hiddenTest": "python3 test_hidden.py"
+  }
+ ]
+}

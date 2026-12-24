@@ -127,16 +127,16 @@ test('maintenance waits for every acknowledgement and always releases', async ()
 });
 
 const cli = fileURLToPath(new URL('../studio/gated/gate.mjs', import.meta.url));
-test('the command refuses to approve without a terminal, then stages a real file end to end', t => {
+test('the command asks with buttons only: no screen or a plain Return is no approval, a pressed Approve stages a real file', t => {
   const dir = temp(t), root = join(dir, 'gate'), stage = join(dir, 'stage'), put = (n, v, mode = 0o600) => { const p = join(dir, n); writeFileSync(p, v, { mode }); return p; };
-  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+  const env = { ...process.env, DISPLAY: '', WAYLAND_DISPLAY: '', SSH_TTY: 'test' };   // the terminal's own buttons, never a real dialog
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env });
   const src = put('demo.mjs', bytes), subject = { ...tool, source: pathToFileURL(src).href };
   const key = put('test-owner.key', keys.privateKey.export({ type: 'pkcs8', format: 'pem' })), publicKey = put('owner.pub', pub);
   const { nonce } = JSON.parse(run('request', root, 'studio', 'tool-acquire', put('subject.json', JSON.stringify(subject))).stdout);
-  const denied = run('approve', root, nonce, key);
-  assert.equal(denied.status, 1); assert.match(denied.stderr, /person at a terminal/);
+  const denied = run('ask', root, nonce, key);
+  assert.equal(denied.status, 1); assert.match(denied.stderr, /no screen here/);
   assert.deepEqual(JSON.parse(run('run', root, 'studio', publicKey, stage).stdout), []); assert.deepEqual(readdirSync(stage), []);
-  const code = subjectDigest(subject).slice(0, 8);
   const tty = typed => spawnSync('python3', ['-I', '-c', `import os,pty,sys,time
 pid,fd=pty.fork()
 if pid==0: os.execv(sys.argv[2],sys.argv[2:])
@@ -147,11 +147,11 @@ while True:
     except OSError: break
     if not d: break
     seen+=d
-    if not sent and b'approve exactly this' in seen: os.write(fd,(sys.argv[1]+'\\r').encode()); sent=True
-sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid,0)[1]))`, typed, process.execPath, cli, 'approve', root, nonce, key], { encoding: 'utf8', timeout: 20_000 });
+    if not sent and b'or click)' in seen and b'[6n' in seen: [(os.write(fd,k.encode()),time.sleep(.2)) for k in sys.argv[1].encode().decode('unicode_escape').split('|')]; sent=True
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid,0)[1]))`, typed, process.execPath, cli, 'ask', root, nonce, key], { encoding: 'utf8', timeout: 20_000, env });
   if (spawnSync('python3', ['-V']).status !== 0) return t.skip('needs python3 for a terminal');
-  assert.equal(tty('wrong').status, 1); assert.equal(existsSync(join(root, 'approvals', `${nonce}.json`)), false);
-  assert.equal(tty(code).status, 0);
+  assert.equal(tty('yes|\\x03').status, 0); assert.equal(gateStatus({ root })[0].state, 'declined'); assert.equal(existsSync(join(root, 'approvals', `${nonce}.json`)), false);
+  rmSync(join(root, 'declined', `${nonce}.json`)); const pressed = tty('\\x1b[D|\\r'); assert.equal(pressed.status, 0, pressed.stdout);
   assert.equal(JSON.parse(run('run', root, 'studio', publicKey, stage).stdout)[0].outcome, 'completed');
   assert.deepEqual(readFileSync(join(stage, 'demo-tool-1.0.0', 'artifact')), bytes);
   assert.deepEqual(JSON.parse(run('run', root, 'studio', publicKey, stage).stdout), []);
