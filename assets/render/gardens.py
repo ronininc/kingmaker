@@ -102,7 +102,7 @@ def _water_on(p, outline, lie, level=0.0, cell=0.07, rings=9):
         return p
     used, f = np.unique(f, return_inverse=True)
     if "still water" not in _looks:
-        _looks["still water"] = _still_water()
+        _looks["still water"] = _still_water(0.8)
     p.add(np.column_stack([q[used], np.full(len(used), level)]), f.reshape(-1, 4), "still water", True)
     rng = np.random.default_rng(len(used))  # rings where drops have just fallen
     at = q[used][rng.integers(0, len(used), int(rings * len(used) * cell * cell))] + rng.uniform(-cell / 2, cell / 2, (int(rings * len(used) * cell * cell), 2))

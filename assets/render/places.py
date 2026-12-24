@@ -691,7 +691,7 @@ def rain(amount=1.0, count=15000, far=34.0, slant=6, color="#dfe8f2", thick=1.0,
     near = np.clip((2.4 - deep) / 1.6, 0, 1)  # the nearest are out of focus: wider and fainter
     half = np.maximum(0.00045 + 0.0016 * near, deep * 0.00021) * thick
     dim = 0.00045 / half * thick * (1 - 0.35 * near)
-    shine = np.minimum(_light_at((a + b) / 2, eye, 0.34), 1.3) + tone * (0.016 + 0.16 * day)
+    shine = np.minimum(_light_at((a + b) / 2, eye, 0.34), 1.3) + tone * (0.016 + 0.16 * day * np.clip((a[:, 2:] - 0.7) / 2.3, 0.10, 1.0))  # near the ground less of the sky is seen through a drop
     side = np.array(cam.matrix_world.to_3x3() @ Vector((1, 0, 0)))
     wide = side * half[:, None]
     v = np.stack([q + e * wide * k for q, k in ((a, 0.5), ((a + b) / 2, 1.0), (b, 0.5)) for e in (-1, 1)], 1)

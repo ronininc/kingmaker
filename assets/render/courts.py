@@ -271,7 +271,7 @@ def _between_ways(p, one, two, z, look, n=90):
     return p.add(np.concatenate(v), np.stack([i, i + 1, i + 1 + n, i + n], 1), look)
 
 
-def _canopy_on(p, edge, inner, z, luck, look="paint #6f767d", under="cloth #2a3541", boards="wood #8a6c4b", turn=None, wide=0.115, closed=()):
+def _canopy_on(p, edge, inner, z, luck, look="paint #474f57", under="cloth #2a3541", boards="wood #8a6c4b", turn=None, wide=0.115, closed=()):
     """A roof that stands far out, with a stepped edge, a black border below and a ceiling of timber boards. edge: the line of its rim;
     inner: the line where the boards begin; closed: more corners that close the outline at the back. turn: which way the boards run."""
     for x0, x1, a, b in ((-0.34, 0.0, 0.0, 0.205), (-0.34, -0.055, 0.205, 0.255), (-0.34, -0.025, 0.255, 0.40), (-0.34, -0.075, 0.40, 0.445), (-0.34, -0.045, 0.445, 0.485)):
@@ -339,7 +339,7 @@ def _court_gym(glass, luck):
     p, out = _Parts(luck.randrange(9999)), []
     p.dry = True
     room = [*glass.beside(-0.10).q, (27.0, 30.0), (3.4, 30.0)]
-    _within_boards(p, room, -62.0, 0.145, 0.0022, 0.066, "timber #a88563 0.6", luck, 0.02, tones=0.08, butts=1.9)
+    _within_boards(p, room, -62.0, 0.145, 0.0022, 0.066, "timber #a8814f 0.6", luck, 0.02, tones=0.24, butts=1.9)
     _flat_round(p, room, 0.03, "black")
     _flat_round(p, room, 3.50, "smooth #d4d2d2")
     band = _Way([(6.6, 27.4), (12.3, 18.4, 0.5), (9.2, 12.9)])
@@ -371,7 +371,7 @@ def _court_gym(glass, luck):
 
     def add(name, x, y, turn=0.0, size=1.0, z=0.066, **said):
         out.append(put(name, (x, y, z), turn, size, seed=said.pop("seed", luck.randrange(3)), **said))
-    add("concrete column", 6.24, 11.07, 20, radius=0.594, high=3.44, color="#86858a")
+    add("concrete column", 6.24, 11.07, 20, radius=0.594, high=3.44, color="#7c7873")
     add("treadmill", 4.71, 13.69, -61, 0.97)
     add("treadmill", 5.50, 12.24, -61, 0.97)
     add("cross trainer", 4.58, 14.85, 226)
@@ -383,8 +383,8 @@ def _court_gym(glass, luck):
     add("weight rack", 9.3, 17.2, -30, color="#3a3f47")
     add("dumbbell rack", 11.2, 18.2, -58)
     add("gym ball", 7.7, 18.2, wide=0.42, color="#4b4e52")
-    add("tub palm", 2.84, 13.75, 10, 1.0, high=2.15, seed=0, pot="#7e8890", leaves=30)
-    add("tub palm", 3.02, 12.85, 130, 0.90, high=1.5, seed=1, pot="#8d8b88", leaves=26)
+    add("tub palm", 2.84, 13.75, 10, 1.0, high=2.6, seed=0, pot="#7e8890", leaves=26, upright=0.75)
+    add("tub palm", 3.02, 12.85, 130, 0.90, high=1.75, seed=1, pot="#8d8b88", leaves=22, upright=0.6)
     add("tub palm", 8.9, 20.2, 40, 1.0, high=2.0, seed=2)
     add("tub palm", 11.4, 17.0, 90, 1.0, high=2.0, seed=0)
     return out
@@ -442,7 +442,7 @@ def _court_books(wall, top, luck):
     p.box((-7.55, 14.55, 1.52), (0.82, 0.12, 2.96), "smooth #e3d3ba", (0, 0, 6), 0.02).box((-7.50, 14.48, 2.42), (0.026, 0.02, 0.62), "dark", (0, 18, 6), 0.004)
     # the left bookcase stands under big folds
     _flutes(p, [(-9.65, 13.98), (-8.31, 13.98)], 3.77, 5.6, 0.215, 0.13, "smooth #d9c2a0")
-    p.lamp((-8.99, 13.68, 5.42), 42, "#ffcf98", 1.3, 0.05, (-8.99, 13.90, 0))
+    p.lamp((-8.93, 13.66, 5.42), 66, "#ffcf98", 1.7, 0.05, (-8.93, 13.90, 0))
     p.box((-8.99, 14.45, 2.8), (1.42, 0.12, 5.6), "smooth #3c342d")
     p.box((-10.54, 14.1, 1.75), (1.65, 0.12, 3.4), "smooth #dcc9ab", edge=0.01).box((-10.54, 14.0, 3.52), (1.7, 0.10, 0.03), "glow #ffdcae 5", edge=0.004)
     p.lamp((-10.54, 13.9, 3.45), 30, "#ffcf98", 1.6, 0.05, (-10.54, 14.02, 0))
@@ -475,8 +475,8 @@ def _court_link(luck):
     at = [front.seen(eye(k)) for k in (799, 872, 946, 1058, 1141)]
     front.run(p, _bar(-0.45, 0.13, 3.12, 3.97, 0.01), "paint #717b86")
     front.run(p, _bar(-0.50, 0.15, 3.97, 4.0, 0.004), "paint #808a95")
-    _glass_front(p, front, at[:3], 0.07, 3.12, luck, None, "glass #e4e8ea 0.88 0.10 1 1", deep=0.16, drops=120, runs=6, sill=0.07, foot=0.03)
-    _glass_front(p, front, at[3:], 0.07, 3.12, luck, None, "glass #e4e8ea 0.88 0.10 1 1", deep=0.16, drops=120, runs=6, sill=0.07, foot=0.03)
+    _glass_front(p, front, at[:3], 0.07, 3.12, luck, None, "glass #dfe6e6 0.80 0.24 1 1", deep=0.16, drops=120, runs=6, sill=0.07, foot=0.03)
+    _glass_front(p, front, at[3:], 0.07, 3.12, luck, None, "glass #d6e2e6 0.74 0.30 1 1", deep=0.16, drops=120, runs=6, sill=0.07, foot=0.03)
     front.run(p, _bar(-0.10, 0.03, 0.0, 3.12), "paint #161a1f", at[4] - 0.02, front.long)
     front.run(p, _bar(-0.10, 0.03, 0.0, 3.12), "paint #161a1f", 0.0, at[0])
     # the double door and the light over it
@@ -496,7 +496,7 @@ def _court_link(luck):
         c, l = s * w / 4, w / 2 - 0.012
         p.frame((c, -0.02, 1.25), (l, 2.40), 0.115, 0.055, dark)
         p.box((c, -0.02, 0.20), (l - 0.2, 0.05, 0.16), dark)
-        p.box((c, -0.02, 1.30), (l - 0.21, 0.014, 2.2), "glass #dce3e6 0.74 0.22", edge=0.001)
+        p.box((c, -0.02, 1.30), (l - 0.21, 0.014, 2.2), "glass #d6e2e6 0.70 0.30", edge=0.001)
         p.rod((s * 0.075, -0.105, 0.62), (s * 0.075, -0.105, 1.72), 0.014, "steel", 10)
         for z in (0.74, 1.60):
             p.rod((s * 0.075, -0.105, z), (s * 0.075, -0.03, z), 0.009, "steel", 6)
@@ -509,8 +509,7 @@ def _court_link(luck):
     _flat_round(q, room, 3.10, "smooth #d2c8bb")
     q.box((0.4, 22.4, 1.55), (8.0, 0.15, 3.1), "smooth #d6bfa3", (0, 0, -12))
     q.box((-1.2, 20.6, 1.5), (0.5, 0.5, 2.9), "smooth #e2cfb4").box((0.75, 20.2, 1.35), (0.06, 1.8, 2.7), "timber #8a6844 0.3", (0, 0, -34), 0.006)
-    _curtain_on(q, _Way([(1.35, 17.95), (2.5, 17.2)]), 0.08, 3.05, luck, look="sheer #aeb0bd 0.6", fold=0.15, deep=0.05)
-    _curtain_on(q, _Way([(-2.5, 18.75), (-1.75, 18.75)]), 0.08, 3.05, luck, look="sheer #c9b8a4 0.6", fold=0.15, deep=0.05)
+    _curtain_on(q, _Way([(2.0, 17.52), (2.6, 17.13)]), 0.08, 3.05, luck, look="sheer #aeb0bd 0.6", fold=0.15, deep=0.05)
     q.lamp((0.2, 20.2, 3.0), 190, "#ffcc98", 2.6, 1.6, (0.2, 20.4, 0)).lamp((0.4, 19.4, 0.4), 60, "#ffd9b4", 2.0, 1.2, (0.4, 20.6, 9))
     return [_with_lamps(p, "Link"), _with_lamps(q, "Link room")]
 
@@ -542,7 +541,7 @@ def _window_folds(p, way, a, b, z0, z1, look, out=-0.30, step=0.075, deep=0.035,
 
 
 @_part("balcony tower", "terrace tower", "round tower", "apartment tower", "tower of flats")
-def _balcony_tower(p, wide=27.0, deep=17.0, floors=13, storey=3.5, lit=0.16, swing=1.0, color="#c2b4a8", wall="#64676e", ribs=False):
+def _balcony_tower(p, wide=27.0, deep=17.0, floors=13, storey=3.5, lit=0.27, swing=1.0, color="#b9b0aa", wall="#666c76", ribs=False):
     """A tall house of wide round floors, each reaching out its own way, with glass, pale curtains and a few lit rooms between them.
     swing: how different its floors are. ribs: with upright ribs and narrow balconies instead."""
     luck, w, d = p.chance, wide / 2, deep
@@ -559,23 +558,23 @@ def _balcony_tower(p, wide=27.0, deep=17.0, floors=13, storey=3.5, lit=0.16, swi
             left, one, two, right = (0.85,) * 4 if ribs else [x * swing + luck.uniform(-0.3, 0.3) * swing for x in reach[(k + 1) % 6]]
             move = 0 if ribs else luck.uniform(-2.2, 2.2) * swing
             slab = _Way([(0, d + 0.7), (-w - left, d + 0.7, 3.4), (-w - left, step - one, 3.4), (mid + move, step - one, 3.0), (mid + 2.8 + move, -two, 3.0), (w + right, -two, 4.9), (w + right, d + 0.7, 4.9), (0, d + 0.7)], 0.3)
-            tall = 0.5 if ribs else 0.80
+            tall = 0.5 if ribs else 0.52
             slab.run(p, _bar(-0.40, 0.0, z + 0.13, z + 0.32, 0.02), band)
             slab.run(p, _bar(-0.40, -0.07, z + 0.12 - tall, z + 0.14, 0.02), band)
             slab.run(p, _bar(-0.40, 0.0, z - tall - 0.04, z + 0.13 - tall, 0.02), band)
             _flat_round(p, slab.beside(-0.2).q[:-1], z + 0.10 - tall, under)
             _flat_round(p, slab.beside(-0.2).q[:-1], z + 0.14, "smooth #77777a")
-            if max(one, two) > 1.5 and k < floors or ribs:
+            if max(one, two) > 1.5 and k < floors and luck.random() < 0.45 or ribs:
                 slab.run(p, [(-0.16, z + 0.3), (-0.13, z + 0.3), (-0.13, z + 1.18), (-0.16, z + 1.18)], "glass #dfeaf0 0.80 0.14", ends=False)
                 slab.run(p, _bar(-0.175, -0.115, z + 1.17, z + 1.21, 0.004), "steel")
         if k == floors:
             break
-        z0, z1 = z + (0.32 if k else 0.0), z + storey - (0.42 if ribs else 0.72)
+        z0, z1 = z + (0.32 if k else 0.0), z + storey - (0.42 if ribs else 0.44)
         s = 0.0
         while s < body.long - 0.3:
             e = min(body.long, s + luck.choice([1.25, 1.6, 1.9, 1.9, 2.4]))
             e = body.long if body.long - e < 0.9 else e
-            if luck.random() < 0.24:
+            if luck.random() < 0.27:
                 body.run(p, [(-0.15, z0), (0.0, z0), (0.0, z1), (-0.15, z1)], "smooth " + wall, s, e)
             else:
                 _pane_on(p, body, s + 0.04, e - 0.04, z0 + 0.05, z1 - 0.05, pane)
@@ -587,8 +586,8 @@ def _balcony_tower(p, wide=27.0, deep=17.0, floors=13, storey=3.5, lit=0.16, swi
                     if luck.random() < 0.4 and e - s > 1.5:
                         (x, y), t = body.at((s + e) / 2, -0.38)
                         p.hoop((x, y, z1 - 0.55), 0.34, 0.03, "glow #fff0d8 6", "z", 20, 6)
-                elif what < 0.80:
-                    _window_folds(p, body, s, e, z0, z1, "lit cloth", tint=(-0.30, 0.0, 0.18), tone=np.array(luck.choice([(0.82, 0.92, 1.22), (0.96, 0.96, 1.20), (0.58, 0.74, 1.05)])) * luck.uniform(0.7, 1.15))
+                elif what < 0.95:
+                    _window_folds(p, body, s, e, z0, z1, "lit cloth", tint=(-0.30, 0.0, 0.18), tone=np.array(luck.choice([(1.18, 1.20, 1.46), (1.38, 1.27, 1.44), (0.92, 1.03, 1.32)])) * luck.uniform(0.8, 1.25))
                 else:
                     body.run(p, [(-1.4, z0), (-1.38, z0), (-1.38, z1), (-1.4, z1)], "smooth #39414d", s, e)
             body.box(p, s, (0.0 if not ribs else 0.18, (z0 + z1) / 2), (0.07, 0.16, z1 - z0) if not ribs else (0.42, 0.62, z1 - z0 + 0.4), "paint #2d333b" if not ribs else band, 0.01)
@@ -711,8 +710,8 @@ def rainy_dusk(power=1.0, clouds=0.6, fill=1.0):
     c = g.blend((0.42, 0.78, 1.28, 1), (0.13, 0.62, 1.34, 1), g.step(high, 0.05, 0.36))
     over = high + 0.16
     puffs = g.noise(g.join(x / over, y / over, 0.0), 1.45, 7, 0.60, 0.5)
-    c = g.blend(c, (0.060, 0.25, 0.60, 1), g.step(puffs, 0.52, 0.36) * 1.15 * clouds)
-    c = g.blend(c, (0.62, 1.40, 2.30, 1), g.step(puffs, 0.52, 0.66) * 1.15 * clouds)
+    c = g.blend(c, (0.060, 0.25, 0.60, 1), g.math("MINIMUM", g.step(puffs, 0.53, 0.40) * 1.35 * clouds, 1.0))
+    c = g.blend(c, (0.62, 1.40, 2.30, 1), g.math("MINIMUM", g.step(puffs, 0.52, 0.62) * 1.35 * clouds, 1.0))
     c = g.blend(c, (0.60, 0.86, 1.30, 1), g.step(z, 0.10, 0.0) * 0.8)
     c = g.blend(c, (0.085, 0.13, 0.18, 1), g.step(z, -0.02, -0.12))
     ray = g.node("LightPath")

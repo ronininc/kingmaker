@@ -250,8 +250,8 @@ def _fronds(p, at, luck, count=13, long=1.1, rise=62, look="leaf #35562c 0.30", 
 
 
 @_part("tub palm", "indoor palm", "palm in a pot", "palm in a tub", "kentia")
-def _tub_palm(p, high=2.0, pot="#8a8e90", leaves=15):
-    """A feather palm in a round stone tub."""
+def _tub_palm(p, high=2.0, pot="#8a8e90", leaves=15, upright=0.0):
+    """A feather palm in a round stone tub. upright: 0 for leaves that spread wide, 1 for slim ones that stand up."""
     p.dry = True
     luck, r = p.chance, 0.21
     p.round([(r * 0.62, 0), (r * 0.80, 0.03), (r * 1.02, 0.20), (r * 1.04, 0.32), (r * 0.93, 0.46), (r * 0.86, 0.47), (r * 0.88, 0.42), (0, 0.42)], (0, 0, 0), "concrete " + pot, None, 40)
@@ -261,7 +261,7 @@ def _tub_palm(p, high=2.0, pot="#8a8e90", leaves=15):
         q = (0.05 * math.cos(a), 0.05 * math.sin(a), 0.42)
         top = (q[0] * 1.8, q[1] * 1.8, 0.42 + (high - 0.42) * luck.uniform(0.18, 0.32))
         p.tube([q, top], [0.016, 0.010], "wood #6a6a3c", 7)
-        _fronds(p, top, luck, max(3, leaves // 4 + (k < leaves % 4)), (high - 0.42) * luck.uniform(0.75, 0.95), 74, stem=0.30)
+        _fronds(p, top, luck, max(3, leaves // 4 + (k < leaves % 4)), (high - 0.42) * luck.uniform(0.75, 0.95), 74 + 14 * upright, droop=0.55 - 0.25 * upright, stem=0.30)
 
 
 @_part("concrete column", "round column", "big column", "concrete pillar")
@@ -271,7 +271,7 @@ def _concrete_column(p, radius=0.55, high=3.5, color="#8f9294"):
     n, m, seed = 72, 46, p.chance.randrange(99)
     a, z = (k.ravel() for k in np.meshgrid(np.linspace(0, math.tau, n + 1), np.linspace(0, high, m + 1)))
     q = np.stack([np.cos(a) * radius, np.sin(a) * radius, z], 1)
-    mark = 0.10 * _wild(q * (2.2, 2.2, 0.7), 1.0, 4, seed) + 0.09 * _wild(q * (9, 9, 0.6), 1.0, 2, seed + 1)
+    mark = 0.10 * _wild(q * (2.2, 2.2, 0.7), 1.0, 4, seed) + 0.13 * _wild(q * (1.3, 1.3, 1.6), 1.0, 3, seed + 2) - 0.16 * np.clip(_wild(q * 3.1, 1.0, 3, seed + 3) - 0.45, 0, 1) + 0.09 * _wild(q * (9, 9, 0.6), 1.0, 2, seed + 1)
     mark = mark - 0.13 * np.clip((0.35 - z) / 0.35, 0, 1) - 0.20 * np.exp(-((z - high * 0.62) / 0.012) ** 2)
     i = (np.arange(m)[:, None] * (n + 1) + np.arange(n)).ravel()
     p.add(q, np.stack([i, i + 1, i + n + 2, i + n + 1], 1), "concrete " + color, True, tint=mark)
