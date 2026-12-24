@@ -27,19 +27,21 @@ def _rings(g, at, size=6.0):
     return out * _raining(g)
 
 
-def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0):
+def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0, bent=False, coarse=1.0):
     """Asphalt with its grains, cracks and worn paint. Where the mark 'pool' (in centimetres) is over 0 water stands on it, just
-    under 0 it is damp, and the rest is only as wet as the weather. crust: how much is left of a lighter layer on top."""
+    under 0 it is damp, and the rest is only as wet as the weather. crust: how much is left of a lighter layer on top. lines: each
+    (colour, x, width, long, gap, from, to); for a broken line 'from' says where a gap's middle is. bent: the road was bowed. coarse: how much its
+    stones stand out, 1 as on an old back street, 0.4 on a smooth wide road."""
     m = material(color, roughness=0.9)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
-    here = g.out(g.node("TexCoord"), "Object")
+    here = g.stored("place") if bent else g.out(g.node("TexCoord"), "Object")
     at = g.vector("ADD", here, (seed * 13.7, seed * 5.1, 0.0))
     x, y, _ = g.xyz(here)
     big, mid, fine, tiny = g.noise(at, 0.35, 4, 0.55), g.noise(at, 5.0, 5, 0.6), g.noise(at, 21.0, 3, 0.6), g.noise(at, 70.0, 3, 0.6)
     stones, tone = g.cells(at, 88.0, out=("Distance", "Color"), flat=True)
     grain, kind, _ = g.step(stones, 0.62, 0.12), *g.xyz(tone)[:2]
-    c = g.shade(rgb(color)[:3], g.line(big, 0.3, 0.7, 0.72, 1.28) * g.line(kind, 0, 1, 0.45, 1.75) * g.line(mid, 0.3, 0.7, 0.78, 1.18) * g.line(fine, 0.3, 0.7, 0.86, 1.12))
+    c = g.shade(rgb(color)[:3], g.line(big, 0.3, 0.7, 0.72, 1.28) * g.line(kind, 0, 1, 1 - 0.55 * coarse, 1 + 0.75 * coarse) * g.line(mid, 0.3, 0.7, 0.78, 1.18) * g.line(fine, 0.3, 0.7, 0.86, 1.12))
     c = g.vector("MULTIPLY", c, g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
     bent = g.warp(at, 0.35, 2.5)
     split = g.step(g.cells(bent, 0.55, feature="DISTANCE_TO_EDGE", flat=True), 0.016, 0.003) * g.step(big, 0.40, 0.54)
@@ -65,9 +67,9 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         if what == "zebra":
             across = across * g.step(g.math("ABSOLUTE", g.math("FRACT", (x - x0) / (long + gap)) - 0.5), long / (long + gap) / 2 + 0.01, long / (long + gap) / 2 - 0.01) * g.step(g.math("ABSOLUTE", y - (y0 + y1) / 2), abs(y1 - y0) / 2, abs(y1 - y0) / 2 - 0.02)
         elif gap:
-            across = across * g.step(g.math("ABSOLUTE", g.math("FRACT", y / (long + gap)) - 0.5), long / (long + gap) / 2, long / (long + gap) / 2 - 0.01)
-        worn = across * g.step(mid * 0.45 + fine * 0.25 + tiny * 0.15 + grain * 0.15 - track * 0.10, 0.37, 0.50) * (1 - crack * 0.8)
-        paint = {"yellow": "#b08a2a", "red": "#93372c"}.get(what, "#b3afa0")
+            across = across * g.step(g.math("ABSOLUTE", g.math("FRACT", (y - y0) / (long + gap)) - 0.5), long / (long + gap) / 2, long / (long + gap) / 2 - 0.01)
+        worn = across * g.step(mid * 0.45 + fine * 0.25 + tiny * 0.15 + grain * 0.15 - track * 0.10, 0.37 - 0.16 * (1 - coarse), 0.50 - 0.10 * (1 - coarse)) * (1 - crack * 0.8)
+        paint = what if what.startswith("#") else {"yellow": "#b08a2a", "red": "#93372c"}.get(what, "#b3afa0")
         c, rough, high = g.blend(c, g.shade(rgb(paint)[:3], g.line(fine, 0.3, 0.7, 0.72, 1.08)), worn * 0.88), g.between(rough, 0.62, worn), high + worn * 0.20
     if wet > 0:
         # water stands between the stones up to some level: in a puddle it covers them all, on damp ground they look out of it and
@@ -90,7 +92,7 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
         g.put(s["Coat Roughness"], g.between(0.07, 0.17, dry) + (1 - damp) * 0.12)
         s["Specular IOR Level"].default_value = 0.42
     else:
-        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85, "Distance": 0.0085}), "Normal"))
+        g.put(s["Normal"], g.out(g.node("Bump", {"Height": high, "Strength": 0.85 * coarse ** 0.7, "Distance": 0.0085}), "Normal"))
     g.put(s["Base Color"], c)
     g.put(s["Roughness"], rough)
     m["plain"] = True
@@ -300,7 +302,9 @@ def _paved(p, x0, x1, y0, y1, top, luck, laid="slabs", wall=None, seed=1, water=
     looks = ["concrete " + color] if color else looks
     n, m = max(1, round((x1 - x0) / wide)), max(1, round((y1 - y0) / long))
     a, b = (x1 - x0) / n, (y1 - y0) / m
-    p.box(((x0 + x1) / 2, (y0 + y1) / 2, top - 0.055), (x1 - x0, y1 - y0, 0.06), "concrete #2e2b27", None, 0.001)
+    k = max(1, round((y1 - y0) / 2.5))  # short pieces, so that a pavement can follow a bend
+    for j in range(k):
+        p.box(((x0 + x1) / 2, y0 + (y1 - y0) * (j + 0.5) / k, top - 0.055), (x1 - x0, (y1 - y0) / k + 0.002, 0.06), "concrete #2e2b27", None, 0.001)
     anew = [(luck.uniform(x0, x1), luck.uniform(y0, y1), luck.uniform(0.4, 0.9), luck.uniform(0.6, 2.2), luck.choice([0.22, 0.30, -0.20])) for _ in range(int((y1 - y0) / 9))]
     def dirt(x, y):  # tracks of feet, old spills, and black along the wall
         q = np.stack([x, y], 1)
