@@ -17,13 +17,14 @@ _KINDS = {  # roughness, metal, bare edges, dirt, runs, unevenness, and how it i
     "gloss": (0.16, 0.0, 0.10, 0.30, 0.10, 0.10), "slabs": (0.80, 0.0, 0.0, 0.60, 0.60, 1.4, (0.9, 0.9, 0.0, 0.012)),
 }
 _USUAL = {"steel": "#a9adb2", "zinc": "#8d9195", "dark": "#1b1c1f", "rubber": "#141416", "concrete": "#7d7a74", "plaster": "#a8a196", "copper": "#b46a42", "wood": "#7a5533", "paper": "#d9d3c4", "rust": "#6d3a1e", "cloth": "#4a5260", "paint": "#b9b6aa", "plastic": "#d5d2c8", "tiled": "#8f9c98", "bricks": "#7c4433", "panels": "#6d757a", "slabs": "#7a7771", "gloss": "#8c1622", "clay": "#7c4433", "stone": "#9a8f7e", "iron": "#1c1b1c", "chrome": "#d4d6d8", "sign": "#e4dcc6"}
-_WET = [0.0, 0.0]  # how wet things are, and whether rain falls
+_WET = [0.0, 0.0, 0.25]  # how wet things are, whether rain falls, and how damp the air around lamps is
 
 
-def _worn(color, rough=0.5, metal=0.0, wear=0.4, dirt=0.5, runs=0.5, rugged=0.6, laid=None):
+def _worn(kind_of, color, rough=0.5, metal=0.0, wear=0.4, dirt=0.5, runs=0.5, rugged=0.6, laid=None):
     """A surface that has been outside for years: uneven in colour, dirty in the corners, bare on the edges, streaked by rain.
     It goes by the place in the world, so no two copies of a thing look the same. Light that only bounces off it meets a plain
-    twin of it, which is what makes a street full of these things quick to render."""
+    twin of it, which is what makes a street full of these things quick to render. Marks on its points say more: 'soot' how black
+    it is there, 'rusty' how far rust has come, and 'foot' that the thing stands on the ground, where mud splashes up."""
     m = material(color, roughness=rough, metallic=metal)
     g = _Nodes(m.node_tree)
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -73,7 +74,16 @@ def _worn(color, rough=0.5, metal=0.0, wear=0.4, dirt=0.5, runs=0.5, rugged=0.6,
         shut = 1 - g.out(g.node("AmbientOcclusion", {"Distance": 0.22}, samples=4), "AO")
         some = g.math("MINIMUM", shut * (mid * 2.2 + 0.2) * dirt * 1.5, 0.92)
         c, r, me = g.blend(c, rgb(_DIRT), some), g.between(r, 0.93, some), g.math("MULTIPLY", me, 1 - some)
-    black = g.math("MINIMUM", g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name="soot"), "Fac") * g.line(mid * 0.7 + tiny * 0.3, 0.35, 0.65, 0.55, 1.35), 0.96)
+    marked = lambda name: g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name=name), "Fac")
+    rusty, foot = marked("rusty"), marked("foot")
+    if kind_of not in ("concrete", "stone", "clay", "cloth", "paper"):
+        eaten = g.step(mid * 0.55 + big * 0.30 + tiny * 0.15 + rusty * 0.24, 0.655, 0.700) * g.step(rusty, 0.0, 0.05)
+        c = g.blend(c, g.blend(rgb("#7a431f"), rgb("#33190d"), g.step(tiny * 0.6 + mid * 0.4, 0.42, 0.60)), eaten * 0.93)
+        c = g.blend(c, rgb("#5a3118"), g.step(g.noise(g.join(x * 15, y * 15, z * 0.8), 1.0, 3, 0.6), 0.52, 0.72) * g.step(g.math("ABSOLUTE", up), 0.7, 0.3) * rusty * 0.55)
+        r, me, high = g.between(r, 0.92, eaten), g.math("MULTIPLY", me, 1 - eaten), high + eaten * (tiny - 0.3) * 0.8
+    lift = g.xyz(g.out(g.node("TexCoord"), "Object"))[2] + (mid - 0.5) * 0.30
+    mud = foot * (g.step(lift, 0.30, 0.0) * 0.72 + g.step(tiny * 0.6 + mid * 0.4, 0.55, 0.64) * g.step(lift, 0.85, 0.10) * 0.55)
+    black = g.math("MINIMUM", marked("soot") * g.line(mid * 0.7 + tiny * 0.3, 0.35, 0.65, 0.55, 1.35) + mud, 0.96)
     c, r, me = g.blend(c, rgb(_SOOT), black), g.between(r, 0.95, black), g.math("MULTIPLY", me, 1 - black)
     damp, soaks = w * g.step(up, -0.3, 0.7, 0.30, 1.0), rough > 0.78  # what soaks water up gets dark from it, and shines less
     c = g.shade(c, 1 - w * (0.10 if metal > 0.5 else 0.46 if soaks else 0.34))
@@ -91,16 +101,43 @@ def _worn(color, rough=0.5, metal=0.0, wear=0.4, dirt=0.5, runs=0.5, rugged=0.6,
     return m
 
 
-def _glowing(color, power):
+def _glowing(color, power, jar=False):
     """Something that gives off light, such as a neon tube. The camera and mirrors see it; what it lights comes from the lamp
-    that goes with it, because a thousand thin tubes would make a noisy picture."""
+    that goes with it, because a thousand thin tubes would make a noisy picture. jar: it is the glass around a bulb, brightest
+    where one looks straight through to the bulb."""
     m = material("#050505", roughness=0.35)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
     way = g.node("LightPath")
     seen = g.math("MAXIMUM", g.out(way, "Is Camera Ray"), g.math("MAXIMUM", g.out(way, "Is Glossy Ray"), g.out(way, "Is Transmission Ray")))
     s["Emission Color"].default_value = rgb(color)
+    if jar:
+        place = g.node("NewGeometry")
+        straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
+        g.put(s["Emission Color"], g.blend(rgb(color), rgb("#fff3df"), straight ** 7 * 0.75))
+        seen = seen * (straight ** 5 * 0.88 + 0.12)
     g.put(s["Emission Strength"], seen * power + 0.02)
+    m.cycles.emission_sampling = "NONE"
+    m["plain"] = True
+    return m
+
+
+def _halo(color="#ffd9a0", power=0.4):
+    """The soft light around a lamp in damp air: a ball that stops nothing and only adds light, most of it in its middle."""
+    m = material(color, roughness=1.0)
+    t = m.node_tree
+    g = _Nodes(t)
+    place, way = g.node("NewGeometry"), g.node("LightPath")
+    straight = g.math("ABSOLUTE", g.vector("DOT_PRODUCT", g.out(place, "Incoming"), g.out(place, "Normal")))
+    seen = g.math("MAXIMUM", g.out(way, "Is Camera Ray"), g.out(way, "Is Glossy Ray")) * (1 - g.out(place, "Backfacing"))
+    air = g.node("Value")
+    air.name = "Air"
+    air.outputs[0].default_value = _WET[2]
+    light_ = g.node("Emission", {"Color": rgb(color), "Strength": seen * power * g.out(air, "Value") * (straight ** 26 * 0.55 + straight ** 9 * 0.30 + straight ** 3 * 0.15)})
+    both = t.nodes.new("ShaderNodeAddShader")
+    t.links.new(g.node("BsdfTransparent").outputs[0], both.inputs[0])
+    t.links.new(light_.outputs[0], both.inputs[1])
+    t.links.new(both.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
     m.cycles.emission_sampling = "NONE"
     m["plain"] = True
     return m
@@ -167,21 +204,16 @@ def _panel(a="#22e6ff", b="#ff2e6e", power=2.0):
     return m
 
 
-def _drops(color="#dfe8f2"):
-    """Falling water: nearly clear, and bright where there is light behind it."""
-    m = material(color, roughness=0.2)
+def _drops():
+    """Falling water: clear, and only as bright as the lamps and signs around it make it (the mark 'shine' on its points)."""
+    m = material("#dfe8f2", roughness=0.2)
     t = m.node_tree
     g = _Nodes(t)
-    s = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED")
-    end = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
-    lit = g.node("BsdfTranslucent", {"Color": rgb(color)})
-    both, clear = t.nodes.new("ShaderNodeAddShader"), t.nodes.new("ShaderNodeMixShader")
-    t.links.new(lit.outputs[0], both.inputs[0])
-    t.links.new(s.outputs[0], both.inputs[1])
-    clear.inputs[0].default_value = 0.30
-    t.links.new(g.node("BsdfTransparent").outputs[0], clear.inputs[1])
-    t.links.new(both.outputs[0], clear.inputs[2])
-    t.links.new(clear.outputs[0], end.inputs["Surface"])
+    both = t.nodes.new("ShaderNodeAddShader")
+    t.links.new(g.node("BsdfTransparent", {"Color": (0.90, 0.91, 0.93, 1.0)}).outputs[0], both.inputs[0])
+    t.links.new(g.node("Emission", {"Color": g.stored("shine"), "Strength": 1.0}).outputs[0], both.inputs[1])
+    t.links.new(both.outputs[0], next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    m.cycles.emission_sampling = "NONE"
     m["plain"] = True
     return m
 
@@ -194,6 +226,10 @@ def _look(name):
         numbers = [float(w) for w in said if not w.startswith("#")]
         if kind == "glow":
             m = _glowing(color or "#ffffff", numbers[0] if numbers else 5.0)
+        elif kind == "jar":
+            m = _glowing(color or "#ffc98a", numbers[0] if numbers else 9.0, True)
+        elif kind == "halo":
+            m = _halo(color or "#ffd9a0", *numbers[:1])
         elif kind == "screen":
             tones = [w for w in said if w.startswith("#")]
             m = _panel(*tones[:2], *numbers[:1])
@@ -202,7 +238,7 @@ def _look(name):
         elif kind == "room":
             m = _room(color or "#ffcf94", *numbers[:2])
         elif kind == "rain":
-            m = _drops(color or "#dfe8f2")
+            m = _drops()
         elif kind == "black":
             m = material("#050506", roughness=0.8)
             m["plain"] = True
@@ -211,7 +247,7 @@ def _look(name):
             m["plain"] = True
         elif kind in _KINDS:
             if kind not in _first:
-                _first[kind] = _worn(_USUAL[kind], *_KINDS[kind])
+                _first[kind] = _worn(kind, _USUAL[kind], *_KINDS[kind])
             m = _first[kind].copy()
             m.node_tree.nodes["Tone"].inputs[0].default_value = rgb(color or _USUAL[kind])[:3]
         else:
@@ -281,7 +317,7 @@ class _Parts:
         for name, much in (("tint", tint), ("soot", soot), *marks.items()):
             if much is not None:
                 much = np.asarray(much, float)
-                self.marks.append((name, self.n, np.broadcast_to(much.reshape(-1, 1) if much.ndim == 1 else much, (len(v), 3 if name == "tint" else 1))))
+                self.marks.append((name, self.n, np.broadcast_to(much.reshape(-1, 1) if much.ndim == 1 else much, (len(v), 3 if name in ("tint", "shine") else 1))))
         for r, at, s in reversed(self.places):
             v = (v * s) @ r.T + at
         if look not in self.names:
@@ -355,7 +391,7 @@ class _Parts:
     def round(self, line, at, look, turn=None, sides=20, soft=True, open=False):
         """A round part turned from its outline: [(how wide from the middle, how high), ...]. An outline that starts at its foot
         and ends at its top is closed there; one that goes back down inside, or an open one, stays a ring."""
-        ring = np.arange(sides) * 2 * np.pi / sides
+        line, ring = [(float(r), float(z)) for r, z in line], np.arange(sides) * 2 * np.pi / sides
         v = np.concatenate([np.stack([r * np.cos(ring), r * np.sin(ring), np.full(sides, float(z))], 1) for r, z in line])
         a, b = np.arange(sides), np.roll(np.arange(sides), -1)
         quads = np.concatenate([np.stack([a + i * sides, b + i * sides, b + (i + 1) * sides, a + (i + 1) * sides], 1) for i in range(len(line) - 1)])
@@ -452,8 +488,8 @@ class _Parts:
         return self.add(v + np.array(at, float), faces, look, bool(neon), tint=tint)
 
     def done(self, name):
-        """The mesh of it all. Panes of glass and still water become a mesh of their own: _stand() puts both there."""
-        clear = [k for k, look in enumerate(self.names) if look.split()[0] in ("glass", "still")]
+        """The mesh of it all. Panes of glass, still water and halos become a mesh of their own: _stand() puts both there."""
+        clear = [k for k, look in enumerate(self.names) if look.split()[0] in ("glass", "still", "halo")]
         panes = [f for f in self.faces if f[1] in clear]
         if not panes or len(panes) == len(self.faces):
             return self._mesh(name, self.faces)
@@ -481,7 +517,7 @@ class _Parts:
         me.polygons.foreach_set("use_smooth", np.concatenate([np.full(len(f), k, bool) for f, _, k in some]))
         me.update(calc_edges=True)
         for name in sorted({what for what, _, _ in self.marks}):
-            size = 3 if name == "tint" else 1
+            size = 3 if name in ("tint", "shine") else 1
             every = np.zeros((self.n, size), np.float32)
             for what, first, much in self.marks:
                 if what == name:
@@ -580,6 +616,9 @@ def put(name, location=(0, 0, 0), turn=0, size=1.0, seed=None, **said):
     if key not in _made:
         p = _Parts(kind * 97 + sum(map(ord, name)))
         _KIT[name](p, **said)
+        q = np.concatenate([[v.min(0), v.max(0)] for v in p.verts if len(v)])
+        if q[:, 2].min() > -0.045 and q[:, 1].min() < -0.02 and q[:, 1].max() > 0.02:  # it stands on the ground
+            p.marks.append(("foot", 0, np.ones((p.n, 1))))
         _made[key] = (p.done(name.title()), [_lamp(*one) for one in p.lamps])
     me, lamps = _made[key]
     obj = _stand(me, location, turn, size, name.title())

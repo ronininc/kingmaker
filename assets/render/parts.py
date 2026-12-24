@@ -170,13 +170,125 @@ def _cctv(p):
     p.tube(_hang((0.02, -0.12, 0.02), (0.04, -0.01, -0.12), 0.05), 0.005, "rubber", 6)
 
 
+def _old_round(p, line, at, look, seed=1, n=28, step=0.09, dents=0.0, rust=0.0, soot=None, runs=0.35, foot=None):
+    """A round body that stood outside for years. line: how wide and how high, from its foot up. dents: how deep things bumped
+    into it, in metres. rust: 0 to 1. runs: how much rain drew down from its edges. soot: heights from which more dirt runs."""
+    rows = [line[0]]
+    for (r0, z0), (r1, z1) in zip(line, line[1:]):
+        far = math.hypot(r1 - r0, z1 - z0)
+        cuts = [0.004 / far, *np.linspace(0, 1, max(2, int(far / step) + 1))[1:-1], 1 - 0.004 / far] if far > 0.02 else []
+        rows += [(r0 + (r1 - r0) * t, z0 + (z1 - z0) * t) for t in cuts] + [(r1, z1)]
+    q = np.array(rows, float)
+    a = np.arange(n) * math.tau / n
+    r, z, turn = np.repeat(q[:, 0], n), np.repeat(q[:, 1], n), np.tile(a, len(q))
+    v = np.stack([r * np.cos(turn), r * np.sin(turn), z], 1)
+    if dents:
+        r = r - dents * np.clip(_wild(v + seed * 3.1, 5.0, 2, seed) - 0.30, 0, 0.7) / 0.7 * (r > 0.02)
+        v = np.stack([r * np.cos(turn), r * np.sin(turn), z], 1)
+    way = np.stack([np.cos(turn) * 1.7, np.sin(turn) * 1.7, z * 0.22], 1)
+    black = np.clip(_wild(way * 3.0, 1.0, 3, seed + 3) + 0.05, 0, 1) * runs
+    for top in soot or []:
+        black = black + np.clip(_wild(way * 5.0, 1.0, 2, seed + 5) + 0.35, 0, 1) * 0.75 * np.exp(-np.maximum(top - z, 0) / 0.45) * (z <= top)
+    low = q[:, 1].min() if foot is None else foot
+    red = rust * np.clip(0.95 * np.exp(-(z - low) / 0.14) + 1.5 * np.clip(_wild(v + 7.7, 2.6, 3, seed + 8) - 0.18, 0, 1), 0, 1)
+    k, j = np.meshgrid(np.arange(len(q) - 1), np.arange(n), indexing="ij")
+    k, j = k.ravel(), j.ravel()
+    faces = np.stack([k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n, (k + 1) * n + j], 1)
+    return p.add(v + np.array(at, float), faces, look, True, soot=np.clip(black, 0, 0.9), rusty=np.clip(red, 0, 1), tint=0.10 * _wild(v, 1.3, 2, seed + 11))
+
+
+def _glued(p, r, z, turn, w, h, luck, old=0.7, at=(0, 0, 0), words=None):
+    """A small flyer or sticker that somebody put on a post: a piece of paper bent around it. turn: 0 looks to the front."""
+    base = luck.choice(["#cfc6ac", "#c4b893", "#b9b2a0", "#a8453a", "#3f6a86", "#c9a83a", "#5b7a55"])
+    lines = [(0.42, 0.10, 0.13), *[(0.24 - 0.09 * i, 0.02, luck.uniform(0.20, 0.40)) for i in range(6)]] if h > 0.12 else [(0.12, 0.13, 0.34), (-0.2, 0.05, 0.28)]
+    ink = "#1d1b1c" if sum(rgb(base)[:3]) > 0.6 else "#d8d0ba"
+    x0, y0, z0 = at
+    on = lambda u, v, up: (x0 + (r + up) * np.sin(turn + u * w / r), y0 - (r + up) * np.cos(turn + u * w / r), z0 + z + v * h)
+    torn = luck.random() < old
+    a, b = np.meshgrid(np.linspace(-0.5, 0.5, 9), np.linspace(-0.5, 0.5, 9))
+    cut = np.clip(_wild(np.stack([a.ravel() * 3 + luck.random() * 9, b.ravel() * 3], 1), 1.0, 2, 3) - 0.1, 0, 1) * (0.5 if torn else 0.0)
+    v = b.ravel() * (1 - cut * (b.ravel() > 0.2))
+    up = 0.0015 + 0.020 * luck.random() * np.clip(np.abs(a.ravel()) * 2 - 0.75, 0, 1) * np.clip(-v * 2 - 0.4, 0, 1)
+    k = (np.arange(8)[:, None] * 9 + np.arange(8)).ravel()
+    p.add(np.stack(on(a.ravel(), v, up), 1), np.stack([k, k + 1, k + 10, k + 9], 1), _PAPER, True, tint=_dye(base, luck.uniform(0.1, 0.4)), soot=np.clip(0.15 + 0.4 * _wild(np.stack([a.ravel() * 4 + r * 90, v * 4], 1), 1.0, 2, 5), 0, 0.6))
+    for m, t, l in lines:
+        q = np.array([(-l, m - t / 2), (0, m - t / 2), (l, m - t / 2), (-l, m + t / 2), (0, m + t / 2), (l, m + t / 2)])
+        p.add(np.stack(on(q[:, 0], q[:, 1], 0.0024), 1), [[0, 1, 4, 3], [1, 2, 5, 4]], _PAPER, True, tint=_dye(ink, 0.25))
+    return p
+
+
+def _wire_cage(p, at, r, high, look="iron #26282a", wires=6):
+    """Wires around a lamp glass that hangs down from `at`."""
+    x, y, z = at
+    for i in range(wires):
+        c, s = math.cos(i * math.tau / wires), math.sin(i * math.tau / wires)
+        p.tube([(x + r * c * k, y + r * s * k, z + h * high) for k, h in ((0.80, 0.02), (1.0, -0.10), (1.0, -0.72), (0.80, -0.92), (0.40, -1.03), (0.0, -1.06))], 0.0030, look, 5)
+    for h in (0.10, 0.42, 0.72):
+        p.hoop((x, y, z - h * high), r, 0.0034, look, "z", 20, 5)
+    return p
+
+
+def _bulb_glass(p, at, r, high, color, power=9.0, ribs=9):
+    """A thick ribbed glass with a lit bulb in it, hanging down from `at`."""
+    t = np.linspace(0, 1, ribs * 4 + 1)
+    wide = r * np.where(t < 0.68, 1.0, np.sqrt(np.clip(1 - ((t - 0.68) / 0.32) ** 2, 0, 1))) + 0.0016 * np.cos(t * ribs * math.tau) * (t < 0.72)
+    return p.round([(max(float(a), 0.0), -float(b) * high) for a, b in zip(wide, t)][::-1], at, "jar %s %g" % (color, power), None, 24)
+
+
+def _midges(p, at, r, count, luck):
+    """The insects that circle a lamp at night."""
+    for _ in range(count):
+        a, b, far, l = luck.uniform(0, 6.283), luck.uniform(-1.2, 1.2), r * luck.uniform(0.35, 1.0), luck.uniform(0.004, 0.008)
+        q = np.array(at) + far * np.array([math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)])
+        w = np.array([luck.gauss(0, 1), luck.gauss(0, 1), luck.gauss(0, 0.6)])
+        w = w / np.linalg.norm(w) * l
+        u = np.cross(w, (0.3, 0.2, 1.0))
+        u = u / np.linalg.norm(u) * l * 0.55
+        p.add([q - w * 0.5, q + w * 0.4 + u, q + w * 0.4 - u, q + (0, 0, l * 0.3)], [[0, 1, 3], [0, 3, 2]], "paper #cbbfa4")
+    return p
+
+
 @_part("wall lamp", "bulkhead lamp", "outdoor light", "caged lamp")
-def _bulkhead(p, color="#ffd9a0", power=30):
-    p.round([(0.10, 0), (0.105, 0.03), (0.09, 0.045), (0.085, 0.045)], (0, 0, 0), "dark", _F, 24).round([(0.082, 0.04), (0.078, 0.09), (0.055, 0.125), (0, 0.14)], (0, 0, 0), "glow %s 9" % color, _F, 24)
-    for a in range(4):
-        q = a * math.pi / 4
-        p.tube([(0.095 * s * math.cos(q) * k, -y, 0.095 * s * math.sin(q) * k) for s, k, y in ((-1, 1, 0.04), (-1, 0.97, 0.09), (-1, 0.72, 0.135), (-1, 0.0, 0.155), (1, 0.72, 0.135), (1, 0.97, 0.09), (1, 1, 0.04))], 0.004, "dark", 6)
-    p.hoop((0, -0.09, 0), 0.093, 0.004, "dark").bent([(0, -0.02, 0.10), (0, -0.02, 0.9)], 0.010, "zinc", 8).lamp((0, -0.22, 0), power, color, 0.08)
+def _bulkhead(p, color="#ffc27a", power=30, kind=None):
+    """A lamp on a wall with its pipe for the wire. kind: cage (a glass in wires), lid (a round one under a hood) or shade."""
+    luck, kind = p.chance, kind or p.chance.choice(["cage", "lid", "shade"])
+    iron = luck.choice(["iron #2a2c2c", "paint #4a5250", "paint #5b554a"])
+    if kind == "shade":
+        shade = luck.choice(["paint #2f4a44", "paint #7a2f2a", "paint #b9b4a4", "paint #2d3f55"])
+        at = (0, -0.42, 0.10)
+        p.round([(0.055, 0), (0.058, 0.010), (0.030, 0.022), (0, 0.022)], (0, 0, 0), iron, _F, 20).bolts([(0.042 * math.cos(a), -0.012, 0.042 * math.sin(a)) for a in (0.5, 2.6, 4.7)], 0.006)
+        p.bent([(0, -0.015, 0), (0, -0.10, 0.02), (0, -0.20, 0.24), (0, -0.42, 0.28), at], 0.011, iron, 9, 0.09)
+        p.round([(0.022, 0.030), (0.030, 0.026), (0.034, -0.012), (0.075, -0.030), (0.150, -0.085), (0.172, -0.120), (0.177, -0.123), (0.171, -0.127), (0.148, -0.092), (0.070, -0.038), (0.022, -0.020)], at, shade, None, 30, open=True)
+        p.round([(0.166, -0.121), (0.145, -0.091), (0.068, -0.0385), (0.022, -0.022)], at, "paint #d9d4c4", None, 30, open=True)
+        glass = (0, -0.42, 0.075)
+        _bulb_glass(p, glass, 0.031, 0.085, color, 26, 1)
+    elif kind == "cage":
+        at = (0, -0.15, 0.03)
+        p.round([(0.062, 0), (0.066, 0.012), (0.050, 0.020), (0.026, 0.028), (0, 0.028)], (0, 0, 0.05), iron, _F, 22).bolts([(0.047 * math.cos(a), -0.014, 0.05 + 0.047 * math.sin(a)) for a in (0.5, 2.6, 4.7)], 0.006)
+        p.bent([(0, -0.02, 0.05), (0, -0.15, 0.09), at], 0.013, iron, 10, 0.05).round([(0.050, -0.072), (0.057, -0.066), (0.057, -0.020), (0.046, -0.006), (0.022, 0.006), (0.018, 0.02), (0, 0.02)], at, iron, None, 24)
+        glass = (0, -0.15, -0.038)
+        _bulb_glass(p, glass, 0.047, 0.15, color, 13)
+        _wire_cage(p, (0, -0.15, -0.03), 0.060, 0.155)
+    else:
+        glass = (0, -0.09, 0)
+        p.round([(0.118, 0), (0.124, 0.010), (0.124, 0.034), (0.110, 0.050), (0.094, 0.052), (0.094, 0.030)], (0, 0, 0), iron, _F, 32, open=True)
+        t = np.linspace(0, 1, 25)
+        p.round([(0.094 * math.sqrt(1 - s * s) + 0.0012 * (-1) ** i * (s < 0.95), 0.045 + 0.062 * s) for i, s in enumerate(t)], (0, 0, 0), "jar %s 11" % color, _F, 32)
+        for a in (0.0, math.pi / 2):
+            p.tube([(0.112 * k * math.cos(a), -y, 0.112 * k * math.sin(a)) for k, y in ((-1, 0.05), (-0.92, 0.085), (-0.6, 0.112), (0, 0.124), (0.6, 0.112), (0.92, 0.085), (1, 0.05))], 0.0052, iron, 6)
+        p.sheet(lambda u, v: (-(0.128 + 0.006 * v) * np.cos(np.pi * u), -0.02 - v * 0.13 * (0.35 + 0.65 * np.sin(np.pi * u)), (0.128 + 0.006 * v) * np.sin(np.pi * u) - 0.012 * v), 24, 4, iron)
+        for a in (0.8, 2.3, 3.9, 5.5):
+            p.round([(0.007, 0), (0.007, 0.006), (0, 0.007)], (0.114 * math.cos(a), -0.046, 0.114 * math.sin(a)), "steel", _F, 8)
+    up = luck.uniform(0.5, 1.0)  # the pipe for its wire, with clips and a small box
+    side = luck.choice([-1, 1]) * 0.30
+    p.box((0, -0.028, 0.20), (0.075, 0.052, 0.075), "zinc", edge=0.006).bolts([(0, -0.054, 0.20)], 0.006)
+    p.bent([(0, -0.016, 0.05), (0, -0.016, 0.20)], 0.009, "zinc", 8).bent([(0, -0.016, 0.22), (0, -0.016, 0.20 + up * 0.5), (side, -0.016, 0.20 + up * 0.5), (side, -0.016, 0.20 + up)], 0.009, "zinc", 8, 0.05)
+    for x, z in ((0, 0.20 + up * 0.25), (side * 0.5, 0.20 + up * 0.5), (side, 0.20 + up * 0.8)):
+        p.box((x, -0.012, z), (0.040, 0.022, 0.014) if x != side * 0.5 else (0.014, 0.022, 0.040), "zinc", edge=0.003)
+    mid = (0, glass[1] - 0.02, glass[2] - (0.05 if kind != "lid" else 0))
+    p.round([(0.42 * math.sin(math.pi * t), -0.42 * math.cos(math.pi * t)) for t in np.linspace(0, 1, 13)], mid, "halo %s 0.55" % color, None, 24)
+    _midges(p, mid, 0.34, luck.randint(4, 9), luck)
+    p.lamp((0, glass[1] - 0.12, glass[2] - 0.08), power, color, 0.06)
 
 
 @_part("window")
@@ -262,21 +374,66 @@ def _door(p, color=None, wide=0.95, high=2.1, glass=None):
 
 
 @_part("awning", "canopy", "shop awning")
-def _awning(p, wide=2.6, deep=1.1, color=None, stripes=True):
-    a, b = ("cloth " + color, "cloth #cfc8b8") if color else p.chance.choice([("cloth #8c2f2b", "cloth #cfc8b8"), ("cloth #2c5a55", "cloth #c9c4b2"), ("cloth #31415c", "cloth #31415c"), ("cloth #a5672a", "cloth #d3c9b2")])
-    n = max(3, round(wide / 0.26))
+def _awning(p, wide=2.6, deep=1.1, color=None, stripes=True, drop=0.55, words=None):
+    """Striped canvas over a folding frame: bleached by the sun, sagging between its arms, black where water runs off, patched,
+    with a scalloped edge that has come loose here and there. Its back hangs on the wall `drop` over the place given."""
+    luck = p.chance
+    seed, base = luck.randrange(99), np.array(rgb("#b4ab95")[:3])
+    dark = np.array(rgb(color or luck.choice(["#7a2c28", "#2a4d49", "#33415a", "#8f5a28", "#4a4f3a"]))[:3])
+    n, arms = max(3, round(wide / 0.24)), max(2, round(wide / 1.3))
+    patch = (luck.uniform(-0.4, 0.3) * wide, luck.uniform(0.2, 0.6), 0.24, 0.26)
+
+    def lie(x, v):
+        t = (x / wide + 0.5) * arms % 1.0
+        sag = 0.045 * np.sin(np.pi * t) ** 0.8 * np.sin(np.pi * np.clip(v, 0, 1)) ** 0.8
+        return drop - v * drop - sag + 0.007 * _wild(np.stack([x, v * 2.0], 1), 3.2, 3, seed)
+
+    def shade(x, v, tone):
+        spot = np.stack([x, v * deep], 1)
+        fade = np.clip(0.30 + 0.35 * v + 0.35 * _wild(spot, 1.6, 2, seed + 1), 0.1, 0.8)
+        c = tone * (1 - fade[:, None] * 0.42) + base * 0.75 * fade[:, None] * 0.42
+        new = (np.abs(x - patch[0]) < patch[2] / 2) & (np.abs(v * deep - patch[1]) < patch[3] / 2)
+        c = np.where(new[:, None], c * 0.72 + 0.03, c)
+        run = np.clip(_wild(np.stack([x * 7.0, v * 1.1], 1), 1.0, 3, seed + 2) + 0.05, 0, 1)
+        black = 0.10 + 0.55 * run * (0.35 + 0.65 * v) + 0.30 * np.clip(_wild(spot, 2.3, 3, seed + 3) - 0.05, 0, 1) + 0.35 * np.clip((v - 0.90) / 0.10, 0, 1)
+        return c / base - 1, np.clip(black, 0, 0.88)
     for i in range(n):
-        x0, w, c = -wide / 2 + i * wide / n, wide / n, a if i % 2 == 0 or not stripes else b
-        p.sheet(lambda u, v: (x0 + u * w, -v * deep, 0.55 - v * 0.55 - 0.035 * np.sin(np.pi * v) - 0.012 * np.sin(np.pi * ((x0 + u * w) / wide * 4 % 1))), 4, 6, c)
-        p.sheet(lambda u, v: (x0 + u * w, -deep - 0.012 * np.sin(v * 3 + i), -v * (0.16 + 0.05 * np.sin(np.pi * u))), 6, 3, c)
-    p.rod((-wide / 2, -deep, 0), (wide / 2, -deep, 0), 0.014, "zinc").rod((-wide / 2, -0.03, 0.55), (wide / 2, -0.03, 0.55), 0.016, "zinc")
-    for i in range(max(2, round(wide / 1.3)) + 1):
-        x = -wide / 2 + 0.02 + (wide - 0.04) * i / max(2, round(wide / 1.3))
-        p.rod((x, -deep, 0), (x, -0.02, 0.54), 0.011, "zinc").rod((x, -deep + 0.05, 0), (x, -0.02, -0.02), 0.011, "zinc").box((x, -0.015, 0), (0.05, 0.03, 0.10), "zinc")
+        x0, w, tone = -wide / 2 + i * wide / n, wide / n, dark if i % 2 == 0 or not stripes else base
+        u, v = np.meshgrid(np.linspace(0, 1, 6), np.linspace(0, 1, 15))
+        u, v = u.ravel(), v.ravel()
+        k = (np.arange(14)[:, None] * 6 + np.arange(5)).ravel()
+        f = np.stack([k, k + 1, k + 7, k + 6], 1)
+        x = x0 + u * w
+        tint, black = shade(x, v, tone)
+        z = lie(x, v)
+        p.add(np.stack([x, -v * deep, z], 1), f, "cloth #b4ab95", True, tint=tint, soot=black)
+        p.add(np.stack([x, -v * deep, z - 0.004], 1), f[:, ::-1], "cloth #b4ab95", True, tint=tint * 0.9 - 0.1, soot=black * 0.6)
+        # the hanging edge, each piece round below; some came loose
+        loose, blow = luck.random() < 0.10, luck.uniform(-0.02, 0.05)
+        front = lie(x0 + np.linspace(0, 1, 6) * w, np.ones(6))
+        high = (0.15 + 0.055 * np.sin(np.pi * u)) * (1.25 if loose else 1.0)
+        y = -deep - 0.006 - blow * v ** 1.5 - 0.010 * np.sin(v * 3 + i)
+        h = np.interp(u, np.linspace(0, 1, 6), front) - v * high - (0.05 * u * v if loose else 0)
+        tint, black = shade(x, 0.9 + 0 * v, tone)
+        p.add(np.stack([x, y, h], 1), f, "cloth #b4ab95", True, tint=tint, soot=np.clip(black * 0.6 + 0.35 * v ** 3, 0, 0.9))
+        low = v > 0.99
+        p.tube(np.stack([x[low], y[low] - 0.001, h[low]], 1), 0.0045, "cloth #8a826e", 5)
+    if words:
+        _letters(p, words, (0, -deep - 0.022, float(lie(np.zeros(1), np.ones(1))[0]) - 0.085), 0.085, "cloth #cfc6b0", "heavy", wide * 0.8)
+    p.rod((-wide / 2, -deep, -0.012), (wide / 2, -deep, -0.012), 0.015, "zinc").rod((-wide / 2, -0.03, drop - 0.01), (wide / 2, -0.03, drop - 0.01), 0.018, "zinc").box((0, -0.05, drop + 0.02), (wide + 0.04, 0.11, 0.06), "paint #6f6d64", edge=0.012)
+    for i in range(arms + 1):  # arms that fold at their elbow
+        x = -wide / 2 + 0.03 + (wide - 0.06) * i / arms
+        p.tube([(x, -deep, -0.012), (x + 0.02, -deep * 0.52, 0.06), (x, -0.02, 0.0)], 0.011, "zinc", 7).round([(0.016, -0.012), (0.018, 0), (0.016, 0.012)], (x + 0.02, -deep * 0.52, 0.06), "zinc", _F, 10).box((x, -0.012, 0.0), (0.05, 0.024, 0.11), "zinc", edge=0.003).bolts([(x, -0.026, 0.035), (x, -0.026, -0.035)], 0.007)
+    s = luck.choice([-1, 1])
+    p.tube([(s * wide * 0.46, -0.05, drop - 0.02), (s * wide * 0.46, -0.07, drop - 0.30), (s * wide * 0.455, -0.05, drop - 1.0)], 0.006, "steel", 6)
+    if luck.random() < 0.6:  # rain stands in a fold of it, a leaf or two
+        for _ in range(4):
+            x, v = luck.uniform(-0.45, 0.45) * wide, luck.uniform(0.55, 0.95)
+            _bits(p, [(x, -v * deep, float(lie(np.array([x]), np.array([v]))[0]) + 0.004)], luck, 1.0)
 
 
 @_part("balcony")
-def _balcony(p, wide=2.4, deep=1.0, full=True):
+def _balcony(p, wide=2.4, deep=1.0, full=True, washing=True):
     p.box((0, -deep / 2, -0.07), (wide, deep, 0.14), "concrete", edge=0.012).box((0, -deep + 0.03, -0.16), (wide, 0.06, 0.05), "concrete")
     kind = p.chance.randrange(3)
     for s in (-1, 1):
@@ -293,8 +450,8 @@ def _balcony(p, wide=2.4, deep=1.0, full=True):
             p.rod((-wide / 2 + 0.05 + i * 0.11, -deep + 0.03, 0), (-wide / 2 + 0.05 + i * 0.11, -deep + 0.03, 1.02), 0.007, "dark", 6)
     if full:
         x = -wide / 2 + 0.15
-        p.rod((-wide / 2, -deep + 0.12, 1.75), (wide / 2, -deep + 0.12, 1.75), 0.012, "steel")  # washing
-        while x < wide / 2 - 0.3:
+        p.rod((-wide / 2, -deep + 0.12, 1.75), (wide / 2, -deep + 0.12, 1.75), 0.012, "steel")
+        while washing and x < wide / 2 - 0.3:
             w, h = p.chance.uniform(0.28, 0.5), p.chance.uniform(0.35, 0.85)
             tint, q, f = p.chance.choice(["cloth #a63f3a", "cloth #d0cabc", "cloth #3d5f86", "cloth #58724e", "cloth #2c2e33", "cloth #b98a3c"]), x, p.chance.uniform(0, 6)
             p.sheet(lambda u, v: (q + u * w, -deep + 0.12 + 0.03 * np.sin(u * 14 + f) * v + 0.02 * np.sin(v * 5 + f), 1.75 - v * h), 12, 8, tint)
@@ -667,10 +824,18 @@ def _barrier(p, wide=2.0, power=6):
 
 
 @_part("bollard", "post")
-def _bollard(p, color="#c9a21c"):
-    p.round([(0.13, 0), (0.13, 0.012), (0.062, 0.02), (0.062, 0.82), (0.055, 0.86), (0.03, 0.885), (0, 0.89)], (0, 0, 0), "paint " + color, None, 22).bolts([(0.105 * math.cos(a), 0.105 * math.sin(a), 0.012) for a in (0.78, 2.36, 3.93, 5.5)], 0.010, turn=(0, 0, 0))
-    for z in (0.58, 0.70):
-        p.round([(0.0635, z), (0.0635, z + 0.06)], (0, 0, 0), "paint #191a1c", None, 22)
+def _bollard(p, color="#b8931f"):
+    luck, look = p.chance, "paint " + color
+    seed = luck.randrange(99)
+    p.round([(0.135, 0), (0.135, 0.010), (0.070, 0.016), (0, 0.016)], (0, 0, 0), "iron #3a3a38", None, 22).bolts([(0.105 * math.cos(a), 0.105 * math.sin(a), 0.010) for a in (0.78, 2.36, 3.93, 5.5)], 0.010, turn=(0, 0, 0))
+    lean = luck.uniform(-3.5, 3.5)  # a car touched it once
+    p.here((0, 0, 0), (luck.uniform(-3, 3), lean, 0))
+    _old_round(p, [(0.062, 0.0), (0.062, 0.82), (0.055, 0.86), (0.030, 0.885), (0.001, 0.89)], (0, 0, 0), look, seed, 24, 0.045, 0.012, 0.8, [0.56, 0.80], 0.4)
+    for z in (0.58, 0.70):  # bands that shine back, scratched
+        _old_round(p, [(0.0634, z), (0.0634, z + 0.058)], (0, 0, 0), "paint #1c1d1f", seed + 2, 24, 0.03, 0.012, 0.35, None, 0.5, 0.0)
+    if luck.random() < 0.6:
+        _glued(p, 0.0645, 0.44, luck.uniform(-0.6, 0.6), 0.07, 0.05, luck)
+    p.back()
 
 
 @_part("fire hydrant", "hydrant")
@@ -710,14 +875,39 @@ def _plant(p, high=0.9, count=150):
 
 @_part("gas bottle", "gas cylinder", "propane tank")
 def _gas(p, color=None, count=1):
+    """Tall gas bottles as they stand behind kitchens: a welded seam, a collar, a valve, a hose, and years of being rolled about."""
+    luck = p.chance
     for i in range(count):
-        x = i * 0.36
-        a = "paint " + (color or p.chance.choice(["#8f9493", "#a8542c", "#3c6a8a"]))
-        p.round([(0.12, 0), (0.15, 0.015), (0.155, 0.05), (0.155, 0.88), (0.14, 0.97), (0.09, 1.03), (0.045, 1.05), (0.045, 1.08), (0, 1.08)], (x, 0, 0), a, None, 28)
-        p.round([(0.02, 1.08), (0.02, 1.14), (0.035, 1.145), (0.035, 1.17), (0, 1.175)], (x, 0, 0), "copper #b08a4a", None, 12).tube(_circle(0.085, 22, "z")[3:20] + np.array([x, 0, 1.18]), 0.009, a, 8)
-        for a_ in (0.9, 2.2, 3.6, 5.2):
-            p.rod((x + 0.085 * math.cos(a_), 0.085 * math.sin(a_), 1.02), (x + 0.085 * math.cos(a_), 0.085 * math.sin(a_), 1.18), 0.008, a, 6)
-        p.tube(_hang((x + 0.02, 0, 1.12), (x + 0.25, 0.25, 1.3), 0.12), 0.008, "plastic #a5582a", 6).box((x, -0.156, 0.6), (0.12, 0.004, 0.16), "paper #d9c14a")
+        x, seed = i * 0.36, luck.randrange(99)
+        look = "paint " + (color or luck.choice(["#8d918c", "#a3552f", "#4a6f86", "#8a8d84"]))
+        _old_round(p, [(0.118, 0.0), (0.128, 0.0), (0.128, 0.055), (0.122, 0.060)], (x, 0, 0), look, seed + 1, 32, 0.02, 0.004, 1.0, None, 0.4)
+        line = [(0.120, 0.045), (0.146, 0.060), (0.155, 0.095)] + [(0.155, 0.47), (0.1585, 0.476), (0.1585, 0.488), (0.155, 0.494)] + [(0.155, 0.885)] + [(0.155 * math.cos(t) ** 0.8 + 0.002, 0.885 + 0.150 * math.sin(t)) for t in np.linspace(0.12, 1.42, 8)]
+        _old_round(p, line, (x, 0, 0), look, seed, 36, 0.045, 0.010, 0.62, [0.90, 0.47], 0.45, 0.02)
+        # the collar that keeps the valve from harm, open at two places
+        for a0, a1 in ((0.35, 2.55), (3.45, 5.75)):
+            t = np.linspace(a0, a1, 15)
+            for r in (0.094, 0.089):
+                v = np.concatenate([np.stack([x + r * np.cos(t), r * np.sin(t), np.full(15, z)], 1) for z in (1.000, 1.165)])
+                p.add(v, [[k, k + 1, k + 16, k + 15] for k in range(14)], look, True, rusty=np.full(30, 0.45))
+            p.tube([(x + 0.0915 * math.cos(q), 0.0915 * math.sin(q), 1.167) for q in t], 0.0055, look, 6)
+        p.round([(0.026, 1.02), (0.026, 1.055), (0.017, 1.060), (0.017, 1.11), (0.024, 1.115), (0.024, 1.135), (0, 1.137)], (x, 0, 0), "copper #a88a4a", None, 14)
+        p.round([(0.012, 0.017), (0.012, 0.050), (0.016, 0.052), (0.016, 0.066), (0, 0.067)], (x, 0, 1.085), "copper #a88a4a", _F, 10).hoop((x, 0, 1.150), 0.030, 0.0055, "paint #a3352a", "z", 18, 6)
+        for q in range(3):
+            p.rod((x, 0, 1.150), (x + 0.028 * math.cos(q * 2.09), 0.028 * math.sin(q * 2.09), 1.150), 0.004, "paint #a3352a", 5)
+        # regulator and hose, up to the wall
+        p.round([(0.030, 0), (0.034, 0.006), (0.034, 0.016), (0.020, 0.024), (0, 0.026)], (x, -0.075, 1.085), "steel", _F, 18).tube(_bend_through(np.array([(x, -0.085, 1.075), (x + 0.03, -0.13, 1.00), (x + 0.13, -0.05, 0.94), (x + 0.21, 0.10, 1.10), (x + 0.20, 0.19, 1.32), (x + 0.20, 0.20, 1.62)]), 5), 0.0085, "rubber #3a2a22", 8)
+        for z in (1.36, 1.55):
+            p.box((x + 0.20, 0.198, z), (0.034, 0.018, 0.012), "zinc", edge=0.003)
+        # what it says: a big warning, small print, and the number punched into it
+        on = lambda a, z, up: np.stack([x + (0.1565 + up) * np.sin(np.asarray(a) / 0.1565), -(0.1565 + up) * np.cos(np.asarray(a) / 0.1565), np.asarray(z, float)], 1)
+        ink = "sign #d8d2c0" if sum(rgb(look.split()[1])[:3]) < 0.75 else "sign #7a2420"
+        _letters(p, luck.choice(["PROPANE", "GAS", "LPG"]), (luck.uniform(-0.04, 0.04), 0, 0.70), 0.062, ink, "heavy", 0.26, bend=lambda a, z, up=0.0, more=0.0: on(a, z, 0.0012))
+        _letters(p, "%d KG" % luck.choice([20, 30, 47]), (0, 0, 0.615), 0.032, ink, "narrow", 0.2, bend=lambda a, z, up=0.0, more=0.0: on(a, z, 0.0012))
+        _glued(p, 0.1570, 0.36, luck.uniform(-0.5, 0.5), 0.105, 0.105, luck, 0.6, (x, 0, 0))
+        if luck.random() < 0.7:
+            _glued(p, 0.1572, 0.56, luck.uniform(0.7, 1.2) * luck.choice([-1, 1]), 0.09, 0.06, luck, 0.8, (x, 0, 0))
+    long = (count - 1) * 0.36  # one chain holds them all
+    p.tube(_bend_through(np.array([(-0.17, 0.17, 0.80), (-0.165, -0.03, 0.775), (0.0, -0.168, 0.76), (long, -0.168, 0.76), (long + 0.165, -0.03, 0.775), (long + 0.17, 0.17, 0.80)]), 6), 0.0065, "zinc", 6)
 
 
 @_part("pallet", "wooden pallet")
@@ -744,11 +934,21 @@ def _tyres(p, count=4):
 
 @_part("stool", "bar stool")
 def _stool(p, color=None, high=0.72):
-    a = "plastic " + (color or p.chance.choice(["#a3282a", "#1d2024", "#b98a35"]))
-    p.round([(0.0, high - 0.06), (0.15, high - 0.06), (0.17, high - 0.045), (0.172, high - 0.012), (0.155, high), (0.0, high + 0.004)], (0, 0, 0), a, None, 28).round([(0.174, high - 0.045), (0.178, high - 0.035), (0.174, high - 0.025)], (0, 0, 0), "steel", None, 28)
-    p.round([(0.022, 0.03), (0.022, high - 0.06)], (0, 0, 0), "steel", None, 14).round([(0.19, 0), (0.19, 0.012), (0.05, 0.03), (0.022, 0.05)], (0, 0, 0), "steel", None, 28).hoop((0, 0, 0.26), 0.13, 0.009, "steel", "z")
-    for a_ in range(3):
-        p.rod((0, 0, 0.26), (0.13 * math.cos(a_ * 2.09), 0.13 * math.sin(a_ * 2.09), 0.26), 0.006, "steel", 6)
+    luck = p.chance
+    a, turn = "cloth " + (color or luck.choice(["#7a2422", "#22262b", "#8f6a2c"])), luck.uniform(0, 6)
+    sit = [(0.001, high + 0.010), (0.07, high + 0.012), (0.125, high + 0.010), (0.155, high + 0.001), (0.170, high - 0.018), (0.171, high - 0.034), (0.160, high - 0.046)]
+    n, m = 40, len(sit)
+    t = np.arange(n) * math.tau / n
+    v = np.array([(r * (1 + 0.010 * math.cos(q * 3 + turn)) * math.cos(q), r * math.sin(q), z - (0.009 * math.exp(-((r - 0.05) / 0.06) ** 2)) + (0.0022 * math.cos(q * 16) if 0.1 < r < 0.165 else 0)) for r, z in sit for q in t])
+    f = np.array([[i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k] for i in range(m - 1) for k in range(n)])
+    p.add(v, f[:, ::-1], a, True, tint=0.10 * _wild(v, 9.0, 2, 3), soot=np.clip(_wild(v + turn, 12.0, 3, 7) * 0.5, 0, 0.5))
+    p.hoop((0, 0, high - 0.044), 0.163, 0.006, "steel", "z", 32).round([(0.150, high - 0.060), (0.160, high - 0.056), (0.160, high - 0.044), (0.0, high - 0.044)], (0, 0, 0), "zinc", None, 28, open=True)
+    p.round([(0.034, high - 0.10), (0.060, high - 0.062)], (0, 0, 0), "steel", None, 18, open=True)
+    p.round([(0.024, 0.03), (0.024, high * 0.55), (0.019, high * 0.555), (0.019, high - 0.06)], (0, 0, 0), "steel", None, 16)
+    p.round([(0.195, 0), (0.198, 0.006), (0.190, 0.014), (0.110, 0.026), (0.040, 0.044), (0.026, 0.060)], (0, 0, 0), "steel #8f9296", None, 32, open=True).hoop((0, 0, 0.27), 0.135, 0.0095, "steel", "z")
+    for k in range(3):
+        q = turn + k * 2.09
+        p.rod((0.02 * math.cos(q), 0.02 * math.sin(q), 0.29), (0.135 * math.cos(q), 0.135 * math.sin(q), 0.27), 0.006, "steel", 6)
 
 
 @_part("bench", "park bench")
@@ -763,17 +963,42 @@ def _bench(p, wide=1.7, color=None):
 
 
 @_part("street lamp", "street light", "lamp post", "lamppost")
-def _streetlamp(p, high=6.0, color="#ffd8a8", power=420, reach=1.5):
-    p.round([(0.17, 0), (0.17, 0.02), (0.10, 0.03), (0.10, 0.9), (0.075, 0.95), (0.06, high * 0.6), (0.045, high)], (0, 0, 0), "paint #3a4042", None, 20).box((0, -0.095, 0.55), (0.10, 0.02, 0.34), "paint #3a4042").bolts([(0, -0.107, 0.42), (0, -0.107, 0.68)], 0.007)
-    p.bolts([(0.14 * math.cos(a), 0.14 * math.sin(a), 0.02) for a in (0.78, 2.36, 3.93, 5.5)], 0.014, turn=(0, 0, 0)).bent([(0, 0, high - 0.05), (0, 0, high + 0.35), (0, -reach, high + 0.45)], 0.035, "paint #3a4042", 12, 0.35)
-    p.box((0, -reach - 0.25, high + 0.45), (0.26, 0.74, 0.075), "paint #3a4042", (4, 0, 0), 0.02).box((0, -reach - 0.28, high + 0.405), (0.20, 0.56, 0.02), "glow %s 24" % color, (4, 0, 0))
-    for i in range(8):
-        p.box((0, -reach - 0.02 - i * 0.055, high + 0.50), (0.22, 0.008, 0.05), "paint #3a4042", (4, 0, 0), 0.001)
-    p.lamp((0, -reach - 0.28, high + 0.36), power, color, 0.22, 0.6, (0, -reach - 0.4, 0))
-    if p.chance.random() < 0.6:
-        p.box((0.0, -0.07, 2.6), (0.45, 0.012, 0.45), "paint " + p.chance.choice(["#2a5c9a", "#b3282a"])).text(p.chance.choice(["P", "止まれ", "30"]), (0, -0.078, 2.6), 0.2, "paper", 0.002, wide=0.36)
-    for z in (1.4, 3.2):
-        p.round([(0.082, z), (0.082, z + 0.02)], (0, 0, 0), "steel", None, 16)
+def _streetlamp(p, high=6.0, color="#ffcf9a", power=420, reach=1.5):
+    """A steel lamp post: a door for the wires at its foot, bands with signs and flyers, an arm, and a head with cooling ribs."""
+    luck, look = p.chance, "paint #3f4646"
+    seed = luck.randrange(99)
+    p.box((0, 0, 0.012), (0.36, 0.36, 0.024), "iron #3a3a38", edge=0.004).bolts([(sx * 0.145, sy * 0.145, 0.024) for sx in (-1, 1) for sy in (-1, 1)], 0.016, turn=(0, 0, 0))
+    _old_round(p, [(0.105, 0.02), (0.100, 0.05), (0.100, 0.95), (0.092, 0.985), (0.070, 1.01), (0.060, high * 0.6), (0.046, high)], (0, 0, 0), look, seed, 26, 0.09, 0.008, 0.75, [0.95, 2.5, 3.2], 0.5)
+    p.box((0, -0.0975, 0.52), (0.105, 0.012, 0.40), look, edge=0.004).box((0, -0.106, 0.52), (0.085, 0.006, 0.36), look, edge=0.003).bolts([(0, -0.109, 0.38), (0, -0.109, 0.66)], 0.008)
+    for z in (1.42, 2.36, 2.86, 3.25):
+        p.round([(0.0745 - z * 0.003, z), (0.0785 - z * 0.003, z + 0.003), (0.0785 - z * 0.003, z + 0.019), (0.0745 - z * 0.003, z + 0.022)], (0, 0, 0), "steel", None, 20, open=True).box((0.0, 0.082 - z * 0.003, z + 0.011), (0.030, 0.022, 0.026), "steel", edge=0.003)
+    for _ in range(luck.randint(3, 6)):
+        z = luck.uniform(1.12, 1.95)
+        _glued(p, 0.0735 - z * 0.003, z, luck.uniform(-1.8, 1.8), luck.uniform(0.07, 0.15), luck.uniform(0.09, 0.21), luck)
+    p.bent([(0, 0, high - 0.05), (0, 0, high + 0.35), (0, -reach, high + 0.45)], 0.035, look, 12, 0.35).round([(0.050, high - 0.10), (0.056, high - 0.095), (0.056, high - 0.01), (0.040, high + 0.01)], (0, 0, 0), look, None, 20, open=True)
+    p.here((0, -reach + 0.02, high + 0.45), (4, 0, 0))  # its head, a shell that is wider in the middle
+    n = 13
+    prof = [(-0.92, 0.10, 0.020), (-0.80, 0.15, 0.040), (-0.55, 0.165, 0.052), (-0.25, 0.150, 0.056), (-0.08, 0.090, 0.050), (0.02, 0.048, 0.044)]
+    v = np.array([(w * math.cos(t), y, h * math.sin(t) - 0.006) for y, w, h in prof for t in np.linspace(0, math.pi, n)])
+    p.add(v, [[i * n + k, i * n + k + 1, (i + 1) * n + k + 1, (i + 1) * n + k] for i in range(len(prof) - 1) for k in range(n - 1)] + [list(range(n))], look, True, soot=np.clip(_wild(v, 6.0, 3, seed) * 0.5 + 0.1, 0, 0.6))
+    for i in range(11):
+        y = -0.20 - i * 0.045
+        p.box((0, y, 0.052), (0.21 - 0.004 * i, 0.007, 0.042), look, edge=0.001)
+    p.box((0, -0.50, -0.012), (0.31, 0.80, 0.014), "paint #2c3131", edge=0.004)
+    t, s = np.meshgrid(np.linspace(0, 1, 15), np.linspace(0, 1, 11))
+    bowl = np.stack([(t.ravel() - 0.5) * 0.24, -0.56 + (s.ravel() - 0.5) * 0.52, -0.016 - 0.060 * np.clip(16 * t.ravel() * (1 - t.ravel()) * s.ravel() * (1 - s.ravel()), 0, 1) ** 0.6], 1)
+    p.add(bowl, [[j * 15 + i, j * 15 + i + 1, (j + 1) * 15 + i + 1, (j + 1) * 15 + i] for j in range(10) for i in range(14)], "jar %s 34" % color, True)
+    p.round([(0.012, 0), (0.026, 0.004), (0.030, 0.030), (0.020, 0.048), (0, 0.052)], (0, -0.12, 0.052), "plastic #2a2c2e", None, 14)
+    _midges(p, (0, -0.56, -0.25), 0.6, 12, luck)
+    p.round([(0.95 * math.sin(math.pi * q), -0.95 * math.cos(math.pi * q)) for q in np.linspace(0, 1, 15)], (0, -0.56, -0.06), "halo %s 0.75" % color, None, 28)
+    p.back()
+    p.lamp((0, -reach - 0.56, high + 0.30), power, color, 0.22, 0.5, (0, -reach - 0.68, 0))
+    if luck.random() < 0.6:
+        tone = luck.choice(["sign #2a5c9a", "sign #a3302a"])
+        p.round([(0.225, 0), (0.225, 0.003), (0, 0.003)], (0, -0.075, 2.62), tone, _F, 40).round([(0.225, 0.0032), (0.205, 0.0036)], (0, -0.075, 2.62), "sign", _F, 40, open=True)
+        _letters(p, luck.choice(["P", "30", "40"]), (0, -0.0795, 2.62), 0.20, "sign", "heavy", 0.28)
+        p.box((0, -0.066, 2.62), (0.05, 0.02, 0.56), "zinc")
+    p.tube([(0.074, 0.03, 0.9), (0.071, 0.03, 2.2), (0.066, 0.03, 3.2)], 0.007, "rubber", 6)
 
 
 @_part("traffic light", "traffic lights", "stop light")
@@ -792,28 +1017,73 @@ def _traffic(p, high=4.6, reach=2.6, on=None):
 
 @_part("utility pole", "power pole", "electric pole", "telephone pole")
 def _pole(p, high=8.5):
-    p.round([(0.17, 0), (0.165, high * 0.5), (0.13, high), (0, high)], (0, 0, 0), "concrete #8a8780", None, 20)
+    """A concrete pole that carries a street's wires, with everything that was tied, screwed and glued to it."""
+    luck = p.chance
+    seed = luck.randrange(99)
+    wide = lambda z: 0.17 - 0.035 * (z / high)
+    # its skin: cast in a mould, so it has a seam on each side, small holes, and rain draws lines down it
+    rows, n = np.concatenate([[0.0, 0.01], np.arange(0.08, 3.4, 0.055), np.arange(3.5, high, 0.35), [high]]), 44
+    a, z = np.meshgrid(np.arange(n) * math.tau / n, rows)
+    a, z = a.ravel(), z.ravel()
+    at = np.stack([np.cos(a) * 0.17, np.sin(a) * 0.17, z], 1)
+    off = np.clip(_wild(at + 3.3, 3.6, 3, seed) - 0.42, 0, 1) * (0.055 * np.exp(-z / 0.8) + 0.010)  # bits that broke off, most near the ground
+    r = wide(z) - off - 0.0022 * np.exp(-((np.abs(np.sin(a)) - 1.0) / 0.0012) ** 2) + 0.0010 * _wild(at, 16.0, 2, seed + 1)
+    way = np.stack([np.cos(a) * 2.4, np.sin(a) * 2.4, z * 0.16], 1)
+    black = 0.55 * np.clip(_wild(way * 2.6, 1.0, 3, seed + 2) + 0.02, 0, 1) + 0.6 * np.exp(-z / 0.22) + sum(0.55 * np.clip(_wild(way * 5, 1.0, 2, seed + 5) + 0.3, 0, 1) * np.exp(-np.maximum(q - z, 0) / 0.5) * (z < q) for q in (2.12, 3.4, 5.0))
+    tone = 0.14 * _wild(at, 1.1, 3, seed + 4) + np.clip(off * 14, 0, 0.35)
+    k, j = np.meshgrid(np.arange(len(rows) - 1), np.arange(n), indexing="ij")
+    k, j = k.ravel(), j.ravel()
+    p.add(np.stack([r * np.cos(a), r * np.sin(a), z], 1), np.stack([k * n + j, k * n + (j + 1) % n, (k + 1) * n + (j + 1) % n, (k + 1) * n + j], 1), "concrete #87837a", True, tint=tone, soot=np.clip(black, 0, 0.85)).round([(wide(high), 0), (0, 0.02)], (0, 0, high), "concrete #87837a", None, 24)
+    # a sleeve with stripes, so that nobody drives into it
+    m, h = 36, np.linspace(0.42, 1.52, 34)
+    b, h = np.meshgrid(np.arange(m) * math.tau / m, h)
+    b, h = b.ravel(), h.ravel()
+    q = np.stack([np.cos(b) * 0.17, np.sin(b) * 0.17, h], 1)
+    torn = (h > 1.36 + 0.10 * _wild(q, 5.0, 2, seed + 7)) | (h < 0.48 + 0.08 * _wild(q, 6.0, 2, seed + 8))
+    s = wide(h) + 0.0035 + 0.0022 * _wild(q, 9.0, 2, seed + 9)
+    band = np.floor((b / math.tau * 4 + h / 0.30) % 2)
+    dye = np.where(band[:, None] > 0, np.array(_dye("#a8861f")), np.array(_dye("#1b1b1c")))
+    k, j = np.meshgrid(np.arange(33), np.arange(m), indexing="ij")
+    k, j = k.ravel(), j.ravel()
+    f = np.stack([k * m + j, k * m + (j + 1) % m, (k + 1) * m + (j + 1) % m, (k + 1) * m + j], 1)
+    p.add(np.stack([s * np.cos(b), s * np.sin(b), h], 1), f[~torn[f].any(1)], _PAPER, True, tint=dye, soot=np.clip(0.18 + 0.55 * _wild(np.stack([np.cos(b) * 0.6, np.sin(b) * 0.6, h * 0.4], 1), 3.0, 3, seed + 10), 0, 0.75))
+    for z in (0.62, 1.30, 1.66, 2.12, 3.4, 5.0):  # steel bands with their buckles
+        w = wide(z) + 0.004
+        p.round([(w, z), (w + 0.0025, z + 0.002), (w + 0.0025, z + 0.017), (w, z + 0.019)], (0, 0, 0), "steel", None, 32, open=True).box(((w + 0.004) * math.sin(0.7), -(w + 0.004) * math.cos(0.7), z + 0.0095), (0.034, 0.014, 0.026), "steel", (0, 0, 40), 0.003)
+    for _ in range(luck.randint(4, 7)):
+        z = luck.uniform(1.62, 2.35)
+        _glued(p, wide(z) + 0.001, z, luck.uniform(-2.2, 2.2), luck.uniform(0.09, 0.21), luck.uniform(0.10, 0.297), luck)
+    # the plate with its number and a small street sign
+    p.box((0, -wide(2.5) - 0.006, 2.62), (0.085, 0.004, 0.27), "sign #d8d4c6", edge=0.0008)
+    for i, one in enumerate("%s%d%d" % (luck.choice("ABCDEFKLMN"), luck.randint(1, 9), luck.randint(0, 9))):
+        _letters(p, one, (0, -wide(2.5) - 0.0085, 2.71 - i * 0.082), 0.052, "sign #1d2f55", "heavy", 0.06)
+    # the box, its lock, its label, the pipes that go in below
+    x, y = 0.0, -wide(3.0) - 0.105
+    p.box((x, y, 3.05), (0.36, 0.20, 0.52), "paint #8f9188", edge=0.008).box((x, y - 0.104, 3.05), (0.32, 0.010, 0.47), "paint #8f9188", edge=0.004).box((x, y, 3.325), (0.40, 0.25, 0.018), "paint #8f9188", (6, 0, 0), 0.004).box((x + 0.12, y - 0.113, 3.05), (0.024, 0.012, 0.06), "steel", edge=0.003)
+    p.plate([(-0.05, -0.043), (0.05, -0.043), (0.0, 0.045)], (x - 0.05, y - 0.1105, 3.14), 0.002, "sign #b8931f")
+    for s in (-0.08, 0.0, 0.09):
+        p.bent([(x + s, y, 2.80), (x + s, y, 2.62), (x + s * 1.5, y + 0.07, 2.50), (x + s * 1.5, -wide(1.6) - 0.004, 2.2)], 0.011, "zinc", 8, 0.05)
+    p.box((0, -0.09, 3.22), (0.10, 0.10, 0.05), "zinc").box((0, -0.09, 2.90), (0.10, 0.10, 0.05), "zinc")
+    # arms, insulators and transformers at the top
     for z, w in ((high - 0.35, 1.9), (high - 1.05, 1.5)):
         p.box((0, -0.17, z), (w, 0.08, 0.08), "zinc").rod((-w * 0.36, -0.17, z - 0.03), (0, -0.14, z - 0.5), 0.012, "zinc").rod((w * 0.36, -0.17, z - 0.03), (0, -0.14, z - 0.5), 0.012, "zinc")
         for x in (-0.46, -0.28, 0.28, 0.46):
             p.round([(0.012, 0), (0.012, 0.05), (0.05, 0.06), (0.05, 0.08), (0.028, 0.09), (0.045, 0.10), (0.045, 0.12), (0.026, 0.13), (0.036, 0.15), (0.03, 0.18), (0, 0.18)], (x * w, -0.17, z + 0.04), "plastic #d9d4c6", None, 16)
     for s in (-1, 1):
         q = (s * 0.42, -0.10, high - 2.4)
-        p.round([(0.20, 0), (0.23, 0.02), (0.23, 0.66), (0.245, 0.67), (0.245, 0.71), (0.20, 0.76), (0, 0.78)], q, "paint #8b9190", None, 26)
+        _old_round(p, [(0.20, 0), (0.23, 0.02), (0.23, 0.66), (0.245, 0.67), (0.245, 0.71), (0.20, 0.76), (0.001, 0.78)], q, "paint #8b9190", seed + s, 26, 0.12, 0.004, 0.55, [0.66], 0.4)
         for i in range(10):
-            a = i * 0.628
-            p.box((q[0] + 0.245 * math.cos(a), q[1] + 0.245 * math.sin(a), q[2] + 0.32), (0.05, 0.006, 0.5), "paint #8b9190", (0, 0, math.degrees(a)), 0.002)
+            t = i * 0.628
+            p.box((q[0] + 0.245 * math.cos(t), q[1] + 0.245 * math.sin(t), q[2] + 0.32), (0.05, 0.006, 0.5), "paint #8b9190", (0, 0, math.degrees(t)), 0.002)
         for x in (-0.09, 0.09):
             p.round([(0.03, 0), (0.045, 0.03), (0.025, 0.05), (0.04, 0.08), (0.02, 0.10), (0.02, 0.15), (0, 0.15)], (q[0] + x, q[1], q[2] + 0.76), "plastic #5a3324", None, 14).tube(_hang((q[0] + x, q[1], q[2] + 0.9), (x * 3, -0.17, high - 1.0), 0.15), 0.007, "rubber", 6)
-    p.box((0, -0.06, high - 2.15), (1.0, 0.09, 0.09), "zinc").box((0.0, -0.24, 2.4), (0.34, 0.18, 0.5), "paint #97998f")
-    for i in range(int((high - 2.5) / 0.45)):
-        p.rod((0, 0, 2.2 + i * 0.45), ((0.32 if i % 2 else -0.32), 0, 2.2 + i * 0.45), 0.010, "steel", 6)
-    for i in range(6):
-        a = 3.6 + i * 0.32
-        p.tube([(0.175 * math.cos(a), 0.175 * math.sin(a), z) for z in (0.0, 1.5, 3.0, 4.5, high - 1.2)], 0.012 if i % 2 else 0.018, "rubber", 6)
-    for z in (1.6, 3.4, 5.0):
-        p.round([(0.185, z), (0.185, z + 0.03)], (0, 0, 0), "steel", None, 20)
-    p.sheet(lambda u, v: (0.172 * np.sin((u - 0.5) * 2.4), -0.172 * np.cos((u - 0.5) * 2.4), 1.0 + v * 0.42), 10, 1, "paper #d5cdb8").text("迷い猫", (0, -0.176, 1.32), 0.05, "paper #1b1b1e", 0.001)
+    p.box((0, -0.06, high - 2.15), (1.0, 0.09, 0.09), "zinc")
+    for i in range(int((high - 2.9) / 0.45)):  # steps to climb it
+        z = 2.75 + i * 0.45
+        p.tube([(0, 0, z), ((0.30 if i % 2 else -0.30), 0, z), ((0.30 if i % 2 else -0.30), 0, z + 0.03)], 0.009, "steel", 6)
+    for i in range(6):  # wires along it, each at its own distance, held by the bands
+        t = 3.6 + i * 0.32 + (0.5 if i > 3 else 0)
+        p.tube([((wide(q) + 0.012 + 0.008 * math.sin(q * 3 + i)) * math.cos(t + 0.05 * math.sin(q * 2.1 + i)), (wide(q) + 0.012 + 0.008 * math.sin(q * 3 + i)) * math.sin(t + 0.05 * math.sin(q * 2.1 + i)), q) for q in np.arange(0.0 if i % 2 else 2.0, high - 1.0, 0.35)], 0.010 if i % 2 else 0.016, "rubber", 6)
     for k in range(4):  # where the lines come together
         p.hoop((0.10, -0.2, high - 1.3 - k * 0.02), 0.13 + 0.02 * k, 0.008, "rubber", "y", 20)
 
@@ -880,47 +1150,43 @@ def _umbrella(p, color=None, light=None):
 
 @_part("litter", "rubbish on the ground", "papers on the ground")
 def _litter(p, wide=2.0, count=26):
+    """What lay in the rain: flat cans, cups, wet newspaper, bags, bottle caps, a chopstick or two."""
+    luck = p.chance
     for i in range(count):
-        x, y, a = p.chance.uniform(-0.5, 0.5) * wide, p.chance.uniform(-0.5, 0.5) * wide, p.chance.uniform(0, 360)
-        k = p.chance.randrange(5)
+        x, y, a = luck.gauss(0, 0.26) * wide, luck.gauss(0, 0.26) * wide, luck.uniform(0, 360)
+        k = luck.choice("nnnnncccuubsss")
         p.here((x, y, 0.004), (0, 0, a))
-        if k < 2:
-            w, f = p.chance.uniform(0.08, 0.24), p.chance.uniform(0, 6)
-            p.sheet(lambda u, v: ((u - 0.5) * w, (v - 0.5) * w * 1.35, 0.004 + 0.012 * np.abs(np.sin(u * 4 + f) * np.cos(v * 3 + f))), 7, 7, "paper " + p.chance.choice(["#cfc8b6", "#b8b09c", "#9aa3a5", "#b5503c"]))
-        elif k == 2:
-            p.round([(0.026, 0), (0.032, 0.006), (0.032, 0.114), (0.026, 0.12), (0, 0.12)], (0, 0, 0.032), "plastic " + p.chance.choice(["#b3232a", "#1f57a8", "#c9ccd0", "#2b8a4b"]), (90, 0, 0), 14)
-        elif k == 3:
-            p.round([(0.026, 0), (0.038, 0.09), (0.036, 0.09), (0.024, 0.004), (0, 0.004)], (0, 0, 0.034), "paper #e4dfd0", (84, 0, 0), 16)
+        if k == "n":  # paper that went soft, flat on the ground
+            w, f = luck.uniform(0.06, 0.20), luck.uniform(0, 6)
+            t, s = np.meshgrid(np.linspace(-0.5, 0.5, 9), np.linspace(-0.5, 0.5, 9))
+            q = np.stack([t.ravel(), s.ravel()], 1)
+            edge = 1 + 0.16 * _wild(q * 3 + f, 1.0, 2, i)
+            v = np.stack([q[:, 0] * w * edge, q[:, 1] * w * 1.35 * edge, 0.002 + 0.014 * np.clip(_wild(q * 2.6 + f, 1.0, 2, i + 3), 0, 1)], 1)
+            c = (np.arange(8)[:, None] * 9 + np.arange(8)).ravel()
+            tone = luck.choice(["#a59c86", "#8f8874", "#b5ad99", "#7d8488", "#8a4a40"])
+            p.add(v, np.stack([c, c + 1, c + 10, c + 9], 1), _PAPER, True, tint=_dye(tone), soot=np.clip(0.2 + 0.5 * _wild(q * 4 + f, 1.0, 2, 9), 0, 0.7))
+            for z in np.linspace(-0.36, 0.36, 9) if w > 0.12 else ():
+                l = luck.uniform(0.25, 0.42)
+                p.add([(-l * w, z * w * 1.35 - 0.0016, 0.0185), (l * w, z * w * 1.35 - 0.0016, 0.0185), (l * w, z * w * 1.35 + 0.0016, 0.0185), (-l * w, z * w * 1.35 + 0.0016, 0.0185)], [[0, 1, 2, 3]], _PAPER, tint=_dye("#2b2927", 0.3))
+        elif k == "c":  # a can somebody stepped on
+            flat, tone = luck.uniform(0.25, 0.8), luck.choice(["#8f2a2c", "#2b4f7d", "#a9acb0", "#3b6b4a", "#a9802a"])
+            t, s = np.meshgrid(np.arange(18) * math.tau / 18, np.linspace(0, 1, 9))
+            t, s = t.ravel(), s.ravel()
+            r = 0.032 * np.where((s < 0.06) | (s > 0.94), 0.84, 1.0) * (1 - 0.16 * np.clip(_wild(np.stack([np.cos(t), np.sin(t), s * 3], 1), 1.6, 2, i), 0, 1))
+            v = np.stack([r * np.cos(t), (s - 0.5) * 0.115, 0.032 * flat + r * np.sin(t) * flat], 1)
+            c, d = np.meshgrid(np.arange(8), np.arange(18), indexing="ij")
+            c, d = c.ravel(), d.ravel()
+            p.add(v, [*np.stack([c * 18 + d, c * 18 + (d + 1) % 18, (c + 1) * 18 + (d + 1) % 18, (c + 1) * 18 + d], 1).tolist(), list(range(18)), list(range(144, 162))], "paint " + tone, True)
+        elif k == "u":  # a paper cup on its side, a bit crushed
+            p.here((0, 0, 0.026), (90, 0, 0), 0.9).round([(0.026, 0), (0.027, 0.002), (0.037, 0.082), (0.040, 0.084), (0.040, 0.087), (0.036, 0.087), (0.025, 0.006), (0, 0.006)], (0, 0, 0), luck.choice(["paper #b5ad99", "paper #a89f8a", "paper #8a5a44"]), None, 18).back()
+        elif k == "b":  # a thin bag
+            f, w = luck.uniform(0, 9), luck.uniform(0.10, 0.17)
+            p.sheet(lambda u, v: ((u - 0.5) * w * (1.3 - 0.4 * v), (v - 0.5) * w * 1.6, 0.003 + 0.045 * np.abs(np.sin(u * 7 + f) * np.sin(v * 5 + f * 2)) * np.sin(np.pi * u) ** 0.5 * np.sin(np.pi * v) ** 0.5), 16, 16, luck.choice(["plastic #b5b3aa", "plastic #1c1d20", "plastic #8a9da3"]))
         else:
-            for j in range(3):
-                p.rod((0.02 * j, 0, 0.004), (0.02 * j + 0.03, 0.05, 0.004), 0.004, "paper #d8cfb8", 5)
+            for j in range(luck.randint(1, 3)):
+                t = luck.uniform(0, 3.1)
+                p.rod((0.03 * j, 0, 0.004), (0.03 * j + 0.10 * math.cos(t), 0.10 * math.sin(t), 0.004), 0.0026, "wood #9a7a50", 5)
         p.back()
-
-
-@_part("scooter", "motorbike", "motorcycle", "bike")
-def _scooter(p, color=None):
-    a = "paint " + (color or p.chance.choice(["#b3262c", "#c9a227", "#1f2a36", "#d9d6cb"]))
-    p.here((0, 0, 0), (0, 0, 0))
-    for x in (-0.62, 0.64):
-        p.here((x, 0, 0.27), (90, 0, 0)).round([(0.17, -0.05), (0.21, -0.062), (0.255, -0.045), (0.27, 0), (0.255, 0.045), (0.21, 0.062), (0.17, 0.05), (0.17, -0.05)], (0, 0, 0), "rubber", None, 40).round([(0.03, -0.05), (0.05, -0.04), (0.05, 0.04), (0.03, 0.05), (0, 0.05)], (0, 0, 0), "steel", None, 16)
-        p.round([(0.10, -0.034), (0.10, -0.028)], (0, 0, 0), "steel", None, 28).hoop((0, 0, 0), 0.175, 0.012, "steel", "z", 32)
-        for i in range(10):
-            q = i * 0.628
-            p.rod((0.04 * math.cos(q), 0.04 * math.sin(q), 0), (0.175 * math.cos(q + 0.2), 0.175 * math.sin(q + 0.2), 0), 0.006, "steel", 5)
-        p.back()
-    body = lambda x0, x1, w, line: p.sheet(lambda u, v: (x0 + (x1 - x0) * u, w * np.sin(np.pi * u) ** 0.35 * np.sin((v - 0.5) * np.pi), np.interp(u, [q[0] for q in line], [q[1] for q in line]) + np.cos((v - 0.5) * np.pi) * np.interp(u, [q[0] for q in line], [q[2] for q in line])), 26, 14, a)
-    body(-0.95, 0.12, 0.165, [(0, 0.60, 0.05), (0.3, 0.52, 0.20), (0.7, 0.45, 0.24), (1, 0.32, 0.12)])
-    p.box((0.18, 0, 0.27), (0.42, 0.30, 0.05), "rubber", edge=0.015).box((0.38, 0, 0.58), (0.05, 0.40, 0.58), a, (0, -20, 0), 0.02)
-    p.sheet(lambda u, v: (-0.80 + 0.75 * u, 0.15 * np.sin((v - 0.5) * np.pi) * (0.8 + 0.2 * u), 0.76 + 0.06 * np.cos((v - 0.5) * np.pi) + 0.03 * np.cos(u * 6)), 18, 10, "rubber")
-    p.bent([(0.64, 0.075, 0.27), (0.48, 0.075, 0.72), (0.40, 0, 0.95)], 0.018, "steel", 8).bent([(0.64, -0.075, 0.27), (0.48, -0.075, 0.72), (0.40, 0, 0.95)], 0.018, "steel", 8)
-    p.bent([(0.33, -0.34, 1.02), (0.36, -0.14, 1.0), (0.38, 0, 0.98), (0.36, 0.14, 1.0), (0.33, 0.34, 1.02)], 0.012, "steel", 8)
-    for s in (-1, 1):
-        p.tube([(0.32, s * 0.24, 1.018), (0.325, s * 0.36, 1.022)], 0.017, "rubber", 10).rod((0.34, s * 0.22, 1.02), (0.28, s * 0.30, 1.22), 0.005, "steel", 6).round([(0.05, 0), (0.052, 0.01), (0.04, 0.02), (0, 0.022)], (0.28, s * 0.31, 1.24), "dark", (0, 90, 0), 18)
-    p.round([(0.085, 0), (0.085, 0.05), (0.07, 0.075), (0, 0.08)], (0.42, 0, 0.90), a, (0, 90, 0), 22).round([(0.07, 0.078), (0, 0.09)], (0.42, 0, 0.90), "glow #fff1d8 3", (0, 90, 0), 22).box((0.36, 0, 1.0), (0.10, 0.2, 0.07), "dark", (0, -30, 0), 0.015)
-    p.box((-0.97, 0, 0.62), (0.03, 0.18, 0.06), "glow #ff2418 6").box((-1.0, 0, 0.44), (0.012, 0.20, 0.12), "paper").text("品川 42", (-1.0, 0, 0.44), 0.03, "black", 0.001, turn=(0, 0, -90))
-    p.sheet(lambda u, v: (0.64 + 0.32 * np.cos(np.pi * (0.12 + 0.72 * u)), 0.085 * np.sin((v - 0.5) * np.pi), 0.27 + 0.31 * np.sin(np.pi * (0.12 + 0.72 * u)) + 0.02 * np.cos((v - 0.5) * np.pi)), 18, 8, a)
-    p.bent([(-0.10, -0.14, 0.20), (-0.45, -0.17, 0.20), (-0.80, -0.18, 0.30)], 0.030, "steel", 12).box((-0.40, -0.13, 0.27), (0.42, 0.05, 0.14), "dark", edge=0.02).rod((-0.05, 0.12, 0.24), (0.02, 0.26, 0.01), 0.010, "steel").rod((-0.62, 0.10, 0.30), (-0.52, 0.13, 0.55), 0.022, "steel", 10)
-    p.back()
 
 
 @_part("shipping container", "container", "cargo container")
@@ -1060,66 +1326,6 @@ def _wheel(p, at, r, wide, side, rim="steel", spokes=5):
         p.back()
     p.round([(r * 0.18, w * 0.6), (r * 0.18, w * 0.88), (r * 0.10, w * 0.97), (0, w * 0.98)], (0, 0, 0), rim, None, 20).bolts([(r * 0.135 * math.cos(a), r * 0.135 * math.sin(a), w * 0.88) for a in np.arange(5) * 1.2566], 0.010, "dark", (0, 0, 0))
     p.back()
-
-
-@_part("van", "delivery van", "truck", "minibus", "small truck")
-def _van(p, color=None, words=None, lights=True, power=60):
-    """A boxy delivery van that looks towards -y."""
-    a = "paint " + (color or p.chance.choice(["#c9c6ba", "#2c4a5e", "#8a2e28", "#3c4a3a"]))
-    w, long, h = 1.66, 4.1, 1.95
-    z0 = 0.34
-    # its side line, all the way round, and the same line a bit narrower above the windows
-    side = [(-2.05, 0.42), (-2.05, 0.92), (-1.98, 1.06), (-1.62, 1.18), (-1.12, 1.88), (-1.02, 1.945), (1.98, 1.95), (2.05, 1.88), (2.05, 0.42)]
-    arch = lambda c: [(c + 0.40 * math.cos(t), 0.34 + 0.40 * math.sin(t)) for t in np.linspace(math.pi, 0, 12)]
-    line = [(-2.05, 0.36), *[(y, z) for y, z in arch(-1.32)], *[(y, z) for y, z in arch(1.30)], (2.05, 0.36)][::-1]
-    prof = np.array(side[1:-1] + [(2.05, 0.92)] + line, float)
-    wide = lambda z: w / 2 - 0.085 * np.clip((z - 1.05) / 0.9, 0, 1) ** 1.3 - 0.02 * np.clip((0.55 - z) / 0.2, 0, 1)
-    n = len(prof)
-    cut = 0.045
-    mid = np.array([prof[:, 0].mean(), prof[:, 1].mean()])
-    small = prof + np.where(np.abs(prof - mid) > 0.25, -np.sign(prof - mid), 0) * np.array([cut, cut * 0.6]) * (prof[:, 1:2] > 0.40)
-    rows = [np.stack([s * (wide(q[:, 1]) - k), q[:, 0], q[:, 1]], 1) for s, q, k in ((-1, small, 0.0), (-1, prof, cut), (1, prof, cut), (1, small, 0.0))]
-    v = np.concatenate(rows)
-    i, j = np.arange(n), np.roll(np.arange(n), -1)
-    p.add(v, np.concatenate([np.stack([i + k * n, i + (k + 1) * n, j + (k + 1) * n, j + k * n], 1) for k in range(3)]), a)
-    p.add(rows[0], [list(range(n))], a).add(rows[3], [list(range(n))[::-1]], a)
-    for s in (-1, 1):  # windows, doors and what is on them
-        x = lambda z, out=0.004: s * (float(wide(np.array(z))) + out)
-        glass = [[(-1.50, 1.20), (-1.08, 1.78), (-0.42, 1.78), (-0.42, 1.20)], [(-0.30, 1.20), (-0.30, 1.78), (0.75, 1.78), (0.75, 1.20)], [(0.87, 1.20), (0.87, 1.78), (1.88, 1.78), (1.88, 1.20)]]
-        for quad in glass:
-            q = [(x(z), y, z) for y, z in quad]
-            p.add(q, [[0, 1, 2, 3][::s]], "mirror #14181d").tube(q, 0.012, "rubber", 6, True)
-        for y0, y1, lo, hi in ((-1.56, -0.36, 0.50, 1.84), (-0.36, 0.81, 0.46, 1.86)):
-            p.tube([(x(lo, 0.001), y0 if lo > 0.49 else y0, lo + (0.62 if y0 < -1 else 0)), (x(lo, 0.001), y1, lo), (x(1.1, 0.001), y1, 1.1), (x(hi, 0.001), y1, hi), (x(hi, 0.001), y0 + (0.45 if y0 < -1 else 0), hi), (x(1.1, 0.001), y0, 1.1)], 0.0045, "black", 5, True)
-        for y in (-0.52, 0.62):
-            p.box((x(1.06, 0.018), y, 1.06), (0.03, 0.17, 0.035), "dark", edge=0.01)
-        p.box((x(0.98, 0.002), 0.9, 0.99), (0.012, 2.2, 0.02), "dark").box((x(0.50, 0.004), 0.0, 0.47), (0.02, 1.75, 0.10), "dark")
-        p.bent([(s * 0.76, -1.38, 1.30), (s * 0.93, -1.46, 1.32), (s * 0.95, -1.46, 1.42)], 0.014, "dark", 8).box((s * 0.955, -1.45, 1.47), (0.10, 0.06, 0.22), "dark", edge=0.02).box((s * 0.955, -1.418, 1.47), (0.08, 0.004, 0.19), "mirror")
-        p.text(words or p.chance.choice(["東洋運送", "NIGHT CARGO", "SOBA EXPRESS", "K-LINE"]), (x(0.80, 0.003), 0.85, 0.78), 0.19, "paint " + p.chance.choice(["#c23a22", "#e8e2d0", "#1c2a3a"]), 0.002, turn=(0, 0, 90 * s), wide=1.7)
-        for y in (-1.32, 1.30):
-            _wheel(p, (s * (w / 2 - 0.11), y, 0.31), 0.31, 0.19, s, "steel" if y < 0 else "steel", 6)
-            p.tube([(s * (w / 2 - 0.004), c, z) for c, z in arch(y)], 0.016, "dark", 6)
-    p.add([(-0.68, -1.60, 1.20), (0.68, -1.60, 1.20), (0.61, -1.145, 1.84), (-0.61, -1.145, 1.84)], [[0, 1, 2, 3]], "mirror #14181d").tube([(-0.68, -1.605, 1.20), (0.68, -1.605, 1.20), (0.61, -1.15, 1.84), (-0.61, -1.15, 1.84)], 0.012, "rubber", 6, True)
-    for x0 in (-0.35, 0.25):
-        p.rod((x0, -1.62, 1.21), (x0 + 0.42, -1.36, 1.56), 0.006, "rubber", 5)
-    f, b = -2.06, 2.06
-    p.box((0, f, 0.50), (w - 0.06, 0.10, 0.20), "dark", edge=0.03).box((0, b, 0.50), (w - 0.06, 0.10, 0.20), "dark", edge=0.03).box((0, f - 0.052, 0.52), (0.36, 0.008, 0.12), "paper").text("品川 31-07", (0, f - 0.058, 0.52), 0.05, "black", 0.001)
-    for i in range(4):
-        p.box((0, f + 0.012 - 0.0, 0.70 + i * 0.045), (0.72, 0.02, 0.022), "dark", edge=0.004)
-    for s in (-1, 1):
-        p.box((s * 0.62, f + 0.02, 0.78), (0.26, 0.05, 0.17), "steel", edge=0.02).round([(0.066, 0), (0.066, 0.01), (0, 0.022)], (s * 0.62, f - 0.006, 0.78), "glow #ffe9c4 %d" % (30 if lights else 0.2), _F, 24).box((s * 0.785, f + 0.03, 0.78), (0.06, 0.05, 0.13), "glow #ff8a1a 1.2")
-        p.box((s * 0.72, b - 0.01, 1.02), (0.12, 0.04, 0.44), "glow #ff1c14 %.1f" % (5 if lights else 0.5), edge=0.015).box((s * 0.72, b + 0.008, 0.93), (0.10, 0.015, 0.08), "glow #ffe9d0 0.8")
-        if lights:
-            p.lamp((s * 0.62, f - 0.1, 0.78), power, "#ffe2b8", 0.12, 0.12, (s * 0.5, f - 6, 0.0)).lamp((s * 0.70, b + 0.1, 1.0), power * 0.16, "#ff2418", 0.12, 0.4, (s * 0.7, b + 4, 0.2))
-    p.box((0, b + 0.002, 1.50), (1.30, 0.012, 0.50), "mirror #14181d", edge=0.004).rod((0, b, 0.60), (0, b + 0.004, 1.84), 0.005, "black", 5).box((0, b + 0.02, 1.13), (0.40, 0.03, 0.05), "dark").box((0, b + 0.012, 0.80), (0.36, 0.008, 0.12), "paper").text("品川 31-07", (0, b + 0.018, 0.80), 0.05, "black", 0.001, turn=(0, 0, 180))
-    for y in (-0.6, 0.4, 1.5):  # what it carries on its roof
-        p.box((0, y, 2.03), (1.42, 0.05, 0.03), "zinc")
-        for s in (-1, 1):
-            p.box((s * 0.68, y, 1.98), (0.05, 0.07, 0.10), "zinc")
-    p.box((-0.25, 0.4, 2.16), (0.62, 1.7, 0.22), "paper #94703f", (0, 0, 3), 0.004).box((0.38, 0.1, 2.12), (0.34, 1.2, 0.15), "dark", (0, 0, -2), 0.02)
-    for y in (0.0, 0.8):
-        p.tube([(-0.72, y, 1.98), (-0.58, y, 2.28), (0.08, y, 2.28), (0.22, y, 2.21), (0.58, y, 2.2), (0.72, y, 1.98)], 0.010, "cloth #c9662a", 6)
-    p.rod((0.6, 1.8, 1.95), (0.62, 1.95, 2.6), 0.003, "steel", 4)
 
 
 @_part("car", "sports car", "hover car", "cyber car", "taxi", "sedan")

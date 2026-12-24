@@ -2,6 +2,13 @@
 # with prices, and a back wall. put('shopfront', kind='books') makes one; without a kind each is another. Runs after parts.py.
 
 
+def _shell(p, wide, high, deep, wall="plaster #b3a58e", floor="slabs #6f6a62"):
+    """The inside of a shop: floor, ceiling and three walls."""
+    p.box((0, deep, high / 2), (wide, 0.06, high), wall, edge=0.001).box((0, deep / 2, -0.02), (wide, deep, 0.05), floor, edge=0.001).box((0, deep / 2, high + 0.02), (wide, deep, 0.05), wall, edge=0.001)
+    for s in (-1, 1):
+        p.box((s * (wide / 2 + 0.02), deep / 2, high / 2), (0.05, deep, high), wall, edge=0.001)
+
+
 def _strip_light(p, at, long, color="#fff1da", power=14, deep=False):
     """A tube lamp in its housing under a ceiling. deep: it runs away from the street."""
     x, y, z = at
@@ -305,11 +312,18 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
             p.here((x, back - 0.62, 0.95))
             _washer(p, 0, 0, luck, "paint #c2c8ca")
             p.back()
-        p.box((0, deep * 0.36, 0.42), (w * 0.62, 0.36, 0.04), "wood #8a6238", edge=0.01)
+        s = luck.choice([-1, 1])
+        _side_of_laundry(p, s, w, 0.35, deep - 0.75, high, luck)
+        _side_to_wait(p, -s, w, 0.35, deep - 0.75, high, luck)
         for s in (-1, 1):
-            p.box((s * w * 0.27, deep * 0.36, 0.20), (0.04, 0.32, 0.40), "steel")
-        for _ in range(3):
-            x = luck.uniform(-0.25, 0.25) * w
+            _side_wall(p, s, w, 0.02, 0.34)
+            _papers_on(p, [(0.0, 1.62, 0.21, 0.297), (0.01, 1.25, 0.21, 0.297)], luck, 0.4)
+            p.back()
+        p.box((0, deep * 0.36, 0.42), (w * 0.44, 0.36, 0.04), "wood #8a6238", edge=0.01)
+        for s in (-1, 1):
+            p.box((s * w * 0.19, deep * 0.36, 0.20), (0.04, 0.32, 0.40), "steel")
+        for _ in range(2):
+            x = luck.uniform(-0.17, 0.17) * w
             p.round([(0.14, 0), (0.19, 0.24), (0.20, 0.24), (0.15, 0)], (x, deep * 0.36, 0.44), "plastic " + luck.choice(["#4f7f94", "#b5553e", "#c9c5b4"]), None, 18)
             for _ in range(6):
                 p.box((x + luck.uniform(-0.08, 0.08), deep * 0.36 + luck.uniform(-0.08, 0.08), 0.64 + luck.uniform(0, 0.08)), (0.16, 0.10, 0.06), "cloth " + luck.choice(_GOODS), (luck.uniform(-30, 30), luck.uniform(-30, 30), luck.uniform(0, 90)), 0.025)
@@ -323,6 +337,8 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
             for s in (-1, 1):
                 p.round([(0, 0), (0.035, 0.02), (0.045, 0.05), (0.035, 0.08), (0, 0.095)], (x + s * 0.47, back - 0.08, 1.78), "glow #fff0d0 9", None, 14)
             _chair(p, x, deep * 0.52, 180 + luck.uniform(-20, 20), luck, luck.choice(["cloth #6d2a26", "cloth #25384a", "cloth #2b2b2c"]))
+        for s in (-1, 1):
+            _side_of_barber(p, s, w, 0.30, deep - 0.35, high, luck)
     elif kind == "medicine":
         for i in range(2):
             _rack(p, (i - 0.5) * w * 0.49, back - 0.30, 0.0, w * 0.46, 7, 0.29, luck, luck.choice(["boxes", "jars", "boxes"]), 0.24, "paint #ccd2ce", "paint #b9c2bd", bright)
@@ -339,6 +355,7 @@ def _room_of_shop(p, kind, wide, high, deep, luck, color):
                 for i in range(int(w * 0.4 / 0.055)):
                     x, t, l = min(x0, x1) + 0.03 + i * 0.055, "cloth " + luck.choice(_GOODS), luck.uniform(0.55, 0.85)
                     p.sheet(lambda u, v: (x + 0.018 * np.sin(v * 5 + i) + 0.012 * np.sin(u * 9 + i), back - 0.32 + (u - 0.5) * 0.44 * (0.45 + 0.55 * np.minimum(1, v * 6)), lvl - 0.05 - v * l), 6, 7, t)
+            _side_of_clothes(p, s, w, 0.42, deep - 0.75, high, luck)
         for s in (-1, 1):  # two busts with a waistcoat
             x = s * w * 0.24
             p.round([(0.15, 0), (0.15, 0.015), (0.014, 0.03), (0.014, 1.0), (0, 1.0)], (x, deep * 0.30, 0), "steel", None, 18)
@@ -455,4 +472,357 @@ def _shopfront(p, wide=3.2, high=2.9, color=None, power=150, deep=3.0, kind=None
     color = color or {"grocery": "#f4f6e6", "electronics": "#dcecff", "books": "#ffd9a0", "laundry": "#e2f4ff", "barber": "#ffe6c0", "medicine": "#eafff4", "clothes": "#ffe0b8", "pale": "#ffd28a"}[kind]
     _room_of_shop(p, kind, wide, high, deep, luck, color)
     _front_of_shop(p, wide, high, luck, frame or luck.choice(["dark", "paint #6d2f2a", "paint #2f4540", "paint #3a4652", "paint #8a857a", "wood #5a3d26"]), kind=kind)
-    p.lamp((0, deep * 0.45, high - 0.12), power, color, wide * 0.8, deep * 0.6, (0, deep * 0.45, 0)).lamp((0, 0.30, high * 0.62), power * 0.5, color, wide * 0.8, high * 0.6, (0, 3.0, 1.0)).lamp((0, 0.02, high * 0.55), power * 0.35, color, wide * 0.8, high * 0.5, (0, -3, 0.0))
+    p.lamp((0, deep * 0.45, high - 0.12), power, color, wide * 0.8, deep * 0.6, (0, deep * 0.45, 0)).lamp((0, 0.30, high * 0.62), power * 0.5, color, wide * 0.8, high * 0.6, (0, 3.0, 1.0)).lamp((0, 0.02, high * 0.55), power * 0.55, color, wide * 0.8, high * 0.5, (0, -3, 0.0))
+
+
+def _garment(p, at, turn, luck, wide=0.44, long=None, tone=None):
+    """Something to wear on its hanger: sloping shoulders, sleeves that hang down, and folds. at: where the hanger holds."""
+    x, y, z = at
+    long, look, f = long or luck.uniform(0.62, 0.92), "cloth " + (tone or luck.choice(_GOODS)), luck.uniform(0, 9)
+    p.here((x, y, z), (0, 0, turn + luck.gauss(0, 5)))
+    p.tube([(-wide * 0.40, 0, -0.125), (0, 0, -0.045), (wide * 0.40, 0, -0.125)], 0.004, "wood #8a6238", 6).tube([(0, 0, -0.045), (0, 0, -0.01), (0.012, 0, 0.012), (0, 0, 0.022), (-0.012, 0, 0.010)], 0.0018, "steel", 5)
+    for s in (-1, 1):  # front and back
+        def side(u, v):
+            a = u - 0.5
+            slope = 0.045 + 0.32 * np.abs(a) ** 1.25 * wide
+            w = wide * (1.0 - 0.10 * np.sin(np.pi * np.clip(v * 1.4, 0, 1)))
+            puff = 0.026 * np.cos(np.pi * a) ** 0.5 + 0.012 * np.sin(u * 17 + f + v * 2.0) * v + 0.006 * np.sin(u * 31 + f * 2) * v
+            return a * w, s * (0.006 + puff), -slope - v * (long - slope)
+        p.sheet(side, 14, 9, look)
+        p.sheet(lambda u, v: (s * (wide * 0.47 + 0.03 + 0.055 * v + 0.045 * np.cos(u * math.tau)), 0.030 * np.sin(u * math.tau) + 0.008 * np.sin(v * 9 + f), -0.135 - v * min(0.55, long * 0.75) - 0.03 * np.cos(u * math.tau)), 10, 6, look)
+    return p.back()
+
+
+def _clothes_rail(p, x0, x1, y, z, luck, look="steel", step=0.062, across=True):
+    """A rail along x full of clothes, seen from their sides, with a gap here and there."""
+    p.rod((x0, y, z), (x1, y, z), 0.013, look, 10)
+    q = x0 + 0.05
+    while q < x1 - 0.05:
+        _garment(p, (q, y, z), 90 if across else 0, luck, luck.uniform(0.40, 0.48))
+        q += step * luck.choice([0.8, 1.0, 1.0, 1.2, 2.6])
+    return p
+
+
+def _side_wall(p, side, wide, y0, y1):
+    """The present place becomes a side wall between y0 and y1: x runs along it, its middle is 0, and the room is at -y."""
+    return p.here((side * wide / 2, (y0 + y1) / 2, 0), (0, 0, -side * 90))
+
+
+def _papers_on(p, spots, luck, old=0.5):
+    """Sheets on a wall at (x, z, w, h)."""
+    for x, z, w, h in spots:
+        p.here((x, -0.004, z), (0, luck.gauss(0, 1.2), 0))
+        _flyer(p, w, h, luck, old, luck.choice([0.0, 0.0, 0.3]))
+        p.back()
+    return p
+
+
+def _side_of_clothes(p, side, w, y0, y1, high, luck):
+    """Rails with shirts and coats in two rows, a shelf with folded things and bags over them."""
+    _side_wall(p, side, w, y0, y1)
+    l = y1 - y0
+    for z in (1.02, 1.98):
+        _clothes_rail(p, -l / 2 + 0.04, l / 2 - 0.04, -0.27, z, luck)
+        for x in (-l / 2 + 0.05, l / 2 - 0.05):
+            p.bent([(x, 0, z + 0.03), (x, -0.27, z + 0.03), (x, -0.27, z)], 0.010, "steel", 8, 0.04)
+    p.box((0, -0.17, 2.14), (l, 0.34, 0.025), "wood #7a5533", edge=0.004)
+    _stock(p, -l / 2 + 0.03, l / 2 - 0.03, -0.32, 2.155, min(0.42, high - 2.25), 0.28, luck, "linen")
+    return p.back()
+
+
+def _side_of_barber(p, side, w, y0, y1, high, luck):
+    """A long mirror with bulbs over a marble shelf, bottles, towels, and pictures of haircuts."""
+    _side_wall(p, side, w, y0, y1)
+    l = y1 - y0
+    n = max(1, round(l / 0.95))
+    for i in range(n):
+        x = -l / 2 + l * (i + 0.5) / n
+        p.box((x, -0.012, 1.46), (l / n - 0.20, 0.012, 0.98), "mirror", edge=0.003).frame((x, -0.02, 1.46), (l / n - 0.14, 1.04), 0.045, 0.035, "wood #4a3220")
+        p.box((x, -0.15, 0.88), (l / n - 0.06, 0.30, 0.035), "gloss #b9b4a8", edge=0.008).box((x, -0.14, 0.62), (l / n - 0.12, 0.26, 0.48), "wood #5a3d26", edge=0.006)
+        for k in range(2):
+            p.frame((x + (k - 0.5) * (l / n - 0.14) / 2, -0.272, 0.62), ((l / n - 0.16) / 2, 0.44), 0.035, 0.012, "wood #5a3d26").rod((x + (k - 0.5) * 0.12, -0.29, 0.70), (x + (k - 0.5) * 0.12, -0.29, 0.62), 0.006, "copper", 6)
+        _stock(p, x - l / n / 2 + 0.08, x + l / n / 2 - 0.08, -0.26, 0.90, 0.24, 0.16, luck, "jars")
+        for s in (-1, 1):
+            q = (x + s * (l / n / 2 - 0.04), -0.09, 1.74)
+            p.round([(0.028, 0), (0.034, 0.012), (0.020, 0.030), (0, 0.032)], (q[0], 0, 1.74), "copper", _F, 14).round([(0, 0), (0.030, 0.014), (0.042, 0.046), (0.034, 0.078), (0, 0.092)], (q[0], q[1] - 0.012, 1.70), "jar #ffd9a8 12", None, 16)
+    _papers_on(p, [(-l / 2 + 0.18 + i * 0.36, 2.20 + 0.03 * (i % 2), 0.26, 0.34) for i in range(int((l - 0.1) / 0.36))], luck, 0.3)
+    for x in np.arange(-l / 2 + 0.2, l / 2 - 0.1, 0.55):  # towels on hooks under the shelf
+        p.sheet(lambda u, v: (x + (u - 0.5) * 0.15, -0.302 - 0.012 * np.sin(u * 13 + x * 9) * v, 0.84 - v * 0.34), 9, 5, "cloth " + luck.choice(["#c9c4b4", "#8fa3a8", "#b98a80"]))
+    return p.back()
+
+
+def _side_of_laundry(p, side, w, y0, y1, high, luck):
+    """Dryers over each other with round doors, a slot for coins on each, rules, and a rail with forgotten things."""
+    _side_wall(p, side, w, y0, y1)
+    l = y1 - y0
+    n = max(1, int(l / 0.74))
+    for i in range(n):
+        x = -l / 2 + 0.37 + i * 0.74
+        for z in (0.06, 0.98):
+            p.box((x, -0.30, z + 0.45), (0.72, 0.60, 0.90), "paint #b9bfbd", edge=0.010).round([(0.255, 0), (0.255, 0.028), (0.225, 0.045), (0.190, 0.040), (0.180, 0.012)], (x, -0.60, z + 0.47), "steel", _F, 34, open=True)
+            p.round([(0.185, 0.0), (0.12, 0.030), (0, 0.042)], (x, -0.602, z + 0.47), "glass #b6c4c6 0.8", _F, 28).round([(0.21, 0), (0.21, 0.003), (0, 0.003)], (x, -0.590, z + 0.47), "black", _F, 24)
+            for _ in range(5):
+                p.box((x + luck.uniform(-0.09, 0.09), -0.605, z + 0.36 + luck.uniform(0, 0.12)), (0.13, 0.03, 0.08), "cloth " + luck.choice(_GOODS), (0, luck.uniform(-60, 60), 0), 0.014)
+            p.box((x + 0.24, -0.608, z + 0.82), (0.15, 0.016, 0.10), "steel", edge=0.004).box((x + 0.24, -0.618, z + 0.835), (0.05, 0.004, 0.006), "black", None, 0.001).box((x - 0.10, -0.603, z + 0.82), (0.30, 0.004, 0.07), "sign #2d5a78", edge=0.001)
+            _letters(p, luck.choice(["DRY 10", "HOT", "WARM", "DRY 20"]), (x - 0.10, -0.6055, z + 0.82), 0.040, "sign", "heavy", 0.26)
+            p.round([(0.006, 0), (0.006, 0.004), (0, 0.005)], (x + 0.20, -0.616, z + 0.79), "glow %s 6" % luck.choice(["#ff5a2a", "#5aff9a"]), _F, 8)
+    _papers_on(p, [(-l / 2 + 0.25 + i * 0.42, 2.18, 0.30, 0.26) for i in range(int(l / 0.42))], luck, 0.4)
+    return p.back()
+
+
+def _side_to_wait(p, side, w, y0, y1, high, luck):
+    """A bench along the wall with bags on it, hooks with coats, soap on a shelf, a clock, notices and a machine for soap."""
+    _side_wall(p, side, w, y0, y1)
+    l = y1 - y0
+    for k in range(3):
+        p.box((0, -0.12 - k * 0.11, 0.45), (l - 0.1, 0.095, 0.03), "wood #8a6238", edge=0.006)
+    for x in (-l / 2 + 0.2, l / 2 - 0.2):
+        p.bent([(x, -0.06, 0.0), (x, -0.06, 0.43), (x, -0.38, 0.43), (x, -0.38, 0.0)], 0.014, "dark", 8)
+    for _ in range(3):
+        x, r = luck.uniform(-0.4, 0.4) * l, luck.uniform(0.11, 0.17)
+        p.sheet(lambda u, v: (x + r * 1.3 * np.cos(u * math.tau) * np.sin(np.pi * (0.04 + 0.92 * v)) ** 0.5 * (1 + 0.08 * np.sin(u * 19 + x * 9)), -0.22 + r * 0.8 * np.sin(u * math.tau) * np.sin(np.pi * (0.04 + 0.92 * v)) ** 0.5 * (1 + 0.08 * np.sin(u * 13)), 0.47 + r * 1.9 * v + 0.012 * np.sin(u * 11 + v * 9)), 26, 14, "cloth " + luck.choice(_GOODS))
+    p.box((0, -0.10, 1.62), (l * 0.62, 0.18, 0.022), "wood #7a5533", edge=0.004)
+    _stock(p, -l * 0.30, l * 0.30, -0.17, 1.632, 0.30, 0.14, luck, "bottles")
+    p.box((0, -0.012, 1.34), (l * 0.9, 0.022, 0.07), "wood #6b4a2e", edge=0.004)
+    for x in np.arange(-l * 0.42, l * 0.42, 0.2):
+        p.tube([(x, -0.02, 1.33), (x, -0.07, 1.325), (x, -0.08, 1.36)], 0.006, "copper", 6)
+        if luck.random() < 0.55:
+            _garment(p, (x, -0.10, 1.31), 0, luck, 0.40, luck.uniform(0.55, 0.8))
+    p.round([(0.15, 0), (0.155, 0.01), (0.155, 0.030), (0.145, 0.036), (0.143, 0.026), (0, 0.026)], (l * 0.34, 0, 2.18), "plastic #2b2c2e", _F, 34).round([(0.142, 0.027), (0, 0.0275)], (l * 0.34, 0, 2.18), "paper #cfcab8", _F, 34)
+    for a, r, t in ((luck.uniform(0, 6.28), 0.07, 0.008), (luck.uniform(0, 6.28), 0.11, 0.005)):
+        p.rod((l * 0.34, -0.030, 2.18), (l * 0.34 + r * math.sin(a), -0.030, 2.18 + r * math.cos(a)), t / 2, "plastic #17181a", 5)
+    _papers_on(p, [(-l * 0.36 + i * 0.40, 2.12 + luck.uniform(-0.05, 0.05), luck.choice([0.21, 0.297]), 0.36) for i in range(max(1, int(l * 0.6 / 0.4)))], luck, 0.4)
+    return p.back()
+
+
+def _bowl(p, at, luck, full=True, r=0.085):
+    """A bowl of noodles: broth, noodles, an egg, greens, a leaf, and sticks across its rim."""
+    x, y, z = at
+    p.round([(r * 0.42, 0), (r * 0.46, 0.012), (r * 0.80, 0.036), (r, 0.074), (r * 1.01, 0.078), (r * 0.96, 0.077), (r * 0.76, 0.038), (0, 0.026)], at, "gloss " + luck.choice(["#8f2a26", "#c9c2b0", "#23324a", "#2a2624"]), None, 26)
+    if not full:
+        return p
+    p.round([(r * 0.90, 0.062), (0, 0.0625)], at, "gloss #7a4a1c", None, 24, open=True)
+    for i in range(9):
+        a, d = luck.uniform(0, 6.28), luck.uniform(0.1, 0.5) * r
+        p.tube([(x + d * math.cos(a + t * 1.1) * (1 + 0.3 * math.sin(t * 3)), y + d * math.sin(a + t * 1.1), z + 0.064 + 0.006 * math.sin(t * 2 + i)) for t in np.linspace(0, 4, 9)], 0.0024, "plastic #d9b76a", 5)
+    a = luck.uniform(0, 6.28)
+    for k in (0, 0.9):
+        q = (x + r * 0.48 * math.cos(a + k), y + r * 0.48 * math.sin(a + k), z + 0.066)
+        p.round([(0.019, 0), (0.018, 0.006), (0, 0.007)], q, "plastic #e0d9c6", None, 14).round([(0.009, 0.0065), (0, 0.0095)], q, "plastic #c97a1c", None, 10)
+    for _ in range(10):
+        q = a + 3.1 + luck.gauss(0, 0.4)
+        d = r * luck.uniform(0.25, 0.75)
+        p.box((x + d * math.cos(q), y + d * math.sin(q), z + 0.069), (0.012, 0.005, 0.003), "paint #4d7a34", (luck.uniform(-20, 20), 0, luck.uniform(0, 180)), 0.001)
+    b = luck.uniform(-0.5, 0.5)
+    for s in (0, 0.012):
+        p.rod((x - 0.11 * math.cos(b), y - 0.11 * math.sin(b) + s, z + 0.082), (x + 0.12 * math.cos(b + 0.06), y + 0.12 * math.sin(b + 0.06) + s, z + 0.082), 0.0032, "wood #5a2a1c", 6)
+    return p
+
+
+def _strips(p, x0, x1, y, z, luck, high=0.40):
+    """What there is to eat, each on its own strip of paper or wood, hanging in a row."""
+    q, what = x0, ["ラーメン", "餃子", "味噌", "塩", "酒", "麺", "天ぷら", "焼肉", "寿司", "カレー", "丼", "茶", "ビール", "唐揚げ"]
+    while q < x1 - 0.06:
+        w, tilt = luck.uniform(0.085, 0.115), luck.gauss(0, 2.2)
+        tone, ink = luck.choice([("#cdbf98", "#1d1a18"), ("#d6cdb4", "#1d1a18"), ("#b9853f", "#1d1310"), ("#d6cdb4", "#8f2620")])
+        p.here((q + w / 2, y - luck.uniform(0, 0.006), z), (luck.gauss(0, 3), tilt, 0))
+        p.sheet(lambda u, v: ((u - 0.5) * w, -0.004 * np.sin(v * 3 + q * 9) * v, -v * high), 2, 6, "paper " + tone)
+        words = luck.choice(what)[:4]
+        for i, one in enumerate(words):
+            p.text(one, (0, -0.007, -high + 0.27 - i * 0.058), 0.046, "paper " + ink, 0.0006)
+        p.text("%d" % luck.choice([380, 450, 520, 680, 750, 880]), (0, -0.007, -high + 0.032), 0.022, "paper #8f2620", 0.0006)
+        p.back()
+        q += w + luck.uniform(0.008, 0.03)
+    return p
+
+
+@_part("noodle bar", "ramen bar", "bar", "eatery", "restaurant", "izakaya")
+def _noodles(p, wide=3.2, high=2.9, color="#ffb060", power=170, deep=2.6):
+    """An open kitchen behind a counter: bowls, sauces, strips with dishes and prices, bottles, pots that steam, lamps, and
+    short curtains that hang in the opening."""
+    luck = p.chance
+    w = wide - 0.10
+    _shell(p, wide, high, deep, "tiled " + luck.choice(["#a39a86", "#8c9a92", "#a88f7c"]), "slabs #4e4943")
+    # a frame of dark wood around the opening
+    dark = luck.choice(["wood #3a2616", "wood #4f321d", "wood #2e2620"])
+    p.box((0, 0.02, high - 0.11), (wide, 0.16, 0.22), dark, edge=0.010)
+    for s in (-1, 1):
+        p.box((s * (wide / 2 - 0.05), 0.02, high / 2), (0.10, 0.16, high), dark, edge=0.010)
+        p.box((s * (wide / 2 - 0.02), deep * 0.5, 0.55), (0.03, deep, 1.10), dark, edge=0.004)  # boards along the side walls
+    # the counter: boards in front, a plank worn round at its edge, and a step up where the cook puts the bowls
+    top = 1.04
+    n = max(4, int(w / 0.135))
+    for i in range(n):
+        p.box((-w / 2 + w * (i + 0.5) / n, 0.235 + luck.uniform(0, 0.004), 0.50), (w / n - 0.008, 0.024, 0.98), "wood " + luck.choice(["#5f3d23", "#573822", "#674427"]), edge=0.004)
+    p.box((0, 0.25, 0.045), (w, 0.05, 0.09), "zinc", edge=0.004).box((0, 0.20, top - 0.022), (w, 0.44, 0.045), "wood #8a5a34", edge=0.014).box((0, 0.54, 0.62), (w, 0.24, 1.24), "wood #4a3020", edge=0.006).box((0, 0.54, 1.255), (w, 0.27, 0.030), "wood #96683c", edge=0.010).rod((-w / 2, 0.06, 0.22), (w / 2, 0.06, 0.22), 0.016, "copper", 10)
+    for x in np.arange(-w / 2 + 0.3, w / 2, 0.8):
+        p.bent([(x, 0.23, 0.22), (x, 0.06, 0.22)], 0.010, "copper", 6)
+    x = -w / 2 + 0.16
+    while x < w / 2 - 0.10:  # on the plank
+        k = luck.random()
+        if k < 0.42:
+            _bowl(p, (x, 0.13 + luck.uniform(-0.03, 0.03), top), luck, luck.random() < 0.75)
+        elif k < 0.58:  # sticks in a pot
+            p.round([(0.034, 0), (0.036, 0.004), (0.036, 0.105), (0.032, 0.105), (0.032, 0.01)], (x, 0.28, top), "wood #4a2a1a", None, 16, open=True)
+            for j in range(14):
+                a = j * 2.4
+                p.rod((x + 0.014 * math.cos(a), 0.28 + 0.014 * math.sin(a), top + 0.01), (x + 0.036 * math.cos(a * 1.3), 0.28 + 0.036 * math.sin(a * 1.3), top + 0.205 + 0.01 * math.sin(j)), 0.0030, "wood #c29a62", 5)
+        elif k < 0.72:
+            p.round([(0.033, 0), (0.040, 0.13), (0.037, 0.13), (0.031, 0.008), (0, 0.008)], (x, 0.15, top), "glass #d8c79a 0.8", None, 18).round([(0.0305, 0.009), (0.0365, 0.10), (0, 0.101)], (x, 0.15, top), "gloss #b9832a", None, 18)
+        elif k < 0.86:  # sauces on a small tray
+            p.box((x, 0.28, top + 0.006), (0.17, 0.10, 0.010), "wood #3a2418", edge=0.003)
+            for j, tone in enumerate(("#2a120c", "#8f2620", "#b98a2e")):
+                q = x - 0.052 + j * 0.052
+                p.round([(0.020, 0), (0.023, 0.006), (0.023, 0.070), (0.010, 0.092), (0.010, 0.104), (0.013, 0.106), (0.013, 0.120), (0, 0.122)], (q, 0.28, top + 0.011), "gloss " + tone, None, 14)
+        else:
+            p.box((x, 0.26, top + 0.055), (0.13, 0.09, 0.11), "steel", edge=0.008).box((x, 0.213, top + 0.06), (0.07, 0.008, 0.035), "paper #c9c4b6", edge=0.002)
+        x += luck.uniform(0.19, 0.33)
+    x = -w / 2 + 0.14
+    while x < w / 2 - 0.12:  # on the step: stacks of bowls, bottles, a cat that waves
+        k = luck.random()
+        if k < 0.45:
+            for j in range(luck.randint(3, 8)):
+                p.round([(0.034, 0), (0.038, 0.010), (0.066, 0.034), (0.080, 0.066), (0.077, 0.066), (0.060, 0.034), (0, 0.022)], (x, 0.54, 1.27 + j * 0.019), "gloss " + luck.choice(["#c9c2b0", "#c9c2b0", "#8f2a26", "#23324a"]), None, 22)
+        elif k < 0.85:
+            _stock(p, x - 0.09, x + 0.09, 0.48, 1.27, 0.30, 0.12, luck, "bottles")
+        else:
+            _lucky_cat(p, (x, 0.53, 1.27), luck)
+        x += luck.uniform(0.20, 0.30)
+    # over the counter: a beam with the strips, and lamps
+    p.box((0, 0.50, 2.32), (w, 0.05, 0.10), dark, edge=0.006)
+    _strips(p, -w / 2 + 0.06, w / 2 - 0.06, 0.465, 2.29, luck)
+    # the kitchen: stove, pots, hood, tools, shelves with bowls
+    p.box((0, deep - 0.38, 0.44), (w, 0.66, 0.88), "steel", edge=0.008).box((0, deep - 0.38, 0.895), (w, 0.70, 0.03), "steel", edge=0.006)
+    for i in range(max(2, int(w / 0.62))):
+        x = -w / 2 + 0.36 + i * 0.62
+        p.box((x, deep - 0.715, 0.50), (0.56, 0.012, 0.52), "steel", edge=0.004).rod((x - 0.2, deep - 0.745, 0.70), (x + 0.2, deep - 0.745, 0.70), 0.009, "steel", 6)
+        for j in range(2):
+            p.round([(0.020, 0), (0.024, 0.006), (0.020, 0.024), (0, 0.026)], (x - 0.1 + j * 0.2, deep - 0.722, 0.83), "plastic #1c1d1f", _F, 12)
+        r, h = luck.uniform(0.15, 0.21), luck.uniform(0.20, 0.40)
+        p.hoop((x, deep - 0.42, 0.915), 0.11, 0.010, "glow #4a8cff 3", "z", 20, 5).round([(r * 0.9, 0), (r, 0.02), (r, h), (r + 0.012, h + 0.004), (r + 0.012, h + 0.010), (r - 0.010, h + 0.006), (r - 0.010, h - 0.05), (0, h - 0.05)], (x, deep - 0.42, 0.93), "steel", None, 30)
+        for s in (-1, 1):
+            p.tube([(x + s * r, deep - 0.46, 0.93 + h * 0.78), (x + s * (r + 0.045), deep - 0.46, 0.93 + h * 0.78), (x + s * (r + 0.045), deep - 0.38, 0.93 + h * 0.78), (x + s * r, deep - 0.38, 0.93 + h * 0.78)], 0.008, "steel", 6)
+        if luck.random() < 0.6:
+            p.rod((x + 0.05, deep - 0.45, 0.93 + h * 0.3), (x + r + 0.12, deep - 0.55, 0.93 + h + 0.22), 0.008, "steel", 6)
+    z = 2.02
+    p.add([(-w / 2, deep - 0.80, z), (w / 2, deep - 0.80, z), (w / 2, deep - 0.80, z + 0.10), (-w / 2, deep - 0.80, z + 0.10), (-w / 2, deep - 0.35, z + 0.52), (w / 2, deep - 0.35, z + 0.52)], [[0, 1, 2, 3], [3, 2, 5, 4]], "steel").rod((-w / 2 + 0.1, deep - 0.60, z - 0.04), (w / 2 - 0.1, deep - 0.60, z - 0.04), 0.010, "steel", 8).rod((-w * 0.3, deep - 0.55, z + 0.02), (w * 0.3, deep - 0.55, z + 0.02), 0.013, "glow #fff1da 14", 8)
+    for i in range(int(w / 0.17)):  # ladles, sieves and pans on the rail
+        x, h = -w / 2 + 0.16 + i * 0.17 + luck.uniform(-0.03, 0.03), luck.uniform(0.22, 0.34)
+        if luck.random() < 0.8:
+            p.rod((x, deep - 0.60, z - 0.04), (x, deep - 0.60, z - 0.04 - h), 0.0045, "steel", 5)
+            if luck.random() < 0.5:
+                p.round([(0.052, 0), (0.045, -0.026), (0.022, -0.042), (0, -0.045)][::-1], (x, deep - 0.60, z - 0.04 - h), "steel", None, 18, open=True)
+            else:
+                p.round([(0.075, 0), (0.080, 0.022), (0.077, 0.022), (0, 0.003)], (x, deep - 0.585, z - 0.12 - h), "dark", _F, 22)
+    for i in range(2):  # shelves on the back wall, seen under the hood
+        a = 1.38 + i * 0.32
+        p.box((0, deep - 0.17, a), (w - 0.1, 0.26, 0.022), "steel", edge=0.003)
+        _stock(p, -w / 2 + 0.1, w / 2 - 0.1, deep - 0.28, a + 0.012, 0.28, 0.2, luck, luck.choice(["bottles", "jars", "cans"]))
+    for s in (-1, 1):  # side walls: a shelf of bottles, a fridge or crates below, paper on the wall
+        _side_wall(p, s, w, 0.75, deep - 0.75)
+        l = deep - 1.5
+        for z in (1.50, 1.86):
+            p.box((0, -0.11, z), (l, 0.20, 0.022), "wood #6b4427", edge=0.004)
+            _stock(p, -l / 2 + 0.02, l / 2 - 0.02, -0.19, z + 0.012, 0.30, 0.15, luck, "bottles")
+        p.back()
+        _side_wall(p, s, w, 0.05, 0.72)
+        _papers_on(p, [(-0.17, 1.92, 0.26, 0.36), (0.16, 1.80, 0.24, 0.34), (-0.15, 1.46, 0.24, 0.32), (0.17, 1.38, 0.22, 0.30)], luck, 0.6)
+        p.back()
+    # short curtains, each with a letter, dirty at their lower edge
+    cloth, letters = luck.choice(["#1f2f4a", "#6d2226", "#28443a", "#3a2a22"]), luck.choice(["味自慢の店", "ラーメン屋", "中華そば屋", "居酒屋おか"])
+    gap, m, drop = w / 5, 5, luck.uniform(0.34, 0.44)
+    z = high - 0.25
+    p.rod((-w / 2, -0.075, z + 0.012), (w / 2, -0.075, z + 0.012), 0.014, "wood #6b4a2e", 10)
+    for i in range(m):
+        x0, f, blow = -w / 2 + i * gap + 0.012, luck.uniform(0, 6), luck.uniform(-0.03, 0.05)
+        wide_ = gap - 0.024
+        hang = lambda x, zz, up=0.0, more=0.0: np.stack([np.asarray(x, float), -0.080 - 0.022 * np.sin((np.asarray(x) - x0) * 21 + f) * (z - np.asarray(zz)) / drop * 1.3 - blow * ((z - np.asarray(zz)) / drop) ** 2 - np.asarray(up), np.asarray(zz, float)], 1)
+        u, v = np.meshgrid(np.linspace(0, 1, 19), np.linspace(0, 1, 11))
+        u, v = u.ravel(), v.ravel()
+        k = (np.arange(10)[:, None] * 19 + np.arange(18)).ravel()
+        low = 1 + 0.02 * _wild(np.stack([u * 5 + i * 3, v * 0], 1), 1.0, 2, 4)
+        p.add(hang(x0 + u * wide_, z - v * drop * low), np.stack([k, k + 1, k + 20, k + 19], 1), "cloth " + cloth, True, soot=np.clip(0.45 * (v - 0.55) + 0.25 * _wild(np.stack([u * 3 + i, v * 2], 1), 1.0, 2, 6), 0, 0.7))
+        p.text(letters[i], (x0 + wide_ / 2, 0, z - drop * 0.50), min(wide_ * 0.52, drop * 0.55), "glow #cdbf9e 0.30", 0.0, bend=lambda x, zz, up: hang(x, zz, 0.004))
+        for s in (0.12, 0.5, 0.88):
+            p.tube([(x0 + s * wide_, -0.062, z + 0.026), (x0 + s * wide_, -0.092, z + 0.018), (x0 + s * wide_, -0.082, z - 0.012)], 0.006, "cloth " + cloth, 5)
+    # lamps over the counter; steam comes from steam()
+    m = max(2, round(w / 0.95))
+    for i in range(m):
+        _pendant(p, -w / 2 + w * (i + 0.5) / m, 0.24, high, luck.uniform(0.60, 0.68), luck.choice(["paint #24332f", "paint #7a2f2a", "paint #24332f"]), "#ffcf8a", 34, 0.15)
+        p.lamp((-w / 2 + w * (i + 0.5) / m, 0.24, high - 0.86), power * 0.36 / m, color, 0.06)
+    p.lamp((0, deep * 0.62, high - 0.08), power * 0.50, "#ffd9a8", w * 0.8, deep * 0.4, (0, deep * 0.6, 0)).lamp((0, 0.05, 1.75), power * 0.42, color, w * 0.8, 0.9, (0, -3, 0.2)).lamp((0, 0.62, 1.9), power * 0.16, color, w * 0.8, 0.4, (0, deep, 1.2))
+    if luck.random() < 0.7:
+        for s in (-1, 1):
+            p.here((s * (wide / 2 - 0.12), -0.24, high - 0.06))
+            _KIT["lantern"](p, None, luck.choice(["#ff3b1f", "#ff5a26"]), 0.46, 9)
+            p.back()
+    for i in range(max(1, int(w / 0.72))):
+        x = -w / 2 + 0.40 + i * (w - 0.8) / max(1, int(w / 0.72) - 1)
+        p.here((x + luck.uniform(-0.07, 0.07), -0.30 + luck.uniform(-0.06, 0.04), 0), (0, 0, luck.uniform(0, 90)))
+        _KIT["stool"](p, luck.choice(["#7a2422", "#7a2422", "#22262b"]), 0.70)
+        p.back()
+
+
+def _lucky_cat(p, at, luck):
+    """The cat that waves for luck, out of glazed clay."""
+    p.here(at)
+    white, gold = "gloss " + luck.choice(["#cfc8b8", "#b98a2e"]), "gloss #b98a2e"
+    p.round([(0.0, 0), (0.052, 0.002), (0.058, 0.030), (0.050, 0.075), (0.036, 0.100), (0, 0.105)], (0, 0, 0), white, None, 22).round([(0, 0), (0.030, 0.008), (0.046, 0.034), (0.042, 0.062), (0.020, 0.078), (0, 0.080)], (0, -0.004, 0.092), white, None, 22)
+    for s in (-1, 1):
+        p.round([(0.015, 0), (0.008, 0.018), (0, 0.028)], (s * 0.026, -0.002, 0.155), white, (0, s * 18, 0), 10).round([(0.005, 0), (0.0045, 0.002), (0, 0.003)], (s * 0.016, -0.045, 0.134), "plastic #17181a", _F, 10)
+    p.tube([(0.040, -0.016, 0.075), (0.056, -0.034, 0.105), (0.054, -0.036, 0.165)], [0.014, 0.012, 0.014], white, 10).round([(0.015, 0), (0.015, 0.003), (0, 0.004)], (-0.004, -0.054, 0.050), gold, _F, 16).hoop((0, -0.004, 0.096), 0.034, 0.004, "plastic #a3262a", "z", 18, 5)
+    return p.back()
+
+
+@_part("entrance", "doorway", "lobby", "alcove")
+def _entrance(p, wide=2.2, high=2.9, color="#e2f2ff", power=45, deep=2.6):
+    """The way up to the flats: worn stairs with a handrail, letter boxes, bells, notices, and a tube lamp that has seen better days."""
+    luck, side = p.chance, p.chance.choice([-1, 1])
+    w = wide - 0.10
+    low = "tiled " + luck.choice(["#7d8b8a", "#8a7f6c", "#6c7c74"])
+    _shell(p, wide, high, deep, "plaster #8f897a", "slabs #57544f")
+    for s in (-1, 1):  # tiles up to the shoulder, with a dark row on top
+        p.box((s * (w / 2 + 0.005), deep / 2, 0.72), (0.03, deep, 1.44), low, edge=0.002).box((s * (w / 2 - 0.004), deep / 2, 1.455), (0.036, deep, 0.04), "gloss #2f3a38", edge=0.004)
+    p.frame((0, 0.0, high / 2), (wide + 0.02, high), 0.10, 0.16, "paint " + luck.choice(["#3b4142", "#4a3a30", "#2f4440"]))
+    # stairs that go up at the back, on one side; a door on the other
+    sw = w * 0.52
+    x = side * (w / 2 - sw / 2)
+    for i in range(9):
+        y = deep * 0.34 + i * 0.27
+        p.box((x, y + 0.135, 0.09 + i * 0.172), (sw, 0.29, 0.18), "concrete #77726a", edge=0.012).box((x, y + 0.004, 0.172 + i * 0.172), (sw - 0.04, 0.035, 0.014), "copper #8a7440", edge=0.003)
+    p.box((x, deep * 0.34 + 9 * 0.27 + 0.4, 1.6), (sw, 0.05, 3.2), "plaster #6f6a5e", None, 0.001)
+    for q in (x - side * (sw / 2 - 0.02),):
+        p.bent([(q, deep * 0.32, 0.0), (q, deep * 0.32, 0.92), (q, deep * 0.34 + 2.0, 0.92 + 1.27)], 0.018, "steel", 10, 0.06)
+        for i in range(6):
+            y = deep * 0.34 + 0.13 + i * 0.27
+            p.rod((q, y, 0.18 + i * 0.172), (q, y, 0.98 + i * 0.172), 0.008, "steel", 6)
+    p.here((-side * (w / 2 - 0.50), deep - 0.06, 0.02))
+    _KIT["door"](p)
+    p.back()
+    _side_wall(p, -side, w, 0.20, deep - 0.20)  # letter boxes, one of them stuffed
+    n = 5
+    for i in range(4):
+        for k in range(n):
+            a, z = -0.62 + k * 0.235, 1.02 + i * 0.175
+            look = "paint #7d8584" if luck.random() < 0.8 else "steel"
+            p.box((a, -0.075, z), (0.228, 0.15, 0.168), look, edge=0.004).box((a, -0.152, z), (0.205, 0.006, 0.145), look, (0, luck.gauss(0, 0.4), 0), 0.003).box((a, -0.157, z + 0.040), (0.145, 0.004, 0.018), "black", None, 0.001).box((a, -0.158, z - 0.005), (0.075, 0.003, 0.024), "paper #cfc8b4", None, 0.0005).round([(0.008, 0), (0.008, 0.005), (0, 0.006)], (a + 0.075, -0.155, z - 0.045), "steel", _F, 10)
+            if luck.random() < 0.35:
+                p.box((a + luck.uniform(-0.03, 0.03), -0.185, z + 0.045), (0.11, 0.09, 0.010), "paper " + luck.choice(["#cfc8b4", "#a8453a", "#b9a45a"]), (luck.uniform(8, 25), 0, luck.uniform(-8, 8)), 0.002)
+    _papers_on(p, [(0.72, 1.62, 0.28, 0.38), (0.74, 1.20, 0.21, 0.297), (0.98, 1.42, 0.18, 0.25)], luck, 0.7)
+    p.back()
+    _side_wall(p, side, w, 0.0, 0.8)  # bells with names, a camera's eye, a small lamp
+    p.box((-0.05, -0.016, 1.38), (0.17, 0.030, 0.36), "steel", edge=0.006).box((-0.05, -0.0325, 1.495), (0.10, 0.004, 0.055), "glow #ffd9a0 1.4", None, 0.001)
+    for i in range(10):
+        a, z = -0.095 + i % 2 * 0.09, 1.43 - i // 2 * 0.040
+        p.round([(0.008, 0), (0.008, 0.005), (0, 0.006)], (a, -0.031, z), "plastic #cfcab8", _F, 10).box((a + 0.032, -0.0318, z), (0.040, 0.002, 0.014), "paper", None, 0.0004)
+    _papers_on(p, [(0.22, 1.72, 0.21, 0.297)], luck, 0.5)
+    p.back()
+    # a mat, an umbrella stand, parcels
+    p.box((-side * 0.1, 0.32, 0.012), (w * 0.62, 0.46, 0.016), "rubber #2a2826", (0, 0, luck.gauss(0, 2)), 0.006)
+    q = (-side * (w / 2 - 0.16), 0.30, 0.0)
+    p.round([(0.10, 0), (0.105, 0.01), (0.105, 0.40), (0.098, 0.40), (0.095, 0.02), (0, 0.02)], q, "paint #5a4a3a", None, 22)
+    for i in range(3):
+        a = i * 2.2 + luck.random()
+        p.tube([(q[0] + 0.03 * math.cos(a), q[1] + 0.03 * math.sin(a), 0.03), (q[0] + 0.07 * math.cos(a), q[1] + 0.07 * math.sin(a), 0.62)], [0.010, 0.026], "cloth " + luck.choice(["#1d2430", "#6d2226", "#2f4a3a"]), 8).tube([(q[0] + 0.07 * math.cos(a), q[1] + 0.07 * math.sin(a), 0.62), (q[0] + 0.075 * math.cos(a), q[1] + 0.075 * math.sin(a), 0.80), (q[0] + 0.10 * math.cos(a), q[1] + 0.10 * math.sin(a), 0.85), (q[0] + 0.13 * math.cos(a), q[1] + 0.13 * math.sin(a), 0.81)], 0.007, "wood #5a3d26", 6)
+    _strip_light(p, (0, deep * 0.36, high), deep * 0.55, color, 16, True)
+    p.lamp((0, deep * 0.36, high - 0.12), power, color, 0.12, deep * 0.5, (0, deep * 0.36, 0)).lamp((x, deep * 0.9, high + 0.1), power * 0.5, "#ffd9a0", 0.3, 0.3, (x, deep * 0.9, 0))

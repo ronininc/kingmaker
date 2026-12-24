@@ -48,7 +48,7 @@ def _shades(luck, n, much=1.0):
     return np.stack([v + h * 0.055, v - h * 0.012, v - h * 0.06], 1) * much
 
 
-def _bricks(p, x0, x1, z0, z1, holes=(), look="clay #7c4433", mortar="concrete #6b645a", soot=None, tint=None, deep=0.16, long=0.215, tall=0.075, gap=0.011, seed=1, every=6):
+def _brickwork(p, x0, x1, z0, z1, holes=(), look="clay #7c4433", mortar="concrete #6b645a", soot=None, tint=None, deep=0.16, long=0.215, tall=0.075, gap=0.011, seed=1, every=6):
     """A wall of real bricks with its front at y = 0, and bricks in the sides of its holes, `deep` metres inwards. every: how many
     rows until one of short ends. soot, tint: functions (x, z) that say how black and how much lighter a spot is."""
     luck, rows = np.random.default_rng(seed), max(1, round((z1 - z0) / tall))
@@ -137,7 +137,18 @@ def _block(p, at, size, look, rough=0.005, soft=0.012, cell=0.04, turn=None, see
         v = v @ np.array(Euler([math.radians(t) for t in turn]).to_matrix()).T
     v = v + np.array(at, float)
     grime = soot(v[:, 0], v[:, 2]) if callable(soot) else None if soot is None else np.full(len(v), float(soot))
-    return p.add(v, f, look, True, tint=tint, soot=grime)
+    return p.add(v, f, look, True, tint=tint(v) if callable(tint) else tint, soot=grime)
+
+
+def _band(seed, luck, high=1.05):
+    """The lower part of a wall was painted once, and the paint comes off: how much lighter or darker each point is."""
+    r, g, b = luck.choice([(-0.62, -0.38, -0.44), (-0.30, -0.62, -0.62), (-0.60, -0.52, -0.30), (-0.72, -0.70, -0.66), (0.05, -0.18, -0.50)])
+
+    def tint(v):
+        n = _wild(v, 5.5, 3, seed + 21)
+        on = np.clip((high + 0.004 * np.sin(v[:, 0] * 40) - v[:, 2]) / 0.02, 0, 1) * np.clip((0.34 - n) / 0.05, 0, 1)
+        return on[:, None] * np.array([r, g, b]) + (0.10 * _wild(v, 1.7, 2, seed + 22))[:, None]
+    return tint
 
 
 def _run(p, line, x0, x1, look, at=(0, 0, 0), step=0.3, rough=0.0, soot=None, seed=1):
@@ -742,7 +753,7 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
         p.box((0, 0.17, (low + high) / 2), (wide - 0.02, 0.005, high - low), "black", None, 0.001) if not holes else None
     else:
         pale = lambda x, z: 0.17 * _wild(np.stack([x, z], 1), 0.45, 3, seed + 5) + 0.12 * _wild(np.stack([x, z], 1), 1.6, 3, seed + 6)
-        _bricks(p, -wide / 2, wide / 2, low, high, holes, wall, mortar, dark, pale, seed=seed)
+        _brickwork(p, -wide / 2, wide / 2, low, high, holes, wall, mortar, dark, pale, seed=seed)
     for k in range(tags):
         _tag(p, (luck.uniform(-0.46, 0.46) * wide, -0.004, max(foot, 2.6) + luck.uniform(-0.40, 0.22)), luck.uniform(0.22, 0.50), "paint " + luck.choice(["#b9bac4", "#7f86b8", "#c9c9c4", "#5a5f94", "#8a6a94", "#2a2a30", "#a9abb8"]), None, None, luck, True, 0.016)
     for f in range(floors):
