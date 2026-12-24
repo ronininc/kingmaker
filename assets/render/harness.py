@@ -59,6 +59,25 @@ if scene.camera is None:
 if not any(o.type in {"MESH", "CURVE", "FONT", "SURFACE", "META", "VOLUME", "CURVES", "POINTCLOUD"} for o in scene.objects):
     stop("There is nothing in the scene to see.")
 
+
+def lit():
+    """Is there anything that gives off light: a lamp, a glowing surface, or a bright or built-up background?"""
+    if any(o.type == "LIGHT" and o.data.energy > 0 for o in scene.objects):
+        return True
+    for m in bpy.data.materials:
+        for n in m.node_tree.nodes if m.node_tree else []:
+            strength = n.inputs.get("Emission Strength")
+            if n.type == "EMISSION" or strength and (strength.is_linked or strength.default_value > 0):
+                return True
+    for n in scene.world.node_tree.nodes if scene.world and scene.world.node_tree else []:
+        if n.type == "BACKGROUND" and (n.inputs[0].is_linked or n.inputs[1].is_linked or max(n.inputs[0].default_value[:3]) * n.inputs[1].default_value > 0.15):
+            return True
+    return False
+
+
+if not lit():
+    stop("There is no light in the scene, so everything is black. Add one: light('AREA', (-4, -5, 7), 800, size=3)")
+
 r = scene.render
 r.engine = "CYCLES"
 r.resolution_x, r.resolution_y, r.resolution_percentage = job["width"], job["height"], 100

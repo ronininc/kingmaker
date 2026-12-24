@@ -87,3 +87,57 @@ def camera(location, to=(0, 0, 0), lens=50):
     obj.data.lens = lens
     scene.camera = look_at(obj, to)
     return obj
+
+
+def shape(kind, location=(0, 0, 0), size=2.0, color=None, turn=(0, 0, 0), roughness=0.5, metallic=0.0, glow=0.0, glass=0.0, bevel=0.0):
+    """One object with its place, size (a number, or width, depth and height), colour and turn in degrees.
+    kind: 'ball', 'box', 'cylinder', 'cone', 'ring' or 'floor'."""
+    kind, mesh = kind.lower(), bpy.ops.mesh
+    w, d, h = (size,) * 3 if isinstance(size, (int, float)) else (tuple(size) + (size[-1],) * 3)[:3]
+    if kind in ("ball", "sphere"):
+        mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=0.5)
+    elif kind in ("box", "cube"):
+        mesh.primitive_cube_add(size=1)
+    elif kind == "cylinder":
+        mesh.primitive_cylinder_add(vertices=96, radius=0.5, depth=1)
+    elif kind == "cone":
+        mesh.primitive_cone_add(vertices=96, radius1=0.5, radius2=0, depth=1)
+    elif kind in ("ring", "torus"):
+        mesh.primitive_torus_add(major_segments=96, minor_segments=24, major_radius=0.4, minor_radius=0.1)
+    elif kind in ("floor", "plane"):
+        mesh.primitive_plane_add(size=1)
+        h = 1.0
+    else:
+        raise ValueError("shape() makes 'ball', 'box', 'cylinder', 'cone', 'ring' or 'floor', not %r" % kind)
+    obj = bpy.context.object
+    obj.name = kind.title()
+    obj.location, obj.scale = location, (w, d, h)
+    obj.rotation_euler = [math.radians(a) for a in turn]
+    if kind in ("ball", "sphere", "ring", "torus"):
+        for p in obj.data.polygons:
+            p.use_smooth = True
+    elif kind in ("cylinder", "cone"):
+        for p in obj.data.polygons:
+            p.use_smooth = len(p.vertices) <= 4  # the sides, not the flat ends
+    if bevel > 0:
+        m = obj.modifiers.new("Bevel", "BEVEL")
+        m.width, m.segments = bevel, 4
+    if color is not None:
+        material(color, roughness=roughness, metallic=metallic, glow=glow, glass=glass, obj=obj)
+    return obj
+
+
+def move(obj, points):
+    """Moves an object along points in time: [(frame, (x, y, z)), ...], at an even speed from each one to the next."""
+    for frame, place in points:
+        obj.location = place
+        obj.keyframe_insert("location", frame=int(frame))
+    action = obj.animation_data.action
+    curves = getattr(action, "fcurves", None)  # newer Blenders keep them in layers
+    if curves is None:
+        curves = [c for layer in action.layers for strip in layer.strips for bag in strip.channelbags for c in bag.fcurves]
+    for c in curves:
+        if c.data_path == "location":
+            for k in c.keyframe_points:
+                k.interpolation = "LINEAR"
+    return obj
