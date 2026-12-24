@@ -40,7 +40,7 @@ def _numbers(i, most=2048):
     return a.reshape(h, w, 4)
 
 
-def _made(name, a, plain):
+def _as_picture(name, a, plain):
     """A picture out of numbers."""
     h, w = a.shape[:2]
     i = bpy.data.images.new(name, w, h, float_buffer=plain, is_data=plain)
@@ -66,7 +66,7 @@ def _soft(a, r):
     return a
 
 
-def _grain(e, whole):
+def _photo_grain(e, whole):
     """The numbers of a photo: its colours without the light that fell on it, how high each dot stands, its middle colour.
     whole: the picture just as it is, for a sign."""
     most = 2048 if max(WIDTH, HEIGHT) > 500 else 640  # a small picture shows no more than that
@@ -102,9 +102,9 @@ def _surface_of(name, whole=False):
         return _prepared[name, whole]
     e = _kept(name, "photo", "land")
     maps = e.get("maps") or {}
-    a, high, middle, shape_ = _grain(e, whole)
+    a, high, middle, shape_ = _photo_grain(e, whole)
     done = _prepared[name, whole] = {
-        "color": _made(name + " colour", a, False), "height": _made(name + " height", high, True),
+        "color": _as_picture(name + " colour", a, False), "height": _as_picture(name + " height", high, True),
         "rough": _open(maps["rough"], True) if maps.get("rough") else None, "metal": _open(maps["metal"], True) if maps.get("metal") else None,
         "middle": middle, "shape": shape_,
     }
@@ -308,7 +308,7 @@ def land(name, size=10.0, location=(0, 0, 0), height=1.0, turn=0, color=None, fi
         rest = _smaller(a, *most) - _smaller(base, *most)
         low, top = float(rest.min()), float(rest.max())
         n = g.node("TexImage", {"Vector": g.join(x / size + 0.5, y / deep + 0.5, 0.0)}, interpolation="Cubic", extension="EXTEND")
-        n.image = _made(name + " ground", (rest - low) / max(1e-9, top - low), True)
+        n.image = _as_picture(name + " ground", (rest - low) / max(1e-9, top - low), True)
         stack.height, stack.deep = g.xyz(g.out(n, "Color"))[0] * (top - low), max(1e-6, -2 * low)
         stack.kinds.append("ground")
         stack.write()

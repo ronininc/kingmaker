@@ -1724,16 +1724,215 @@ _TREES = {  # how it grows: trunk (length and thickness, as parts of the height)
 }
 
 
-def tree(location=(0, 0, 0), height=7.0, kind="oak", color=None, seed=1, leaves=1.0):
+_TWIGGY = {  # girth: of the trunk, and first: where the crown begins, as parts of the height. boughs: how many, their length (a part of the height), their angle from the trunk below and above, how far they bend up.
+    # round: how much shorter they are at the top than at the foot of the crown. side, twig, end: how many of the next, thinner kind on every metre. leaf: how long (metres), how wide; how many hang on one end. then the colours of leaves and bark
+    "poplar": dict(girth=0.0070, first=0.50, boughs=32, reach=0.27, angle=(46, 24), lift=0.62, round=0.55, side=5.0, twig=8.5, end=11.5, leaf=0.048, wide=0.86, on=5.0, green="#8c9a3c", brown="#a88c64"),
+    "beech": dict(girth=0.0105, first=0.10, boughs=42, reach=0.30, angle=(66, 30), lift=0.40, round=0.76, side=4.6, twig=8.0, end=9.5, leaf=0.047, wide=0.66, on=8.0, green="#6f7f2c", brown="#8f7f69"),
+}
+
+
+def _lengthen(luck, at, way, long, thick, steps, crook, lift, thin):
+    """Limbs of one generation, grown all at once from their places and ways: (limb, step, xyz) and how thick each is there (limb, step)."""
+    import numpy as np
+
+    n, unit = len(at), lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+    d, line = way, [at]
+    bow = unit(np.cross(d, luck.normal(size=(n, 3)))) * luck.normal(0, crook, (n, 1))  # every one is bent its own way
+    for _ in range(steps):
+        d = unit(d + (bow + np.array((0, 0, lift))) / steps + luck.normal(0, crook * 0.7 / math.sqrt(steps), (n, 3)))
+        line.append(line[-1] + d * (long / steps)[:, None])
+    t = np.linspace(0, 1, steps + 1)
+    return np.stack(line, 1), thick[:, None] * (1 - (1 - thin) * t ** 1.2)
+
+
+def _budding(luck, line, thick, many, low, high, angle, loose):
+    """Where the next generation leaves these limbs, about `many` on each: which limb, how far along it, the place, the way it goes, how thick the limb is there."""
+    import numpy as np
+
+    n, m = line.shape[0], line.shape[1] - 1
+    k = np.floor(many + luck.random(n)).astype(int)
+    i = np.repeat(np.arange(n), k)
+    rank = np.arange(len(i)) - np.repeat(np.cumsum(k) - k, k)
+    t = low + (high - low) * (rank + luck.random(len(i))) / k[i]
+    a = np.minimum((t * m).astype(int), m - 1)
+    f = t * m - a
+    p, q = line[i, a], line[i, a + 1]
+    d = (q - p) / np.maximum(np.linalg.norm(q - p, axis=1), 1e-9)[:, None]
+    u = np.cross(d, np.where(np.abs(d[:, 2:]) < 0.9, np.array((0, 0, 1.0)), np.array((1.0, 0, 0))))
+    u /= np.linalg.norm(u, axis=1)[:, None]
+    turn = (luck.random(n) * 6.28)[i] + rank * 2.4 + luck.normal(0, 0.35, len(i))
+    g = np.radians(np.clip((angle(t) if callable(angle) else angle) + luck.normal(0, loose, len(i)), 8, 88))
+    way = d * np.cos(g)[:, None] + (u * np.cos(turn)[:, None] + np.cross(d, u) * np.sin(turn)[:, None]) * np.sin(g)[:, None]
+    return i, t, p + (q - p) * f[:, None], way, thick[i, a] * (1 - f) + thick[i, a + 1] * f
+
+
+def _twiggy(kind, h, luck, reach=1.0, twigs=1.0):
+    """A whole tree as limbs, generation after generation: trunk, boughs, side branches, twigs and their ends. Each: (places, thickness, the bough it belongs to, -1 for the trunk).
+    reach: how far the boughs go, twigs: how many fine twigs they carry (1 is usual)."""
+    import numpy as np
+
+    s = _TWIGGY[kind]
+    z = np.linspace(0, 1, 27)
+    sway = lambda: sum(a * np.sin(z * 6.28 * w + f) - a * math.sin(f) for a, w, f in zip((0.006, 0.0025, 0.0012), luck.uniform((0.4, 1.2, 2.6), (0.9, 2.0, 4.5)), luck.random(3) * 6.28))
+    trunk = np.stack([sway() * h, sway() * h, z * h], 1)[None]
+    girth = (s["girth"] * h * (1 - 0.94 * z ** 1.75) * (1 + 0.45 * np.exp(-z * h / 0.25)))[None]
+    first, (below, above) = s["first"], s["angle"]
+    c = lambda t: np.clip((t - first) / (1 - first), 0, 1)
+    _, t, at, way, r = _budding(luck, trunk, girth, np.array([s["boughs"] * luck.uniform(0.9, 1.1) * min(1.0, 0.35 + 0.65 * twigs)]), first, 0.985, lambda t: below + (above - below) * c(t) ** 0.8, 6)
+    long = h * s["reach"] * reach * (1 - s["round"] * c(t) ** 1.3) * np.minimum(1, (1 - t) * 3.4 + 0.24) * (0.70 + 0.30 * np.minimum(1, c(t) / 0.12)) * luck.uniform(0.66, 1.15, len(t))
+    lone = 3 + int(luck.integers(4)) if first > 0.3 else 0  # thin ones that the shade has killed, below the crown
+    if lone:
+        _, u, at2, way2, r2 = _budding(luck, trunk, girth, np.array([float(lone)]), first * 0.40, first, 52, 9)
+        at, way, r, long = np.r_[at, at2], np.r_[way, way2], np.r_[r, r2 * 0.4], np.r_[long, h * 0.10 * luck.uniform(0.6, 1.3, len(u))]
+    boughs, thick = _lengthen(luck, at, way, long, np.minimum(r * 0.55, long * 0.0075 + 0.0022), 9, 0.22, s["lift"], 0.24)
+    own = np.arange(len(long))
+    # side branches
+    i, t, at, way, r = _budding(luck, boughs, thick, s["side"] * min(1.0, 0.3 + 0.7 * twigs) * long, 0.16, 0.96, 37, 8)
+    long2 = long[i] * (0.46 * (1 - 0.62 * t) + 0.05) * luck.uniform(0.55, 1.2, len(i))
+    side, thick2 = _lengthen(luck, at, way, long2, np.minimum(r * 0.62, long2 * 0.0062 + 0.0018), 6, 0.24, s["lift"] * 0.6, 0.36)
+    own2 = own[i]
+    # twigs: on the side branches, on the outer part of the boughs, and round the tip of the trunk
+    parts = [(side, thick2, s["twig"] * twigs * long2, 0.14, 0.98, own2), (boughs, thick, s["twig"] * twigs * 0.65 * long, 0.34, 0.99, own), (trunk, girth, np.array([s["twig"] * h * 0.10]), 0.90, 0.998, np.array([-1]))]
+    got = [(o[i], *q) for ln, th, many, lo, hi, o in parts for i, *q in [_budding(luck, ln, th, many, lo, hi, 34, 9)]]
+    own3, t, at, way, r = (np.concatenate(q) for q in zip(*got))
+    long3 = (0.20 + 0.32 * (1 - t)) * luck.uniform(0.6, 1.3, len(t)) * (h / 15) ** 0.4
+    thin, thick3 = _lengthen(luck, at, way, long3, np.minimum(r * 0.75, luck.uniform(0.0022, 0.0031, len(t))), 4, 0.26, s["lift"] * 0.45, 0.6)
+    # and their ends
+    parts = [(thin, thick3, s["end"] * long3, 0.14, 1.0, own3), (side, thick2, s["end"] * 0.5 * long2, 0.45, 1.0, own2)]
+    got = [(o[i], *q) for ln, th, many, lo, hi, o in parts for i, *q in [_budding(luck, ln, th, many, lo, hi, 33, 10)]]
+    own4, t, at, way, r = (np.concatenate(q) for q in zip(*got))
+    ends, thick4 = _lengthen(luck, at, way, luck.uniform(0.07, 0.21, len(t)) * (h / 15) ** 0.4, np.minimum(r * 0.8, luck.uniform(0.0014, 0.0019, len(t))), 2, 0.26, s["lift"] * 0.3, 0.62)
+    return [(trunk, girth, np.array([-1])), (boughs, thick, own), (side, thick2, own2), (thin, thick3, own3), (ends, thick4, own4)]
+
+
+def _held(kind, h, luck, limbs, leaves, bare):
+    """Where the leaves still hang: on the ends of the twigs, bough by bough and in clumps, longest at the top of the crown. Gives places, ways, sizes and a number for the colour of each."""
+    import numpy as np
+
+    s = _TWIGGY[kind]
+    (twigs, _, own3), (ends, _, own) = limbs[3], limbs[4]
+    tip, back = ends[:, -1], ends[:, 0]
+    chance = np.full(len(tip), leaves * s["on"])
+    waves, turn = luck.normal(size=(12, 3)), luck.random(12) * 6.28
+    waves *= (6.28 / (h * luck.uniform(0.06, 0.20, 12)) / np.linalg.norm(waves, axis=1))[:, None]
+    still = np.cos(tip @ waves.T + turn).sum(1) / 2.4
+    if bare > 0:
+        still = still + luck.normal(0, 0.8, own.max() + 2)[own] + 1.6 * (tip[:, 2] / h - 0.75) / 0.25 * (s["first"] > 0.3)
+        chance = chance * (np.clip((still - np.quantile(still, min(0.985, bare))) * 1.5, 0.0, 1.0) + 0.012)
+    k = np.where(luck.random(len(tip)) < chance / 5, np.rint(luck.integers(3, 8, len(tip)) * np.maximum(1, chance / 5)), 0).astype(int)  # they hang in tufts of three to seven
+    i = np.repeat(np.arange(len(tip)), k)
+    f = 1.04 - (0.95 if bare <= 0 else 0.50) * luck.random(len(i)) ** 1.3  # the last ones at the very tips
+    at = back[i] + (tip - back)[i] * f[:, None]
+    rib = (tip - back)[i] / np.maximum(np.linalg.norm((tip - back)[i], axis=1), 1e-9)[:, None]
+    out = luck.normal(size=(len(i), 3))
+    out -= rib * (out * rib).sum(1)[:, None]
+    out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
+    size = s["leaf"] * luck.uniform(0.62, 1.22, len(i))
+    at = at + (out * 0.8 + rib * 0.4) * (size * luck.uniform(0.3, 0.9, len(i)))[:, None]  # on its stalk
+    ahead = out * 0.9 + rib * 0.5 + np.array((0, 0, -0.45)) + luck.normal(size=(len(i), 3)) * 0.45
+    clump = np.cos(at @ (waves[:6] * 1.7).T + turn[:6] + 1.0).sum(1) / 3.5
+    tone = np.clip(0.5 + 0.25 * clump + luck.normal(0, 0.17, len(tip))[i] + luck.normal(0, 0.12, len(i)), 0, 1)
+    return at, ahead, size, tone
+
+
+def _tubes(name, limbs, sides, tones):
+    """Thousands of thin branches as one thing. limbs: (places, thickness) of each generation, sides: how many each has round it, tones: a number for each limb's own colour."""
+    import numpy as np
+
+    spots, faces, own, start = [], [], [], 0
+    for (line, thick), k, tone in zip(limbs, sides, tones):
+        n, m = line.shape[:2]
+        d = np.concatenate([line[:, 1:2] - line[:, :1], line[:, 2:] - line[:, :-2], line[:, -1:] - line[:, -2:-1]], 1)
+        d /= np.maximum(np.linalg.norm(d, axis=2, keepdims=True), 1e-9)
+        u = np.cross(d[:, :1], np.where(np.abs(d[:, :1, 2:]) < 0.9, np.array((0, 0, 1.0)), np.array((1.0, 0, 0))))
+        u = u - d * (u * d).sum(2, keepdims=True)  # the same side all along, so that a branch is not wrung
+        u /= np.maximum(np.linalg.norm(u, axis=2, keepdims=True), 1e-9)
+        a = np.arange(k) * 2 * math.pi / k
+        ring = u[:, :, None] * np.cos(a)[:, None] + np.cross(d, u)[:, :, None] * np.sin(a)[:, None]
+        spots.append((line[:, :, None] + ring * thick[:, :, None, None]).reshape(-1, 3))
+        i = start + (np.arange(n)[:, None, None] * m + np.arange(m - 1)[None, :, None]) * k + np.arange(k)
+        j = start + (np.arange(n)[:, None, None] * m + np.arange(m - 1)[None, :, None]) * k + (np.arange(k) + 1) % k
+        faces.append(np.stack([i, j, j + k, i + k], -1).reshape(-1, 4))
+        own.append(np.repeat(tone, m * k))
+        start += n * m * k
+    spots, faces = np.concatenate(spots), np.concatenate(faces)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([], [], [])
+    me.vertices.add(len(spots))
+    me.vertices.foreach_set("co", spots.astype(np.float32).ravel())
+    me.loops.add(faces.size)
+    me.loops.foreach_set("vertex_index", faces.ravel().astype(np.int32))
+    me.polygons.add(len(faces))
+    me.polygons.foreach_set("loop_start", (np.arange(len(faces)) * 4).astype(np.int32))
+    me.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+    me.update(calc_edges=True)
+    me.attributes.new("tone", "FLOAT", "POINT").data.foreach_set("value", np.concatenate(own).astype(np.float32))
+    obj = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(obj)
+    return obj
+
+
+def _grown(location, h, kind, color, seed, leaves, bare, bark, reach=1.0, twigs=1.0):
+    """A poplar or a beech with every twig it has: a trunk in bark, some 15,000 branches and twigs down to ends as thin as a match, and leaves on those."""
+    import numpy as np
+
+    s = _TWIGGY[kind]
+    first, brown = seed * 7919 + 10 * len(kind), bark or s["brown"]
+    limbs, luck = _twiggy(kind, h, np.random.default_rng(first), reach, twigs), np.random.default_rng(first + 2)
+    line, thick = limbs[0][0][0], limbs[0][1][0]
+    m, n = len(line), 16
+    a = np.arange(n) * 2 * math.pi / n
+    foot = 1 + 0.14 * np.sin(3 * a + luck.random() * 6)[None] * np.exp(-line[:, 2:] / 0.2)  # the roots begin to show
+    ring = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
+    spots = (line[:, None] + ring[None] * (thick[:, None] * foot)[..., None]).reshape(-1, 3)
+    faces, wrap, round_ = [], [], thick[1] * 6.28
+    for i in range(m - 1):
+        for k in range(n):
+            faces.append((i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k))
+            wrap += [(round_ * k / n, line[i, 2], 0.0), (round_ * (k + 1) / n, line[i, 2], 0.0), (round_ * (k + 1) / n, line[i + 1, 2], 0.0), (round_ * k / n, line[i + 1, 2], 0.0)]
+    wood = _mesh("Wood", [tuple(map(float, v)) for v in spots], faces, wrap, [0.0] * len(spots), round_)
+    wood.data.attributes.new("thin", "FLOAT", "POINT").data.foreach_set("value", np.repeat(thick / thick[1], n).clip(0, 1).astype(np.float32))
+    c, r = rgb(brown) if isinstance(brown, str) else (tuple(brown) + (1.0,))[:4], float(thick[1])
+    material(brown, roughness=0.85, obj=wood)
+    layer(wood, "lumps", r * 1.5, r * 0.05, seed=seed + 1)
+    layer(wood, "patches", r * 4.5, 0, color=(c[0] * 0.52, c[1] * 0.55, c[2] * 0.60), amount=0.42, seed=seed + 2)  # the bark of a young tree is smooth, with grey stains
+    layer(wood, "patches", r * 1.5, 0, color=(c[0] * 1.22, c[1] * 1.20, c[2] * 1.18), amount=0.38, seed=seed + 3)
+    layer(wood, "patches", r * 0.55, 0, color=(c[0] * 0.55, c[1] * 0.56, c[2] * 0.58), amount=0.26, seed=seed + 4)
+    layer(wood, "grain", r * 0.20, r * 0.030, seed=seed + 5)
+    tones = [np.clip(base + luck.normal(0, 0.24, len(p)), 0, 1) for base, (p, _, _) in zip((0.30, 0.45, 0.55, 0.60), limbs[1:])]
+    fine_ones = _tubes("Twigs", [(p, r) for p, r, _ in limbs[1:]], (7, 5, 3, 3), tones)
+    look = material(brown, roughness=0.75, obj=fine_ones)
+    g = _Nodes(look.node_tree)
+    t = g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name="tone"), "Fac")
+    young = (c[0] * 0.98, c[1] * 1.02, c[2] * 1.45, 1.0)  # this year's wood is a little red
+    g.put(next(n for n in look.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"], g.blend(tuple(v * 0.22 for v in c[:3]) + (1.0,), young, t))
+    group = bpy.data.objects.new("Tree", None)
+    scene.collection.objects.link(group)
+    wood.parent = fine_ones.parent = group
+    group.location = location
+    if leaves > 0:
+        at, ahead, size, tone = _held(kind, h, np.random.default_rng(first + 1), limbs, leaves, bare)
+        if len(at):
+            crown = _leaf_blades(at, ahead, np.array((0, 0, 1.0)) + luck.normal(size=(len(at), 3)) * 0.45, size, size * s["wide"], tone, color or s["green"], (1.82, 1.34, 0.85), (0.40, 0.55, 0.50))
+            crown.parent = group
+    return group
+
+
+def tree(location=(0, 0, 0), height=7.0, kind="oak", color=None, seed=1, leaves=1.0, bare=0.0, bark=None, reach=1.0, twigs=1.0):
     """A tree that grew: a trunk that splits into thinner and thinner branches with bark on them, and thousands of real leaves.
-    kind: 'oak', 'birch', 'pine', 'bush', 'palm' or 'bare'. color: of the leaves. leaves: more or fewer. It stands on location.
+    kind: 'oak', 'birch', 'poplar', 'beech', 'pine', 'bush', 'palm' or 'bare'. A poplar is slender, with one straight trunk; a beech is broad and leafy down to the ground.
+    color: of the leaves. leaves: more or fewer. bare: how much of the crown has lost them already, whole boughs at a time (0.5 for a tree in late autumn).
+    bark: its colour. reach, twigs: a poplar or a beech with longer boughs, or with fewer fine twigs (1 is usual). It stands on location.
     Gives back a group. scatter([tree(seed=1), tree(seed=2)], 20, spread=30) makes a wood of it."""
     import numpy as np
 
     kind = str(kind).lower()
-    kind = {"fir": "pine", "spruce": "pine", "conifer": "pine", "christmas tree": "pine", "shrub": "bush", "hedge": "bush", "dead": "bare", "winter": "bare", "coconut": "palm"}.get(kind, kind)
-    kind = kind if kind in _TREES else "oak"
+    kind = {"fir": "pine", "spruce": "pine", "conifer": "pine", "christmas tree": "pine", "shrub": "bush", "hedge": "bush", "dead": "bare", "winter": "bare", "coconut": "palm", "aspen": "poplar", "cottonwood": "poplar", "hornbeam": "beech"}.get(kind, kind)
+    kind = kind if kind in _TREES or kind in _TWIGGY else "oak"
+    if kind in _TWIGGY:
+        return _grown(location, float(height), kind, color, seed, leaves, bare, bark, reach, twigs)
     stem, girth, first, many, reach, angle, pull, count, long, wide, green, brown = _TREES[kind]
+    brown = bark or brown
     chance, h = random.Random(seed * 7919 + len(kind)), float(height)
     limbs, twigs = [], []  # each limb: places, thickness there, how deep in the tree
     up = Vector((0, 0, 1))
@@ -1812,13 +2011,13 @@ def tree(location=(0, 0, 0), height=7.0, kind="oak", color=None, seed=1, leaves=
     scene.collection.objects.link(group)
     wood.parent = group
     group.location = location
-    crown = _leaves(np, kind, chance, twigs, limbs, h, int(count * leaves), long * h, wide, color or green, seed)
+    crown = _leaves(np, kind, chance, twigs, limbs, h, int(count * leaves), long * h, wide, color or green, seed, bare)
     if crown is not None:
         crown.parent = group
     return group
 
 
-def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed):
+def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed, bare=0.0):
     """All leaves of a tree as one thing: each folded along its middle, turned its own way, with its own green."""
     if count < 1:
         return None
@@ -1847,6 +2046,11 @@ def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed):
         a = np.array([[tuple(l[i]) for i in range(len(l) - 1)] for l, _ in twigs]).reshape(-1, 3)
         b = np.array([[tuple(l[i + 1]) for i in range(len(l) - 1)] for l, _ in twigs]).reshape(-1, 3)
         weight = np.linalg.norm(b - a, axis=1) * np.array([1.0 if level == 0 else 0.45 for l, level in twigs for _ in range(len(l) - 1)])
+        if bare > 0:  # the wind takes them bough by bough, and what is left stands in clumps
+            waves, turn = luck.normal(size=(9, 3)), luck.random(9) * 6.28
+            waves *= (6.28 / (h * luck.uniform(0.07, 0.22, 9)) / np.linalg.norm(waves, axis=1))[:, None]
+            still = np.cos((a + b) / 2 @ waves.T + turn).sum(1)
+            weight = weight * np.clip((still - np.quantile(still, min(0.97, bare))) * 1.6, 0.0, 1.0) + weight * 0.02
         pick = luck.choice(len(a), count, p=weight / weight.sum())
         rib = (b - a)[pick]
         rib /= np.linalg.norm(rib, axis=1)[:, None] + 1e-9
@@ -1858,6 +2062,14 @@ def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed):
         up = np.array((0, 0, 1.0)) + luck.normal(size=(count, 3)) * 0.45
         size = long * luck.uniform(0.65, 1.25, count)
         width = size * wide
+    return _leaf_blades(at, ahead, up, size, width, luck.random(len(at)), color)
+
+
+def _leaf_blades(at, ahead, up, size, width, tone, color, old=(2.1, 1.45, 1.1), young=(0.5, 0.5, 0.5)):
+    """Leaves as one thing: where each hangs, which way it points, its upper side, how long and wide it is, and a number (0 to 1) for its own colour.
+    old: how much more red, green and blue the palest have, young: how much of them the darkest have."""
+    import numpy as np
+
     ahead = ahead / (np.linalg.norm(ahead, axis=1)[:, None] + 1e-9)
     side = np.cross(ahead, up)
     side /= np.linalg.norm(side, axis=1)[:, None] + 1e-9
@@ -1876,7 +2088,7 @@ def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed):
     me.polygons.add(len(faces))
     me.polygons.foreach_set("loop_start", (np.arange(len(faces)) * 4).astype(np.int32))
     me.update(calc_edges=True)
-    me.attributes.new("tone", "FLOAT", "POINT").data.foreach_set("value", np.repeat(luck.random(n), 6).astype(np.float32))
+    me.attributes.new("tone", "FLOAT", "POINT").data.foreach_set("value", np.repeat(tone, 6).astype(np.float32))
     me["leaves"] = True
     obj = bpy.data.objects.new("Leaves", me)
     scene.collection.objects.link(obj)
@@ -1885,8 +2097,8 @@ def _leaves(np, kind, chance, twigs, limbs, h, count, long, wide, color, seed):
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     c = rgb(color) if isinstance(color, str) else (tuple(color) + (1.0,))[:4]
     t = g.out(g.node("Attribute", attribute_type="GEOMETRY", attribute_name="tone"), "Fac")
-    old = tuple(min(1.0, v) for v in (c[0] * 2.1 + 0.03, c[1] * 1.45 + 0.02, c[2] * 1.1)) + (1.0,)
-    paint = g.blend(tuple(v * 0.5 for v in c[:3]) + (1.0,), g.blend(c, old, g.step(t, 0.6, 1.0)), g.step(t, 0.0, 0.55))
+    pale = tuple(min(1.0, v) for v in (c[0] * old[0] + 0.03, c[1] * old[1] + 0.02, c[2] * old[2])) + (1.0,)
+    paint = g.blend(tuple(v * w for v, w in zip(c[:3], young)) + (1.0,), g.blend(c, pale, g.step(t, 0.6, 1.0)), g.step(t, 0.0, 0.55))
     g.put(s.inputs["Base Color"], paint)
     through = g.node("BsdfTranslucent")  # light shines through a leaf
     g.put(through.inputs["Color"], g.vector("MULTIPLY", paint, (1.5, 1.6, 0.6)))
