@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildFixtureRelease, fakeTools, isDir, isFile, runEngine, serveRelease, signFixtureManifest } from './fixtures/installer-fixtures.mjs';
 import { spawnSync } from 'node:child_process';
-import { buildManifest, launcherProblems, macosBelow, MAX_PART_BYTES, manifestProblems, MIN_MACOS, partName, shipProblems, splitStream, verifyParts } from '../lib/release-manifest.mjs';
+import { macosBelow, MAX_PART_BYTES, manifestProblems, MIN_MACOS, partName, shipProblems, splitStream, verifyParts } from '../lib/release-manifest.mjs';
 import { installerModels, plannedModels, registryManifestUrl, tailscalePin } from '../scripts/release-parts.mjs';
 import { readInstallConfig } from '../lib/install-config.mjs';
 import { Readable } from 'node:stream';
@@ -19,6 +19,8 @@ const opts = { skip: !mac && 'macOS only', timeout: 120_000 };
 // One release for the whole file (the real release-parts script, over a small ad-hoc-signed Kingmaker.app).
 let shared;
 const release = async () => (shared ??= await buildFixtureRelease());
+let paired = null; // a private release that also carries the Launcher
+const releaseWithLauncher = async () => (paired ??= await buildFixtureRelease({ withLauncher: true }));
 
 const ownedWorlds = new Set();
 after(() => { for (const dir of ownedWorlds) rmSync(dir, { recursive: true, force: true }); });
@@ -47,9 +49,9 @@ test('release parts: the archive splits into parts no bigger than asked, every s
   assert.equal(m.app.signing, 'ad-hoc');
   assert.deepEqual((await verifyParts(m, r.out)).problems, []);
   const sums = readFileSync(join(r.out, 'SHA256SUMS'), 'utf8').trim().split('\n');
-  assert.equal(sums.length, m.parts.length + 2, 'SHA256SUMS lists every part, the Ronin Launcher zip and the manifest');
-  assert.deepEqual(launcherProblems(m.launcher, { required: true }), [], 'the Ronin Launcher is pinned (required)');
-  assert.ok(existsSync(join(r.out, m.launcher.archive)), 'its zip rides in the release folder');
+  assert.equal(sums.length, m.parts.length + 1, 'SHA256SUMS lists every part and the manifest');
+  assert.equal(m.launcher, null, 'a public release carries no Ronin Launcher');
+  assert.equal(readdirSync(r.out).some((f) => /launcher/i.test(f)), false);
   assert.ok(m.knowledge.corpora.length === 2 && m.knowledge.corpora.every((c) => c.id !== 'stackexchange'), 'only the confirmed corpora, read from the app\'s own bootstrap script');
   assert.equal(m.searxng.pin, '12f8b6515ca77c3c3bc1498584950ef5daca1433');
   assert.deepEqual(m.brew.map((b) => b.formula), ['openclaw/tap/peekaboo', 'sox', 'python@3.12']);
@@ -266,7 +268,7 @@ test('private repo: assets come through the GitHub API with a token (header file
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--manifest', r.manifestFile], { ...w.env, KINGMAKER_GITHUB_API: `${srv.url}/api`, KINGMAKER_GITHUB_TOKEN: token });
     assert.equal(run.code, 0, run.out);
     const assetCalls = srv.seen.filter((s) => /\/releases\/assets\/\d+$/.test(s.url));
-    assert.equal(assetCalls.length, r.manifest.parts.length + 1, 'every part and the Ronin Launcher zip');
+    assert.equal(assetCalls.length, r.manifest.parts.length, 'every part');
     assert.ok(assetCalls.every((s) => s.auth === `Bearer ${token}` && s.accept === 'application/octet-stream' && !s.url.includes(token)));
     assert.equal(run.out.includes(token), false, 'the token is never printed');
     assert.equal(existsSync(join(cacheIn(w), '.auth-header')), false, 'the header file is removed');
@@ -299,7 +301,7 @@ test('an installer ships only when it can: the launcher, the macOS floor, this v
   const enroll = { url: 'https://updates.example.com', code: 'c0de' };
   assert.ok(!('packs' in m), 'the manifest carries no capability-pack table (the metered-doctrine rework)');
   assert.deepEqual(shipProblems(m, { pkgVersion: m.version, enroll }), [], 'a packless release-parts.mjs manifest of this version, with enrollment, ships');
-  assert.match(why({ launcher: null }), /Ronin Launcher pin is not sound/);
+  assert.match(why({ launcher: {} }), /Ronin Launcher pin is not sound/);
   assert.match(why({ requires: { macos: '13.0', arch: 'arm64' } }), /declares macOS 13\.0, below Kingmaker's floor of 14\.0/);
   assert.match(why({ brew: [{ formula: 'openclaw/tap/peekaboo', bin: 'peekaboo' }] }), /no minMacos/);
   assert.match(why({}, { pkgVersion: '9.9.9' }), /but this checkout is 9\.9\.9/);
@@ -431,8 +433,17 @@ test('the terms hook: the install screen needs "I accept" (TERMS.md readable), a
   } finally { await srv.close(); }
 });
 
-test('the Ronin Launcher installs beside Kingmaker (required): placed after verify; a tampered zip installs nothing; a release without its pin is refused', opts, async () => {
-  const r = await release();
+test('Kingmaker installs alone from a public release, and leaves a Launcher that is already there', opts, async () => {
+  const r = await release(), ok = await serveRelease(r.out), w = world();
+  try {
+    const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', ok.url, '--manifest', r.manifestFile], w.env);
+    assert.equal(run.code, 0, run.out); assert.match(run.out, /installs Kingmaker by itself/);
+    assert.equal(existsSync(appIn(w)), true); assert.equal(existsSync(join(w.prefix, 'Applications', 'Ronin Launcher.app')), false);
+  } finally { await ok.close(); }
+});
+
+test('the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing', opts, async () => {
+  const r = await releaseWithLauncher();
   const ok = await serveRelease(r.out);
   const w = world();
   try {
@@ -448,16 +459,13 @@ test('the Ronin Launcher installs beside Kingmaker (required): placed after veri
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w2.prefix, '--base-url', bad.url, '--manifest', r.manifestFile], w2.env);
     assert.equal(run.code, 1);
     assert.match(run.failed.message, /External injection refused for Ronin Launcher:.*sha256 did not match/);
-    assert.equal(existsSync(appIn(w2)), false, 'no Kingmaker.app either: it is a required part');
+    assert.equal(existsSync(appIn(w2)), false, 'no Kingmaker.app either: a bad copy installs nothing');
     assert.equal(existsSync(join(w2.prefix, 'Applications', 'Ronin Launcher.app')), false);
   } finally { await bad.close(); }
-  const { launcher: _l, ...withoutPin } = r.manifest;
-  assert.deepEqual(manifestProblems(withoutPin), [], 'an older release (no pin) still reads');
-  assert.throws(() => buildManifest({ ...withoutPin, app: { bundleId: r.manifest.app.bundleId }, archive: { name: r.manifest.app.archive, size: r.manifest.app.size, sha256: r.manifest.app.sha256 } }), /Ronin Launcher is a required part/);
 });
 
 test('the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher', opts, async () => {
-  const r = await release();
+  const r = await releaseWithLauncher();
   const ok = await serveRelease(r.out);
   const w = world();
   const refused = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', ok.url, '--manifest', r.manifestFile, '--without-launcher'], w.env);

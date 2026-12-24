@@ -62,26 +62,30 @@ async function checkOrSign(dir,mode,manifest){
  return sig;
 }
 async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,...rest]){
- if(process.platform!=='darwin'||rest.length||!['check','sign','publish'].includes(mode)||![dirArg,appArg,launcherArg,notesArg,acceptanceArg].every(Boolean))bad('Usage: node scripts/owner-mac-release.mjs check|sign|publish <release-dir> <Kingmaker.app> <Ronin Launcher.app> <notes-file> <native-acceptance.json>');
- const dir=await realpath(dirArg), app=await realpath(appArg), launcher=await realpath(launcherArg);
+ if(process.platform!=='darwin'||rest.length||!['check','sign','publish'].includes(mode)||![dirArg,appArg,launcherArg,notesArg,acceptanceArg].every(Boolean))bad('Usage: node scripts/owner-mac-release.mjs check|sign|publish <release-dir> <Kingmaker.app> <Ronin Launcher.app | none> <notes-file> <native-acceptance.json>');
+ const dir=await realpath(dirArg), app=await realpath(appArg), launcher=launcherArg==='none'?null:await realpath(launcherArg);
  const mf=await exactFile(dir,manifestName);
  if(mf.size>1048576)bad('Manifest exceeds the release format bound');
  const bytes=await readFile(mf.p), m=JSON.parse(bytes);
  if(!tagPattern.test(m.tag)||m.tag!=='v'+m.version)bad('Release manifest tag/version mismatch');
+ // Kingmaker stands alone; the Launcher is private. The argument and the manifest must agree on whether one is here.
+ if(Boolean(m.launcher)!==Boolean(launcher))bad(m.launcher?'This release pins a Launcher: name its app':'This release carries no Launcher: pass none');
  const issuance=issuanceProblems(m,{required:true});
  if(issuance.length)bad(issuance.join('; '));
  const identity=JSON.parse(await readFile(join(root,'lib/release-identity.json'),'utf8'));
  const devPins=(identity.alsoAccepted??[]).filter(x=>typeof x.name==='string'&&x.name.startsWith('Developer ID Application:')&&/^[a-f0-9]{40}$/i.test(x.sha1??'')).map(x=>'certificate leaf = H\"'+x.sha1+'\"');
  if(!devPins.length)bad('No pinned Developer ID identity is configured');
- for(const [p,id] of [[app,'com.ronininc.solghost'],[launcher,'org.ronininc.launcher']]){
+ for(const [p,id] of [[app,'com.ronininc.solghost'],...(launcher?[[launcher,'org.ronininc.launcher']]:[])]){
   if(!p.endsWith('.app'))bad('Expected actual app bundles');
   await run('/usr/bin/codesign',['--verify','--deep','--strict','-R=identifier "'+id+'" and anchor apple generic and ('+devPins.join(' or ')+')',p]);
   await run('/usr/bin/xcrun',['stapler','validate',p]);
   await run('/usr/sbin/spctl',['-a','-vv','-t','execute',p]);
  }
  if(compareTags(m.tag,'v4.6.0')>=0){
-  const launcherVersion=await run('/usr/libexec/PlistBuddy',['-c','Print :CFBundleShortVersionString',join(launcher,'Contents','Info.plist')]);
-  if(compareTags('v'+launcherVersion,'v0.3.23')<0)bad('This release needs Launcher 0.3.23 or newer for per-install identity');
+  if(launcher){
+   const launcherVersion=await run('/usr/libexec/PlistBuddy',['-c','Print :CFBundleShortVersionString',join(launcher,'Contents','Info.plist')]);
+   if(compareTags('v'+launcherVersion,'v0.3.23')<0)bad('This release needs Launcher 0.3.23 or newer for per-install identity');
+  }
   const helper=join(app,'Contents','MacOS','KingmakerInstallIdentity');
   const st=await lstat(helper);
   if(!st.isFile()||!(st.mode&0o111)||await realpath(helper)!==helper)bad('The sealed native device identity helper is required');
@@ -90,16 +94,19 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
  const proof=JSON.parse(await readFile(acceptanceArg,'utf8'));
  if(!['ronin.kingmaker.production-acceptance/1','ronin.kingmaker.owner-staging/1'].includes(proof.schema)||proof.tag!==m.tag)bad('Candidate proof does not match the intended release');
  if(mode==='publish'&&(proof.schema!=='ronin.kingmaker.production-acceptance/1'||
-  proof.launcherInstall!==true||proof.macAppLaunch!==true||proof.uniqueDevicePairing!==true||proof.relaunch!==true))bad('Fresh Launcher install, native relaunch, and distinct device pairing acceptance are required before publication');
+  (launcher?proof.launcherInstall:proof.standaloneInstall)!==true||proof.macAppLaunch!==true||proof.uniqueDevicePairing!==true||proof.relaunch!==true))bad('Fresh install, native relaunch, and distinct device pairing acceptance are required before publication');
  const verified=verifyCandidateReceipt(app,proof.candidate);
  if(!verified.ok)bad('Acceptance receipt describes different app bytes');
- const l=await exactFile(dir,m.launcher?.archive);
- if(l.size!==m.launcher.size||await hash(l.p)!==m.launcher.sha256||
-    proof.launcherArchiveSha256!==m.launcher.sha256)bad('Launcher archive differs from its manifest or acceptance receipt');
- if(m.launcher.url)bad('Use the paired Launcher ZIP from this release, not an unrelated URL');
+ const l=launcher?await exactFile(dir,m.launcher.archive):null;
+ if(l){
+  if(l.size!==m.launcher.size||await hash(l.p)!==m.launcher.sha256||
+     proof.launcherArchiveSha256!==m.launcher.sha256)bad('Launcher archive differs from its manifest or acceptance receipt');
+  if(m.launcher.url)bad('Use the paired Launcher ZIP from this release, not an unrelated URL');
+ }
  for(const pin of m.parts)await exactFile(dir,pin.name);
  const mid=await mkdtemp(join(tmpdir(),'kingmaker-release-preflight-'));
  try{
+  if(l){
   const listing=await run('/usr/bin/tar',['-tf',l.p]);
   if(!listing||listing.split('\n').some(x=>!x.startsWith('Ronin Launcher.app/')||x.split('/').includes('..')))bad('Launcher ZIP must contain only the expected app tree');
   const wrapped=join(mid,'launcher');
@@ -107,6 +114,7 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
   const unpacked=join(wrapped,'Ronin Launcher.app');
   if(await realpath(unpacked)!==unpacked||treeHash(unpacked).hash!==treeHash(launcher).hash)bad('Launcher ZIP does not reproduce the accepted app');
   await run('/usr/bin/codesign',['--verify','--deep','--strict',unpacked]);
+  }
   const result=await verifyStagedRelease({manifest:m,partsDir:dir,sourceApp:app,stageDir:join(mid,'stage'),requireIssuance:true,expectedAppTreeSha256:proof.candidate.appTreeSha256});
   if(!result.ok)bad(result.problems.join('; '));
  }finally{await rm(mid,{recursive:true,force:true});}

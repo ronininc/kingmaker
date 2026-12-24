@@ -37,10 +37,10 @@ n="$(plutil -extract parts raw -o - "$MANIFEST")"
 files=(); i=0
 while [ "$i" -lt "$n" ]; do files+=("$(plutil -extract "parts.$i.name" raw -o - "$MANIFEST")"); i=$((i + 1)); done
 files+=(kingmaker-manifest.json SHA256SUMS engine.sh)
-# The Ronin Launcher is a required part: an updating Mac fetches it from this same folder (engine.sh, with the
+# Kingmaker stands alone, so most releases carry no Launcher. When one does, an updating Mac fetches it from this same folder (engine.sh, with the
 # update key) unless its pin names another url, and the repo's GitHub release is private, so it must be here.
 L_ARCHIVE="$(plutil -extract launcher.archive raw -o - "$MANIFEST" 2>/dev/null || true)"
-if [ -n "$L_ARCHIVE" ]; then
+if [ -n "$L_ARCHIVE" ] && [ "$L_ARCHIVE" != null ]; then
   L_URL="$(plutil -extract launcher.url raw -o - "$MANIFEST" 2>/dev/null || true)"
   case "$L_URL" in ""|null) ;; *) echo "The launcher pin names $L_URL: updating Macs would fetch it there, not from the update host. Rebuild the pin without a url." >&2; exit 1 ;; esac
   files+=("$L_ARCHIVE")
