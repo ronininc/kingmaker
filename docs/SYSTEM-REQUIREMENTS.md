@@ -12,9 +12,9 @@ Kingmaker is a headless agent. On macOS it runs its engine's server with no wind
 |---|---|
 | macOS, Apple silicon | **Supported** — the current published native build |
 | macOS, Intel | **Not supported**. The installer refuses anything that isn't arm64 |
-| Linux x64 | Governed runtime installer candidate (Node.js 22+); native UI, voice and credential-store parity unverified — see [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
+| Linux x64 | Governed runtime installer candidate (Node.js 24.22.1+); native UI, voice and credential-store parity unverified — see [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
 | Linux arm64 | Unsupported |
-| Windows x64 | Governed runtime installer candidate (Node.js 22+); native UI, voice and credential-store parity unverified — see [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
+| Windows x64 | Governed runtime installer candidate (Node.js 24.22.1+); native UI, voice and credential-store parity unverified — see [PLATFORM-SUPPORT.md](PLATFORM-SUPPORT.md) |
 
 ## 2. macOS
 
@@ -226,4 +226,4 @@ Skipped: 12 are "macOS only" and 7 need the engine's source beside the repo. Run
 - [ ] Lean 8 GB profile (§6) on the 8 GB M3: memory footprint and swap with the Claude Code / Codex / Grok Build CLI running; whether web research works with `SOLOMON_HEADLESS_SERVICES=0`; a CRM read ("list my open leads")
 - [ ] Kronos per-pass memory (~1.5 GB) returns to macOS between passes at ≤ 8.5 GiB
 - [ ] CLT, Homebrew and Ollama installs and model digest pins via the installer
-- [ ] Kingmaker under the bundled Electron-as-Node runtime (vs Node 22/24)
+- [ ] Kingmaker under the bundled Electron-as-Node runtime (vs Node 24)
