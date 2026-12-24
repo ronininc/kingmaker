@@ -57,13 +57,13 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
     up = 0.0
     hole = 0.0
     if crust:  # the top layer came off in small places: a light broken rim around a dark and lower middle
-        left = g.noise(g.warp(at, 0.45, 3.0), 1.15, 6, 0.68)
+        left = g.noise(g.warp(at, 0.45, 3.0), 1.0, 6, 0.70)
         edge = 0.735 - crust * 0.13
         rag = (fine - 0.5) * 0.05 + (mid - 0.5) * 0.04
         gone = g.step(left + rag, edge, edge + 0.006)
         hole = g.step(left + rag, edge + 0.030, edge + 0.046)
         up = gone * (1 - hole) * g.step(fine * 0.6 + mid * 0.4, 0.36, 0.46)
-        c = g.blend(g.shade(c, 1 - hole * 0.45), g.shade(rgb("#8a867c")[:3], g.line(fine, 0.3, 0.7, 0.6, 1.15) * g.line(kind, 0, 1, 0.75, 1.2)), up * 0.72)
+        c = g.blend(g.shade(c, 1 - hole * 0.45), g.shade(rgb("#77746c")[:3], g.line(fine, 0.3, 0.7, 0.55, 1.15) * g.line(kind, 0, 1, 0.70, 1.2)), up * 0.42)
         high = high + up * 1.4 - hole * 1.8
     for what, x0, w, long, gap, y0, y1 in lines or []:
         across = g.step(g.math("ABSOLUTE", x - x0), w / 2 + 0.01, w / 2 - 0.01)
@@ -77,7 +77,7 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
     if wet > 0:
         # water stands between the stones up to some level: in a puddle it covers them all, on damp ground they look out of it and
         # each draws its own small lights, so that a lamp leaves a long grainy streak and not a varnished one
-        low = _mark(g, "pool") + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.55 - up * 0.6 + hole * 0.30
+        low = _mark(g, "pool") + (mid - 0.5) * 0.9 + (fine - 0.5) * 0.55 - up * 0.6 + hole * 1.25 * g.step(mid * 0.6 + fine * 0.4, 0.40, 0.52)  # and it stays in the holes
         far2, tone2 = g.cells(at, 41.0, out=("Distance", "Color"), flat=True)
         big_one = g.step(far2, 0.60, 0.10) * g.math("GREATER_THAN", g.xyz(tone2)[0], 0.55)
         stone_ = g.math("MAXIMUM", grain * (kind * 0.5 + 0.5), big_one * 1.1)

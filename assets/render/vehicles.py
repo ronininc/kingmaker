@@ -992,8 +992,13 @@ def _wedge(p, color="#115273", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a"
         _strap(p, np.array([q + (0.002, 0.016, -0.006), q + (0.004, 0.028, 0.10), q + (-0.002, 0.051, 0.220)]) * m, (0, 1, 0), 0.022, 0.010, black, 0.003)
         # words behind the wheel, small ones here and there
         y, z = -0.80, 0.447
-        p.here((s * (float(out(y, z)) + 0.0035), y, z), (0, 0, 90 * s))
-        p.text(words, (0, 0, 0), 0.125, "sign #c4d6dc", 0.0006, turn=(-3, 0, 0), wide=0.50).back()
+        p.here((s * float(out(y, z)), y, z), (0, 0, 90 * s))
+        n = len(p.verts)
+        if words:
+            p.text(words, (0, 0, 0), 0.125, "sign #c4d6dc", 0.0006, wide=0.45)
+        p.back()
+        for v in p.verts[n:]:  # laid on the sheet, which is bent
+            v[:, 0] += s * (np.array([float(out(b, c)) for b, c in v[:, 1:]]) - float(out(y, z)) + 0.0030)
         y, z = 0.30, 0.330
         p.here((s * (float(out(y, z)) + 0.0095), y, z), (0, 0, 90 * s))
         _letters(p, "NIGHT RUN  04", (0, 0, 0), 0.026, "sign #b9c9d2", "narrow", 0.3, thick=0.0006)
