@@ -87,9 +87,12 @@ def back_street(seed=1, people=0, walker=None, car=True, wet=0.30, air=1.0, sky=
     card = _on_its_feet(p.done("Card"))
     for o in (card, *card.children):
         o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = o.visible_volume_scatter = False
-    # behind the viewer and behind the low shops: seen in glass and in the wet, and they keep the light of the sky narrow
+    # behind the viewer: two houses across the near end, seen in glass and by whoever turns round, and plain walls behind the rows,
+    # which keep the light of the sky narrow
+    for x, wide, sort, foot in ((6.2, 10.4, "brown", "clothes"), (-4.0, 9.9, "red", "lamps")):
+        old_house((x, -15.5, 0.12), wide, 5, 180, sort, foot, False, seed=15 + k + int(x), foot=4.4, storey=2.8, units=0.1, soot=0.8)
     p = _Parts(1)
-    for at, size, tone in (((9.0, 10, 7.5), (4, 34, 15), "#46362e"), ((-24, -16, 12.7), (22, 5, 25.5), "#a4714a"), ((2, -18, 9.5), (18, 5, 19), "#8a5f45"), ((-10, -17, 4.0), (8, 5, 8), "#3a2c26")):
+    for at, size, tone in (((9.0, 10, 7.5), (4, 34, 15), "#46362e"), ((-24, -16, 12.7), (22, 5, 25.5), "#a4714a")):
         p.box(at, size, "bricks " + tone, None, 0.01)
     _on_its_feet(p.done("Behind the camera"))
     # the ground, and dark earth under all of it, so that no gap shows the sky
