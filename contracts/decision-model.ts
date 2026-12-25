@@ -130,6 +130,6 @@ export type DecisionOutcome =
 
 /** Integration point: the governance chain's Decision step. */
 export interface GovernanceDecisionStep {
-  /** The step consults the reflex layer before waking the reasoning model. */
+  /** The big model answers first; the step then consults the reflex layer on what it said. */
   consultReflexLayer(request: DecisionRequest): Promise<DecisionOutcome[]>;
 }
