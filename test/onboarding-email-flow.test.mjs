@@ -10,7 +10,7 @@ import {
 } from '../lib/onboarding.mjs';
 import { createOnboardingMailer, resolveMailTransport } from '../lib/onboarding-mailer.mjs';
 import { buildWelcomeEmail, TUTORIAL_SECTIONS, WELCOME_SUBJECT } from '../lib/onboarding-welcome.mjs';
-import { createOnboardingServer } from '../lib/onboarding-server.mjs';
+import { createOnboardingServer, onboardingBarMessage } from '../lib/onboarding-server.mjs';
 import { onboardingPageHtml } from '../lib/onboarding-ui.mjs';
 
 const place = () => mkdtempSync(join(tmpdir(), 'km-onboard-'));
@@ -270,6 +270,23 @@ test('HTTP flow: request, verify, set password, welcome mail, session cookie, no
     assert.equal(disk.includes('a strong password'), false);
     assert.equal(disk.includes(code), false);
   });
+});
+
+// The app covers its whole window while `needed` is true. Nobody may be left standing in front of it.
+test('the app window only asks for an account when this Mac can mail the code, and only until there is one', async () => {
+  const mail = { SMTP_HOST: '127.0.0.1', SMTP_PORT: '2525', SMTP_USER: 'u', SMTP_PASS: 'p', ONBOARDING_EMAIL_FROM: 'Kingmaker <onboard@example.com>' };
+  const needed = (state, env) => onboardingBarMessage(state, env).onboarding.needed;
+  await withServer(async ({ call, outbox, state }) => {
+    assert.equal(needed(state, {}), false, 'no mail service: the code would never arrive');
+    assert.equal(needed(state, mail), true);
+    assert.equal(needed(state, { ...mail, KINGMAKER_ONBOARDING: 'skip' }), false);
+    await call('/api/onboarding/request-code', { method: 'POST', body: { email: 'owner@example.com' } });
+    const { json } = await call('/api/onboarding/verify-code', { method: 'POST', body: { email: 'owner@example.com', code: codeFromOutbox(outbox) } });
+    await call('/api/onboarding/set-password', { method: 'POST', body: { setupToken: json.setupToken, password: 'a strong password' } });
+    assert.equal(needed(state, mail), false, 'the account is made: it does not ask again at the next start');
+  });
+  const state = place();
+  try { assert.equal(needed(state, mail), false, 'nothing is there to answer the window'); } finally { rmSync(state, { recursive: true, force: true }); }
 });
 
 test('the CLI and app window are wired to the onboarding server', async () => {
