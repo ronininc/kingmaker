@@ -1,0 +1,62 @@
+# scripts/make-room.mjs and scripts/mac-release.mjs on one of GitHub's Macs: their tests, the line the owner pastes, and one
+# real run in a home folder of its own that has to free exactly what may go. It holds no keys, uploads no release and
+# publishes nothing.
+name: Make room proof
+
+on:
+  push:
+    branches: [claude/release-room]
+  pull_request:
+    paths:
+      - scripts/make-room.mjs
+      - scripts/mac-release.mjs
+      - test/make-room.test.mjs
+      - test/make-room-mac.proof.mjs
+      - test/mac-release.test.mjs
+      - .github/workflows/make-room-proof.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: make-room-proof-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Tests
+        run: node --test test/make-room.test.mjs test/mac-release.test.mjs
+      - name: The line the owner pastes, in zsh
+        if: always()
+        run: |
+          line() { echo "curl -fsSL https://raw.githubusercontent.com/ronininc/kingmaker/$1/scripts/make-room.mjs -o ~/make-room.mjs && node ~/make-room.mjs"; }
+          line "$COMMIT" | zsh -i
+          rm ~/make-room.mjs
+          if line 0000000000000000000000000000000000000000 | zsh -i || [ -e ~/make-room.mjs ]; then echo "A failed download did not stop it."; exit 1; fi
+          echo "A download that fails stops it."
+      - name: One real run, with real leftovers and things that must stay
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PICTURES: ${{ runner.temp }}/pictures
+        run: node test/make-room-mac.proof.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures of the window
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+          if-no-files-found: ignore

@@ -8,6 +8,7 @@
 //                                  [--part-size <bytes>] [--level 1-9] [--dry-run] [--offline] [--pins <file>]
 //                                  [--skip-codesign] [--notarize] [--sign-key <private.pem>] [--launcher <pin.json>]
 //                                  [--platforms <platforms.json>] [--tree-repo <owner/name>] [--tree-commit <sha>]
+//                                  [--receipt <file>] [--give-back]
 //
 //   --platforms  pins for the NON-mac platforms (lib/release-platforms.mjs): { "linux": {...}, "windows": {...} },
 //                each a ready entry (artifacts + signature reference) or a placeholder. The artifacts themselves
@@ -33,6 +34,9 @@
 //   --sign-key   the OFFLINE release-signing private key (or env KINGMAKER_RELEASE_SIGNING_KEY). Signs the manifest's
 //                bytes → kingmaker-manifest.json.sig, which the installer verifies against the pinned public key
 //                (lib/kingmaker-release-public.pem). Without it the release is written unsigned and the output says so.
+//   --receipt    write the fingerprint of the app that goes into the parts to this file (release-candidate-receipt.mjs)
+//   --give-back  remove the app once its parts are written and read back, so the gate has the room to unpack them: a second
+//                copy is 5 GB. They are held against a listing of the app made before it was packed.
 //
 // The manifest it writes is also what scripts/build-installer.sh embeds in Kingmaker Installer.app.
 
@@ -45,7 +49,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Ronin's signing check needs its private tooling; without it (the public repo) every app counts as unverified.
 const { verifyKingmakerSignature } = await import('./kingmaker-mac-signing.mjs').catch(() => ({ verifyKingmakerSignature: () => ({ ok: false, adhoc: false }) }));
 import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts, PUBLIC_REPO } from '../lib/release-manifest.mjs';
-import { verifyStagedRelease } from './release-gate.mjs';
+import { candidateReceipt } from './release-candidate-receipt.mjs';
+import { endWith, treeHash, verifyStagedRelease } from './release-gate.mjs';
 import { signManifestBytes, verifyManifestBytes, pubkeyFingerprint } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
 import { ledgerProblems, readLedger } from '../lib/launcher-ledger.mjs';
@@ -289,7 +294,7 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
   };
 }
 
-export async function main({ argv = process.argv.slice(2), env = process.env, out: print = console.log, offlineDigests = localOllamaDigests, fetcher = fetchOk, stagedVerifier = verifyStagedRelease } = {}) {
+export async function main({ argv = process.argv.slice(2), env = process.env, out: print = console.log, offlineDigests = localOllamaDigests, fetcher = fetchOk, stagedVerifier = verifyStagedRelease, partsVerifier = verifyParts } = {}) {
   const dryRun = argv.includes('--dry-run');
   const offline = argv.includes('--offline');
   const engineSrc = env.KINGMAKER_ENGINE_SRC ? resolve(env.KINGMAKER_ENGINE_SRC) : null; // the engine's source checkout
@@ -369,11 +374,19 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     if (!n.ok) return 1;
   }
 
+  // The app is final now. Whatever comes out of the parts is held against this listing of it, made before it is packed.
+  const tree = dryRun ? null : treeHash(app);
+  let receipt = null;
+  if (tree && arg(argv, '--receipt')) {
+    try { receipt = candidateReceipt(app, tree); } catch (error) { print(`✗ ${error.message}`); return 1; }
+  }
+
   // The archive, streamed straight into the parts. With --deterministic the archive is first written by
   // lib/deterministic-archive.mjs (sorted entries, epoch mtimes, zeroed owners, gzip -n) so the same app
   // always produces the same archive sha256; the temp file lives in the system temp and is removed after.
   const archive = `Kingmaker-${facts.version}.tar.gz`;
   if (!dryRun) { mkdirSync(outDir, { recursive: true }); cleanTempParts(outDir); }
+  if (receipt) writeFileSync(resolve(arg(argv, '--receipt')), `${JSON.stringify(receipt, null, 2)}\n`);
   let archiveSource;
   let tarExit = Promise.resolve(0);
   let tarErr = '';
@@ -386,7 +399,9 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     print(`· deterministic archive (${det.flavor} tar, normalized): sha256 ${det.sha256}`);
     archiveSource = createReadStream(detTmp);
   } else {
-    const tar = spawn('tar', ['-c', '-z', '--xattrs', '--options', `gzip:compression-level=${level}`, '-f', '-', '-C', dirname(app), basename(app)], { env: { ...env, COPYFILE_DISABLE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    // Only the app goes out, as in 4.6.3: not the marks macOS puts on files (it guards some of them, so unpacking them on
+    // another Mac could fail), and not the name of the account it was made in.
+    const tar = spawn('tar', ['-c', '-z', '--no-xattrs', '--numeric-owner', '--options', `gzip:compression-level=${level}`, '-f', '-', '-C', dirname(app), basename(app)], { env: { ...env, COPYFILE_DISABLE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
     tar.stderr.on('data', (d) => { tarErr += d; });
     tarExit = new Promise((r) => tar.once('exit', (code) => r(code)));
     killArchive = () => tar.kill('SIGTERM');
@@ -433,7 +448,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   const engineSha256 = createHash('sha256').update(readFileSync(join(ROOT, 'installer', 'engine.sh'))).digest('hex');
   const manifest = buildManifest({
     version: facts.version, tag, repo: arg(argv, '--repo', DEFAULT_REPO),
-    app: facts, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
+    app: { ...facts, treeSha256: tree?.hash }, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
     ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, launcher, engineSha256,
     platforms, issuance,
   });
@@ -472,14 +487,17 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   }
 
   writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, ...(launcher ? [{ name: launcher.archive, sha256: launcher.sha256 }] : []), { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
-  const check = await verifyParts(manifest, outDir);
+  const check = await partsVerifier(manifest, outDir);
   if (!check.ok) { print(`✗ The parts just written do not verify: ${check.problems.join('; ')}`); return 1; }
   print(`✓ ${split.parts.length} part(s) + ${MANIFEST_FILE} + SHA256SUMS in ${outDir}, re-read and verified.`);
   // THE STAGED GATE (finish plan Phase 2): extract the parts just written and test the app inside them —
   // tree-identical to the inspected app above, and passing the installer's own signature test. v0.4.2 shipped
   // an archive whose app failed that test because every check ran on the build tree. A release that fails the
   // gate does not get a publish command.
-  const gate = await stagedVerifier({ manifest, partsDir: outDir, sourceApp: app, stageDir: join(outDir, '.gate-stage'), signature: argv.includes('--skip-codesign') ? 'skip' : 'require', requireIssuance: true });
+  if (argv.includes('--give-back')) {
+    try { rmSync(app, { recursive: true, force: true }); } catch (error) { print(`✗ The parts are finished, but macOS did not let this script remove ${app} to make room for checking them (${error.code}). Put it in the Trash, empty the Trash, and start again: the parts stay.`); return 1; }
+  }
+  const gate = await stagedVerifier({ manifest, partsDir: outDir, sourceApp: app, sourceTree: tree, stageDir: join(outDir, '.gate-stage'), signature: argv.includes('--skip-codesign') ? 'skip' : 'require', requireIssuance: true });
   if (!gate.ok) { print(`✗ The staged release fails the gate: ${gate.problems.join('; ')}`); return 1; }
   print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its installer and launcher match their pinned provenance (issuance)');
   print('Not published. To publish (the operator\'s call):');
@@ -492,4 +510,4 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
 function invokedDirectly() {
   try { return resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url); } catch { return false; }
 }
-if (invokedDirectly()) main().then((code) => process.exit(code), (error) => { console.error(error); process.exit(1); });
+if (invokedDirectly()) main().then(endWith, (error) => { console.error(error); endWith(1); });

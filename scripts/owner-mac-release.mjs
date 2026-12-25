@@ -45,11 +45,11 @@ export function checkAssetReceipt(expected,actual){
   if(!b||b.state!=='uploaded'||a.size!==b.size||b.digest!=='sha256:'+a.sha256)bad('Draft asset failed byte read-back: '+a.name);
  }
 }
-async function run(cmd,args,opts={}){
+async function tool(cmd,args,opts={}){
  try{return (await exec(cmd,args,{maxBuffer:1024*1024,timeout:10*60*1000,...opts})).stdout.trim();}
  catch {bad(`${basename(cmd)} failed while running ${args.slice(0,2).join(' ')}; no promotion will continue`);}
 }
-async function checkOrSign(dir,mode,manifest){
+async function checkOrSign(dir,mode,manifest,{run,publicKey}){
  const mf=join(dir,manifestName);
  if(mode==='sign'){
   const location=process.env.KINGMAKER_RELEASE_SIGNING_KEY;
@@ -59,12 +59,20 @@ async function checkOrSign(dir,mode,manifest){
   await run(process.execPath,[join(root,'scripts/kingmaker-release-sign.mjs'),'sign','--manifest',mf,'--key',p]);
  }
  const sig=await exactFile(dir,sigName);
- if(sig.size>16384||!verifyManifestBytes(manifest,await readFile(sig.p,'utf8'),RELEASE_PUBLIC_KEY_PEM))bad('Manifest has no valid signature under the pinned Ronin release key');
+ if(sig.size>16384||!verifyManifestBytes(manifest,await readFile(sig.p,'utf8'),publicKey))bad('Manifest has no valid signature under the pinned Ronin release key');
  return sig;
 }
-async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,...rest]){
- if(process.platform!=='darwin'||rest.length||!['check','sign','publish'].includes(mode)||![dirArg,appArg,launcherArg,notesArg,acceptanceArg].every(Boolean))bad('Usage: node scripts/owner-mac-release.mjs check|sign|publish <release-dir> <Kingmaker.app> <Ronin Launcher.app | none> <notes-file> <native-acceptance.json>');
- const dir=await realpath(dirArg), app=await realpath(appArg), launcher=launcherArg==='none'?null:await realpath(launcherArg);
+// The app is a Kingmaker.app, or "parts": then it is taken out of the release itself and has to be the one in the receipt.
+// One unpacked copy is enough that way, and everything below looks at the very bytes that ship. The second argument is
+// for tests; the command line cannot set it.
+export async function workflow(args,tools={}){
+ const stage=args[2]==='parts'?join(await realpath(args[1]),'.gate-stage'):null;
+ try{return await release(args,stage,tools);}finally{if(stage)await rm(stage,{recursive:true,force:true});}
+}
+async function release([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,...rest],stage,{platform=process.platform,run=tool,publicKey=RELEASE_PUBLIC_KEY_PEM,probe,print=console.log}){
+ if(platform!=='darwin'||rest.length||!['check','sign','publish'].includes(mode)||![dirArg,appArg,launcherArg,notesArg,acceptanceArg].every(Boolean))bad('Usage: node scripts/owner-mac-release.mjs check|sign|publish <release-dir> <Kingmaker.app | parts> <Ronin Launcher.app | none> <notes-file> <native-acceptance.json>');
+ const dir=await realpath(dirArg), launcher=launcherArg==='none'?null:await realpath(launcherArg);
+ let app=stage?null:await realpath(appArg);
  const mf=await exactFile(dir,manifestName);
  if(mf.size>1048576)bad('Manifest exceeds the release format bound');
  const bytes=await readFile(mf.p), m=JSON.parse(bytes);
@@ -76,6 +84,17 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
  const identity=JSON.parse(await readFile(join(root,'lib/release-identity.json'),'utf8'));
  const devPins=(identity.alsoAccepted??[]).filter(x=>typeof x.name==='string'&&x.name.startsWith('Developer ID Application:')&&/^[a-f0-9]{40}$/i.test(x.sha1??'')).map(x=>'certificate leaf = H\"'+x.sha1+'\"');
  if(!devPins.length)bad('No pinned Developer ID identity is configured');
+ const proof=JSON.parse(await readFile(acceptanceArg,'utf8'));
+ if(!['ronin.kingmaker.production-acceptance/1','ronin.kingmaker.owner-staging/1'].includes(proof.schema)||proof.tag!==m.tag)bad('Candidate proof does not match the intended release');
+ if(mode==='publish'&&(proof.schema!=='ronin.kingmaker.production-acceptance/1'||
+  (launcher?proof.launcherInstall:proof.standaloneInstall)!==true||proof.macAppLaunch!==true||proof.uniqueDevicePairing!==true||proof.relaunch!==true))bad('Fresh install, native relaunch, and distinct device pairing acceptance are required before publication');
+ for(const pin of m.parts)await exactFile(dir,pin.name);
+ const gate=async(more)=>{
+  const result=await verifyStagedRelease({manifest:m,partsDir:dir,requireIssuance:true,expectedAppTreeSha256:proof.candidate?.appTreeSha256,probe,...more});
+  if(!result.ok)bad(result.problems.join('; '));
+  return result.checks.extracted.app;
+ };
+ if(stage){await rm(stage,{recursive:true,force:true});app=await gate({stageDir:stage,keepStage:true});}
  for(const [p,id] of [[app,'com.ronininc.solghost'],...(launcher?[[launcher,'org.ronininc.launcher']]:[])]){
   if(!p.endsWith('.app'))bad('Expected actual app bundles');
   await run('/usr/bin/codesign',['--verify','--deep','--strict','-R=identifier "'+id+'" and anchor apple generic and ('+devPins.join(' or ')+')',p]);
@@ -92,10 +111,6 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
   if(!st.isFile()||!(st.mode&0o111)||await realpath(helper)!==helper)bad('The sealed native device identity helper is required');
   await run('/usr/bin/codesign',['--verify','--strict','-R=identifier "com.ronininc.solghost.install-identity" and anchor apple generic and ('+devPins.join(' or ')+')',helper]);
  }
- const proof=JSON.parse(await readFile(acceptanceArg,'utf8'));
- if(!['ronin.kingmaker.production-acceptance/1','ronin.kingmaker.owner-staging/1'].includes(proof.schema)||proof.tag!==m.tag)bad('Candidate proof does not match the intended release');
- if(mode==='publish'&&(proof.schema!=='ronin.kingmaker.production-acceptance/1'||
-  (launcher?proof.launcherInstall:proof.standaloneInstall)!==true||proof.macAppLaunch!==true||proof.uniqueDevicePairing!==true||proof.relaunch!==true))bad('Fresh install, native relaunch, and distinct device pairing acceptance are required before publication');
  const verified=verifyCandidateReceipt(app,proof.candidate);
  if(!verified.ok)bad('Acceptance receipt describes different app bytes');
  const l=launcher?await exactFile(dir,m.launcher.archive):null;
@@ -104,8 +119,7 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
      proof.launcherArchiveSha256!==m.launcher.sha256)bad('Launcher archive differs from its manifest or acceptance receipt');
   if(m.launcher.url)bad('Use the paired Launcher ZIP from this release, not an unrelated URL');
  }
- for(const pin of m.parts)await exactFile(dir,pin.name);
- const mid=await mkdtemp(join(tmpdir(),'kingmaker-release-preflight-'));
+ const mid=await realpath(await mkdtemp(join(tmpdir(),'kingmaker-release-preflight-')));
  try{
   if(l){
   const listing=await run('/usr/bin/tar',['-tf',l.p]);
@@ -116,10 +130,10 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
   if(await realpath(unpacked)!==unpacked||treeHash(unpacked).hash!==treeHash(launcher).hash)bad('Launcher ZIP does not reproduce the accepted app');
   await run('/usr/bin/codesign',['--verify','--deep','--strict',unpacked]);
   }
-  const result=await verifyStagedRelease({manifest:m,partsDir:dir,sourceApp:app,stageDir:join(mid,'stage'),requireIssuance:true,expectedAppTreeSha256:proof.candidate.appTreeSha256});
-  if(!result.ok)bad(result.problems.join('; '));
+  if(!stage)await gate({sourceApp:app,stageDir:join(mid,'stage')});
  }finally{await rm(mid,{recursive:true,force:true});}
- const sig=await checkOrSign(dir,mode,bytes);
+ if(stage)await rm(stage,{recursive:true,force:true}); // not needed any more, and the upload takes long
+ const sig=await checkOrSign(dir,mode,bytes,{run,publicKey});
  const assets=[mf,sig,...(l?[l]:[])];
  for(const pin of m.parts)assets.push(await exactFile(dir,pin.name));
  for(const a of assets){if(a.size>=2147483648)bad('GitHub asset is too large: '+a.name);a.sha256=await hash(a.p);}
@@ -137,7 +151,7 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
   if(wrong.length)bad(wrong.join('; '));
   assets.push(...record);
  }
- if(mode!=='publish'){console.log(`${m.tag} verified locally. Nothing uploaded or published.`);return;}
+ if(mode!=='publish'){print(`${m.tag} verified locally. Nothing uploaded or published.`);return;}
  const notes=await realpath(notesArg);
  if(!(await lstat(notes)).isFile())bad('Expected explicit release notes file');
  if(process.env.KINGMAKER_CONFIRM_PUBLISH!==m.tag)bad('Set KINGMAKER_CONFIRM_PUBLISH to the exact tag for a production publish');
@@ -158,6 +172,6 @@ async function workflow([mode,dirArg,appArg,launcherArg,notesArg,acceptanceArg,.
  const live=JSON.parse(await run('gh',['api',`repos/${repo}/releases/latest`]));
  if(live.tag_name!==m.tag||live.draft||live.prerelease)bad('Production read-back disagrees; inspect GitHub release state');
  checkAssetReceipt(assets,live.assets);
- console.log(`Production feed serves ${m.tag}; signed assets verified. The site offers it once its own check of the signed release record passes.`);
+ print(`Production feed serves ${m.tag}; signed assets verified. The site offers it once its own check of the signed release record passes.`);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))workflow(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1;});
