@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // The Kingmaker Brain Library repo (lib/brain-library.mjs), written and published from this checkout.
-//   node scripts/brain-library.mjs build <library checkout>             library.json, the schema, bench/, README, NOTICE
+//   node scripts/brain-library.mjs build <library checkout>             bring library.json, bench/, README and NOTICE up to
+//        date with this checkout's measurements; whatever else the library holds stays (mergeLibrary)
+//   node scripts/brain-library.mjs page <library checkout> [--check]    write the README's tables and NOTICE from
+//        library.json (lib/library-page.mjs); --check only says whether they are behind it
 //   node scripts/brain-library.mjs weights <library checkout> [--models tag,…] [--dry-run]
 //        each redistributable pick's GGUF (from this Mac's Ollama, the exact file that was measured) as a GitHub
 //        Release model-<slug>: parts under 2 GB, each SHA-256'd, plus the Modelfile it ran with; weights.json records it.
@@ -10,11 +13,12 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildLibrary, LIBRARY_JSON_SCHEMA, LIBRARY_REPO, modelSlug, planParts } from '../lib/brain-library.mjs';
+import { buildLibrary, LIBRARY_JSON_SCHEMA, LIBRARY_REPO, mergeLibrary, modelSlug, planParts } from '../lib/brain-library.mjs';
+import { FIRST_NOTICE, FIRST_PAGE, updateNotice, updatePage } from '../lib/library-page.mjs';
 import { CHIP_BANDWIDTH } from '../lib/mac-profiles.mjs';
 
 const [cmd, dir, ...rest] = process.argv.slice(2);
-if (!cmd || !dir) { console.error('usage: node scripts/brain-library.mjs build|weights <library checkout> [--models a,b] [--dry-run]'); process.exit(2); }
+if (!cmd || !dir) { console.error('usage: node scripts/brain-library.mjs build|page|weights <library checkout> [--check] [--models a,b] [--dry-run]'); process.exit(2); }
 const here = new URL('..', import.meta.url).pathname;
 const flag = (n) => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] : undefined; };
 const readJson = (p, d) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return d; } };
@@ -33,44 +37,10 @@ function benchFiles() {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-function readme(lib) {
-  const short = (t) => t.replace(/^huihui_ai\//, '').replace(/^hf\.co\//, '');
-  let md = `# Kingmaker Brain Library
-
-The local models [Kingmaker](https://github.com/ronininc/Kingmaker) suggests for every Apple-silicon Mac, the
-benchmarks behind each pick, and the weights. Abliterated and uncensored builds are preferred wherever one measured
-well. Machine-readable: [\`library.json\`](library.json) (schema: [\`schema/library.schema.json\`](schema/library.schema.json)).
-
-**Picks come from measurements, not claims.** Every Mac that runs \`kingmaker models bench\` adds its results to
-[\`bench/\`](bench/). The floor below is the smallest model measured adequate for each role; it installs on every
-Mac. Anything above the floor is picked per task at runtime — the smallest model sufficient for that task — and
-metered in over this library in verified 1 MiB portions. A 30-day churn scan finds new builds, and a benchmark
-decides whether one replaces a pick.
-
-## The floor: the smallest sufficient model per role
-
-| Role | Model |
-|---|---|
-`;
-  for (const [role, tag] of Object.entries(lib.floor.roles)) md += `| ${role} | \`${short(tag)}\` |\n`;
-  md += `\n## Every Mac\n\n| Chip | RAM | GB/s |\n|---|---|---|\n`;
-  for (const d of lib.devices) md += `| ${d.chip} | ${d.ramGb} GB | ${d.bandwidthGBs ?? '?'} |\n`;
-  md += `\n## Models\n\n| Model | Kind | Licence | Status | Weights here | Best measured |\n|---|---|---|---|---|---|\n`;
-  for (const m of lib.models) {
-    const best = m.bench.filter((b) => !b.error).sort((a, b) => (b.tools ?? 0) - (a.tools ?? 0))[0];
-    md += `| \`${short(m.tag)}\` | ${m.kind} | ${m.license ?? 'none on its card'} | ${m.status}${m.picks.length ? ` (${m.picks.map((p) => p.role).join(', ')})` : ''} | ${m.weights ? `[${m.weights.release}](https://github.com/${LIBRARY_REPO}/releases/tag/${m.weights.release})` : m.redistributable ? 'not yet' : 'pointer only'} | ${best ? `${best.tokS} tok/s, holds ${best.holdsGb} GB, tools ${best.tools}%, route ${best.route}%, write ${best.write}% (${best.file})` : '—'} |\n`;
-  }
-  md += `\n## For bigger Macs (options, not measured here)\n\nListed for when a bigger Mac arrives. Never picked automatically, not benchmarked here, and the weights are linked upstream, not republished. These do not run in Ollama.\n\n| Model | Licence | For | Files | Runtime |\n|---|---|---|---|---|\n`;
-  for (const o of lib.bigOptions ?? []) md += `| [${o.tag}](${o.links[0]})${o.links[1] ? ` · [GGUF](${o.links[1]})` : ''}<br><small>${o.params}${o.context ? `, ${o.context} context` : ''}. ${o.note}</small> | ${o.license} | ${o.forRamGb.join(' / ')} GB Macs | ${o.files.map((f) => `${f.quant} ${f.gb} GB`).join(', ')} | ${o.runtime} |\n`;
-  md += `\n## Install a pick with Kingmaker\n\n\`\`\`\nkingmaker models library pull <tag>      # downloads the parts, checks every SHA-256, loads it into Ollama\nkingmaker models bench                   # measure this Mac; then: kingmaker models library submit\n\`\`\`\n\nSubmissions are scanned, then reviewed by the owner: see [CONTRIBUTING.md](CONTRIBUTING.md).\n\nEach model keeps its own licence: see [NOTICE.md](NOTICE.md). A model without a licence on its card is listed and\nmeasured here, but its weights are not republished.\n`;
-  return md;
-}
-
-function notice(lib) {
-  let md = '# Notices\n\nThe weights published in this repo\'s releases keep their own licences:\n\n';
-  for (const m of lib.models.filter((x) => x.redistributable)) md += `- \`${m.tag}\`: ${m.license}. From ${m.from}${m.base ? `, based on ${m.base}` : ''}. Changes: abliteration or quantization by the builders named, not by Ronin Inc.\n`;
-  md += '\nApache-2.0: https://www.apache.org/licenses/LICENSE-2.0. The library\'s own files (library.json, the schema, the bench results) are published by Ronin Inc for anyone to use.\n';
-  return md;
+/** README.md and NOTICE.md as library.json has it: [file, what it says now, what it should say]. */
+function pages(lib) {
+  const now = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : null), readme = now('README.md'), notice = now('NOTICE.md');
+  return [['README.md', readme, updatePage(readme ?? FIRST_PAGE, lib)], ['NOTICE.md', notice, updateNotice(notice ?? FIRST_NOTICE, lib)]];
 }
 
 // Only the owner commits here; anyone may submit a bench result as a pull request, and every one is scanned first
@@ -127,11 +97,12 @@ Model weights, the catalog (\`library.json\`), the README and the scan itself ar
 `;
 function writeGuard(dir) {
   mkdirSync(join(dir, '.github', 'workflows'), { recursive: true }); mkdirSync(join(dir, '.github', 'scan'), { recursive: true });
-  writeFileSync(join(dir, '.github', 'workflows', 'scan.yml'), SCAN_WORKFLOW);
-  copyFileSync(join(here, 'lib', 'library-scan.mjs'), join(dir, '.github', 'scan', 'library-scan.mjs'));
-  copyFileSync(join(here, 'scripts', 'library-scan-ci.mjs'), join(dir, '.github', 'scan', 'run.mjs'));
-  writeFileSync(join(dir, '.github', 'CODEOWNERS'), '* @ronininc\n');
-  writeFileSync(join(dir, 'CONTRIBUTING.md'), CONTRIBUTING);
+  // A library that has its own scan and rules keeps them: the published ones know more than these (the source lane).
+  const start = (f, put) => { if (!existsSync(join(dir, f))) put(join(dir, f)); };
+  start('.github/scan/run.mjs', (to) => { copyFileSync(join(here, 'scripts', 'library-scan-ci.mjs'), to); copyFileSync(join(here, 'lib', 'library-scan.mjs'), join(dir, '.github', 'scan', 'library-scan.mjs')); });
+  start('.github/workflows/scan.yml', (to) => writeFileSync(to, SCAN_WORKFLOW));
+  start('.github/CODEOWNERS', (to) => writeFileSync(to, '* @ronininc\n'));
+  start('CONTRIBUTING.md', (to) => writeFileSync(to, CONTRIBUTING));
 }
 
 if (cmd === 'build') {
@@ -145,14 +116,21 @@ if (cmd === 'build') {
   const capabilities = Object.fromEntries(prev.models.filter((m) => m.capabilities).map((m) => [m.tag, m.capabilities]));
   const tags = new Set([...Object.values(benches).flatMap((b) => (b.results ?? []).map((r) => r.model))]);
   for (const t of tags) { try { const r = await fetch('http://127.0.0.1:11434/api/show', { method: 'POST', body: JSON.stringify({ model: t }), signal: AbortSignal.timeout(5000) }); const j = await r.json(); if (Array.isArray(j.capabilities)) capabilities[t] = j.capabilities; } catch { /* not installed here */ } }
-  const lib = buildLibrary({ benches, weights: readJson(weightsFile, {}), capabilities, source });
+  const lib = mergeLibrary(prev, buildLibrary({ benches, weights: readJson(weightsFile, {}), capabilities, source }));
   writeFileSync(join(dir, 'library.json'), `${JSON.stringify(lib, null, 1)}\n`);
-  writeFileSync(join(dir, 'schema', 'library.schema.json'), `${JSON.stringify(LIBRARY_JSON_SCHEMA, null, 2)}\n`);
-  writeFileSync(join(dir, 'README.md'), readme(lib));
-  writeFileSync(join(dir, 'NOTICE.md'), notice(lib));
+  // The published schema describes more than this checkout's (picks per size, applications); it is written once.
+  if (!existsSync(join(dir, 'schema', 'library.schema.json'))) writeFileSync(join(dir, 'schema', 'library.schema.json'), `${JSON.stringify(LIBRARY_JSON_SCHEMA, null, 2)}\n`);
+  for (const [file, , text] of pages(lib)) writeFileSync(join(dir, file), text);
   writeGuard(dir);
-  console.log(`✓ ${dir}: ${lib.devices.length} Mac configurations, floor of ${Object.keys(lib.floor.roles).length} roles, ${lib.models.length} models (${lib.models.filter((m) => m.status === 'pick').length} picks), ${lib.bench.length} bench files.`);
+  console.log(`✓ ${dir}: ${lib.devices.length} Mac configurations, ${lib.classes?.length ? `picks for ${lib.classes.length} Mac sizes` : `floor of ${Object.keys(lib.floor.roles).length} roles`}, ${lib.models.length} models (${lib.models.filter((m) => m.status === 'pick').length} picks), ${lib.bench.length} bench files.`);
   void CHIP_BANDWIDTH;
+} else if (cmd === 'page') {
+  const lib = readJson(join(dir, 'library.json'), null);
+  if (!lib) { console.error(`no library.json in ${dir}`); process.exit(1); }
+  const behind = pages(lib).filter(([, now, text]) => now !== text);
+  if (rest.includes('--check')) { for (const [file] of behind) console.error(`✗ ${file} is behind library.json: node scripts/brain-library.mjs page ${dir}`); process.exit(behind.length ? 1 : 0); }
+  for (const [file, , text] of behind) writeFileSync(join(dir, file), text);
+  console.log(behind.length ? `✓ ${behind.map(([f]) => f).join(' and ')} written from library.json (${lib.models.length} models).` : '✓ The page already says what library.json has.');
 } else if (cmd === 'weights') {
   const lib = readJson(join(dir, 'library.json'), null);
   if (!lib) { console.error('build the library first'); process.exit(1); }
