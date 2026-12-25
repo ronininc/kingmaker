@@ -82,7 +82,7 @@ test('GET /admin/datasets on the bridge: loopback only', { timeout: 60_000 }, as
   t.after(() => companion.stop());
   const port = Number(new URL((await companion.start()).app).port), ca = readFileSync(join(state, 'phone-tls', 'ca.pem'));
   const get = (host) => new Promise((resolve, reject) => {
-    const req = request({ host, port, path: '/admin/datasets', ca, agent: false }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => { d += x; }); res.on('end', () => { let json = null; try { json = JSON.parse(d); } catch { /* 403 text */ } resolve({ status: res.statusCode, json }); }); });
+    const req = request({ host, servername: 'localhost', port, path: '/admin/datasets', ca, agent: false }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => { d += x; }); res.on('end', () => { let json = null; try { json = JSON.parse(d); } catch { /* 403 text */ } resolve({ status: res.statusCode, json }); }); });
     req.on('error', reject); req.end();
   });
   const r = await get('127.0.0.1');

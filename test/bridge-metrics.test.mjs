@@ -65,7 +65,7 @@ test('metrics: version, device facts, the floor lanes with what Ollama holds, th
 
 function call(ca, { host = '127.0.0.1', port, path }) {
   return new Promise((resolve, reject) => {
-    const req = request({ host, port, path, ca, agent: false }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => { d += x; }); res.on('end', () => resolve({ status: res.statusCode, json: (() => { try { return JSON.parse(d); } catch { return null; } })() })); });
+    const req = request({ host, servername: 'localhost', port, path, ca, agent: false }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => { d += x; }); res.on('end', () => resolve({ status: res.statusCode, json: (() => { try { return JSON.parse(d); } catch { return null; } })() })); });
     req.on('error', reject); req.end();
   });
 }

@@ -133,7 +133,7 @@ test('GET /admin/metrics/history on the bridge: loopback only, 400 on a bad quer
   t.after(() => companion.stop());
   const port = Number(new URL((await companion.start()).app).port), ca = readFileSync(join(state, 'phone-tls', 'ca.pem'));
   const get = (path, host = '127.0.0.1') => new Promise((resolve, reject) => {
-    const req = request({ host, port, path, ca, agent: false }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => { d += x; }); res.on('end', () => { let json = null; try { json = JSON.parse(d); } catch { /* a 403 is plain text */ } resolve({ status: res.statusCode, json }); }); });
+    const req = request({ host, servername: 'localhost', port, path, ca, agent: false }, (res) => { let d = ''; res.setEncoding('utf8'); res.on('data', (x) => { d += x; }); res.on('end', () => { let json = null; try { json = JSON.parse(d); } catch { /* a 403 is plain text */ } resolve({ status: res.statusCode, json }); }); });
     req.on('error', reject); req.end();
   });
   const ok = await get('/admin/metrics/history?bucket=day&from=2026-10-01T00:00:00Z&to=2026-10-15T00:00:00Z');
