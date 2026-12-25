@@ -29,7 +29,7 @@ const git = (dir, ...args) => execFileSync('git', args, { cwd: dir, env: GIT, en
 /** Every path under a folder, with what is in it: { path: 'dir' | 'link → target' | sha256 }. */
 function tree(root) {
   const all = new Map();
-  (function walk(d) { for (const n of readdirSync(d)) { const p = join(d, n), s = lstatSync(p); all.set(relative(root, p), s.isSymbolicLink() ? `link → ${readlinkSync(p)}` : s.isDirectory() ? 'dir' : `${s.mode} ${sha256(readFileSync(p))}`); if (s.isDirectory()) walk(p); } })(root);
+  (function walk(d) { for (const n of readdirSync(d)) { const p = join(d, n), s = lstatSync(p); all.set(relative(root, p), s.isSymbolicLink() ? `link → ${readlinkSync(p)}` : s.isDirectory() ? 'dir' : `${s.mode} ${s.mode & 0o400 ? sha256(readFileSync(p)) : s.mtimeMs}`); if (s.isDirectory()) walk(p); } })(root);
   return all;
 }
 /** What happened between two trees: the topmost paths that went, and everything that is new or different. */
@@ -241,7 +241,7 @@ test('a Rust build folder stays unless everything about it is as cargo left it',
 
 test('a build folder stays whole when one file in it is not called what its maker calls it', async (t) => {
   const mine = ['build/notes.txt', 'build/.env', 'build/people.sqlite3', 'build/wallet.dat', 'build/release-signing-key', 'build/MyApp-1.0.dmg', 'build/MyApp.app/Contents/MacOS/MyApp', 'build/m.gguf', 'build/signing.pem', 'build/work/src/main.rs', 'build/mine/.git/HEAD', 'build/mine.git/HEAD', 'build/mine/.hg/store/00changelog.i', 'build/mine/.jj/repo/store/type',
-    `build/${UNIT}/notes.md`, 'deps/idea.md', 'deps/people.xlsx', 'deps/people.duckdb', 'deps/people.csv', 'deps/mine/main.rs', 'incremental/letter.docx', 'incremental/IMG_0001.HEIC', `incremental/${SESSION}/notes.md`, '.fingerprint/plan.txt', `.fingerprint/${UNIT}/plan.txt`];
+    `build/${UNIT}/notes.md`, 'deps/idea.md', 'deps/people.xlsx', 'deps/people.duckdb', 'deps/people.csv', 'deps/mine/main.rs', 'incremental/letter.docx', 'incremental/IMG_0001.HEIC', `incremental/${SESSION}/notes.md`, `incremental/${SESSION}/0mjp3nkwd8gx4th8971uolsof${'-'.repeat(90)}.txt`, '.fingerprint/plan.txt', `.fingerprint/${UNIT}/plan.txt`];
   await mustStay(t, mine.map((f) => [f, rust((m, d) => m.put(`${d}/debug/${f}`, 'mine')), /something Cargo did not put there/]));
   // What a build script wrote can have any name. There the date shows what came later, and some things no build makes.
   const out = `debug/build/${UNIT}/out`; await mustStay(t, [
@@ -365,6 +365,15 @@ test('nothing goes that something on this Mac starts from', async (t) => {
   ]);
 });
 
+/** A program that may be started but not read, as macOS keeps some of its own (sudo). An administrator reads it all the same. */
+const closedTool = (path) => { chmodSync(put(path, '#!/bin/sh\n'), 0o111); return path; };
+const readsAll = (() => { const d = mkdtempSync(join(tmpdir(), 'km-make-room-')); try { readFileSync(closedTool(join(d, 'tool'))); return 'needs somebody who may not read everything'; } catch { return false; } finally { rmSync(d, { recursive: true }); } })();
+test('a program of macOS that nobody may read keeps nothing; one of the owner\'s keeps what it may start', { skip: readsAll }, async (t) => {
+  const d = mkdtempSync(join(tmpdir(), 'km-make-room-')), path = process.env.PATH; t.after(() => { process.env.PATH = path; rmSync(d, { recursive: true }); }); closedTool(join(d, 'sudo')); process.env.PATH = `${d}:${path}`;
+  await mustGo(t, [['a program of macOS', rust(), cuts('Developer/tool')]]);
+  await mustStay(t, ['bin/tool', 'Desktop/start.command'].map((f) => [f, rust((m) => closedTool(m.at(f))), new RegExp(`~/${f} could not be read`)]));
+});
+
 test('a copy of Kingmaker goes only when it is, to the byte, one that was published, and nothing needs it', async (t) => {
   const control = mac(t); control.npmCache(); control.installed(); control.app('Developer/a/Kingmaker.app'); control.app('Developer/b/Kingmaker.app', { hash: PUBLISHED['4.6.0'], version: '4.6.0' });
   const both = control.app('Developer/c/Kingmaker.app'); writeFileSync(`${both}.notarize.zip`, zipOf(both)); control.weigh('Developer/c/Kingmaker.app', 5); control.weigh('Developer/c/Kingmaker.app.notarize.zip', 3); // the zip is proven by the app, so it goes first
@@ -392,6 +401,7 @@ test('a copy of Kingmaker goes only when it is, to the byte, one that was publis
     ['made this week', old((m) => m.touch('Developer/old/Kingmaker.app')), /last three days/],
     ['in the app data of an older Kingmaker', (m) => { m.installed(); m.put('Developer/old/server/data/solomon.db'); m.app('Developer/old/dist/Kingmaker.app'); }, /keeps data/],
     ['a project with unsaved work around it', (m) => { m.installed(); m.repo('Developer/x', { '.gitignore': 'dist/\n' }); m.put('Developer/x/new.txt'); m.app('Developer/x/dist/Kingmaker.app'); }, /not saved/],
+    ['the whole home folder is a project', old((m) => git(m.home, 'init', '-q')), /home folder itself/],
   ]);
 });
 
@@ -555,6 +565,14 @@ test('a run that was cut off: what was only set aside is back, what was half gon
   const since = half(); await pause(1100); since.put('.kingmaker-make-room-Abc123/1/notes.txt', 'mine'); assert.deepEqual((await press(since)).gone, ['.kingmaker-make-room-Abc123/2', ...NPM], 'what somebody put there since keeps it'); assert.match(since.page(), /Something was put there since/);
   const other = half('1:1'); assert.deepEqual((await press(other)).gone, ['.kingmaker-make-room-Abc123/2', ...NPM], 'something else lies there now');
   const strange = mac(t); strange.npmCache(); strange.put('.kingmaker-make-room-Abc123/1/mine.txt'); assert.deepEqual((await press(strange)).gone, NPM, 'a folder that only has the name stays');
+});
+
+test('what is only in iCloud stays, and is not fetched just to be looked at', async (t) => {
+  const away = (path) => truncateSync(put(path, ''), 5e6); // as macOS leaves it: a name and a size, and no bytes on the disk
+  await mustStay(t, [['one file of a build folder', rust((m, d) => away(m.at(`${d}/debug/deps/${UNIT}.o`))), /only in iCloud/]]);
+  const m = mac(t, { answers: ['Show the list', 'Make room'] }), app = m.app('Documents/old/Kingmaker.app'); m.npmCache(); m.installed(); away(join(app, 'Contents', 'Resources', 'model.safetensors')); away(m.at('Desktop/film.mov'));
+  const zipped = m.app('Documents/zipped/Kingmaker.app'); away(`${zipped}.notarize.zip`); const part = 'Kingmaker-4.6.1.tar.gz.part01'; m.repo('Documents/shipped', { '.gitignore': 'dist/\n' }, { url: 'https://github.com/ronininc/kingmaker.git' }); away(m.at(`Documents/shipped/dist/${part}`)); m.online.push([part, 5e6, `sha256:${'0'.repeat(64)}`]);
+  assert.deepEqual((await press(m)).gone, [...NPM, 'Documents/zipped/Kingmaker.app'].sort()); assert.match(m.lists[0].split('LEFT ALONE')[1], /only in iCloud[^\n]* \(3\)\n/); assert.ok(!m.ran.some((l) => l.includes(`codesign`) && l.endsWith(app)), 'the seal of it was not worked out');
 });
 
 test('what lies on another disk or belongs to another account stays', async (t) => {
