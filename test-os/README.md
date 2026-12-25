@@ -1,22 +1,20 @@
 # test-os — TypeScript suites consolidated from kingmaker-os
 
-These six suites are the kingmaker-os test set, moved here (2026-10-23) so they
-collide with neither `test/` nor `tests/`. They stage at the PROMOTION.md gate
-with the contracts and engines they exercise.
+The kingmaker-os test set, moved here (2026-10-23) so it collides with neither
+`test/` nor `tests/`. `npm run test:os` runs all of it; every file exercises a
+module that is in this repository:
 
-Runnable today against the migrated tree (`npm run test:os`):
-- `federation-collector.test.ts` — exercises `runtime/solomon-federation-collector.ts`
-- `record-of-dissent.test.ts` — exercises `contracts/record-of-dissent.ts`
+- `federation-collector.test.ts`: `runtime/solomon-federation-collector.ts`
+- `record-of-dissent.test.ts`: `contracts/record-of-dissent.ts`
+- `model-pin-registry.test.ts`: `contracts/model-pin-registry.ts`
+- `hardening.test.ts` (audit chain, ingestion and egress guards) and
+  `darkweb-search.test.ts`: `stack/darkweb-search/runtime/`
 
-Staged with their modules (the TypeScript originals were NOT duplicated into
-`runtime/`; the shipped JavaScript / stack forms in this repo remain the
-implementations of record until the publish gate rules otherwise):
-- `abliterate-model.test.ts` — TS original of the abliteration method;
-  implementation of record: `lib/abliterate-model.mjs`. heretic-llm (AGPL-3.0)
-  is driven as a subprocess only, never vendored or linked.
-- `decision-router.test.ts` — TS original of the reflex-layer client;
-  implementation of record: `lib/decision-router.mjs` + `lib/fast-route.mjs`.
-- `darkweb-search.test.ts` — TS original; shipped suite of record lives with
-  `stack/darkweb-search/`.
-- `hardening.test.ts` — Phase-1 stack hardening (audit chain, guards);
-  implementations of record: `stack/lib/`.
+Two suites came over without their modules and never ran here. Their TypeScript
+originals are not in this repository; the JavaScript that ships is tested where
+the rest of it is:
+
+- the decision router, `lib/decision-router.mjs`: `test/decision-router.test.mjs`
+  and `tests/reflex-*.test.mjs`
+- altering a model and the gate in front of it, `lib/abliterate-model.mjs` and
+  `lib/governance-spine.mjs`: `test/heretic-contract.test.mjs`

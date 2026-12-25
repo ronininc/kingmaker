@@ -3,18 +3,32 @@
 // all tests use the pure functions (CSAM check, text extraction, gates).
 // Live Tor tests require founder supervision and are NOT in CI.
 
-import { createEmptyAuditChain } from '../runtime/audit-chain';
+import { createEmptyAuditChain } from '../stack/darkweb-search/runtime/audit-chain';
 import {
   checkCsamIndicators,
   darkwebSearch,
   extractTextOnly,
   killDarkWebSession,
-} from '../runtime/darkweb-search';
+} from '../stack/darkweb-search/runtime/darkweb-search';
+import type { DarkWebSandboxBinding } from '../stack/darkweb-search/contracts/darkweb-session';
 
 function assert(cond: boolean, msg: string): void {
   if (!cond) throw new Error(`ASSERT FAILED: ${msg}`);
   console.log(`  ok: ${msg}`);
 }
+
+// No session starts without a sandbox (tightening 2 in the module). This one only writes down what was asked of it, so a
+// test can say which gate refused and that nothing was read or sealed.
+const used: string[] = [];
+const part = <T>(name: string, value: T) => async (): Promise<T> => { used.push(name); return value; };
+const sandbox: DarkWebSandboxBinding = {
+  id: 'test-sandbox',
+  transport: part('transport', ''),
+  seal: part('seal', { mic: true, camera: true }),
+  unseal: part('unseal', undefined),
+  snapshot: part('snapshot', null),
+  diffScan: part('diffScan', { added: [], changed: [], removed: [] }),
+};
 
 async function testTextExtraction(): Promise<void> {
   console.log('text extraction:');
@@ -32,6 +46,20 @@ async function testGates(): Promise<void> {
   const chain = createEmptyAuditChain();
   const scope = { topics: ['test'], maxQueries: 5, maxResultsPerQuery: 10, maxMinutes: 30 };
 
+  // No sandbox = no session
+  const noSandbox = await darkwebSearch(
+    {
+      queries: ['test'],
+      scope,
+      tapReference: 'tap-000',
+      hardeningVerified: true,
+      requesterAuthority: 'FOUNDER',
+      sandbox: null as unknown as DarkWebSandboxBinding,
+    },
+    chain,
+  );
+  assert(!noSandbox.ok && noSandbox.reasonPlain.includes('no bounded sandbox binding'), 'refuses without a sandbox');
+
   // No hardening = refuse to load
   const noHardening = await darkwebSearch(
     {
@@ -40,6 +68,7 @@ async function testGates(): Promise<void> {
       tapReference: 'tap-001',
       hardeningVerified: false,
       requesterAuthority: 'FOUNDER',
+      sandbox,
     },
     chain,
   );
@@ -54,6 +83,7 @@ async function testGates(): Promise<void> {
       tapReference: '',
       hardeningVerified: true,
       requesterAuthority: 'OPERATOR',
+      sandbox,
     },
     chain,
   );
@@ -70,10 +100,12 @@ async function testGates(): Promise<void> {
       tapReference: 'tap-002',
       hardeningVerified: true,
       requesterAuthority: 'FOUNDER',
+      sandbox,
     },
     chain,
   );
-  assert(!overScope.ok, 'refuses queries beyond scope');
+  assert(!overScope.ok && overScope.reasonPlain.includes('scope'), 'refuses queries beyond scope');
+  assert(used.length === 0, 'no refused session read or sealed anything');
 }
 
 async function testKillSwitch(): Promise<void> {

@@ -21,7 +21,7 @@
     "proof:owner-keys": "node --experimental-sqlite ${KINGMAKER_ENGINE_SRC:?set KINGMAKER_ENGINE_SRC to the engine source checkout}/server/node_modules/tsx/dist/cli.mjs test/owner-keys.proof.mjs",
     "build:addon": "node addons/build-addon.mjs",
     "typecheck": "tsc --noEmit",
-    "test:os": "tsx test-os/federation-collector.test.ts && tsx test-os/record-of-dissent.test.ts"
+    "test:os": "node --import tsx --test \"test-os/*.test.ts\""
   },
   "engines": {
     "node": ">=24.22.1"
