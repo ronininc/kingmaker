@@ -825,9 +825,9 @@ def court(seed=1, people=5, walker=None, flowers=1.0, towers=True, air=1.0, sky=
     under black blades and a wide timber canopy, a low link with the door between them, flower beds, small wet blocks, and tall round
     towers in the haze. One stands at (0, 0) and looks along y: camera((0, 0, 1.65), (0, 10, 1.65), lens=25), then
     scene.camera.data.shift_y = 0.078 shows more of the sky with upright walls; then rain().
-    people: how many are about: one with an umbrella on the path, two in the gym, two in the lounge; walker: who they are, see
-    walkers(). flowers: 0 none to 1 full beds. towers: with the city behind. air: how thick the haze is, 0 for clear air. sky: False
-    keeps the sky that you made yourself."""
+    people: how many are about: one with an umbrella on the path, two in the gym, one at the books, and one on the sofa if your
+    walker can sit; walker: who they are, see walkers(). flowers: 0 none to 1 full beds. towers: with the city behind. air: how
+    thick the haze is, 0 for clear air. sky: False keeps the sky that you made yourself."""
     luck = random.Random(seed * 31 + 2)
     if sky:
         rainy_dusk(1.08)
@@ -844,7 +844,7 @@ def court(seed=1, people=5, walker=None, flowers=1.0, towers=True, air=1.0, sky=
                 o.visible_glossy = o.visible_glossy and y < 0
     spots = [((-5.5, 10.2, 0.006), 108, {"umbrella": True, "doing": "walk"}), ((5.72, 12.1, 0.066), 100, {"umbrella": False, "doing": "walk"}), ((4.85, 13.9, 0.066), 165, {"umbrella": False, "doing": "stand"}),
              ((-6.2, 17.95, 0.055), 185, {"umbrella": False, "doing": "stand"}), ((-6.9, 15.3, 0.48), 150, {"umbrella": False, "doing": "sit"})]
-    if walker is None and "person" not in globals():  # the plain figure cannot sit
+    if walker is None:  # neither passer_by() nor the plain figure can sit
         spots = spots[:4]
     out += walkers(spots[:people], walker, seed, 1.0)
     wet(1.0, 1.0)
