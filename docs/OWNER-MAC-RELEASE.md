@@ -40,7 +40,7 @@ It ends by printing the line that opens the new installer against those local fi
 node scripts/mac-release.mjs accept
 ```
 
-Asks whether each of those four things worked, in a window with buttons. One "No" stops it. Answer only for what you tried.
+First looks for itself: the Kingmaker in Applications must be exactly this build, and open. Then it asks whether each of those four things worked, in a window with buttons. One "No" stops it. Answer only for what you tried.
 
 ```sh
 node scripts/mac-release.mjs publish

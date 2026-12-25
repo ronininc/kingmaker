@@ -32,6 +32,7 @@ import { buildPayload } from './build-payload.mjs';
 import { validateProductionCapabilityClosure } from './capability-closure.mjs';
 import { compareTags } from './owner-mac-release.mjs';
 import { INSTALL_IDENTITY, signCommands, signPlan } from './mac-sign-plan.mjs';
+import { verifyCandidateReceipt } from './release-candidate-receipt.mjs';
 import { isReleaseKey, writeReleaseRecord } from './release-record.mjs';
 import { validateEngineRuntimeClosure } from './runtime-closure.mjs';
 
@@ -257,11 +258,15 @@ export async function build({ env: settingsFrom = process.env, run = shell, prin
   return 0;
 }
 
-export function accept({ tag = `v${version()}`, ask = askWithButtons, print = console.log } = {}) {
-  const f = files(tag);
+export function accept({ tag = `v${version()}`, ask = askWithButtons, print = console.log, run = shell, verify = verifyCandidateReceipt, f = files(tag) } = {}) {
   if (!existsSync(f.staging)) { print(`✗ ${tag} is not built yet. Run: node scripts/mac-release.mjs build`); return 1; }
   const proof = { ...JSON.parse(readFileSync(f.staging, 'utf8')), schema: 'ronin.kingmaker.production-acceptance/1' };
   rmSync(f.acceptance, { force: true });
+  // A yes proves nothing by itself, so the Mac is looked at first: this exact build, installed and open.
+  const app = '/Applications/Kingmaker.app';
+  let same = false; try { same = verify(app, proof.candidate).ok; } catch { /* not there, or not whole */ }
+  if (!same) { print(`✗ The Kingmaker in Applications is not ${tag} as built here. Install it with the line that "build" printed, then try again.`); return 1; }
+  if (!run('/usr/bin/pgrep', ['-f', `^${app}/Contents/MacOS/Kingmaker`]).ok) { print('✗ Kingmaker is not open. Open it, try it, and leave it open.'); return 1; }
   for (const [name, question] of QUESTIONS) {
     if (!ask(question, 'Yes, it did', 'No')) { print(`✗ Stopped: "${question}" was not a yes. Nothing was accepted.`); return 1; }
     proof[name] = true;
