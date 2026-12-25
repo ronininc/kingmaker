@@ -9,8 +9,8 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, statfsSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
-import { askInWindow, makeRoom, shell } from '../scripts/make-room.mjs';
+import { basename, dirname, join, relative } from 'node:path';
+import { CARGO_NAMES, askInWindow, makeRoom, shell } from '../scripts/make-room.mjs';
 
 if (process.platform !== 'darwin') { console.error('This proof needs a Mac.'); process.exit(2); }
 const began = Date.now(), step = (text) => console.log(`\n== ${text} (${Math.round((Date.now() - began) / 1000)} s)`), done = (text) => console.log(`✓ ${text}`);
@@ -59,7 +59,7 @@ try {
   const dirs = (from) => ['debug', 'release'].flatMap((p) => ['build', 'deps', 'incremental', '.fingerprint'].map((n) => `${from}/target/${p}/${n}`)).filter((p) => existsSync(at(p)));
   const also = (name, more = () => {}) => { cpSync(at('Developer/rust'), at(`Developer/${name}`), { recursive: true, preserveTimestamps: true, verbatimSymlinks: true }); more(at(`Developer/${name}`)); };
   also('unsaved', (d) => appendFileSync(join(d, 'src/main.rs'), '// more\n')); also('unpushed', (d) => git(d, 'commit', '-q', '--allow-empty', '-m', 'more')); also('second', (d) => { git(d, 'worktree', 'add', '-q', '--detach', at('Developer/second-folder')); appendFileSync(at('Developer/second-folder/src/main.rs'), '// more\n'); });
-  also('box/tool'); put('Developer/box/release.pem', '-----BEGIN PRIVATE KEY-----\n'); also('noted', (d) => writeFileSync(join(d, 'target/debug/build/notes.txt'), 'mine')); also('locked', (d) => { const f = readdirSync(join(d, 'target/debug/build'), { recursive: true }).find((n) => /\.d$/.test(n)); sh(`chflags uchg "${join(d, 'target/debug/build', f)}"`); });
+  also('box/tool'); put('Developer/box/release.pem', '-----BEGIN PRIVATE KEY-----\n'); also('noted', (d) => writeFileSync(join(d, 'target/debug/build/notes.txt'), 'mine')); also('locked', (d) => { const f = readdirSync(join(d, 'target/debug/build'), { recursive: true }).find((n) => /\/fingerprint\/.*\.json$/.test(n)); sh(`chflags uchg "${join(d, 'target/debug/build', f)}"`); });
   also('used', () => {}); put('Library/LaunchAgents/a.plist', `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Label</key><string>a</string><key>WorkingDirectory</key><string>${at('Developer/used')}</string></dict></plist>`); sh('plutil -convert binary1 Library/LaunchAgents/a.plist');
   also('open 🚀 café', () => {}); const held = spawn('/bin/sh', ['-c', 'exec 3< "$0"; sleep 600 & wait', at('Developer/open 🚀 café/src/main.rs')], { detached: true, stdio: 'ignore' });
   mkdirSync(at('Developer/linked')); put('Developer/linked/Cargo.toml'); renameSync(at('Developer/unsaved/target'), at('elsewhere')); symlinkSync(at('elsewhere'), at('Developer/linked/target')); cpSync(at('elsewhere'), at('Developer/unsaved/target'), { recursive: true, preserveTimestamps: true });
@@ -68,7 +68,7 @@ try {
   done('unsaved work, a second folder, a key, data, a link, a lock, a service, an open file, another disk, models and more');
 
   const goes = [...dirs('Developer/rust'), ...dirs('Developer/rust-older'), '.npm/_cacache/content-v2', '.npm/_cacache/index-v5', 'Library/Caches/Homebrew/downloads', 'Library/Caches/pip/http-v2', 'go/pkg/mod', ...readdirSync(at('.cargo/registry/src')).map((n) => `.cargo/registry/src/${n}`), ...readdirSync(at('.cargo/registry/cache')).map((n) => `.cargo/registry/cache/${n}`),
-    ...readdirSync(at('Library/Caches/go-build')).filter((n) => /^[0-9a-f]{2}$/.test(n)).map((n) => `Library/Caches/go-build/${n}`), `${DERIVED}/${derived}/Build/Intermediates.noindex`, `${DERIVED}/${derived}/Index.noindex`, relative(home, parts), 'Developer/old/Kingmaker.app', `${own}.notarize.zip`, `Developer/shipped/dist/${dmg}`].sort();
+    ...readdirSync(at('Library/Caches/go-build')).filter((n) => /^[0-9a-f]{2}$/.test(n)).map((n) => `Library/Caches/go-build/${n}`), ...['Build/Intermediates.noindex', 'Index.noindex'].map((n) => `${DERIVED}/${derived}/${n}`).filter((p) => existsSync(at(p))), relative(home, parts), 'Developer/old/Kingmaker.app', `${own}.notarize.zip`, `Developer/shipped/dist/${dmg}`].sort();
   const texts = [], said = []; let buttons = [], lists = 0;
   const run = async (cmd, args, options) => {
     if (cmd === '/usr/bin/osascript') { texts.push(args[2]); return { ok: true, code: 0, out: `${buttons.shift() ?? 'Stop'}\n`, err: '' }; }
@@ -76,6 +76,10 @@ try {
     return shell(cmd, args, options);
   };
   const go = (more = {}) => makeRoom({ home, account: home, applications: [at('Applications')], run, worth: 1e4, now: () => Date.now() + 40 * DAY, cwd: home, script: at('make-room.mjs'), env: { KINGMAKER_RELEASE_SIGNING_KEY: '/key' }, print: (x) => { said.push(x); console.log(x.replace(/^(.{0,6000})[^]*$/, '$1')); }, live: { say() {}, clear() {} }, ...more });
+
+  const filesIn = (rel) => readdirSync(at(rel), { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory()).map((e) => relative(at(rel), join(e.parentPath, e.name)));
+  await check('every file cargo made here is called what the script expects', () => assert.deepEqual(['rust', 'rust-older'].flatMap((n) => dirs(`Developer/${n}`)).flatMap((p) => filesIn(p).filter((f) => !CARGO_NAMES[basename(p)].test(f)).map((f) => `${p}/${f}`)), []));
+  console.log(`databases of Xcode: ${filesIn(`${DERIVED}/${derived}`).filter((f) => /\.(db|mdb|sqlite3?)$/i.test(f)).join(', ') || 'none'}`);
 
   step('looking only');
   const before = tree(home), same = (list) => assert.deepEqual([...list], [...before], 'something changed'); await check('--look changes nothing', async () => { assert.equal(await go({ look: true }), 0); same(tree(home)); });
@@ -108,7 +112,7 @@ try {
     const pictures = process.env.PICTURES ?? box, picture = join(pictures, `window-${listed ? 'after' : 'before'}-the-list.png`), number = /number (\d+)/.exec(windows[mine])?.[1]; mkdirSync(pictures, { recursive: true });
     spawnSync('/usr/sbin/screencapture', ['-x', picture.replace('window', 'screen')]); const taken = number && spawnSync('/usr/sbin/screencapture', ['-x', '-o', `-l${number}`, picture]).status === 0 && existsSync(picture);
     const letters = taken ? lettersIn(picture) : ''; console.log(letters ? `what can be read in it:\n  ${letters.replaceAll('\n', '\n  ')}` : 'No picture of it could be read.');
-    if (letters) await check('the whole text and all three buttons can be read', () => { for (const part of [/free on this Mac/, /to remove it/, /Stop/, /Show the list/, /Make room/]) assert.match(letters.replace(/\s+/g, ' '), part); });
+    if (letters) await check('the whole text and all three buttons can be read', () => { for (const part of [/freeonthisMac/, /toremoveit/, /Stop/, /Showthelist/, /Makeroom/]) assert.match(letters.replace(/\s+/g, ''), part); }); // spaces are not read for certain
     const answer = await shown; await check('nobody pressed anything, and that is not a yes', () => assert.equal(answer, 'stop')); await check(`the window ${listed ? 'comes back in front of the list' : 'comes up in front of the list'}`, () => { assert.ok(mine >= 0, 'it is not there'); assert.ok(text < 0 || mine < text, 'it is behind the list'); });
   }
   spawnSync('killall', ['TextEdit']); rmSync(list, { force: true }); process.kill(-held.pid);
