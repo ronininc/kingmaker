@@ -1,0 +1,450 @@
+✔ channel stays off unless the enable flag and a join token are set (1.123916ms)
+✔ join-token proofs compare in constant time and reject a wrong token (0.574333ms)
+✔ sanitized capability allowlist rejects payloads, transcripts, and unmarked items (0.326834ms)
+✔ SOLOMON client completes /ks/handshake/init, reaches paired:true, and flushes a sanitized capability (63.555125ms)
+✔ wrong join token is rejected and never pairs (11.329417ms)
+✔ KINGMAKER listener attached to an existing HTTP server answers /ks on that same port (13.707917ms)
+✔ http.createServer attach intercepts /ks before the engine 404 handler (8.786292ms)
+✔ startKingmakerKsHost is a no-op when the channel is unset (0.201875ms)
+✔ unsanitized flush never leaves the SOLOMON client (5.575791ms)
+✔ logs never include the join token (16.038291ms)
+✔ KS paths match Solomon governed-ks-channel.ts (0.197458ms)
+✔ engine preload attaches /ks to a 404 server so handshake is no longer Cannot POST (101.901541ms)
+✔ the strip removes the UI and the window shell, never the engines (0.580042ms)
+✔ a test suite goes only when it needs the stripped UI or Electron (0.249459ms)
+﹣ the imported tree records where it came from and has no dangling imports into stripped paths (0.052875ms) # skipped: the engine source is not imported (needs IMPORTED_FROM.json under /Users/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+﹣ every suite left in solomon/tests/run-all.ts has its file (the import prunes what the strip removed) (0.0505ms) # skipped: the engine source is not imported (needs IMPORTED_FROM.json, tests/run-all.ts under /Users/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+✔ first install refuses a release with no detached manifest signature (115.789708ms)
+✔ raw installer CLI cannot override the embedded release public key (8.958083ms)
+✔ release parts: the archive splits into parts no bigger than asked, every sha256 pinned, re-read and verified (710.587625ms)
+✔ manifest rules: 1.9 GB per part at most, the parts must add up, digests are sha256; a tampered part is caught (7.414875ms)
+✔ release pins: the abliterated models plus both coders, flat — no memory fields size a model to a Mac; registry URLs (0.403959ms)
+✔ the starter set is flat: registry retains planned model options without expanding the list (0.186166ms)
+✔ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (5332.241916ms)
+✔ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (1658.498416ms)
+✔ resumable: a download cut off mid-part resumes from where it stopped on the next press (6255.945625ms)
+✔ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (20984.242542ms)
+✔ all or nothing: a failure before the commit (knowledge, models, unpack) leaves nothing in place (13863.749291ms)
+✔ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (14237.315042ms)
+✔ the engine applies the same wake word rule as the install screen (533.706167ms)
+✔ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (5617.017459ms)
+✔ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (7820.473458ms)
+✔ an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment (252.655375ms)
+✔ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (6557.5495ms)
+✔ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable (16260.30175ms)
+✔ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (5993.463667ms)
+✔ Kingmaker installs alone from a public release, and leaves a Launcher that is already there (5383.504125ms)
+✔ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing (10610.026916ms)
+✔ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher (5878.707333ms)
+✔ the installer shows the community download count from ronininc.org, and nothing when it cannot reach it (2.827917ms)
+✔ Tailscale is pinned from its own stable index, its package hashed and checked against the sha256 it publishes (1.553083ms)
+✔ fixture engine still rejects unsigned and tampered manifests before downloading (214.991041ms)
+✔ installer contains no model pull route and documents inventory-only inference (39.259917ms)
+✔ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (6154.771209ms)
+✔ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (5786.955ms)
+✔ a second run that finds another one at work leaves the files of the first alone (4999.504375ms)
+✔ an issued build is told apart from an altered one: current, issued, revoked, unknown (1.432333ms)
+✔ the ledger only grows: an entry is never edited or removed, and a revocation is never lifted (0.697416ms)
+✔ an unsound ledger is refused by name (0.232292ms)
+✔ an installed launcher is fingerprinted by its code and its resource seal; any change is a different build (19.394167ms)
+✔ docking: none, issued, older issued, altered, revoked, and a channel that does not match its listing (11.553041ms)
+✔ a release manifest may carry the list, and then it must list its own launcher (0.497333ms)
+✔ the owner tool appends and revokes, and refuses anything else (7.357125ms)
+✔ the committed ledger is sound and only ever grew from what main has (16.769458ms)
+✔ `kingmaker launcher` reports docking and never needs a launcher to run (1333.86025ms)
+✔ the successor install and update paths no longer pass an undocked option (0.935667ms)
+✔ the update enrollment comes from the newest release that really has a Kingmaker installer (30.590542ms)
+✔ Mac code is told apart from everything else by its bytes (4.648167ms)
+✔ everything is signed once, inside out, frameworks included, the app last (9.428917ms)
+✔ every signature asks for the hardened runtime and Apple's timestamp (8.929917ms)
+✔ signing stops at the first refusal, and ends with a look at the whole seal (7.689958ms)
+✔ only a pinned Developer ID certificate is used (0.689417ms)
+✔ the update script is signed with a pinned certificate this Mac has (0.9235ms)
+✔ the published app comes back whole, once, and a cut-off download carries on (49.12875ms)
+✔ a published app that is not exactly what Ronin signed is refused (150.624917ms)
+✔ the new app is this checkout's Kingmaker on the published engine (93.854625ms)
+✔ the app's fingerprint is taken, and notices a program that can no longer be started (17.691042ms)
+✔ the packing step gives the app back before it unpacks the parts, and still holds them against it (962.7505ms)
+✔ the app is given back only after its parts were read back and are right (540.688916ms)
+✔ what goes out is the app, not what this Mac wrote on its files (277.680958ms)
+✔ the last check takes the app out of the parts, looks at that one, and leaves nothing behind (315.239459ms)
+✔ an app fills its seals only with every file they name, in each part of it, and nothing they leave out (17.448417ms)
+✔ new versions carry on the public keys of the last releases (0.143666ms)
+✔ the signed list names exactly the files in the release (15.020917ms)
+✔ check passes on a Mac that has everything (5.234083ms)
+✔ check names each missing thing, all at once (24.180208ms)
+✔ check asks for the room a release really takes, and what is already here counts (69.457542ms)
+✔ a build gives back every big thing as soon as nothing needs it, and never an app it was given (306.99675ms)
+✔ a build that was cut off carries on from the last thing it finished (855.54475ms)
+✔ a build starts from the Kingmaker in Applications when it is exactly the published one, and downloads it otherwise (4278.720125ms)
+✔ a build carries on only with what was made from this very source, and only when it is whole (1964.599209ms)
+✔ finished parts are thrown away only when they are proven wrong, and their checksums are written again (667.854375ms)
+✔ what an earlier try did not finish gives its room back before anything is measured (108.937916ms)
+✔ a copy that macOS lets nobody change or remove is in nobody's way (123.739292ms)
+✔ a release does not carry other trust keys than the ones before it (71.197833ms)
+✔ an app that macOS keeps is named, with the way out, and nothing is done twice after that (421.161958ms)
+✔ only a release that passed its last check can be accepted, and it is not built over (294.391834ms)
+✔ there is a second look at the room before the long wait for Apple (423.82625ms)
+✔ only the yes button is a yes (0.444792ms)
+✔ check says when this Mac cannot reach the update server, where installed copies look (5.553167ms)
+✔ "try" lays the parts in the installer's own folder, where they take no room, and opens it (92.183542ms)
+✔ publish takes the app from the parts, asks in between, and says so first when there is no room to check it (36.475125ms)
+✔ a published release is sent to installed copies, and it is said only when the server really has it (6.630959ms)
+✔ releases are cut to what the update server can hold (0.937667ms)
+✔ nothing is accepted until this exact build is installed and open on this Mac (2.146375ms)
+✔ GitHub is asked as the signed-in person, and every lookup comes before the long wait for Apple (4.738458ms)
+✔ identity CLI selects the pinned release certificate, not a same-named local identity (65.64175ms)
+✔ actual pinned requirement succeeds even when diagnostic requirement text has no leaf (2.081958ms)
+✔ forged diagnostic text cannot substitute for actual pinned certificate verification (1.114125ms)
+✔ pin success never overrides strict verification, bundle identity, runtime, or ad-hoc rejection (0.528125ms)
+✔ thin app build fails closed onto the signing proof instead of ad-hoc signing (1.148333ms)
+✔ thin app replacement waits for the running signed app to finish its backend shutdown (0.551542ms)
+✔ release packaging also refuses to ship an unstable permission identity (0.592875ms)
+✔ installer removes an alternate Kingmaker copy before committing the new one (0.774542ms)
+✔ every declared macOS minimum is the same one (4.817125ms)
+✔ Hands of Horus needs macOS 15: it is the only tool with its own floor, and the installer leaves it out below (0.885916ms)
+✔ one button: what programs can make or fetch again goes, and every other file is still there, byte for byte (2326.047042ms)
+✔ the window says what is free, what is needed and what goes, in plain words and few lines (1342.749333ms)
+✔ nothing is removed without that button (5084.5135ms)
+✔ the Return key never means "Make room": it shows the list, and after that nothing (13.853208ms)
+✔ --look prints the same list, opens nothing and changes nothing (1043.071834ms)
+✔ a Rust build folder stays unless everything about it is as cargo left it (8819.14225ms)
+✔ a build folder stays whole when one file in it is not called what its maker calls it (19188.996792ms)
+✔ Rust builds by the newer way of cargo go in the same way, and stay for the same reasons (8416.572709ms)
+✔ nothing is taken from beside a key or somebody's data (7532.246875ms)
+✔ nothing is taken from a project with work that is not saved or not pushed (10884.246917ms)
+✔ nothing goes that something on this Mac starts from (31218.677167ms)
+✔ a program of macOS that nobody may read keeps nothing; one of the owner's keeps what it may start (1820.662375ms)
+✔ a copy of Kingmaker goes only when it is, to the byte, one that was published, and nothing needs it (2047.650875ms)
+✔ nothing goes from what a release has put together, in no folder that releases are made in (987.9005ms)
+✔ the packed copy made for Apple goes only when the app beside it holds every byte of it (501.219083ms)
+✔ a file of a release goes only when GitHub has the same bytes (2852.503042ms)
+✔ what developer tools keep goes only when every file in it is what the tool puts there (1429.766292ms)
+✔ every folder is looked at again just before it goes, and what changed since the list stays (3440.536708ms)
+✔ what somebody opened at the last moment is put back (1989.446459ms)
+✔ an open file is found however lsof spells its name (1683.200834ms)
+✔ what cannot go back, because its place was taken again, is kept, and no later run takes it (1409.160458ms)
+✔ a run that was cut off: what was only set aside is back, what was half gone is finished, and nothing else goes (2459.971917ms)
+✔ what is only in iCloud stays, and is not fetched just to be looked at (876.441584ms)
+✔ what lies on another disk or belongs to another account stays (397.904208ms)
+✔ a folder that is swapped in the very last moment is put back, and nothing is written over (644.007416ms)
+✔ what stops halfway is said as it is, and what did not start goes back (951.237917ms)
+✔ one thing that cannot be removed does not stop the others (672.764834ms)
+✔ a text file of the owner with the same name as the list is not replaced, nor a list the owner wrote into (71.750917ms)
+✔ a name cannot write a line of its own into what the owner reads (25.303833ms)
+✔ small things are counted, not offered (8.043084ms)
+✔ only as much as makes sense is offered: the safest first, and the home folder is searched only when that is not enough (1956.950167ms)
+✔ newer build leftovers are offered only when nothing else is enough, and it is said (996.580417ms)
+✔ it says the space that was measured, not the sum of the sizes, and is not content with a hair (855.948708ms)
+✔ what a snapshot of Time Machine holds is not asked for again (844.844584ms)
+✔ every ending says one thing to do next (1173.59025ms)
+✔ one folder that keeps itself closed is no matter for System Settings (30.405084ms)
+✔ with enough room there is no window, only the next step (695.636208ms)
+✔ the moving line never goes back to less, and does not talk over itself (2440.746666ms)
+✔ it ends with the exact line that starts the build, for the folder the release is made in (684.144ms)
+✔ it is for a Mac, for its owner, for the owner's own home folder, and without sudo (397.892917ms)
+✔ where nothing may ever be taken from (0.501708ms)
+✔ it asks for as much room as "check" does in the folder the release is made in (2097.503292ms)
+✔ one file is all it takes: fetched alone, it starts and says what it is for (153.075709ms)
+✔ only the words on the buttons are an answer (0.256958ms)
+✔ with real tools: a folder with an open file stays, a plain one goes, and this program is no obstacle to itself (1722.344125ms)
+✖ with a real disk: one that is connected in the folder, however late, is not emptied (15820.578ms)
+✔ with a real disk that is completely full: a download goes from where it is, and then the rest as usual (16969.392209ms)
+✔ on a Mac: a signed app is recognised by its real seal and hash, goes, and its changed twin stays (960.20725ms)
+✔ on a Mac: a folder with a locked file in it stays whole, and a lock that comes later is not forced (2226.82875ms)
+✔ on a Mac: the script of the window compiles (115.764291ms)
+✔ on GitHub's Mac: the window itself comes up, and when nobody answers it that is not a yes (8931.288333ms)
+Looking for room on this Mac. This can take a few minutes. Nothing is removed before you press a button.
+Making room on this Mac, 25 December 2026 at 18:05
+102 GB is free. Building Kingmaker needs about 16 GB.
+
+WHAT CAN GO, under 1 GB. Nothing was changed.
+
+Nothing.
+
+LEFT ALONE
+
+Packages of a project. npm fetches them again, but not a change somebody made in them. (6)
+   38 MB  ~/work/kingmaker/kingmaker/node_modules
+   24 MB  ~/hostedtoolcache/CodeQL/2.27.7/x64/codeql/javascript/tools/typescript-parser-wrapper/node_modules
+   18 MB  ~/actions-runner/cached/externals/node24/lib/node_modules
+   18 MB  ~/hostedtoolcache/node/24.24.0/arm64/lib/node_modules
+   17 MB  ~/hostedtoolcache/node/22.24.0/arm64/lib/node_modules
+   16 MB  ~/actions-runner/cached/externals/node20/lib/node_modules
+
+3 things more could go, but each is smaller than 50 MB.
+
+NEVER TAKEN
+Documents, pictures, mail and everything else you made; keys; models; the data of your apps; everything in Applications;
+and anything from a project with work that is not saved or not pushed.
+
+✔ on GitHub's Mac: the list for that computer itself can be made (2603.55725ms)
+✔ seal: AES-GCM round trip; the sealed bytes never contain the plaintext (2.040958ms)
+✔ seal: the key goes to the Keychain on stdin, never on argv, and is never overwritten (0.445ms)
+✔ seal: tampering, a missing key or a locked Keychain all fail closed (0.598834ms)
+✔ enroll gate: only a terminal, never while Kingmaker runs (0.287208ms)
+﹣ enroll: the engine's own enrollment seals the print with the Keychain key; no audio, no plaintext on disk (0.067583ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ enroll: refused for a second voice, for Kingmaker's own voice, and from anywhere but this console (0.037917ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ the voice path can never start, commit or forget an enrollment (0.120458ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ attest: the owner's utterance mints owner_match bound to the EXACT text sent (0.042041ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ attest: another voice, Kingmaker's own echo, speech over Kingmaker, too short, no print — never owner_match (0.054208ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+✔ utterance handler: the wake phrase alone sends nothing; a command carries a token for its own text (17.783041ms)
+✔ turn headers: the nonce or an attestation, never both; the attestation only under the verified mode (1.028584ms)
+✔ voice authority: owner by default; the saved choice, then the env var, picks another (0.81075ms)
+✔ say → WAV → samples: only the 16 kHz mono data chunk is read (0.227709ms)
+﹣ enroll: a sentence whisper keeps mishearing is set aside, never retried forever (0.022958ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ enroll: a keyboard or a cough is not an attempt and never a sample (0.014625ms) # the engine's owner-voice modules not found at /Users/runner/work/kingmaker/kingmaker/solomon/desktop
+  ok - tar flavor detection
+  ok - unknown tar flavor refuses
+  ok - same tree, two runs → identical sha256
+  ok - different mtimes + creation order → identical sha256
+  ok - archive round-trips the tree
+  ok - run 1 (502 at part08, no retries left) is incomplete
+  ok - run 1 did NOT flip latest.json
+  ok - run 1 uploaded everything but the failed part, and names it
+  ok - run 2 completes
+  ok - run 2 resumed: verified parts skipped, only the missing one uploaded
+  ok - latest.json put was the LAST write op
+  ok - latest.json content is the new pointer
+  ok - run 3 is a no-op verify (all skipped)
+  ok - permanent failure → no flip, failure named
+  ok - plan is deterministic (same inputs → same hash)
+  ok - signed plan records signed: true
+  ok - unsigned plan differs and says so
+  ok - a bundle matching the plan verifies
+  ok - tampered engine.sh fails the plan check
+  ok - unplanned extra file is reported
+phase2: 20 checks passed
+✔ test/phase2.test.mjs (115.2185ms)
+UNIT.json/payload.json version or count mismatch
+UNIT.json/payload.json version or count mismatch
+✔ portable Linux and Windows bundles preserve one verified payload and platform launchers (11085.935792ms)
+✔ requirements name this app and exactly this certificate; fingerprints and codesign output are read right (1.007833ms)
+✔ the pin is the public fingerprint only; none yet reads as none, and builds fall back to this Mac's own identity (0.990542ms)
+✔ the shipped pin is decoded JSON for the established Kingmaker release identity (0.156083ms)
+✔ create: once ever; the key goes to the keychain and an encrypted vault backup, the fingerprint to the pin (4.091292ms)
+✔ create needs nothing typed: the passphrase is made and kept in the keychain first, by stdin, never argv (1.836125ms)
+✔ restore puts back only the pinned certificate (1.803625ms)
+✔ an update runs only an installer script signed by the pinned certificate, and hands the pin on (275.677958ms)
+✔ a create cut off after the backup is finished by restore, never stranded (2.842917ms)
+✔ Studio certificate continuity adds exactly one pinned leaf without dropping the earlier Apple or owner identity (0.372917ms)
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3077:67: warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+1642 |   /// The bar's conversation, for its owner to look back at: ~/Library/Application Support/sol-ghost/logs/bar.log (0600).
+1643 |   private static let logURL: URL = nativeStateURL.appendingPathComponent("logs/bar.log")
+1644 |   private func record(_ who: String, _ text: String) {
+     |                |- note: calls to instance method 'record' from outside of its actor context are implicitly asynchronous
+     |                `- note: main actor isolation inferred from conformance to protocol 'WKNavigationDelegate'
+1645 |     let line = "\(ISO8601DateFormatter().string(from: Date())) \(who.isEmpty ? "note" : who): \(text.replacingOccurrences(of: "\n", with: " "))\n"
+1646 |     let url = KingmakerBar.logURL
+     :
+3075 |         if let blocker { receipt["blocker"] = blocker }
+3076 |         if let bytes = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]),
+3077 |            let line = String(data: bytes, encoding: .utf8) { self.record("K browser watch", line) }
+     |                                                                   `- warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+3078 |       }
+3079 |       func compact() -> Bool {
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3080:20: warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+3078 |       }
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+     |                    `- warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+3082 |       }
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h:435:45: note: property declared here
+ 433 | 
+ 434 | @property (getter=isDocumentEdited) BOOL documentEdited;
+ 435 | @property (getter=isVisible, readonly) BOOL visible;
+     |                                             `- note: property declared here
+ 436 | @property (getter=isKeyWindow, readonly) BOOL keyWindow;
+ 437 | @property (getter=isMainWindow, readonly) BOOL mainWindow;
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3080:45: warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+3078 |       }
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+     |                                             `- warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+3082 |       }
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h:398:50: note: property declared here
+ 396 | @property (getter=isZoomed, readonly) BOOL zoomed;
+ 397 | - (void)zoom:(nullable id)sender;
+ 398 | @property (getter=isMiniaturized, readonly) BOOL miniaturized;
+     |                                                  `- note: property declared here
+ 399 | - (BOOL)tryToPerform:(SEL)action with:(nullable id)object;
+ 400 | - (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType;
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3080:69: warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+ 701 |   }
+ 702 |   private var browserShown = KingmakerBar.d.object(forKey: "km.browserShown") as? Bool ?? true
+ 703 |   private var outputCollapsed = false
+     |               `- note: property declared here
+ 704 |   private let outputHeading = NSTextField(labelWithString: "Output")
+ 705 |   private let outputName = NSTextField(labelWithString: "Select a deliverable in chat")
+     :
+3078 |       }
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+     |                                                                     `- warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+3082 |       }
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3081:16: warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+ 697 |   private var browserViews: [WKWebView] = []
+ 698 |   private var browserSelection = 0
+ 699 |   private var browserView: WKWebView? {
+     |               `- note: property declared here
+ 700 |     browserViews.indices.contains(browserSelection) ? browserViews[browserSelection] : nil
+ 701 |   }
+     :
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                `- warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3081:44: warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                                            `- warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:92:34: note: property declared here
+ 90 | - (nullable NSView *)ancestorSharedWithView:(NSView *)view;
+ 91 | @property (nullable, readonly, assign) NSView *opaqueAncestor;
+ 92 | @property (getter=isHidden) BOOL hidden;
+    |                                  `- note: property declared here
+ 93 | @property (getter=isHiddenOrHasHiddenAncestor, readonly) BOOL hiddenOrHasHiddenAncestor;
+ 94 | 
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3081:60: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                                                            `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+/Users/runner/work/kingmaker/kingmaker/app/Kingmaker.swift:3081:84: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                                                                                    `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+✔ free Kingmaker carries no Scripture Armor files at all (Armor is installed separately) (3054.520125ms)
+✔ verified raw payload stages into the installer app layout (22071.763292ms)
+✔ unlisted payload files are rejected before signing (5361.382083ms)
+✔ payload executables without execute mode are rejected (5613.513458ms)
+✔ link archive entries are rejected before extraction (33.345209ms)
+✔ external payload digest is required and enforced (2639.70225ms)
+✔ production payload pin is derived from a signature-verified release manifest (138.291417ms)
+✔ alternate manifest public keys are rejected outside the double fixture gate (105.079875ms)
+✔ real compiled native wrapper and bundled engine complete a fixture handshake (66270.191708ms)
+✔ production staging rejects unverified direct digest and version pins (9.914417ms)
+✔ production staging fails closed without release identity (8.661167ms)
+✔ fixture ad-hoc mode cannot be enabled accidentally (10.208625ms)
+✔ a Node host without the packaged backend resource tree is rejected (1.385042ms)
+✔ runtime closure rejects every omitted mandatory engine component and empty placeholders (79.192959ms)
+✔ runtime closure requires actual voice, frontend and backend marker files (33.764ms)
+✔ runtime closure permits only symlinks contained inside their component (11.195ms)
+✔ runtime closure preserves legacy Whisper but fails closed on declared invalid Parakeet or malformed manifests (8.620875ms)
+✔ signed local Kingmaker release refuses install when the pinned Launcher archive is missing (4826.847542ms)
+✔ a release without a Launcher is complete (4.37175ms)
+✔ the Launcher can never ship in the public repository (1.013167ms)
+✔ the installer skips a Launcher the release does not carry, and still checks one it does (23.683459ms)
+✔ the app starts its engine by itself when no signed Launcher is on this Mac (1.265541ms)
+✔ the release tool refuses to put the Launcher in the public repository (0.273ms)
+✔ actual installer commit guard: none (322.812167ms)
+✔ actual installer commit guard: trailing-slash (204.983542ms)
+✔ actual installer commit guard: receipt (102.812959ms)
+✔ actual installer commit guard: Contents/MacOS/Kingmaker (122.13275ms)
+✔ actual installer commit guard: Contents/Info.plist (307.795334ms)
+✔ actual installer commit guard: Contents/_CodeSignature/CodeResources (316.4765ms)
+✔ actual installer commit guard: seal (77.517792ms)
+✔ a public DMG and ZIP are served without any key, as attachments, cacheable for 5 minutes (23.347ms)
+✔ HEAD on a public download returns headers and no body (0.34825ms)
+✔ a bad name is 404, and nothing outside public/ is reachable through /download (0.671833ms)
+✔ a missing public object is 404 (0.137041ms)
+✔ a Range request gets 206 with Content-Range, and HEAD+Range has no body (0.717667ms)
+✔ POST /download/... is not public (falls to the method check) (0.604417ms)
+✔ every other path still needs a key: none, an unknown key, or a revoked device key is 401 (10.605667ms)
+✔ operator keys and live device keys still reach releases; a latest.json check-in is still recorded (3.388625ms)
+✔ /cert-status still answers a revoked device with {revoked:true}, an active one with false, an unknown key 401 (2.065542ms)
+✔ /enroll is unchanged: POST only, and it needs the enroll token (2.995ms)
+✔ /enroll keeps no computer name: an older installer's name is dropped, and the installer sends none (1.87875ms)
+✔ actual installer receipt blocks: interrupted commit restores prior receipt (236.747833ms)
+✔ actual installer receipt blocks: successful commit authenticates new receipt (191.983958ms)
+✔ new authenticated same-version revision (36.016375ms)
+✔ identical no-op (21.562084ms)
+✔ same-version rollback (20.731375ms)
+✔ semver rollback (20.729166ms)
+✔ semver upgrade (20.865375ms)
+✔ ambiguous ordering (16.726916ms)
+✔ missing ordering (20.893917ms)
+✔ unknown or locally changed build is not overwritten, including semver upgrade (25.15725ms)
+✔ invalid signature and unsigned pointer substitution fail (25.892125ms)
+✔ apply rechecks authenticated identity, bytes, and local provenance without advancing receipt (95.359ms)
+✔ payload edit without updating its manifest also invalidates local provenance (20.614625ms)
+✔ invalid installed seal is unknown even when receipt and payload match (18.572ms)
+✔ local rebuild during engine download aborts before spawn (38.389708ms)
+✔ versions compare numerically (0.744667ms)
+✔ config: https only, 0600, env wins (1.301334ms)
+✔ apply: authenticates the signed manifest, pins the engine to it, runs detached with the key in env (1558.725125ms)
+✔ lock: one update at a time, stale lock released (0.674583ms)
+✔ lock: it lasts as long as its owner; a finished, failed or killed update never holds up the next one (1.590208ms)
+✔ the installer gives the update lock back when it ends, installed or not (0.593375ms)
+ℹ tests 245
+ℹ suites 0
+ℹ pass 235
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 9
+ℹ todo 0
+ℹ duration_ms 263872.316833
+
+✖ failing tests:
+
+test at test/make-room.test.mjs:790:1
+✖ with a real disk: one that is connected in the folder, however late, is not emptied (15820.578ms)
+  AssertionError [ERR_ASSERTION]: Looking for room on this Mac. This can take a few minutes. Nothing is removed before you press a button.
+  Removing 1 thing. It is checked once more first. This can take a few minutes.
+  ✗ 102.4 GB is free now. It was 102.4 GB. What went is listed in ~/make-room-list.txt.
+  Building Kingmaker needs about 1000000 GB, so 999898 GB is still missing.
+  
+  In Finder, empty the Trash if you need nothing in it, or move big files to another disk. Then paste this line:
+  
+    node ~/x.mjs
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/make-room.test.mjs:795:50)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

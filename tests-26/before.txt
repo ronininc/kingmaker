@@ -1,0 +1,87 @@
+✔ release parts: the archive splits into parts no bigger than asked, every sha256 pinned, re-read and verified (2488.784ms)
+✔ manifest rules: 1.9 GB per part at most, the parts must add up, digests are sha256; a tampered part is caught (5.29225ms)
+✔ release pins: the abliterated models plus both coders, flat — no memory fields size a model to a Mac; registry URLs (0.433292ms)
+✔ the starter set is flat: registry retains planned model options without expanding the list (0.161167ms)
+✔ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (5337.894ms)
+✔ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (1132.580791ms)
+✔ resumable: a download cut off mid-part resumes from where it stopped on the next press (5624.295833ms)
+✔ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (21719.709542ms)
+✔ all or nothing: a failure before the commit (knowledge, models, unpack) leaves nothing in place (13890.317458ms)
+✔ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (16234.761917ms)
+✔ the engine applies the same wake word rule as the install screen (501.525042ms)
+✔ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (7370.76ms)
+✔ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (8632.304416ms)
+✔ an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment (132.980958ms)
+✔ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (5450.5065ms)
+✔ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable (16111.743291ms)
+✔ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (5591.393042ms)
+✔ Kingmaker installs alone from a public release, and leaves a Launcher that is already there (5131.791375ms)
+✔ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing (10625.903375ms)
+✔ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher (6159.2855ms)
+✔ the installer shows the community download count from ronininc.org, and nothing when it cannot reach it (2.673958ms)
+✔ Tailscale is pinned from its own stable index, its package hashed and checked against the sha256 it publishes (3.975209ms)
+✔ fixture engine still rejects unsigned and tampered manifests before downloading (330.71425ms)
+✔ installer contains no model pull route and documents inventory-only inference (0.878916ms)
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (5586.858833ms)
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (13.42675ms)
+✖ a second run that finds another one at work leaves the files of the first alone (5083.517834ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 24
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144772.177291
+
+✖ failing tests:
+
+test at test/installer.test.mjs:559:1
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (5586.858833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:569:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:583:1
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (13.42675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:589:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:610:1
+✖ a second run that finds another one at work leaves the files of the first alone (5083.517834ms)
+  Error: ENOENT: no such file or directory, open '/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-jha2tg/prefix/Applications/.kingmaker-install/old/Kingmaker.app/owner'
+      at readFileSync (node:fs:487:20)
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:621:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-jha2tg/prefix/Applications/.kingmaker-install/old/Kingmaker.app/owner'
+  }

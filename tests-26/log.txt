@@ -1,0 +1,45 @@
+26.7.3
+── the installer as on main: exit 1 (must not be 0)
+ℹ tests 27
+ℹ pass 24
+ℹ fail 3
+ℹ skipped 0
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words
+✖ a second run that finds another one at work leaves the files of the first alone
+ installer/engine.sh | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+── the installer with the switch: exit 1
+test/governed-ks-channel.test.mjs test/import.test.mjs test/installer-signature.test.mjs test/installer.test.mjs test/launcher-ledger.test.mjs test/mac-release.test.mjs test/mac-signing.test.mjs test/macos-minimum.test.mjs test/make-room.test.mjs test/owner-voice.test.mjs test/phase2.test.mjs test/portable-installers.test.mjs test/release-identity.test.mjs test/stage-payload-app.test.mjs test/standalone-installer.test.mjs test/standalone-kingmaker.test.mjs test/update-cas.test.mjs test/update-host-download.test.mjs test/update-receipt.test.mjs test/update-revision.test.mjs test/update.test.mjs 
+ℹ tests 245
+ℹ pass 235
+ℹ fail 1
+ℹ skipped 9
+ℹ duration_ms 263872.316833
+✖ with a real disk: one that is connected in the folder, however late, is not emptied
+✔ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (6154.771209ms)
+✔ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (5786.955ms)
+✔ a second run that finds another one at work leaves the files of the first alone (4999.504375ms)
+══ why, with the switch
+✖ failing tests:
+
+test at test/make-room.test.mjs:790:1
+✖ with a real disk: one that is connected in the folder, however late, is not emptied (15820.578ms)
+  AssertionError [ERR_ASSERTION]: Looking for room on this Mac. This can take a few minutes. Nothing is removed before you press a button.
+  Removing 1 thing. It is checked once more first. This can take a few minutes.
+  ✗ 102.4 GB is free now. It was 102.4 GB. What went is listed in ~/make-room-list.txt.
+  Building Kingmaker needs about 1000000 GB, so 999898 GB is still missing.
+  
+  In Finder, empty the Trash if you need nothing in it, or move big files to another disk. Then paste this line:
+  
+    node ~/x.mjs
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/make-room.test.mjs:795:50)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
