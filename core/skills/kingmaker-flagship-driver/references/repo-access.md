@@ -7,8 +7,8 @@ Tests need a real checkout and Node; reading alone can't produce a verified resu
 
 ```bash
 git clone <this repository's URL> kingmaker && cd kingmaker
-node -v                        # 22 or newer
-node --test test/*.test.mjs    # no install step needed
+node -v                        # 24
+npm ci --ignore-scripts && npm test
 ```
 
 If the shell can't reach the network or has no git credentials, the owner clones it once in their own environment
@@ -52,7 +52,7 @@ Without it, hand the owner the branch name, the diff and a ready-to-paste title 
 
 - What changed and why, in plain words.
 - The test that covers it, and that it was seen failing on broken code and passing on the fix.
-- The suite result (`node --test test/*.test.mjs`: pass, fail, skipped).
+- The suite result (`npm test`: pass, fail, skipped).
 - Any README or docs line it changes, and why that line is now true.
 - That nothing generated, personal or secret is included.
 

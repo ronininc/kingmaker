@@ -39,7 +39,7 @@ Full detail per step is in `references/completion-loop.md`.
 
 1. **Clean tree** (`kingmaker-repo-hygiene`): nothing generated, personal or secret staged; a fresh clone passes
    the suite. If not, stop and fix that first.
-2. **Full suite** (`kingmaker-proof-runner`): `node --test test/*.test.mjs`. Record pass, fail and every skip with
+2. **Full suite** (`kingmaker-proof-runner`): `npm test`. Record pass, fail and every skip with
    its reason. Every failure goes on the worklist.
 3. **Live checks:** `kingmaker doctor` and `kingmaker status` on the installed app. Every ✗ goes on the worklist,
    marked as this Mac's setup or as a code problem.

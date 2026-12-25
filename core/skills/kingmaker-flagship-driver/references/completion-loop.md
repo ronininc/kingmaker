@@ -19,7 +19,7 @@ tree.
 ## Step 2: full suite (kingmaker-proof-runner)
 
 ```bash
-node --test test/*.test.mjs
+npm test
 ```
 
 Copy the summary counts (tests, pass, fail, skipped) into the ledger. List each skipped test with the reason it
