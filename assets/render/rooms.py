@@ -148,8 +148,9 @@ def _bookcase(p, wide=1.9, high=3.2, rows=7, cols=10, color="#5a4434", back="#4a
                 _on_shelf(p, x + 0.008, x + cell - 0.008, -deep + 0.03, i * step + 0.015, step - 0.02, deep, luck)
 
 
-def _flutes(p, way, z0, z1, wide=0.20, deep=0.06, look="smooth #d8c5a6", a=None, b=None, hollow=True, tops=True, shade=0.0):
-    """A wall in tall flutes that follow a line: hollow ones with sharp ridges, or round ribs. shade: how dark their valleys are, 0 to 1."""
+def _flutes(p, way, z0, z1, wide=0.20, deep=0.06, look="smooth #d8c5a6", a=None, b=None, hollow=True, tops=True, shade=0.0, lit=0.0):
+    """A wall in tall flutes that follow a line: hollow ones with sharp ridges, or round ribs. shade: how dark their valleys are, 0 to 1.
+    lit: 0 to 1, each flute as under a small lamp of its own: brightest along one ridge, with a curved edge of shadow at its head."""
     way = way if isinstance(way, _Way) else _Way(way)
     a, b = 0.0 if a is None else a, way.long if b is None else b
     n = max(1, round((b - a) / wide))
@@ -159,8 +160,17 @@ def _flutes(p, way, z0, z1, wide=0.20, deep=0.06, look="smooth #d8c5a6", a=None,
     out = deep * (1 - bow if hollow else bow)
     q = np.stack([np.interp(s, way.s, way.q[:, k]) + np.interp(s, way.s, way.n[:, k]) * out for k in (0, 1)], 1)
     m = len(s)
+    rows = np.linspace(z1, z0, 19) if lit else np.array([z0, z1])
+    if lit:
+        u, d = np.meshgrid(np.linspace(0, 1, 10), np.linspace(0, 1, 19))
+        head = np.clip((d - 0.05 - 0.40 * u ** 1.15) / (0.05 + 0.12 * u), 0, 1)
+        glow = lit * (0.03 + (1.25 - 0.20 * d) * 2.0 ** (-4.2 * u) * head * head * (3 - 2 * head) - 1).ravel()
+        c = (np.arange(18)[:, None] * 10 + np.arange(9)).ravel()
     for lo in range(0, m - 1, 9):  # every flute alone, so that its ridge stays sharp
         r = q[lo:lo + 10]
+        if lit:
+            p.add(np.concatenate([np.column_stack([r, np.full(10, z)]) for z in rows]), np.stack([c, c + 10, c + 11, c + 1], 1), look, True, tint=glow)
+            continue
         v = np.concatenate([np.column_stack([r, np.full(10, z)]) for z in (z0, z1)])
         k = np.arange(9)
         dark = -shade * (0.8 * (bow if hollow else 1 - bow)[lo:lo + 10] + 0.2 * np.linspace(0, 1, 10)) if shade else None
@@ -266,8 +276,9 @@ def _tub_palm(p, high=2.0, pot="#8a8e90", leaves=15, upright=0.0):
 
 
 @_part("concrete column", "round column", "big column", "concrete pillar")
-def _concrete_column(p, radius=0.55, high=3.5, color="#8f9294"):
-    """A thick round column as it came out of its form: a joint around it, small holes, darker where hands and mops reach."""
+def _concrete_column(p, radius=0.55, high=3.5, color="#8f9294", stains=1.0):
+    """A thick round column as it came out of its form: a joint around it, small holes, darker where hands and mops reach.
+    stains: how blotchy it is."""
     p.dry = True
     n, m, seed = 72, 46, p.chance.randrange(99)
     a, z = (k.ravel() for k in np.meshgrid(np.linspace(0, math.tau, n + 1), np.linspace(0, high, m + 1)))
@@ -275,7 +286,7 @@ def _concrete_column(p, radius=0.55, high=3.5, color="#8f9294"):
     mark = 0.10 * _wild(q * (2.2, 2.2, 0.7), 1.0, 4, seed) + 0.13 * _wild(q * (1.3, 1.3, 1.6), 1.0, 3, seed + 2) - 0.16 * np.clip(_wild(q * 3.1, 1.0, 3, seed + 3) - 0.45, 0, 1) + 0.09 * _wild(q * (9, 9, 0.6), 1.0, 2, seed + 1)
     mark = mark - 0.13 * np.clip((0.35 - z) / 0.35, 0, 1) - 0.20 * np.exp(-((z - high * 0.62) / 0.012) ** 2)
     i = (np.arange(m)[:, None] * (n + 1) + np.arange(n)).ravel()
-    p.add(q, np.stack([i, i + 1, i + n + 2, i + n + 1], 1), "concrete " + color, True, tint=mark)
+    p.add(q, np.stack([i, i + 1, i + n + 2, i + n + 1], 1), "concrete " + color, True, tint=mark + (stains - 1) * (0.62 * _wild(q * (3.6, 3.6, 2.8), 1.0, 5, seed + 7) - 0.05))
     for k in range(10):
         t, h = k * 1.26 + 0.4, high * (0.25 if k % 2 else 0.75)
         p.round([(0.013, 0), (0.013, 0.003), (0, 0.003)], (math.cos(t) * (radius + 0.001), math.sin(t) * (radius + 0.001), h), "black", (90, 0, math.degrees(t) + 90), 10)
