@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -40,7 +40,8 @@ async function withServer(fn, extra = {}) {
   let now = extra.now ?? Date.now();
   const server = createOnboardingServer({
     state,
-    env: { ...(extra.env || {}) },
+    // The mails land in a folder the developer named. Without that, and without a mail service, no code is made (see below).
+    env: { ONBOARDING_OUTBOX_DIR: join(state, 'onboarding-outbox'), ...(extra.env || {}) },
     now: () => now,
     log: extra.log,
   });
@@ -202,6 +203,20 @@ test('mail transport prefers Resend, then SMTP, then the local outbox', async ()
   } finally { rmSync(state, { recursive: true, force: true }); }
 });
 
+test('a mail service works when it answers and lets us in: asked without sending a mail', async () => {
+  const asked = [], env = { RESEND_API_KEY: 'rk_test', ONBOARDING_EMAIL_FROM: 'Kingmaker <onboard@example.com>' };
+  const works = (reply, set = env) => createOnboardingMailer({ env: set, outboxDir: 'unused', fetchImpl: async (url, init) => { asked.push(`${init.method ?? 'GET'} ${url}`); return reply(); } }).works({ withinMs: 200 });
+  const answer = (status, body) => () => new Response(JSON.stringify(body), { status });
+  assert.equal(await works(answer(200, {}), {}), false, 'none is set up');
+  assert.deepEqual(asked, []);
+  assert.equal(await works(answer(200, { data: [] })), true);
+  assert.equal(await works(answer(401, { name: 'restricted_api_key' })), true, 'a key that may only send');
+  assert.equal(await works(answer(401, { name: 'invalid_api_key' })), false, 'a withdrawn key');
+  assert.equal(await works(() => { throw new Error('no network'); }), false);
+  assert.equal(await works(() => new Promise(() => {})), false, 'no answer in time');
+  assert.deepEqual([...new Set(asked)], ['GET https://api.resend.com/domains']);
+});
+
 test('the app-window page has the three onboarding steps, resend, and status feedback', () => {
   const html = onboardingPageHtml();
   for (const id of ['step-email', 'step-code', 'step-password', 'step-welcome', 'resend', 'status', 'sendCode', 'verify', 'savePassword']) {
@@ -272,15 +287,27 @@ test('HTTP flow: request, verify, set password, welcome mail, session cookie, no
   });
 });
 
+// Before, the code went into a folder nobody was told of, and the window said it was written there.
+test('without a mail service no code is made, and the answer says so in plain words', async () => {
+  await withServer(async ({ call, outbox, state }) => {
+    const refused = await call('/api/onboarding/request-code', { method: 'POST', body: { email: 'owner@example.com' } });
+    assert.equal(refused.status, 503);
+    assert.equal(refused.json.error, 'NO_MAIL_SERVICE');
+    assert.equal(refused.json.message, 'No code can be sent yet: there is no mail service. You can use Kingmaker without signing in.');
+    assert.equal(readStore(state).pending, null);
+    assert.equal(existsSync(outbox), false);
+  }, { env: { ONBOARDING_OUTBOX_DIR: '' } });
+});
+
 test('the CLI and app window are wired to the onboarding server', async () => {
   const { readFileSync } = await import('node:fs');
   const cli = readFileSync(new URL('../lib/cli.mjs', import.meta.url), 'utf8');
   const swift = readFileSync(new URL('../app/Kingmaker.swift', import.meta.url), 'utf8');
   assert.match(cli, /createOnboardingServer/);
-  assert.match(cli, /onboarding-\(check\|done\)/);
+  assert.match(cli, /onboarding-\(check\|status\|start\|later\|done\)/);
   assert.match(cli, /case 'onboarding'/);
   assert.match(swift, /class OnboardingOverlay/);
-  assert.match(swift, /onboarding-check/);
+  for (const ask of ['check', 'status', 'start', 'later', 'done']) assert.match(swift, new RegExp(`"onboarding-${ask}"`));
   assert.match(swift, /\/api\/onboarding\/request-code/);
 });
 
