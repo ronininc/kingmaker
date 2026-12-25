@@ -6,7 +6,8 @@
 //   const o = await fakeOllama([{ content: '{"lane":"write"}' }, …]);   process.env-free: pass o.base to the lane
 //   o.chats → every /api/chat body, in order        o.reply(…) queues more        await o.close()
 // A script entry: { content } (the message text), { tool_calls }, { status, error } (an HTTP failure), or a function
-// (body) → one of those, to answer from what was asked. When the script runs out the reply is `fallback`.
+// (body) → one of those (or a promise of one: a slow model), to answer from what was asked. When the script runs out the
+// reply is `fallback`. A model is a name, or a row of /api/tags ({ name, size }) where its size matters.
 import { createServer } from 'node:http';
 
 export async function fakeOllama(script = [], { models = ['fake:1b'], version = '0.31.1', fallback = { content: '' }, promptEvalCount = 40 } = {}) {
@@ -14,16 +15,16 @@ export async function fakeOllama(script = [], { models = ['fake:1b'], version = 
   const server = createServer((req, res) => {
     let raw = '';
     req.on('data', (d) => { raw += d; });
-    req.on('end', () => {
+    req.on('end', async () => {
       let body = null; try { body = raw ? JSON.parse(raw) : null; } catch { body = raw; }
       requests.push({ method: req.method, path: req.url, body });
       const send = (status, json) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(json)); };
       if (req.url === '/api/version') return send(200, { version });
-      if (req.url === '/api/tags') return send(200, { models: models.map((name) => ({ name, model: name })) });
+      if (req.url === '/api/tags') return send(200, { models: models.map((m) => (typeof m === 'string' ? { name: m, model: m } : { model: m.name, ...m })) });
       if (req.url === '/api/ps') return send(200, { models: [] });
       if (req.url !== '/api/chat' && req.url !== '/api/generate') return send(404, { error: 'not found' });
       let next = queue.length ? queue.shift() : fallback;
-      if (typeof next === 'function') next = next(body) ?? fallback;
+      if (typeof next === 'function') next = (await next(body)) ?? fallback;
       if (next.status && next.status >= 400) return send(next.status, { error: next.error ?? 'scripted failure' });
       const content = next.content ?? '';
       const stats = { done: true, total_duration: 1e8, load_duration: 1e6, prompt_eval_count: next.promptEvalCount ?? promptEvalCount, prompt_eval_duration: 2e7, eval_count: Math.max(1, Math.ceil(content.length / 4)), eval_duration: 5e7 };
