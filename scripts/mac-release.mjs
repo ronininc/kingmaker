@@ -2,35 +2,43 @@
 // Make a Kingmaker release on the owner's Mac, start to finish. docs/OWNER-MAC-RELEASE.md says how to use it.
 //
 //   node scripts/mac-release.mjs check     look at everything a release needs and list what is missing; changes nothing
-//   node scripts/mac-release.mjs build     build, sign, notarize and pack the release; uploads nothing but Apple's scan
+//   node scripts/mac-release.mjs build     put it together, sign, notarize and pack it; uploads nothing but Apple's scan
 //   node scripts/mac-release.mjs accept    after trying the installer: answer four questions, with buttons
 //   node scripts/mac-release.mjs publish   after a button to confirm: tag it, put it on GitHub and on the update server
 //   node scripts/mac-release.mjs reach     only the update server, if that part of publish was cut off
 //
+// A release starts from the last published Kingmaker. Its engine, voice, browser and knowledge parts (about 5 GB) stay
+// as they are; Kingmaker's own code, the menu bar app and the icons come from this checkout.
+//
 // Settings, from the environment:
-//   KINGMAKER_ENGINE_SRC            the engine's source checkout (the one that already has the voice and agent runtimes)
-//   KINGMAKER_NOTARY_PROFILE        the saved Apple notarization login (xcrun notarytool store-credentials)
+//   KINGMAKER_NOTARY_PROFILE        the saved Apple notarization login (xcrun notarytool store-credentials), default ronin-notary
 //   KINGMAKER_RELEASE_SIGNING_KEY   path of the offline release key; its text is never printed
 //   KINGMAKER_ENROLL_URL, _CODE     update enrollment. Without them it is taken from the last published installer.
 //   WRANGLER                        the Cloudflare command, default: npx --yes wrangler --profile ronin-personal
-//   KINGMAKER_INSTALLED_APP         default /Applications/Kingmaker.app, then ~/Applications/Kingmaker.app
 //
-// "build --from-app <Kingmaker.app>" starts at the signing step, with an app this script built earlier.
+// "build --from-app <Kingmaker.app>" starts at the signing step: with an app this script put together earlier, or one
+// from the engine's own packager when the engine itself has to change.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPins } from '../lib/release-identity.mjs';
 import { DEFAULT_REPO } from '../lib/release-manifest.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
+import { verifyManifestBytes } from '../lib/release-signing.mjs';
+import { buildPayload } from './build-payload.mjs';
+import { validateProductionCapabilityClosure } from './capability-closure.mjs';
 import { compareTags } from './owner-mac-release.mjs';
 import { INSTALL_IDENTITY, signCommands, signPlan } from './mac-sign-plan.mjs';
+import { verifyCandidateReceipt } from './release-candidate-receipt.mjs';
 import { isReleaseKey, writeReleaseRecord } from './release-record.mjs';
+import { validateEngineRuntimeClosure } from './runtime-closure.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const FREE_GB = 30;
+/** The published app, the new one, its parts, and a second unpacked copy for the last check and for trying it. */
+const FREE_GB = 20;
 /** The update server takes files of at most 315 MB, so a release is cut to fit it. Installed copies read only that server. */
 const PART_BYTES = 300_000_000;
 const UPDATE_BUCKET = 'kingmaker-releases';
@@ -40,8 +48,8 @@ export function cloudflare(env = process.env) {
   const command = String(env.WRANGLER ?? '').trim() || 'npx --yes wrangler --profile ronin-personal';
   return { command, env: { ...rest, WRANGLER: command }, get: (key, run) => { const [cmd, ...args] = command.split(/\s+/); return run(cmd, [...args, 'r2', 'object', 'get', `${UPDATE_BUCKET}/${key}`, '--pipe', '--remote'], { env: rest }); } };
 }
-/** The public authority keys every installed Kingmaker already trusts. A build with others would break that trust. */
-export const AUTHORITY_SHA256 = '516f86bc7e4c36b9f99de264bf3d22e1c2828125e0238bcf2eec7578472801b9';
+/** The public authority keys in 4.6.0, 4.6.1 and 4.6.3 (4.5.2 and older had another set). New versions carry them on. */
+export const AUTHORITY_SHA256 = '42a777d192fd09937655e67ec9a8d80235891435c75cb56354519716110c9870';
 const AUTHORITY_FILE = 'Contents/Resources/kingmaker-runtime/authority-bootstrap.json';
 const DEV_ID = 'Developer ID Application:';
 
@@ -64,22 +72,29 @@ export function askWithButtons(text, yes, no, { run = shell } = {}) {
   return r.ok && r.out === yes;
 }
 
-/** Pinned Developer ID certificates that are in this Mac's keychain, from `security find-identity -v`. */
+/** Pinned Developer ID certificates that are in this Mac's keychain, from `security find-identity -v`. The one pinned
+ *  first comes first: the oldest installed copies know only that one. */
 export function usableCertificates(listing, pins) {
-  const wanted = new Map(pins.filter((p) => String(p.name).startsWith(DEV_ID)).map((p) => [p.sha1.toUpperCase(), p.name]));
-  return [...String(listing).matchAll(/^\s*\d+\)\s+([0-9A-Fa-f]{40})\s+"([^"]*)"/gm)]
-    .map((m) => ({ sha1: m[1].toUpperCase(), name: m[2] })).filter((c) => wanted.has(c.sha1));
+  const here = new Map([...String(listing).matchAll(/^\s*\d+\)\s+([0-9A-Fa-f]{40})\s+"([^"]*)"/gm)].map((m) => [m[1].toUpperCase(), m[2]]));
+  return pins.filter((p) => String(p.name).startsWith(DEV_ID)).map((p) => p.sha1.toUpperCase()).filter((sha1) => here.has(sha1)).map((sha1) => ({ sha1, name: here.get(sha1) }));
 }
+/** What codesign must find true of an app Ronin published. */
+const publishedBy = (pins) => `identifier "com.ronininc.solghost" and anchor apple generic and (${pins.filter((p) => String(p.name).startsWith(DEV_ID)).map((p) => `certificate leaf = H"${p.sha1}"`).join(' or ')})`;
 
 const inside = (parent, child) => { const p = relative(parent, child); return p === '' || (!p.startsWith('..') && !p.startsWith('/')); };
-const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+/** Read in pieces: a release part is bigger than this script should hold in memory. */
+const sha256 = (file) => {
+  const h = createHash('sha256'), fd = openSync(file, 'r'), b = Buffer.alloc(1 << 22);
+  try { for (let n; (n = readSync(fd, b, 0, b.length, null)) > 0;) h.update(b.subarray(0, n)); } finally { closeSync(fd); }
+  return h.digest('hex');
+};
 const version = () => JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
-/** Everything a release needs, looked at and not changed: { problems, notes: [plain sentences], found }. */
-export function look({ env = process.env, run = shell, platform = process.platform, root = ROOT, tag = `v${version()}`, home = homedir(), freeGb = null, uid = process.getuid?.(), releaseKey = RELEASE_PUBLIC_KEY_PEM, authority = AUTHORITY_SHA256 } = {}) {
-  const problems = [], notes = [], found = { tag };
+/** Everything a release needs, looked at and not changed: { problems: [plain sentences], found }. */
+export function look({ env = process.env, run = shell, platform = process.platform, root = ROOT, tag = `v${version()}`, freeGb = null, uid = process.getuid?.(), releaseKey = RELEASE_PUBLIC_KEY_PEM } = {}) {
+  const problems = [], found = { tag };
   const need = (ok, text) => { if (!ok) problems.push(text); return ok; };
-  if (!need(platform === 'darwin', 'This has to run on a Mac: Apple only signs and notarizes there.')) return { problems, notes, found };
+  if (!need(platform === 'darwin', 'This has to run on a Mac: Apple only signs and notarizes there.')) return { problems, found };
 
   // The source.
   need(run('git', ['diff', '--quiet', 'HEAD'], { cwd: root }).ok, 'This checkout has changes that are not committed. Use a clean copy of main.');
@@ -95,10 +110,8 @@ export function look({ env = process.env, run = shell, platform = process.platfo
   // The three things only the owner has.
   found.certificate = usableCertificates(run('/usr/bin/security', ['find-identity', '-v', '-p', 'codesigning']).out, readPins())[0] ?? null;
   need(found.certificate, 'The Ronin Developer ID certificate is not in this Mac\'s keychain.');
-  const profile = String(env.KINGMAKER_NOTARY_PROFILE ?? '').trim();
-  if (need(profile, 'KINGMAKER_NOTARY_PROFILE is not set: the name you gave Apple\'s notarization login.')) {
-    need(run('/usr/bin/xcrun', ['notarytool', 'history', '--keychain-profile', profile]).ok, `Apple did not accept the saved notarization login "${profile}". Save it again with: xcrun notarytool store-credentials ${JSON.stringify(profile)}`);
-  }
+  found.profile = String(env.KINGMAKER_NOTARY_PROFILE ?? '').trim() || 'ronin-notary';
+  need(run('/usr/bin/xcrun', ['notarytool', 'history', '--keychain-profile', found.profile]).ok, `Apple did not accept the saved notarization login "${found.profile}". Save it again with: xcrun notarytool store-credentials ${JSON.stringify(found.profile)}`);
   const key = String(env.KINGMAKER_RELEASE_SIGNING_KEY ?? '').trim();
   if (need(key, 'KINGMAKER_RELEASE_SIGNING_KEY is not set: the path of the offline release key.')) {
     let st = null, real = null;
@@ -113,40 +126,11 @@ export function look({ env = process.env, run = shell, platform = process.platfo
   // The update server: the one place installed copies look.
   need(cloudflare(env).get('latest.json', run).ok, 'Cloudflare is not signed in on this Mac, or cannot read Kingmaker\'s update server. Run: npx wrangler login --profile ronin-personal');
 
-  // The engine.
-  const engine = String(env.KINGMAKER_ENGINE_SRC ?? '').trim() ? resolve(env.KINGMAKER_ENGINE_SRC) : null;
-  if (need(engine && existsSync(join(engine, 'scripts', 'solomon-package-ghost.mjs')), 'KINGMAKER_ENGINE_SRC does not point at the engine\'s source folder.')) {
-    found.engine = engine;
-    found.engineCommit = run('git', ['rev-parse', 'HEAD'], { cwd: engine }).out;
-    need(run('git', ['diff', '--quiet', 'HEAD'], { cwd: engine }).ok, 'The engine\'s source folder has changes that are not committed.');
-    if (need(existsSync(join(engine, 'desktop', 'public-authority-bootstrap.mjs')), 'The engine\'s source is too old to build a release. Update it to the latest main.')) {
-      const plan = run(process.execPath, ['scripts/solomon-package-ghost.mjs', '--dry-run'], { cwd: engine, env: engineEnv(env, root) });
-      const said = /^FAIL_CLOSED: (.+)$/m.exec(`${plan.err}\n${plan.out}`)?.[1];
-      need(plan.ok, `The engine cannot be built yet: ${said ?? (plan.err.split('\n').at(-1) || 'its check failed')}`);
-    }
-  }
-
-  if (!String(env.SOLOMON_PARAKEET_V3_MODEL_DIR ?? '').trim() || !String(env.SOLOMON_PARAKEET_V3_HELPER_DIR ?? '').trim()) {
-    notes.push('The Parakeet speech model will not be in this build (SOLOMON_PARAKEET_V3_MODEL_DIR and SOLOMON_PARAKEET_V3_HELPER_DIR are not both set). Kingmaker will listen with Whisper.');
-  }
-
-  // What the last release leaves to the next one.
-  found.installed = [env.KINGMAKER_INSTALLED_APP, '/Applications/Kingmaker.app', join(home, 'Applications', 'Kingmaker.app')].filter(Boolean).find((p) => existsSync(join(p, AUTHORITY_FILE))) ?? null;
-  if (need(found.installed, 'No installed Kingmaker was found to take its public trust keys from. Install the current release, or set KINGMAKER_INSTALLED_APP.')) {
-    need(sha256(join(found.installed, AUTHORITY_FILE)) === authority, 'The installed Kingmaker carries different public trust keys from the released ones, so they cannot be used.');
-  }
+  need(run('/usr/bin/xcrun', ['--find', 'swiftc']).ok, 'Apple\'s command line tools are missing. Run: xcode-select --install');
 
   const free = freeGb ?? (() => { const s = statfsSync(root); return (s.bavail * s.bsize) / 1e9; })();
   need(free >= FREE_GB, `Only ${free.toFixed(0)} GB is free; a build needs about ${FREE_GB} GB.`);
-  return { problems, notes, found };
-}
-
-/** The engine build's settings: every runtime required, and a plain local signature (the real one comes after). */
-export function engineEnv(env, root = ROOT, installed = null) {
-  return {
-    ...env, SOL_GHOST_SOURCE: root, SOLOMON_REQUIRE_FULL_RUNTIME: '1', SOLOMON_RELEASE_SIGNING: 'local-unsigned', SOLOMON_SIGNING_IDENTITY: 'adhoc',
-    ...(installed ? { SOLOMON_PUBLIC_AUTHORITY_BOOTSTRAP: join(installed, AUTHORITY_FILE), SOLOMON_PUBLIC_AUTHORITY_BOOTSTRAP_SHA256: AUTHORITY_SHA256 } : {}),
-  };
+  return { problems, found };
 }
 
 function must(result, text) { if (!result.ok) throw new Error(`${text}${result.err ? `\n${result.err.split('\n').slice(-6).join('\n')}` : ''}`); return result.out; }
@@ -159,6 +143,52 @@ export function signApp(app, { certificate, run = shell, entitlements = join(ROO
   print(`· signing ${plan.length} pieces of code`);
   for (const args of commands) must(run('/usr/bin/codesign', args), 'Signing stopped.');
   must(run('/usr/bin/codesign', ['--verify', '--deep', '--strict', app]), 'The signed app does not verify.');
+}
+
+/** The last published app, exactly as Ronin signed it. It stays in dist/from until the release is built, so a second try
+ *  does not download it again, and a cut-off download carries on where it stopped. */
+export function publishedApp({ tag, run = shell, print = console.log, dir = join(ROOT, 'dist', 'from', tag), pins = readPins(), publicPem = RELEASE_PUBLIC_KEY_PEM } = {}) {
+  const app = join(dir, 'Kingmaker.app'), list = join(dir, 'kingmaker-manifest.json');
+  const whole = () => existsSync(app) && run('/usr/bin/codesign', ['--verify', '--deep', '--strict', `-R=${publishedBy(pins)}`, app]).ok;
+  if (whole()) return app;
+  rmSync(app, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  must(run('gh', ['release', 'download', tag, '--repo', DEFAULT_REPO, '--dir', dir, '--clobber', '--pattern', 'kingmaker-manifest.json', '--pattern', 'kingmaker-manifest.json.sig']), `Could not get the list of files in ${tag}.`);
+  const bytes = readFileSync(list), m = JSON.parse(bytes);
+  if (!verifyManifestBytes(bytes, readFileSync(`${list}.sig`, 'utf8').trim(), publicPem) || m.tag !== tag) throw new Error(`The list of files in ${tag} is not signed by Ronin.`);
+  const parts = m.parts.map((p) => ({ ...p, file: join(dir, p.name) }));
+  if (parts.some((p) => !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(p.name))) throw new Error(`The list of files in ${tag} has a bad name in it.`);
+  for (const [i, p] of parts.entries()) {
+    const size = () => (existsSync(p.file) ? statSync(p.file).size : 0);
+    if (size() > p.size) rmSync(p.file);
+    if (size() < p.size) {
+      print(`· downloading part ${i + 1} of ${parts.length}`);
+      must(run('/usr/bin/curl', ['-fL', '--retry', '20', '--retry-delay', '5', '-C', '-', '-o', p.file, `https://github.com/${DEFAULT_REPO}/releases/download/${tag}/${p.name}`], { show: true }), 'The download stopped. Run "build" again: it carries on from there.');
+    }
+    if (size() !== p.size || sha256(p.file) !== p.sha256) { rmSync(p.file, { force: true }); throw new Error(`${p.name} did not arrive as published, so it was thrown away. Run "build" again.`); }
+  }
+  must(run('/bin/bash', ['-c', 'set -euo pipefail; d="$1"; shift; cat "$@" | /usr/bin/tar -xzf - -C "$d"', 'unpack', dir, ...parts.map((p) => p.file)]), `Could not unpack ${tag}.`);
+  if (!whole()) throw new Error(`The published ${tag} does not carry Ronin's signature.`);
+  for (const p of parts) rmSync(p.file);
+  return app;
+}
+
+/** This checkout's Kingmaker on the published app's engine. Unsigned: signApp comes next. */
+export function assembleApp({ from, out = join(ROOT, 'dist', 'app', 'Kingmaker.app'), run = shell, root = ROOT, payload = buildPayload, closures = [validateEngineRuntimeClosure, validateProductionCapabilityClosure] } = {}) {
+  const contents = join(out, 'Contents'), resources = join(contents, 'Resources'), layout = JSON.parse(readFileSync(join(root, 'app', 'bundle.json'), 'utf8'));
+  rmSync(out, { recursive: true, force: true }); mkdirSync(dirname(out), { recursive: true });
+  // A clone takes no space until something in it changes. Only Apple's own disk format can do it.
+  if (!run('/bin/cp', ['-cRp', from, out]).ok) { rmSync(out, { recursive: true, force: true }); must(run('/usr/bin/ditto', [from, out]), 'Could not copy the published app.'); }
+  // The old seal, Apple's ticket for it, and what this version replaces.
+  for (const old of [join(contents, '_CodeSignature'), join(contents, 'CodeResources'), join(resources, 'sol-ghost'), join(out, ...INSTALL_IDENTITY.split('/'))]) rmSync(old, { recursive: true, force: true });
+  const { tar, version: made } = payload({ root, out: join(root, 'dist', 'payload') });
+  must(run('/usr/bin/tar', ['-xf', tar, '-C', resources]), 'Could not unpack Kingmaker\'s own files.');
+  must(run('/usr/bin/xcrun', ['swiftc', '-O', '-target', 'arm64-apple-macosx14.0', '-o', join(contents, 'MacOS', layout.executable), ...layout.swift.map((f) => join(root, f)), ...layout.frameworks.flatMap((n) => ['-framework', n])], { show: true }), 'The menu bar app did not build.');
+  must(run('/bin/sh', ['scripts/build-install-identity.sh', out], { show: true }), 'The install identity helper did not build.');
+  for (const name of readdirSync(join(root, layout.resources))) must(run('/usr/bin/ditto', [join(root, layout.resources, name), join(resources, name)]), `Could not copy ${name}.`);
+  const engine = JSON.parse(readFileSync(join(resources, 'kingmaker-runtime', 'solomon-build.json'), 'utf8')).buildId;
+  writeFileSync(join(contents, 'Info.plist'), readFileSync(join(root, layout.infoPlist), 'utf8').replaceAll('@VERSION@', made).replaceAll('@SOLOMON_BUILD@', String(engine ?? 'unknown')));
+  for (const complete of closures) complete(resources);
+  return out;
 }
 
 /** The last published installer's update enrollment, read from its own signed app. Never printed. */
@@ -186,9 +216,8 @@ const files = (tag) => ({
 });
 const ownerRelease = (mode, app, f, proof, env, run) => run(process.execPath, ['scripts/owner-mac-release.mjs', mode, f.dir, app, 'none', f.notes, proof], { env, show: true });
 
-export async function build({ env = process.env, run = shell, print = console.log, app: given = null } = {}) {
-  const { problems, notes, found } = look({ env, run });
-  for (const n of notes) print(`! ${n}`);
+export async function build({ env: settingsFrom = process.env, run = shell, print = console.log, app: given = null } = {}) {
+  const { problems, found } = look({ env: settingsFrom, run }), env = { ...settingsFrom, KINGMAKER_NOTARY_PROFILE: found.profile };
   if (problems.length) { for (const p of problems) print(`✗ ${p}`); return 1; }
   const f = files(found.tag);
   if (!existsSync(f.notes)) { print(`✗ There are no release notes at ${relative(ROOT, f.notes)}.`); return 1; }
@@ -196,12 +225,12 @@ export async function build({ env = process.env, run = shell, print = console.lo
   const settings = enrollment(env, found.previous, readPins(), run);
 
   let app = given && resolve(given);
+  const from = join(ROOT, 'dist', 'from', found.previous);
   if (!app) {
-    print('· building the engine and the app (this is the long part)');
-    for (const dir of ['', 'server', 'app']) must(run('npm', ['ci', '--no-audit', '--no-fund'], { cwd: join(found.engine, dir), show: true }), `npm ci failed in the engine's ${dir || 'main'} folder.`);
-    if (!existsSync(join(found.engine, 'node_modules', 'electron', 'dist', 'Electron.app'))) must(run(process.execPath, ['node_modules/electron/install.js'], { cwd: found.engine, show: true }), 'Electron did not download.');
-    must(run('npm', ['run', 'package:ghost'], { cwd: found.engine, env: engineEnv(env, ROOT, found.installed), show: true }), 'The engine build stopped.');
-    app = join(found.engine, 'desktop', 'dist-ghost', 'Kingmaker.app');
+    print(`· getting the published ${found.previous}, about 3 GB (this can take a while)`);
+    const published = publishedApp({ tag: found.previous, run, print, dir: from });
+    print(`· putting Kingmaker ${found.tag} together`);
+    app = assembleApp({ from: published, run });
   }
   if (sha256(join(app, AUTHORITY_FILE)) !== AUTHORITY_SHA256) throw new Error('The built app does not carry the released public trust keys.');
   if (!existsSync(join(app, ...INSTALL_IDENTITY.split('/')))) must(run('/bin/sh', ['scripts/build-install-identity.sh', app], { show: true }), 'The install identity helper did not build.');
@@ -209,7 +238,7 @@ export async function build({ env = process.env, run = shell, print = console.lo
 
   print('· notarizing, packing and signing the release');
   must(run(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', found.tag, '--part-size', String(PART_BYTES), '--notarize', '--sign-key', env.KINGMAKER_RELEASE_SIGNING_KEY,
-    '--tree-repo', DEFAULT_REPO, '--tree-commit', found.commit], { env, show: true }), 'Packing the release stopped.');
+    '--tree-repo', DEFAULT_REPO, '--tree-commit', found.commit], { env: { ...env, GH_TOKEN: env.GH_TOKEN || run('gh', ['auth', 'token']).out }, show: true }), 'Packing the release stopped.');
   must(run('/bin/sh', ['scripts/build-installer.sh', '--manifest', join(f.dir, 'kingmaker-manifest.json')], {
     env: { ...env, ...settings, KINGMAKER_SIGN_IDENTITY: found.certificate.name, KINGMAKER_SIGN_SHA1: found.certificate.sha1 }, show: true }), 'Building the installer stopped.');
   renameSync(join(ROOT, 'dist', `Kingmaker-Installer-${found.tag}.dmg`), f.dmg);
@@ -217,9 +246,10 @@ export async function build({ env = process.env, run = shell, print = console.lo
   const uploads = readdirSync(f.dir).filter((n) => /^(Kingmaker-.+\.(part\d+|dmg)|kingmaker-manifest\.json(\.sig)?|SHA256SUMS)$/.test(n)).map((n) => join(f.dir, n));
   await writeReleaseRecord({ repo: DEFAULT_REPO, tag: found.tag, dir: f.dir, paths: uploads, privatePem: readFileSync(env.KINGMAKER_RELEASE_SIGNING_KEY, 'utf8') });
   const candidate = JSON.parse(must(run(process.execPath, ['scripts/release-candidate-receipt.mjs', 'describe', app]), 'Could not take the app\'s fingerprint.'));
-  writeFileSync(f.where, `${JSON.stringify({ app, commit: found.commit, engineCommit: found.engineCommit }, null, 2)}\n`);
+  writeFileSync(f.where, `${JSON.stringify({ app, commit: found.commit }, null, 2)}\n`);
   writeFileSync(f.staging, `${JSON.stringify({ schema: 'ronin.kingmaker.owner-staging/1', tag: found.tag, candidate }, null, 2)}\n`);
   must(ownerRelease('check', app, f, f.staging, env, run), 'The finished release did not pass its own check.');
+  rmSync(from, { recursive: true, force: true }); // 5 GB that trying the installer needs
 
   print(`\n✓ Kingmaker ${found.tag} is built. Nothing is published.`);
   print('Try the installer now, reading the release from this Mac:');
@@ -228,11 +258,15 @@ export async function build({ env = process.env, run = shell, print = console.lo
   return 0;
 }
 
-export function accept({ tag = `v${version()}`, ask = askWithButtons, print = console.log } = {}) {
-  const f = files(tag);
+export function accept({ tag = `v${version()}`, ask = askWithButtons, print = console.log, run = shell, verify = verifyCandidateReceipt, f = files(tag) } = {}) {
   if (!existsSync(f.staging)) { print(`✗ ${tag} is not built yet. Run: node scripts/mac-release.mjs build`); return 1; }
   const proof = { ...JSON.parse(readFileSync(f.staging, 'utf8')), schema: 'ronin.kingmaker.production-acceptance/1' };
   rmSync(f.acceptance, { force: true });
+  // A yes proves nothing by itself, so the Mac is looked at first: this exact build, installed and open.
+  const app = '/Applications/Kingmaker.app';
+  let same = false; try { same = verify(app, proof.candidate).ok; } catch { /* not there, or not whole */ }
+  if (!same) { print(`✗ The Kingmaker in Applications is not ${tag} as built here. Install it with the line that "build" printed, then try again.`); return 1; }
+  if (!run('/usr/bin/pgrep', ['-f', `^${app}/Contents/MacOS/Kingmaker`]).ok) { print('✗ Kingmaker is not open. Open it, try it, and leave it open.'); return 1; }
   for (const [name, question] of QUESTIONS) {
     if (!ask(question, 'Yes, it did', 'No')) { print(`✗ Stopped: "${question}" was not a yes. Nothing was accepted.`); return 1; }
     proof[name] = true;
@@ -277,9 +311,8 @@ export function reach({ env = process.env, run = shell, tag = `v${version()}`, p
 async function main([mode, ...rest]) {
   const from = rest.indexOf('--from-app');
   if (mode === 'check') {
-    const { problems, notes, found } = look();
+    const { problems, found } = look();
     for (const p of problems) console.log(`✗ ${p}`);
-    for (const n of notes) console.log(`! ${n}`);
     console.log(problems.length ? `${problems.length} thing${problems.length === 1 ? '' : 's'} to fix before Kingmaker ${found.tag} can be built.` : `✓ Everything Kingmaker ${found.tag} needs is here. Next: node scripts/mac-release.mjs build`);
     return problems.length ? 1 : 0;
   }
