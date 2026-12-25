@@ -286,21 +286,26 @@ export function assembleApp({ from, out = join(ROOT, 'dist', 'app', 'Kingmaker.a
 }
 
 /** The last published installer's update enrollment, read from its own signed app. Never printed. */
-function enrollment(env, previous, pins, run) {
+export function enrollment(env, pins, run) {
   if (env.KINGMAKER_ENROLL_URL && env.KINGMAKER_ENROLL_CODE) return { KINGMAKER_ENROLL_URL: env.KINGMAKER_ENROLL_URL, KINGMAKER_ENROLL_CODE: env.KINGMAKER_ENROLL_CODE };
-  const work = mkdtempSync(join(tmpdir(), 'kingmaker-last-installer-')), mount = join(work, 'mount');
-  try {
-    must(run('gh', ['release', 'download', previous, '--repo', DEFAULT_REPO, '--pattern', `Kingmaker-Installer-${previous}.dmg`, '--dir', work]), 'Could not download the last installer.');
-    must(run('/usr/bin/hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, join(work, `Kingmaker-Installer-${previous}.dmg`)]), 'Could not open the last installer.');
+  // The newest first. 4.6.3 has the Ronin Launcher in its disk image, so the image has to be opened to know.
+  const list = must(run('gh', ['api', `repos/${DEFAULT_REPO}/releases?per_page=30`, '--jq', '.[] | select((.draft or .prerelease) | not) | .tag_name as $t | .assets[] | select(.name == "Kingmaker-Installer-" + $t + ".dmg") | $t']), 'GitHub did not say which installers are published.');
+  for (const tag of list.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8)) {
+    const work = mkdtempSync(join(tmpdir(), 'kingmaker-last-installer-')), mount = join(work, 'mount'), image = `Kingmaker-Installer-${tag}.dmg`;
     try {
-      const app = join(mount, 'Kingmaker Installer.app');
-      const leaves = pins.filter((p) => String(p.name).startsWith(DEV_ID)).map((p) => `certificate leaf = H"${p.sha1}"`).join(' or ');
-      must(run('/usr/bin/codesign', ['--verify', '--deep', '--strict', `-R=anchor apple generic and (${leaves})`, app]), 'The last installer is not signed by Ronin.');
-      const { url, code } = JSON.parse(readFileSync(join(app, 'Contents', 'Resources', 'enroll.json'), 'utf8'));
-      if (!/^https:\/\//.test(url) || !code) throw new Error('The last installer has no update enrollment. Set KINGMAKER_ENROLL_URL and KINGMAKER_ENROLL_CODE.');
-      return { KINGMAKER_ENROLL_URL: url, KINGMAKER_ENROLL_CODE: code };
-    } finally { run('/usr/bin/hdiutil', ['detach', mount]); }
-  } finally { rmSync(work, { recursive: true, force: true }); }
+      must(run('gh', ['release', 'download', tag, '--repo', DEFAULT_REPO, '--pattern', image, '--dir', work]), `Could not download the installer of ${tag}.`);
+      must(run('/usr/bin/hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, join(work, image)]), `Could not open the installer of ${tag}.`);
+      try {
+        const app = join(mount, 'Kingmaker Installer.app'); if (!existsSync(app)) continue;
+        const leaves = pins.filter((p) => String(p.name).startsWith(DEV_ID)).map((p) => `certificate leaf = H"${p.sha1}"`).join(' or ');
+        must(run('/usr/bin/codesign', ['--verify', '--deep', '--strict', `-R=anchor apple generic and (${leaves})`, app]), `The installer of ${tag} is not signed by Ronin.`);
+        const { url, code } = JSON.parse(readFileSync(join(app, 'Contents', 'Resources', 'enroll.json'), 'utf8'));
+        if (!/^https:\/\//.test(url) || !code) throw new Error(`The installer of ${tag} has no update enrollment. Set KINGMAKER_ENROLL_URL and KINGMAKER_ENROLL_CODE.`);
+        return { KINGMAKER_ENROLL_URL: url, KINGMAKER_ENROLL_CODE: code };
+      } finally { run('/usr/bin/hdiutil', ['detach', mount]); }
+    } finally { rmSync(work, { recursive: true, force: true }); }
+  }
+  throw new Error('No published release has a Kingmaker installer. Set KINGMAKER_ENROLL_URL and KINGMAKER_ENROLL_CODE.');
 }
 
 const files = (tag, root = ROOT) => {
@@ -356,7 +361,7 @@ export async function build({ print = console.log, app: given = null, assemble =
   // What an earlier try did not finish, and what it got for an older release, goes first. "check" counted on that.
   if (!given) clear(...folders(from).filter((d) => d !== join(from, previous)), ...(madeFrom(f, commit) && existsSync(own) ? [] : [dirname(own), f.signed]));
   if (!await roomFor({})) return 1;
-  const enrolled = enrollment(env, previous, pins, run);
+  const enrolled = enrollment(env, pins, run);
 
   // The parts of an earlier try: one unpacked copy is what checking them takes.
   const alone = async (list) => { clear(dirname(own), from); if (!await roomFor({ list, first: false, spare: 0.3 })) throw new Error('The finished parts are kept. Run "build" again when there is more room: it carries on from there.'); };
