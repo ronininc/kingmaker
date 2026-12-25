@@ -494,7 +494,9 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   // tree-identical to the inspected app above, and passing the installer's own signature test. v0.4.2 shipped
   // an archive whose app failed that test because every check ran on the build tree. A release that fails the
   // gate does not get a publish command.
-  if (argv.includes('--give-back')) rmSync(app, { recursive: true, force: true });
+  if (argv.includes('--give-back')) {
+    try { rmSync(app, { recursive: true, force: true }); } catch (error) { print(`✗ The parts are finished, but macOS did not let this script remove ${app} to make room for checking them (${error.code}). Put it in the Trash, empty the Trash, and start again: the parts stay.`); return 1; }
+  }
   const gate = await stagedVerifier({ manifest, partsDir: outDir, sourceApp: app, sourceTree: tree, stageDir: join(outDir, '.gate-stage'), signature: argv.includes('--skip-codesign') ? 'skip' : 'require', requireIssuance: true });
   if (!gate.ok) { print(`✗ The staged release fails the gate: ${gate.problems.join('; ')}`); return 1; }
   print('✓ staged gate: the archived app is identical to the inspected app, passes the installer signature test, and its installer and launcher match their pinned provenance (issuance)');
