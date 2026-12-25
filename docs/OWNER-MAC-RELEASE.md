@@ -70,7 +70,9 @@ No step holds more than one packed and one unpacked Kingmaker at a time. With th
 | the two checks of the parts, and `publish` | the parts and one unpacked copy: about 8.2 GB |
 | `try` | the parts, the new app next to the installed one, and the 2 GB the installer keeps free: about 10.2 GB |
 
-`check` asks for the last of these and 1 GB more, for what the Mac itself uses up in the meantime. A copy of the Kingmaker in Applications takes no room of its own, so with that the first three rows are lower. The last one is not, so `check` asks for the same either way.
+`check` asks for the last of these and 1 GB more, for what the Mac itself uses up in the meantime. `build` and `publish` look again on the way, for what is still to come. On a Mac without Kingmaker the new one stays on top from `try` on, so there `publish` is the fullest: about 13.2 GB, and `check` asks for 16.
+
+A copy of the Kingmaker in Applications takes no room of its own, so with that the first three rows are lower. The last one is not, so `check` asks for the same either way.
 
 The two checks of the parts do not need the signed app beside the unpacked one: it is listed, file by file, before it is packed, and what comes out of the parts is held against that list.
 

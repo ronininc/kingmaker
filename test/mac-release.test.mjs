@@ -116,13 +116,13 @@ test('the update script is signed with a pinned certificate this Mac has', (t) =
 /** gh, bringing the signed list of a published release. */
 function givesList(args, list, key) { const dir = args[args.indexOf('--dir') + 1]; put(join(dir, 'kingmaker-manifest.json'), list); put(join(dir, 'kingmaker-manifest.json.sig'), signManifestBytes(list, key)); return OK; }
 /** A published release on disk, and a curl that can be cut off. */
-function published(t, { cut = 0, tamper = false, tag = 'v1.0.0', make = pretendApp } = {}) {
+function published(t, { cut = 0, tamper = false, tag = 'v1.0.0', make = pretendApp, unpacked = null } = {}) {
   const d = scratch(t), k = KEYS;
   const src = join(d, 'src'), app = make(src), dir = join(d, 'from'); put(join(app, 'Contents', 'Resources', 'kingmaker-runtime', 'solomon-build.json'), '{"buildId":"abc123"}');
   const tar = join(d, 'all.tgz'); assert.equal(spawnSync('tar', ['-czf', tar, '-C', src, 'Kingmaker.app']).status, 0);
   const all = readFileSync(tar), half = Math.ceil(all.length / 2), remote = { 'K.part01': all.subarray(0, half), 'K.part02': all.subarray(half) };
   const parts = Object.entries(remote).map(([name, b]) => ({ name, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }));
-  const list = Buffer.from(JSON.stringify({ schema: 'kingmaker.release/1', product: 'Kingmaker', version: tag.slice(1), tag, app: { bundleId: 'com.ronininc.solghost', version: tag.slice(1), sha256: createHash('sha256').update(all).digest('hex'), unpackedBytes: all.length }, engine: { sha256: 'a'.repeat(64) }, parts })), state = { downloads: [], signed: true, cut };
+  const list = Buffer.from(JSON.stringify({ schema: 'kingmaker.release/1', product: 'Kingmaker', version: tag.slice(1), tag, app: { bundleId: 'com.ronininc.solghost', version: tag.slice(1), sha256: createHash('sha256').update(all).digest('hex'), unpackedBytes: unpacked ?? all.length }, engine: { sha256: 'a'.repeat(64) }, parts })), state = { downloads: [], signed: true, cut };
   if (tamper) remote['K.part02'] = Buffer.from(remote['K.part02']).fill(0, 0, 9);
   const run = (cmd, args) => {
     if (cmd === 'gh') return givesList(args, list, k.privateKey);
@@ -333,7 +333,7 @@ test('check asks for the room a release really takes, and what is already here c
   big(dist('from', 'v4.6.3', 'Kingmaker.app', 'all'), UNPACKED); assert.equal(needs(), 7, 'the published app is here');
   big(dist('app', 'Kingmaker.app', 'all'), UNPACKED); assert.equal(needs(), 7, 'the new one is a clone of it, so it does not count twice');
   rmSync(dist('from'), { recursive: true }); assert.equal(needs(), 12, 'an app that was not finished is made again'); put(dist('v4.6.4-signed.json'), '{}'); assert.equal(needs(), 7, 'the signed app is here'); clear();
-  big(dist('app', 'Kingmaker.app', 'Contents', 'data'), 2_000_000_000); truncateSync(put(dist('app', 'Kingmaker.app', 'Contents', 'program'), PROGRAM), 3_000_000_000); put(dist('v4.6.4-signed.json'), '{"copied":true}'); assert.equal(needs(), 9, 'made from the installed one, it shares all but its programs with it'); clear();
+  big(dist('app', 'Kingmaker.app', 'Contents', 'data'), 2_000_000_000); truncateSync(put(dist('app', 'Kingmaker.app', 'Contents', 'program'), PROGRAM), 3_000_000_000); put(dist('v4.6.4-signed.json'), '{"copied":true}'); assert.equal(needs(), 9, 'made from the installed one, it shares all but its programs with it'); big(dist('app', 'Kingmaker.app', 'Contents', 'Resources', 'sol-ghost', 'new'), 2_000_000_000); assert.equal(needs(), 7, 'and all but Kingmaker\'s own files'); clear();
   big(dist('release', 'v4.6.4', 'K.part01'), PACKED); assert.equal(needs(), 9, 'the finished parts are here'); clear();
   // A try that began with just enough room does not run out of it by its own doing: what it wrote is what it needs less.
   const own = 150_000_000; big(dist('app', 'Kingmaker.app', 'all'), UNPACKED + own); big(dist('payload', 'tar'), own); put(dist('v4.6.4-signed.json'), '{}'); assert.equal(says(11.3 - (UNPACKED + 2 * own) / 1e9), ''); clear();
@@ -341,8 +341,8 @@ test('check asks for the room a release really takes, and what is already here c
 });
 
 /** A release from start to finish on a pretend Mac: small files, every tool played, and a power switch for any step. */
-function pretendRelease(t) {
-  const p = published(t, { tag: 'v4.6.3', make: (src) => { const app = wholeApp(src); chmodSync(put(join(app, 'Contents/MacOS/KingmakerInstallIdentity'), PROGRAM), 0o755); put(join(app, 'Contents/_CodeSignature/CodeResources'), 'the seal'); return app; } });
+function pretendRelease(t, { unpacked } = {}) {
+  const p = published(t, { tag: 'v4.6.3', unpacked, make: (src) => { const app = wholeApp(src); chmodSync(put(join(app, 'Contents/MacOS/KingmakerInstallIdentity'), PROGRAM), 0o755); put(join(app, 'Contents/_CodeSignature/CodeResources'), 'the seal'); return app; } });
   const mac = pretendMac(t, p), dist = (...x) => join(mac.opts.root, 'dist', ...x), now = { off: null, commit: 'c'.repeat(40), good: true, did: [], said: [], pack: null, check: null };
   put(join(mac.opts.root, 'docs', 'releases', '4.6.4-notes.md'), '- New.\n');
   const off = (step) => { if (now.off === step) { now.off = null; throw new Error('the Mac was switched off'); } };
@@ -430,8 +430,13 @@ test('only a release that passed its last check can be accepted, and it is not b
 });
 
 test('there is a second look at the room before the long wait for Apple', async (t) => {
-  const r = pretendRelease(t), after = (...free) => ({ freeGb: () => free.shift() }); assert.equal(await r.go(after(3.4, 2.2)), 1); assert.deepEqual(r.now.did, ['download', 'sign']); assert.match(r.now.said.join('\n'), /Only 2 GB is free .*make-room\.mjs/);
-  assert.equal(await r.go(after(3.4, 2.4)), 0, 'the 1 GB for what the Mac uses up in the meantime may be used up by then'); assert.deepEqual(r.now.did, ALL.slice(2), 'with room it carries on from the signed app');
+  let waited = 0; const after = (...free) => ({ freeGb: () => (free.length > 1 ? free.shift() : free[0]), wait: async (ms) => { waited += ms; } }), r = pretendRelease(t);
+  assert.equal(await r.go(after(3.4, 2.2)), 1); assert.deepEqual(r.now.did, ['download', 'sign']); assert.match(r.now.said.join('\n'), /Only 2 GB is free .*make-room\.mjs/); assert.ok(waited >= 10_000 && waited <= 60_000, `${waited} ms`);
+  waited = 0; assert.equal(await r.go(after(3.4, 2.4)), 0, 'the 1 GB for what the Mac uses up in the meantime may be used up by then'); assert.deepEqual(r.now.did, ALL.slice(2), 'with room it carries on from the signed app'); assert.equal(waited, 0);
+  const late = pretendRelease(t); assert.equal(await late.go(after(3.4, 2.2, 2.2, 2.4)), 0, 'a disk gives room back a little after something was removed'); assert.deepEqual(late.now.did, ALL); assert.ok(waited > 0); assert.doesNotMatch(late.now.said.join('\n'), /Only/);
+  // On a Mac without Kingmaker too, where the fullest moment is another one. Here the published app has its real size.
+  const x = pretendRelease(t, { unpacked: UNPACKED }), asks = (2 * UNPACKED) / 1e9 + 2.3, bare = (...free) => x.go({ installed: x.dist('nowhere'), ...after(...free) });
+  assert.equal(await bare(asks - 0.01), 1); assert.deepEqual(x.now.did, []); assert.equal(await bare(asks + 0.01, asks - 1.01), 1); assert.deepEqual(x.now.did, ['download', 'sign']); assert.equal(await bare(asks + 0.01, asks - 0.99), 0, x.now.said.join('\n'));
 });
 
 test('only the yes button is a yes', () => {
@@ -470,9 +475,11 @@ test('publish takes the app from the parts, asks in between, and says so first w
   };
   assert.match(go().said, /accept/); pack(dir, wholeApp(join(d, 'app')), { version: '9.9.9', commit: 'e'.repeat(40), key }); put(dist('v9.9.9-acceptance.json'), '{}');
   const args = (mode) => `${mode} ${dir} parts none ${join(root, 'docs/releases/9.9.9-notes.md')} ${dist('v9.9.9-acceptance.json')}`;
-  const tight = go({ freeGb: 1 }); assert.deepEqual([tight.code, tight.ran], [1, []]); assert.match(tight.said, /Only 1 GB is free .* needs \d+ GB, .*make-room/);
+  const tight = go({ freeGb: 0.2 }); assert.deepEqual([tight.code, tight.ran], [1, []]); assert.match(tight.said, /Only 0 GB is free .* needs 1 GB, .*make-room/);
   const no = go({ yes: false }); assert.deepEqual([no.code, no.ran], [1, [`${args('check')} `, 'asked: Publish Kingmaker v9.9.9 to everyone?']]); assert.match(go({ good: false }).error, /nothing was published/);
   const r = go(); assert.equal(r.code, 0, r.error); assert.equal(r.ran[0], `${args('check')} `); assert.ok(r.ran.some((l) => l.includes(`sha=${'e'.repeat(40)}`)), 'the tag is put on the commit the signed list names'); assert.ok(r.ran.includes(`${args('publish')} v9.9.9`)); assert.match(r.said, /is out/);
+  const real = JSON.parse(readFileSync(join(dir, 'kingmaker-manifest.json'))); real.app.unpackedBytes = UNPACKED; writeFileSync(join(dir, 'kingmaker-manifest.json'), JSON.stringify(real));
+  for (const [more, code] of [[0.29, 1], [0.31, 0]]) assert.equal(go({ freeGb: UNPACKED / 1e9 + more }).code, code, 'it needs one unpacked copy and the small files: the installer and its own 2 GB are over');
 });
 
 test('a published release is sent to installed copies, and it is said only when the server really has it', (t) => {
