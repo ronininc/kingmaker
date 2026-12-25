@@ -1683,7 +1683,7 @@ def _flat_ground(p, x, y, top, look, crown=0.0, lie=None, tint=None):
     p.add(np.stack([gx.ravel(), gy.ravel(), z], 1), np.stack([i, i + 1, i + n + 1, i + n], 1), look, True, tint=None if tint is None else tint(gx.ravel(), gy.ravel()), pool=low, track=track)
 
 
-def _filled(p, outline, z, look, step=0.25, cols=10, tint=None):
+def _floor_in(p, outline, z, look, step=0.25, cols=10, tint=None):
     """A floor within an outline (x, y), built in rows along y, so that it can follow a bend. tint: says for x, y and how far a spot
     is from the left and right edge how its colour changes."""
     q = np.array(outline, float)
@@ -1722,7 +1722,7 @@ def _kerb_ring(p, outline, tones, top, luck, wide=0.32, skirt=None, floor="concr
             if skirt is None:
                 c = (q + e) / 2 - np.array([-d[1], d[0]]) / max(l, 1e-6) * 0.17
                 p.box((c[0], c[1], 0.045), (l + 0.012, 0.34, 0.05), look, (0, 0, t), 0.010)
-    _filled(p, ring, top - 0.004, floor, 0.4, 4)
+    _floor_in(p, ring, top - 0.004, floor, 0.4, 4)
     if skirt is not None:
         line = np.array(_dense(_rounded(np.array(skirt, float), 0.9, 8), 0.25, True))
         seed = luck.randrange(99)
@@ -1730,7 +1730,7 @@ def _kerb_ring(p, outline, tones, top, luck, wide=0.32, skirt=None, floor="concr
         def worn(x, y, far):
             grey = np.clip(np.clip((far - 0.10) / 0.22, 0, 1) * (0.75 + 0.5 * _wild(np.stack([x, y * 0.5], 1), 1.6, 3, seed)), 0, 1)
             return grey[:, None] * np.array([0.95, 0.10, -0.22]) + 0.10 * _wild(np.stack([x, y], 1), 5.0, 2, seed + 1)[:, None]
-        _filled(p, line, 0.026, "paint " + tones[0], 0.12, 26, worn)
+        _floor_in(p, line, 0.026, "paint " + tones[0], 0.12, 26, worn)
         for k in range(len(line)):  # its raised rim
             q, e = line[k], line[(k + 1) % len(line)]
             d = e - q

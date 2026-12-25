@@ -402,11 +402,11 @@ def walkers(spots, who=None, seed=1, wet=0.0):
     """Puts people at places: spots = [((x, y, z), turn), ...]; at turn 0 somebody looks towards -y, like everything here.
     who: a function that makes one person and gives back its object or objects. It is called with location, turn, seed, size,
     umbrella and light, as far as it takes them. Or a list of people that are ready: objects, or lists of objects that belong
-    together. Each is moved to one spot, the place of its first object on the spot. Without `who` it takes person(), if the kit
+    together. Each is moved to one spot, the place of its first object on the spot. Without `who` it takes passer_by(), if the kit
     has that command, else the plain figure of the catalogue. A spot may hold a third thing, what else to say about the one who
     stands there: {"umbrella": True, "doing": "sit"}. Gives back a list of what stands there."""
     luck, out = random.Random(seed * 53 + 7), []
-    who = who if who is not None else globals().get("person")
+    who = who if who is not None else globals().get("passer_by") or globals().get("person")
     if who is not None and not callable(who):
         for one, (at, turn, *_) in zip(who, spots):
             group = list(one) if isinstance(one, (list, tuple)) else [one]
