@@ -1,5 +1,5 @@
-# scripts/make-room.mjs and scripts/mac-release.mjs on one of GitHub's Macs: their tests, and one real run that has to
-# free what may go and leave everything else as it was. It holds no keys, uploads nothing and publishes nothing.
+# scripts/make-room.mjs and scripts/mac-release.mjs on one of GitHub's Macs: their tests, and one real run in a home folder
+# of its own that has to free exactly what may go. It holds no keys, uploads no release and publishes nothing.
 name: Make room proof
 
 on:
@@ -30,17 +30,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-      - name: What this Mac answers
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Tests
+        run: node --test test/make-room.test.mjs test/mac-release.test.mjs
+      - name: One real run, with real leftovers and things that must stay
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          FACTS_OUT: ${{ runner.temp }}/facts
-        run: node test/mac-facts.mjs
-      - name: Tests
-        if: always()
-        run: node --test test/make-room.test.mjs test/mac-release.test.mjs
+          PICTURES: ${{ runner.temp }}/pictures
+        run: node test/make-room-mac.proof.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: facts
-          path: ${{ runner.temp }}/facts
-          retention-days: 3
+          name: pictures of the window
+          path: ${{ runner.temp }}/pictures
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: What this Mac answers
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in "$RUNNER_TEMP"/pictures/*.png; do sips -Z 1000 -s format jpeg -s formatOptions 40 "$f" --out "$f.jpg" >/dev/null; echo "PICTURE $(basename "$f")"; base64 -i "$f.jpg" | fold -w 4000; echo "PICTURE END"; done
+          node test/mac-facts.mjs
