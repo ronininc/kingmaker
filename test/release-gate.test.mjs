@@ -123,4 +123,12 @@ const leafProbe = { strictOk: true, pinVerified: true, verifiedPin: PIN, require
   }
 }
 
+// ---- a script ends with its code: by itself when nothing is left to do, and soon when something was left open ----
+{
+  const ends = (more) => { const at = Date.now(), r = spawnSync(process.execPath, ['--input-type=module', '-e', `import { endWith } from ${JSON.stringify(new URL('../scripts/release-gate.mjs', import.meta.url).href)}; endWith(3); ${more}`], { encoding: 'utf8', timeout: 60_000 }); return { code: r.status, said: r.stdout.trim(), took: Date.now() - at }; };
+  const quiet = ends("setImmediate(() => console.log('still there'));"), open = ends('setInterval(() => {}, 1000);');
+  ok('a script that is done ends by itself, and is not cut off', quiet.code === 3 && quiet.said === 'still there');
+  ok('one that left something open still ends, with the same code', open.code === 3 && open.took >= 3000);
+}
+
 console.log(`release-gate: ${passed} checks passed`);

@@ -50,7 +50,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const { verifyKingmakerSignature } = await import('./kingmaker-mac-signing.mjs').catch(() => ({ verifyKingmakerSignature: () => ({ ok: false, adhoc: false }) }));
 import { buildManifest, cleanTempParts, DEFAULT_REPO, issuanceProblems, MANIFEST_FILE, MAX_PART_BYTES, sha256sums, splitStream, verifyParts, PUBLIC_REPO } from '../lib/release-manifest.mjs';
 import { candidateReceipt } from './release-candidate-receipt.mjs';
-import { treeHash, verifyStagedRelease } from './release-gate.mjs';
+import { endWith, treeHash, verifyStagedRelease } from './release-gate.mjs';
 import { signManifestBytes, verifyManifestBytes, pubkeyFingerprint } from '../lib/release-signing.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
 import { ledgerProblems, readLedger } from '../lib/launcher-ledger.mjs';
@@ -510,4 +510,4 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
 function invokedDirectly() {
   try { return resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url); } catch { return false; }
 }
-if (invokedDirectly()) main().then((code) => process.exit(code), (error) => { console.error(error); process.exit(1); });
+if (invokedDirectly()) main().then(endWith, (error) => { console.error(error); endWith(1); });

@@ -38,7 +38,7 @@ import { validateProductionCapabilityClosure } from './capability-closure.mjs';
 import { compareTags } from './owner-mac-release.mjs';
 import { INSTALL_IDENTITY, signCommands, signPlan } from './mac-sign-plan.mjs';
 import { verifyCandidateReceipt } from './release-candidate-receipt.mjs';
-import { verifyStagedRelease } from './release-gate.mjs';
+import { endWith, verifyStagedRelease } from './release-gate.mjs';
 import { isReleaseKey, writeReleaseRecord } from './release-record.mjs';
 import { validateEngineRuntimeClosure } from './runtime-closure.mjs';
 
@@ -452,4 +452,4 @@ async function main([mode, ...rest]) {
   console.error('usage: node scripts/mac-release.mjs check | build [--from-app <Kingmaker.app>] | try | accept | publish | reach');
   return 2;
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then((code) => process.exit(code), (error) => { console.error(`✗ ${error.message}`); process.exit(1); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2)).then(endWith, (error) => { console.error(`✗ ${error.message}`); endWith(1); });
