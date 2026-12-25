@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { INSTALL_IDENTITY_ID, machKind, signCommands, signPlan } from '../scripts/mac-sign-plan.mjs';
 import { RECORD_FILE, RECORD_SIG_FILE, isReleaseKey, releaseRecordProblems, writeReleaseRecord } from '../scripts/release-record.mjs';
-import { AUTHORITY_SHA256, askWithButtons, assembleApp, cloudflare, look, publishedApp, reach, signApp, spoken, usableCertificates } from '../scripts/mac-release.mjs';
+import { AUTHORITY_SHA256, QUESTIONS, accept, askWithButtons, assembleApp, cloudflare, look, publishedApp, reach, signApp, spoken, usableCertificates } from '../scripts/mac-release.mjs';
 import { signFile } from '../scripts/kingmaker-release-identity.mjs';
 import { candidateReceipt } from '../scripts/release-candidate-receipt.mjs';
 import { treeDiff, treeHash } from '../scripts/release-gate.mjs';
@@ -263,4 +263,21 @@ test('releases are cut to what the update server can hold', () => {
   const src = readFileSync(new URL('../scripts/mac-release.mjs', import.meta.url), 'utf8'), limit = Number(/^LIMIT=(\d+)/m.exec(readFileSync(new URL('../scripts/publish-update.sh', import.meta.url), 'utf8'))[1]);
   assert.ok(Number(/PART_BYTES = ([\d_]+)/.exec(src)[1].replaceAll('_', '')) < limit); assert.match(src, /'--part-size', String\(PART_BYTES\)/);
   assert.equal(cloudflare({ WRANGLER: 'wrangler' }).command, 'wrangler'); assert.equal(spoken('# Title\n- One.\n- Two.'), 'One. Two.');
+});
+
+test('nothing is accepted until this exact build is installed and open on this Mac', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'accept-')), f = { staging: join(dir, 'staging.json'), acceptance: join(dir, 'acceptance.json') };
+  writeFileSync(f.staging, JSON.stringify({ schema: 'ronin.kingmaker.owner-staging/1', tag: 'v9.9.9', candidate: { appTreeSha256: 'this build' } }));
+  const go = ({ installed = 'this build', open = true, yes = true } = {}) => {
+    const asked = [], said = [];
+    const code = accept({ tag: 'v9.9.9', f, print: (t) => said.push(t), ask: (q) => { asked.push(q); return yes; }, run: (cmd) => ({ ok: cmd.endsWith('pgrep') && open, out: '', err: '' }),
+      verify: (app, expected) => { assert.equal(app, '/Applications/Kingmaker.app'); if (!installed) throw Error('no app there'); return { ok: installed === expected.appTreeSha256 }; } });
+    return { code, asked: asked.length, said: said.join(), accepted: existsSync(f.acceptance) };
+  };
+  for (const [state, says] of [[{ installed: null }, /not v9\.9\.9/], [{ installed: 'the old one' }, /not v9\.9\.9/], [{ open: false }, /not open/]]) {
+    const r = go(state); assert.deepEqual([r.code, r.asked, r.accepted], [1, 0, false]); assert.match(r.said, says);
+  }
+  assert.deepEqual([go({ yes: false }).code, existsSync(f.acceptance)], [1, false]);
+  const r = go(); assert.deepEqual([r.code, r.asked, r.accepted], [0, QUESTIONS.length, true]);
+  const proof = JSON.parse(readFileSync(f.acceptance, 'utf8')); assert.equal(proof.schema, 'ronin.kingmaker.production-acceptance/1'); for (const [name] of QUESTIONS) assert.equal(proof[name], true);
 });
