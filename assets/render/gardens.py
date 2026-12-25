@@ -21,7 +21,7 @@ def _strewn(outline, per, rng):
     return q[_lies_in(q, ring)]
 
 
-def _wet_block_look(color="#5b6672", film=1.0):
+def _wet_block_look(color="#52636e", film=1.0):
     """Stone blocks in the rain: a thin film of water lies on them, broken by their grain, so that lamps leave long soft streaks."""
     m = material(color, roughness=0.7)
     g = _Nodes(m.node_tree)
@@ -30,24 +30,24 @@ def _wet_block_look(color="#5b6672", film=1.0):
     big, mid, fine, tiny = g.noise(at, 0.7, 4, 0.6), g.noise(at, 7.0, 4, 0.6), g.noise(at, 46.0, 3, 0.6), g.noise(at, 230.0, 2, 0.6)
     c = g.shade(rgb(color)[:3], g.line(mid, 0.3, 0.7, 0.80, 1.14) * g.line(fine, 0.3, 0.7, 0.86, 1.12) * g.line(tiny, 0.3, 0.7, 0.88, 1.12))
     c = g.vector("MULTIPLY", c, g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
-    g.put(s["Base Color"], g.shade(c, 0.62))
+    g.put(s["Base Color"], g.shade(c, 0.50))
     s["Roughness"].default_value = 0.5
     grain = fine * 0.55 + tiny * 0.45
     g.put(s["Normal"], g.out(g.node("Bump", {"Height": grain, "Strength": 0.5, "Distance": 0.004}), "Normal"))
-    s["Coat IOR"].default_value = 1.9  # more than water has: the film hides all that is rough beneath it
+    s["Coat IOR"].default_value = 1.62  # more than water has: the film hides all that is rough beneath it
     film_ = g.line(big * 0.55 + mid * 0.45, 0.36, 0.62, 0.70, 1.0) * film
-    g.put(s["Coat Weight"], film_)
-    g.put(s["Coat Roughness"], g.line(mid * 0.5 + big * 0.5, 0.35, 0.62, 0.23, 0.09))
-    g.put(s["Coat Normal"], g.out(g.node("Bump", {"Height": grain, "Strength": 0.12, "Distance": 0.0025}), "Normal"))
+    g.put(s["Coat Weight"], film_ * g.line(g.xyz(g.stored("tint"))[1], -0.7, 0.5, 0.35, 1.2))  # pale stones are the wetter ones
+    g.put(s["Coat Roughness"], g.line(mid * 0.5 + big * 0.5, 0.35, 0.62, 0.15, 0.05))
+    g.put(s["Coat Normal"], g.out(g.node("Bump", {"Height": grain, "Strength": 0.08, "Distance": 0.0025}), "Normal"))
     s["Specular IOR Level"].default_value = 0.55
     m["plain"] = True
     return m
 
 
-def _blocks_in(p, outline, turn, luck, wide=0.127, longs=(0.142, 0.15, 0.15, 0.158, 0.19), thick=0.05, look="wet blocks", lie=None, tones=0.40, gap=(0.012, 0.0075), edge=0.0025, lean=0.0045):
+def _blocks_in(p, outline, turn, luck, wide=0.127, longs=(0.142, 0.15, 0.15, 0.158, 0.19), thick=0.05, look="wet blocks", lie=None, tones=0.40, gap=(0.012, 0.0075), edge=0.0025, lean=0.0045, shade=None):
     """Small blocks laid in courses, within an outline (x, y). turn: which way the courses run, in degrees. lie: says for many places
     (n, 2) how high the ground is there. gap: between their ends and between the courses. Every block has its own shade, and leans a
-    little its own way (lean)."""
+    little its own way (lean). shade: says for places x and y how much lighter or darker the ground is there."""
     rng = np.random.default_rng(luck.randrange(99999))
     a = math.radians(turn)
     u, w = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
@@ -80,7 +80,7 @@ def _blocks_in(p, outline, turn, luck, wide=0.127, longs=(0.142, 0.15, 0.15, 0.1
     k = np.arange(4)
     f = np.concatenate([np.stack([k + b, np.roll(k, -1) + b, np.roll(k, -1) + b + 4, k + b + 4], 1) for b in (0, 4)] + [[(8, 9, 10, 11)]])
     kind = rng.random(n)
-    shade_ = rng.normal(0, tones * 0.55, n) + np.where(kind > 0.72, tones * 1.6, 0) - np.where(kind < 0.24, tones * 1.25, 0)
+    shade_ = rng.normal(0, tones * 0.55, n) + np.where(kind > 0.72, tones * 1.6, 0) - np.where(kind < 0.24, tones * 1.25, 0) + (shade(q[:, 0], q[:, 1]) if shade else 0.0)
     cool = rng.normal(0, 0.03, n)
     tint = np.repeat(np.stack([shade_ - cool, shade_, shade_ + cool], 1), 12, 0)
     p.add(v, (np.arange(n)[:, None, None] * 12 + f[None]).reshape(-1, 4), look, tint=tint)
@@ -146,9 +146,10 @@ def _earth(p, outline, luck, z=0.03, bark=700, look="concrete #38211a dry", heap
 
 
 # Flowers --------------------------------------------------------------------------------------------------------------------
-def _petals(n, long, broad, cup=0.2, ruffle=0.0, droop=0.0, nu=2, nv=3, start=0.1, turn=0.0, lift=0.0, rng=None):
+def _petals(n, long, broad, cup=0.2, ruffle=0.0, droop=0.0, nu=2, nv=3, start=0.1, turn=0.0, lift=0.0, rng=None, frill=0.0, loose=0.10):
     """A ring of petals of one flower that looks up, as (points, faces, how far out each point is, how far aside). broad: the width at
-    five places from the middle of the flower to the tip, as parts of its radius."""
+    five places from the middle of the flower to the tip, as parts of its radius. frill: how deep the rims are notched and curled.
+    loose: how differently the petals are tilted."""
     u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1))
     u, v = u.ravel(), v.ravel()
     w = np.interp(v, [0, 0.25, 0.5, 0.75, 1], broad) * long / 2
@@ -157,9 +158,13 @@ def _petals(n, long, broad, cup=0.2, ruffle=0.0, droop=0.0, nu=2, nv=3, start=0.
     verts, faces, out, aside = [], [], [], []
     for k in range(n):
         a = turn + math.tau * k / n + (rng.normal(0, 0.22 / n) if rng is not None else 0)
-        size, tilt, phase = (rng.uniform(0.86, 1.08), rng.normal(0, 0.10), rng.uniform(0, 6)) if rng is not None else (1.0, 0.0, 0.0)
+        size, tilt, phase = (rng.uniform(0.86, 1.08), rng.normal(0, loose), rng.uniform(0, 6)) if rng is not None else (1.0, 0.0, 0.0)
         r = long * (start + (1 - start) * v * (1 - 0.10 * u * u)) * size
         z = long * (lift + cup * v ** 1.6 - droop * v ** 2.4 - 0.10 * u * u * v * (1 - v) * 4 + tilt * v + ruffle * v ** 1.5 * np.sin(u * 5.2 + phase))
+        if frill:
+            rim = np.maximum(v, np.abs(u) * np.clip(v * 1.8, 0, 1)) ** 4
+            r = r * (1 + frill * rim * (0.6 * np.sin(u * 8.5 + phase * 2) + 0.5 * np.sin(u * 15.0 + v * 9.0 + phase * 5)))
+            z = z + long * frill * rim * np.cos(u * 11.0 + v * 8.0 + phase * 3)
         verts.append(np.stack([r * math.cos(a) - w * u * math.sin(a), r * math.sin(a) + w * u * math.cos(a), z], 1))
         faces.append(f + k * len(u))
         out.append(v)
@@ -175,9 +180,9 @@ def _button(r, high, look_rows=3, n=8, at=0.0):
     return np.concatenate(rows), f
 
 _BLOOMS = {  # colours; radius of a flower; height, radius and flowers of one plant; its leaves: how many, how long, how wide; their colour
-    "wine": (("#5a1530", "#6b1c38", "#541a42", "#74202a"), 0.051, 0.47, 0.17, 10, 58, 0.15, 0.048, "#46603a"),
+    "wine": (("#5a1530", "#6a1c38", "#521a3a", "#8c2a1e"), 0.050, 0.47, 0.17, 12, 84, 0.15, 0.046, "#4d6a42"),
     "yellow": (("#b97a1c", "#c48824", "#a96c18"), 0.043, 0.42, 0.18, 13, 46, 0.17, 0.048, "#466238"),
-    "violet": (("#74569a", "#8063a4", "#644a88", "#9076ae"), 0.021, 0.46, 0.20, 56, 170, 0.080, 0.014, "#48603a"),
+    "violet": (("#7a5ca2", "#8a6cb0", "#664a8c", "#a088be"), 0.021, 0.46, 0.20, 56, 170, 0.080, 0.014, "#48603a"),
     "white": (("#cfc3ae", "#d8ceba", "#c2b49e"), 0.036, 0.46, 0.17, 12, 70, 0.09, 0.022, "#445a36"),
     "pink": (("#b67a92", "#c28ea0", "#a5607c"), 0.037, 0.42, 0.17, 10, 70, 0.09, 0.024, "#445a36"),
     "orange": (("#b4561c", "#bf6a28", "#a3441a", "#c4862e"), 0.038, 0.44, 0.18, 10, 60, 0.12, 0.026, "#486038"),
@@ -191,18 +196,21 @@ def _bed_plant(kind, form):
         return _plants[kind, form]
     colors, r, tall, around, heads, leaves, long, wide, green = _BLOOMS[kind]
     p, rng, green = _Parts(form), np.random.default_rng(list(_BLOOMS).index(kind) * 17 + form), "leaf %s 0.30" % green
-    a, q, low = rng.uniform(0, math.tau, heads), np.sqrt(rng.uniform(0.01, 1, heads)), rng.random(heads) < 0.30
+    a, q, low = rng.uniform(0, math.tau, heads), np.sqrt(rng.uniform(0.01, 1, heads)), rng.random(heads) < (0.16 if kind == "wine" else 0.30)
     h = np.where(low, tall * rng.uniform(0.32, 0.72, heads), tall * (1 - 0.28 * q * q) * rng.uniform(0.80, 1.07, heads))
     q = np.where(low, rng.uniform(0.75, 1.15, heads), q)
     out = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
     top = out * (q * around)[:, None] + np.stack([0 * a, 0 * a, h], 1)
     lean = out * (0.15 + 0.45 * q + 0.7 * low)[:, None] + np.column_stack([rng.normal(0, 0.24, (heads, 2)), np.ones(heads)])
-    pick, tone, spin, size = rng.integers(0, 4, heads), rng.integers(0, len(colors), heads), rng.uniform(0, math.tau, heads), rng.uniform(0.76, 1.16, heads)
+    pick, tone, spin, size = rng.integers(0, 4, heads), rng.integers(0, len(colors), heads), rng.uniform(0, math.tau, heads), rng.uniform(*((0.55, 1.22) if kind == "wine" else (0.76, 1.16)), heads)
+    if heads > 30:  # the smallest flowers stand in sprays, with gaps between them
+        spray = rng.integers(0, heads // 6, heads)
+        top = top[spray] * 0.78 + top * 0.22 + rng.normal(0, 0.010, (heads, 3))
     base = np.array([rgb(c)[:3] for c in colors])
     dye = base[tone] / base[0] * rng.normal(1.0, 0.16, (heads, 1)) - 1
     for k in range(4):
         on = pick == k
-        for v, f, t, look in _bloom_form(kind, r, rng):
+        for v, f, t, look in _bloom_form(kind, r, rng, k):
             _copied(p, (v, f, t), top[on], lean[on], spin[on], size[on], look or "leaf %s 0.30" % colors[0], None if look else dye[on])
     # stalks: from the root over a knee up to each flower
     foot = np.column_stack([rng.normal(0, around * 0.16, (heads, 2)), np.full(heads, -0.03)])
@@ -223,9 +231,19 @@ def _bed_plant(kind, form):
     upw = np.cross(way, side)
     l = long * rng.uniform(0.60, 1.30, leaves) * (1.20 - 0.55 * t)
     w = at[:, None] + (v[None, :, :1] * way[:, None] + v[None, :, 1:2] * side[:, None] + v[None, :, 2:] * upw[:, None]) * l[:, None, None]
-    shade_ = (1 + tt[None, :, 0]) * (0.55 + 0.80 * t + rng.normal(0, 0.18, leaves))[:, None] - 1
+    shade_ = (1 + tt[None, :, 0]) * (0.80 + 0.55 * t + rng.normal(0, 0.18, leaves))[:, None] - 1
     warm = np.repeat(rng.normal(0, 0.10, leaves), len(v))
     p.add(w.reshape(-1, 3), (np.arange(leaves)[:, None, None] * len(v) + f[None]).reshape(-1, 4), green, True, tint=np.stack([shade_.ravel() + warm, shade_.ravel(), shade_.ravel()], 1))
+    # a few long blades rise out of it and bend over
+    n, u = 4, np.linspace(0, 1, 9)
+    a, high_, far = rng.uniform(0, math.tau, n), tall * rng.uniform(0.70, 1.12, n), around * rng.uniform(0.9, 2.0, n)
+    for k in range(n):
+        ahead, aside, w = np.array([math.cos(a[k]), math.sin(a[k])]), np.array([-math.sin(a[k]), math.cos(a[k])]), 0.0034 * (1 - u ** 3 * 0.9)
+        mid = ahead * (0.02 + far[k] * u ** 1.9)[:, None] + aside * (0.02 * np.sin(u * 2 + k))[:, None]
+        z = high_[k] * (1.32 * u - 0.42 * u ** 2.6)
+        v = np.concatenate([np.column_stack([mid + aside * (w * e)[:, None], z + abs(e) * 0.0016]) for e in (-1, 0, 1)])
+        i = np.concatenate([np.arange(8), np.arange(8) + 9])
+        p.add(v, np.stack([i, i + 1, i + 10, i + 9], 1), green, True, tint=np.outer(np.tile(0.4 + 1.1 * u, 3), [1.0, 0.72, 0.42]))
     _plants[kind, form] = p.done("Plant")
     return _plants[kind, form]
 
@@ -300,15 +318,32 @@ def _lawn_on(p, outline, luck, z=0.0, look="leaf #2a5022 0.25", under="concrete 
     return out
 
 
-def _bloom_form(kind, r, rng):
-    """One flower of a kind that looks up, in up to three parts: (points, faces, tint, look or None for the petal colour)."""
+def _bloom_form(kind, r, rng, k=0):
+    """One flower of a kind that looks up, in up to three parts: (points, faces, tint, look or None for the petal colour). k: which of
+    its four forms."""
     parts = []
-    if kind == "wine":  # broad ruffled petals with a pale rim
-        for n, long, lift, cup, turn in ((5, 1.0, 0.0, 0.10, 0.0), (4, 0.72, 0.04, 0.24, 0.63), (3, 0.30, 0.08, 0.60, 0.2)):
-            v, f, o, u = _petals(n, r * long, (0.30, 0.90, 1.34, 1.42, 0.86), cup, 0.085, 0.10, 5, 5, 0.06, turn + rng.uniform(-0.2, 0.2), lift, rng)
-            rim = np.clip((np.maximum(o, np.abs(u) * np.clip(o * 1.6, 0, 1)) - 0.84) / 0.16, 0, 1)
-            t = (-0.62 + 0.75 * o)[:, None] + rim[:, None] * np.array([1.3, 2.6, 1.9]) + 0.12 * np.sin(u * 19)[:, None]
-            parts.append((v, f, t, None))
+
+    def rimmed(o, u):  # dark in its middle, with a thin pale rim
+        rim = np.clip((np.maximum(o, np.abs(u) * np.clip(o * 1.6, 0, 1)) - 0.86) / 0.14, 0, 1)
+        return (-0.74 + 0.66 * o)[:, None] + rim[:, None] * np.array([1.3, 2.9, 2.2]) + 0.16 * np.sin(u * 19)[:, None]
+
+    def dome(count, size, broad, spread, high, tint, *how, **more):  # a head of many small flowers
+        all_ = []
+        for i in range(count):
+            t, far = i * 2.4, math.sqrt((i + 0.4) / count)
+            v, f, o, u = _petals(5, r * size, broad, 0.12, *how, 0.05, rng.uniform(0, 6), 0.0, rng, **more)
+            e = np.array([math.cos(t), math.sin(t), 0.0])
+            v = v + np.outer(v @ e, [0, 0, -math.tan(far * 0.9) * 0.6]) + e * r * far * spread + (0, 0, r * (high * (1 - far * far) + rng.uniform(-0.03, 0.05)))
+            all_.append((v, f, tint(o, u) + rng.normal(0, 0.07)))
+        n = np.cumsum([0] + [len(a[0]) for a in all_[:-1]])
+        parts.append((np.concatenate([a[0] for a in all_]), np.concatenate([a[1] + i for a, i in zip(all_, n)]), np.concatenate([a[2] for a in all_]), None))
+    if kind == "wine" and k == 3:
+        dome(13, 0.44, (0.30, 0.80, 1.15, 1.10, 0.62), 0.92, 0.50, rimmed, 0.08, 0.12, 3, 3, frill=0.12, loose=0.24)
+    elif kind == "wine":  # frilled petals: a few broad ones, or many in a thick round head
+        few, many = ((5, 1.0, 0.0, 0.05, 0.20, 1.36), (4, 0.78, 0.05, 0.30, 0.06, 1.24), (3, 0.44, 0.08, 0.70, 0.0, 1.2)), ((8, 1.0, 0.0, 0.10, 0.30, 0.80), (7, 0.84, 0.08, 0.36, 0.18, 0.82), (6, 0.64, 0.16, 0.66, 0.08, 0.86), (4, 0.40, 0.20, 1.0, 0.0, 0.95))
+        for n, long, lift, cup, droop, wide in few if k == 0 else many:
+            v, f, o, u = _petals(n, r * long, np.array((0.25, 0.70, 0.98, 1.02, 0.76)) * wide, cup, 0.11, droop, 6, 5, 0.05, rng.uniform(0, 1), lift, rng, frill=0.15, loose=0.20)
+            parts.append((v, f, rimmed(o, u), None))
     elif kind in ("yellow", "orange"):
         n = 13 if kind == "yellow" else 11
         for k, long, lift, droop in ((n, 1.0, 0.0, 0.34), (n - 3, 0.80, 0.05, 0.10)) if kind == "orange" else ((n, 1.0, 0.0, 0.30),):
@@ -322,17 +357,8 @@ def _bloom_form(kind, r, rng):
         parts.append((v, f, (-0.18 + 0.42 * o)[:, None], None))
         v, f = _button(r * 0.25, r * 0.16, 3, 6, r * 0.03)
         parts.append((v, f, 0, "cloth #c9912a"))
-    else:  # a head of many little flowers
-        count, all_ = 24, []
-        for k in range(count):
-            t, far = k * 2.4, math.sqrt((k + 0.4) / count)
-            v, f, o, u = _petals(5, r * 0.27, (0.30, 0.80, 1.05, 0.95, 0.40), 0.12, 0.0, 0.10, 1, 2, 0.05, rng.uniform(0, 6), 0.0, rng)
-            lean = far * 0.9
-            e = np.array([math.cos(t), math.sin(t), 0.0])
-            v = v + np.outer(v @ e, [0, 0, -math.tan(lean) * 0.6]) + e * r * far * 0.86 + (0, 0, r * (0.42 * (1 - far * far) + rng.uniform(-0.03, 0.05)))
-            all_.append((v, f + 0, (-0.30 + 0.34 * o)[:, None] + rng.normal(0, 0.07), None))
-        n = np.cumsum([0] + [len(a[0]) for a in all_[:-1]])
-        parts.append((np.concatenate([a[0] for a in all_]), np.concatenate([a[1] + k for a, k in zip(all_, n)]), np.concatenate([a[2] for a in all_]), None))
+    else:
+        dome(24, 0.27, (0.30, 0.80, 1.05, 0.95, 0.40), 0.86, 0.42, lambda o, u: (-0.30 + 0.34 * o)[:, None], 0.0, 0.10, 1, 2)
     return parts
 
 

@@ -707,7 +707,7 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
         c.put(p, high, (0, y, 0))
         t("TIME IS", l * 0.28, 0.66, 0.17, "#e8dfc8", "roman", l * 0.44)
         t("NOT MONEY", l * 0.28, 0.42, 0.17, "#e8dfc8", "roman", l * 0.44)
-        t("OLMERO 1911", l * 0.28, 0.16, 0.06, "#c79a4a", "narrow", l * 0.4)
+        t("SINCE 1911", l * 0.28, 0.16, 0.06, "#c79a4a", "narrow", l * 0.4)
     else:  # tea
         c, x = _Canvas(l, 90, "#2f8f8a", "#0f4a52"), l * 0.76
         c.haze(x, 0.55, 0.6, "#8fd6c4", 0.75)
@@ -2205,7 +2205,7 @@ def _city_of_giants(luck, towers=True):
         tower("blocks", 131, 176, 40, 190, -34, tone="#22394b", lit=0.4, clear=0.5)
         tower("ribs", 78, 121, 17, 46, -30, tone="#35525c", lit=0.4, clear=0.5)
         tower("blocks", 92, 122, 21, 66, -20, tone="#283c4a", lit=0.4, clear=0.6)
-        tower("crown", 83, 95, 15.6, 113, -40, tone="#23405a", trim="#b58a6c", lit=0.93, warm="#7f9a98", clear=0.58, words="LUMENA")
+        tower("crown", 83, 95, 15.6, 113, -40, tone="#23405a", trim="#b58a6c", lit=0.93, warm="#7f9a98", clear=0.58, words="LANTERN")
         tower("crown", 118.5, 104, 13.8, 121, -47, tone="#1f3a50", trim="#b58a6c", lit=0.93, warm="#7f9a98", clear=0.62)
         tower("blocks", 130, 137, 46, 170, -44, tone="#1a3142", lit=0.25, clear=0.66)
         tower("blocks", 158, 152, 62, 190, -46, tone="#1a3142", lit=0.2, clear=0.62)
@@ -2230,11 +2230,11 @@ def _city_of_giants(luck, towers=True):
         out.append(o)
         tower("blocks", -53, 192, 13, 133, tone="#3f5160", lit=0.35)
     sign("roof sign", -20.0, 146, 80.8, words="TSURUGAMI", wide=32, color="#ff5a52", emblem="crane", power=1.25, cloud=0.16)
-    sign("roof sign", 7.5, 66, 23.4, words="SKYLARK\nAIR", wide=12.6, color="#e6fbf4", emblem="orbit", power=2.6, board="#1a474e", style="medium", room=0.10, cloud=0.0)
+    sign("roof sign", 7.5, 66, 23.4, words="MORNING\nAIR", wide=12.6, color="#e6fbf4", emblem="orbit", power=2.6, board="#1a474e", style="medium", room=0.10, cloud=0.0)
     sign("light cactus", 8.0, 66.5, 30.6, high=4.4)
     sign("lit panels", -32, 148, 55.7, wide=15.5, high=12.0)
-    sign("roof sign", 60.6, 100, 37.5, -20, words="VIA NORTE", wide=9.5, color="#e8efe9", emblem="moon", power=1.2, style="medium")
-    sign("roof sign", 68.6, 75, 16.0, -40, words="TAMARIND STUDIOS", wide=17.5, color="#f3dfa0", power=1.3, style="roman", room=0.05)
+    sign("roof sign", 60.6, 100, 37.5, -20, words="MOONRISE", wide=9.5, color="#e8efe9", emblem="moon", power=1.2, style="medium")
+    sign("roof sign", 68.6, 75, 16.0, -40, words="TALL TREE STUDIOS", wide=17.5, color="#f3dfa0", power=1.3, style="roman", room=0.05)
     q = _Parts(5)
     for x, a, b in ((8.75, 8.6, 22.9), (10.1, 7.4, 22.9), (11.5, 11.8, 22.9)):  # poles of light under the white sign
         q.box((x, 66.4, (a + b) / 2), (0.26, 0.26, b - a), "glow #eafaf5 2.4", edge=0.04)
@@ -2242,7 +2242,7 @@ def _city_of_giants(luck, towers=True):
         _letters(q, c, (-6.3, 148, 62 - i * 3.1), 2.3, "glow #3f78ff 2.0", "heavy", 3.2, thick=0.2)
     q.box((-6.3, 148.6, 54), (4.0, 0.4, 20), "paint #10141c", edge=0.05)
     q.box((36, 148, 89.5), (5.6, 0.5, 15), "paint #14161c", edge=0.05)
-    for i, (w, c) in enumerate((("SILK", "#f2d9d0"), ("BOREAL", "#ff7a9a"), ("KINO 9", "#ff4a3a"), ("CORE", "#ff4a3a"), ("O", "#ff6a4a"))):
+    for i, (w, c) in enumerate((("SILK", "#f2d9d0"), ("WINTER", "#ff7a9a"), ("KINO 9", "#ff4a3a"), ("CORE", "#ff4a3a"), ("O", "#ff6a4a"))):
         _letters(q, w, (36, 147.6, 95 - i * 2.8), 1.5, "glow %s 1.6" % c, "heavy", 4.6, thick=0.1)
     q.hoop((-36.0, 28.0, 20.3), 0.80, 0.085, "glow #ff3a30 7", "y", 48, 8)
     _glow_cloud(q, (7.0, 63.5, 27.0), 27, 15, "#58dcd2", 0.12)

@@ -144,18 +144,18 @@ def _halo(color="#ffd9a0", power=0.4):
     return m
 
 
-def _pane(color="#c4d6d4", clear=0.90, shine=0.05, glare=1.0, runs=0.0):
+def _pane(color="#c4d6d4", clear=0.90, shine=0.05, glare=1.0, runs=0.0, smear=1.0):
     """Window glass: it mirrors at a flat angle and lets the light through, without the noise of real refraction. clear: how much
     light comes through the whole pane, in its color. A pane has two faces, so each of them takes the root of that. shine: how
     much it mirrors when seen straight on; a dark room behind old glass looks like 0.3. glare: less than 1 takes from all mirroring,
-    as a filter before the lens does. runs: how much rain runs down it, 0 to 1."""
+    as a filter before the lens does. runs: how much rain runs down it, 0 to 1. smear: how much its smears blur what it mirrors."""
     m = material("#ffffff", roughness=0.04, metallic=1.0)
     g = _Nodes(m.node_tree)
     s = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     end = next(n for n in m.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
     place = g.node("NewGeometry")
-    smear = g.noise(g.out(place, "Position"), 3.0, 4, 0.65)
-    g.put(s.inputs["Roughness"], g.line(smear, 0.35, 0.75, 0.01, 0.10))
+    blur, smear = 0.10 * smear, g.noise(g.out(place, "Position"), 3.0, 4, 0.65)
+    g.put(s.inputs["Roughness"], g.line(smear, 0.35, 0.75, 0.01, blur))
     tint = rgb(color)[:3]
     through = g.node("BsdfTransparent", {"Color": tuple(math.sqrt(clear * v / max(tint)) for v in tint) + (1.0,)})
     film = None
@@ -256,7 +256,7 @@ def _look(name):
             tones = [w for w in said if w.startswith("#")]
             m = _panel(*tones[:2], *numbers[:1])
         elif kind == "glass":
-            m = _pane(color or "#c4d6d4", *numbers[:4])
+            m = _pane(color or "#c4d6d4", *numbers[:5])
         elif kind == "room":
             m = _room(color or "#ffcf94", *numbers[:2])
         elif kind == "rain":
