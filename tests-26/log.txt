@@ -1,0 +1,127 @@
+26.7.3
+── the installer as on main: exit 1 (must not be 0)
+ℹ tests 27
+ℹ pass 21
+ℹ fail 6
+ℹ skipped 0
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept
+✖ a second run that finds another one at work leaves the files of the first alone
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed
+NOT RIGHT: older tests fail with the installer as on main: ✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed
+ installer/engine.sh | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+── the installer with the switch: exit 1
+test/governed-ks-channel.test.mjs test/import.test.mjs test/installer-signature.test.mjs test/installer.test.mjs test/launcher-ledger.test.mjs test/mac-release.test.mjs test/mac-signing.test.mjs test/macos-minimum.test.mjs test/make-room.test.mjs test/owner-voice.test.mjs test/phase2.test.mjs test/portable-installers.test.mjs test/release-identity.test.mjs test/stage-payload-app.test.mjs test/standalone-installer.test.mjs test/standalone-kingmaker.test.mjs test/update-cas.test.mjs test/update-host-download.test.mjs test/update-receipt.test.mjs test/update-revision.test.mjs test/update.test.mjs 
+ℹ tests 245
+ℹ pass 232
+ℹ fail 4
+ℹ skipped 9
+ℹ duration_ms 264193.336625
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else
+✖ the installer skips a Launcher the release does not carry, and still checks one it does
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed
+✔ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (6255.726042ms)
+✔ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (5512.215375ms)
+✔ a second run that finds another one at work leaves the files of the first alone (5278.438042ms)
+══ why, with the switch
+✖ failing tests:
+
+test at test/installer.test.mjs:103:1
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (5856.400959ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(memGb >= 8 && typeof chip === 'string' && typeof freeGb === 'number')
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:135:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:140:1
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (1077.430792ms)
+  AssertionError [ERR_ASSERTION]: retried once from scratch before giving up
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:155:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:283:1
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (4305.930125ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not signed by Ronin Inc\.'s Kingmaker Release certificate, so it was not installed/. Input:
+  
+  '▸ Checking this Mac\n' +
+    '@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}\n' +
+    "  · Release signature verified: this is Ronin Inc.'s own v0.2.0.\n" +
+    `@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}\n` +
+    '  · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.\n' +
+    '@@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}\n' +
+    '▸ Downloading Kingmaker\n' +
+    '@@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}\n' +
+    '@@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":15.5,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":30.0,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":44.5,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}\n' +
+    '▸ Verifying and unpacking\n' +
+    '@@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}\n' +
+    '@@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}\n' +
+    '@@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}\n' +
+    '✗ This Kingmaker.app is not signed by a pinned Ronin Inc. signing certificate, so it was not installed. Download Kingmaker again from ronininc.org.\n' +
+    '@@km {"t":"failed","message":"This Kingmaker.app is not signed by a pinned Ronin Inc. signing certificate, so it was not installed. Download Kingmaker again from ronininc.org.","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-6ZCrTC/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}\n'
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:291:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `▸ Checking this Mac\n@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}\n  · Release signature verified: this is Ronin Inc.'s own v0.2.0.\n@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}\n  · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.\n@@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}\n▸ Downloading Kingmaker\n@@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}\n@@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}\n@@km {"t":"progress","pct":15.5,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}\n@@km {"t":"progress","pct":30.0,"label":"Downloading Kingmaker (part
+    expected: /not signed by Ronin Inc\.'s Kingmaker Release certificate, so it was not installed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/standalone-kingmaker.test.mjs:26:1
+✖ the installer skips a Launcher the release does not carry, and still checks one it does (11.390167ms)
+  AssertionError [ERR_ASSERTION]: bash: line 5: TOOLS_ONLY: unbound variable
+  
+  
+  127 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/standalone-kingmaker.test.mjs:29:66)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 127,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
