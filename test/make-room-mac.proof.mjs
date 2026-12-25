@@ -14,6 +14,9 @@ import { askInWindow, makeRoom, shell } from '../scripts/make-room.mjs';
 
 if (process.platform !== 'darwin') { console.error('This proof needs a Mac.'); process.exit(2); }
 const began = Date.now(), step = (text) => console.log(`\n== ${text} (${Math.round((Date.now() - began) / 1000)} s)`), done = (text) => console.log(`✓ ${text}`);
+/** One thing that has to be so. What is not is said, and the rest is looked at all the same: a Mac is not free every day. */
+const failed = [], check = async (text, look) => { try { await look(); done(text); } catch (error) { failed.push(text); console.log(`✗ ${text}\n${String(error.stack ?? error).slice(0, 3000)}`); } };
+const SAMPLE = '4 GB is free on this Mac. Building Kingmaker needs about 12 GB.\n\nPress "Make room" to remove it.';
 const real = homedir(), box = mkdtempSync(join(real, 'make-room-proof-')), home = join(box, 'home'), at = (rel) => join(home, rel), DAY = 86_400_000, VERSION = '4.5.3';
 const free = () => { const s = statfsSync(box); return s.bavail * s.bsize; }, pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const put = (rel, text = 'x') => { const p = at(rel); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); return p; };
@@ -44,8 +47,10 @@ try {
 
   step(`Kingmaker ${VERSION} from GitHub`);
   const parts = at(`Library/Caches/Kingmaker Installer/v${VERSION}/parts`), dmg = `Kingmaker-Installer-v${VERSION}.dmg`; mkdirSync(parts, { recursive: true }); mkdirSync(at('Applications'));
-  sh(`gh release download v${VERSION} --repo ronininc/kingmaker --dir "${parts}" --pattern "*.tar.gz.part*"; cat "${parts}"/*.part* | tar -xzf - -C Applications`);
-  const shipped = at('Developer/shipped'); put('Developer/shipped/.gitignore', 'dist/\n'); saved(shipped, 'https://github.com/ronininc/kingmaker.git'); mkdirSync(join(shipped, 'dist')); sh(`gh release download v${VERSION} --repo ronininc/kingmaker --dir "${join(shipped, 'dist')}" --pattern "${dmg}"`); put('Developer/shipped/dist/notes.json', '{}');
+  /** File by file, and once more when the connection breaks: it is 3 GB. */
+  const fetched = (dir, like) => { for (const name of sh(`gh api repos/ronininc/kingmaker/releases/tags/v${VERSION} --jq ".assets[].name"`).split('\n').filter((n) => like.test(n))) for (let n = 1; ; n++) try { sh(`gh release download v${VERSION} --repo ronininc/kingmaker --dir "${dir}" --clobber --pattern "${name}"`); break; } catch (error) { if (n === 5) throw error; console.log(`${name} once more: ${error.message.trim().split('\n').at(-1)}`); } };
+  fetched(parts, /\.tar\.gz\.part\d+$/); sh(`cat "${parts}"/*.part* | tar -xzf - -C Applications`);
+  const shipped = at('Developer/shipped'); put('Developer/shipped/.gitignore', 'dist/\n'); saved(shipped, 'https://github.com/ronininc/kingmaker.git'); mkdirSync(join(shipped, 'dist')); fetched(join(shipped, 'dist'), new RegExp(`^${dmg.replaceAll('.', '\\.')}$`)); put('Developer/shipped/dist/notes.json', '{}');
   const clone = (rel) => { mkdirSync(dirname(at(rel)), { recursive: true }); const before = free(); sh(`/bin/cp -cRp Applications/Kingmaker.app "${at(rel)}"`); return before - free(); };
   const took = clone('Developer/old/Kingmaker.app'); console.log(`a clone of it took ${(took / 1e9).toFixed(2)} GB`); clone('Developer/old-data/dist/Kingmaker.app'); put('Developer/old-data/server/data/kingmaker.db', 'mine'); clone('Developer/changed/Kingmaker.app'); appendFileSync(at('Developer/changed/Kingmaker.app/Contents/Resources/sol-ghost/package.json'), ' ');
   const own = 'Developer/own/Kingmaker.app'; mkdirSync(at(`${own}/Contents/MacOS`), { recursive: true }); cpSync('/usr/bin/true', at(`${own}/Contents/MacOS/Kingmaker`)); put(`${own}/Contents/Info.plist`, `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>Kingmaker</string><key>CFBundleIdentifier</key><string>com.ronininc.solghost</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>${VERSION}</string></dict></plist>`); put(`${own}/Contents/Resources/data`, 'd'.repeat(3e6)); sh(`codesign --force --sign - "${own}"; ditto -c -k --keepParent "${own}" "${own}.notarize.zip"`);
@@ -73,22 +78,24 @@ try {
   const go = (more = {}) => makeRoom({ home, account: home, applications: [at('Applications')], run, worth: 1e4, now: () => Date.now() + 40 * DAY, cwd: home, script: at('make-room.mjs'), env: { KINGMAKER_RELEASE_SIGNING_KEY: '/key' }, print: (x) => { said.push(x); console.log(x.replace(/^(.{0,6000})[^]*$/, '$1')); }, live: { say() {}, clear() {} }, ...more });
 
   step('looking only');
-  const before = tree(home); assert.equal(await go({ look: true }), 0); assert.deepEqual([...tree(home)].filter(([p, v]) => before.get(p) !== v), []); assert.equal(tree(home).size, before.size); done('--look changed nothing');
+  const before = tree(home), same = (list) => assert.deepEqual([...list], [...before], 'something changed'); await check('--look changes nothing', async () => { assert.equal(await go({ look: true }), 0); same(tree(home)); });
 
   step('"Stop", and then "Show the list" and "Make room"');
-  buttons = ['Stop']; assert.equal(await go({ need: 1e6 }), 1); assert.equal(tree(home).size, before.size); done('"Stop" changed nothing');
-  await pause(3000); const start = free(), need = Math.ceil(start / 1e9) + 2; said.length = 0; texts.length = 0; buttons = ['Show the list', 'Make room']; const code = await go({ need }); await pause(3000); const end = free(), after = tree(home);
-  const page = readFileSync(at('make-room-list.txt'), 'utf8'), gone = [...before.keys()].filter((p) => !after.has(p)), top = gone.filter((p) => !gone.includes(dirname(p))).sort();
-  assert.deepEqual(top, goes, `gone, but should not be: ${top.filter((p) => !goes.includes(p))}; still there: ${goes.filter((p) => !top.includes(p))}\n${page}`); done(`${top.length} things are gone, and exactly the right ones`);
-  assert.deepEqual([...after].filter(([p, v]) => before.get(p) !== v && p !== 'make-room-list.txt').map(([p]) => p), []); done(`all other ${after.size - 1} files and folders are as they were`);
-  assert.equal(readFileSync(at('Developer/with-a-disk/target/debug/build/card/photo.jpg'), 'utf8'), 'keep\n'); done('the other disk is untouched');
-  assert.equal(lists, 1); assert.equal(texts.length, 2); assert.match(texts[0], new RegExp(`^${Math.floor(start / 1e9)} GB is free on this Mac\\.`));
-  const [, now, was] = /✓ (\d+) GB is free now\. It was (\d+) GB\./.exec(said.join('\n')) ?? assert.fail('it does not say how much is free'); console.log(`measured here: ${(start / 1e9).toFixed(1)} GB before, ${(end / 1e9).toFixed(1)} GB after`);
-  assert.ok(Math.abs(Number(now) - end / 1e9) < 1.2 && Math.abs(Number(was) - start / 1e9) < 1.2, 'the free space it says is the real one'); assert.ok(end - start > 2.5e9); assert.equal(code, 0); done(`it says ${was} GB before and ${now} GB after, and that is so`);
-  for (const [why, what] of [['not saved', 'unsaved'], ['not saved', 'second'], ['not pushed', 'unpushed'], ['A key lies', 'box/tool'], ['did not put there', 'noted'], ['is locked', 'locked'], ['starts from it', 'used'], ['is open', 'open 🚀 café'], ['another disk', 'with-a-disk']]) assert.match(page.split('LEFT ALONE')[1], new RegExp(`${why}[^\\n]*\\(\\d+\\)\\n(?: +[^\\n]*\\n)*? *[\\d.]* ?[GM]?B? +~/Developer/${what}/target\\n`), `${what}: ${why}`);
-  for (const [why, what] of [['keeps data', 'old-data/dist'], ['seal is broken|cannot be downloaded', 'changed'], ['cannot be downloaded', 'own']]) assert.match(page, new RegExp(`(${why})[^\\n]*\\n(?: +[^\\n]*\\n)*? *[\\d.]* ?[GM]?B? +~/Developer/${what}/Kingmaker\\.app\\n`), `${what}: ${why}`); done('the list says why each of them stays');
-  for (const [name, which] of [['rust', ''], ['rust-older', `+${older}`]]) for (const p of ['debug', 'release']) assert.equal(sh(`./target/${p}/my-tool`, { cwd: at(`Developer/${name}`) }), '{"n":7}', `${name} ${p}: ${which}`); assert.match(sh('./gopher', { cwd: at('Developer/gopher') }), /Hello, world\. 7/); done('the finished programs still start');
-  sh('cargo build -q', { cwd: at('Developer/rust') }); sh('go build -o gopher .', { cwd: at('Developer/gopher') }); done('and they can be built again');
+  buttons = ['Stop']; await check('"Stop" changes nothing', async () => { assert.equal(await go({ need: 1e6 }), 1); same(tree(home)); });
+  await pause(3000); const start = free(), need = Math.ceil(start / 1e9) + 2; said.length = 0; texts.length = 0; lists = 0; buttons = ['Show the list', 'Make room']; const code = await go({ need }); await pause(3000); const end = free(), after = tree(home);
+  const page = readFileSync(at('make-room-list.txt'), 'utf8'), left = page.split('LEFT ALONE')[1] ?? '', gone = [...before.keys()].filter((p) => !after.has(p)), top = gone.filter((p) => !gone.includes(dirname(p))).sort(); console.log(page);
+  /** Is this thing in the list of what was left alone, below this reason? */
+  const stays = (why, rel) => check(`${rel} stays: ${why.source}`, () => { let reason = ''; for (const line of left.split('\n')) { if (/^\S.* \(\d+\)$/.test(line)) reason = line; else if (line.endsWith(`  ~/${rel}`)) { assert.match(reason, why); return; } } assert.fail('it is not in the list'); });
+  await check(`${goes.length} things are gone, and exactly the right ones`, () => assert.deepEqual({ goneToo: top.filter((p) => !goes.includes(p)), stillThere: goes.filter((p) => !top.includes(p)) }, { goneToo: [], stillThere: [] }));
+  await check(`all other ${after.size - 1} files and folders are as they were`, () => assert.deepEqual([...after].filter(([p, v]) => before.get(p) !== v && p !== 'make-room-list.txt').map(([p]) => p), []));
+  await check('the other disk is untouched', () => assert.equal(readFileSync(at('Developer/with-a-disk/target/debug/build/card/photo.jpg'), 'utf8'), 'keep\n'));
+  await check('the window came twice, the list once', () => { assert.equal(lists, 1); assert.equal(texts.length, 2); assert.match(texts[0], new RegExp(`^${Math.floor(start / 1e9)} GB is free on this Mac\\.`)); });
+  console.log(`measured here: ${(start / 1e9).toFixed(1)} GB before, ${(end / 1e9).toFixed(1)} GB after`);
+  await check('the free space it says is the real one', () => { const [, now, was] = /✓ (\d+) GB is free now\. It was (\d+) GB\./.exec(said.join('\n')) ?? assert.fail('it does not say how much is free'); assert.ok(Math.abs(Number(now) - end / 1e9) < 1.2 && Math.abs(Number(was) - start / 1e9) < 1.2, `${was} and ${now}`); assert.ok(end - start > 2.5e9); assert.equal(code, 0); });
+  for (const [why, what] of [[/not saved/, 'unsaved'], [/not saved/, 'second'], [/not pushed/, 'unpushed'], [/A key lies/, 'box/tool'], [/did not put there/, 'noted'], [/is locked/, 'locked'], [/starts from it/, 'used'], [/is open/, 'open 🚀 café'], [/another disk/, 'with-a-disk']]) await stays(why, `Developer/${what}/target`);
+  for (const [why, what] of [[/keeps data/, 'old-data/dist'], [/seal is broken|cannot be downloaded/, 'changed'], [/cannot be downloaded/, 'own']]) await stays(why, `Developer/${what}/Kingmaker.app`);
+  await check('the finished programs still start', () => { for (const name of ['rust', 'rust-older']) for (const p of ['debug', 'release']) assert.equal(sh(`./target/${p}/my-tool`, { cwd: at(`Developer/${name}`) }), '{"n":7}', `${name} ${p}`); assert.match(sh('./gopher', { cwd: at('Developer/gopher') }), /Hello, world\. 7/); });
+  await check('and they can be built again', () => { sh('cargo build -q', { cwd: at('Developer/rust') }); sh('go build -o gopher .', { cwd: at('Developer/gopher') }); });
 
   step('the real window, with the list open in TextEdit');
   const list = join(real, 'make-room-list-proof.txt'); writeFileSync(list, page); sh(`open -e "${list}"`); await pause(4000);
@@ -96,16 +103,16 @@ try {
   put('letters.swift', 'import AppKit\nimport Vision\nlet picture = NSImage(contentsOfFile: CommandLine.arguments[1])!.cgImage(forProposedRect: nil, context: nil, hints: nil)!, ask = VNRecognizeTextRequest()\nask.usesLanguageCorrection = false\ntry VNImageRequestHandler(cgImage: picture).perform([ask])\nfor r in ask.results ?? [] { print(r.topCandidates(1)[0].string) }\n');
   const lettersIn = (picture) => { try { return sh(`[ -x letters ] || xcrun swiftc -o letters letters.swift; ./letters "${picture}"`); } catch (error) { console.log(error.message.slice(0, 2000)); return ''; } };
   for (const listed of [false, true]) {
-    const last = 'cancel button (item 3 of argv)', shown = askInWindow(texts[0], { listed, run: (cmd, args) => shell(cmd, args.map((a) => a.replace(last, `${last} giving up after 6`)), { timeout: 60_000 }) }); await pause(3500);
+    const last = 'cancel button (item 3 of argv)', shown = askInWindow(texts[0] ?? SAMPLE, { listed, run: (cmd, args) => shell(cmd, args.map((a) => a.replace(last, `${last} giving up after 6`)), { timeout: 60_000 }) }); await pause(3500);
     const windows = sh('./front').split('\n'), mine = windows.findIndex((w) => w.startsWith('osascript')), text = windows.findIndex((w) => w.startsWith('TextEdit')); console.log(`front to back: ${windows.slice(0, 6).join(' | ')}`);
     const pictures = process.env.PICTURES ?? box, picture = join(pictures, `window-${listed ? 'after' : 'before'}-the-list.png`), number = /number (\d+)/.exec(windows[mine])?.[1]; mkdirSync(pictures, { recursive: true });
     spawnSync('/usr/sbin/screencapture', ['-x', picture.replace('window', 'screen')]); const taken = number && spawnSync('/usr/sbin/screencapture', ['-x', '-o', `-l${number}`, picture]).status === 0 && existsSync(picture);
     const letters = taken ? lettersIn(picture) : ''; console.log(letters ? `what can be read in it:\n  ${letters.replaceAll('\n', '\n  ')}` : 'No picture of it could be read.');
-    if (letters) for (const part of [/free on this Mac/, /to remove it/, /Stop/, /Show the list/, /Make room/]) assert.match(letters.replace(/\s+/g, ' '), part, 'the whole text and all three buttons can be read');
-    assert.equal(await shown, 'stop', 'nobody pressed anything, and that is not a yes'); assert.ok(mine >= 0, 'the window is there'); assert.ok(text < 0 || mine < text, 'and in front of the list'); done(`the window ${listed ? 'comes back in front of the list' : 'comes up with the whole text'}`);
+    if (letters) await check('the whole text and all three buttons can be read', () => { for (const part of [/free on this Mac/, /to remove it/, /Stop/, /Show the list/, /Make room/]) assert.match(letters.replace(/\s+/g, ' '), part); });
+    const answer = await shown; await check('nobody pressed anything, and that is not a yes', () => assert.equal(answer, 'stop')); await check(`the window ${listed ? 'comes back in front of the list' : 'comes up in front of the list'}`, () => { assert.ok(mine >= 0, 'it is not there'); assert.ok(text < 0 || mine < text, 'it is behind the list'); });
   }
   spawnSync('killall', ['TextEdit']); rmSync(list, { force: true }); process.kill(-held.pid);
-  console.log(`\n✓ make-room.mjs works on this Mac (${Math.round((Date.now() - began) / 1000)} s)`);
+  console.log(failed.length ? `\n✗ Not as it should be: ${failed.join('; ')}` : `\n✓ make-room.mjs works on this Mac (${Math.round((Date.now() - began) / 1000)} s)`); process.exitCode = failed.length ? 1 : 0;
 } finally {
   spawnSync('/bin/sh', ['-c', 'hdiutil detach -quiet -force "$1/Developer/with-a-disk/target/debug/build/card"; chflags -R nouchg "$1"; chmod -R u+w "$1"', 'sh', home]); chmodSync(box, 0o755); rmSync(box, { recursive: true, force: true });
 }
