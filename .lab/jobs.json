@@ -1,0 +1,4 @@
+[
+ {"name":"compare-26","os":"macos-26","minutes":30,"script":"compare.sh"},
+ {"name":"compare-15","os":"macos-15","minutes":30,"script":"compare.sh"}
+]
