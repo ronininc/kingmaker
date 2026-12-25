@@ -410,8 +410,8 @@ const CARGO_TAG = 'Signature: 8a477f597d28d172789f06886806bc55\n# This file is a
  * still be recognised.
  */
 const HASH = '[0-9a-f]{16}', KIND = '((test|doc|run|check)-)?(lib|bin|example|test|bench|integration-test|build-script|custom-build)', TRACE = `(invoked\\.timestamp|((dep|output)-)?${KIND}-[^/]+)`;
-const CARGO_NAMES = Object.freeze({
-  incremental: /^[\w-]+-[0-9a-z]{9,14}\/s-[0-9a-z]+-[0-9a-z]+(\.lock|-[0-9a-z]+\/([0-9a-z]{20,30}([.-][\w.-]*)?\.(o|dwo|bc|ll|s)|(dep-graph|query-cache|work-products)(\.part)?\.bin|metadata\.rmeta))$/,
+export const CARGO_NAMES = Object.freeze({
+  incremental: /^[\w-]+-[0-9a-z]{9,14}\/s-[0-9a-z]+-[0-9a-z]+(\.lock|-[0-9a-z]+\/([0-9a-z]{20,30}([.-][\w.-]*)?\.(o|dwo|bc|ll|s)|(dep-graph|query-cache|work-products|thin-lto-past-keys)(\.part)?\.bin|metadata\.rmeta))$/,
   deps: new RegExp(`^((lib)?[^/]+-${HASH}(\\.[^/]+)?(/Contents/.+)?|[\\w-]+\\.(rlib|rmeta|d|a|so|dylib|dll|lib|pdb|wasm|exe))$`),
   build: new RegExp(`^([^/]+-${HASH}/(build[-_]script[-_][^/]*(/Contents/.+)?|invoked\\.timestamp|output|root-output|stderr|out/.+)|[^/]+/${HASH}/(fingerprint/${TRACE}|run/(invoked\\.timestamp|root-output|stdout|stderr)|out/.+))$`),
   '.fingerprint': new RegExp(`^[^/]+-${HASH}/${TRACE}$`),
@@ -423,7 +423,7 @@ function rustFolder(mac, target) {
   const profile = (d) => (isDir(join(d, '.fingerprint')) && isDir(join(d, 'deps'))) || buildsIn(join(d, 'build')).length > 0, project = dirname(target);
   const profiles = foldersIn(target).flatMap((d) => (profile(d) ? [d] : foldersIn(d).filter(profile)));
   const paths = profiles.flatMap((d) => Object.keys(CARGO_NAMES).map((n) => join(d, n)).filter(isDir)), builds = paths.filter((p) => basename(p) === 'build');
-  const item = thing({ group: 'build', path: target, paths, watch: [project], async prove() {
+  const item = thing({ group: 'build', path: target, paths, watch: project !== mac.home && isFile(join(project, 'Cargo.toml')) ? [project] : [], async prove() {
     if (!begins(join(target, 'CACHEDIR.TAG')).startsWith(CARGO_TAG) || !isFile(join(target, '.rustc_info.json'))) return notMarked('Cargo');
     if (!isFile(join(project, 'Cargo.toml'))) return 'There is no project beside it.';
     if (!projectsAround(mac, target).length) return NO_GIT;
@@ -650,6 +650,8 @@ function releaseFile(mac, path) {
   } });
 }
 
+/** The databases Xcode itself keeps in these two folders. */
+const XCODE_DATA = /\/Intermediates\.noindex\/(.*\/)?XCBuildData\/build\.db$|\/Index\.noindex\/(.*\/)?(data|lock)\.mdb$/;
 /** The places where developer tools keep what they can fetch or make again, each with the marks of its tool. */
 function knownPlaces(mac) {
   const at = (rel) => join(mac.home, rel), caches = 'Library/Caches', found = [];
@@ -699,7 +701,7 @@ function knownPlaces(mac) {
       const of = await mac.run('/usr/bin/plutil', ['-extract', 'WorkspacePath', 'raw', '-o', '-', join(d, 'info.plist')]);
       if (!of.ok || !of.out.trim().startsWith('/')) return notMarked('Xcode');
       const why = await running(mac, XCODE_RUNS, 'Xcode is running.') ?? (daysSince(mac, newest(all)) < 14 ? 'It was used in the last two weeks.' : null); if (why) return why;
-      for (const p of all) for await (const { name } of below(p)) { const theirs = somebodys(name); if (theirs) return theirs; }
+      for (const p of all) for await (const { name, path } of below(p)) { const theirs = XCODE_DATA.test(path) ? null : somebodys(name); if (theirs) return theirs; }
       return null;
     });
   }

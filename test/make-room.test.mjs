@@ -139,6 +139,7 @@ function plantEverything(m) {
   m.put('.cache/uv/CACHEDIR.TAG'); m.put('.cache/uv/archive-v0/x/lib/tool/memory.sqlite3'); m.put('.cache/huggingface/hub/models--a/blobs/weights.safetensors'); m.put('.local/share/uv/tools/tool/bin/tool');
   const saved = 'Kingmaker-4.6.0.tar.gz.part01'; m.put(`Library/Caches/Kingmaker Installer/v4.6.0/parts/${saved}`, 'part zero'); m.put(`Library/Caches/Kingmaker Installer/v4.6.0/parts/${saved}.ok`); m.put('Library/Caches/Kingmaker Installer/v4.6.0/install.log'); m.online.push([saved, 9, `sha256:${sha256('part zero')}`]);
   const derived = `Library/Developer/Xcode/DerivedData/App-${LETTERS}`; m.put(`${derived}/info.plist`, '<plist><dict><key>WorkspacePath</key><string>/x/App.xcodeproj</string></dict></plist>'); for (const d of ['Build/Intermediates.noindex', 'Index.noindex', 'Build/Products/Release/App.app', 'Logs/Test']) m.put(`${derived}/${d}/file`);
+  for (const own of ['Build/Intermediates.noindex/XCBuildData/build.db', 'Index.noindex/Build/Intermediates.noindex/XCBuildData/build.db', 'Index.noindex/DataStore/data.mdb', 'Index.noindex/DataStore/lock.mdb']) m.put(`${derived}/${own}`); // Xcode's own databases
   m.rust('Developer/engine'); m.repo('Projects/site', { 'package.json': '{}', 'package-lock.json': '{}', '.gitignore': 'node_modules\n' }); m.put('Projects/site/node_modules/left/index.js', 'fixed by hand');
   m.installed(); m.app('Developer/old/Kingmaker.app'); const own = m.app('Developer/packed/Kingmaker.app', { hash: 'c'.repeat(40), version: '4.6.2' }); writeFileSync(`${own}.notarize.zip`, zipOf(own)); m.put('Developer/packed/Kingmaker.app.dmg.notary.json', '{}');
   m.repo('Developer/shipped', { 'package.json': '{"version":"4.6.1"}', '.gitignore': 'dist/\n' }, { url: 'https://github.com/ronininc/kingmaker.git' });
@@ -219,6 +220,8 @@ test('a Rust build folder stays unless everything about it is as cargo left it',
     ['no compiler record', rust((m, d) => unlinkSync(m.at(`${d}/.rustc_info.json`))), /Cargo did not mark it/],
     ['no project beside it', rust((m, d, dir) => { git(dir, 'rm', '-q', 'Cargo.toml'); git(dir, 'commit', '-qm', 'x'); git(dir, 'push', '-q'); }), /no project beside it/],
     ['a project that is not under git', (m) => m.rust('Developer/loose', { repo: false }), /not under git/],
+    ['one folder for all projects, and a letter in the home folder is open', (m) => { renameSync(m.rust('Developer/tool'), m.at('all-builds')); m.open.push(m.put('letter.txt')); }, /no project beside it/],
+    ['one folder for all projects beside them, and one of them is open', (m) => { renameSync(m.rust('Developer/tool'), m.at('Developer/all-builds')); m.open.push(m.at('Developer/tool/Cargo.toml')); }, /no project beside it/],
     ['a link with that name', (m) => { m.repo('Developer/x', { 'Cargo.toml': '', '.gitignore': 'target\n' }); m.rust('Library/real', { repo: false }); symlinkSync(m.at('Library/real/target'), m.at('Developer/x/target')); }],
     ['git keeps a file of it', rust((m, d, dir) => { git(dir, 'add', '-f', `target/debug/deps/${MADE.deps}`); git(dir, 'commit', '-qm', 'kept'); git(dir, 'push', '-q'); }), /Git keeps files from it/],
     ['git does not ignore it', rust((m, d, dir) => { writeFileSync(join(dir, '.gitignore'), ''); git(dir, 'commit', '-qam', 'x'); git(dir, 'push', '-q'); }), /not saved/],
@@ -251,7 +254,7 @@ test('a build folder stays whole when one file in it is not called what its make
   ]);
   // The names cargo and rustc really use, from builds on Linux and on a Mac.
   await mustGo(t, [['every kind of name', rust((m, d) => { for (const f of [`build/${UNIT}/build-script-build`, `build/${UNIT}/build_script_build-0123456789abcdef`, `build/${UNIT}/build_script_build-0123456789abcdef.d`, `build/${UNIT}/invoked.timestamp`, `build/${UNIT}/root-output`, `build/${UNIT}/stderr`, `deps/${UNIT}`, `deps/lib${UNIT}.rlib`, `deps/lib${UNIT}.rmeta`, `deps/${UNIT}.tool.7rcbfp3g-cgu.0.rcgu.o`, `deps/${UNIT}.dSYM/Contents/Info.plist`, 'deps/libhelper.dylib', 'deps/libplug.a', 'deps/plug.d',
-    `incremental/${SESSION}/dep-graph.bin`, `incremental/${SESSION}/query-cache.bin`, `incremental/${SESSION}/work-products.bin`, `incremental/${SESSION}/metadata.rmeta`, 'incremental/tool-0v7jwefhcw8b8/s-hpeou2ooyb-1su197h.lock', `.fingerprint/${UNIT}/invoked.timestamp`, `.fingerprint/${UNIT}/dep-test-integration-test-whole`, `.fingerprint/${UNIT}/run-build-script-build-script-build.json`, `.fingerprint/${UNIT}/doc-lib-tool`, `.fingerprint/${UNIT}/output-lib-tool`]) m.put(`${d}/debug/${f}`); put(m.at(`${d}/debug/build/${UNIT}/output`)); }), cuts('Developer/tool')]]);
+    `incremental/${SESSION}/dep-graph.bin`, `incremental/${SESSION}/query-cache.bin`, `incremental/${SESSION}/work-products.bin`, `incremental/${SESSION}/thin-lto-past-keys.bin`, `incremental/${SESSION}/metadata.rmeta`, 'incremental/tool-0v7jwefhcw8b8/s-hpeou2ooyb-1su197h.lock', `.fingerprint/${UNIT}/invoked.timestamp`, `.fingerprint/${UNIT}/dep-test-integration-test-whole`, `.fingerprint/${UNIT}/run-build-script-build-script-build.json`, `.fingerprint/${UNIT}/doc-lib-tool`, `.fingerprint/${UNIT}/output-lib-tool`]) m.put(`${d}/debug/${f}`); put(m.at(`${d}/debug/build/${UNIT}/output`)); }), cuts('Developer/tool')]]);
 });
 
 test('Rust builds by the newer way of cargo go in the same way, and stay for the same reasons', async (t) => {
@@ -490,7 +493,7 @@ test('what developer tools keep goes only when every file in it is what the tool
     ['Xcode is open', both(xcode, (m) => m.programs.push('/Applications/Xcode.app/Contents/MacOS/Xcode')), /Xcode is running/],
     ['a folder Xcode does not describe', both(xcode, (m) => unlinkSync(m.at(`${derived}/info.plist`))), /Xcode did not mark it/],
     ['an Xcode project used last week', both(xcode, (m) => m.touch(`${derived}/Index.noindex`, Date.now() + 33 * DAY)), /last two weeks/],
-    ...[['.env', /does not make/], ['letter.docx', /does not make/], ['ggml-base.en.bin', /a model/], ['b/.hg/x', /own history/], ['mine.git/HEAD', /own history/], ['x.p12', /looks like a key/]].map(([f, says]) => [`Xcode: ${f} in it`, both(xcode, (m) => m.put(`${derived}/Index.noindex/${f}`)), says]),
+    ...[['.env', /does not make/], ['letter.docx', /does not make/], ['ggml-base.en.bin', /a model/], ['b/.hg/x', /own history/], ['mine.git/HEAD', /own history/], ['x.p12', /looks like a key/], ['people.mdb', /holds data/], ['mine/build.db', /holds data/]].map(([f, says]) => [`Xcode: ${f} in it`, both(xcode, (m) => m.put(`${derived}/Index.noindex/${f}`)), says]),
     ['a name that only begins the same', (m) => { m.put(`${cache}/Homebrew-mine/downloads/${HEX}--a`); m.put('.npm/_cacache-old/content-v2/a'); m.put('.npm/_cacache-old/index-v5/a'); }],
     ['models', (m) => { m.put('.cache/huggingface/hub/CACHEDIR.TAG', 'Signature: 8a477f597d28d172789f06886806bc55\n'); m.put('.cache/huggingface/hub/blobs/a'); m.put('.lmstudio/models/a.gguf'); }],
   ]);
@@ -747,7 +750,7 @@ test('only the words on the buttons are an answer', async () => {
 // From here on with real tools. On Linux the ones that both have: lsof, ps, mount, du and git.
 const onMac = { skip: process.platform !== 'darwin' && 'needs a Mac' }, onGitHubsMac = { skip: onMac.skip || (process.env.RUNNER_ENVIRONMENT !== 'github-hosted' && 'only on GitHub\'s own Mac') }, onAMac = process.platform === 'darwin';
 const connected = [];
-const real = (t) => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'km-make-room-real-'))); t.after(() => { while (connected.length) connected.pop()(); if (onAMac) spawnSync('/usr/bin/chflags', ['-R', 'nouchg', d]); rmSync(d, { recursive: true, force: true }); }); return d; };
+const real = (t) => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'km-make-room-real-'))); t.after(() => { while (connected.length) connected.pop()(); if (onAMac) spawnSync('/usr/bin/chflags', ['-R', 'nouchg', d]); spawnSync('/bin/chmod', ['-R', 'u+rwX', d]); rmSync(d, { recursive: true, force: true }); }); return d; };
 const say = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 /** A whole run with every real tool but the window. Linux has no locks like a Mac's, and its find does not know the question. */
 async function realRun(home, extra = {}) {
