@@ -19,7 +19,7 @@ def stop(text):
     raise Stop(text)
 
 
-HELPERS = [compile(open(os.path.join(HERE, name), encoding="utf-8").read(), name, "exec") for name in ("helpers.py", "layers.py", "shelf.py", "kit.py", "parts.py", "machines.py", "places.py")]
+HELPERS = [compile(open(os.path.join(HERE, name), encoding="utf-8").read(), name, "exec") for name in json.load(open(os.path.join(HERE, "kit.json"), encoding="utf-8"))]
 
 
 REMEMBER = {}  # what was worked out from the files on the shelf, while this Blender stays open
@@ -38,7 +38,7 @@ def make(job):
     scene.frame_start, scene.frame_end = 1, job["length"]
     random.seed(1)
 
-    space = {"__name__": "__main__", "WIDTH": job["width"], "HEIGHT": job["height"], "FRAMES": job["length"], "FPS": job["fps"], "_remember": REMEMBER}
+    space = {"__name__": "__main__", "WIDTH": job["width"], "HEIGHT": job["height"], "FRAMES": job["length"], "FPS": job["fps"], "_remember": REMEMBER, "_PEOPLE_FOLDER": os.path.join(HERE, "..", "people")}
     for part in HELPERS:
         exec(part, space)
     space["SHELF"].update(job.get("shelf") or {})
@@ -55,7 +55,8 @@ def make(job):
                 where.append("  line %d: %s" % (f.lineno, lines[f.lineno - 1].strip()))
         stop("scene.py stopped:\n%s\n%s: %s" % ("\n".join(where[-4:]), type(e).__name__, e))
 
-    if any(i.source in {"FILE", "SEQUENCE", "MOVIE"} and i.name not in space["_from_shelf"] for i in bpy.data.images):
+    skins = os.path.realpath(os.path.join(HERE, "..", "people")) + os.sep  # the kit's own people bring their photographs of skin
+    if any(i.source in {"FILE", "SEQUENCE", "MOVIE"} and i.name not in space["_from_shelf"] and not os.path.realpath(bpy.path.abspath(i.filepath)).startswith(skins) for i in bpy.data.images):
         stop("The scene opens a picture by itself. It may use only what is on the shelf, by its name, and what it makes by code.")
     scene = bpy.context.scene
     # scene.world.color does nothing in newer Blenders, where the world is always nodes. A script that sets it means it.
@@ -68,6 +69,7 @@ def make(job):
         scene.camera = cams[0]
     if scene.camera is None:
         stop("There is no camera in the scene. Add one, point it at the subject and set scene.camera.")
+    scene.camera.data.clip_end = max(scene.camera.data.clip_end, scene.get("far", 0))  # a city reaches farther than a new camera sees
     if not any(o.type in {"MESH", "CURVE", "FONT", "SURFACE", "META", "VOLUME", "CURVES", "POINTCLOUD"} for o in scene.objects):
         stop("There is nothing in the scene to see.")
 
@@ -136,6 +138,10 @@ def make(job):
         except Exception:
             pass
 
+    def there(o):
+        """Air, rain and the cards that keep light off are in the scene, but no thing that one sees or judges."""
+        return not o.get("air") and o.visible_camera
+
     def where():
         """Where each object shows in the picture (parts of its width and height, from the top left), and how far one unit goes there."""
         from bpy_extras.object_utils import world_to_camera_view
@@ -143,7 +149,7 @@ def make(job):
         cam, out, graph = scene.camera, [], bpy.context.evaluated_depsgraph_get()
         right = cam.matrix_world.to_quaternion() @ space["Vector"]((1, 0, 0))
         for o in scene.objects:
-            if o.type not in {"MESH", "CURVE", "FONT", "SURFACE", "META"} or o.hide_render and not o.get("drawn"):
+            if o.type not in {"MESH", "CURVE", "FONT", "SURFACE", "META"} or o.hide_render and not o.get("drawn") or not there(o):
                 continue
             e = o.evaluated_get(graph)
             spots = [e.matrix_world @ space["Vector"](c) for c in e.bound_box]
@@ -169,6 +175,8 @@ def make(job):
                 return len(s.kinds)
         if o.type != "MESH":
             return 0
+        if o.data.get("kit"):  # it came out of the kit with everything on it
+            return max(3, int(o.data["kit"]))
         if o.data.get("model") or "tone" in o.data.attributes:
             return 3
         for m in o.data.materials:
@@ -192,10 +200,14 @@ def make(job):
                 u, v = (i + 0.5) / across, (j + 0.5) / down
                 spot = (c + (a - c) * u) * (1 - v) + (d + (b - d) * u) * v
                 if cam.data.type == "ORTHO":
-                    way = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
-                    hit = scene.ray_cast(graph, spot, way)
+                    at, way = spot, cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
                 else:
-                    hit = scene.ray_cast(graph, eye, (spot - eye).normalized())
+                    at, way = eye, (spot - eye).normalized()
+                hit = scene.ray_cast(graph, at, way)
+                for _ in range(12):
+                    if not hit[0] or there(hit[4]):
+                        break
+                    hit = scene.ray_cast(graph, hit[1] + way * max(1e-4, (hit[1] - eye).length * 1e-5), way)
                 if not hit[0]:
                     cells.append(-1)
                     continue

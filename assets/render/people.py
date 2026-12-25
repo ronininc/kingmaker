@@ -512,6 +512,14 @@ def _eye(color="dark brown", seed=1, pupil=0.19):
     return out
 
 
+def _looking(v, gaze):
+    """An eye that looks to z, turned round its middle: gaze in degrees, to the person's left and up. The lids go along by themselves, in _Head."""
+    a, b = (math.radians(q) for q in gaze)
+    x, y, z = np.asarray(v, float).T
+    y, z = y * math.cos(b) + z * math.sin(b), z * math.cos(b) - y * math.sin(b)
+    return np.stack([x * math.cos(a) + z * math.sin(a), y, z * math.cos(a) - x * math.sin(a)], 1)
+
+
 def _eye_looks(color="dark brown", seed=1, tired=0.2):
     white = bpy.data.materials.new("eye white")
     white.use_nodes = True
@@ -615,8 +623,8 @@ def _hair_spots(head, weight, count, rng):
 _BROW = {"man": ([(0.95, 5.12), (2.3, 5.38), (3.6, 5.62), (4.8, 5.50), (5.95, 4.86)], (0.44, 0.52, 0.47, 0.32, 0.12), 1500), "woman": ([(1.15, 5.45), (2.4, 5.85), (3.6, 6.15), (4.8, 5.95), (5.75, 5.20)], (0.27, 0.32, 0.28, 0.19, 0.07), 1050)}
 
 
-def _brows(head, rng, sex="man", thick=1.0, color=None):
-    """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down. thick: above 1 they are bushier than the skin's own, and run on nearer to the nose."""
+def _brows(head, rng, sex="man", thick=1.0, apart=1.0):
+    """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down. thick: above 1 they are bushier than the skin's own, and run on nearer to the nose. apart: how many cm from the middle of the face they begin, for both or as a pair (right, left)."""
     line, half, many = _BROW[sex]
     line = np.array(line)
     if head.photo:  # where the photo has them; there they are painted already, these stand out of it
@@ -638,7 +646,12 @@ def _brows(head, rng, sex="man", thick=1.0, color=None):
             far = np.full(len(r), 9.0)
             far[close] = [tree.find((r[i, 0], r[i, 1], 0))[2] for i in close]
             here = _ease(0.10 + 0.34 * min(thick - 1, 0.8) - far, -0.05, 0.10) * (0.35 + 0.65 * _ease(-far, -0.30, -0.05))  # from 1.8 on they only get denser
-            spots = [np.concatenate([a, b]) for a, b in zip(spots, _hair_spots(head, here, int(900 * (thick - 1)), rng))]
+            inner = min(thick - 1, 1.0) * _ease(-np.abs(r[:, 0]), -3.1, -2.2)  # its root at the nose, where most photos of skin have next to nothing, as dense as its middle
+            more = int(900 * (thick - 1) * (here * (1 + 2.2 * inner)).sum() / max(1e-6, here.sum()))
+            spots = [np.concatenate([a, b]) for a, b in zip(spots, _hair_spots(head, here * (1 + 2.2 * inner), more, rng))]
+        x, begin = spots[2][:, 0], np.broadcast_to(np.asarray(apart, float), 2)
+        keep = rng.random(len(x)) < _ease(np.abs(x) - np.where(x < 0, begin[0], begin[1]), -0.10, 0.45)
+        spots = [a[keep] for a in spots]
         path, w = _brow_hairs(rng, line, half, *spots)
         return path, w * (1 + 0.35 * min(1.0, max(0.0, thick - 1)) * _ease(-np.abs(spots[2][:, 0]), -2.6, -1.6))  # the end at the nose as full as the rest
     r = head.rest[: len(head.hairline)]
@@ -2192,8 +2205,7 @@ def _fabric(kind="fleece", color="#4b2a6a", thread=None, faded=0.0, seed=1, crum
         less, more = g.stored("push"), g.stored("push4")
         a0, a1, a2 = g.xyz(less)
         a3, drawn, _ = g.xyz(more)
-        wide = dict(fleece=2.1, jersey=1.0, twill=1.3, denim=1.7, wool=2.4)[kind]
-        sharp = dict(fleece=0.0, jersey=0.25, wool=0.0).get(kind, 0.6)
+        wide, sharp, tame = dict(fleece=(2.1, 0.0, 1.0), jersey=(1.0, 0.25, 1.0), twill=(3.6, 0.2, 0.35), denim=(3.0, 0.3, 0.5), wool=(2.4, 0.0, 1.0))[kind]  # firm cloth narrow and sharp looked like bark
         wide, sharp = folds or (wide, sharp)
         crest = None
         for i, (much, (cx, cy)) in enumerate(zip((a0, a1, a2, a3), _WAYS)):
@@ -2201,7 +2213,7 @@ def _fabric(kind="fleece", color="#4b2a6a", thread=None, faded=0.0, seed=1, crum
             wave_ = g.noise(g.join(along_ / wide + g.noise(p, 0.12, 2, 0.5) * 1.5, over / (wide * 4.5), seed * 1.7 + i * 5.3 + side * 3.0), 1.0, 2, 0.45) * 2 - 1
             if sharp:
                 wave_ = wave_ * (1 - sharp) + (0.5 - g.math("ABSOLUTE", wave_) * 2) * sharp
-            tall = g.math("SQRT", g.step(much, 0.015, 0.12) * much * 2) * (wide / math.pi * 1.6 * lively)
+            tall = g.math("SQRT", g.step(much, 0.015, 0.12) * much * 2) * (wide / math.pi * 1.6 * lively * tame)
             fold_ = wave_ * tall
             crest = fold_ if crest is None else crest + fold_
         high = high * g.step(drawn, 0.02, 0.18, 1.0, 1 - 0.35 * lively) + crest
@@ -2489,7 +2501,7 @@ def _braid(color="#101012"):
     net = g.math("MAXIMUM", g.math("SINE", (a * 3 + y * 1.6) * k), g.math("SINE", (a * -3 + y * 1.6) * k))
     g.put(b.inputs["Base Color"], g.blend(_times(rgb(color), (0.45, 0.45, 0.45)), rgb(color), g.step(net, 0.0, 0.8)))
     g.put(b.inputs["Normal"], g.out(g.node("Bump", {"Strength": 0.8, "Distance": 0.0012, "Height": net}), "Normal"))
-    b.inputs["Roughness"].default_value = 0.85
+    b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = 0.85, 0.2
     return m
 
 
@@ -2650,10 +2662,11 @@ def _loop(name, middle, way, radius, thick, look, sides=20):
     return _as_object(name, _stand(v.reshape(-1, 3)), f, look)
 
 
-def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, radius=0.20, pair=0.0, eye=(1.5, 2.4), drift=(0.0, 0.0)):
+def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, radius=0.20, pair=0.0, eye=(1.5, 2.4), drift=(0.0, 0.0), close=(0.05, 0.46)):
     """The two cords of a hood: out of their eyelets, down over the chest, a metal tip at each end. ahead: where the chest looks.
     pair: each cord doubled, as a long thin loop: its two halves leave the eyelet this far apart, come together on the way down and hang side by side. eye: where the
-    eyelets are, in from the hood's front edge and up from the neckline (one place, or the left and the right one). drift: how far the left and the right one have slid sideways by their ends, to the left."""
+    eyelets are, in from the hood's front edge and up from the neckline (one place, or the left and the right one). drift: how far the left and the right one have slid sideways by their ends, to the left.
+    close: between which shares of its length a doubled cord comes together."""
     out, rng = [], np.random.default_rng(seed)
     flat = hood_on["flat"]
     f = _unit(np.asarray(ahead, float) * [1, 0, 1])
@@ -2680,7 +2693,7 @@ def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, r
         if pair:
             m = _line(np.array(p), len(p) * 3)
             t = np.arange(len(m)) / (len(m) - 1.0)
-            open_ = radius * 1.02 + pair / 2 * _ease(t, 0.0, 0.06) * (1 - _ease(t, 0.05, 0.46))
+            open_ = radius * 1.02 + pair / 2 * _ease(t, 0.0, 0.06) * (1 - _ease(t, *close))
             for half in (1, -1):
                 w = m + side * (open_ * half)[:, None] + f * radius * 0.6
                 w[-1] = w[-1] + [0, 0.25 * (half + 1), 0]  # cut at a slant
@@ -3186,9 +3199,10 @@ def _on_neck(body, head, RP, nod=6.0, size=0.96, sit=(0, 0, 0), throat=0.0):
     return np.einsum("nij,nj->ni", turn, q) + shift, rigid
 
 
-def _in_sight(v, faces, covers, far=16.0, more=3, ends=None):
+def _in_sight(v, faces, covers, far=16.0, more=3, ends=None, gone=None):
     """The faces of the skin that no garment covers, and a few rows more so that no edge shows. covers: trees of garments.
-    ends: points that are certainly bare, like fingers: what does not hang together with them is skin seen through a gap, and is left out."""
+    ends: points that are certainly bare, like fingers: what does not hang together with them is skin seen through a gap, and is left out.
+    gone: faces that are out of sight anyway, as _deep_in finds them: nothing beyond them hangs together with the ends any more."""
     n = _outward(v, faces)
     use = np.unique(faces[faces >= 0])
     free = np.zeros(len(v), bool)
@@ -3197,6 +3211,8 @@ def _in_sight(v, faces, covers, far=16.0, more=3, ends=None):
         free[i] = not any(t.ray_cast(o, Vector(n[i]), far)[0] is not None for t in covers)
     ok = faces >= 0
     show = (free[faces] & ok).any(1)
+    if gone is not None:
+        show &= ~gone
     if ends is not None:
         reach = np.zeros(len(v), bool)
         reach[ends] = True
@@ -3211,6 +3227,8 @@ def _in_sight(v, faces, covers, far=16.0, more=3, ends=None):
         near = np.zeros(len(v), bool)
         near[faces[show][ok[show]]] = True
         show = (near[faces] & ok).any(1)
+        if gone is not None:  # in every row, or the next one starts from beyond them: a shin's rows are five centimetres high
+            show &= ~gone
     return show
 
 
@@ -3310,8 +3328,8 @@ def _only(o, show):
     return o
 
 
-def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, sit=(0, 0, 0), photo="auto", lively=1.0, throat=0.0):
-    """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair. lively: how strongly the skin answers to the look on the face."""
+def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, sit=(0, 0, 0), photo="auto", lively=1.0, throat=0.0, apart=1.0):
+    """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair. lively: how strongly the skin answers to the look on the face. apart: how far from the middle the brows begin."""
     F = _shapes("face")
     photo = _skin_for(sex, looks, age, face) if photo == "auto" else photo
     head = _Head(_who(sex, age, looks, face, heavy, bone=bone, traits=traits), mood, gaze, photo)
@@ -3344,12 +3362,13 @@ def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard
     size = np.linalg.norm(rigid(np.array([[0, 1.0, 0]])) - rigid(np.array([[0, 0, 0.0]])))
     for c, r in head.eyes:
         for kind, v, g, ring in _eye():
-            e = _as_object("eye " + kind, _stand(rigid(v * r / 1.458 + c)), g, looks_[kind])
+            w = _looking(v, gaze)
+            e = _as_object("eye " + kind, _stand(rigid(w * r / 1.458 + c)), g, looks_[kind])
             _keep(e, "rest", v)
             _keep(e, "ring", ring)
             if kind != "front":  # how far the lids reach over it
-                ahead = v[:, 2] > 0.55
-                _keep(e, "hollow", _hollows(v * r / 1.458 + c, _unit(v), [own_tree], far=0.55, rays=24, only=ahead))
+                ahead = w[:, 2] > 0.55
+                _keep(e, "hollow", _hollows(w * r / 1.458 + c, _unit(w), [own_tree], far=0.55, rays=24, only=ahead))
             e.visible_shadow = kind != "front"
             out.append(e)
     w = _as_object("wet", _stand(rigid(head.v)), F["f_wet"], _shine("tear"))
@@ -3358,7 +3377,7 @@ def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard
     rng = np.random.default_rng(face * 17 + seed)
     who = "woman" if body.sex == "female" else "man"
     dark = {"blond": "light brown", "blonde": "light brown", "white": "grey", "silver": "grey", "jet black": "black"}.get(hair_color, hair_color)
-    b, bw = _brows(head, rng, who, brows)
+    b, bw = _brows(head, rng, who, brows, apart)
     l, lw = _lashes(head, rng, 1.25 if who == "woman" else 1.0)
     lay = lambda q: _stand(rigid(q.reshape(-1, 3))).reshape(q.shape)
     out += [_strands("brows", lay(b), bw * 0.01 * size, _hair_look(dark, 0.35, "brow")), _strands("lashes", lay(l), lw * 0.01 * size, _hair_look("black", 0.35, "lash"))]
