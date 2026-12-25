@@ -9,7 +9,8 @@
 //   node scripts/mac-release.mjs reach     only the update server, if that part of publish was cut off
 //
 // A release starts from the last published Kingmaker. Its engine, voice, browser and knowledge parts (about 5 GB) stay
-// as they are; Kingmaker's own code, the menu bar app and the icons come from this checkout.
+// as they are; Kingmaker's own code, the menu bar app and the icons come from this checkout. The published one is a copy of
+// the Kingmaker in Applications, if that is exactly it, or else a download.
 //
 // A build that stopped is started again with "build": it carries on from the download, the signed app or the finished parts.
 //
@@ -31,6 +32,7 @@ import { readPins } from '../lib/release-identity.mjs';
 import { DEFAULT_REPO } from '../lib/release-manifest.mjs';
 import { RELEASE_PUBLIC_KEY_PEM } from '../lib/release-pubkey.mjs';
 import { verifyManifestBytes } from '../lib/release-signing.mjs';
+import { installedRelease } from '../lib/update.mjs';
 import { buildPayload } from './build-payload.mjs';
 import { validateProductionCapabilityClosure } from './capability-closure.mjs';
 import { compareTags } from './owner-mac-release.mjs';
@@ -107,13 +109,17 @@ const holds = (path) => {
  * parts, and the new app next to the installed one while its installer is tried. The installer keeps 2 GB free for itself,
  * small files take 0.3, and 1 GB is for what the Mac uses up before that (`spare`). On a Mac without Kingmaker the new one
  * stays on top, and publishing unpacks the parts once more.
- * What this release already has in dist counts as there. The new app is a clone of the published one until it is signed,
- * so of those two only the bigger one does.
+ * What this release already has in dist counts as there.
  */
 function room({ list, tag, root = ROOT, installed = INSTALLED, freeGb = null, spare = 3.3 }) {
   const packed = list.parts.reduce((n, p) => n + p.size, 0) / 1e9, unpacked = list.app.unpackedBytes / 1e9, dist = (...p) => holds(join(root, 'dist', ...p));
   const most = Math.max(packed + unpacked + spare, existsSync(installed) ? 0 : packed + 2 * unpacked + 2.3);
-  const here = Math.max(dist('from'), dist('app')) + dist('release', tag) + dist('payload'), disk = () => { const s = statfsSync(root); return (s.bavail * s.bsize) / 1e9; };
+  // The new app is a clone of the published one until it is signed, so before that it takes nothing, and later only the bigger of
+  // the two counts. Made from the Kingmaker in Applications, it goes on sharing everything but its programs with that one.
+  const signed = json(files(tag, root).signed), app = join(root, 'dist', 'app', 'Kingmaker.app');
+  const programs = () => signPlan(app).filter((p) => p.kind !== 'bundle').reduce((n, p) => n + holds(p.path), holds(`${app}.notarize.zip`));
+  const made = !signed || !existsSync(app) ? 0 : signed.copied ? programs() : dist('app');
+  const here = Math.max(dist('from'), made) + dist('release', tag) + dist('payload'), disk = () => { const s = statfsSync(root); return (s.bavail * s.bsize) / 1e9; };
   return { needs: most - here, free: typeof freeGb === 'function' ? freeGb() : freeGb ?? disk() };
 }
 const tooFull = ({ needs, free }) => (free < needs ? `Only ${Math.floor(free)} GB is free and this release needs ${Math.ceil(needs)} GB, so make room first: node scripts/make-room.mjs` : null);
@@ -211,12 +217,25 @@ export function publishedApp({ tag, run = shell, print = console.log, dir = join
   return unpacked();
 }
 
-/** This checkout's Kingmaker on the published app's engine. Unsigned: signApp comes next. */
-export function assembleApp({ from, out = join(ROOT, 'dist', 'app', 'Kingmaker.app'), run = shell, root = ROOT, payload = buildPayload, closures = [validateEngineRuntimeClosure, validateProductionCapabilityClosure] } = {}) {
+/** Is this app, file for file, the published one? It has to carry Ronin's seal, and the installer's receipt has to fit: the
+ *  five files that fix all the others, every one of Kingmaker's own files, and the signed list the installer worked from,
+ *  which has to name the same archive as `list`. It only reads. */
+export function isPublished(app, { list, run = shell, pins = readPins(), home = homedir(), publicPem = RELEASE_PUBLIC_KEY_PEM }) {
+  const was = installedRelease({ appRoot: app, dataDir: join(home, 'Library', 'Application Support', 'sol-ghost'), publicKeyPem: publicPem, verifyInstalledImpl: () => byRonin(app, { run, pins }) });
+  return was?.tag === list.tag && was.app.sha256 === list.app.sha256;
+}
+
+/** This checkout's Kingmaker on the published app's engine. Unsigned: signApp comes next. With `proven`, that is asked about
+ *  the copy before anything in it is changed: a no removes the copy and gives null. */
+export function assembleApp({ from, out = join(ROOT, 'dist', 'app', 'Kingmaker.app'), run = shell, root = ROOT, payload = buildPayload, closures = [validateEngineRuntimeClosure, validateProductionCapabilityClosure], proven = null } = {}) {
   const contents = join(out, 'Contents'), resources = join(contents, 'Resources'), layout = JSON.parse(readFileSync(join(root, 'app', 'bundle.json'), 'utf8'));
   rmSync(out, { recursive: true, force: true }); mkdirSync(dirname(out), { recursive: true });
   // A clone takes no space until something in it changes. Only Apple's own disk format can do it.
-  if (!run('/bin/cp', ['-cRp', from, out]).ok) { rmSync(out, { recursive: true, force: true }); must(run('/usr/bin/ditto', [from, out]), 'Could not copy the published app.'); }
+  let copy = run('/bin/cp', ['-cRp', from, out]);
+  if (!copy.ok) { rmSync(out, { recursive: true, force: true }); copy = run('/usr/bin/ditto', [from, out]); }
+  // Only a real folder will do: a link is copied as a link, and then every change below would go into the app it leads to.
+  const good = copy.ok && lstatSync(out, { throwIfNoEntry: false })?.isDirectory() && (!proven || proven(out));
+  if (!good) { rmSync(out, { recursive: true, force: true }); if (proven) return null; must({ ...copy, ok: false }, 'Could not copy the published app.'); }
   // The old seal, Apple's ticket for it, and what this version replaces.
   for (const old of [join(contents, '_CodeSignature'), join(contents, 'CodeResources'), join(resources, 'sol-ghost'), join(out, ...INSTALL_IDENTITY.split('/'))]) rmSync(old, { recursive: true, force: true });
   const { tar, version: made } = payload({ root, out: join(root, 'dist', 'payload') });
@@ -274,7 +293,7 @@ async function partsFinished({ f, tag, commit, publicPem, gate, print, alone }) 
 /** From the published app to a finished release. Two rules keep it small and make it safe to stop: each big thing goes as soon
  *  as the next one is finished and written down, and a later try takes up only what it has checked again. */
 export async function build({ print = console.log, app: given = null, assemble = assembleApp, authority = AUTHORITY_SHA256, gate = verifyStagedRelease, ...mac } = {}) {
-  const { env: settings = process.env, run = shell, root = ROOT, releaseKey = RELEASE_PUBLIC_KEY_PEM } = mac;
+  const { env: settings = process.env, run = shell, root = ROOT, releaseKey = RELEASE_PUBLIC_KEY_PEM, installed = INSTALLED, home = homedir() } = mac;
   const { problems, found } = look(mac), { tag, commit, previous } = found, env = { ...settings, KINGMAKER_NOTARY_PROFILE: found.profile };
   if (problems.length) { for (const p of problems) print(`✗ ${p}`); return 1; }
   const f = files(tag, root), pins = readPins(), from = join(root, 'dist', 'from'), own = join(root, 'dist', 'app', 'Kingmaker.app');
@@ -295,17 +314,28 @@ export async function build({ print = console.log, app: given = null, assemble =
     clear(f.dir, `${own}.notarize.zip`);
     if (!given && made?.commit === commit && byRonin(own, { run, pins })) print(`· Kingmaker ${tag} is put together and signed from last time; carrying on from there`);
     else {
+      let copied = false;
       if (!given) {
         clear(dirname(own), f.signed);
-        print(`· getting the published ${previous}, about 3 GB (this can take a while)`);
-        const published = publishedApp({ tag: previous, run, print, dir: join(from, previous), pins, publicPem: releaseKey });
-        print(`· putting Kingmaker ${tag} together`);
-        assemble({ from: published, out: own, run, root });
+        const together = () => print(`· putting Kingmaker ${tag} together`);
+        if (existsSync(installed)) {
+          print(`· looking at the Kingmaker in Applications: if it is exactly the published ${previous}, nothing has to be downloaded`);
+          // The copy is what gets proven, so nothing can change it afterwards. And macOS has to let it be changed here, which opening a file in it shows.
+          const mayChange = (copy) => run('/bin/sh', ['-c', ': >> "$1"', 'sh', join(copy, 'Contents', 'Info.plist')]).ok;
+          const proven = (copy) => { const yes = isPublished(copy, { list: found.list, run, pins, home, publicPem: releaseKey }) && mayChange(copy); if (yes) together(); return yes; };
+          copied = Boolean(assemble({ from: installed, out: own, run, root, proven }));
+        }
+        if (!copied) {
+          print(`· getting the published ${previous}, about 3 GB (this can take a while)`);
+          const published = publishedApp({ tag: previous, run, print, dir: join(from, previous), pins, publicPem: releaseKey });
+          together();
+          assemble({ from: published, out: own, run, root });
+        }
       }
       if (sha256(join(app, AUTHORITY_FILE)) !== authority) throw new Error('The built app does not carry the released public trust keys.');
       if (!existsSync(join(app, ...INSTALL_IDENTITY.split('/')))) must(run('/bin/sh', ['scripts/build-install-identity.sh', app], { show: true }), 'The install identity helper did not build.');
       signApp(app, { certificate: found.certificate, run, print });
-      if (app === own) writeFileSync(f.signed, `${JSON.stringify({ commit })}\n`);
+      if (app === own) writeFileSync(f.signed, `${JSON.stringify({ commit, copied })}\n`);
     }
     clear(from); // about 3 GB: the signed app no longer shares its programs with it
     const full = tooFull(room({ ...mac, list: found.list, tag, spare: 2.3 })); // Apple's check takes the longest, so look before it at all that still comes

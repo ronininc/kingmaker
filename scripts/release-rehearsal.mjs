@@ -2,17 +2,17 @@
 // A practice run of the next Kingmaker release, on any Apple silicon Mac, without Ronin's keys. It gets the published app,
 // puts the new one on it, signs it in the same order (with a signature only this Mac accepts), starts it, packs it and
 // unpacks it again. The last check wants Ronin's certificate and Apple's ticket, so it is practised on the published
-// release, which has both. It uploads nothing. What it cannot practise: signing with the real certificate, Apple's scan,
-// the release key and the two uploads.
+// release, which has both, and so is the installer. It uploads nothing. What it cannot practise: signing with the real
+// certificate, Apple's scan, the release key and the two uploads.
 //
 //   node scripts/release-rehearsal.mjs        needs about 12 GB free; GitHub runs it from Actions → Release rehearsal
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_REPO } from '../lib/release-manifest.mjs';
-import { AUTHORITY_SHA256, assembleApp, publishedApp } from './mac-release.mjs';
+import { AUTHORITY_SHA256, assembleApp, isPublished, publishedApp } from './mac-release.mjs';
 import { signCommands, signPlan } from './mac-sign-plan.mjs';
 import { candidateReceipt } from './release-candidate-receipt.mjs';
 import { extractParts } from './release-gate.mjs';
@@ -81,4 +81,12 @@ const candidate = candidateReceipt(await extractParts({ manifest, partsDir: real
 if (launcher) sh('/usr/bin/ditto', ['-x', '-k', join(real, launcher.archive), beside]);
 writeFileSync(proof, JSON.stringify({ schema: 'ronin.kingmaker.owner-staging/1', tag: previous, candidate, launcherArchiveSha256: launcher?.sha256 }));
 sh(process.execPath, ['scripts/owner-mac-release.mjs', 'check', real, 'parts', launcher ? join(beside, launcher.name) : 'none', join(ROOT, 'docs', 'releases', `${version}-notes.md`), proof], { stdio: 'inherit' });
+
+step(`installing the published ${previous} into a folder, and starting from that one instead of a download`);
+const kit = join(ROOT, 'dist', 'rehearsal-kit'), mac = join(ROOT, 'dist', 'rehearsal-mac'), seen = [];
+for (const f of ['installer/engine.sh', 'lib/kingmaker-release-public.pem', 'lib/release-identity.json']) cpSync(join(ROOT, f), join(kit, basename(f)));
+sh('/bin/bash', [join(kit, 'engine.sh'), '--wake-word', 'Kingmaker', '--prefix', mac, '--source', real, '--manifest', join(real, 'kingmaker-manifest.json')], { stdio: 'inherit' });
+assembleApp({ from: join(mac, 'Applications', 'Kingmaker.app'), out: join(ROOT, 'dist', 'rehearsal-copy', 'Kingmaker.app'), proven: (copy) => { seen.push(isPublished(copy, { list: manifest, home: join(mac, 'home') })); return false; } });
+if (seen[0] !== true) throw new Error('the script does not recognise it as the published one, so it would download it');
+console.log('it is recognised as exactly the published one');
 step(`✓ Kingmaker ${version} can be released from here`);
