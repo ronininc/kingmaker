@@ -759,9 +759,10 @@ const TOOLS = /^(\.git|\.hg|\.svn|\.venv|venv|site-packages|__pycache__|\.build|
 /** One pass over the ordinary folders of the home folder. It stops at everything it knows, so what is in there is not read. */
 async function search(mac) {
   const connected = new Set((await disks(mac) ?? []).map((d) => d.at)), rest = [{ dir: mac.home, depth: 0, dist: false }], found = []; let seen = 0;
+  // macOS guards whole main folders, and System Settings opens those. A folder further down that lets nobody in has rights of its own.
   const closed = (path) => { mac.closed.push(path); mac.left.push({ path, size: 0, why: CLOSED }); };
   while (rest.length) {
-    const { dir, depth, dist } = rest.pop(); let list; try { list = readdirSync(dir, { withFileTypes: true }); } catch { closed(dir); continue; }
+    const { dir, depth, dist } = rest.pop(); let list; try { list = readdirSync(dir, { withFileTypes: true }); } catch { if (depth < 2) closed(dir); else mac.left.push({ path: dir, size: 0, why: UNREADABLE }); continue; }
     const all = new Set(list.map((e) => e.name)), main = depth === 0;
     if (++seen % 500 === 0) mac.live.say(`Looking through your folders, ${seen} so far`);
     if (!main && all.has('CACHEDIR.TAG') && all.has('.rustc_info.json')) { found.push(rustFolder(mac, dir)); continue; }

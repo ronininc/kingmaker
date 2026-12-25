@@ -674,6 +674,14 @@ test('every ending says one thing to do next', async (t) => {
   const same = await end({ gain: 0.2 }, (m) => { m.npmCache(); for (const p of NPM) m.weigh(p, 0.5); }); assert.match(same.text, /✗ 4\.2 GB is free now\. It was 4\.0 GB\./, 'not "4 GB is free now. It was 4 GB."');
 });
 
+// Seen on the owner's Mac: one small folder in Documents that let nobody in, and the way out was said to be System Settings.
+test('one folder that keeps itself closed is no matter for System Settings', { skip: readsAll }, async (t) => {
+  const m = mac(t); m.npmCache(); m.installed(); m.app('Developer/d/Kingmaker.app', { hash: 'c'.repeat(40), version: '4.6.2' }); m.weigh('Developer/d/Kingmaker.app', 9);
+  const shut = dirname(put(m.at('Documents/old/shut/a'))); chmodSync(shut, 0); try { await m.go(); } finally { chmodSync(shut, 0o700); }
+  assert.doesNotMatch(m.text(), /System Settings/); assert.match(m.text(), /\n\nThe biggest things this looked at and left alone:\n\n {2}9 GB {2}~\/Developer\/d\/Kingmaker\.app\n/);
+  assert.match(m.page(), /It could not be read completely\. \(1\)\n +~\/Documents\/old\/shut\n/);
+});
+
 test('with enough room there is no window, only the next step', async (t) => {
   const m = mac(t, { free: 23 }); plantEverything(m); const r = await press(m); assert.deepEqual([r.code, r.gone, r.other, m.asked.length], [0, [], [], 0]); assert.match(m.text(), /23 GB is free/);
   const tight = mac(t, { free: 20.4 }); assert.equal(await tight.go(), 0); assert.match(tight.text(), /✓ 20 GB is free on this Mac, and building Kingmaker needs about 20 GB\.\nThis is just enough\. Start the build now\./);
