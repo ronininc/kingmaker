@@ -50,6 +50,27 @@ Checks the files again, asks once more with a button, tags the source commit, up
 
 Then it sends the same files to the update server. **That is how installed copies get it**: each one looks there when it starts and when its Mac wakes, and updates itself. If this last part is cut off, run `node scripts/mac-release.mjs reach`. It needs the Cloudflare sign-in on this Mac (`npx wrangler login --profile ronin-personal`), and `check` tests that.
 
+## When there is not enough room
+
+`check` says how much is free and how much a release needs. This makes the room, with one line and one window:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ronininc/kingmaker/main/scripts/make-room.mjs -o ~/make-room.mjs && node ~/make-room.mjs
+```
+
+It looks first. Then a window says what can go, in a few groups with sizes. **Make room** removes it, **Show the list** opens the exact folders first and asks again, **Stop** changes nothing. At the end it says how much is free by measuring, and gives the line that starts the build. If that is not enough, it says how much is missing and names the three biggest things it left alone.
+
+It takes only what a program made and can make or fetch again, and only with proof on the disk, never because of a name:
+
+- downloads that npm, Homebrew, Go, Cargo, pip, uv and the Kingmaker installer keep;
+- build leftovers of Rust, Go and Xcode. Finished programs stay;
+- spare copies of Kingmaker that are, to the byte, a published version, the app beside them, or a file on GitHub;
+- npm packages of projects that nobody has used for three weeks, when `npm ci` brings back the same.
+
+It leaves alone keys, models, app data, everything in Applications, and anything in a project with work that is not saved or not pushed. A private build of Kingmaker stays too, because it cannot be downloaded again; the list names it with its size. What it left alone, and why, is in the same list (`~/make-room-list.txt`).
+
+`node scripts/make-room.mjs --look` prints the list and changes nothing. After a release, add the hash that `codesign -dv --verbose=4 /Applications/Kingmaker.app` shows as `CDHash` to `PUBLISHED` in the script, so that copies of that version are recognised.
+
 ## When the engine itself has to change
 
 Build the app with the engine's own packager (`npm run package:ghost` in the engine's source, with this checkout as `SOL_GHOST_SOURCE` and every runtime staged), carrying on the public keys of the published app (`Contents/Resources/kingmaker-runtime/authority-bootstrap.json`). Then: `node scripts/mac-release.mjs build --from-app <that Kingmaker.app>`.
