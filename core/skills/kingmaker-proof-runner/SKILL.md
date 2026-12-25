@@ -22,7 +22,7 @@ that something is still broken.
 
 ## Setup
 
-Node 22 or newer (`node -v`). The suite has no npm dependencies, so a fresh clone needs no install step.
+Node 24 (`node -v`), and once in a fresh clone `npm ci --ignore-scripts`: the TypeScript tests in `test-os/` need it.
 
 The live checks need an installed Kingmaker.app. Its command line is inside the app:
 `"/Applications/Kingmaker.app/Contents/Resources/sol-ghost/bin/kingmaker"` (or `~/Applications/...` when the
@@ -31,7 +31,8 @@ Kingmaker.app's engine. Below, `kingmaker` means whichever one you have.
 
 ## How to run
 
-1. **The whole suite:** `node --test test/*.test.mjs` (the same as `npm test`).
+1. **The whole suite:** `npm test`: `test/`, each add-on's own tests, `tests/` and `test-os/`. GitHub runs the same on
+   every change (`.github/workflows/test.yml`), with Scripture Armor installed, so no test that needs it is skipped there.
 2. **One area:** `node --test test/<name>.test.mjs`. One test by name:
    `node --test --test-name-pattern "<part of its name>" test/<name>.test.mjs`.
 3. **Live state on this Mac:** `kingmaker doctor` (every piece it needs, with a ✓ or ✗ and the fix) and

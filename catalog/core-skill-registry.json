@@ -1648,8 +1648,8 @@
       "kind": "prose-core",
       "descriptor": {
         "path": "core/skills/kingmaker-flagship-driver/SKILL.md",
-        "sha256": "786c3ec919a234f81f74f64f073a981e68be243d2f271f903ef3a45a21e47d51",
-        "bytes": 4521
+        "sha256": "25e0ba87f426791198ea00f37adf1cfde897ae07e97bc853ea96b10947c76350",
+        "bytes": 4502
       },
       "provenance": [
         {
@@ -1723,8 +1723,8 @@
       "kind": "prose-core",
       "descriptor": {
         "path": "core/skills/kingmaker-proof-runner/SKILL.md",
-        "sha256": "9f6f0617656d9976703afd1f632df1404f551542cf94d5f4c44e96d5503db025",
-        "bytes": 4808
+        "sha256": "cf1306c4c4d5a428260142550cc356f1d28f062b788f49f5e21095072d1d8d9a",
+        "bytes": 4983
       },
       "provenance": [
         {

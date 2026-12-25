@@ -12,7 +12,7 @@ what the owner sees and hears.
 
 | Check | What it tells you |
 |---|---|
-| `node --test test/*.test.mjs` (`npm test`) | Every Kingmaker test. Quote pass, fail and skipped; name each skip. |
+| `npm test` | Every Kingmaker test: `test/`, `addons/*/test/`, `tests/`, `test-os/`. Quote pass, fail and skipped; name each skip. |
 | `kingmaker doctor` | Every piece this Mac needs (hands, Ollama, whisper, microphone tool, wake word, voice authority, Chrome connector, ArtCraft apps, memory), each ✓ or ✗ with its fix. |
 | `kingmaker status` | Runtime up or down, its process tree's memory, how many proposals are waiting. |
 | `kingmaker version` | The version that is actually running. Compare it with `package.json`. |
