@@ -329,6 +329,7 @@ test('check asks for the room a release really takes, and what is already here c
   assert.equal(says(11), 'Only 11 GB is free and this release needs 12 GB, so make room first: node scripts/make-room.mjs');
   assert.equal(says(11.9), '', 'one packed and one unpacked Kingmaker, and 3.3 GB to spare'); assert.ok(!existsSync(dist()), 'looking changes nothing');
   assert.equal(needs({ installed: '/nowhere' }), 16, 'on a Mac without Kingmaker the new one comes on top');
+  const written = /^- About (\d+) GB free, or (\d+) on a Mac that has no Kingmaker in Applications\./m.exec(readFileSync(new URL('../docs/OWNER-MAC-RELEASE.md', import.meta.url), 'utf8')); assert.deepEqual(written?.slice(1).map(Number), [needs(), needs({ installed: '/nowhere' })], 'the document says the same');
   big(dist('from', 'v4.6.3', 'K.part01'), 1_900_000_000); assert.equal(needs(), 10, 'half of the download is here'); clear();
   big(dist('from', 'v4.6.3', 'Kingmaker.app', 'all'), UNPACKED); assert.equal(needs(), 7, 'the published app is here');
   big(dist('app', 'Kingmaker.app', 'all'), UNPACKED); assert.equal(needs(), 7, 'the new one is a clone of it, so it does not count twice');
