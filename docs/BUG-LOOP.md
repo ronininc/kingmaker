@@ -51,6 +51,8 @@ kingmaker fix --self-test
 
 This plants 12 known bugs and counts how many your own model really solves. Each has a second, hidden test, so passing by a trick does not count.
 
+Measured on December 24, 2026 with `qwen2.5-coder-abliterate:7b`, a small coder, at most 6 tries a bug: **7 of 12 really solved**, 5 on the first try. It solved 3 of 4 basic, 3 of 4 intermediate and 1 of 4 advanced bugs. One more passed its test without being right, and the hidden test caught it. A bigger coder should do better; run the self-test to see.
+
 ## Approving sites
 
 Web and video search are off until you list sites in `abilities/research-origins.json` in Kingmaker's folder:

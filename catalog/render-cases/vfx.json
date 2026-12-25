@@ -1,0 +1,436 @@
+{
+  "topic": "vfx",
+  "entries": [
+    {
+      "id": "vfx-glow-bloom",
+      "title": "Soft halo around bright things",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "glow",
+        "bloom",
+        "halo",
+        "neon",
+        "dreamy",
+        "light bleeding",
+        "shining",
+        "glowing"
+      ],
+      "cause": "The halo is made in the compositor from the brightest pixels; the renderer does not make it.",
+      "check": "Only things brighter than the threshold (about 1) get a halo. If all of the picture glows, raise the threshold.",
+      "fix": "Glare node of type Bloom between Render Layers and the output. In 4.x the type is the property glare_type; in 5.x it is an input socket. The bright thing needs Emission Strength above 2.",
+      "demo": {
+        "good": "def compositor(scene):\n    if hasattr(scene, 'compositing_node_group'):  # 5.0+\n        t = bpy.data.node_groups.new('Comp', 'CompositorNodeTree')\n        t.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')\n        scene.compositing_node_group = t; out = t.nodes.new('NodeGroupOutput')\n    else:\n        scene.use_nodes = True; t = scene.node_tree; t.nodes.clear()\n        out = t.nodes.new('CompositorNodeComposite')\n    return t, t.nodes.new('CompositorNodeRLayers'), out\nscene.render.compositor_device = 'CPU'       # needed without a GPU\nt, layers, out = compositor(scene)\ng = t.nodes.new('CompositorNodeGlare')\nif 'Type' in g.inputs:                       # 5.0+\n    g.inputs['Type'].default_value = 'Bloom'; g.inputs['Strength'].default_value = 0.6\nelse:\n    g.glare_type = 'BLOOM'                   # 4.x\nt.links.new(layers.outputs['Image'], g.inputs['Image']); t.links.new(g.outputs['Image'], out.inputs[0])\nm = bpy.data.materials.new('Glow'); m.use_nodes = True\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Base Color'].default_value = (0, 0, 0, 1)\nb.inputs['Emission Color'].default_value = (1, 0.1, 0.5, 1); b.inputs['Emission Strength'].default_value = 8\nbpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.06, rotation=(math.pi / 2, 0, 0))\nbpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "vfx-fog-box",
+      "title": "Fog and mist",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "fog",
+        "foggy",
+        "mist",
+        "misty",
+        "haze",
+        "hazy",
+        "smoke in the air",
+        "atmosphere",
+        "steam"
+      ],
+      "cause": "Fog hides far things more than near ones and makes lights spread.",
+      "check": "Compare how fast contrast is lost with distance. At density d about 37 percent of the light is left after 1/d metres.",
+      "fix": "A large box around scene and camera with Volume Scatter, density 0.02 to 0.1, Anisotropy 0.3 to 0.6. Use more samples and denoising: volumes are noisy.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Vol'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nnew, link = nt.nodes.new, nt.links.new\nv = new('ShaderNodeVolumeScatter')\nv.inputs['Density'].default_value = 0.08; v.inputs['Anisotropy'].default_value = 0.3\nlink(v.outputs[0], new('ShaderNodeOutputMaterial').inputs['Volume'])\nbpy.ops.mesh.primitive_cube_add(size=40, location=(0, 0, 19)); bpy.context.object.data.materials.append(m)\nbpy.ops.mesh.primitive_plane_add(size=40)\nfor i in range(6):\n    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=5, location=((-1) ** i * 1.6, i * 3 - 3, 2.5))\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nw.node_tree.nodes['Background'].inputs[0].default_value = (0.6, 0.7, 0.8, 1)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 1.6); cam.rotation_euler = (math.radians(92), 0, 0)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); scene.collection.objects.link(sun)\nsun.data.energy = 4; sun.rotation_euler = (0.8, 0.5, 0)\n"
+      }
+    },
+    {
+      "id": "vfx-fire",
+      "title": "Fire and flames",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "fire",
+        "flame",
+        "flames",
+        "burning",
+        "torch",
+        "campfire",
+        "candle flame",
+        "bonfire"
+      ],
+      "cause": "Flames glow by themselves: nearly white-yellow at the bottom, orange, then red at the tips, with tongues that get thinner upwards.",
+      "check": "If it is a smooth blob, the noise is too weak; if it is white all over, the emission is too strong.",
+      "fix": "Volume box: density = shape (narrow at the top) minus noise. Feed it to emission strength, and the height to a Color Ramp. Animate the noise downwards to make it rise.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Vol'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nnew, link = nt.nodes.new, nt.links.new\nco, sep, n, mp = new('ShaderNodeTexCoord'), new('ShaderNodeSeparateXYZ'), new('ShaderNodeTexNoise'), new('ShaderNodeMapping')\nlink(co.outputs['Object'], sep.inputs[0]); link(co.outputs['Object'], mp.inputs[0]); link(mp.outputs[0], n.inputs['Vector'])\nmp.inputs['Scale'].default_value = (2.2, 2.2, 0.9); mp.inputs['Location'].default_value = (0, 0, 0)  # animate Z\nn.inputs['Detail'].default_value = 4; n.inputs['Scale'].default_value = 1.6\ndef f(op, a, b):\n    k = new('ShaderNodeMath'); k.operation = op\n    for s, v in zip(k.inputs, (a, b)):\n        link(v, s) if hasattr(v, 'links') else setattr(s, 'default_value', v)\n    return k.outputs[0]\nx, y, z = sep.outputs\nr = f('SQRT', f('ADD', f('MULTIPLY', x, x), f('MULTIPLY', y, y)), 0)\nedge = f('SUBTRACT', f('MULTIPLY', f('SUBTRACT', 1.3, z), 0.42), r)                      # cone, thin at the top\nbody = f('ADD', edge, f('MULTIPLY', f('SUBTRACT', n.outputs[0], 0.5), 1.6))\ne, ramp = new('ShaderNodeEmission'), new('ShaderNodeValToRGB')\nc = ramp.color_ramp.elements; c[0].color = (1, 0.45, 0.08, 1); c[1].color = (0.9, 0.06, 0.01, 1)\nlink(f('MULTIPLY_ADD', z, 0.45), ramp.inputs[0]); link(ramp.outputs[0], e.inputs[0])\nlink(f('MULTIPLY', f('MAXIMUM', body, 0), 8), e.inputs[1]); link(e.outputs[0], new('ShaderNodeOutputMaterial').inputs['Volume'])\nbpy.ops.mesh.primitive_cube_add(size=2.6); bpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "vfx-smoke",
+      "title": "Smoke and steam",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "smoke",
+        "smoky",
+        "steam",
+        "vapour",
+        "vapor",
+        "dust cloud",
+        "cigarette",
+        "chimney"
+      ],
+      "cause": "Smoke is a volume with holes: wisps at the edge and a denser core.",
+      "check": "An even fog ball means the noise is not cut off; wisps need values below zero set to zero.",
+      "fix": "Volume box: density = (noise - limit + falloff to the edge) times 5 to 20, never below 0. Grey colour, light from the side or behind.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Vol'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nnew, link = nt.nodes.new, nt.links.new\nco, n, ln = new('ShaderNodeTexCoord'), new('ShaderNodeTexNoise'), new('ShaderNodeVectorMath')\nln.operation = 'LENGTH'; n.inputs['Scale'].default_value = 1.8; n.inputs['Detail'].default_value = 8; n.inputs['Distortion'].default_value = 0.8\nlink(co.outputs['Object'], n.inputs['Vector']); link(co.outputs['Object'], ln.inputs[0])\nsub, mul = new('ShaderNodeMath'), new('ShaderNodeMath'); sub.operation, mul.operation = 'SUBTRACT', 'MULTIPLY'\nmr = new('ShaderNodeMapRange')                                      # 0.2 in the middle, 0.65 at the edge\nmr.inputs[1].default_value, mr.inputs[2].default_value = 0.0, 1.4\nmr.inputs[3].default_value, mr.inputs[4].default_value = 0.2, 0.65\nlink(ln.outputs['Value'], mr.inputs[0]); link(n.outputs[0], sub.inputs[0]); link(mr.outputs[0], sub.inputs[1])\nsub.use_clamp = True; mul.inputs[1].default_value = 25; link(sub.outputs[0], mul.inputs[0])\nv = new('ShaderNodeVolumePrincipled'); v.inputs['Color'].default_value = (0.9, 0.9, 0.92, 1)\nlink(mul.outputs[0], v.inputs['Density']); link(v.outputs[0], new('ShaderNodeOutputMaterial').inputs['Volume'])\nbpy.ops.mesh.primitive_cube_add(size=2.8); bpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "vfx-light-beams",
+      "title": "Visible beams of light",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "god rays",
+        "sun rays",
+        "light beams",
+        "light shafts",
+        "volumetric light",
+        "torch beam",
+        "headlights",
+        "spotlight beam"
+      ],
+      "cause": "A beam is seen only when dust or fog in the air scatters it, and it shows best against a dark background.",
+      "check": "If there is no beam, the fog is too thin or the world is too bright.",
+      "fix": "Thin fog box (density 0.03 to 0.1), a strong narrow SPOT or a SUN through a gap, and nearly no world light. Look towards the light, slightly from the side.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Vol'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nnew, link = nt.nodes.new, nt.links.new\nv = new('ShaderNodeVolumeScatter'); v.inputs['Density'].default_value = 0.08; v.inputs['Anisotropy'].default_value = 0.5\nlink(v.outputs[0], new('ShaderNodeOutputMaterial').inputs['Volume'])\nbpy.ops.mesh.primitive_cube_add(size=16, location=(0, 0, 7)); bpy.context.object.data.materials.append(m)\nbpy.ops.mesh.primitive_plane_add(size=15); bpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nfor x, col in ((-3, (1, 0.6, 0.3)), (3, (0.3, 0.6, 1))):\n    s = bpy.data.objects.new('Spot', bpy.data.lights.new('Spot', 'SPOT')); scene.collection.objects.link(s)\n    s.location = (x, 2, 6); s.rotation_euler = (Vector((0, 0, 0.5)) - s.location).to_track_quat('-Z', 'Y').to_euler()\n    s.data.energy = 3000; s.data.color = col; s.data.spot_size = math.radians(22); s.data.shadow_soft_size = 0.05\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7.5, 2.4); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "vfx-rain",
+      "title": "Rain",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "rain",
+        "raining",
+        "storm",
+        "wet",
+        "downpour",
+        "drizzle"
+      ],
+      "cause": "Falling drops show as thin streaks, because they move while the shutter is open. A streak is as long as speed times shutter time.",
+      "check": "Compare angle, length and density of the streaks; near ones are longer and softer.",
+      "fix": "Many thin cylinders sharing one mesh, all slightly tilted, at random places between camera and background. Backlight them, and move all by a whole box height for a loop.",
+      "demo": {
+        "good": "random.seed(2)\nbpy.ops.mesh.primitive_plane_add(size=30)\nbpy.ops.mesh.primitive_cylinder_add(vertices=5, radius=0.008, depth=0.5, location=(0, 0, 2)); drop = bpy.context.object\nm = bpy.data.materials.new('Drop'); m.use_nodes = True; drop.data.materials.append(m)\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Emission Color'].default_value = (0.6, 0.75, 1, 1); b.inputs['Emission Strength'].default_value = 0.7\nrain = bpy.data.objects.new('Rain', None); scene.collection.objects.link(rain)\nfor i in range(700):\n    o = bpy.data.objects.new('Drop', drop.data); scene.collection.objects.link(o); o.parent = rain\n    o.location = (random.uniform(-5, 5), random.uniform(-5, 8), random.uniform(0, 6))\n    o.rotation_euler = (0, math.radians(8), 0)\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nw.node_tree.nodes['Background'].inputs[0].default_value = (0.02, 0.03, 0.05, 1)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 2); cam.rotation_euler = (math.radians(92), 0, 0)\n"
+      }
+    },
+    {
+      "id": "vfx-snow-dust",
+      "title": "Snow, dust and floating specks",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "snow",
+        "snowing",
+        "snowflakes",
+        "dust",
+        "particles",
+        "floating",
+        "pollen",
+        "ash",
+        "embers",
+        "fireflies"
+      ],
+      "cause": "Specks fill the whole depth. The near ones are large and out of focus, the far ones tiny.",
+      "check": "Compare the number and the size range, not single specks.",
+      "fix": "One small ico sphere shared by hundreds of objects at seeded random places in a box around the view, sizes 0.5 to 1.5, with depth of field on.",
+      "demo": {
+        "good": "random.seed(9)\nbpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_cone_add(radius1=1.2, depth=3, location=(0, 3, 1.5))\nbpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.035); flake = bpy.context.object\nm = bpy.data.materials.new('Snow'); m.use_nodes = True; flake.data.materials.append(m)\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Emission Color'].default_value = (1, 1, 1, 1); b.inputs['Emission Strength'].default_value = 0.8\nfor i in range(600):\n    o = bpy.data.objects.new('Flake', flake.data); scene.collection.objects.link(o)\n    o.location = (random.uniform(-5, 5), random.uniform(-5.5, 6), random.uniform(0, 6))\n    o.scale = [random.uniform(0.5, 1.5)] * 3\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -8, 2); cam.rotation_euler = (math.radians(92), 0, 0)\ncam.data.dof.use_dof = True; cam.data.dof.focus_distance = 10; cam.data.dof.aperture_fstop = 0.5\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nw.node_tree.nodes['Background'].inputs[0].default_value = (0.1, 0.14, 0.22, 1)\n"
+      }
+    },
+    {
+      "id": "vfx-sparks",
+      "title": "Sparks",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "sparks",
+        "spark",
+        "welding",
+        "grinder",
+        "firework",
+        "fireworks",
+        "embers",
+        "explosion sparks"
+      ],
+      "cause": "Each spark draws a short curved streak: it starts fast, slows down, and falls. Its colour cools from white-yellow to orange.",
+      "check": "Streaks should leave from one point and bend downwards.",
+      "fix": "One curve with a short POLY spline for each spark: position = v * t - g/2 * t * t between t and t + shutter. Thickness falls to 0 at the tail; strong orange emission.",
+      "demo": {
+        "good": "random.seed(6)\ncu = bpy.data.curves.new('Sparks', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.014; cu.bevel_resolution = 0\ng = Vector((0, 0, -9.8))\ndef pos(v, t):\n    return v * t + g * (t * t / 2)\nnow = 0.55                                    # seconds since the burst: animate by rebuilding for each frame\nfor _ in range(220):\n    v = Vector((random.gauss(0, 2.5), random.gauss(0, 2.5), random.uniform(0, 7)))\n    age = now * random.uniform(0.3, 1)\n    s = cu.splines.new('POLY'); s.points.add(3)\n    for i, p in enumerate(s.points):\n        p.co = (*pos(v, age - 0.08 + 0.08 * i / 3), 1); p.radius = i / 3 + 0.05\no = bpy.data.objects.new('Sparks', cu); scene.collection.objects.link(o)\nm = bpy.data.materials.new('Hot'); m.use_nodes = True; cu.materials.append(m)\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Emission Color'].default_value = (1, 0.35, 0.06, 1); b.inputs['Emission Strength'].default_value = 12\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nw.node_tree.nodes['Background'].inputs[0].default_value = (0.01, 0.01, 0.015, 1)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 0.5); cam.rotation_euler = (math.pi / 2, 0, 0)\n"
+      }
+    },
+    {
+      "id": "vfx-distance-haze",
+      "title": "Pale far distance without a volume",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "aerial perspective",
+        "distant mountains",
+        "hazy background",
+        "depth",
+        "atmosphere",
+        "far away"
+      ],
+      "cause": "Air makes far things paler and bluer. Mixing the sky colour in by distance gives this without a noisy volume.",
+      "check": "Far hills should be nearly as pale as the sky at the horizon.",
+      "fix": "In each far material: Camera Data, View Distance through a Map Range as the factor of a Mix Shader between the surface and an Emission with the horizon colour.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Hill'); m.use_nodes = True; nt = m.node_tree; new, link = nt.nodes.new, nt.links.new\ncd, mr, em, mix = new('ShaderNodeCameraData'), new('ShaderNodeMapRange'), new('ShaderNodeEmission'), new('ShaderNodeMixShader')\nnt.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.03, 0.08, 0.03, 1)\nmr.inputs[1].default_value, mr.inputs[2].default_value = 10, 90     # from here to fully pale\nem.inputs[0].default_value = (0.55, 0.68, 0.85, 1)\nlink(cd.outputs['View Distance'], mr.inputs[0]); link(mr.outputs[0], mix.inputs[0])\nlink(nt.nodes['Principled BSDF'].outputs[0], mix.inputs[1]); link(em.outputs[0], mix.inputs[2])\nlink(mix.outputs[0], nt.nodes['Material Output'].inputs['Surface'])\nfor i in range(5):\n    bpy.ops.mesh.primitive_uv_sphere_add(radius=8 + i * 3, location=((-1) ** i * 9, 14 + i * 16, -4)); bpy.context.object.data.materials.append(m)\nbpy.ops.mesh.primitive_plane_add(size=300, location=(0, 0, -1)); bpy.context.object.data.materials.append(m)\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nw.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.68, 0.85, 1)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -6, 3); cam.rotation_euler = (math.radians(90), 0, 0); cam.data.clip_end = 500\n"
+      }
+    },
+    {
+      "id": "vfx-clouds",
+      "title": "Clouds",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "cloud",
+        "clouds",
+        "cloudy sky",
+        "overcast",
+        "fluffy",
+        "sky"
+      ],
+      "cause": "Near clouds are volumes with lumpy edges, lit from above. Far ones can simply be a noise pattern on the sky, which is much faster.",
+      "check": "Decide first: do we fly through them, or are they only background?",
+      "fix": "Background: Noise on the direction vector of the world, a Color Ramp from blue to white. Dividing the direction by its height makes clouds shrink towards the horizon.",
+      "demo": {
+        "good": "w = bpy.data.worlds.new('Sky'); scene.world = w; w.use_nodes = True; nt = w.node_tree; new, link = nt.nodes.new, nt.links.new\nco, sep, div = new('ShaderNodeTexCoord'), new('ShaderNodeSeparateXYZ'), new('ShaderNodeVectorMath')\nhi, inv, n, ramp = new('ShaderNodeMath'), new('ShaderNodeMath'), new('ShaderNodeTexNoise'), new('ShaderNodeValToRGB')\nhi.operation = 'MAXIMUM'; hi.inputs[1].default_value = 0.05\ninv.operation = 'DIVIDE'; inv.inputs[0].default_value = 1; div.operation = 'SCALE'\nlink(co.outputs['Generated'], sep.inputs[0]); link(sep.outputs['Z'], hi.inputs[0]); link(hi.outputs[0], inv.inputs[1])\nlink(co.outputs['Generated'], div.inputs[0]); link(inv.outputs[0], div.inputs['Scale']); link(div.outputs[0], n.inputs['Vector'])\nn.inputs['Scale'].default_value = 0.9; n.inputs['Detail'].default_value = 10; n.inputs['Roughness'].default_value = 0.55\nlink(n.outputs[0], ramp.inputs[0]); link(ramp.outputs[0], nt.nodes['Background'].inputs[0])\ne = ramp.color_ramp.elements\ne[0].position, e[0].color = 0.45, (0.08, 0.22, 0.6, 1); e[1].position, e[1].color = 0.65, (0.95, 0.95, 0.97, 1)\nbpy.ops.mesh.primitive_plane_add(size=400)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, 0, 2); cam.rotation_euler = (math.radians(108), 0, 0); cam.data.lens = 24\n"
+      }
+    },
+    {
+      "id": "vfx-stars-space",
+      "title": "Starry sky and space",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "stars",
+        "space",
+        "galaxy",
+        "night sky",
+        "planet",
+        "universe",
+        "nebula",
+        "milky way"
+      ],
+      "cause": "Stars are tiny bright points on black, with different brightness.",
+      "check": "Too many equal stars look like noise.",
+      "fix": "World: White Noise or Noise with a very high scale, cut by a Color Ramp near its top end, so that only peaks remain. Small renders hide single stars: raise their size.",
+      "demo": {
+        "good": "w = bpy.data.worlds.new('Space'); scene.world = w; w.use_nodes = True; nt = w.node_tree; new, link = nt.nodes.new, nt.links.new\nco, v, ramp = new('ShaderNodeTexCoord'), new('ShaderNodeTexVoronoi'), new('ShaderNodeValToRGB')\nv.inputs['Scale'].default_value = 40\nlink(co.outputs['Generated'], v.inputs['Vector']); link(v.outputs['Distance'], ramp.inputs[0])\ne = ramp.color_ramp.elements\ne[0].position, e[0].color = 0.04, (1, 1, 1, 1); e[1].position, e[1].color = 0.10, (0.002, 0.002, 0.006, 1)\nlink(ramp.outputs[0], nt.nodes['Background'].inputs[0])\nbpy.ops.mesh.primitive_uv_sphere_add(radius=1.2, segments=64, ring_count=32); bpy.context.object.data.shade_smooth()\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); scene.collection.objects.link(sun)\nsun.data.energy = 4; sun.rotation_euler = (1.2, 0, 1.2)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -6, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\n"
+      }
+    },
+    {
+      "id": "vfx-lightning",
+      "title": "Lightning and electric arcs",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "lightning",
+        "thunder",
+        "electricity",
+        "electric",
+        "plasma",
+        "bolt",
+        "arc"
+      ],
+      "cause": "A bolt is a jagged line with thinner side branches; it lights everything around for a few frames.",
+      "check": "Compare the number of bends and branches.",
+      "fix": "Midpoint displacement: split the line again and again and move the middle by a random step that halves each time. Curve with emission, plus a short POINT light flash and glow.",
+      "demo": {
+        "good": "random.seed(8)\ncu = bpy.data.curves.new('Bolt', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.02\ndef bolt(a, b, jitter, radius, level):\n    pts = [a, b]\n    for _ in range(6):\n        nxt = [pts[0]]\n        for p, q in zip(pts, pts[1:]):\n            nxt += [(p + q) / 2 + Vector([random.gauss(0, jitter) for _ in range(3)]), q]\n        pts = nxt; jitter /= 2\n    s = cu.splines.new('POLY'); s.points.add(len(pts) - 1)\n    for i, (p, c) in enumerate(zip(s.points, pts)):\n        p.co = (*c, 1); p.radius = radius * (1 - 0.6 * i / len(pts))\n    if level:\n        for c in random.sample(pts[8:50], 4):\n            bolt(c, c + (b - a) * 0.3 + Vector((random.uniform(-1, 1), 0, 0)), 0.12, radius * 0.4, level - 1)\nbolt(Vector((0, 0, 5)), Vector((0.5, 0, 0)), 0.4, 1.6, 1)\nscene.collection.objects.link(bpy.data.objects.new('Bolt', cu))\nm = bpy.data.materials.new('Arc'); m.use_nodes = True; cu.materials.append(m)\nm.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (0.5, 0.65, 1, 1)\nm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 15\n"
+      }
+    },
+    {
+      "id": "vfx-vignette",
+      "title": "Darker corners",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "vignette",
+        "dark corners",
+        "dark edges",
+        "old photo",
+        "cinematic"
+      ],
+      "cause": "Many lenses and most film looks darken the picture towards the corners.",
+      "check": "Compare the brightness of the corners with the middle.",
+      "fix": "A plane right in front of the camera: transparent in the middle, darker to the edge by distance from the centre. No compositor, so it works the same in every version.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=60); bpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.5); cam.rotation_euler = (math.radians(88), 0, 0)\nbpy.ops.mesh.primitive_plane_add(size=1); f = bpy.context.object; f.parent = cam; f.location = (0, 0, -0.2)\nfor ray in ('diffuse', 'glossy', 'shadow', 'transmission', 'volume_scatter'):\n    setattr(f, 'visible_' + ray, False)\nm = bpy.data.materials.new('Vignette'); m.use_nodes = True; nt = m.node_tree; f.data.materials.append(m)\nco, ln, mr = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeVectorMath'), nt.nodes.new('ShaderNodeMapRange')\ntr = nt.nodes.new('ShaderNodeBsdfTransparent'); ln.operation = 'LENGTH'\nhalf = 0.2 * math.tan(cam.data.angle / 2)          # half of the frame width at this distance\nmr.inputs[1].default_value, mr.inputs[2].default_value = half * 0.5, half * 1.25\nmr.inputs[3].default_value, mr.inputs[4].default_value = 1.0, 0.15\nnt.links.new(co.outputs['Object'], ln.inputs[0]); nt.links.new(ln.outputs['Value'], mr.inputs[0])\nnt.links.new(mr.outputs[0], tr.inputs[0]); nt.links.new(tr.outputs[0], nt.nodes['Material Output'].inputs['Surface'])\n"
+      }
+    },
+    {
+      "id": "vfx-film-grain",
+      "title": "Film grain",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "film grain",
+        "grainy",
+        "noise",
+        "noisy photo",
+        "vintage",
+        "analog",
+        "old film",
+        "vhs"
+      ],
+      "cause": "Grain is fine random brightness, new in every frame, strongest in the middle tones.",
+      "check": "Render noise from too few samples is not grain: it sits in the shadows and is ugly.",
+      "fix": "Render clean, then add noise to the saved frame with numpy, which comes with Blender. Seed it with the frame number.",
+      "demo": {
+        "good": "import os, tempfile, numpy as np\nbpy.ops.mesh.primitive_monkey_add()\ndef add_grain(path, amount=0.06, seed=0):\n    img = bpy.data.images.load(path)\n    px = np.empty(len(img.pixels), dtype=np.float32); img.pixels.foreach_get(px)\n    px = px.reshape(-1, 4); lum = px[:, :3].mean(axis=1)\n    noise = np.random.default_rng(seed).normal(0, amount, len(px)) * (1 - np.abs(2 * lum - 1) * 0.7)\n    px[:, :3] = np.clip(px[:, :3] + noise[:, None], 0, 1)\n    img.pixels.foreach_set(px.ravel()); img.save()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -5, 0); cam.rotation_euler = (math.pi / 2, 0, 0)\nscene.render.engine = 'CYCLES'; scene.cycles.samples = 1\nscene.render.resolution_x, scene.render.resolution_y = 32, 18\npath = os.path.join(tempfile.mkdtemp(), 'frame.png'); scene.render.filepath = path\nbpy.ops.render.render(write_still=True)\nbefore = os.path.getsize(path); add_grain(path, seed=scene.frame_current)\nassert os.path.getsize(path) > before\n"
+      }
+    },
+    {
+      "id": "vfx-lens-distortion",
+      "title": "Bent edges and colour fringes",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "chromatic aberration",
+        "lens distortion",
+        "colour fringes",
+        "color fringing",
+        "barrel",
+        "fisheye",
+        "glitch",
+        "vhs"
+      ],
+      "cause": "Cheap or wide lenses bend straight lines and split colours near the edges.",
+      "check": "Look at straight lines and high-contrast edges near the corners.",
+      "fix": "Lens Distortion node in the compositor: Distortion 0.02 to 0.1 bends outwards, Dispersion 0.01 to 0.05 splits the colours. Both sockets exist in 4.x and 5.x.",
+      "demo": {
+        "good": "def compositor(scene):\n    if hasattr(scene, 'compositing_node_group'):  # 5.0+\n        t = bpy.data.node_groups.new('Comp', 'CompositorNodeTree')\n        t.interface.new_socket(name='Image', in_out='OUTPUT', socket_type='NodeSocketColor')\n        scene.compositing_node_group = t; out = t.nodes.new('NodeGroupOutput')\n    else:\n        scene.use_nodes = True; t = scene.node_tree; t.nodes.clear()\n        out = t.nodes.new('CompositorNodeComposite')\n    return t, t.nodes.new('CompositorNodeRLayers'), out\nscene.render.compositor_device = 'CPU'       # needed without a GPU\nt, layers, out = compositor(scene)\nlens = t.nodes.new('CompositorNodeLensdist')\nlens.inputs['Distortion'].default_value = 0.05\nlens.inputs['Dispersion'].default_value = 0.04\nif 'Fit' in lens.inputs: lens.inputs['Fit'].default_value = True      # no empty rim\nelse: lens.use_fit = True\nt.links.new(layers.outputs['Image'], lens.inputs['Image'])\nt.links.new(lens.outputs['Image'], out.inputs[0])\nfor i in range(12):\n    bpy.ops.mesh.primitive_cube_add(size=0.7, location=(i % 4, 0, i // 4))\n"
+      }
+    },
+    {
+      "id": "vfx-explosion",
+      "title": "Explosion",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "explosion",
+        "blast",
+        "fireball",
+        "bomb",
+        "burst",
+        "shockwave"
+      ],
+      "cause": "A ball that grows very fast and then slowly, bright inside, with dark smoke on the outside and pieces flying out.",
+      "check": "Check three moments: a flash, a lumpy fireball, dark smoke.",
+      "fix": "Sphere volume: a noisy radius; emission where it is dense, dark absorption outside. Animate the scale with a quick start, and add sparks and flying pieces.",
+      "demo": {
+        "good": "m = bpy.data.materials.new('Vol'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()\nnew, link = nt.nodes.new, nt.links.new\nco, n, ln = new('ShaderNodeTexCoord'), new('ShaderNodeTexNoise'), new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'\nn.inputs['Scale'].default_value = 1.7; n.inputs['Detail'].default_value = 7\nlink(co.outputs['Object'], n.inputs['Vector']); link(co.outputs['Object'], ln.inputs[0])\ndef f(op, a, b):\n    k = new('ShaderNodeMath'); k.operation = op\n    for s, v in zip(k.inputs, (a, b)):\n        link(v, s) if hasattr(v, 'links') else setattr(s, 'default_value', v)\n    return k.outputs[0]\ndepth = f('SUBTRACT', f('ADD', 0.85, f('MULTIPLY', f('SUBTRACT', n.outputs[0], 0.5), 2.2)), ln.outputs['Value'])  # > 0 inside\nv = new('ShaderNodeVolumePrincipled'); ramp = new('ShaderNodeValToRGB'); c = ramp.color_ramp.elements\nc[0].position, c[0].color = 0.15, (0.8, 0.05, 0.005, 1); c[1].position, c[1].color = 0.8, (1, 0.5, 0.12, 1)\nv.inputs['Color'].default_value = (0.08, 0.07, 0.06, 1)\nlink(f('MULTIPLY', f('MAXIMUM', depth, 0), 25), v.inputs['Density'])\nlink(f('MULTIPLY', f('MAXIMUM', f('SUBTRACT', depth, 0.12), 0), 60), v.inputs['Emission Strength'])\nlink(depth, ramp.inputs[0]); link(ramp.outputs[0], v.inputs['Emission Color'])\nlink(v.outputs[0], new('ShaderNodeOutputMaterial').inputs['Volume'])\nbpy.ops.mesh.primitive_cube_add(size=3); bpy.context.object.data.materials.append(m)\n"
+      }
+    },
+    {
+      "id": "vfx-bokeh-lights",
+      "title": "Blurred light circles in the background",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "bokeh",
+        "blurred lights",
+        "city lights at night",
+        "fairy lights",
+        "christmas lights",
+        "out of focus lights"
+      ],
+      "cause": "Small bright lights far outside the focus become large soft discs.",
+      "check": "Compare the disc size with the frame width; more blur makes bigger and weaker discs.",
+      "fix": "Small emissive spheres far behind the subject with strength 20 to 200, a long lens, low f-number, focus on the subject. aperture_blades = 6 gives hexagons.",
+      "demo": {
+        "good": "random.seed(12)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 0)); subject = bpy.context.object\nfor k, col in enumerate(((1, 0.5, 0.15), (1, 0.15, 0.1), (0.2, 0.5, 1))):\n    m = bpy.data.materials.new(f'Light{k}'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']\n    b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = 60\n    bpy.ops.mesh.primitive_ico_sphere_add(radius=0.12, location=(k * 2 - 2, 20, 2)); src = bpy.context.object; src.data.materials.append(m)\n    for _ in range(14):\n        o = bpy.data.objects.new('Dot', src.data); scene.collection.objects.link(o)\n        o.location = (random.uniform(-8, 8), random.uniform(18, 26), random.uniform(-4, 4))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 0); cam.rotation_euler = (math.pi / 2, 0, 0); cam.data.lens = 60\ncam.data.dof.use_dof = True; cam.data.dof.focus_object = subject; cam.data.dof.aperture_fstop = 0.15\n"
+      }
+    }
+  ]
+}

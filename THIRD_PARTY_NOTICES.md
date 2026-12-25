@@ -10,6 +10,7 @@ people's work and keep their own licences. Each one's full licence text ships be
 | Kingmaker CLI Hub (cli-hub 0.4.1 from HKUDS/CLI-Anything, modified) | MIT (package) / Apache-2.0 (upstream repository) | `vendor/kingmaker-cli-hub/NOTICE`, `LICENSE-MIT`, `LICENSE-APACHE` |
 | Office libraries (docx, exceljs, pptxgenjs, pdf-lib and their dependencies, bundled) | MIT, ISC, Apache-2.0, 0BSD, Zlib | `vendor/office/THIRD_PARTY_LICENSES.txt` |
 | clone skill's references: reverse-engineer-anything (MIT), CLI-Anything (Apache-2.0), graphify (Apache-2.0) | MIT / Apache-2.0 | `core/skills/clone/references/*/LICENSE` |
+| Shapes and skins of rendered people: ICT FaceKit (MIT), MakeHuman base data (CC0), Microsoft Rocketbox skin photos (MIT), head scan relief by Lee Perry-Smith (CC BY 3.0), all modified | MIT / CC0 / CC BY 3.0 | `assets/people/README.md` |
 
 ### Core skills by others
 
