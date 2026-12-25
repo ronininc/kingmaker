@@ -44,13 +44,19 @@ test('a running worker renews its fenced lease', () => {
   pool.close();
 });
 
-test('dispatcher heartbeats a long asynchronous analysis', async () => {
-  const dir = temp(), pool = createDurableJobPool({ path: join(dir, 'queue', 'jobs.sqlite'), leaseMs: 30 });
+test('dispatcher heartbeats a long asynchronous analysis', { timeout: 30_000 }, async (t) => {
+  // The clock is the test's own and moves only between two heartbeats, so a busy computer cannot let the lease run out.
+  let clock = 0; const dir = temp(), pool = createDurableJobPool({ path: join(dir, 'queue', 'jobs.sqlite'), now: () => clock, leaseMs: 30 });
   const job = pool.submit({ text: 'bounded long task', idempotencyKey: 'fixture:heartbeat:0001', adapter: 'slow-fixture' });
+  const renewed = () => pool.events(job.id).filter((x) => x.event === 'lease_renewed');
   const dispatcher = createJobDispatcher({ pool, workerId: 'heartbeat-worker', heartbeatMs: 10,
-    adapters: { 'slow-fixture': async () => { await new Promise((resolve) => setTimeout(resolve, 75)); return { kind: 'slow-fixture' }; } } });
+    adapters: { 'slow-fixture': async () => {
+      // Three steps of 20 against a lease of 30: only the heartbeat after each step carries it to the end.
+      for (let step = 1; step <= 3; step++) { const had = renewed().length; clock += 20; while (renewed().length === had && !t.signal.aborted) await new Promise((resolve) => setTimeout(resolve, 5)); }
+      return { kind: 'slow-fixture' };
+    } } });
   const done = await dispatcher.runOne(); assert.equal(done.state, 'done');
-  assert.ok(pool.events(job.id).filter((x) => x.event === 'lease_renewed').length >= 2); pool.close();
+  assert.equal(clock, 60, 'it took twice its lease'); assert.ok(renewed().length >= 3); pool.close();
 });
 
 test('idempotency covers adapter identity and cancellation remains terminal', () => {
