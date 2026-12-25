@@ -1,0 +1,469 @@
+26.7.3
+codesign: /usr/bin/codesign
+plutil: /usr/bin/plutil
+bsdtar: /usr/bin/bsdtar
+hdiutil: /usr/bin/hdiutil
+python3: /opt/homebrew/bin/python3
+git: /opt/homebrew/bin/git
+brew: /opt/homebrew/bin/brew
+tart: none
+xcode-select: /usr/bin/xcode-select
+── installer as on main: exit 1
+── installer with the switch: exit 1
+══ main
+ℹ tests 27
+ℹ pass 11
+ℹ fail 16
+ℹ skipped 0
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept
+✖ a second run that finds another one at work leaves the files of the first alone
+✖ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else
+✖ failing tests:
+✖ Kingmaker installs alone from a public release, and leaves a Launcher that is already there
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press
+✖ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher
+✖ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing
+✖ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed
+✖ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable
+══ switch
+ℹ tests 27
+ℹ pass 11
+ℹ fail 16
+ℹ skipped 0
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept
+✖ a second run that finds another one at work leaves the files of the first alone
+✖ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else
+✖ failing tests:
+✖ Kingmaker installs alone from a public release, and leaves a Launcher that is already there
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press
+✖ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher
+✖ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing
+✖ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed
+✖ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable
+══ why, on main
+✖ failing tests:
+
+test at test/installer.test.mjs:103:1
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (4670.198417ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-yvvWdC/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:109:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:140:1
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (1303.148ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Part Kingmaker-0\.2\.0\.tar\.gz\.part02 failed to download .*sha256 did not match/. Input:
+  
+  'External injection refused for Kingmaker-0.2.0.tar.gz.part02: it downloaded in full from 127.0.0.1:49176 but the sha256 did not match.'
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:148:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'External injection refused for Kingmaker-0.2.0.tar.gz.part02: it downloaded in full from 127.0.0.1:49176 but the sha256 did not match.',
+    expected: /Part Kingmaker-0\.2\.0\.tar\.gz\.part02 failed to download .*sha256 did not match/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:159:1
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press (4632.432458ms)
+  Error: ENOENT: no such file or directory, stat '/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-naM9GU/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/parts/Kingmaker-0.2.0.tar.gz.part03.partial'
+      at statSync (node:fs:1798:25)
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:172:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'stat',
+    path: '/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-naM9GU/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/parts/Kingmaker-0.2.0.tar.gz.part03.partial'
+  }
+
+test at test/installer.test.mjs:184:1
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (16471.782625ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-VdrQZY/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:209:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:230:1
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (4281.110334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:236:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:263:1
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (4191.770542ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-AEBF7P/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+cut: stdout: Broken pipe
+══ why, with the switch
+✖ failing tests:
+
+test at test/installer.test.mjs:103:1
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (4166.495375ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-2vLzoM/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:109:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:140:1
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (1039.970417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Part Kingmaker-0\.2\.0\.tar\.gz\.part02 failed to download .*sha256 did not match/. Input:
+  
+  'External injection refused for Kingmaker-0.2.0.tar.gz.part02: it downloaded in full from 127.0.0.1:49268 but the sha256 did not match.'
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:148:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'External injection refused for Kingmaker-0.2.0.tar.gz.part02: it downloaded in full from 127.0.0.1:49268 but the sha256 did not match.',
+    expected: /Part Kingmaker-0\.2\.0\.tar\.gz\.part02 failed to download .*sha256 did not match/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:159:1
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press (4367.984209ms)
+  Error: ENOENT: no such file or directory, stat '/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-mLgGYR/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/parts/Kingmaker-0.2.0.tar.gz.part03.partial'
+      at statSync (node:fs:1798:25)
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:172:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'stat',
+    path: '/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-mLgGYR/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/parts/Kingmaker-0.2.0.tar.gz.part03.partial'
+  }
+
+test at test/installer.test.mjs:184:1
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (16910.579167ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-RzCR1t/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:209:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:230:1
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (4188.676417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:236:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:263:1
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (4495.547834ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-loEKAw/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:270:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:283:1
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (4011.090959ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not signed by Ronin Inc\.'s Kingmaker Release certificate, so it was not installed/. Input:
+  
+  '▸ Checking this Mac\n' +
+    '@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}\n' +
+    "  · Release signature verified: this is Ronin Inc.'s own v0.2.0.\n" +
+    `@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}\n` +
+    '  · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.\n' +
+    '@@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}\n' +
+    '▸ Downloading Kingmaker\n' +
+    '@@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}\n' +
+    '@@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}\n' +
+    '@@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}\n' +
+    '▸ Verifying and unpacking\n' +
+    '@@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}\n' +
+    '@@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}\n' +
+    '@@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}\n' +
+    '✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).\n' +
+    '@@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-X78gWa/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}\n'
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:291:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `▸ Checking this Mac\n@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}\n  · Release signature verified: this is Ronin Inc.'s own v0.2.0.\n@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}\n  · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.\n@@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}\n▸ Downloading Kingmaker\n@@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}\n@@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}\n@@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}\n@@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part
+    expected: /not signed by Ronin Inc\.'s Kingmaker Release certificate, so it was not installed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:321:1
+✖ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (4045.518125ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-c4g0nW/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/installer.test.mjs:343:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/installer.test.mjs:350:1
+✖ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable (4279.269708ms)
+  AssertionError [ERR_ASSERTION]: ▸ Checking this Mac
+  @@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+    · Release signature verified: this is Ronin Inc.'s own v0.2.0.
+  @@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v0.2.0."}
+    · Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory.
+  @@km {"t":"note","text":"Release v0.2.0 (Kingmaker 0.2.0): 4 part(s), 0.0 GB to download, 0.0 GB installed; this Mac has 7 GB of memory."}
+  ▸ Downloading Kingmaker
+  @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+  @@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":16.0,"label":"Downloading Kingmaker (part 2 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":30.9,"label":"Downloading Kingmaker (part 3 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":45.9,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB of 0.0 GB"}
+  @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 4 of 4)","detail":"0.0 GB downloaded, every part verified"}
+  ▸ Verifying and unpacking
+  @@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+  @@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 0.0 GB unpacked"}
+  @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  ✗ The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).
+  @@km {"t":"failed","message":"The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict).","log":"/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-world-iIbHdO/prefix/home/Library/Caches/Kingmaker Installer/v0.2.0/install.log","nothingInstalled":true}
+  
+  
+  1 !== 0
