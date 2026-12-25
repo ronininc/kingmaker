@@ -148,8 +148,8 @@ def _bookcase(p, wide=1.9, high=3.2, rows=7, cols=10, color="#5a4434", back="#4a
                 _on_shelf(p, x + 0.008, x + cell - 0.008, -deep + 0.03, i * step + 0.015, step - 0.02, deep, luck)
 
 
-def _flutes(p, way, z0, z1, wide=0.20, deep=0.06, look="smooth #d8c5a6", a=None, b=None, hollow=True, tops=True):
-    """A wall in tall flutes that follow a line: hollow ones with sharp ridges, or round ribs."""
+def _flutes(p, way, z0, z1, wide=0.20, deep=0.06, look="smooth #d8c5a6", a=None, b=None, hollow=True, tops=True, shade=0.0):
+    """A wall in tall flutes that follow a line: hollow ones with sharp ridges, or round ribs. shade: how dark their valleys are, 0 to 1."""
     way = way if isinstance(way, _Way) else _Way(way)
     a, b = 0.0 if a is None else a, way.long if b is None else b
     n = max(1, round((b - a) / wide))
@@ -163,7 +163,8 @@ def _flutes(p, way, z0, z1, wide=0.20, deep=0.06, look="smooth #d8c5a6", a=None,
         r = q[lo:lo + 10]
         v = np.concatenate([np.column_stack([r, np.full(10, z)]) for z in (z0, z1)])
         k = np.arange(9)
-        p.add(v, np.stack([k, k + 1, k + 11, k + 10], 1), look, True)
+        dark = -shade * (0.8 * (bow if hollow else 1 - bow)[lo:lo + 10] + 0.2 * np.linspace(0, 1, 10)) if shade else None
+        p.add(v, np.stack([k, k + 1, k + 11, k + 10], 1), look, True, tint=None if dark is None else np.tile(dark, 2))
     if tops:
         inner = np.stack([np.interp(s, way.s, way.q[:, k]) - np.interp(s, way.s, way.n[:, k]) * 0.05 for k in (0, 1)], 1)
         k = np.arange(m - 1)
@@ -304,7 +305,7 @@ def _treadmill(p, long=1.72, color="#1a1b1d"):
             p.box((s * 0.335, -long / 2 + 0.36 + k * (long - 0.55) / 17, 0.1645), (0.078, 0.012, 0.004), "rubber #0f1011", edge=0.001)
         p.box((s * 0.335, long / 2 - 0.09, 0.115), (0.135, 0.12, 0.115), "plastic #101113", edge=0.025)
         p.round([(0.035, 0), (0.038, 0.012), (0.026, 0.05), (0, 0.05)], (s * 0.33, long / 2 - 0.16, 0), "rubber", None, 14).round([(0.035, 0), (0.038, 0.012), (0.026, 0.05), (0, 0.05)], (s * 0.33, -long / 2 + 0.24, 0), "rubber", None, 14)
-        p.box((s * 0.392, 0.02, 0.10), (0.004, long * 0.5, 0.016), "glow #c8442c 0.5", edge=0.001)
+        p.box((s * 0.392, 0.02, 0.10), (0.004, long * 0.5, 0.016), "glow #a83c2a 0.2", edge=0.001)
     r, z = 0.032, 0.132  # the belt goes round two rollers
     ends = (-long / 2 + 0.34, long / 2 - 0.12)
     ring = [(ends[1] + r * math.cos(t), z - r + r * math.sin(t) + r) for t in np.linspace(math.pi / 2, -math.pi / 2, 9)] + [(ends[0], z - r)]
@@ -316,7 +317,7 @@ def _treadmill(p, long=1.72, color="#1a1b1d"):
     n = len(hood)
     v = [(x, y, h) for x in (-0.395, 0.395) for y, h in hood]
     p.add(v, [list(range(n))[::-1], [k + n for k in range(n)]] + [[k, (k + 1) % n, (k + 1) % n + n, k + n] for k in range(n)], body)
-    p.box((0, -long / 2 + 0.185, 0.2225), (0.30, 0.10, 0.004), "plastic #2b2d30", edge=0.001).text("VANTO", (0, -long / 2 + 0.185, 0.2255), 0.032, "paint #b9bcc0", 0.001, turn=(-90, 0, 0))
+    p.box((0, -long / 2 + 0.185, 0.2225), (0.30, 0.10, 0.004), "plastic #2b2d30", edge=0.001).text("RUN 3", (0, -long / 2 + 0.185, 0.2255), 0.032, "paint #b9bcc0", 0.001, turn=(-90, 0, 0))
     # the frame: up on both sides, bent over the top, with short handles back towards the runner
     a, top = -long / 2 + 0.20, 1.22
     p.bent([(-0.395, a, 0.10), (-0.375, a + 0.17, top), (0.375, a + 0.17, top), (0.395, a, 0.10)], 0.026, "paint #17181a", 14, 0.13)

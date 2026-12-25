@@ -220,6 +220,8 @@ def _city_matter(kind):
         c = g.blend(c, g.vector("ADD", g.shade(tone, 0.55), (0.20, 0.19, 0.17)), blind * 0.75)
         bar = g.math("MAXIMUM", g.step(g.math("ABSOLUTE", fu - 0.5), 0.035, 0.015), g.step(g.math("ABSOLUTE", fv - 0.55), 0.03, 0.012) * 0.6)
         c = g.blend(c, g.vector("ADD", g.shade(tone, 0.8), (0.07, 0.07, 0.07)), bar * 0.6)
+        seen = g.noise(g.join(x * 0.06, y * 0.06, z * 0.035), 1.0, 5, 0.68) * 0.5 + g.noise(g.join(x * 0.21, y * 0.21, z * 0.02), 1.0, 4, 0.66) * 0.5  # broken, streaky mirror images of clouds and pale houses
+        c = g.blend(g.shade(c, g.line(seen, 0.36, 0.49, g.between(1.0, 0.45, sheer), 1.0)), (0.40, 0.44, 0.48, 1.0), g.step(seen, 0.49, 0.62) * g.between(0.06, 0.72, sheer))
         shop = g.math("LESS_THAN", v, 0.0)  # the ground floor: some of it lit, all of it darker
         c = g.blend(c, g.blend(g.shade(tone, 0.45), (0.42, 0.31, 0.19, 1), g.step(luck, 0.62, 0.9) * 0.8), shop)
         lean = g.vector("SUBTRACT", g.out(g.node("TexWhiteNoise", {"Vector": g.vector("ADD", cell, (3.0, 5.0, 7.0))}, noise_dimensions="3D"), "Color"), (0.5, 0.5, 0.5))
