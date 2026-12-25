@@ -6,7 +6,7 @@
 // touches a live model.
 // Run: node tests/eviction-policy.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DecisionRouter } from '../lib/decision-router.mjs';
@@ -196,6 +196,7 @@ const scriptFetch = (seen) => async (url, opts = {}) => {
 /* ---------------- a real lane: the image lane's free ---------------- */
 const imageSetup = () => {
   const out = mkdtempSync(join(tmpdir(), 'eviction-image-'));
+  process.on('exit', () => rmSync(out, { recursive: true, force: true }));
   return { ready: true, bin: '/fake/sd-cli', diffusion: '/fake/d.gguf', vae: '/fake/v.safetensors', llm: '/fake/l.gguf', out };
 };
 const imageRun = (fileSink) => (bin, args, opts, cb) => { const f = args[args.indexOf('-o') + 1]; writeFileSync(f, 'png'); fileSink.push(f); cb(null); };

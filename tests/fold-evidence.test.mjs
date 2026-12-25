@@ -6,7 +6,10 @@
 // behavior when no evidence port is wired.
 // Run: node tests/fold-evidence.test.mjs
 import assert from 'node:assert/strict';
-import { createFoldEvidence, parseAcpStatus, parseDecompressReply, sha256Hex, FOLD_EVIDENCE_TOOLS } from '../lib/fold-evidence.mjs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createFoldEvidence, createSpillDir, parseAcpStatus, parseDecompressReply, sha256Hex, FOLD_EVIDENCE_TOOLS } from '../lib/fold-evidence.mjs';
 import { createReflexLayer } from '../lib/reflex-layer.mjs';
 
 let passed = 0;
@@ -49,11 +52,20 @@ const fakeTransport = (handlers) => ({
   },
 });
 {
+  // A long original comes back as a file. Kingmaker reads it from a private folder of its own and under the name it asked
+  // for, or not at all (test/context-boundary.test.mjs holds every way around that shut).
+  const tmp = mkdtempSync(join(tmpdir(), 'fold-evidence-'));
+  process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
   const transport = fakeTransport({
     acp_status: STATUS_TEXT,
-    decompress: '[Block b23 content — 2 item(s), full]\nContent (11 chars) written to: /tmp/spill-b23.txt\nUse the read tool to access it.',
+    decompress: ({ toFile }) => {
+      if (toFile) writeFileSync(toFile, 'hello world', { mode: 0o600 });
+      return `[Block b23 content — 2 item(s), full]\nContent (11 chars) written to: ${toFile ?? '/tmp/acp-decompress-b23-1.txt'}\nUse the read tool to access it.`;
+    },
   });
-  const evidence = createFoldEvidence({ transport, read: async () => 'hello world' });
+  await assert.rejects(createFoldEvidence({ transport }).receipt('b23'), { code: 'SPILL_REFUSED' });
+  ok('without a folder of its own a spill file is refused', true);
+  const evidence = createFoldEvidence({ transport, spillDir: createSpillDir(tmp) });
   const surface = await evidence.gather({ questions: {} });
   ok('gather sorts the surface Tier 3 first', surface.blocks[0].blockId === 'b23' && surface.blocks[1].blockId === 'b22');
   const receipt = await evidence.receipt('b23');

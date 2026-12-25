@@ -2,7 +2,7 @@
 // (the per-platform release shape), plus the manifest/installer-plan wiring.
 // Run: node tests/promotion.test.mjs
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildManifest, manifestProblems } from '../lib/release-manifest.mjs';
@@ -28,6 +28,7 @@ const H = (c) => c.repeat(64);
 /* ---------------- fixture components ---------------- */
 function makeTree() {
   const root = mkdtempSync(join(tmpdir(), 'promote-'));
+  process.on('exit', () => rmSync(root, { recursive: true, force: true }));
   const comp = (name, suite) => {
     mkdirSync(join(root, name, 'lib'), { recursive: true });
     writeFileSync(join(root, name, 'lib', 'thing.mjs'), `// ${name}\nexport const x = 1;\n`);
@@ -124,8 +125,7 @@ function fakeGh(remote) {
 
 /* ---------------- manifest + installer-plan wiring ---------------- */
 {
-  const launcher = { name: 'Ronin Launcher.app', format: 'zip', required: true, version: '0.3.1', archive: 'Ronin-Launcher.zip', sha256: H('d'), size: 123 };
-  const base = { version: '0.5.0', tag: 'v0.5.0', app: { bundleId: 'com.ronininc.solghost', version: '0.5.0' }, archive: { name: 'Kingmaker-0.5.0.tar.gz', size: 15, sha256: H('f') }, parts: [{ name: 'Kingmaker-0.5.0.tar.gz.part01', size: 10, sha256: H('a') }, { name: 'Kingmaker-0.5.0.tar.gz.part02', size: 5, sha256: H('b') }], partSize: 100, launcher };
+  const base = { version: '0.5.0', tag: 'v0.5.0', app: { bundleId: 'com.ronininc.solghost', version: '0.5.0' }, archive: { name: 'Kingmaker-0.5.0.tar.gz', size: 15, sha256: H('f') }, parts: [{ name: 'Kingmaker-0.5.0.tar.gz.part01', size: 10, sha256: H('a') }, { name: 'Kingmaker-0.5.0.tar.gz.part02', size: 5, sha256: H('b') }], partSize: 100 };
   const m = buildManifest({ ...base, platforms: { linux: { status: 'placeholder', artifacts: [], signature: null }, windows: { status: 'placeholder', artifacts: [], signature: null } } });
   ok('buildManifest carries platforms; macos IS the parts', m.platforms.macos.artifacts.length === 2 && m.platforms.linux.status === 'placeholder' && manifestProblems(m).length === 0);
   assert.throws(() => buildManifest({ ...base, platforms: { linux: { status: 'ready', artifacts: [{ name: 'x', sha256: H('c'), size: 1 }], signature: null } } }), /no signature/); passed += 1; console.log('  ok - buildManifest refuses a ready platform with no signature');

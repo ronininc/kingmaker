@@ -5,12 +5,13 @@
 // installer's signature check because the shipped 0.3.1 launcher ran the OLD
 // installer — its trust pin belonged to the old release line — while the new
 // installer existed only as source. A release is issuable only when the
-// installer and launcher inside it were built from the release's own source
-// tree (repo + commit), recorded in the manifest and checked here.
+// installer inside it was built from the release's own source tree (repo +
+// commit), recorded in the manifest and checked here. A public release carries
+// no launcher; one that does must say it came from the source its pin names.
 // Run: node tests/issuance.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createReadStream, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createReadStream, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { buildManifest, issuanceProblems, splitStream } from '../lib/release-manifest.mjs';
@@ -26,9 +27,11 @@ const ok = (name, cond) => { assert.ok(cond, name); passed += 1; console.log(`  
 const issuance = (over = {}) => ({
   tree: { repo: REPO, commit: TREE, version: '9.9.9' },
   installer: { repo: REPO, commit: TREE, version: '9.9.9' },
-  launcher: { repo: REPO, commit: TREE, version: '0.3.1' },
   ...over,
 });
+// A launcher keeps its own repository, commit and version (test/release-issuance.test.mjs holds the rule itself).
+const LAUNCHER = { name: 'Ronin Launcher.app', bundleId: 'org.ronininc.launcher', format: 'zip', required: true, version: '0.3.1', archive: 'Ronin-Launcher.zip', sha256: 'a'.repeat(64), size: 123, sourceRepo: 'ronininc/ronin-launcher', sourceCommit: TREE };
+const fromPin = { repo: LAUNCHER.sourceRepo, commit: TREE, version: '0.3.1' };
 
 function makeApp(dir) {
   const app = join(dir, 'Kingmaker.app');
@@ -40,7 +43,7 @@ function makeApp(dir) {
   return app;
 }
 
-async function makeRelease(appDir, outDir, iss, { attach = false } = {}) {
+async function makeRelease(appDir, outDir, iss, { attach = false, launcher = null } = {}) {
   const parent = dirname(appDir);
   const tgz = join(outDir, 'app.tar.gz');
   const r = spawnSync('tar', ['-czf', tgz, '-C', parent, 'Kingmaker.app'], { encoding: 'utf8' });
@@ -51,7 +54,7 @@ async function makeRelease(appDir, outDir, iss, { attach = false } = {}) {
     app: { bundleId: 'com.ronininc.solghost', version: '9.9.9' },
     archive: { name: 'Kingmaker-9.9.9.tar.gz', size: split.size, sha256: split.sha256 },
     parts: split.parts, partSize: 700,
-    launcher: { name: 'Ronin Launcher.app', format: 'zip', required: true, version: '0.3.1', archive: 'Ronin-Launcher.zip', sha256: 'a'.repeat(64), size: 123 },
+    launcher,
     issuance: attach ? null : iss,
   });
   // `attach`: buildManifest itself refuses mismatched provenance (above), so
@@ -63,35 +66,37 @@ async function makeRelease(appDir, outDir, iss, { attach = false } = {}) {
   return manifest;
 }
 
-const rootProbe = { strictOk: true, requirementText: `designated => identifier "com.ronininc.solghost" and certificate root = H"${PIN}"`, detailsText: 'Authority=Kingmaker Release' };
+// What codesign says of a well signed app (as in test/release-gate.test.mjs): the pinned certificate itself was evaluated.
+const rootProbe = { strictOk: true, pinVerified: true, verifiedPin: PIN, requirementText: `designated => identifier "com.ronininc.solghost" and certificate root = H"${PIN}"`, detailsText: 'Authority=Kingmaker Release\nIdentifier=com.ronininc.solghost\nflags=0x10000(runtime)' };
 
 /* issuanceProblems — the pure check */
 {
-  ok('one tree for tree + installer + launcher is sound', issuanceProblems({ version: '9.9.9', issuance: issuance() }).length === 0);
+  ok('one tree for tree + installer is sound', issuanceProblems({ version: '9.9.9', issuance: issuance() }).length === 0);
   ok('an installer from another tree is named', issuanceProblems({ version: '9.9.9', issuance: issuance({ installer: { repo: REPO, commit: OTHER, version: '9.9.9' } }) }).some((p) => p.includes('the installer was built from')));
-  ok('a launcher from another tree is named', issuanceProblems({ version: '9.9.9', issuance: issuance({ launcher: { repo: REPO, commit: OTHER, version: '0.3.1' } }) }).some((p) => p.includes('the launcher was built from')));
+  ok('a launcher that is not the pinned one is named', issuanceProblems({ version: '9.9.9', launcher: LAUNCHER, issuance: issuance({ launcher: { ...fromPin, commit: OTHER } }) }).some((p) => p.includes('does not match the pinned launcher')));
   ok('an installer stamped from another release is named', issuanceProblems({ version: '9.9.9', issuance: issuance({ installer: { repo: REPO, commit: TREE, version: '0.3.1' } }) }).some((p) => p.includes('not the release version')));
   ok('missing provenance is silent when not required (old manifests still read)', issuanceProblems({ version: '9.9.9' }).length === 0);
   ok('missing provenance refuses when required', issuanceProblems({ version: '9.9.9' }, { required: true }).some((p) => p.includes('cannot be marked issuable')));
-  assert.throws(() => buildManifest({
+  const build = (more) => () => buildManifest({
     version: '9.9.9', tag: 'v9.9.9', app: { bundleId: 'com.ronininc.solghost' },
     archive: { name: 'Kingmaker-9.9.9.tar.gz', size: 1, sha256: 'a'.repeat(64) },
-    parts: [{ name: 'p1', size: 1, sha256: 'a'.repeat(64) }], partSize: 700,
-    launcher: { name: 'Ronin Launcher.app', format: 'zip', required: true, version: '0.3.1', archive: 'Ronin-Launcher.zip', sha256: 'a'.repeat(64), size: 123 },
-    issuance: issuance({ launcher: { repo: REPO, commit: OTHER, version: '0.3.1' } }),
-  }), /the launcher was built from/);
+    parts: [{ name: 'p1', size: 1, sha256: 'a'.repeat(64) }], partSize: 700, ...more,
+  });
+  assert.throws(build({ issuance: issuance({ installer: { repo: REPO, commit: OTHER, version: '9.9.9' } }) }), /the installer was built from/);
+  assert.throws(build({ launcher: LAUNCHER, issuance: issuance({ launcher: { ...fromPin, commit: OTHER } }) }), /does not match the pinned launcher/);
   passed += 1; console.log('  ok - buildManifest itself refuses mismatched provenance');
 }
 
 /* The gate — the same staged release, three provenance states */
 {
   const d = mkdtempSync(join(tmpdir(), 'issuance-'));
+  process.on('exit', () => rmSync(d, { recursive: true, force: true }));
   const srcParent = join(d, 'src'); mkdirSync(srcParent, { recursive: true });
   const app = makeApp(srcParent);
   const gate = async (iss, dir, opts = {}) => {
     const relDir = join(d, dir); mkdirSync(relDir, { recursive: true });
-    const { attach = false, ...gateOpts } = opts;
-    const manifest = await makeRelease(app, relDir, iss, { attach });
+    const { attach = false, launcher = null, ...gateOpts } = opts;
+    const manifest = await makeRelease(app, relDir, iss, { attach, launcher });
     return verifyStagedRelease({ manifest, partsDir: relDir, sourceApp: app, stageDir: join(d, `${dir}-stage`), pin: PIN, probe: rootProbe, ...gateOpts });
   };
 
@@ -99,14 +104,16 @@ const rootProbe = { strictOk: true, requirementText: `designated => identifier "
   ok('matching provenance passes the gate (issuance required)', good.ok === true && good.checks.issuance.problems.length === 0);
 
   // THE NEGATIVE TEST — the 2026-10-21 shape exactly: the release is fine,
-  // the app is fine, the signature is fine — but the LAUNCHER inside it was
+  // the app is fine, the signature is fine — but the INSTALLER inside it was
   // built from another tree (the old line). Not issuable.
-  const stale = await gate(issuance({ launcher: { repo: REPO, commit: OTHER, version: '0.3.1' } }), 'rel-stale', { requireIssuance: true, attach: true });
-  ok('NEGATIVE: a launcher built from another tree is refused at the gate', stale.ok === false && stale.problems.some((p) => p.includes('the launcher was built from')));
-  ok('NEGATIVE: the refusal is on the paper, not the payload — the only problems name the provenance', stale.problems.every((p) => p.includes('the launcher was built from')) && stale.checks.signature === undefined);
+  const stale = await gate(issuance({ installer: { repo: REPO, commit: OTHER, version: '9.9.9' } }), 'rel-stale-inst', { requireIssuance: true, attach: true });
+  ok('NEGATIVE: an installer built from another tree is refused at the gate', stale.ok === false && stale.problems.some((p) => p.includes('the installer was built from')));
+  ok('NEGATIVE: the refusal is on the paper, not the payload — the only problems name the provenance', stale.problems.every((p) => p.includes('the installer was built from')) && stale.checks.signature === undefined);
 
-  const staleInstaller = await gate(issuance({ installer: { repo: REPO, commit: OTHER, version: '9.9.9' } }), 'rel-stale-inst', { requireIssuance: true, attach: true });
-  ok('NEGATIVE: an installer built from another tree is refused at the gate', staleInstaller.ok === false && staleInstaller.problems.some((p) => p.includes('the installer was built from')));
+  const pinned = await gate(issuance({ launcher: fromPin }), 'rel-launcher', { requireIssuance: true, launcher: LAUNCHER });
+  ok('a release that does carry a launcher passes when it is the pinned one', pinned.ok === true);
+  const staleLauncher = await gate(issuance({ launcher: { ...fromPin, commit: OTHER } }), 'rel-stale', { requireIssuance: true, attach: true, launcher: LAUNCHER });
+  ok('NEGATIVE: a launcher that is not the pinned one is refused at the gate', staleLauncher.ok === false && staleLauncher.problems.length > 0 && staleLauncher.problems.every((p) => p.includes('does not match the pinned launcher')));
 
   const unrecorded = await gate(undefined, 'rel-unrecorded', { requireIssuance: true });
   ok('unrecorded provenance is refused when issuance is required', unrecorded.ok === false && unrecorded.problems.some((p) => p.includes('cannot be marked issuable')));
