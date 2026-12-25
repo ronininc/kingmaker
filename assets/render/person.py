@@ -32,7 +32,7 @@ _WEAR = {  # every garment: where it goes, how it is cut (centimetres, see _shir
     "cargo trousers": dict(on="legs", cut=dict(long=8, thigh=14, knee=50, end=42, seat=11), cloth="twill", look="twill", color="olive", more=("cargo",)),
     "joggers": dict(on="legs", cut=_JOGGER, cloth="fleece", look="fleece", color="grey"),
     "cargo joggers": dict(on="legs", cut=_JOGGER, cloth="twill", look="twill", color="black", more=("cargo",)),
-    "sneakers": dict(on="feet", kind="sneaker"), "running shoes": dict(on="feet", kind="runner"), "boots": dict(on="feet", kind="boot"), "dress shoes": dict(on="feet", kind="dress shoe"),
+    "sneakers": dict(on="feet", kind="sneaker"), "low sneakers": dict(on="feet", kind="low sneaker"), "running shoes": dict(on="feet", kind="runner"), "boots": dict(on="feet", kind="boot"), "dress shoes": dict(on="feet", kind="dress shoe"),
     "scarf": dict(on="neck", color="beige"), "sunglasses": dict(on="eyes"), "goggles": dict(on="forehead"), "bag": dict(on="hip", color="dark brown")}
 _SAME = {"tee": "t-shirt", "tshirt": "t-shirt", "t shirt": "t-shirt", "shirt": "long-sleeved shirt", "top": "t-shirt", "long sleeve": "long-sleeved shirt", "long-sleeve": "long-sleeved shirt", "pullover": "sweater", "jumper": "sweater", "knit": "sweater", "crewneck": "sweatshirt",
          "hooded sweatshirt": "hoodie", "hoody": "hoodie", "bomber": "bomber jacket", "windbreaker": "bomber jacket", "coat": "jacket", "skinny jeans": "slim jeans", "baggy jeans": "loose jeans", "pants": "trousers", "slacks": "trousers",

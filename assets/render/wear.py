@@ -403,6 +403,15 @@ _SHOES = {
 }
 
 
+def _cut_lower(shoe, by):
+    """The same shoe with a lower collar, which leaves the ankle bone free. by: how many centimetres at the ankle; less at the heel and at the laces, nothing at the toes."""
+    less = lambda p, much: (*p[:2], p[2] - by * much * float(np.interp(p[0], (0, 3.5, 7.4, 12.6, 15.6, 18.0), (0.75, 0.85, 1.0, 0.35, 0.10, 0.0))))
+    return dict(shoe, sides=[(*side[:-2], less(side[-2], 0.6), less(side[-1], 1.0)) for side in shoe["sides"]], sock_from=(4.0, 9.2 - by))
+
+
+_SHOES["low sneaker"] = dict(_cut_lower(_SHOES["sneaker"], 1.4), tongue=5.8)  # its tongue still stands up along the leg
+
+
 class _Last:
     """The form a shoe is built over: its outline, its side from sole to top line, and what lies where. Centimetres, toes towards -y, z up."""
 
@@ -1860,9 +1869,9 @@ def _far_shoe(kind, length, width, sock, bend, cut=1.0):
     low = low - 0.62 * (1 - cut) * _ease(out[:, 0], 11.8, 15.3) if boot else low
     line = lambda o, z: np.c_[out + way * np.broadcast_to(np.asarray(o, float), n)[:, None], foot + z]
     flat, side = np.c_[0 * way, ones], np.c_[way, 0 * ones]
-    lip = 0.10 if kind == "sneaker" else 0.05
+    lip = 0.10 if kind.endswith("sneaker") else 0.05
     top = [line(-said.get("inset", 0.5) - 0.25, H - 0.03), line(lip - 0.10, H), line(lip, H - 0.10)]
-    below = {"sneaker": [line(0.05, 0.45), line(0.0, 0.22)], "runner": [line(0.0, 0.62 * H), line(0.12, 0.33)], "boot": [line(0.0, H - 0.67)], "dress shoe": [line(0.0, H - 0.24)]}[kind]
+    below = {"sneaker": [line(0.05, 0.45), line(0.0, 0.22)], "runner": [line(0.0, 0.62 * H), line(0.12, 0.33)], "boot": [line(0.0, H - 0.67)], "dress shoe": [line(0.0, H - 0.24)]}[kind.replace("low ", "")]
     rows = np.stack(top + below)
     add(rows, _quads(len(rows), n, round_n=True), np.stack([flat, flat + side, side] + [side] * len(below)), "welt" if heeled else "wall")
     base = low - (0.0 if not boot else (1 - notch / 0.62) * 0.60 * cut * front)
@@ -1984,6 +1993,7 @@ _SHOE_COLORS = {
     "runner": dict(upper="#4a5058", accent="#c8cbce", thread="#8d9399", lace="#e4e3de", lining="#2a2d32", wall="#e8e5de", gum="#2b2a2a", label="#c8cbce", sock="#e6e3dc", cut="#8d9399"),
     "dress shoe": dict(upper="#1c1512", accent="#1c1512", thread="#3a2c22", lace="#120f0d", tip="#1a1614", lining="#8b6b4b", welt="#2f2017", wall="#2f2017", gum="#231a15", label="#1c1512", sock="#15161a", cut="#4d3727"),
 }
+_SHOE_COLORS["low sneaker"] = _SHOE_COLORS["sneaker"]
 _FAR = 0.05  # at this detail and below it a shoe is one simple piece
 
 
@@ -2002,7 +2012,7 @@ def _shoe(kind="sneaker", length=27.0, width=10.0, side="L", colors=None, seed=1
     colors: any of upper accent thread lace lining welt wall gum metal label sock cut (sock None: bare ankle). sock: how far it goes up beyond the shoe.
     bend: how the leg leans over the foot, in degrees, for a shaft: more than 0 to the toes, less when the toes point down. detail: 1 close to the eye, 0.3 a few steps away, 0.05 or less
     for people down the street: one piece of at most 1,500 faces. tread: how deep and dark the pattern under the sole is, 1 as new, 0.35 fine soft lines on an almost flat sole; the sole stays as thick.
-    Kinds: sneaker, boot, runner, dress shoe (which has no pattern)."""
+    Kinds: sneaker, low sneaker (cut below the ankle bone), boot, runner, dress shoe (which has no pattern)."""
     if kind not in _SHOES:
         raise ValueError("shoes are %s, not %r" % (", ".join(sorted(_SHOES)), kind))
     said = dict(_SHOE_COLORS[kind], **(colors or {}))
@@ -2030,7 +2040,7 @@ def _shoe(kind="sneaker", length=27.0, width=10.0, side="L", colors=None, seed=1
     fine = (0.35, 0.17) if kind == "dress shoe" else (1.0, 0.40)  # its grain, how rough it is
     looks = dict(leather=lambda: _calf(said["upper"], worn, *fine, said["cut"]), mesh=lambda: _woven(said["upper"], "mesh", worn), accent=lambda: _calf(said["accent"], worn, cut=said["cut"]), thread=lambda: _plain_look(said["thread"], 0.75), lace=lambda: _woven(said["lace"], "lace", worn),
                  lining=lambda: _woven(said["lining"], "cloth", worn), wall=lambda: _rubber(said["wall"], worn, "#6d5f4c", 0.50), gum=lambda: _rubber(said["gum"], worn, "#1c150f", 0.60, lines=1.0), label=lambda: _woven(said["label"], "cloth", 0.0), welt=lambda: _calf(said["welt"], worn, 0.6, 0.45, said["cut"]), rand=lambda: _rubber(said["wall"], worn, "#2a221c", 0.55), metal=lambda: _plain_look(said["metal"], 0.34, 1.0),
-                 dark=lambda: _plain_look("#050505", 1.0), tip=lambda: _plain_look(said.get("tip", "#e8e6e0"), 0.18 if kind == "sneaker" else 0.35), grit=lambda: _plain_look("#6e675c", 0.9), sock=lambda: _woven(said["sock"], "sock", 0.05))
+                 dark=lambda: _plain_look("#050505", 1.0), tip=lambda: _plain_look(said.get("tip", "#e8e6e0"), 0.18 if kind.endswith("sneaker") else 0.35), grit=lambda: _plain_look("#6e675c", 0.9), sock=lambda: _woven(said["sock"], "sock", 0.05))
     root = bpy.data.objects.new("shoe " + kind + " " + side, None)
     bpy.context.scene.collection.objects.link(root)
     right = side.upper().startswith("R")
