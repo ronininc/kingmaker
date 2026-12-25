@@ -37,7 +37,7 @@ def _lacquer(color="#0c0d10", flakes=0.0, dust=0.35, clear=1.0, chips=1.0, soft=
     chip = g.step(mid * 0.45 + tiny * 0.35 + big * 0.20 + rim * 0.18 * chips, 0.690, 0.705) * g.step(rim, 0.1, 0.3)
     c = g.blend(c, g.shade(rgb("#a9afb2")[:3], g.line(tiny, 0.3, 0.7, 0.6, 1.1)), chip)
     g.put(s["Base Color"], c)
-    g.put(s["Roughness"], g.between(g.between(g.between(0.30, 0.86, d), 0.92, eaten), 0.5, chip))
+    g.put(s["Roughness"], g.between(g.between(g.between(0.30 + soft * 0.55, 0.86, d), 0.92, eaten), 0.5, chip))
     g.put(s["Specular IOR Level"], 0.04 if not flakes else 0.10)  # only the lacquer shines, so black stays black
     if flakes:  # and metal keeps its colour where one looks along it
         top = max(rgb(color)[:3])
@@ -760,7 +760,7 @@ def _bucket_seat(p, at, tone, dark="cloth #17181b", frame=True):
 
 
 @_part("wedge car", "wedge sports car", "sports coupe", "street racer", "concept car")
-def _wedge(p, color="#115273", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a", wheels=("#b0246a", "#14929f"), words="疾風迅雷", picture=True, lights=True, dust=0.18, power=40, steer=7):
+def _wedge(p, color="#125a86", stripe="#2a83a6", seats="#a5cc1e", trim="#a3b51a", wheels=("#b0246a", "#14929f"), words="疾風迅雷", picture=True, lights=True, dust=0.18, power=40, steer=7):
     """A low sports car shaped like a wedge, 4.8 m long, that looks towards -y: every panel is a sheet of its own with a rolled
     edge and a true gap. Metallic paint with scratches, louvres, strips of light, an open cabin with bright bucket seats, fat dyed
     tyres, a picture on its doors. seats, trim, wheels (rubber, ring): colours. picture: the painting on its sides. steer: how far

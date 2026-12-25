@@ -246,7 +246,7 @@ def _wire_fence(p, wide=5.2, high=5.6, slats=True):
                 p.tube([(x0 + bay * q, -0.05, low(q) + e) for q in np.linspace(0, 1, 8)], 0.0045, "zinc", 4)
             keep = rng.random(n) > 0.04
             q = t[keep]
-            a = rng.normal(0.55, 0.22, len(q))  # each a little bent, so that some catch the sun and others do not
+            a = rng.normal(0.74, 0.25, len(q))  # each a little bent, so that some catch the sun and others do not
             c = np.stack([x0 + bay * q, np.full(len(q), -0.055), low(q)], 1)
             l, u = np.stack([rng.uniform(0.078, 0.104, len(q)), 0 * q, 0 * q], 1), np.stack([0 * q, np.sin(a), np.cos(a)], 1) * 0.066
             v = np.stack([c - l - u, c + l - u, c + l + u, c - l + u], 1).reshape(-1, 3)
@@ -442,6 +442,94 @@ class _Canvas:
     def haze(self, x, z, r, color, much=1.0):
         return self.lay(np.exp(-((self.x - x) ** 2 + (self.z - z) ** 2) / r ** 2) * much, color)
 
+    def form(self, balls, color, sun=(-0.50, 0.62, 0.60), dark=0.22, shine=0.0, melt=0.03, soft=None, light="#fff4e2", hard=26, cast=0.0, square=2):
+        """A round body with light and shade on it, as in a photograph, out of balls that melt into each other: [(x, z, radius, how
+        much taller, turned by, how far in front), ...]. sun: from the right, from above, from the front. dark: how light its shade is.
+        shine: how much it glosses. cast: how dark the soft shadow is that it throws on what lies behind it. square: 2 for balls, 6 for
+        boxes with round corners."""
+        high, out = np.full(len(self.x), -9.0), np.full(len(self.x), 9.0)
+        for x, z, r, tall, turn, front in balls:
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            u, w = ((self.x - x) * c + (self.z - z) * s) / r, ((self.z - z) * c - (self.x - x) * s) / (r * tall)
+            d, thin = (np.abs(u) ** square + np.abs(w) ** square) ** (1 / square), r * min(1.0, tall)
+            one = front + thin * np.where(d < 1, np.maximum(1 - d ** square, 0) ** (1 / square), 2.5 * (1 - d))
+            k = np.clip(0.5 + 0.5 * (one - high) / melt, 0, 1)
+            high = high * (1 - k) + one * k + melt * k * (1 - k)
+            out = np.minimum(out, (d - 1) * thin)
+        if cast:
+            for x, z, r, tall, turn, front in balls:
+                q = np.hypot(self.x - x + sun[0] * r * 0.45, (self.z - z + sun[1] * r * 0.45) / tall) / r
+                self.c = self.c * (1 - cast * np.clip(1.35 - q, 0, 0.7)[:, None] / 0.7 * (0.6 if len(balls) > 3 else 1.0))
+        a, b = np.gradient(high.reshape(self.m + 1, self.n + 1), 1 / self.m)
+        n = np.stack([-np.clip(b, -4, 4).ravel(), -np.clip(a, -4, 4).ravel(), np.ones(len(self.x))], 1)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        to = np.array(sun, float) / np.linalg.norm(sun)
+        half = to + (0, 0, 1)
+        lit, gloss = np.maximum(n @ to, 0), np.maximum(n @ (half / np.linalg.norm(half)), 0) ** hard * shine
+        own = np.array(rgb(color)[:3]) if isinstance(color, str) else np.asarray(color)
+        c = own * (dark * (0.75 + 0.35 * n[:, 1]) + 1.05 * lit)[:, None] * np.array(rgb(light)[:3]) + np.array(rgb(light)[:3]) * gloss[:, None]
+        on = self.edge(out, soft)[:, None]
+        self.c = self.c * (1 - on) + c * on
+        return self
+
+    def photo(self, name, x, z, wide, turn=(8, 0, 40), sun=(-0.45, -0.60, 0.66), sky="#9fd4e0", glow=1.0, shadow=0.8, **said):
+        """A real picture of a part of the kit: its middle at x, z, and `wide` across. turn: how it is turned, in degrees; its front
+        looks at the reader with (0, 0, 0). sky: what its paint mirrors. said: what put() would be told about the part."""
+        q = _Parts(11)
+        _KIT[_wanted(name)](q, **said)
+        spin, looks = np.array(Euler([math.radians(a) for a in turn]).to_matrix()), []
+        v = np.concatenate(q.verts)
+        floor, v = v[:, 2].min(), v @ spin.T
+        for look in q.names:  # what each side is made of: its colour, how much it mirrors, its own light
+            word, tone = look.split()[0], next((t for t in look.split() if t.startswith("#")), {"glass": "#0a1014", "rubber": "#17181a", "chrome": "#b8bcc0", "black": "#050506", "dark": "#08090a"}.get(look.split()[0], "#4a4c50"))
+            looks.append((*rgb(tone)[:3], {"carpaint": 0.42, "glass": 0.22, "chrome": 0.75, "steel": 0.35, "gloss": 0.35}.get(word, 0.08), 2.5 if word in ("glow", "sign", "neon") else 0.0))
+        looks, f = np.array(looks), [(np.concatenate([a[:, (0, k, k + 1)] for k in range(1, a.shape[1] - 1)]), what) for a, what, _ in q.faces]
+        of = np.concatenate([np.full(len(t), what) for t, what in f])
+        t = v[np.concatenate([t for t, _ in f])]
+        lo, hi = v.min(0), v.max(0)
+        big = wide / (hi[0] - lo[0])
+        side = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        size = np.abs(side[:, 1]) / 2  # as it is seen from in front
+        side /= np.maximum(np.linalg.norm(side, axis=1), 1e-12)[:, None]
+        side *= np.where(side[:, 1] > 0, -1, 1)[:, None]  # towards the reader
+        fine, rng = 2, np.random.default_rng(3)  # two points a line, then the mean of them
+        many = np.ceil(size * (big * self.m * fine) ** 2 * 7 + 0.35).astype(int)
+        i = np.repeat(np.arange(len(t)), many)
+        a, b = rng.random(len(i)), rng.random(len(i))
+        a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+        at = t[i, 0] + (t[i, 1] - t[i, 0]) * a[:, None] + (t[i, 2] - t[i, 0]) * b[:, None]
+        w, h, to = (self.n + 1) * fine, (self.m + 1) * fine, np.array(sun, float) / np.linalg.norm(sun)
+
+        def cells(at):  # which small square of the canvas each point falls on
+            px = np.floor(((at[:, 0] - (lo[0] + hi[0]) / 2) * big + x) * self.m * fine + fine / 2).astype(int)
+            pz = np.floor(((at[:, 2] - (lo[2] + hi[2]) / 2) * big + z) * self.m * fine + fine / 2).astype(int)
+            on = (px >= 0) & (px < w) & (pz >= 0) & (pz < h)
+            return on, (pz * w + px)[on]
+        if shadow:  # what the sun throws on the ground: every point slides down along the light
+            own, down = at @ spin, to @ spin
+            dark = np.zeros(h * w)
+            dark[cells((own - down * ((own[:, 2:] - floor) / max(down[2], 0.2))) @ spin.T)[1]] = 1.0
+            dark = dark.reshape(h, w)
+            for a, b in ((0, 1), (1, 0)) * 3:  # with a soft edge
+                more = np.pad(dark, 2, "edge")
+                dark = sum(more[2 + k * a : 2 + k * a + h, 2 + k * b : 2 + k * b + w] for k in range(-2, 3)) / 5
+            self.c = self.c * (1 - shadow * dark.reshape(h // fine, fine, w // fine, fine).mean((1, 3)).reshape(-1, 1))
+        on, cell = cells(at)
+        i, at = i[on], at[on]
+        order = np.lexsort((at[:, 1], cell))
+        first = order[np.concatenate([[True], np.diff(cell[order]) != 0])] if len(order) else order
+        i, cell = i[first], cell[first]
+        n, l = side[i], looks[of[i]]
+        back = np.stack([-2 * n[:, 1] * n[:, 0], 1 - 2 * n[:, 1] ** 2, -2 * n[:, 1] * n[:, 2]], 1)  # where a look from in front goes on
+        above, c0 = np.array(rgb(sky)[:3]), l[:, :3]
+        mirror = np.where(back[:, 2:] > 0.04, above * (0.45 + 0.9 * np.clip(back[:, 2:], 0, 1)), np.array([0.03, 0.035, 0.04])) + np.maximum(back @ to, 0)[:, None] ** 60 * 5
+        c = c0 * (np.maximum(n @ to, 0) * 1.15 + 0.22 * (0.6 + 0.5 * n[:, 2]))[:, None] + mirror * (l[:, 3] * (0.35 + 0.65 * (1 + n[:, 1]) ** 2))[:, None] + c0 * l[:, 4:] * glow
+        full, much = np.zeros((h * w, 3)), np.zeros(h * w)
+        full[cell], much[cell] = c, 1.0
+        full, much = (q.reshape(h // fine, fine, w // fine, fine, -1).sum((1, 3)).reshape(len(self.x), -1) for q in (full, much))
+        self.c = self.c * (1 - much / fine ** 2) + full / fine ** 2
+        return self
+
     def put(self, p, high, at=(0, 0, 0), look="print"):
         """Hangs it up, `high` metres tall, its middle at `at`, looking towards -y."""
         k = self.n + 1
@@ -468,6 +556,7 @@ def _print_look(power=0.35):
 
 
 _BOARDS = ["noodles", "club", "razor", "loan", "scent", "trip", "shoes", "watch", "tea"]
+_prints = {}  # pictures that took a while, by how long they are
 
 
 def _advert(p, wide, high, luck, kind=None, y=0.0):
@@ -476,65 +565,87 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
     t = lambda words, x, z, size, color, style="heavy", w=None, align=0, slant=False: _letters(p, words, ((x - l / 2) * high, y - 0.006, (z - 0.5) * high), size * high, "sign " + color, style, (w or l) * high, thick=0.0, align=align)
     c = None
     if kind == "noodles":  # a bowl from above, on dark wood
-        c = _Canvas(l, 90, "#2a1510", "#170c0a")
+        c, x = _Canvas(l, 90, "#2a1610", "#170c08"), l * 0.36
         for i in range(7):
             c.lay(np.abs(np.mod(c.z * 7 + i * 0.1, 1) - 0.5) < 0.03, "#0c0605")
-        c.disc(l * 0.36, 0.42, 0.62, "#120d0c", 0.10).disc(l * 0.36, 0.46, 0.55, "#d9d2c2", lit=0.10).disc(l * 0.36, 0.46, 0.49, "#a8351c", lit=0.12).disc(l * 0.36, 0.46, 0.455, "#c9781f", lit=0.16)
-        for i in range(34):  # noodles
-            a, r = i * 2.4, 0.05 + 0.34 * (i / 34) ** 0.6
-            q = [(l * 0.36 + r * math.cos(a + k * 0.35) + 0.02 * math.sin(k + i), 0.44 + r * math.sin(a + k * 0.35)) for k in range(6)]
-            c.line(q, 0.030, "#8f5a14").line(q, 0.018, "#f0c868" if i % 3 else "#e2b04c")
-        for x, z in ((-0.215, 0.50), (-0.06, 0.665)):  # both eggs on one side and the sausage on the other, or the bowl has a face
-            c.disc(l * 0.36 + x, z, 0.125, "#f3ece0", lit=0.1, tall=0.8).disc(l * 0.36 + x + 0.012, z, 0.070, "#e8861c", lit=0.25, tall=0.85)
-        for i in range(26):
-            a = i * 2.4
-            c.disc(l * 0.36 - 0.03 + 0.24 * math.cos(a) * (0.4 + i / 45), 0.29 + 0.15 * math.sin(a), 0.020, ["#4f9a35", "#86c04a", "#2f6b22"][i % 3])
+        c.haze(x + 0.12, 0.36, 0.62, "#000000", 0.75).form([(x, 0.47, 0.60, 1, 0, 0)], "#d8d0be", dark=0.30, shine=0.25).disc(x, 0.48, 0.52, "#5d2a16", 0.03).disc(x, 0.47, 0.50, "#b9581c", 0.03).haze(x - 0.18, 0.62, 0.26, "#e89a3c", 0.7)
+        for i in range(46):  # noodles
+            a, r = i * 2.4, 0.05 + 0.36 * (i / 46) ** 0.6
+            q = [(x + r * math.cos(a + k * 0.35) + 0.02 * math.sin(k + i), 0.45 + r * math.sin(a + k * 0.35)) for k in range(6)]
+            c.line([(u + 0.008, w - 0.014) for u, w in q], 0.030, "#6b340c").line(q, 0.022, "#e2ac48" if i % 3 else "#cf9434").line([(u - 0.004, w + 0.006) for u, w in q], 0.008, "#ffe6a4")
+        for u, w in ((-0.235, 0.53), (-0.06, 0.72)):  # two halves of egg, slices of meat on the other side, or the bowl has a face
+            c.form([(x + u, w, 0.135, 0.8, 0, 0)], "#efe6d6", dark=0.35, shine=0.25, cast=0.5).form([(x + u + 0.01, w - 0.005, 0.078, 0.85, 0, 0)], "#ee8a18", dark=0.4, shine=0.7)
         for i in range(4):
-            x, z = l * 0.36 + 0.19 + 0.06 * math.sin(i * 1.05), 0.655 - 0.105 * i
-            c.disc(x, z, 0.075, "#8f3a22", lit=0.3, tall=0.7).disc(x - 0.01, z + 0.01, 0.045, "#c4694a", tall=0.6)
+            u, w = x + 0.21 + 0.06 * math.sin(i * 1.05), 0.70 - 0.105 * i
+            c.form([(u, w, 0.105, 0.62, 12, 0)], "#8a3a22", dark=0.25, shine=0.35, cast=0.6).disc(u - 0.01, w + 0.012, 0.060, "#d58a6c", 0.05, 0.5).disc(u + 0.02, w, 0.022, "#f0c4a6", 0.03, 0.6)
+        for i in range(34):
+            a = i * 2.4
+            c.form([(x - 0.05 + 0.25 * math.cos(a) * (0.4 + i / 50), 0.29 + 0.15 * math.sin(a), 0.026, 0.7, 40 * i, 0)], ["#4f9a35", "#86c04a", "#2f6b22"][i % 3], dark=0.35, shine=0.3, cast=0.35)
+        for i, (u, w, r) in enumerate(((-0.30, 0.86, 0.22), (0.02, 0.98, 0.26), (0.24, 0.80, 0.16))):  # steam
+            c.haze(x + u, w, r, "#d8cfc4", 0.16)
+        for u in (0.045, 0.085):  # sticks laid over the rim
+            c.line([(x + 0.30 + u, 1.05), (x + 0.62 + u, -0.05)], 0.030, "#1c0a06").line([(x + 0.292 + u, 1.05), (x + 0.612 + u, -0.05)], 0.010, "#8a3a20")
         c.put(p, high, (0, y, 0))
         t(luck.choice(["HOT BOWL", "SLURP", "BIG RAMEN"]), l * 0.785, 0.66, 0.24, "#f3e6c8", w=l * 0.345)
         t("from 5 to 5", l * 0.80, 0.44, 0.10, "#f0a53a", "slant", l * 0.34)
         t("99", l * 0.83, 0.20, 0.22, "#e84a2a", w=l * 0.2)
-    elif kind == "club":  # evening light, and two people who are only a shadow
-        c = _Canvas(l, 90, "#f2a51c", "#b8330e")
-        c.haze(l * 0.62, 0.95, 0.8, "#ffd873", 0.9).haze(l * 0.95, 0.2, 0.5, "#5a1230", 0.8)
-        for x, k, s in ((0.62, 1.0, 1), (0.74, 0.92, -1)):
-            q = [(0.0, -0.1), (0.02, 0.30 * k), (0.10, 0.42 * k), (0.24, 0.47 * k), (0.265, 0.55 * k), (0.225, 0.66 * k), (0.25, 0.80 * k), (0.33, 0.86 * k), (0.41, 0.80 * k), (0.43, 0.66 * k), (0.385, 0.55 * k), (0.41, 0.47 * k), (0.54, 0.40 * k), (0.60, 0.25 * k), (0.62, -0.1)]
-            c.shape([(l * x + s * (a - 0.3) * 0.95, b) for a, b in q], "#241030" if s > 0 else "#38123a", 0.02, 0.5)
+    elif kind == "club":  # evening light, and one who leans into it
+        c = _Canvas(l, 90, "#e8a03a", "#b5491a")
+        c.haze(l * 0.86, 0.9, 0.9, "#ffd9a0", 0.9).haze(l * 0.04, 0.0, 0.7, "#5a1420", 0.85).haze(l * 0.40, 0.75, 0.5, "#ffc55e", 0.6)
+        # a man's head from the side against the light, bent a little, with the light around his edges
+        face = [(-0.72, -0.12), (-0.46, 0.08), (-0.22, 0.17), (-0.07, 0.235), (-0.035, 0.30), (-0.05, 0.345), (-0.12, 0.355), (-0.165, 0.372), (-0.186, 0.405), (-0.176, 0.435), (-0.191, 0.455), (-0.180, 0.472), (-0.198, 0.490), (-0.186, 0.515), (-0.216, 0.530), (-0.246, 0.548), (-0.216, 0.60), (-0.188, 0.645), (-0.200, 0.675), (-0.196, 0.74),
+                (-0.170, 0.81), (-0.11, 0.875), (-0.02, 0.915), (0.08, 0.915), (0.17, 0.875), (0.225, 0.80), (0.235, 0.70), (0.21, 0.60), (0.168, 0.53), (0.16, 0.45), (0.19, 0.37), (0.32, 0.29), (0.56, 0.22), (0.86, 0.04), (0.94, -0.12)]
+        hair = [(-0.188, 0.765), (-0.215, 0.84), (-0.15, 0.93), (-0.03, 0.975), (0.10, 0.968), (0.21, 0.91), (0.268, 0.80), (0.265, 0.68), (0.23, 0.57), (0.172, 0.515), (0.135, 0.56), (0.105, 0.63), (0.060, 0.660), (0.035, 0.63), (0.015, 0.54), (-0.012, 0.60), (-0.005, 0.70), (-0.06, 0.765), (-0.12, 0.775)]
+
+        def bent(ring):
+            q = np.array(ring) - (0.06, 0.36)
+            a = 0.24 * np.clip(q[:, 1] / 0.15, 0, 1)
+            return [(l * 0.62 + 1.16 * (0.06 + u * math.cos(b) - w * math.sin(b)), 1.16 * (0.36 + u * math.sin(b) + w * math.cos(b)) - 0.10) for (u, w), b in zip(q, a)]
+        c.haze(l * 0.62, 0.62, 0.5, "#ffd488", 0.7).shape(bent(face), "#a04e46", 0.014, -0.70).shape(bent(hair), "#5e2c34", 0.020, -0.72)
+        for u, w in bent([(0.064, 0.585)]):
+            c.form([(u, w, 0.030, 1.6, 20, 0)], "#6b3038", (0.7, 0.4, 0.4), 0.2, melt=0.01)
+        c.haze(l * 0.60, -0.05, 0.42, "#2a0f2c", 0.7)
         c.put(p, high, (0, y, 0))
         t(luck.choice(["Velour", "Amber", "Nocturne"]), l * 0.19, 0.66, 0.30, "#4a1a78", "script", l * 0.32)
         t("SLOW DOWN.  STAY LATE.", l * 0.48, 0.32, 0.085, "#fff2dc", "narrow", l * 0.52)
-    elif kind == "razor":  # a machine on a clear ground, and a round mirror
+    elif kind == "razor":  # a machine on a clear ground, and a face in a round mirror
         c = _Canvas(l, 90, "#0d7f96", "#0a5670")
         c.haze(l * 0.32, 0.55, 0.55, "#35b6c4", 0.7)
-        a, b = np.array([l * 0.20, 0.20]), np.array([l * 0.47, 0.74])
+        a, b = np.array([l * 0.17, 0.16]), np.array([l * 0.45, 0.66])
         d = (b - a) / np.linalg.norm(b - a)
-        n = np.array([-d[1], d[0]])
-        body = lambda u, w: tuple(a + (b - a) * u + n * w)
-        c.shape([body(0.0, 0.05), body(0.1, 0.085), body(0.45, 0.075), body(0.62, 0.045), body(0.62, -0.045), body(0.45, -0.075), body(0.1, -0.085), body(0.0, -0.05)], "#dfe9ea", lit=0.25)
-        c.shape([body(0.10, 0.045), body(0.36, 0.040), body(0.36, -0.040), body(0.10, -0.045)], "#1a8f9c", lit=0.3).disc(*body(0.24, 0.0), 0.030, "#f2f6f4").shape([body(0.62, 0.030), body(0.90, 0.022), body(0.90, -0.022), body(0.62, -0.030)], "#b9c6c8")
-        c.shape([body(0.88, 0.085), body(1.02, 0.085), body(1.02, -0.085), body(0.88, -0.085)], "#f2f5f4", lit=0.2)
-        c.disc(l * 0.77, 0.50, 0.46, "#e9efec").disc(l * 0.77, 0.50, 0.42, "#86a8ae", lit=0.2)
-        c.shape([(l * 0.77 - 0.30, 0.12), (l * 0.77 - 0.13, 0.30), (l * 0.77 - 0.115, 0.46), (l * 0.77 - 0.16, 0.62), (l * 0.77 - 0.11, 0.79), (l * 0.77 + 0.04, 0.85), (l * 0.77 + 0.17, 0.76), (l * 0.77 + 0.18, 0.56), (l * 0.77 + 0.12, 0.42), (l * 0.77 + 0.13, 0.28), (l * 0.77 + 0.30, 0.13)], "#c98f6a", 0.012, 0.25)
-        c.shape([(l * 0.77 - 0.17, 0.60), (l * 0.77 - 0.12, 0.82), (l * 0.77 + 0.05, 0.90), (l * 0.77 + 0.21, 0.80), (l * 0.77 + 0.20, 0.55), (l * 0.77 + 0.13, 0.71), (l * 0.77 - 0.03, 0.75)], "#2a1a14", 0.012)
-        c.shape([(l * 0.77 - 0.12, 0.40), (l * 0.77 + 0.13, 0.42), (l * 0.77 + 0.10, 0.31), (l * 0.77 - 0.01, 0.26), (l * 0.77 - 0.11, 0.31)], "#f4f4ef", 0.02)
+        lean, way = math.degrees(math.atan2(-d[0], d[1])), lambda u: tuple(a + (b - a) * u)
+        c.haze(l * 0.33, 0.26, 0.30, "#04303c", 0.6)
+        c.form([(*way(0.05), 0.075, 1, lean, 0), (*way(0.24), 0.078, 2.3, lean, 0), (*way(0.50), 0.050, 2.6, lean, 0)], "#dfe9ea", dark=0.30, shine=0.5).form([(*way(0.76), 0.022, 5.5, lean, 0)], "#a9b6b8", dark=0.25, shine=0.8)
+        c.form([(*way(0.24), 0.034, 2.2, lean, 0.09)], "#178a98", dark=0.3, shine=0.4).disc(*way(0.36), 0.015, "#f2f6f4").form([(*way(0.99), 0.095, 0.42, lean, 0)], "#f4f7f6", dark=0.35, shine=0.3)
+        x = l * 0.775
+        c.disc(x + 0.02, 0.44, 0.60, "#06323e", 0.12).disc(x, 0.47, 0.585, "#e6eeec").disc(x, 0.47, 0.54, "#9dbcc4").haze(x - 0.34, 0.80, 0.42, "#dcecf0", 0.9).haze(x + 0.42, 0.2, 0.4, "#5d7f8a", 0.7)
+        inside, before = c.edge(np.hypot(c.x - x, c.z - 0.47) - 0.54)[:, None], c.c.copy()
+        skin = "#c98e6c"
+        c.form([(x + 0.05, 0.60, 0.33, 1.05, 8, -0.35), (x + 0.25, 0.42, 0.17, 1.6, 12, -0.30), (x - 0.17, 0.62, 0.15, 1.2, -14, -0.30)], "#2a1712", dark=0.25, shine=0.14, hard=10)  # hair
+        c.form([(x - 0.12, -0.10, 0.62, 0.42, -8, -0.3), (x + 0.02, 0.14, 0.13, 1.3, 6, -0.2)], "#e8e4dc", dark=0.4).form([(x + 0.03, 0.14, 0.115, 1.5, 6, -0.12)], skin, dark=0.22)
+        c.form([(x - 0.005, 0.53, 0.225, 1.28, 6, 0.0), (x - 0.02, 0.36, 0.13, 0.85, 4, 0.03), (x - 0.09, 0.46, 0.085, 0.9, 0, 0.13), (x + 0.10, 0.47, 0.09, 0.9, 0, 0.10), (x - 0.045, 0.70, 0.17, 0.6, 6, 0.06)], skin, dark=0.24, shine=0.10, melt=0.06, hard=9)
+        c.form([(x - 0.045, 0.505, 0.026, 2.6, -5, 0.215), (x - 0.055, 0.445, 0.036, 0.75, 0, 0.215)], "#d79a78", dark=0.35, shine=0.22, soft=0.03, cast=0.12, hard=12)  # nose
+        for u, w in ((-0.125, 0.575), (0.060, 0.590)):  # eyes under their brows
+            c.haze(x + u, w + 0.005, 0.062, "#7a4634", 0.55).form([(x + u, w - 0.004, 0.042, 0.42, 4, 0)], "#efe8e0", dark=0.5).disc(x + u + 0.004, w - 0.002, 0.017, "#2a1a14").disc(x + u - 0.002, w + 0.005, 0.005, "#ffffff")
+            c.line([(x + u - 0.047, w + 0.004), (x + u - 0.01, w + 0.022), (x + u + 0.045, w + 0.010)], 0.011, "#1c0f0c").line([(x + u - 0.055, w + 0.050), (x + u, w + 0.072), (x + u + 0.055, w + 0.055)], 0.018, "#38211a")
+        c.form([(x + 0.02, 0.775, 0.26, 0.42, 10, 0.12), (x + 0.20, 0.64, 0.085, 1.9, 10, 0.10)], "#2a1712", dark=0.25, shine=0.20, hard=12)
+        c.form([(x - 0.04, 0.345, 0.062, 0.42, 4, 0)], "#a8433e", dark=0.4, shine=0.35)
+        c.form([(x + 0.10, 0.20, 0.075, 1.5, -58, 0.2), (x + 0.045, 0.27, 0.030, 2.0, -64, 0.24), (x + 0.055, 0.215, 0.030, 2.1, -66, 0.24), (x + 0.075, 0.16, 0.028, 2.0, -68, 0.24)], skin, dark=0.26, shine=0.12, melt=0.012, cast=0.35)  # a hand
+        c.form([(x - 0.03, 0.265, 0.045, 3.3, -76, 0.3), (x - 0.19, 0.315, 0.075, 0.62, 14, 0.32)], "#15181b", dark=0.35, shine=0.7, cast=0.35)
+        c.c = before * (1 - inside) + c.c * inside
         c.put(p, high, (0, y, 0))
         t("SMOOTHER", 0.10, 0.86, 0.105, "#eef6f4", "heavy", l * 0.40, -1)
         t("BY MONDAY", 0.10, 0.72, 0.105, "#eef6f4", "heavy", l * 0.40, -1)
         t("GLIDE 9", 0.10, 0.60, 0.060, "#f0c13a", "heavy", l * 0.30, -1)
-    elif kind == "loan":  # a red car over a road
-        c = _Canvas(l, 90, "#0b6f86", "#04323f")
-        c.haze(l * 0.55, 0.62, 0.6, "#2fb3bd", 0.8).lay(c.edge(c.z - 0.24), "#0a1a20").lay(np.abs(c.z - 0.235) < 0.006, "#6fd0d2")
-        q = [(0.10, 0.22), (0.12, 0.36), (0.30, 0.42), (0.62, 0.45), (0.86, 0.63), (1.28, 0.655), (1.62, 0.47), (1.88, 0.44), (1.97, 0.34), (1.95, 0.22)]
-        k = l * 0.80 / 2.05
-        c.shape([(l * 0.10 + x * k, z) for x, z in q], "#b3201c", lit=0.6)
-        c.shape([(l * 0.10 + x * k, z) for x, z in ((0.74, 0.465), (0.90, 0.60), (1.24, 0.62), (1.45, 0.48))], "#0c2026", lit=1.5)
-        for x in (0.46, 1.60):
-            c.disc(l * 0.10 + x * k, 0.235, 0.115, "#0a0c0e").disc(l * 0.10 + x * k, 0.235, 0.070, "#aab4b8", lit=0.4).disc(l * 0.10 + x * k, 0.235, 0.022, "#1a1c1e")
-        c.line([(l * 0.10 + 0.14 * k, 0.375), (l * 0.10 + 0.34 * k, 0.40)], 0.020, "#fff0d0").line([(l * 0.10 + 0.4 * k, 0.33), (l * 0.10 + 1.8 * k, 0.345)], 0.008, "#ff8a7a")
+    elif kind == "loan":  # a red car in front of a dark one
+        c = _prints.get(round(l, 2))
+        if c is None:  # kept, for several boards and leaflets show it
+            c = _prints[round(l, 2)] = _Canvas(l, 90, "#0e8496", "#06505e").haze(l * 0.45, 0.60, 0.8, "#4cc6cc", 0.8)
+            c.lay(c.edge(c.z - 0.36, 0.12), "#0f4a55").haze(l * 0.40, 0.12, 0.5, "#2f8a94", 0.6)
+            c.photo("wedge car", l * 0.80, 0.46, l * 0.42, (9, 0, 38), color="#15181b", stripe="#1c2024", wheels=("#0c0c0d", "#1a1b1c"), words="", picture=False, trim="#1c1e20", seats="#141414", lights=False, dust=0.6)
+            c.photo("wedge car", l * 0.36, 0.38, l * 0.60, (9, 0, 52), color="#c4201a", stripe="#8a1410", wheels=("#141516", "#8f979b"), words="", picture=False, trim="#1c1e20", seats="#1a1a1a", lights=False, dust=0.0)
         c.put(p, high, (0, y, 0))
-        t("YOU ALREADY DRIVE IT.", l * 0.5, 0.86, 0.105, "#eef7f4", "slant", l * 0.86)
+        t("YOU ALREADY DRIVE IT.", l * 0.5, 0.88, 0.105, "#eef7f4", "slant", l * 0.86)
     elif kind == "cash":  # money, fast and dear
         c = _Canvas(l, 90, "#0d0e10", "#07080a")
         c.haze(l * 0.25, 0.5, 0.5, "#3a1412", 0.6)
@@ -546,39 +657,49 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
         t("AS LOW AS", l * 0.80, 0.86, 0.15, "#e8b92e", "heavy", l * 0.30)
         t("29.8%", l * 0.77, 0.44, 0.46, "#f6f4ee", "slant", l * 0.42)
         t("A WEEK", l * 0.90, 0.12, 0.11, "#e8b92e", "heavy", l * 0.16)
-    elif kind == "scent":
-        c = _Canvas(l, 90, "#e9c9b8", "#c98a86")
-        c.haze(l * 0.30, 0.6, 0.5, "#fff0e2", 0.9)
-        x = l * 0.30
-        c.disc(x + 0.05, 0.10, 0.26, "#8f5a5c", 0.12, 0.22).shape([(x - 0.17, 0.12), (x - 0.19, 0.56), (x - 0.10, 0.66), (x + 0.10, 0.66), (x + 0.19, 0.56), (x + 0.17, 0.12)], "#b5565e", lit=0.5).shape([(x - 0.14, 0.15), (x - 0.155, 0.42), (x + 0.155, 0.42), (x + 0.14, 0.15)], "#e08a7a", lit=0.4)
-        c.shape([(x - 0.06, 0.66), (x - 0.06, 0.74), (x + 0.06, 0.74), (x + 0.06, 0.66)], "#c9a45a", lit=0.5).shape([(x - 0.085, 0.74), (x - 0.085, 0.90), (x + 0.085, 0.90), (x + 0.085, 0.74)], "#2a1a20", lit=0.8)
+    elif kind == "scent":  # a flask in the half dark
+        c, x = _Canvas(l, 90, "#4d565b", "#22282c"), l * 0.30
+        c.haze(x, 0.55, 0.42, "#a8b0ae", 0.8).lay(c.edge(c.z - 0.14, 0.05), "#14181b").haze(x + 0.05, 0.10, 0.22, "#6b3a34", 0.8)
+        c.form([(x, 0.37, 0.215, 1.18, 0, 0)], "#6b2a30", dark=0.35, shine=0.25, cast=0.4, square=7).form([(x, 0.335, 0.165, 1.12, 0, 0)], "#a8434a", dark=0.5, shine=0.2, square=6)  # glass, and what is in it
+        c.haze(x + 0.05, 0.27, 0.09, "#f0a07c", 0.8).line([(x - 0.175, 0.17), (x - 0.175, 0.58)], 0.016, "#f2d9d0").line([(x + 0.188, 0.17), (x + 0.188, 0.56)], 0.008, "#d8a8a0")
+        c.form([(x, 0.655, 0.060, 0.8, 0, 0)], "#c9a45a", dark=0.3, shine=0.9, square=4).form([(x, 0.80, 0.100, 1.05, 0, 0)], "#15161a", dark=0.5, shine=0.5, square=6).line([(x - 0.07, 0.72), (x - 0.07, 0.88)], 0.014, "#8d9296")
         c.put(p, high, (0, y, 0))
-        t(luck.choice(["Mira", "Osmara", "Brume Basse"]), l * 0.70, 0.60, 0.26, "#5a1f2c", "thin", l * 0.48)
-        t("EAU DE NUIT", l * 0.70, 0.36, 0.070, "#5a1f2c", "narrow", l * 0.4)
+        t(luck.choice(["Mira", "Osmara", "Brume Basse"]), l * 0.70, 0.60, 0.26, "#e6e3da", "thin", l * 0.48)
+        t("EAU DE NUIT", l * 0.70, 0.36, 0.070, "#c8c4ba", "narrow", l * 0.4)
     elif kind == "trip":  # the sun over the sea
         c = _Canvas(l, 90, "#e9683a", "#f6c65c")
-        c.disc(l * 0.68, 0.46, 0.26, "#fff0b0")
-        c.lay(c.edge(c.z - 0.36), "#1c4f6c").lay((c.z < 0.36) * (np.abs(c.x - l * 0.68) < 0.05 + (0.36 - c.z) * 0.5) * (np.sin(c.z * 120 + 2 * np.sin(c.x * 30)) > 0.1), "#f2c27a")
+        x = l * 0.68
+        c.haze(x, 0.46, 0.55, "#ffe08a", 0.9)
+        for i in range(16):  # long clouds
+            u, w = (i * 0.618) % 1 * l, 0.50 + 0.47 * ((i * 0.381) % 1)
+            c.lay(np.exp(-((c.x - u) / (0.16 * l)) ** 2 - ((c.z - w) / 0.022) ** 2) * 0.55, "#b8433a" if i % 3 else "#ffd9a0")
+        c.disc(x, 0.44, 0.20, "#fff6cc", 0.02).lay(c.edge(c.z - 0.36), "#1c4f6c").lay((c.z < 0.36) * np.clip(1 - (0.36 - c.z) / 0.5, 0, 1) * 0.6, "#c9694a")
+        c.lay((c.z < 0.36) * np.exp(-((c.x - x) / (0.07 + (0.36 - c.z) * 0.55)) ** 2) * np.clip(0.5 + 1.6 * np.sin(c.z * 150 + 3 * np.sin(c.x * 23) + 2 * np.sin(c.x * 61)), 0, 1), "#ffdf9a").haze(x, 0.36, 0.06, "#fff0c0", 0.8)
         c.shape([(0, 0.36), (l * 0.10, 0.50), (l * 0.18, 0.46), (l * 0.30, 0.64), (l * 0.38, 0.52), (l * 0.50, 0.36)], "#5a2f4a", lit=0.3)
         c.put(p, high, (0, y, 0))
         t("SOUTH", l * 0.30, 0.78, 0.22, "#fff4dc", "heavy", l * 0.5)
         t("9 HOURS FROM HERE", l * 0.30, 0.13, 0.080, "#fff4dc", "narrow", l * 0.5)
     elif kind == "shoes":
         c = _Canvas(l, 90, "#e8e4da", "#cfc8b8")
-        c.disc(l * 0.60, 0.45, 0.42, "#e23a2a")
-        q = [(0.0, 0.10), (0.0, 0.18), (0.05, 0.42), (0.20, 0.50), (0.32, 0.46), (0.50, 0.30), (0.78, 0.24), (0.86, 0.16), (0.84, 0.10)]
-        c.shape([(l * 0.60 - 0.46 + x * 1.05, z + 0.14) for x, z in q], "#1c1e24", lit=0.8).shape([(l * 0.60 - 0.48 + x * 1.09, z) for x, z in ((0.0, 0.19), (0.0, 0.26), (0.85, 0.26), (0.88, 0.19))], "#f4f1e8")
-        c.line([(l * 0.60 - 0.35, 0.33), (l * 0.60 - 0.12, 0.36), (l * 0.60 + 0.12, 0.47)], 0.035, "#f4f1e8")
-        for i in range(4):
-            c.line([(l * 0.60 - 0.12 + i * 0.055, 0.58 - i * 0.045), (l * 0.60 - 0.04 + i * 0.055, 0.60 - i * 0.045)], 0.014, "#f4f1e8")
+        x = l * 0.60
+        c.disc(x, 0.47, 0.43, "#d8341f").haze(x - 0.15, 0.62, 0.35, "#f06a48", 0.8).haze(x + 0.05, 0.13, 0.42, "#2a1410", 0.55)
+        c.form([(x + 0.025, 0.175, 0.455, 0.125, 0, 0)], "#f4f1e8", dark=0.45, shine=0.1, square=5)
+        c.form([(x - 0.27, 0.37, 0.165, 1.12, -8, 0), (x - 0.10, 0.36, 0.20, 0.72, -28, 0.02), (x + 0.12, 0.28, 0.24, 0.42, -16, 0.02), (x + 0.33, 0.235, 0.155, 0.52, -6, 0.0), (x - 0.25, 0.49, 0.125, 0.55, -12, 0.0)], "#23262e", dark=0.35, shine=0.30, melt=0.07, hard=14)
+        c.form([(x - 0.235, 0.545, 0.095, 0.30, -14, 0)], "#0b0c0f", dark=0.4).line([(x - 0.36, 0.27), (x - 0.12, 0.29), (x + 0.10, 0.40)], 0.040, "#f4f1e8").line([(x + 0.24, 0.235), (x + 0.44, 0.215)], 0.012, "#e8452a")
+        for i in range(5):
+            u, w = x - 0.115 + i * 0.062, 0.475 - i * 0.036
+            c.line([(u, w), (u + 0.055, w + 0.018)], 0.022, "#0d0e12").line([(u, w + 0.006), (u + 0.055, w + 0.024)], 0.012, "#f4f1e8")
         c.put(p, high, (0, y, 0))
         t("RUN", l * 0.16, 0.62, 0.34, "#1c1e24", "heavy", l * 0.28)
         t("ANYWAY", l * 0.16, 0.30, 0.13, "#e23a2a", "heavy", l * 0.28)
     elif kind == "watch":
         c = _Canvas(l, 90, "#15181d", "#07080a")
         x = l * 0.74
-        c.haze(x, 0.5, 0.6, "#2f4a5c", 0.8).shape([(x - 0.17, -0.1), (x - 0.13, 0.22), (x - 0.13, 0.78), (x - 0.17, 1.1), (x + 0.17, 1.1), (x + 0.13, 0.78), (x + 0.13, 0.22), (x + 0.17, -0.1)], "#6b3a22", lit=0.4)
-        c.disc(x, 0.5, 0.33, "#b9b4a8", lit=0.4).disc(x, 0.5, 0.285, "#10202c", lit=0.6)
+        c.haze(x, 0.5, 0.7, "#2f4a5c", 0.8).form([(x, 0.92, 0.155, 1.9, 0, 0), (x, 0.08, 0.155, 1.9, 0, 0)], "#6b3a22", dark=0.35, shine=0.15, square=5, cast=0.3)
+        for i in range(9):  # stitches
+            c.line([(x - 0.125, 0.01 + i * 0.022 + (0.80 if i > 4 else 0)), (x - 0.125, 0.021 + i * 0.022 + (0.80 if i > 4 else 0))], 0.008, "#d8b07a").line([(x + 0.125, 0.01 + i * 0.022 + (0.80 if i > 4 else 0)), (x + 0.125, 0.021 + i * 0.022 + (0.80 if i > 4 else 0))], 0.008, "#d8b07a")
+        c.form([(x, 0.5, 0.345, 1, 0, 0)], "#c4beb0", dark=0.25, shine=0.9, hard=18, cast=0.4).form([(x + 0.355, 0.5, 0.032, 1.3, 0, 0)], "#c4beb0", dark=0.3, shine=0.8, square=4).disc(x, 0.5, 0.292, "#5a564c").disc(x, 0.5, 0.282, "#0d1b26", lit=0.9)
+        c.haze(x - 0.11, 0.64, 0.14, "#6f94a8", 0.35)
         for i in range(12):
             a = i * math.tau / 12
             c.line([(x + 0.22 * math.sin(a), 0.5 + 0.22 * math.cos(a)), (x + 0.26 * math.sin(a), 0.5 + 0.26 * math.cos(a))], 0.014, "#e8dfc8")
@@ -588,14 +709,15 @@ def _advert(p, wide, high, luck, kind=None, y=0.0):
         t("NOT MONEY", l * 0.28, 0.42, 0.17, "#e8dfc8", "roman", l * 0.44)
         t("OLMERO 1911", l * 0.28, 0.16, 0.06, "#c79a4a", "narrow", l * 0.4)
     else:  # tea
-        c = _Canvas(l, 90, "#a9c46a", "#5f8f3a")
-        for i in range(9):
-            a = i * 0.7
-            c.shape([(l * 0.78 + 0.05 * math.cos(a), 0.45 + 0.05 * math.sin(a)), (l * 0.78 + 0.30 * math.cos(a + 0.25), 0.45 + 0.30 * math.sin(a + 0.25)), (l * 0.78 + 0.46 * math.cos(a), 0.45 + 0.46 * math.sin(a)), (l * 0.78 + 0.30 * math.cos(a - 0.25), 0.45 + 0.30 * math.sin(a - 0.25))], ["#3f6f22", "#4f8a2c", "#79a83c"][i % 3], lit=0.5)
-        c.disc(l * 0.78, 0.40, 0.21, "#efe9d8", lit=0.2).disc(l * 0.78, 0.40, 0.165, "#b5852a", lit=0.4)
+        c, x = _Canvas(l, 90, "#2f8f8a", "#0f4a52"), l * 0.76
+        c.haze(x, 0.55, 0.6, "#8fd6c4", 0.75)
+        for i in range(13):  # leaves around a cup
+            a = i * 0.483 + 0.2
+            c.form([(x + 0.30 * math.cos(a), 0.44 + 0.30 * math.sin(a), 0.075, 2.3, math.degrees(a) - 90, 0)], ["#3f7f2a", "#5a9a34", "#2f6a30"][i % 3], dark=0.25, shine=0.35, cast=0.3, hard=14)
+        c.haze(x + 0.05, 0.36, 0.30, "#04202a", 0.5).form([(x, 0.42, 0.25, 0.92, 0, 0)], "#ece6d6", dark=0.32, shine=0.4).disc(x, 0.47, 0.195, "#7a5a1c", 0.02, 0.80).disc(x + 0.005, 0.455, 0.185, "#b98a2c", 0.03, 0.78).haze(x - 0.07, 0.53, 0.06, "#f8e6a8", 0.7)
         c.put(p, high, (0, y, 0))
         p.text("お茶", ((0.30 - 0.5) * l * high, y - 0.006, 0.10 * high), 0.36 * high, "sign #fbf7e6", 0.002, wide=l * high * 0.46)
-        t("cold. green. now.", l * 0.30, 0.22, 0.085, "#24401a", "slant", l * 0.46)
+        t("cold. green. now.", l * 0.30, 0.22, 0.085, "#dff0dc", "slant", l * 0.46)
     return kind
 
 
@@ -1849,10 +1971,12 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     drift = lambda x, y: 0.10 * _wild(np.stack([x * 1.6, y * 0.12], 1), 1.0, 3, seed + 9)
     fresh = lambda x, y, x0, x1, y0, y1: 0.42 * (np.clip(np.minimum(x - x0, x1 - x) / 0.05, 0, 1) * np.clip(np.minimum(y - y0, y1 - y) / 0.12, 0, 1))  # a mended piece
 
-    def lanes(x, y):  # oil in the middle of each lane, bright where wheels polish it; far away it all looks paler
+    def lanes(x, y):  # oil in the middle of each lane, bright where wheels polish it; far away the inner lane looks paler, the outer one hardly
         far = np.clip((y - 4) / 8, 0, 1)
-        t = np.interp(x + 0.10 * np.sin(y * 0.31), [-5.0, -4.4, -3.4, -3.0, -2.6, -2.2, -1.9, -1.2, -0.6, 0.3, 0.65, 1.0, 1.3, 1.7, 2.0, 2.3, 2.6, 3.1, 3.6, 4.1, 5.6, 6.8, 9.0, 13.0],
-            [-0.44, -0.48, -0.54, -0.70, -0.49, -0.55, -0.52, -0.12, 0.0, 0.10, 0.0, -0.06, -0.34, -0.28, -0.18, -0.26, -0.48, -0.55, -0.44, -0.38, -0.34, -0.22, -0.2, 0.0])
+        t = np.interp(x + 0.10 * np.sin(y * 0.31), [-5.0, -4.4, -3.4, -3.0, -2.6, -2.2, -1.9, -1.2, -0.6, 0.3, 0.65, 1.0, 1.3, 1.7, 2.0, 2.3, 2.6, 3.1, 3.6, 4.1, 4.9, 5.6, 6.8, 9.0, 13.0],
+            [-0.44, -0.48, -0.54, -0.70, -0.49, -0.55, -0.52, -0.12, 0.0, 0.10, 0.0, -0.06, -0.34, -0.28, -0.18, -0.26, -0.48, -0.62, -0.56, -0.50, -0.55, -0.50, -0.36, -0.2, 0.0])
+        t = t + np.clip((-2.4 - x) / 0.6, 0, 1) * np.interp(y, [0, 0.5, 0.9, 1.3], [-0.28, -0.10, 0.08, 0.17]) + 0.38 * np.exp(-((x - 0.15) / 0.7) ** 2) * np.clip((y - 3) / 3, 0, 1) * np.clip((18 - y) / 7, 0, 1)
+        far = far * np.interp(x, [2.0, 2.9, 4.0, 4.8, 6.5, 13.0], [1.0, 0.55, 0.60, 0.0, 0.0, 0.4])
         t = t * (1 - 0.45 * far) + 0.52 * far + drift(x, y) + fresh(x, y, 0.68, 3.85, 15.5, 17.5) * 0.6 + fresh(x, y, 1.9, 3.8, 28.0, 31.4) * 0.6
         return t[:, None] * np.where(t[:, None] < 0, [1.0, 0.99, 0.90], [1.0, 1.0, 1.0])
     _flat_ground(p, np.concatenate([np.arange(-5.03, 4.6, 0.085), np.arange(4.7, 13.3, 0.17)]), rows, 0.0, "boulevard road", lie=lie, tint=lanes)
@@ -1975,7 +2099,7 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     for k in range(4):
         add("locker", -1.9 + k * 1.0 + (0.7 if k == 3 else 0), 24.6 + k * 0.95 + (0.6 if k == 3 else 0), high, 40, 1.12)
     add("billboard tower", -27.6, 29.0, 0, 31, first=9.3, step=6.0, adverts=["razor", "club", "noodles"])
-    for x, y, z, r, h, c in ((-27.2, 24.8, 2.45, 2.45, 3.4, "#5b5952"), (-27.4, 32.2, 3.3, 1.5, 2.5, "#a3a199")):
+    for x, y, z, r, h, c in ((-27.2, 24.8, 2.45, 2.45, 3.4, "#2f3436"), (-27.4, 32.2, 3.3, 1.5, 2.5, "#666a69")):
         out.append(put("storage tank", spot(x, y, z), 20, radius=r, high=h, color=c))
     q = _Parts(seed)  # what the tanks stand on
     for x in (-30.0, -26.9, -23.6):
@@ -2035,7 +2159,7 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
     for x, y in ((25.0, 22.5), (26.3, 21.6), (27.6, 20.7)):
         add("snack machine", x, y, top, -52, 1.2, lit=0.04)
     if cars > 0:
-        for i, (name, x, y, t, said) in enumerate((("box van", 4.9, 14.1, -36, dict(color="#fbf9f2", dust=0.15)), ("wedge car", 10.4, 20.5, -41, dict(color="#c9c5ba", stripe="#a9a69c", wheels=("#1c1c1e", "#2a2b2e"), words="", picture=False, trim="#8a8c8c")), ("box van", 17.6, 27.4, -47, dict(color="#5a1c22")), ("box van", 23.7, 30.8, -52, dict(color="#1b1f25")))):
+        for i, (name, x, y, t, said) in enumerate((("box van", 4.9, 14.1, -36, dict(color="#fbf9f2", dust=0.15)), ("wedge car", 10.4, 20.5, -41, dict(color="#c9c5ba", stripe="#a9a69c", wheels=("#1c1c1e", "#2a2b2e"), words="", picture=False, trim="#8a8c8c")), ("box van", 17.6, 27.4, -47, dict(color="#40262b")), ("box van", 23.7, 30.8, -52, dict(color="#14171b")))):
             if i < cars:
                 add(name, x, y, 0.035, t, lights=True, power=3, **(dict(bright=2, size=0.88) if name == "box van" else {}), **said)
                 if day and i < 3:  # the sun in a lamp, a pillar, a windscreen

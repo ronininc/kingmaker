@@ -40,9 +40,10 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
     at = g.vector("ADD", here, (seed * 13.7, seed * 5.1, 0.0))
     x, y, _ = g.xyz(here)
     big, mid, fine, tiny = g.noise(at, 0.35, 4, 0.55), g.noise(at, 5.0, 5, 0.6), g.noise(at, 21.0, 3, 0.6), g.noise(at, 70.0, 3, 0.6)
-    stones, tone = g.cells(at, 88.0, out=("Distance", "Color"), flat=True)
+    smooth = max(0.0, 1 - coarse)  # a wide road has finer stones, and less clots of them
+    stones, tone = g.cells(at, 88.0 * (1 + 1.5 * smooth), out=("Distance", "Color"), flat=True)
     grain, kind, _ = g.step(stones, 0.62, 0.12), *g.xyz(tone)[:2]
-    c = g.shade(rgb(color)[:3], g.line(big, 0.3, 0.7, 0.72, 1.28) * g.line(kind, 0, 1, 1 - 0.55 * coarse, 1 + 0.75 * coarse) * g.line(mid, 0.3, 0.7, 0.78, 1.18) * g.line(fine, 0.3, 0.7, 0.86, 1.12))
+    c = g.shade(rgb(color)[:3], g.line(big, 0.3, 0.7, 0.72, 1.28) * g.line(kind, 0, 1, 1 - 0.55 * coarse, 1 + 0.75 * coarse) * g.line(mid, 0.3, 0.7, 0.78, 1.18) * g.line(fine, 0.3, 0.7, 0.86 + 0.28 * smooth, 1.12 - 0.24 * smooth))
     if coarse < 1:  # a wide road is worn in long bands, the way it is driven
         c = g.shade(c, g.line(g.noise(g.join(x * 0.9, y * 0.05, 7.0), 1.0, 4, 0.6), 0.3, 0.7, 0.80, 1.16))
     c = g.vector("MULTIPLY", c, g.vector("ADD", g.stored("tint"), (1.0, 1.0, 1.0)))
@@ -73,7 +74,7 @@ def _asphalt(color="#2b2c2f", wet=0.0, lines=None, seed=1, crust=0.0, cracks=1.0
             across = across * g.step(g.math("ABSOLUTE", g.math("FRACT", (y - y0) / (long + gap)) - 0.5), long / (long + gap) / 2, long / (long + gap) / 2 - 0.01)
         worn = across * g.step(mid * 0.45 + fine * 0.25 + tiny * 0.15 + grain * 0.15 - track * 0.10, 0.37 - 0.16 * (1 - coarse), 0.50 - 0.10 * (1 - coarse)) * (1 - crack * 0.8)
         paint = what if what.startswith("#") else {"yellow": "#b08a2a", "red": "#93372c"}.get(what, "#b3afa0")
-        c, rough, high = g.blend(c, g.shade(rgb(paint)[:3], g.line(fine, 0.3, 0.7, 0.72, 1.08)), worn * 0.88), g.between(rough, 0.62, worn), high + worn * 0.20
+        c, rough, high = g.blend(c, g.shade(rgb(paint)[:3], g.line(fine, 0.3, 0.7, 0.72 + 0.6 * smooth, 1.08 + 0.2 * smooth)), worn * (0.88 + 0.3 * smooth)), g.between(rough, 0.62, worn), high + worn * 0.20
     if wet > 0:
         # water stands between the stones up to some level: in a puddle it covers them all, on damp ground they look out of it and
         # each draws its own small lights, so that a lamp leaves a long grainy streak and not a varnished one
