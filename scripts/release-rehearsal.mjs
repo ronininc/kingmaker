@@ -64,8 +64,10 @@ clear(join(ROOT, 'dist', 'from'));
 sh(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', `v${version}`, '--out', parts, '--part-size', '300000000', '--skip-codesign', '--tree-repo', DEFAULT_REPO, '--tree-commit', sh('git', ['rev-parse', 'HEAD']), '--receipt', receiptFile, '--give-back'], { stdio: 'inherit' });
 if (existsSync(app)) throw new Error('the packed app was not given back');
 const receipt = json(receiptFile); console.log(`fingerprint ${receipt.appTreeSha256}, ${receipt.files} files`);
-// The gate in the real release also asks codesign about the unpacked app. It would refuse this Mac's own signature, so that is asked here.
-sh('/usr/bin/codesign', ['--verify', '--deep', '--strict', await extractParts({ manifest: json(join(parts, 'kingmaker-manifest.json')), partsDir: parts, stageDir: again })]); console.log('what comes out of the parts still has its seal');
+// Unpacked the way the installer does it (installer/engine.sh), and still sealed. The gate asks codesign that as well in the real
+// release; here it would refuse this Mac's own signature.
+sh('/bin/bash', ['-c', 'set -euo pipefail; mkdir -p "$1"; cat "$2"/*.part* | tar -x -z --xattrs -f - -C "$1"', 'unpack', again, parts]);
+sh('/usr/bin/codesign', ['--verify', '--deep', '--strict', join(again, 'Kingmaker.app')]); console.log('unpacked as the installer does it, it still has its seal');
 clear(again); clear(parts);
 
 step('building the installer');
