@@ -68,6 +68,8 @@ const receipt = json(receiptFile); console.log(`fingerprint ${receipt.appTreeSha
 // release; here it would refuse this Mac's own signature.
 sh('/bin/bash', ['-c', 'set -euo pipefail; mkdir -p "$1"; cat "$2"/*.part* | tar -x -z --xattrs -f - -C "$1"', 'unpack', again, parts]);
 sh('/usr/bin/codesign', ['--verify', '--deep', '--strict', join(again, 'Kingmaker.app')]); console.log('unpacked as the installer does it, it still has its seal');
+const named = sh('/bin/bash', ['-c', 'set -o pipefail; cat "$1"/*.part* | tar -t -v -z -f -', 'list', parts]).split('\n').find((line) => !/^\S+\s+(\d+\s+\d+\s+\d+|\d+\/\d+)\s/.test(line)); // an owner is a number, or it is a name
+if (named) throw new Error(`the archive names the account it was made in: ${named}`);
 clear(again); clear(parts);
 
 step('building the installer');
