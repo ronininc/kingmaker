@@ -1,0 +1,97 @@
+# Every change is tested by itself: on every pull request, and again once it is on main. The whole suite runs on four Linux
+# machines at once (about three minutes), beside the type check and the compile of the Mac app on a real Mac.
+# It reads the repository and nothing else: no secrets, no uploads, nothing published.
+name: Tests
+
+on:
+  workflow_dispatch: {}
+  pull_request: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push makes the older run pointless, so it stops.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: Suite, part ${{ matrix.part }} of 4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install the programs some tests use
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg jq
+      # Scripture Armor is published for the Mac only, so its own builder makes the same bundle here, from the exact commit
+      # version 1.4.0 was published from. BUNDLE.json lists the hash of every file; Kingmaker loads nothing that differs from
+      # it (lib/armor-connection.mjs). A newer Armor is a new commit and a new hash here, both of them.
+      - name: Install Scripture Armor 1.4.0 and check it
+        env:
+          ARMOR_COMMIT: 2c9d4ee9bd7af3cfe9fee05b337e7c8fa1420c66
+          ARMOR_BUNDLE_SHA256: 5020682fe07bc5e5a94db255213bcbd38242bbe4e5c4446885bc216ead3aeeb3
+        run: |
+          git init -q "$RUNNER_TEMP/armor-source"
+          cd "$RUNNER_TEMP/armor-source"
+          git remote add origin https://github.com/ronininc/scripture-armor
+          git sparse-checkout set --cone scripture-armor lib
+          git fetch -q --depth 1 --filter=blob:none origin "$ARMOR_COMMIT"
+          git checkout -q --detach FETCH_HEAD
+          node scripture-armor/build-standalone.mjs --flavor small --out "$RUNNER_TEMP/armor"
+          echo "$ARMOR_BUNDLE_SHA256  $RUNNER_TEMP/armor/BUNDLE.json" | sha256sum --check
+          echo "KINGMAKER_ARMOR_HOME=$RUNNER_TEMP/armor" >> "$GITHUB_ENV"
+          echo "KINGMAKER_ARMOR_PIN=$ARMOR_BUNDLE_SHA256" >> "$GITHUB_ENV"
+      - name: Run this part of the suite
+        env:
+          KINGMAKER_TEST_SHARD: ${{ strategy.job-index }}
+          KINGMAKER_TEST_SHARDS: ${{ strategy.job-total }}
+          KINGMAKER_TEST_OUTPUT_DIR: ${{ runner.temp }}/test-results
+          # A test that needs Scripture Armor fails here instead of being skipped (test/helpers/host-tool-skips.mjs).
+          KINGMAKER_TEST_REQUIRE_ARMOR: 1
+        run: node scripts/run-test-shard.mjs
+
+  types:
+    name: Type check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+
+  mac-app:
+    name: Mac app compiles
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Use the newest Apple tools on this Mac
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -E 'Xcode_[0-9.]+\.app$' | sort -V | tail -1)"
+          xcrun swiftc --version
+      - name: Compile app/Kingmaker.swift the way a release does
+        run: >
+          xcrun swiftc -O -target arm64-apple-macosx14.0 -o "$RUNNER_TEMP/Kingmaker" app/Kingmaker.swift
+          -framework AppKit -framework ApplicationServices -framework QuartzCore -framework ServiceManagement
