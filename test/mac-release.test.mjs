@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
-import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
+import { accessSync, appendFileSync, chmodSync, constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { INSTALL_IDENTITY_ID, machKind, signCommands, signPlan } from '../scripts/mac-sign-plan.mjs';
@@ -143,7 +143,8 @@ test('the published app comes back whole, once, and a cut-off download carries o
   const app = p.get();
   assert.deepEqual(p.state.downloads, [['K.part01', 0], ['K.part02', 0], ['K.part02', 10]]);
   assert.equal(treeHash(app).hash, treeHash(p.app).hash); assert.ok(!existsSync(join(p.dir, 'K.part01')), 'the parts are gone once it is unpacked');
-  p.get(); assert.equal(p.state.downloads.length, 3, 'nothing is downloaded twice');
+  put(join(p.dir, 'K.part02'), 'left, because it was stopped right after unpacking');
+  p.get(); assert.equal(p.state.downloads.length, 3, 'nothing is downloaded twice'); assert.ok(!existsSync(join(p.dir, 'K.part02')), 'nor kept twice');
 });
 
 test('a published app that is not exactly what Ronin signed is refused', (t) => {
@@ -344,14 +345,14 @@ function pretendRelease(t) {
     if (step === 'pack') {
       const at = (n) => args[args.indexOf(n) + 1]; now.pack = { args, from: existsSync(dist('from')) };
       pack(dist('release', 'v4.6.4'), at('--app'), { version: '4.6.4', commit: at('--tree-commit'), key: KEYS.privateKey, receipt: at('--receipt') });
-      if (args.includes('--give-back')) rmSync(at('--app'), { recursive: true }); off('gate'); return OK;
+      off('packed'); if (args.includes('--give-back')) rmSync(at('--app'), { recursive: true }); off('gate'); return OK;
     }
     if (step === 'installer') { put(dist('Kingmaker-Installer-v4.6.4.dmg'), 'installer'); return OK; }
     if (step === 'check') { now.check = { args, app: existsSync(dist('app', 'Kingmaker.app')) }; return { ...OK, ok: now.good }; }
     return args[0] === 'release' || ['/usr/bin/curl', '/usr/bin/codesign', '/bin/bash'].includes(cmd) ? p.run(cmd, args) : mac.run(cmd, args, o);
   };
   const assemble = ({ from, out }) => { cpSync(from, out, { recursive: true, verbatimSymlinks: true }); put(join(out, 'Contents/Resources/kingmaker-runtime/authority-bootstrap.json'), 'the keys'); return out; };
-  const go = async (extra = {}) => { now.did = []; now.said = []; return build({ ...mac.opts, env: { ...mac.env, KINGMAKER_ENROLL_URL: 'https://x', KINGMAKER_ENROLL_CODE: 'y' }, run, assemble, authority: createHash('sha256').update('the keys').digest('hex'), gate: (x) => verifyStagedRelease({ ...x, probe: SIGNED }), print: (x) => now.said.push(x), ...extra }); };
+  const go = async (extra = {}) => { now.did = []; now.said = []; return build({ ...mac.opts, env: { ...mac.env, KINGMAKER_ENROLL_URL: 'https://x', KINGMAKER_ENROLL_CODE: 'y' }, run, assemble, authority: createHash('sha256').update('the keys').digest('hex'), gate: (x) => { now.beside = existsSync(dist('app', 'Kingmaker.app')); return verifyStagedRelease({ ...x, probe: SIGNED }); }, print: (x) => now.said.push(x), ...extra }); };
   return { go, now, dist, mac, p, assemble };
 }
 const ALL = ['download', 'sign', 'pack', 'installer', 'check'];
@@ -368,9 +369,9 @@ test('a build gives back every big thing as soon as nothing needs it, and never 
 });
 
 test('a build that was cut off carries on from the last thing it finished', async (t) => {
-  for (const [off, then] of [['download', ALL], ['sign', ALL.slice(1)], ['pack', ALL.slice(2)], ['gate', ALL.slice(3)], ['installer', ALL.slice(3)], ['check', ALL.slice(3)]]) {
+  for (const [off, then] of [['download', ALL], ['sign', ALL.slice(1)], ['pack', ALL.slice(2)], ['packed', ALL.slice(3)], ['gate', ALL.slice(3)], ['installer', ALL.slice(3)], ['check', ALL.slice(3)]]) {
     const r = pretendRelease(t); r.now.off = off; await assert.rejects(r.go(), /switched off/); assert.equal(await r.go(), 0, r.now.said.join('\n'));
-    assert.deepEqual(r.now.did, then, `switched off at: ${off}`); assert.ok(existsSync(r.dist('release', 'v4.6.4', 'Kingmaker-Installer-v4.6.4.dmg'))); assert.ok(!existsSync(r.dist('app', 'Kingmaker.app')));
+    assert.deepEqual(r.now.did, then, `switched off at: ${off}`); if (then.length === 2) assert.equal(r.now.beside, false, 'one unpacked copy at a time, this way too'); assert.ok(existsSync(r.dist('release', 'v4.6.4', 'Kingmaker-Installer-v4.6.4.dmg'))); assert.ok(!existsSync(r.dist('app', 'Kingmaker.app')));
   }
 });
 
@@ -381,6 +382,15 @@ test('a build carries on only with what was made from this very source, and only
   for (const [what, harm] of [['parts of another app', receipt], ['no receipt', (x) => rmSync(x.dist('release', 'v4.6.4', '.receipt.json'))], ['a broken part', (x) => appendFileSync(x.dist('release', 'v4.6.4', 'Kingmaker-4.6.4.tar.gz.part02'), 'x')], ['an unsigned list', (x) => appendFileSync(x.dist('release', 'v4.6.4', 'kingmaker-manifest.json'), ' ')], ['no checksums', (x) => rmSync(x.dist('release', 'v4.6.4', 'SHA256SUMS'))]]) {
     const x = pretendRelease(t); x.now.off = 'gate'; await assert.rejects(x.go()); harm(x); assert.equal(await x.go(), 0, what); assert.deepEqual(x.now.did, ALL, `${what}: it starts over`);
   }
+});
+
+test('an app that macOS keeps is named, with the way out, and nothing is done twice after that', async (t) => {
+  const r = pretendRelease(t), held = dirname(put(r.dist('from', 'held', 'part'), 'x')), d = scratch(t), app = wholeApp(join(d, 'app')), lock = (mode) => { for (const dir of [held, dirname(app)]) chmodSync(dir, mode); };
+  lock(0o500); try { accessSync(held, constants.W_OK); lock(0o700); return t.skip('this account may remove everything'); } catch { /* it is kept, as on a Mac */ }
+  let said = '', p; try { await r.go(); } catch (e) { said = e.message; } finally { p = packs(d, app); lock(0o700); }
+  assert.equal(said, 'macOS did not let this script remove dist/from (EACCES). Put it in the Trash, empty the Trash, and run "build" again: it carries on from there.'); assert.deepEqual(r.now.did, ['download', 'sign']);
+  assert.equal(await r.go(), 0, r.now.said.join('\n')); assert.deepEqual(r.now.did, ALL.slice(2));
+  assert.equal(p.code, 1); assert.match(p.said, /The parts are finished, but macOS did not let this script remove .*Kingmaker\.app .*\(EACCES\).* the parts stay\./); assert.ok(existsSync(join(p.out, 'SHA256SUMS')) && !existsSync(join(p.out, '.gate-stage')), 'they are whole, and not unpacked next to it');
 });
 
 test('only a release that passed its last check can be accepted, and it is not built over', async (t) => {

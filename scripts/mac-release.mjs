@@ -190,7 +190,9 @@ function publishedList({ tag, dir, run, publicPem }) {
  *  does not download it again, and a cut-off download carries on where it stopped. */
 export function publishedApp({ tag, run = shell, print = console.log, dir = join(ROOT, 'dist', 'from', tag), pins = readPins(), publicPem = RELEASE_PUBLIC_KEY_PEM } = {}) {
   const app = join(dir, 'Kingmaker.app'), whole = () => byRonin(app, { run, pins });
-  if (whole()) return app;
+  // Once the app is out of its parts they go, also when the last try was stopped right there.
+  const unpacked = () => { for (const n of readdirSync(dir)) if (/\.part\d+$/.test(n)) rmSync(join(dir, n)); return app; };
+  if (whole()) return unpacked();
   rmSync(app, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   const m = publishedList({ tag, dir, run, publicPem });
   const parts = m.parts.map((p) => ({ ...p, file: join(dir, p.name) }));
@@ -206,8 +208,7 @@ export function publishedApp({ tag, run = shell, print = console.log, dir = join
   }
   must(run('/bin/bash', ['-c', 'set -euo pipefail; d="$1"; shift; cat "$@" | /usr/bin/tar -xzf - -C "$d"', 'unpack', dir, ...parts.map((p) => p.file)]), `Could not unpack ${tag}.`);
   if (!whole()) throw new Error(`The published ${tag} does not carry Ronin's signature.`);
-  for (const p of parts) rmSync(p.file);
-  return app;
+  return unpacked();
 }
 
 /** This checkout's Kingmaker on the published app's engine. Unsigned: signApp comes next. */
@@ -258,12 +259,13 @@ const files = (tag, root = ROOT) => {
 const ownerRelease = (mode, f, proof, env, run) => run(process.execPath, ['scripts/owner-mac-release.mjs', mode, f.dir, 'parts', 'none', f.notes, proof], { env, show: true });
 
 /** Did an earlier try get as far as the finished parts of this very source? They go through the same gate as new ones,
- *  held against the receipt that was made of the app before it was packed. */
-async function partsFinished({ f, tag, commit, publicPem, gate, print }) {
+ *  held against the receipt that was made of the app before it was packed. `alone` first removes what else there is of
+ *  their size: the gate unpacks them. */
+async function partsFinished({ f, tag, commit, publicPem, gate, print, alone }) {
   const manifest = signedList(f.list, publicPem), receipt = json(f.receipt), stageDir = join(f.dir, '.gate-stage');
   if (!receipt || !existsSync(join(f.dir, 'SHA256SUMS')) || manifest?.tag !== tag || manifest.issuance?.tree?.commit !== commit) return false;
   print('· the parts are here from last time; checking them');
-  rmSync(stageDir, { recursive: true, force: true });
+  alone(); rmSync(stageDir, { recursive: true, force: true });
   const { ok, problems } = await gate({ manifest, partsDir: f.dir, stageDir, expectedAppTreeSha256: receipt.appTreeSha256, requireIssuance: true });
   for (const p of problems) print(`! ${p}`);
   return ok;
@@ -276,13 +278,18 @@ export async function build({ print = console.log, app: given = null, assemble =
   const { problems, found } = look(mac), { tag, commit, previous } = found, env = { ...settings, KINGMAKER_NOTARY_PROFILE: found.profile };
   if (problems.length) { for (const p of problems) print(`✗ ${p}`); return 1; }
   const f = files(tag, root), pins = readPins(), from = join(root, 'dist', 'from'), own = join(root, 'dist', 'app', 'Kingmaker.app');
-  const clear = (...paths) => { for (const p of paths) if (!given || !inside(p, resolve(given))) rmSync(p, { recursive: true, force: true }); }; // never what holds the app that was given
+  // Never what holds the app that was given. And macOS guards apps: when it keeps one from this script, the Finder can still remove it.
+  const clear = (...paths) => {
+    for (const p of paths.filter((x) => !given || !inside(x, resolve(given)))) {
+      try { rmSync(p, { recursive: true, force: true }); } catch (error) { throw new Error(`macOS did not let this script remove ${relative(root, p)} (${error.code}). Put it in the Trash, empty the Trash, and run "build" again: it carries on from there.`); }
+    }
+  };
   if (!existsSync(f.notes)) { print(`✗ There are no release notes at ${relative(root, f.notes)}.`); return 1; }
   if (existsSync(f.dir) && existsSync(f.staging)) { print(`✗ Kingmaker ${tag} is already built. Next: node scripts/mac-release.mjs try. To build it again, move ${relative(root, f.dir)} away first.`); return 1; }
   clear(f.staging, f.acceptance); // of an older build
   const enrolled = enrollment(env, previous, pins, run);
 
-  if (!given && await partsFinished({ f, tag, commit, publicPem: releaseKey, gate, print })) print('· they are finished; carrying on from there');
+  if (!given && await partsFinished({ f, tag, commit, publicPem: releaseKey, gate, print, alone: () => clear(dirname(own), from) })) print('· they are finished; carrying on from there');
   else {
     const app = given ? resolve(given) : own, made = json(f.signed);
     clear(f.dir, `${own}.notarize.zip`);
