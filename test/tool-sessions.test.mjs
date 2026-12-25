@@ -8,13 +8,14 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createToolSessions, renderToolPanels } from '../lib/tool-sessions.mjs';
+import { JQ, JQ_SKIP } from './helpers/host-tool-skips.mjs';
 
 const BLENDER = ['/opt/homebrew/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find(existsSync);
-const registry = { tools: { python3: { path: '/usr/bin/python3' }, jq: { path: '/opt/homebrew/bin/jq' }, ...(BLENDER ? { blender: { path: BLENDER } } : {}) } };
+const registry = { tools: { python3: { path: '/usr/bin/python3' }, jq: { path: JQ }, ...(BLENDER ? { blender: { path: BLENDER } } : {}) } };
 const dir = () => mkdtempSync(join(tmpdir(), 'km-sessions-'));
 const RENDER = (samples) => `import bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\ns=bpy.context.scene\nbpy.ops.mesh.primitive_monkey_add()\nbpy.ops.object.light_add(type='SUN',location=(3,-3,5))\nbpy.ops.object.camera_add(location=(0,-5,1),rotation=(1.45,0,0));s.camera=bpy.context.object\ns.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=${samples};s.cycles.use_denoising=False\ns.cycles.use_adaptive_sampling=False\ns.render.resolution_x,s.render.resolution_y=320,180;s.render.filepath='out.png'\nbpy.ops.render.render(write_still=True)\n`;
 
-test('completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none', async () => {
+test('completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none', { skip: JQ_SKIP }, async () => {
   const cwd = dir(); const events = [];
   try {
     writeFileSync(join(cwd, 'd.json'), '{"a":1}');

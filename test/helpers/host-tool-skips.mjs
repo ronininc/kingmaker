@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
 
 import nodeCrypto from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { connectArmor } from '../../lib/armor-connection.mjs';
 
 /** False when this Node has ML-KEM (node:crypto decapsulate), which the PQ command gate and Armor need; otherwise a skip reason.
@@ -15,6 +17,10 @@ const plutil = spawnSync('plutil', ['-help'], { encoding: 'utf8' });
 export const PLUTIL_SKIP = plutil.error?.code === 'ENOENT'
   ? 'skipped: this VM has no macOS plutil, which the installer entrypoint calls'
   : false;
+
+/** The full path of jq wherever this computer has it (Homebrew's folder is not on every PATH), and false or a skip reason. */
+export const JQ = [...(process.env.PATH ?? '').split(delimiter), '/opt/homebrew/bin', '/usr/local/bin'].filter(Boolean).map((dir) => join(dir, 'jq')).find(existsSync) ?? null;
+export const JQ_SKIP = JQ ? false : 'skipped: jq is not installed on this computer';
 
 /** False when this process is connected to an INSTALLED, authenticated, compatible Scripture Armor (lib/armor-connection.mjs);
  *  otherwise a visible skip reason with the precise refusal code. These tests exercise the real integration — the installed
