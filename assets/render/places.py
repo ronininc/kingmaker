@@ -603,9 +603,48 @@ def rain(amount=1.0, count=5200, far=18.0, slant=6, color="#dfe8f2"):
     return o
 
 
-def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_edges=0.35, tint=None):
+def _dot_by_dot(t, kind, a, b):
+    """Two pictures put together dot by dot (ADD, MULTIPLY, DIVIDE); b may be a plain number."""
+    if hasattr(scene, "compositing_node_group"):
+        n = t.nodes.new("ShaderNodeMix")
+        n.data_type, n.blend_type = "RGBA", kind
+        by = {i.identifier: i for i in n.inputs}
+        how, first, second, out = by["Factor_Float"], by["A_Color"], by["B_Color"], next(o for o in n.outputs if o.identifier == "Result_Color")
+    else:
+        n = t.nodes.new("CompositorNodeMixRGB")
+        n.blend_type = kind
+        how, first, second, out = *n.inputs[:3], n.outputs[0]
+    how.default_value = 1.0
+    t.links.new(a, first)
+    if isinstance(b, (int, float)):
+        second.default_value = (b, b, b, 1.0)
+    else:
+        t.links.new(b, second)
+    return out
+
+
+def _crisp(t, last, much, wide):
+    """What every camera does to its picture before it stores it: fine edges get a little more contrast, light and dark by the same measure.
+    much: 0.6 is a phone's photo. wide: how far an edge is felt, in dots of the picture."""
+    size = 3 * wide
+    n = t.nodes.new("CompositorNodeBlur")
+    if hasattr(n, "filter_type"):
+        n.filter_type = "GAUSS"
+    if n.inputs["Size"].type == "VECTOR":
+        n.inputs["Size"].default_value = (size, size) if len(n.inputs["Size"].default_value) == 2 else (size, size, 0)
+    else:
+        n.size_x = n.size_y = math.ceil(size)
+        n.inputs["Size"].default_value = size / math.ceil(size)
+    t.links.new(last, n.inputs["Image"])
+    more = t.nodes.new("ShaderNodeGamma" if hasattr(scene, "compositing_node_group") else "CompositorNodeGamma")
+    more.inputs["Gamma"].default_value = much
+    t.links.new(_dot_by_dot(t, "DIVIDE", _dot_by_dot(t, "ADD", last, 0.004), _dot_by_dot(t, "ADD", n.outputs["Image"], 0.004)), more.inputs[0])
+    return _dot_by_dot(t, "MULTIPLY", last, more.outputs[0])
+
+
+def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_edges=0.35, tint=None, crisp=0.6):
     """The picture as a film camera sees it: bright lights roll off and glow, colours keep their depth, and the edges fall off a
-    little. look: cinematic, neon (stronger contrast), soft or plain."""
+    little. look: cinematic, neon (stronger contrast), soft or plain. crisp: 0 as rendered, 0.6 like a phone's photo, 1 hard."""
     v = scene.view_settings
     v.view_transform = "AgX"
     v.look = {"cinematic": "AgX - Medium High Contrast", "neon": "AgX - High Contrast", "soft": "AgX - Base Contrast", "plain": "None"}.get(look, "AgX - Medium High Contrast")
@@ -660,6 +699,8 @@ def film(look="cinematic", bloom=0.5, exposure=0.0, grain=0.3, lens=0.4, dark_ed
         t.links.new(last, n.inputs["Image"])
         last = n.outputs["Image"]
     w, h = WIDTH, HEIGHT
+    if crisp > 0:
+        last = _crisp(t, last, crisp, max(0.7, 0.0014 * w))
     if dark_edges > 0 or grain > 0:  # one picture, made here, that darkens the edges and gives every spot its own grain
         y, x = np.mgrid[0:h, 0:w]
         far = ((x / w - 0.5) ** 2 * 1.1 + (y / h - 0.5) ** 2) / 0.525
