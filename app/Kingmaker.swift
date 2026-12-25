@@ -638,8 +638,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   private let gear = NSButton()
   /// The first-run tour while it shows (lib/first-run.mjs, @@ghost tour).
   private var tourCtl: TourController?
-  /// Email → code → password onboarding (lib/onboarding-server.mjs, @@ghost onboarding).
+  /// Email → code → password onboarding (lib/onboarding-server.mjs, @@ghost onboarding), its row in Customize, whether that
+  /// row's button was just pressed, and whether “Not now” was.
   private var onboardingOverlay: OnboardingOverlay?
+  private let signInNote = NSTextField(wrappingLabelWithString: ""), signInButton = NSButton(title: "Set it up", target: nil, action: nil)
+  private var signInAsked = false, signInDeclined = false
   // THE SETUP SCREEN (FlowView): over the conversation while a key or connector is being set up.
   private let flowScroll = NSScrollView(), flowView = FlowView(), flowClose = NSButton()
   private var flowData: [String: Any]?
@@ -1760,6 +1763,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
       if tabs.tabViewItem(at: 1).view == nil { tabs.tabViewItem(at: 1).view = loading }
     }
     calStatus.stringValue = ""; onCommand("calibration")   // the Functions tab fills itself when the engine answers
+    onCommand("onboarding-status")                         // and so does the sign-in's row
     tabs.selectTabViewItem(at: tab)
     if tab == 2 { onCommand("instructions reload") }
     if barIsLarge { showSheet("customize", tabs); return }
@@ -1903,11 +1907,11 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     // Another kind is already waiting for the bar to be free: keep it, queued, rather than dropping it.
     if let pending = pendingShareBox, boxKind(pending) != kind { waitBox(pending) }
     pendingShareBox = box; lastShareBox = box
-    // Never while staged, while the owner is typing in the bar, while another Kingmaker window (Customize…) has the
-    // keyboard, or while the bar is closed (opening it would pull the owner out of whatever app they're typing in):
+    // Never while staged, while the owner is typing in the bar, under the sign-in, while another Kingmaker window (Customize…)
+    // has the keyboard, or while the bar is closed (opening it would pull the owner out of whatever app they're typing in):
     // the box would take the keyboard, and their next Return would answer "Share" without their meaning to.
     let otherKey = NSApp.keyWindow != nil && NSApp.keyWindow !== panel
-    guard !staging, !otherKey, panel.isVisible, sheetShown == nil, field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    guard !staging, !otherKey, panel.isVisible, sheetShown == nil, onboardingOverlay == nil, field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in if let b = self?.pendingShareBox { self?.showShareBox(b) } }
       return
     }
@@ -1985,7 +1989,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     if panel.isKeyWindow && field.stringValue.isEmpty { panel.makeFirstResponder(yes) }
   }
   private func closeShareBox() {
-    shareCard?.removeFromSuperview(); shareCard = nil; shareYes = nil; shownBoxKind = nil; panel.makeFirstResponder(field)
+    shareCard?.removeFromSuperview(); shareCard = nil; shareYes = nil; shownBoxKind = nil; focusBox()
     // The next waiting card, if any, after a beat (so one click never answers two cards).
     if !waitingBoxes.isEmpty {
       let next = waitingBoxes.removeFirst().box
@@ -2201,8 +2205,10 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     if browserShown { _ = ensureBrowser(); layout() }
     NSApp.activate(ignoringOtherApps: true)
     panel.makeKeyAndOrderFront(nil)
-    panel.makeFirstResponder(field)
+    focusBox()
   }
+  /// The keyboard goes to the box, or to the sign-in while that covers it.
+  private func focusBox() { if let overlay = onboardingOverlay { overlay.takeKeys() } else { panel.makeFirstResponder(field) } }
   func hide() { tourCtl?.close(); tourCtl = nil; panel.orderOut(nil); clearPicks() }
   @objc private func minimizeTapped() { hide() }
 
@@ -2340,7 +2346,7 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   /// beside it says what to do. Finished or skipped, the engine is told (tour-done) and it doesn't show by itself again.
   func startTour(_ t: [String: Any]) {
     guard let steps = t["steps"] as? [[String: Any]], !steps.isEmpty else { return }
-    tourCtl?.close()
+    tourCtl?.close(); closeOnboarding()
     if !panel.isVisible { show() }
     let ctl = TourController(steps: steps, panel: panel, accent: replyColour, look: lookPref, size: textSize)
     ctl.target = { [weak self] id in
@@ -3863,6 +3869,13 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     row("Hold to talk", "km.ptt", [("fn key", "fn"), ("Off", "off")], "fn")
     row("Voice", "km.voiceMode", [("Default for this Mac (text only on 8 GB)", "auto"), ("Voice", "voice"), ("Text only", "text")], "auto")
     row("Personality", "km.personality", KingmakerBar.personalities.map { ($0.0, $0.1) }, "plain")
+    let signIn = NSTextField(labelWithString: "Owner sign-in"); signIn.font = .systemFont(ofSize: 12, weight: .medium); signIn.textColor = .secondaryLabelColor
+    signInNote.font = .systemFont(ofSize: 11.5); signInNote.textColor = .secondaryLabelColor; signInNote.preferredMaxLayoutWidth = 340
+    signInButton.bezelStyle = .rounded; signInButton.target = self; signInButton.action = #selector(signInTapped)
+    signInButton.setAccessibilityLabel("Set up the owner sign-in")
+    let about = NSStackView(views: [signInNote, signInButton]); about.orientation = .vertical; about.alignment = .leading; about.spacing = 6
+    grid.addRow(with: [signIn, about]).yPlacement = .top
+    showSignIn(nil)
     let title = NSTextField(labelWithString: UI.t("How Kingmaker looks, sounds and talks with you")); title.font = .systemFont(ofSize: 13, weight: .semibold)
     let note = NSTextField(wrappingLabelWithString: "The model it writes with is the picker at the bottom right; Mute there silences it. Keys, APIs, MCPs and access are under the gear, bottom left.")
     note.font = .systemFont(ofSize: 11.5); note.textColor = .secondaryLabelColor; note.preferredMaxLayoutWidth = 540
@@ -4749,32 +4762,41 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
     }
   }
 
-  /// @@ghost onboarding: cover the window until the owner has verified email and set a password.
+  /// @@ghost onboarding (lib/onboarding-server.mjs barMessage): the sign-in's row in Customize, and its window over the bar.
+  /// The window comes only for a message this app fully knows (OnboardingOverlay.covers), and by itself never over a sentence
+  /// that is being typed or answered: then it waits for the next start.
   func applyOnboarding(_ info: [String: Any]) {
-    let needed = (info["needed"] as? Bool) ?? false
-    if !needed {
-      onboardingOverlay?.removeFromSuperview()
-      onboardingOverlay = nil
-      return
-    }
-    if !panel.isVisible { show() }
+    showSignIn(info)
+    guard info["cover"] != nil else { return }   // only the row was asked for
+    let asked = signInAsked; signInAsked = false
+    guard OnboardingOverlay.covers(info), asked || onboardingOverlay != nil || (field.stringValue.isEmpty && !busy) else { closeOnboarding(); return }
+    if signInDeclined && !asked { onCommand("onboarding-later"); return }   // “Not now” was pressed while the engine was away
     let overlay = onboardingOverlay ?? OnboardingOverlay()
-    overlay.baseURL = (info["url"] as? String).flatMap { URL(string: $0) }.flatMap { url in
-      var c = URLComponents(url: url, resolvingAgainstBaseURL: false)
-      c?.path = ""
-      c?.query = nil
-      return c?.url
-    }
-    overlay.onFinished = { [weak self] in
-      self?.onboardingOverlay?.removeFromSuperview()
-      self?.onboardingOverlay = nil
-      self?.onCommand("onboarding-done")
-    }
+    overlay.baseURL = URL(string: (info["url"] as? String) ?? "")
+    overlay.onFinished = { [weak self] in self?.closeOnboarding(); self?.onCommand("onboarding-done") }
+    overlay.onLater = { [weak self] in self?.signInDeclined = true; self?.closeOnboarding(); self?.onCommand("onboarding-later") }
     overlay.frame = backdrop.bounds
     if overlay.superview == nil { backdrop.addSubview(overlay, positioned: .above, relativeTo: nil) }
     onboardingOverlay = overlay
+    tourCtl?.close(); customizePanel?.orderOut(nil)
+    if asked || !panel.isVisible { show() } else { focusBox() }
     overlay.refresh()
   }
+  private func closeOnboarding() {
+    guard let overlay = onboardingOverlay else { return }
+    overlay.removeFromSuperview(); onboardingOverlay = nil
+    if panel.isVisible { focusBox() }
+  }
+  /// The sign-in's row in Customize: what it is for and whether it can be used now. The button is there only when it can.
+  private func showSignIn(_ info: [String: Any]?) {
+    let done = info?["complete"] as? Bool == true, mail = info?["mail"] as? Bool
+    guard info == nil || done || mail != nil else { return }
+    signInNote.stringValue = done ? "Done: your email is confirmed and your password is set."
+      : "Confirms your email and sets a password for your Kingmaker account. You can use Kingmaker without it."
+        + (mail == false ? " It can’t be used right now: there is no working mail service to send your code." : "")
+    signInButton.isHidden = done || mail != true; signInButton.isEnabled = true
+  }
+  @objc private func signInTapped() { signInAsked = true; signInButton.isEnabled = false; onCommand("onboarding-start") }
 }
 
 // ── The screen-edge glow (opt-in: KINGMAKER_EDGE_GLOW=1) ──────────────────────────────────────────────
@@ -4783,11 +4805,13 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
 /// whether it breathes (pulse > 0 = seconds per breath).
 // ── OWNER ONBOARDING (lib/onboarding-server.mjs: @@ghost onboarding) ───────────────────────────────────────────────
 // Apple-minimal dark/silver: enter email → 6-digit code → set password → welcome. Talks only to the loopback
-// onboarding server. Errors stay on the card; the raw code is never shown here.
-
-final class OnboardingOverlay: NSView {
+// onboarding server. Errors stay on the card; the raw code is never shown here. Nothing in Kingmaker needs the account, so
+// every step has “Not now” (Esc does the same), and the engine remembers it for good.
+// BEGIN ONBOARDING_OVERLAY
+final class OnboardingOverlay: NSView, NSTextFieldDelegate {
   var baseURL: URL?
   var onFinished: () -> Void = {}
+  var onLater: () -> Void = {}
   private var step = "email"
   private var email = ""
   private var setupToken = ""
@@ -4800,8 +4824,19 @@ final class OnboardingOverlay: NSView {
   private let confirm = NSSecureTextField()
   private let primary = NSButton(title: "Continue", target: nil, action: nil)
   private let secondary = NSButton(title: "Resend code", target: nil, action: nil)
+  private let later = NSButton(title: "Not now", target: nil, action: nil)
   private let status = NSTextField(wrappingLabelWithString: "")
   private var busy = false
+
+  /// May this message put the window over the bar? Only one with exactly these fields, each saying so. An engine older or newer
+  /// than this app sends something else, and then the bar stays free: a sign-in that stays away costs nothing, one that comes
+  /// up by mistake locks the owner out.
+  static func covers(_ m: [String: Any]) -> Bool {
+    let known = ["cover", "mail", "complete", "step", "url"]
+    return m.count == known.count && known.allSatisfy { m[$0] != nil }
+      && m["cover"] as? Bool == true && m["mail"] as? Bool == true && m["complete"] as? Bool == false
+      && ["email", "code", "password"].contains((m["step"] as? String) ?? "") && ((m["url"] as? String) ?? "").hasPrefix("http://127.0.0.1:")
+  }
 
   override init(frame frameRect: NSRect) {
     super.init(frame: frameRect)
@@ -4824,7 +4859,13 @@ final class OnboardingOverlay: NSView {
       f.isBordered = true
       f.bezelStyle = .roundedBezel
       f.focusRingType = .none
+      f.delegate = self
     }
+    secret.nextKeyView = confirm; confirm.nextKeyView = secret   // Tab: this comes into a window that is already up
+    later.bezelStyle = .rounded
+    later.target = self
+    later.action = #selector(laterTapped)
+    later.setAccessibilityLabel("Not now: use Kingmaker without signing in")
     primary.bezelStyle = .rounded
     primary.target = self
     primary.action = #selector(primaryTapped)
@@ -4833,7 +4874,8 @@ final class OnboardingOverlay: NSView {
     secondary.action = #selector(resendTapped)
     status.font = .systemFont(ofSize: 12)
     status.textColor = NSColor.white.withAlphaComponent(0.7)
-    for v in [brand, title, body, field, secret, confirm, primary, secondary, status] as [NSView] { card.addSubview(v) }
+    for v in [brand, title, body, field, secret, confirm, later, secondary, primary, status] as [NSView] { card.addSubview(v) }
+    show("email")
   }
   required init?(coder: NSCoder) { nil }
   override var isFlipped: Bool { true }
@@ -4846,29 +4888,44 @@ final class OnboardingOverlay: NSView {
     title.frame = NSRect(x: 24, y: 48, width: w - 48, height: 32)
     body.frame = NSRect(x: 24, y: 86, width: w - 48, height: 52)
     field.frame = NSRect(x: 24, y: 150, width: w - 48, height: 32)
-    secret.frame = NSRect(x: 24, y: step == "login" ? 192 : 150, width: w - 48, height: 32)
+    secret.frame = NSRect(x: 24, y: 150, width: w - 48, height: 32)
     confirm.frame = NSRect(x: 24, y: 192, width: w - 48, height: 32)
-    secondary.frame = NSRect(x: 24, y: 250, width: 130, height: 32)
-    primary.frame = NSRect(x: w - 24 - 150, y: 250, width: 150, height: 32)
+    later.frame = NSRect(x: 24, y: 250, width: 92, height: 32)
+    secondary.frame = NSRect(x: 124, y: 250, width: 122, height: 32)
+    primary.frame = NSRect(x: w - 24 - 142, y: 250, width: 142, height: 32)
     status.frame = NSRect(x: 24, y: 296, width: w - 48, height: 40)
   }
   override func hitTest(_ point: NSPoint) -> NSView? { bounds.contains(convert(point, from: superview)) ? super.hitTest(point) : nil }
 
+  /// The keyboard is the window's own while it is up: typing, Return and Esc must not reach what it covers.
+  func takeKeys() { window?.makeFirstResponder(field.isHidden ? (secret.isHidden ? self : secret) : field) }
+  override var acceptsFirstResponder: Bool { true }
+  override func keyDown(with event: NSEvent) { interpretKeyEvents([event]) }
+  override func cancelOperation(_ sender: Any?) { laterTapped() }
+  override func insertNewline(_ sender: Any?) { primaryTapped() }
+  func control(_ control: NSControl, textView: NSTextView, doCommandBy sel: Selector) -> Bool {
+    switch sel {
+    case #selector(NSResponder.cancelOperation(_:)): laterTapped(); return true
+    case #selector(NSResponder.insertNewline(_:)): primaryTapped(); return true
+    default: return false
+    }
+  }
+
+  /// Goes on where it was left. A password step whose token went with the last run of the app starts again with a new code.
   func refresh() {
     call("GET", "/api/onboarding/status", nil) { [weak self] json in
-      guard let self else { return }
-      if (json["authenticated"] as? Bool) == true && (json["complete"] as? Bool) == true { self.show("welcome"); return }
-      if (json["complete"] as? Bool) == true { self.email = (json["email"] as? String) ?? ""; self.show("login"); return }
-      let s = (json["step"] as? String) ?? "email"
-      if s == "password" { self.show("password") }
-      else if s == "code" { self.email = (json["email"] as? String) ?? self.email; self.show("code") }
-      else { self.show("email") }
+      guard let self, let left = json["step"] as? String else { return }
+      if (json["complete"] as? Bool) == true { if self.step != "welcome" { self.onFinished() }; return }
+      self.email = (json["email"] as? String) ?? self.email
+      let next = left == "code" || (left == "password" && !self.setupToken.isEmpty) ? left : "email"
+      if next != self.step { self.show(next) }
     }
   }
 
   private func show(_ next: String) {
     step = next
     field.isHidden = true; secret.isHidden = true; confirm.isHidden = true; secondary.isHidden = true
+    later.isHidden = next == "welcome"   // nothing left to put off
     field.stringValue = ""; secret.stringValue = ""; confirm.stringValue = ""
     status.stringValue = ""
     switch next {
@@ -4883,24 +4940,21 @@ final class OnboardingOverlay: NSView {
       secret.placeholderString = "Password"; secret.isHidden = false
       confirm.placeholderString = "Confirm password"; confirm.isHidden = false
       primary.title = "Save password"
-    case "login":
-      title.stringValue = "Unlock Kingmaker"
-      body.stringValue = "Enter the owner email and password for this Mac."
-      field.stringValue = email; field.placeholderString = "Email"; field.isHidden = false
-      secret.placeholderString = "Password"; secret.isHidden = false
-      primary.title = "Sign in"
     case "welcome":
       title.stringValue = "Welcome"
       body.stringValue = "Your password is set and your account is active. You’re signed in."
       primary.title = "Continue"
     default:
       title.stringValue = "Enter your email"
-      body.stringValue = "We’ll send a 6-digit verification code to confirm this Mac’s owner account."
+      body.stringValue = "We’ll send a 6-digit code to confirm your email. You can use Kingmaker without this."
       field.placeholderString = "you@example.com"; field.isHidden = false
       primary.title = "Send code"
     }
-    needsLayout = true
+    needsLayout = true; takeKeys()
   }
+
+  /// “Not now”, at any step and also while something is on its way.
+  @objc private func laterTapped() { if step == "welcome" { onFinished() } else { onLater() } }
 
   @objc private func primaryTapped() {
     guard !busy else { return }
@@ -4919,11 +4973,9 @@ final class OnboardingOverlay: NSView {
     case "password":
       if secret.stringValue != confirm.stringValue { status.stringValue = "The passwords do not match."; return }
       post("/api/onboarding/set-password", ["setupToken": setupToken, "password": secret.stringValue]) { [weak self] json in
-        if (json["ok"] as? Bool) == true { self?.show("welcome") } else { self?.fail(json) }
-      }
-    case "login":
-      post("/api/onboarding/login", ["email": field.stringValue, "password": secret.stringValue]) { [weak self] json in
-        if (json["ok"] as? Bool) == true { self?.show("welcome") } else { self?.fail(json) }
+        if (json["ok"] as? Bool) == true { self?.show("welcome"); return }
+        if ((json["error"] as? String) ?? "").hasPrefix("SETUP_TOKEN") { self?.show("email") }   // too late: it takes a new code
+        self?.fail(json)
       }
     default:
       onFinished()
@@ -4938,7 +4990,7 @@ final class OnboardingOverlay: NSView {
   }
 
   private func fail(_ json: [String: Any]) {
-    status.stringValue = (json["message"] as? String) ?? (json["error"] as? String) ?? "Something went wrong."
+    status.stringValue = (json["message"] as? String) ?? "That didn’t work. Try again, or press Not now."
     status.textColor = NSColor.systemRed
   }
 
@@ -4947,18 +4999,19 @@ final class OnboardingOverlay: NSView {
   }
 
   private func call(_ method: String, _ path: String, _ body: [String: Any]?, _ done: @escaping ([String: Any]) -> Void) {
-    guard let base = baseURL, let url = URL(string: path, relativeTo: base) else { status.stringValue = "Onboarding is not available yet."; return }
+    guard let base = baseURL, let url = URL(string: path, relativeTo: base) else { done([:]); return }
     busy = true
     var req = URLRequest(url: url)
     req.httpMethod = method
     req.setValue("application/json", forHTTPHeaderField: "content-type")
     if let body { req.httpBody = try? JSONSerialization.data(withJSONObject: body) }
     URLSession.shared.dataTask(with: req) { [weak self] data, _, _ in
-      let json = (data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) ?? ["ok": false, "message": "Could not reach onboarding."]
+      let json = (data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) ?? [:]
       DispatchQueue.main.async { self?.busy = false; self?.status.textColor = NSColor.white.withAlphaComponent(0.7); done(json) }
     }.resume()
   }
 }
+// END ONBOARDING_OVERLAY
 
 // ── THE FIRST-RUN TOUR (lib/first-run.mjs: @@ghost tour) ─────────────────────────────────────────────────────────────
 // The bar with everything dimmed but one control, lit with a ring in the bar's accent, and a card beside the bar: what
