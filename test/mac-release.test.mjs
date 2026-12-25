@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { INSTALL_IDENTITY_ID, machKind, signCommands, signPlan } from '../scripts/mac-sign-plan.mjs';
 import { RECORD_FILE, RECORD_SIG_FILE, isReleaseKey, releaseRecordProblems, writeReleaseRecord } from '../scripts/release-record.mjs';
-import { AUTHORITY_SHA256, QUESTIONS, accept, askWithButtons, assembleApp, build, cloudflare, fillsItsSeals, look, publish, publishedApp, reach, sealedFiles, signApp, spoken, tryOut, usableCertificates } from '../scripts/mac-release.mjs';
+import { enrollment, AUTHORITY_SHA256, QUESTIONS, accept, askWithButtons, assembleApp, build, cloudflare, fillsItsSeals, look, publish, publishedApp, reach, sealedFiles, signApp, spoken, tryOut, usableCertificates } from '../scripts/mac-release.mjs';
 import { signFile } from '../scripts/kingmaker-release-identity.mjs';
 import { workflow as lastCheck } from '../scripts/owner-mac-release.mjs';
 import { candidateReceipt } from '../scripts/release-candidate-receipt.mjs';
@@ -45,6 +45,26 @@ function pretendApp(root) {
   symlinkSync('Versions/Current/Electron Framework', join(fw, 'Electron Framework'));
   return app;
 }
+
+// 4.6.3 was published with the Ronin Launcher in the disk image that is called Kingmaker-Installer, and the build stopped there.
+test('the update enrollment comes from the newest release that really has a Kingmaker installer', () => {
+  const holds = { 'v4.6.3': 'Ronin Launcher.app', 'v4.6.0': 'Kingmaker Installer.app', 'v4.5.3': 'Kingmaker Installer.app' }, did = [], folders = new Set();
+  const run = (seals = true) => (cmd, args) => {
+    if (cmd === 'gh' && args[0] === 'api') return { ok: true, out: 'v4.6.3\nv4.6.0\nv4.5.3', err: '' };
+    if (cmd === 'gh') { did.push(`get ${args[2]}`); return { ok: true, out: '', err: '' }; }
+    if (args[0] === 'attach') {
+      const mount = args[args.indexOf('-mountpoint') + 1], tag = /Installer-(v[\d.]+)\.dmg$/.exec(args.at(-1))[1], inside = join(mount, holds[tag], 'Contents', 'Resources'); folders.add(mount);
+      mkdirSync(inside, { recursive: true }); if (holds[tag].startsWith('Kingmaker')) writeFileSync(join(inside, 'enroll.json'), JSON.stringify({ url: `https://updates.example/${tag}`, code: 'c' })); return { ok: true, out: '', err: '' };
+    }
+    if (args[0] === 'detach') { did.push('close'); return { ok: true, out: '', err: '' }; }
+    return { ok: seals, out: '', err: '' };
+  };
+  assert.deepEqual(enrollment({}, [], run()), { KINGMAKER_ENROLL_URL: 'https://updates.example/v4.6.0', KINGMAKER_ENROLL_CODE: 'c' });
+  assert.deepEqual(did, ['get v4.6.3', 'close', 'get v4.6.0', 'close']); for (const f of folders) assert.ok(!existsSync(f), 'nothing stays behind');
+  assert.throws(() => enrollment({}, [], run(false)), /not signed by Ronin/, 'a seal that is not ours still stops it');
+  holds['v4.6.0'] = holds['v4.5.3'] = 'Other.app'; assert.throws(() => enrollment({}, [], run()), /No published release has a Kingmaker installer/);
+  assert.deepEqual(enrollment({ KINGMAKER_ENROLL_URL: 'https://x', KINGMAKER_ENROLL_CODE: 'y' }, [], run()), { KINGMAKER_ENROLL_URL: 'https://x', KINGMAKER_ENROLL_CODE: 'y' });
+});
 
 test('Mac code is told apart from everything else by its bytes', (t) => {
   const d = scratch(t);
