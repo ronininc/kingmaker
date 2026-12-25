@@ -1,0 +1,17 @@
+✔ handshake, id matching, and stderr drain (2.35036ms)
+✔ exit during call rejects instead of silently resolving empty evidence; next call reinitializes (0.858553ms)
+✔ spawn error rejects and permits retry (0.456197ms)
+✔ silent initialize is bounded and killed (20.747977ms)
+✔ silent tool call is bounded (19.865015ms)
+✔ close rejects inflight request (0.533153ms)
+✔ async process and stdin errors reject (0.613935ms)
+✔ oversized complete and partial lines fail closed (0.548005ms)
+✔ JSON-RPC error and MCP tool error remain failures (0.518831ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.290724

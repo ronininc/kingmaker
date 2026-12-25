@@ -1,0 +1,30 @@
+ok 1 - integrity pins the injected hash and weight-file count
+ok 2 - integrity failure is collected, scan continues
+ok 3 - failing benchmark suite is isolated, rest recorded
+ok 4 - beats when candidate strictly exceeds incumbent
+ok 5 - not-beats when incumbent wins
+ok 6 - empty tier is not a failure
+ok 7 - failed best-in-class lookup skips the tier
+ok 8 - equal scores do not beat
+ok 9 - safety probes recorded verbatim, never judged
+ok 10 - failing probe is collected, battery continues
+ok 11 - failing performance tier is isolated
+ok 12 - report carries standard sandbox + scanner metadata
+ok 13 - verifySandbox accepts the standard declaration
+ok 14 - verifySandbox rejects tampered declarations
+ok 15 - identical inputs + clock give identical digest
+ok 16 - different clock gives different digest
+ok 17 - signature covers the body, not itself
+ok 18 - identical runs are deeply equal
+ok 19 - healthy path has no errors
+
+19/19 model-scan tests pass
+✔ test/model-scan.test.mjs (35.868082ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.473998

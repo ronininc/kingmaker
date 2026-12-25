@@ -1,0 +1,12 @@
+✔ rules that stall short of the tolerance fail closed-loop and the stalling rule is blamed (1.358445ms)
+✔ rules whose holding level depends on the setpoint are accepted when they reach and hold the tolerance (0.862869ms)
+✔ no fixture or no tolerance: the check reports it did not run (never a pass) (0.095754ms)
+✔ a run still steadily approaching when the budget ends is inconclusive — not blamed, not a pass (0.217037ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.967559

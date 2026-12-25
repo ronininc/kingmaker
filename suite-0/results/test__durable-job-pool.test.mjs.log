@@ -1,0 +1,18 @@
+✔ job, event journal, and idempotency survive a database restart (12.384291ms)
+✔ lease tokens fence a stale worker after expiry and restart (9.33818ms)
+✔ a running worker renews its fenced lease (7.249092ms)
+✔ dispatcher heartbeats a long asynchronous analysis (82.785489ms)
+✔ idempotency covers adapter identity and cancellation remains terminal (5.65496ms)
+✔ governed intake may preserve a safe external job id but cannot reuse it (4.274096ms)
+✔ dispatcher executes a controlled job through the real local adapter and records evidence (6.295748ms)
+✔ failed local execution retries with bounded backoff and terminal evidence (7.550375ms)
+✔ database, WAL, and SHM remain owner-only under a permissive umask (4.317177ms)
+✔ unsafe existing directories and database symlinks are rejected (0.869567ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.83969

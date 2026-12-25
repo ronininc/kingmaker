@@ -1,0 +1,9 @@
+﹣ routed write paths on real filesystem disk images (exFAT / FAT32 / HFS+ / APFS) (0.424419ms) # set KM_STORAGE_IMAGES to scratch .dmg test images (macOS only)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 72.219101

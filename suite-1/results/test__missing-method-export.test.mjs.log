@@ -1,0 +1,16 @@
+✔ ordinary typed and spoken export requests use a bounded filename and literal content (3.648084ms)
+✔ both desktop typed routes and the shared voice route reach the bounded export before a brain turn (5.87157ms)
+✔ app approval uses the existing desk, and refusal or decline writes nothing (3.885066ms)
+✔ an approved ordinary turn creates one verified artifact without replacing an original (16.124595ms)
+✔ an existing artifact directory symlink cannot redirect approval to another folder (4.615234ms)
+✔ missing reviewed coverage enters authoring before lookup, weights or escalation (2.634179ms)
+✔ a covering reviewed method keeps the execution path ahead of draft authoring (30.969096ms)
+✔ a reviewed method reporting completion with incorrect bytes cannot publish an artifact (12.924677ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.649828

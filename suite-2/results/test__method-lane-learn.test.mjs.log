@@ -1,0 +1,14 @@
+✔ offer first; "no" writes nothing (13.224803ms)
+✔ "yes" writes a DRAFT with provenance that no method store loads (29.08418ms)
+✔ an attachment without an act command is rejected with problems; nothing usable saved (10.059705ms)
+✔ a message without attachments is not taken by the learn path (4.344248ms)
+✔ promoteDraft: refused without passing held-out checks; accepted ones are loaded by the conductor (17.505977ms)
+✔ multi-step conflict answers that lose the rollout check are rejected (draft not written) (9.912055ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.152108

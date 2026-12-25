@@ -1,0 +1,16 @@
+✔ a range inside one part is answered byte-exact (12.76905ms)
+✔ a range spanning the part boundary is joined in order (0.525726ms)
+✔ the tail range ends at the model size, not the part size (0.295652ms)
+✔ a range-ignoring 200 is sliced to the ask (0.259708ms)
+✔ an HTML answer is refused, never returned as bytes (0.529401ms)
+✔ a dead door names its failure with the HTTP status (0.271515ms)
+✔ prefetch changes no byte and serves sequential reads identically (2.07584ms)
+✔ loadDoorModels separates weights-bearing models and names the rest (0.423292ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.287861

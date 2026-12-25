@@ -1,0 +1,14 @@
+✔ attempt runtime is disabled on platforms without an approved secret-store adapter (1.680083ms)
+✔ attempt loader rejects missing, plaintext-like, or identity-mismatched governed runtime data (9.830261ms)
+✔ bootstrap recovery is a strict transport/consumed-status allowlist (0.473716ms)
+✔ non-stream CRM responses enforce the same 256 KiB body limit (0.770151ms)
+✔ failed post-cache status validation closes the cache handle (0.418523ms)
+✔ otherwise valid legacy runtime without local Armor provisioning cannot make a CRM call (0.720648ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.030448

@@ -1,0 +1,15 @@
+✔ each joined pair becomes two tensors, and the weights stay byte for byte where they were (6.344469ms)
+✔ --by-head puts rows that stand head by head into the loader's order, and loses none (4.135331ms)
+✔ where each row comes from: every row once, one run per head and part (4.160037ms)
+✔ nothing to do, or nothing it can do safely: no file is written (4.956618ms)
+✔ the command says what it did, and how to call it (125.017145ms)
+✔ a library model that needs it is put in the loader's layout right after the download, and that file is what Ollama gets (43.267158ms)
+✔ a file that doesn't come out as the library says is not kept, and not given to Ollama (17.651639ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.628134

@@ -1,0 +1,17 @@
+✔ the manifest pins a revision, records the unconfirmed rights, and leaves attack folders out (0.621589ms)
+✔ planFetch takes only included folders, wanted types, files under the limit, and each content once (5.161749ms)
+✔ records of any shape become readable Markdown (0.269713ms)
+✔ convertFile writes Markdown from JSON and JSONL, and refuses a cut-off JSONL (8.675918ms)
+✔ fetchCorpus needs a token, sends it only to the hub, checks each file, and writes a receipt (19.576898ms)
+✔ a refused token stops the run and says what to do (0.620908ms)
+✔ a file that fails part-way leaves no Markdown where the knowledge build looks (49.74224ms)
+﹣ buildShard runs the engine's extract and index steps for this one field and produces the SQLite shard (0.198957ms) # skipped: the engine source is not imported (needs scripts/solomon-extract-knowledge.mjs, scripts/solomon-index-knowledge.mjs under /home/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+﹣ the engine's field contract routes security questions to this field, as an optional field (0.082463ms) # skipped: the engine source is not imported (needs contracts/knowledge-fields.json under /home/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 135.865635

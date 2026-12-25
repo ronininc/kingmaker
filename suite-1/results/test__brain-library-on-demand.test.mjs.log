@@ -1,0 +1,16 @@
+✔ only an unpinned local text task fetches the pinned 8 GB median and registers it on the card (68.916056ms)
+✔ a republished model with a wrong part SHA is never assembled or registered (22.068863ms)
+✔ a model whose valid parts do not yield the whole GGUF SHA is never registered (16.427632ms)
+✔ an assembled card GGUF is checked against the pin regardless of a sidecar (19.937432ms)
+✔ the task can reuse a registered pinned Ollama blob and detects a same-size replacement (7.772165ms)
+✔ an absent card or a stalled card transfer never falls back to the internal disk (8.30165ms)
+✔ missing median pins fail before requesting release assets (1.399973ms)
+✔ above 8 GB library assembly keeps the local state layout (15.035674ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.130237

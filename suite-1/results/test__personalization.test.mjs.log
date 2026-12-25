@@ -1,0 +1,29 @@
+✔ acceptance: the same correction twice becomes a standing-preference candidate; the owner confirms it (9.228353ms)
+✔ acceptance: the same request three times becomes a candidate, not before (1.314575ms)
+✔ acceptance: explicit "always" is recorded with its source; a conflicting later statement supersedes it (1.871871ms)
+✔ acceptance: nightly synthesis is written locally and read back at session start (1.391227ms)
+✔ acceptance: "where did you learn that?" returns the exact source events (1.595176ms)
+✔ correction → fix → owner reaction is tracked end to end (1.418338ms)
+✔ in_reply_to is fail-closed and role-specific (0.775872ms)
+✔ learning never widens authority: permission-changing "always" is refused and stays inactive (1.683691ms)
+✔ never stores credentials, codes or card data (1.516531ms)
+✔ credential-shaped metadata is not persisted (0.932805ms)
+✔ a correction chain never retains an unredacted secret reference (0.809125ms)
+✔ boundaries: tenant isolation, consent, owner-only, known sources (0.562626ms)
+✔ people/group index, deletion and retention (3.920471ms)
+✔ tags: corrections, verbosity, approvals, rejections, requests (0.195323ms)
+✔ review P0: none of these authority-widening phrasings becomes a preference, explicit or candidate (7.540524ms)
+✔ review P1: secrets that slipped through are now redacted (0.324103ms)
+✔ review P1: ordinary text is not mangled (0.923578ms)
+✔ review: "never" after a lead-in is a never, and conflicts with the always it opposes (1.07506ms)
+✔ review P1: forget() scrubs memory, events, chains, daily notes and syntheses; it refuses a vague query (2.70457ms)
+✔ review P1: retention prunes old raw events and daily notes but keeps where-learned provenance (1.273448ms)
+✔ review P1: retention removes expired raw text from count provenance (1.262287ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.18994

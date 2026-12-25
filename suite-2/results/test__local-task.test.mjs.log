@@ -1,0 +1,20 @@
+✔ pathless coding and creative prompts remain outside the existing-file lane (2.427977ms)
+✔ short task followups stay local; unrelated questions do not (0.705353ms)
+✔ context is conversation scoped, bounded and expires without extending the run timestamp (0.189663ms)
+✔ verify and replay uses only saved verification and video; no init, step or render (1.242266ms)
+✔ missing files and a deleted task report failure without recreating or running it (0.575018ms)
+✔ verification and player errors are reported honestly (0.700255ms)
+✔ paths reclaimed from program tags stay paths, and node verification only runs an existing script (0.68943ms)
+✔ conductor failure, unmet goals and output failures never become done or inflate step counts (2.415437ms)
+✔ all instruction restrictions and real step budget reach the conductor together (1.00381ms)
+✔ a successful tool state does not hide a missing requested output (0.841918ms)
+✔ real saved-run verification runs without invoking init or changing the saved outcome (28.079089ms)
+✔ CLI connects task memory to the current conversation and tracks its queued job (1.020975ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.857788

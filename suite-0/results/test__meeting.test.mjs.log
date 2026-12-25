@@ -1,0 +1,16 @@
+✔ the hold is the owner's explicit, bounded switch and expires by itself (2.876202ms)
+✔ pacer: a meeting pauses the job (duty 0), then it ramps back gently, not to full speed at once (1.049263ms)
+✔ pacer: during a hold the process group stays SIGSTOPped and stop() always leaves it running (0.547044ms)
+✔ cooperative scans rest at the maximum during a hold instead of dividing by zero (0.415106ms)
+✔ a deferred task polls the hold so meeting off wakes it before the original expiry (0.227135ms)
+✔ meeting polling performs no repeated knowledge work and releases it exactly once (0.322804ms)
+✔ a hand-edited or clock-skewed hold beyond the bound is ignored on read (0.648454ms)
+✔ a pacer resumes its group if Kingmaker exits mid-hold (0.314198ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.759809

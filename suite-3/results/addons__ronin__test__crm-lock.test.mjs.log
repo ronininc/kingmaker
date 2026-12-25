@@ -1,0 +1,16 @@
+✔ every lock-state writer can refuse a live daemon using recorded process evidence (0.671842ms)
+✔ a Ronin office desk or an explicit lock binds the install to Ronin; anything else keeps the no-CRM default (0.918013ms)
+✔ only https on Ronin's own hosts counts as the locked CRM (0.156486ms)
+✔ the backend binds env CRM transport to the exact locked tenant and host; unlocked installs keep overrides (2.114514ms)
+✔ the other company's apps are recognised by name, bundle id or path (0.222325ms)
+✔ a device map written before the lock removes the other company from every cached action surface (0.506002ms)
+✔ a Ronin-locked install pins "my CRM" to Ronin; an override toward another CRM or a foreign check-in is dropped (1.363063ms)
+✔ scan: on a Ronin-locked install the other company's app (OroSolu web app) is left out of the device map (7.983465ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.380429

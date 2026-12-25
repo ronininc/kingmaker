@@ -1,0 +1,16 @@
+✔ chatgpt lane: chosen by name, never bills the API, only Kingmaker MCP (1.455723ms)
+✔ chatgpt lane closes stdin so an argv prompt cannot wait forever (1.717012ms)
+✔ chatgpt lane: speaks the last message and resumes after the first turn (1.787604ms)
+✔ grok lane: cached login only, only Kingmaker MCP, bounded headless turns (0.554868ms)
+✔ grok lane: writes only Kingmaker MCP config, speaks, and resumes its exact session (1.681075ms)
+✔ catalog: ids unique, 8 GB has stock and abliterated picks, nothing big for 8 GB (0.34199ms)
+✔ chosen model pins the brain roles only when installed, operator pins win (0.249126ms)
+✔ drive library: .gguf files become pickable models, shards and projectors skipped (1.591968ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.579433

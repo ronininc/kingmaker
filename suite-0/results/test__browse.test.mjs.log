@@ -1,0 +1,12 @@
+✔ only data.liveWebBrowse.url opens, and only an http(s) page without credentials (1.948977ms)
+✔ chromeOnly: when Chrome cannot open it, no other browser does and nothing is claimed (0.635539ms)
+✔ a turn that says to open a site opens it in Chrome and says so only after it opened (1.588212ms)
+✔ with the bar (onLinks) a research answer opens nothing: its sources are listed, and the line says so (1.199113ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.985664

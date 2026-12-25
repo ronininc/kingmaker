@@ -1,0 +1,9 @@
+﹣ native state overrides are complete, absolute, distinct and fail closed before opening a saved profile (0.799064ms) # SKIP
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 65.61107

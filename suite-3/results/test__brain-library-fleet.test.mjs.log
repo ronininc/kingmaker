@@ -1,0 +1,16 @@
+✔ the portion manifest pins every portion and the whole item (0.996552ms)
+✔ a fleet source without a portion manifest refuses before any fetch (0.329246ms)
+✔ portions come from an advertising peer, pin-accepted, receipts naming the peer (24.089702ms)
+✔ a wrong-pin portion is refused and its bytes never returned (7.871853ms)
+✔ a peer dying mid-file fails over to the next peer inside one read (18.443283ms)
+✔ the door is the last resort and is pin-verified identically (0.688127ms)
+✔ a local held copy is served first and verified the same way (0.199731ms)
+✔ the eviction planner protects the floor and pinned rows (0.278881ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.135896

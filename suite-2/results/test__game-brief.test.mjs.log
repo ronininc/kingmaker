@@ -1,0 +1,11 @@
+✔ game intake captures requested concepts without claiming completed game (1.33256ms)
+✔ complete requirements still require actual implementation and acceptance (0.15406ms)
+✔ invalid feature values and unknown fields do not alter session draft (4.169507ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.401962

@@ -1,0 +1,11 @@
+✔ render workflow selects planning role without entering prose fast lane (1.9254ms)
+✔ exact request selects local coder without download or execution (0.54437ms)
+✔ external actions and ordinary image/text requests retain routing (3.974716ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.459362

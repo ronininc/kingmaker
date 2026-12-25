@@ -1,0 +1,51 @@
+swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+   1 app/Kingmaker.swift:3081:84: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3081:60: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3081:44: warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3081:16: warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3080:69: warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3080:45: warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3080:20: warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+   1 app/Kingmaker.swift:3077:67: warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+   1      |                `- warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+   1      |                    `- warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+   1      |                                            `- warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+   1      |                                             `- warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+   1      |                                                            `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1      |                                                                   `- warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+   1      |                                                                     `- warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+   1      |                                                                                    `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+swiftc exit 0
+✔ the biggest model that fits answers; models that cannot write never do (1.566042ms)
+✔ on 8, 16, 24, 32 and 64 GB the biggest model that fits answers, also when that is the starter writer; a decision model never does (25.242667ms)
+✔ the registry says who is a decision model, one registered later too; a name that only looks like one keeps the seat (1.683208ms)
+✔ when memory refuses the starter writer the next biggest steps in, and nobody is asked twice (0.477792ms)
+✔ the engine plans and codes with the big model too; the owner's settings and the decision model stay (0.324208ms)
+✔ a load refused for memory goes to the next biggest, then the floor; other failures are not hidden (0.314167ms)
+✔ a big model reads more, unless the owner set a number (0.08475ms)
+✔ building a website, app or game goes to the brain that can build it (7.995291ms)
+✔ the answer is shown as it is written, without the model's thinking (13.78525ms)
+✔ the big model writes first, then Jev looks at it; a good answer goes out as it was written (5.478875ms)
+✔ what is no answer goes back to the same big model once, and its second try is what is said, never a word of Jev's (1.443416ms)
+✔ a decision goes the same way: the big model decides and says why, then the small one names the listed answer that comes to (62.299875ms)
+✔ in the console: the big model answers, then Jev looks at it; a decision model never takes the seat, not even pinned; nobody waits for Jev (18819.802333ms)
+✔ kingmaker say: the same order (3104.203458ms)
+✔ the size of a model comes from its file, or from its name (1.108292ms)
+✔ the biggest writer gets the seat, never a sorter or an embedder, and one that does not fit only when nothing does (0.538041ms)
+✔ an agent that asks for the seat gets the biggest model, and Jev looks at the answer afterwards (43.049791ms)
+✔ an answer Jev finds to be none goes back to the big model once; the better one is what the agent gets (26.124375ms)
+✔ a tool call is no answer to judge, and passes as it is (5.0185ms)
+✔ a streamed answer passes piece by piece; one that ends without a word is asked for again in the same stream (18.455625ms)
+✔ a model named by the agent is left alone, whatever it is (3.496209ms)
+✔ without a Jev, or without room for both, answers are not judged; with no writer at all the agent is told so (8.34725ms)
+✔ Jev holds nobody up: late, unsure or talking nonsense, the answer stands; three times late in a row and he is left out (217.008917ms)
+✔ Jev never judges his own words, and is chosen again when a model comes or goes (7.113916ms)
+✔ the seat stands first in the list of models, in the printed settings, and in the terminal (5.969292ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26977.712125

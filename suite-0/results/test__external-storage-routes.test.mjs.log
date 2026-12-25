@@ -1,0 +1,58 @@
+✔ memory: the engine opens its memory on the drive; a second engine start retrieves it; a changed mount path is followed (436.190983ms)
+✔ memory: missing or read-only drive → "Unavailable: memory", the engine is not started and no internal memory store is created (6.372734ms)
+✔ memory: an uncopied memory is refused, an interrupted copy leaves no half database, the verified copy keeps this Mac's original (339.39431ms)
+✔ files: saved to the drive and found through the normal path (homeFolder, listArtifacts, reports); a changed mount path is followed (10.327252ms)
+✔ files: missing drive → explicit unavailable everywhere; nothing is made on this Mac; Desktop tidy-up skipped (5.005835ms)
+✔ files: read-only drive → readable, every save refused; interrupted save → old file intact, recovered on the next start (60.597396ms)
+✔ files: copying this Mac's Files folder to the drive is verified, keeps the originals, and leaves a conflicting drive file alone (8.125231ms)
+✖ fleet abilities: accepted onto the drive (verified), run from the fleet layer there; reconnect at a new path; revocation quarantines on the drive (19.864823ms)
+✖ fleet abilities: missing or read-only drive → refused, nothing written on this Mac; interrupted save → index intact, recovered (4.371859ms)
+✔ iteration: a drive method's next version is filed in ITS store on the drive (verified), and the next run reads it; reconnect follows the new path; a fleet method stays in the fleet store (501.980232ms)
+✔ iteration: read-only drive → not filed (recorded), drive unchanged; missing drive → an internal method iterates in its own internal store only (145.623956ms)
+✔ iteration: an interrupted save of the next version leaves the method of record intact; recovery cleans up (16.616364ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1701.701119
+
+✖ failing tests:
+
+test at test/external-storage-routes.test.mjs:250:1
+✖ fleet abilities: accepted onto the drive (verified), run from the fleet layer there; reconnect at a new path; revocation quarantines on the drive (19.864823ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at signedRelease (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:244:10)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:253:42)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/external-storage-routes.test.mjs:283:1
+✖ fleet abilities: missing or read-only drive → refused, nothing written on this Mac; interrupted save → index intact, recovered (4.371859ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at signedRelease (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:244:10)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:286:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

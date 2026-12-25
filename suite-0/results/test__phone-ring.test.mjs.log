@@ -1,0 +1,10 @@
+✔ one ring at a time; a stale phone action is refused (1.423904ms)
+✔ web push: the message decrypts with the phone's keys (RFC 8291) and the VAPID token verifies (RFC 8292) (7.372161ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.2571

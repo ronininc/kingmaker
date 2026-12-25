@@ -1,0 +1,21 @@
+  ok - root-form requirement passes (the self-signed phrasing)
+  ok - leaf-form requirement passes
+  ok - wrong signer refused
+  ok - adhoc refused
+  ok - missing probe refuses (fail-closed)
+  ok - strict verify failure refused
+  ok - treeHash is deterministic
+  ok - staged release passes end to end
+  ok - stale payload refused
+  ok - wrong signer refused at the gate
+  ok - corrupted part refused by verifyParts
+release-gate: 11 checks passed
+✔ test/release-gate.test.mjs (83.073572ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.644606

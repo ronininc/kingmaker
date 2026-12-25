@@ -1,0 +1,21 @@
+✔ new authenticated same-version revision (7.626581ms)
+✔ identical no-op (5.085616ms)
+✔ same-version rollback (4.992687ms)
+✔ semver rollback (4.886899ms)
+✔ semver upgrade (4.842071ms)
+✔ ambiguous ordering (4.798927ms)
+✔ missing ordering (5.018906ms)
+✔ unknown or locally changed build is not overwritten, including semver upgrade (6.87641ms)
+✔ invalid signature and unsigned pointer substitution fail (5.37002ms)
+✔ apply rechecks authenticated identity, bytes, and local provenance without advancing receipt (19.563718ms)
+✔ payload edit without updating its manifest also invalidates local provenance (4.745407ms)
+✔ invalid installed seal is unknown even when receipt and payload match (4.456596ms)
+✔ local rebuild during engine download aborts before spawn (7.616345ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 622.452977

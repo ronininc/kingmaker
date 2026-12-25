@@ -1,0 +1,15 @@
+✔ claude -p is isolated from the owner's own Claude Code setup (settings, plugins, hooks, skills, auto-memory) (1.780822ms)
+✔ codex interactive turns are read-only; grok keeps only MCPTool (its auto-approve is documented, not removed) (0.287374ms)
+✔ memory guard: a good lesson is kept; edits outside the marked section are put back; removed markers undo the edit (2.228073ms)
+✔ memory guard: standing permissions, trust grants, injected instructions and secrets are refused even inside the section (0.384656ms)
+✔ memory guard: the section is capped, a long line is cut, and nothing already kept is lost to the cap (1.824474ms)
+✔ memory guard end to end: the brain edits CLAUDE.md during a turn; the file is sanitised and each edit appends one audit line (3.229967ms)
+✔ an older CLAUDE.md without markers gets the marked section around its lessons, once (0.267528ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.904015

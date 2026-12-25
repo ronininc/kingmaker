@@ -1,0 +1,14 @@
+✔ researchTurnText: a research verb leads when the words do not already start with one; empty is an error (1.194171ms)
+✔ normalizeResearchMode accepts only the known modes, never a silent default (0.827971ms)
+✔ sourceLine keeps only stable fields (0.203538ms)
+✔ client: reading the source needs no nonce; setting it refuses locally without one and sends it when present (1.244735ms)
+✔ MCP: kingmaker_research answers through the governed turn, carries no nonce, and cannot set the source (1.186437ms)
+✔ the research handle is on the command list (0.207265ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.878225

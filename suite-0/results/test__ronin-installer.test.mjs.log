@@ -1,0 +1,13 @@
+✔ repo links and the Mac file pick match the CRM (2.366166ms)
+﹣ a Mac .zip installs its app, quarantined; the old copy goes to the Trash; a bad SHA-256 installs nothing (0.121487ms) # macOS only
+﹣ a .dmg installs its app; REA refuses an app that fetches and runs code; a .pkg opens in macOS's Installer (0.100257ms) # macOS only
+✔ no release, or no Mac file, is said plainly (20.927828ms)
+✔ "install <repo>" is the installer only when it names a GitHub repo; "install <tool>" stays with the device desk (0.633245ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 101.877032

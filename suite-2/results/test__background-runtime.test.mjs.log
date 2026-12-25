@@ -1,0 +1,12 @@
+✔ background service targets an installed Kingmaker app and invokes only a fixed flag (1.823868ms)
+✔ power assertion prevents idle system sleep only for the scoped work (0.479036ms)
+✔ headless host assertion holds system awake on AC while display sleep stays allowed (0.150525ms)
+✔ the menu-bar app uses the supported login-item API and states the sleep boundary (1.428487ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.913302

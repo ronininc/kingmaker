@@ -1,0 +1,14 @@
+✔ the catalog builder agrees with v1 buildPortionManifest, pin for pin (1.330746ms)
+✔ a virtual source with no whole pin gets one computed from its bytes (0.287964ms)
+✔ the builder refuses a source whose carried pin contradicts its bytes (0.349306ms)
+✔ buildFleetCatalog skips non-item kinds and names them (0.236236ms)
+✔ the loader round-trips a written catalog and rejects broken entries by name (4.011636ms)
+✔ the loader throws on a wrong-schema file rather than trusting it (0.766505ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.291352

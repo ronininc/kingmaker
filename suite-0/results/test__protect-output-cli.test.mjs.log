@@ -1,0 +1,11 @@
+kingmaker protect-output --input FILE --output FILE --language LANG --config PRIVATE_JSON --enrollment EXISTING_UPDATE_JSON
+✔ explicit output command has help, rejects unsafe config and never activates implicit output routing (9.745791ms)
+✔ fresh grant transport uses fixed origin and explicit basis without transmitting plaintext or creating consent (27.641859ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.346198

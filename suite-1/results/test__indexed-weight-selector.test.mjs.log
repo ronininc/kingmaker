@@ -1,0 +1,14 @@
+✔ bounded metadata selection and exact request reuse skip second scoring, never read weights (19.700358ms)
+✔ unavailable evidence and changed pin fail closed before scorer (1.304386ms)
+✔ scorer cannot invent tags or return low confidence (0.633258ms)
+✔ production opt-in requires bound Bili and explicitly local OpenJEV; default inert (0.484341ms)
+✔ retrieval policy removes remote candidates before scorer, and revalidates before reuse (1.150339ms)
+✔ OpenJEV HTTP client prohibits redirects and bounds stream before buffering (22.63694ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.99368

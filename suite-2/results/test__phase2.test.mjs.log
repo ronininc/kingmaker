@@ -1,0 +1,30 @@
+  ok - tar flavor detection
+  ok - unknown tar flavor refuses
+  ok - same tree, two runs → identical sha256
+  ok - different mtimes + creation order → identical sha256
+  ok - archive round-trips the tree
+  ok - run 1 (502 at part08, no retries left) is incomplete
+  ok - run 1 did NOT flip latest.json
+  ok - run 1 uploaded everything but the failed part, and names it
+  ok - run 2 completes
+  ok - run 2 resumed: verified parts skipped, only the missing one uploaded
+  ok - latest.json put was the LAST write op
+  ok - latest.json content is the new pointer
+  ok - run 3 is a no-op verify (all skipped)
+  ok - permanent failure → no flip, failure named
+  ok - plan is deterministic (same inputs → same hash)
+  ok - signed plan records signed: true
+  ok - unsigned plan differs and says so
+  ok - a bundle matching the plan verifies
+  ok - tampered engine.sh fails the plan check
+  ok - unplanned extra file is reported
+phase2: 20 checks passed
+✔ test/phase2.test.mjs (59.030999ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.714374

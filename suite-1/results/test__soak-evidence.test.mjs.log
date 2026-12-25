@@ -1,0 +1,45 @@
+✔ complete proof counts jobs once and sums generated decode tokens, not prompt tokens (2.788517ms)
+✔ cloud-only output cannot pass (0.54809ms)
+✔ zero tokens, missing receipts and nonempty generic output cannot pass (0.370649ms)
+✔ missing or invalid lane output fails even with positive tokens (0.514557ms)
+✔ failed calls are requests, not completed jobs (0.370178ms)
+✔ rule routes, fallback routes, unfinished and truncated calls do not prove inference completion (1.415313ms)
+✔ historical totals, duplicate receipts and unrelated jobs cannot satisfy run (0.534975ms)
+✔ thermal abort, incomplete run, health loss, crashes and missing memory/GPU all fail closed (0.434518ms)
+✔ requested N is mandatory (0.310037ms)
+✔ counter reset/restart is never a positive or negative fabricated delta (0.460357ms)
+✔ baseline identity must match chip, RAM, exact model, context and runtime (0.292113ms)
+✔ fixture checks do more than accept arbitrary nonempty strings (2.533002ms)
+✔ loopback only; redirects are not enabled and unknown GPU remains unknown (0.615305ms)
+✔ config rejects unbounded jobs/context/time/memory (0.409943ms)
+✔ real orchestration uses production router/writer and image-bearing HTTP probes; unloads each model (45.00859ms)
+✔ preflight never runs, pulls or unloads models (0.942504ms)
+✔ busy endpoint and missing models abort without inference or unload (2.08584ms)
+✔ thermal abort never starts inference (0.754523ms)
+✔ foreign provider model cannot claim local completion (3.706305ms)
+✔ failed unload stops next work and fails the run (4.809797ms)
+✔ thermal command errors are unknown, never reported as heat or safe (0.397139ms)
+✔ provided hardware identity only retains chip and memory, never serials (0.858868ms)
+✔ runner can satisfy all gates with measured identity and matching baselines in fixtures only (11.225613ms)
+✔ failed cloud calls do not count as completed cloud jobs (0.19358ms)
+✔ unavailable thermal telemetry aborts without any inference (0.850342ms)
+✔ baseline matching checks every context, not just the first model call (0.208949ms)
+✔ missing RSS, missing GPU, and unreserved endpoint fail before any inference (3.000982ms)
+✔ failed HTTP call is recorded and cleaned up, never completed (2.054572ms)
+✔ mid-inference thermal warning aborts, unloads owned model, and prevents later jobs (1.778228ms)
+✔ recovery requires three consecutive samples inside the memory tolerance (4.699342ms)
+✔ loopback response alone is not proof that Ollama ran a local model (0.167151ms)
+✔ warm residency is not mislabeled as active inference and is never unloaded (0.494701ms)
+✔ deferred in-flight health failure cannot be lost after a successful provider reply (2.221964ms)
+✔ deferred in-flight thermal failure cannot be lost after a successful provider reply (2.107851ms)
+✔ host memory parser excludes active, wired, compressed and duplicate purgeable pages (0.438767ms)
+✔ missing headroom or insufficient admission budget never loads or unloads a model (1.175276ms)
+✔ host pressure during load aborts even before model residency is reported (2.665338ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.167068

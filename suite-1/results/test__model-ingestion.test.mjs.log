@@ -1,0 +1,25 @@
+ok 1 - tampered packet refused, registry untouched
+ok 2 - non-Robbie tap refused
+ok 3 - unsigned tap refused
+ok 4 - reasonless rejection refused
+ok 5 - even a reasoned rejection ingests nothing
+ok 6 - valid approval builds the full plan and pins the weight hash
+ok 7 - model card documents measurements, never moralizes
+ok 8 - commit message carries signature, packet id, candidate id
+ok 9 - branch passes through to the commit
+ok 10 - library entry tier derives from size
+ok 11 - null tier when the model fits nothing
+ok 12 - weights manifest sorts files by name
+ok 13 - ingestion plan is deterministic
+ok 14 - empty measurements render honestly, nothing invented
+
+14/14 model-ingestion tests pass
+✔ test/model-ingestion.test.mjs (55.960635ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.10366

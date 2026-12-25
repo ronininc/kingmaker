@@ -1,0 +1,14 @@
+✔ inventory is deterministic and distinguishes nested prose (8.220357ms)
+✔ changed descriptor invalidates registry (1.829342ms)
+✔ reference metadata cannot promote itself to native (1.418418ms)
+✔ method path traversal rejected (1.639769ms)
+✔ symlink descriptor rejected (0.922648ms)
+✔ checked-in inventory matches checkout (31.53749ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.556002

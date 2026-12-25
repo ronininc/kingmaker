@@ -1,0 +1,16 @@
+✔ every Mac configuration Apple sold is a device fact — no class, no pack (2.081315ms)
+✔ the catalog carries the floor: the smallest sufficient model per role (8.819613ms)
+✔ weights are republished only under a licence that allows it; a model with none stays a pointer (0.686344ms)
+✔ bench results fold into each model; fit is judged against the bench device's own memory (0.831246ms)
+✔ parts stay under GitHub's 2 GB release limit and cover the file exactly; slugs are release-safe (0.435084ms)
+✔ the rotation: role rules decide who may hold a role, and a change needs a clear lead (10.323948ms)
+✔ the rotation's guards (review 2026-10-15): tools floor, unmeasured pick, speed, one run, simulated speed, vision, censored (0.98867ms)
+✔ big-Mac options are listed, never picked, never republished, with their runtime and sizes (0.948345ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.924892

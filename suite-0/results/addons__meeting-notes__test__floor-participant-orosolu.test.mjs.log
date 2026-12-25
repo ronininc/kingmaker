@@ -1,0 +1,10 @@
+﹣ Mia drives office_ticket + meeting_propose against the real Orosolu worker (0.585375ms) # orosolu-crm not found at /Users/yordanrivera/Desktop/KM-Orosolu/crm-wt-neon
+﹣ `kingmaker meeting join` as its own process: goes in when people meet, hears, speaks, leaves, files notes (0.260999ms) # orosolu-crm not found at /Users/yordanrivera/Desktop/KM-Orosolu/crm-wt-neon
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 72.375093

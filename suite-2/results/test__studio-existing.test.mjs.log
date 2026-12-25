@@ -1,0 +1,11 @@
+✔ row 34: the GitHub connector is revalidated against the enrolled server, commit and blob (3.116083ms)
+✔ row 32: a private skill is minted only from an independent signed review (1.671667ms)
+✔ row 12: the CRM worker accepts only its own tenant, unexpired and signed, and writes nothing (1.819297ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.248564

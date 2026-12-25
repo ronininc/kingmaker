@@ -1,0 +1,13 @@
+✔ idempotency and a lease prevent two fake workers from claiming one job (1.695332ms)
+✔ same idempotency key rejects different job content (0.182522ms)
+✔ bounded retry backs off, changes owner, and ends with terminal evidence (0.236734ms)
+✔ cancellation is terminal and releases a running lease (0.156855ms)
+✔ an expired lease is recovered without duplicate ownership (0.173489ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.339034

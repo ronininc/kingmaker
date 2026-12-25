@@ -1,0 +1,16 @@
+✔ mapping is public identity metadata only and rejects forged identities (1.137163ms)
+✔ paired discovery yields only attempt id then uses dedicated inventory client (0.307282ms)
+✔ changed executor identity refuses before local credentials or claim (0.261064ms)
+✔ CRM null means idle and does not load dedicated claim credentials (0.129675ms)
+✔ concrete desk MCP discovery client sends only authenticated public binding and accepts actual response contract (12.28411ms)
+✔ governed mapping loader consumes one provider result and rejects missing or mismatched data without exposing it (0.275626ms)
+✔ platform providers use only fixed official read paths and fixed service/account (0.359201ms)
+✔ governed composition is inert until invoked and preserves CRM idle without loading an attempt (0.333122ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.866595

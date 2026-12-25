@@ -1,0 +1,12 @@
+✔ active mint refuses credentials, private content and unknown rights without echoing inputs or writing skills (2.460765ms)
+✔ reviewed original method mints and exports only exact Apache component; outputs remain owner controlled (2.566753ms)
+✔ actual sharing path requires new disclosure and stops on withdrawal; permissive validator cannot admit non-skill telemetry (2.505322ms)
+✔ network sink independently refuses arbitrary data even with caller configured server (0.592455ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.234082

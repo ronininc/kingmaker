@@ -1,0 +1,12 @@
+✔ GGUF is platform-neutral container, not falsely labeled Linux executable (7.188853ms)
+✔ actual native runtime preserves GNU file-report capabilities across empty,binary,Unicode and symlink cases (177.339234ms)
+✔ unrecognized programs are not executed or falsely adapted (2.692008ms)
+✔ actual Kingmaker translator CLI reconstructs and behaviorally validates without activating live addons (375.344485ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 627.921364

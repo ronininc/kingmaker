@@ -1,0 +1,15 @@
+✔ clean, verified, measured submission → accept-candidate; NOT publishable until the owner signs the exact bundle hash (13.988414ms)
+✔ unsafe submissions are rejected: Armor findings, private data / secrets, invalid provenance, missing consent (6.398272ms)
+✔ duplicates: exact and inferior duplicates are rejected; a measurably better one becomes a superseding candidate (11.14863ms)
+✔ uncertain submissions are HELD: no Armor, unverified submitter, no harness, too few samples, no measurable gain, rival in quarantine (6.720543ms)
+✔ a rejection leaves the user's own local skill in place and usable (1605.218483ms)
+✔ a bundle changed after approval, a non-owner key, or an owner revocation is refused; fleet participation opens no gate (5.248173ms)
+✔ a quarantined item is never loaded by the method store, and the quarantine cannot be placed on a load path (74.442636ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1796.545344

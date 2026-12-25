@@ -1,0 +1,11 @@
+✔ model evaluation cannot grant itself source rights; pinned provider requests no persistence (29.724165ms)
+✔ nonlocal providers refused and search results filtered by explicit origin (1.601355ms)
+✔ model cannot expand caller approved reconstruction scope (0.736277ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.15864

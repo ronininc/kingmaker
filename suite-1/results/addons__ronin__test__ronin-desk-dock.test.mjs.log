@@ -1,0 +1,21 @@
+✔ parses JSON and SSE MCP tool envelopes (1.949906ms)
+✔ Ronin identity is deterministic and refuses every other CRM (1.087383ms)
+✔ credential comes from the environment or Keychain without argv (0.292764ms)
+✔ Ronin auto-dock is an explicit private setting of one local profile (0.985133ms)
+✔ installed Ronin host re-docks after transient heartbeat failure (7.434547ms)
+✔ a hosted brain desk answers Seeker’s question once and leaves recaps alone (21.890655ms)
+✔ a brain that is not installed reports an error heartbeat and answers nothing (1.179765ms)
+✔ Seeker asks a desk and reads replies with the Kingmaker desk key from Keychain (1.170307ms)
+✔ the Build Room brains: each desk its own Keychain account, its own session, and the house rules (8.312711ms)
+✔ a key filed under the wrong desk is refused before anything is hosted (1.038482ms)
+✔ every order is a fresh session with its context; Grok loads only its own store (1.429528ms)
+✔ Solomon failing 2 consecutive health probes heartbeats idle (5.399933ms)
+✔ Solomon failing 3 consecutive health probes heartbeats error (3.341325ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.880188

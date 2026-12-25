@@ -1,0 +1,13 @@
+✔ the big model writes first, then Jev looks at it; a good answer goes out as it was written (3.642087ms)
+✔ what is no answer goes back to the same big model once, and its second try is what is said, never a word of Jev's (1.893792ms)
+✔ a decision goes the same way: the big model decides and says why, then the small one names the listed answer that comes to (61.054901ms)
+✔ in the console: the big model answers, then Jev looks at it; a decision model never takes the seat, not even pinned; nobody waits for Jev (15174.663169ms)
+✔ kingmaker say: the same order (2994.587465ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23284.998719

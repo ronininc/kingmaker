@@ -1,0 +1,20 @@
+✔ the licence gate matches the import list, and AGPL is refuse (0.796179ms)
+✔ every audited row was classified before import, and nothing was copied in (0.777191ms)
+✔ the five modules are the order, and a dispatched command is never a quarantined engine (0.442997ms)
+✔ routing names the module, including a capture the floor will not run (0.26575ms)
+✔ a plan stays on the free engines and drops inherited secrets and Hopper (0.795157ms)
+✔ the child environment helper is the same boundary the plan uses (0.094202ms)
+✔ run starts only an audited binary, and never downloads one (1.335371ms)
+✔ findReaBinary ignores npx and honours KINGMAKER_REA (0.234012ms)
+✔ the terminal command plans, refuses, and prints the audit without spawning (0.426693ms)
+✔ rd_floor on MCP plans and does not claim it ran anything (3.704329ms)
+✔ kingmaker rd is on the console help, and the operator doc matches the pin (166.21408ms)
+✔ MCP R&D floor refuses run even when supplied a valid-looking command (0.201434ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.727983

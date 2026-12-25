@@ -1,0 +1,20 @@
+✔ a library model leads to its original weights, never to an altered or guessed one (1.87075ms)
+✔ one yes: checked weights in, a hashed new model and a receipt out, and the listing shows it (149.196365ms)
+✔ no yes, no run: No, silence and no screen all leave nothing downloaded and nothing started (106.699328ms)
+✔ altered weights are refused before Heretic starts (178.892723ms)
+✔ a publisher list that moved or has no hashes is refused (1.326537ms)
+✔ a run that saves nothing, half a model or an unchanged one is a failure, and leaves no model (300.590966ms)
+✔ stopping leaves no model, and carrying on needs the same settings (178.236423ms)
+✔ Ollama is checked before the question, never overwritten, and gets the new model by name (205.763594ms)
+✗ No model distiller is connected yet. Nothing was run.
+usage: kingmaker library apply bliterate MODEL [--ollama NAME] [--weights FOLDER] [--base PUBLISHER/MODEL] [--out FOLDER] [--trials N] [--seed N] [--config FILE] [--library FILE] [--resume]
+✔ settings changed after the yes are not used; another Heretic version is refused (73.493616ms)
+✔ options are checked, and an engine that is not here says so (0.911716ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1294.094059

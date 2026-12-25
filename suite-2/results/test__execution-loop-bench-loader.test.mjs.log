@@ -1,0 +1,15 @@
+✔ jsonl-only directory: the legacy records are unchanged (4.134849ms)
+✔ catalog JSON: a writer-shaped host file becomes evidence records (default discovery) (1.707271ms)
+✔ catalog sections fill only the evaluation gap eval_host.jsonl leaves (1.442516ms)
+✔ pooling: jsonl and catalog samples median together (1.233834ms)
+✔ shape discipline: non-host JSON in the bench directory is never read as a bench (1.879399ms)
+✔ unmeasured results and empty sections contribute nothing (1.19793ms)
+✔ the writer pick: catalog-fed measurement makes the floor writer the evidenced pick (1.952418ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.594287

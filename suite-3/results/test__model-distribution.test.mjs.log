@@ -1,0 +1,28 @@
+ok 1 - package hash verifies against the signed snapshot
+ok 2 - identical inputs yield identical packages
+ok 3 - tampered snapshot fails verification
+ok 4 - single-byte hash tampering fails verification
+ok 5 - proposes models that fit and are not installed
+ok 6 - skips already-installed models
+ok 7 - skips models with a null tier
+ok 8 - skips models heavier than the node tier
+ok 9 - 64gb node is proposed every installable model
+ok 10 - 8gb node gets only 8gb-or-lighter models
+ok 11 - empty library yields an empty plan
+ok 12 - consent withheld without user consent, pin or not
+ok 13 - hash mismatch refused
+ok 14 - unpinned model refused
+ok 15 - hash match verifies
+ok 16 - pin comparison is case/whitespace-insensitive
+ok 17 - consent is checked before the pin lookup
+
+17/17 model-distribution tests pass
+✔ test/model-distribution.test.mjs (33.801796ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.517458

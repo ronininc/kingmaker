@@ -1,0 +1,17 @@
+✔ one list names every file of the kit, and the harness runs that list (2.19355ms)
+✔ two files of the kit never give one name to two things (7.704493ms)
+✔ every call the coder is shown exists, and takes what it is told (809.199483ms)
+✔ the places can call for the people in them (4.150411ms)
+✔ a wish is shown what suits it, first the whole place, and little enough for a small model (24.143284ms)
+✔ things are found by any of their names, in one or many, the longest name first (6.142056ms)
+✔ a finished script takes along the files it uses and no others (26.384824ms)
+✔ a command that the coder writes again is taken out, whichever file it is from (0.573086ms)
+﹣ the commands run with only the files that are found for them (real Blender) (0.195804ms) # Blender is not here (set KINGMAKER_BPY_PYTHON)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1028.989165

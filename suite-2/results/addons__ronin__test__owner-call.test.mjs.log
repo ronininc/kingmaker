@@ -1,0 +1,41 @@
+✔ handle: only an E.164 phone number or an email address; anything else is refused (1.891279ms)
+✔ dials ONLY the saved handle, whatever the request or the CRM says (1.49093ms)
+✔ a bad saved handle: nothing is started, nothing is dialled (0.162734ms)
+✔ every agent calls through the same machinery; only the name and the voice differ (1.300474ms)
+✔ the voice map is configurable per caller (1.127727ms)
+✔ message: opening + message, the reply prompt and tone, one reply posted as information (0.392567ms)
+✔ message: no reply → silence; a reply is bounded to 4 KB (0.727708ms)
+✔ batch: reads recipient, channel and subject for each item, never a body, then asks once (0.805235ms)
+✔ grammar: only the five approval phrases approve; everything else sends nothing (0.331776ms)
+✔ batch approve before the deadline: approve posted once with phrase, affirmed_at and an event id; result spoken (0.425015ms)
+✔ batch approve the CRM did not accept → "Nothing was sent." (0.30781ms)
+✔ batch: an approval at or past the deadline (or an unreadable one) is reported ambiguous, never approve (0.770672ms)
+✔ batch: silence gets one retry; two silences → silence (1.086014ms)
+✔ missed: not connected within 45 s → call ended, missed posted, nothing spoken (0.280109ms)
+✔ hangup mid-read → hangup posted, no approve, nothing heard (0.161382ms)
+✔ hangup while listening → hangup, even if words were caught (0.114011ms)
+✔ any error → no approve, nothing sent; the failure is reported and the call ended (0.399137ms)
+✔ an approve whose POST fails is uncertain: never retried, never reported twice (0.179889ms)
+✔ start refused or nothing to send → nothing is dialled (0.171847ms)
+✔ FaceTime already on a call, or call detection not working → skipped before the CRM hears anything (0.155633ms)
+✔ off → no polling at all; not Ronin or not set up → no polling either (6.516146ms)
+✔ one call at a time, and one dial per request id per session (0.832896ms)
+✔ a 409 batch_busy start is a definite refusal: nothing dialled, and the request is tried again on a later tick (0.446157ms)
+✔ a request whose start failed is not retried in this session (its outcome is uncertain) (0.210425ms)
+✔ routes: the Ronin base only, bearer token in a header, contract shapes (0.627378ms)
+✔ Keychain: handle and token saved under ronin-crm-prod through stdin, never argv (0.443163ms)
+✔ call detection: FaceTime duplex audio = connected; unsupported or exited = unknown (0.355752ms)
+✔ recording: sox from the hear device as 16 kHz mono; stops at the end of an utterance or when the call drops (10.560013ms)
+✔ speaking goes into the speak device (say -a fallback when Kokoro is unavailable), never the default output (0.866556ms)
+✔ confirm and end the call through osascript (System Events), injectable (0.289533ms)
+✔ doctor names exactly what is missing (here: BlackHole 16ch and Accessibility) (1.011342ms)
+✔ CLI: Ronin only; `on` refuses until doctor passes; `test` dials only after a typed "call me" (1.394215ms)
+✔ daemon wiring: the loop starts only when owner calls are on; no system-audio capture entitlement is added (0.39474ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.704581

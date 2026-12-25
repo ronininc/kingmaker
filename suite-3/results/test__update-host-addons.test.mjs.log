@@ -1,0 +1,22 @@
+✔ a valid entitlement serves the add-on zip (17.607859ms)
+✔ HEAD returns headers and no body (4.593248ms)
+✔ no entitlement header → 401, no body (0.393322ms)
+✔ wrong sku → 401 (1.052415ms)
+✔ expired entitlement → 401 (1.02935ms)
+✔ wrong schema or issuer → 401 (2.067644ms)
+✔ tampered signature → 401 (0.931392ms)
+✔ revoked entitlement id → 401 (0.816429ms)
+✔ revoked install id → 401 (0.813475ms)
+✔ revocation of an order id with reserved characters is matched losslessly → 401 (1.317384ms)
+✔ no CERT_SIGNING_KEY → fails closed (401) (0.483127ms)
+✔ path traversal / unknown file → 401 or 404, never served (0.394615ms)
+✔ /cert-status answers for an entitlement id with a recognized key (1.232226ms)
+✔ /cert-status reports not-revoked when no marker is set (0.550068ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.914422

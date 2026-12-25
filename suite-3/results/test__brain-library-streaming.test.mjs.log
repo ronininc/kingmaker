@@ -1,0 +1,19 @@
+✔ readFileRange and hashFile read a file without holding it whole (12.639638ms)
+✔ a file source serves ranges from disk and pins the file hash (8.688394ms)
+✔ when the drive goes away the read fails with SOURCE_UNAVAILABLE and names the path (7.135703ms)
+✔ streaming a file source end to end asks the disk only for bounded portions (18.153066ms)
+✔ download writes segments straight to disk and accepts only the pinned hash (31.927894ms)
+✔ a virtual source reads only the requested bytes of a member that offers ranges (1.767969ms)
+✔ the reusable block cache is off by default and, when on, serves repeats without the source (14.311137ms)
+✔ a caller changing the bytes it was handed does not change what later reads return (1.587532ms)
+✔ several reads of one range at the same moment are counted once (2.290631ms)
+✔ a resident swapped for a same-size file with the same modified time is hashed again (3.037508ms)
+✔ writeAll keeps writing when the file system stores fewer bytes than asked (0.533143ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.492495

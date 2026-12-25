@@ -1,0 +1,12 @@
+✔ two nodes register; a third party discovers both by name, excluding itself (58.034912ms)
+✔ registrations expire without renewal and survive with a heartbeat (979.013401ms)
+✔ a directory that requires admission refuses anonymous registration and lookup (9.329221ms)
+✔ discovery end to end: only the directory address is configured, the portion still verifies (9.758289ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1172.864657

@@ -1,0 +1,83 @@
+✖ each permission raises its own prompt (1.943245ms)
+✔ settings-only or denied: the exact pane, and a line saying what to switch on (0.29894ms)
+✔ Automation starts a closed app hidden, never in front, and the list refreshes itself (1.341789ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.425664
+
+✖ failing tests:
+
+test at test/permissions.test.mjs:12:1
+✖ each permission raises its own prompt (1.943245ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /CGRequestScreenCaptureAccess\(\)/. Input:
+  
+  '@objc fileprivate func openPermission(_ b: NSButton) {\n' +
+    '    let pane = b.identifier?.rawValue ?? "Privacy"\n' +
+    '    let refresh = { [weak self] in DispatchQueue.main.async { self?.watchPermissions() } }\n' +
+    '    func settings(_ what: String) {\n' +
+    '      NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\\(pane)")!)\n' +
+    '      append(who: "", "In System Settings → Privacy & Security → \\(what), turn on Kingmaker. This list updates by itself.")\n' +
+    '      refresh()\n' +
+    "      // The bar normally floats above everything; drop it below System Settings so that window isn't hidden behind the\n" +
+    '      // bar (confusing), and float again the next time the owner comes back to Kingmaker.\n' +
+    '      if self.settingsLevelObserver == nil {\n' +
+    '        let prior = self.panel.level\n' +
+    '        self.panel.level = .normal\n' +
+    '        self.settingsLevelObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in\n' +
+    '          guard let self = self else { return }\n' +
+    '          self.panel.level = prior\n' +
+    '          if let o = self.settingsLevelObserver { NotificationCenter.default.removeObserver(o); self.settingsLevelObserver = nil }\n' +
+    '        }\n' +
+    '      }\n' +
+    '    }\n' +
+    '    switch pane {\n' +
+    '    case "Privacy_Microphone":\n' +
+    '      if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined { AVCaptureDevice.requestAccess(for: .audio) { _ in refresh() } } else { settings("Microphone") }\n' +
+    '    case "Privacy_Contacts":\n' +
+    '      if CNContactStore.authorizationStatus(for: .contacts) == .notDetermined { CNContactStore().requestAccess(for: .contacts) { _, _ in refresh() } } else { settings("Contacts") }\n' +
+    '    case "Privacy_Accessibility":\n' +
+    `      // macOS's own "would like to control this computer" prompt, every time it isn't trusted.\n` +
+    '      if AXIsProcessTrusted() { settings("Accessibility") } else {\n' +
+    '        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary\n' +
+    '        _ = AXIsProcessTrustedWithOptions(opts); refresh()\n' +
+    '      }\n' +
+    '    case "Privacy_ScreenCapture":\n' +
+    '      settings("Screen & System Audio Recording")\n' +
+    '    case "Privacy_Automation":\n' +
+    "      // One prompt per app: an app that isn't running is started hidden first (never brought forward), since macOS\n" +
+    '      // can only ask about a running app.\n' +
+    '      var pending = false\n' +
+    '      for (name, id) in KingmakerBar.automationTargets where KingmakerBar.automationAllowed(id, ask: false) != true {\n' +
+    '        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { continue }\n' +
+    '        pending = true\n' +
+    '        let ask = { DispatchQueue.global().async { if KingmakerBar.automationAllowed(id, ask: true) == false { DispatchQueue.main.async { [weak self] in self?.append(who: "", "Automation for \\(name) is off: System Settings → Privacy & Security → Automation → Kingmaker → \\(name).") } }; refresh() } }\n' +
+    '        if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {\n' +
+    '          let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false; cfg.hides = true\n' +
+    '          NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { ask() } }\n' +
+    '        } else { ask() }\n' +
+    '      }\n' +
+    '      if !pending { settings("Automation") }\n' +
+    '    default:   // App Management and Full Disk Access are switched on in System Settings only.\n' +
+    '      settings(pane == "Privacy_AllFiles" ? "Full Disk Access" : pane == "Privacy_AppBundles" ? "App Management" : "the list")\n' +
+    '    }\n' +
+    '  }\n' +
+    '  /// After a "Turn on": check every 2 s for two minutes, and redraw the Access list the moment anything changes.\n' +
+    '  '
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/permissions.test.mjs:17:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `@objc fileprivate func openPermission(_ b: NSButton) {\n    let pane = b.identifier?.rawValue ?? "Privacy"\n    let refresh = { [weak self] in DispatchQueue.main.async { self?.watchPermissions() } }\n    func settings(_ what: String) {\n      NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\\(pane)")!)\n      append(who: "", "In System Settings → Privacy & Security → \\(what), turn on Kingmaker. This list updates by itself.")\n      refresh()\n      // The bar normally floats above everything; drop it below System Settings so that window isn't hidden behind the\n      // bar (confusing), and float again the next time the owner comes back to Kingmaker.\n      if self.settingsLevelObserver == nil {\n        let prior = self.panel.level\n        self.panel.level = .normal\n        self.settingsLevelObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in\n          guard let self = self else { return }\n          self.panel.level = prior\n          if let o = self.settingsLevelObserver { NotificationCenter.default.removeObserver(o); self.settingsLevelObserver = nil }\n        }\n      }\n    }\n    switch pane {\n    case "Privacy_Microphone":\n      if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined { AVCaptureDevice.requestAccess(for: .audio) { _ in refresh() } } else { settings("Microphone") }\n    case "Privacy_Contacts":\n      if CNContactStore.authorizationStatus(for: .contacts) == .notDetermined { CNContactStore().requestAccess(for: .contacts) { _, _ in refresh() } } else { settings("Contacts") }\n    case "Privacy_Accessibility":\n      // macOS's own "would like to control this computer" prompt, every time it isn't trusted.\n      if AXIsProcessTrusted() { settings("Accessibility") } else {\n        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary\n        _ = AXIsProcessTrustedWithOptions(opts); refresh()\n      }\n    case "Privacy_ScreenCapture":\n      settings("Screen & System Audio Recording")\n    case "Privacy_Automation":\n      // One prompt per app: an app that isn't running is started hidden first (never brought forward), since macOS\n      // can only ask about a running app.\n      var pending = false\n      for (name, id) in KingmakerBar.automationTargets where KingmakerBar.automationAllowed(id, ask: false) != true {\n        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { continue }\n        pending = true\n        let ask = { DispatchQueue.global().async { if KingmakerBar.automationAllowed(id, ask: true) == false { DispatchQueue.main.async { [weak self] in self?.append(who: "", "Automation for \\(name) is off: System Settings → Privacy & Security → Automation → Kingmaker → \\(name).") } }; refresh() } }\n        if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {\n          let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false; cfg.hides = true\n          NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { ask() } }\n        } else { ask() }\n      }\n      if !pending { settings("Automation") }\n    default:   // App Management and Full Disk Access are switched on in System Settings only.\n      settings(pane == "Privacy_AllFiles" ? "Full Disk Access" : pane == "Privacy_AppBundles" ? "App Management" : "the list")\n    }\n  }\n  /// After a "Turn on": check every 2 s for two minutes, and redraw the Access list the moment anything changes.\n  `,
+    expected: /CGRequestScreenCaptureAccess\(\)/,
+    operator: 'match',
+    diff: 'simple'
+  }

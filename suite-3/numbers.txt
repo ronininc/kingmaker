@@ -1,0 +1,4 @@
+tests 524
+pass 491
+fail 12
+skipped 21

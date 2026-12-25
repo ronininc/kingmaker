@@ -1,0 +1,22 @@
+✔ ships DISARMED and safe: off, no credential (1.221551ms)
+✔ panic does nothing while disarmed (1.416845ms)
+✔ arming needs the literal WIPE confirm and a distinct 10+ char password (89.869347ms)
+✔ the panic fires ONLY on the exact duress credential (a mistyped/normal password never fires) (216.88011ms)
+✔ the sequence is export → keys → shred → app, with the crypto keys destroyed BEFORE the files (79.831219ms)
+✔ the wipe proceeds even if the CSV export fails (the export is best-effort, the wipe is the point) (71.457185ms)
+✔ a required Touch-ID gate blocks the panic until it passes (142.64529ms)
+✔ footprintPaths covers the data home, prefs and the app bundle (0.326537ms)
+✔ safeToShred refuses dangerous roots and unmarked paths, allows only Kingmaker-marked ones (1.137926ms)
+✔ the live wipe REFUSES to run from a source checkout (no installed bundle): nothing can delete in dev/CI (1.244013ms)
+✔ disarm clears the credential; then the panic is inert again (36.426025ms)
+✔ drill mode runs the whole sequence (against the caller's stubs) and is tagged, so a rehearsal proves the wiring (71.586736ms)
+✔ the wipe takes the credentials vault too, and a live wipe writes nothing after the shred (71.948379ms)
+✔ the bar's :duress arm keeps a password with spaces whole (107.560819ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 983.132544

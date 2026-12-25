@@ -1,0 +1,13 @@
+✔ publishes exact tested bytes once and invokes on a fresh peer under its own permissions (5.598586ms)
+✔ refuses invalid bytes, out-of-scope packages and failed synthetic tests with records (4.982659ms)
+✔ refuses package, version and signature tampering before import and invocation (2.304964ms)
+✔ revocation blocks a fresh peer, an existing peer and replayed acceptance (2.602402ms)
+✔ keeps tested work after a denied or failed upload and can retry those exact bytes (1.85845ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.528476

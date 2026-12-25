@@ -1,0 +1,21 @@
+✔ state lives in its own 0600 file, holds no secret, and the install id is stable (1.6983ms)
+✔ only a Ronin install asks to pair, and it stays quiet once paired or declined (13.483555ms)
+✔ the hand-over is checked whole before anything is saved (0.720748ms)
+✔ keys go to security(1) on stdin, never argv (0.406969ms)
+✔ polling follows pending, slow_down and a network blip until the tap (1.118162ms)
+✔ a denied or expired pairing ends with a reason and no keys (0.451936ms)
+✔ end to end: the Mac shows a code, the owner taps, keys land in the Keychain, the office turns on (1.615627ms)
+✔ keys for a different Mac are refused and nothing is saved (0.718895ms)
+✔ Deny on the site quiets this Mac until it is asked again (9.854017ms)
+✔ one pairing at a time: a second request joins the first (1.261086ms)
+✔ the code dialog goes to osascript on stdin and opens the private page; the code is never on argv (0.389412ms)
+✔ a refused desk key (401) stops the dock and asks to pair again instead of retrying (0.288972ms)
+✔ owner-call setup asks only for the handle when the Mac was paired with its token (0.850783ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.24473

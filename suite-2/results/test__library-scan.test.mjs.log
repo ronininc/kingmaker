@@ -1,0 +1,13 @@
+✔ a real bench result passes, redacted or not (63.395697ms)
+✔ only new files in bench/: no catalog, weights, README, workflow or scan changes, no overwrites (10.857146ms)
+✔ fields the bench never writes, wrong types and impossible numbers fail (102.264503ms)
+✔ model tags: Ollama names and hf.co only, never another host (71.254154ms)
+✔ text a model wrote: links, keys, hidden characters and real contacts fail; redaction clears contacts (43.699539ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 341.253636

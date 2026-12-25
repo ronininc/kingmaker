@@ -1,0 +1,19 @@
+✔ a photo of a wall taken at a slant is straightened, and meets itself at its edges (4460.821147ms)
+✔ what a file is: by its name, by the words about it, and by what the picture itself shows (617.578893ms)
+✔ the shelf keeps each thing with its source and licence, by name, and gives a scene names and files only (4814.424793ms)
+✔ a model brings the parts it names, from its own folder only (6.493969ms)
+✔ public data: one question per site, no yes means no request, and only the words asked for are sent (14.868645ms)
+✔ a real place: its hills and its picture from above, put together from tiles (1263.047036ms)
+✔ the idea: everything given is looked at together, sorted, and written down as one direction (3276.976055ms)
+✔ what nobody gave is looked for in public data: the place, the surfaces, the sky (4.316765ms)
+✔ a link is fetched once its site has a yes, and a lesson is read from its words (2742.866927ms)
+✔ with no picture to match, a render is measured by its light, framing, detail and what it uses (244.669417ms)
+✔ what a wish names is looked for in the script (1.251591ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17680.987364

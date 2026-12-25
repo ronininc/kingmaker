@@ -1,0 +1,19 @@
+✔ one owner signature is spent once, on the exact subject (2.401738ms)
+✔ missing, unsigned, forged, altered, cross-action and cross-tenant approvals are refused (0.937793ms)
+✔ approvals expire and cannot be given a long life (0.801337ms)
+✔ a spent approval stays spent after a restart; a shared ledger folder is refused (11.11978ms)
+✔ the runner does nothing until approved, then acts once (4.348165ms)
+✔ the runner refuses a forged approval, an edited request, and never retries an interrupted run (4.724617ms)
+✔ an approved tool is staged only when bytes and inspection agree (3.235023ms)
+✔ a composition must type-check, and stops if a skill changes after approval (1.435752ms)
+✔ a transition cuts over, rolls back when unhealthy, and holds if rollback fails (0.848298ms)
+✔ maintenance waits for every acknowledgement and always releases (31.169159ms)
+✔ the command asks with buttons only: no screen or a plain Return is no approval, a pressed Approve stages a real file (1064.288689ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1174.32223

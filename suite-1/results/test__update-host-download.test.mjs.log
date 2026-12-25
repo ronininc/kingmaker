@@ -1,0 +1,19 @@
+✔ a public DMG and ZIP are served without any key, as attachments, cacheable for 5 minutes (25.136247ms)
+✔ HEAD on a public download returns headers and no body (0.576042ms)
+✔ a bad name is 404, and nothing outside public/ is reachable through /download (2.344601ms)
+✔ a missing public object is 404 (0.3761ms)
+✔ a Range request gets 206 with Content-Range, and HEAD+Range has no body (1.020328ms)
+✔ POST /download/... is not public (falls to the method check) (0.26327ms)
+✔ every other path still needs a key: none, an unknown key, or a revoked device key is 401 (12.588497ms)
+✔ operator keys and live device keys still reach releases; a latest.json check-in is still recorded (2.516651ms)
+✔ /cert-status still answers a revoked device with {revoked:true}, an active one with false, an unknown key 401 (3.217304ms)
+✔ /enroll is unchanged: POST only, and it needs the enroll token (2.471988ms)
+✔ /enroll keeps no computer name: an older installer's name is dropped, and the installer sends none (1.663274ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.070618

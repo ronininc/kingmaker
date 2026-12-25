@@ -1,0 +1,11 @@
+✔ turnWire: spoken turns never go as mode voice; owner authority carries the nonce, propose does not (1.580677ms)
+✔ "wake up" while awake is answered locally, never sent as a command; asleep it does nothing (2.960939ms)
+✔ on the wire: a spoken turn carries the launch nonce as text (owner); under propose it carries none (43.21933ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.007274

@@ -1,0 +1,15 @@
+✔ a beat is POST /api/kingmaker/solomon/heartbeat only after Solomon answers on :3301 (1.201354ms)
+✔ Solomon down, refused, or not on :3301 stays silent — a live Kingmaker process does not beat (0.244715ms)
+✔ token preference is kingmaker desk, then an issued Solomon token, then ronin_king_ (0.701919ms)
+✔ a real Solomon on 127.0.0.1:3301 is probed; closing it stops the beat (21.892777ms)
+✔ the supervisor pulse beats on Solomon's answer and stays silent when Solomon is down (2.04249ms)
+✔ superviseBackend owns the pulse: crashing the child is not a beat, and stop silences it (1.284638ms)
+✔ supervision does not enable a heartbeat without explicit configuration (0.384764ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.051947

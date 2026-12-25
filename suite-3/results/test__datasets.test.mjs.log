@@ -1,0 +1,13 @@
+✔ the list: knowledge library, learned memory and the CRM, with nothing secret and unknowns null (6.455752ms)
+✔ the knowledge library's status: syncing while a build runs, error when it failed, paused, never (3.039909ms)
+✔ uses are recorded under the same ids the list shows, and the history sums them (2.406584ms)
+✔ GET /admin/datasets on the bridge: loopback only (670.063432ms)
+✔ the engine records its reads: learned memory into the writer, CRM skills and jobs, the knowledge build's result (1.018104ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 762.361888

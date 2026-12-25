@@ -1,0 +1,12 @@
+✔ real file reads only selected tensor and declared dependency, not entire checkpoint (4.202971ms)
+✔ remote disabled by default; synthetic range provider validates catalog binding (0.645442ms)
+✔ wrong pin, corrupted bytes, unknown selection and budget fail (0.348245ms)
+✔ provider readiness never conflates reading with inference (0.114412ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.488124

@@ -1,0 +1,13 @@
+✔ brain choice: env wins, then saved, then local (0.57598ms)
+✔ never bills the API: keys stripped from the CLI env (0.148352ms)
+✔ only Kingmaker MCP, its memory file, and a resumed session (0.513917ms)
+✔ parses claude -p json (0.152137ms)
+✔ a turn speaks the answer and keeps the session (2.269299ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.411932

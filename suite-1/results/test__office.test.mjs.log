@@ -1,0 +1,16 @@
+✔ a spec is found in the model's reply and checked (1.236299ms)
+✔ file names are safe, stay in the folder, and never overwrite (0.946651ms)
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ Word, Excel, PowerPoint and PDF files are written and are what they say (360.18438ms)
+✔ a PDF form is filled by field name; names it doesn't have are reported, not guessed (16.573584ms)
+✔ the bundle carries its licences and nothing unlicensed (0.898562ms)
+✔ the office skill: the local model answers with a spec and Kingmaker makes the real file (948.199569ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1414.738628

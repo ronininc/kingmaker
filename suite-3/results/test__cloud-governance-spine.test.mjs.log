@@ -1,0 +1,11 @@
+✔ real provider adapters: selected cloud spine restricts tools, audits intent and untrusted response, speaks same channel (4.828016ms)
+✔ audit failure stops provider dispatch; provider failure audited without raw errors (0.459963ms)
+✔ custom mode delegates unchanged; no fabricated local-weight eligibility for cloud (0.569678ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.602783

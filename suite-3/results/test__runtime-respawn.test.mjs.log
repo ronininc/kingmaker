@@ -1,0 +1,16 @@
+✔ respawn plan: the window app's numbers (1 s, 3 s, 9 s; give up on the 4th crash within a minute) (0.951192ms)
+✔ a core that dies after launch is restarted with this launch's relaunch, re-verified, then reported back (3.33951ms)
+✔ an intentional stop is never respawned, and a pending respawn is cancelled (0.782018ms)
+✔ repeated fast crashes: three restarts, then it gives up once and stays down (0.9356ms)
+✔ fail closed: a respawned core without its rules is stopped and not respawned (0.580054ms)
+✔ a port held by something else is never fought over: it gives up instead (0.376847ms)
+✔ a relaunch that cannot start gives up with the reason (0.333682ms)
+✔ crash logs: what the dead core printed is kept, newest five (1.293569ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.026998

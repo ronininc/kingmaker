@@ -1,0 +1,22 @@
+ok 1 - sealed envelope hardcodes customerDataIncluded false
+ok 2 - sealing is deterministic for the same clock
+ok 3 - sealed envelope validates
+ok 4 - poisoned envelope rejected (diode violation)
+ok 5 - empty modelId rejected
+ok 6 - failure modes, skill pairs, satisfaction counted
+ok 7 - median over non-null samples
+ok 8 - even-count median averages the middle two
+ok 9 - empty input gives zero counts and null median
+ok 10 - aggregation is order-insensitive
+ok 11 - non-finite tok/s samples ignored
+
+11/11 fleet-learning tests pass
+✔ test/fleet-learning.test.mjs (35.18598ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39.875884

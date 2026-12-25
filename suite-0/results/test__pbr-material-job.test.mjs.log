@@ -1,0 +1,10 @@
+✔ prepared job retains rights/hash and color-space semantics, not import success (10.224714ms)
+✔ reject digest mismatch, unadmitted license and unsafe channel (4.519764ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.497122

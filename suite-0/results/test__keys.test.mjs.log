@@ -1,0 +1,25 @@
+✔ ownerCall: the nonce goes only on owner calls, and never without one (21.819489ms)
+✔ `say` and the MCP surface never carry the nonce (they stay local_process: propose-only) (4.573686ms)
+✔ key flow: catalog page in Chrome, steps printed and spoken, hidden key sealed once, nowhere else (4.77369ms)
+✔ key flow: "Saved" only after the engine confirms; a refusal says so and stores nothing here (2.057669ms)
+✔ key flow: a non-key is refused and asked again; yes connects and runs the live test (2.112702ms)
+✔ key flow: Ctrl-C cancels the handoff; nothing stored (0.927485ms)
+✔ key flow from a turn ("connect my GitHub key"): the event's handoff, no second start, steps not spoken twice (0.760773ms)
+✔ key flow: an unknown provider lists what the engine can key; nothing starts (0.497661ms)
+✔ opener: Chrome first, the default browser if Chrome will not open; only https pages (0.359753ms)
+✔ hidden prompt: no echo, paste markers and control bytes dropped, backspace works, Ctrl-C cancels (0.901156ms)
+✔ seal body: built from bytes, valid JSON, refuses anything that is not a key shape (0.405789ms)
+✔ owner secret file (a headless engine's, for its local owner): only a 0600 plain file of this user (1.166061ms)
+✔ console: `:key github` is a key command; a turn's key handoff event reaches the console handler (11.489052ms)
+✔ key field: a CRM key goes to /console/crm-seal with the nonce, and the bytes are wiped (0.988719ms)
+✔ key field: a provider key goes to /console/seal; connecting stays the owner's yes (0.367497ms)
+✔ key field: refusals never echo the key; a bad shape is never sent (0.601735ms)
+✔ consoleKeyHandoff reads the handoff inside the stream's event envelope (0.11769ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2151.557199

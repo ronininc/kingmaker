@@ -1,0 +1,28 @@
+✔ the eye: the same picture is 100%, a blank one is 0%, and nearer is always higher (266.112285ms)
+✔ the eye says what is wrong in words a model can use (197.184063ms)
+✔ it keeps what is nearer, undoes what is not, and finishes with a full-size picture, its code and a Blender file (1092.79052ms)
+✔ between the coder's tries the loop turns the numbers itself, and keeps the nearer picture and script (14711.86638ms)
+✔ a script that stops is fixed first, and the fix is remembered (713.258054ms)
+✔ stuck: a different approach is started and the nearest render is never lost (1866.726773ms)
+✔ a video is matched at several moments, movement included, and comes out as a video (1671.52331ms)
+✔ it cannot win by loading the reference, and nothing it writes runs without a sandbox unless the owner says so (213.232604ms)
+✔ a scene that never ends is stopped, and so is the whole loop when asked (1927.850012ms)
+✔ answers in the forms small models give (0.944523ms)
+✔ lookups for pictures: breaks for crashes, techniques for looks, and only index words go out (4.262751ms)
+✔ the command and the words that start it; a web reference only from an approved site (4.491355ms)
+✔ in the app: one render at a time, it shows the result and says how near it is (696.944482ms)
+﹣ real Blender: a scene renders, a crash names its line, and a loaded picture is refused (0.147081ms) # Blender is not here (set KINGMAKER_BPY_PYTHON)
+﹣ real Blender: the kit's own people come with their photographs of skin, a scene cannot widen that to other folders (0.038258ms) # Blender is not here (set KINGMAKER_BPY_PYTHON)
+✔ the knobs are the numbers, colours and kinds of shape worth turning, and nothing else (0.840165ms)
+✔ the kind of a shape is read from its outline (18.954241ms)
+✔ turning knobs finds the right numbers, keeps only what is nearer, and starts where the sorter says (0.986035ms)
+✔ where things stand is worked out from the picture, and told to the coder at the start only (543.851943ms)
+﹣ every kind of shape() stands where it was put, in its colour (real Blender) (0.229045ms) # SKIP
+ℹ tests 20
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 24092.583507

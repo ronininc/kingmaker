@@ -1,0 +1,13 @@
+✔ an entitled member receives the curated index (17.134411ms)
+✔ a free install (no entitlement) gets 401 and no body (0.363192ms)
+✔ an add-on entitlement does not open the library (sku-bound) (1.603494ms)
+✔ expired, revoked and forged entitlements are refused (2.403069ms)
+✔ path traversal and odd files are refused before any lookup (0.982407ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.744086

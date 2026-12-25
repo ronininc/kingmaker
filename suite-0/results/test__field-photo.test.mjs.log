@@ -1,0 +1,40 @@
+✔ what the turn wants done with the photo (8.369639ms)
+✔ upload types, freshness, and the vision-ready copy (1.556301ms)
+✔ does this Mac have a model the vision lane will look with (3.841336ms)
+✔ phone camera → stored where the runtime reads → on the turn → vision, OCR, save, CRM job (758.77208ms)
+✔ a Mac with no model that sees says so plainly, or a cloud brain that sees looks; never silence (0.584374ms)
+✔ the image lane draws from the photo; without the engine it says so (3.748322ms)
+✔ cloud brains see the photo: Claude may Read exactly that file, Codex attaches it (2.358212ms)
+✔ uploads end cleanly: HEIC made readable, too big refused, empty refused, a video is kept but not looked at (530.478228ms)
+✔ the phone app: camera photos go as upright JPEGs, videos with a frame, retried, with progress; its script parses (723.404265ms)
+✖ the engine routes a photo turn to the photo desk before any lane that cannot see it (1.880508ms)
+✔ a CRM job carries the photo; the words that only point at it no longer read as a picture request (0.962922ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2191.581251
+
+✖ failing tests:
+
+test at test/field-photo.test.mjs:329:1
+✖ the engine routes a photo turn to the photo desk before any lane that cannot see it (1.880508ms)
+  AssertionError [ERR_ASSERTION]: else if (!programs.length && installRequest(text))
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/field-photo.test.mjs:336:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

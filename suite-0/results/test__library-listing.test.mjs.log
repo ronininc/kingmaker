@@ -1,0 +1,17 @@
+✔ everything in the library is listed, once (243.159091ms)
+✔ Jev is in it, and works after the big model: never in the answering seat (4.844111ms)
+✔ names and facts only: no address, no raw note (1.800458ms)
+✔ a pick of Kingmaker's that the library has too is one entry; the rest get their own (2.747821ms)
+✔ names people can read (0.346128ms)
+✔ the owner's stream or download choices land on the entry, a tool's from any of its platforms (3.499477ms)
+✔ a library with one floor for every Mac is listed too, and anything else is refused (2.823421ms)
+✔ the live view: read at most every quarter of an hour, the last good copy answers offline (58.195226ms)
+✔ GET /admin/brain-library answers the launcher on this Mac (1474.301009ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1949.476795

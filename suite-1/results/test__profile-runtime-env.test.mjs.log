@@ -1,0 +1,11 @@
+✔ runtime pins the installed starter router without imposing a class-wide reasoning model (1.213548ms)
+✔ an uninstalled router is never pinned (0.191927ms)
+✔ larger profiles retain their separate brain selection (0.571272ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.604601

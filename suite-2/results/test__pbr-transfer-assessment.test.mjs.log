@@ -1,0 +1,10 @@
+✔ held-out scorer refuses wrong normal/color interpretation despite correct asset IDs (0.527117ms)
+✔ unsupported transform must be reported, never silently relabeled (0.09415ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.668912

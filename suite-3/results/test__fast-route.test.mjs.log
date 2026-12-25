@@ -1,0 +1,14 @@
+✔ the rules are sure of the obvious lanes; actions and CRM records keep their gates (5.716659ms)
+✔ the router decides what the rules leave, reading the lane even when the small model keeps talking (0.774586ms)
+✔ unsure or down, the governed brain takes it: a wrong guess never skips a gate (0.286662ms)
+✔ the image lane: the prompt drops the verb; a Mac without the engine says so instead of failing (1.362271ms)
+✔ the write lane uses the model pinned in the bar, else the floor writer (0.175745ms)
+✔ the router is told what a lookup is, so general knowledge stays with the writer (0.156646ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.355718

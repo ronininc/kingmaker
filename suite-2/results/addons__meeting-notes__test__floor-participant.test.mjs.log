@@ -1,0 +1,26 @@
+✔ parseDue reads everyday phrases, else null (1.281279ms)
+✔ buildNotes extracts action items with owner, evidence and due; decisions; excludes Mia; dedups (1.847082ms)
+✔ wrap-up and address detection require Mia to be named (0.450371ms)
+✔ shouldTakeNotes honors enabled + min_people (0.106088ms)
+✔ Roster counts distinct real people per room, excluding AI orbs (0.225095ms)
+✔ crmMcpClient sends Bearer JSON-RPC and parses an SSE reply; rejects tool errors and a shut door (0.806802ms)
+✔ orchestrator: joins a room at its spot, records chat, and proposes on "Mia, wrap it up" (76.76206ms)
+✔ orchestrator: auto-wraps when the room empties below min_people (73.582392ms)
+✔ one-on-one call: joins on mia-called with a single person and proposes on mia-hungup (113.34796ms)
+✔ voice modes: listen is silent; full answers a line addressed to Mia as chat (145.087296ms)
+✔ wavToSamples round-trips lib/voice.mjs wavBytes (the audio the STT path transcribes) (0.790317ms)
+✔ audio path: feedAudio → on-Mac STT → labeled transcript line → proposed in the meeting (119.014399ms)
+✔ buildVocabPrompt merges base + names, dedups case-insensitively, bounds length (0.257533ms)
+✔ feedAudio biases whisper with the meeting vocabulary: base + roster names + the CRM's own names (57.37253ms)
+✔ resolveParticipantConfig + crmOrigin read env (0.310463ms)
+✔ ships neutral: no default CRM, no Mia, no Ronin/Orosolu wiring (0.073419ms)
+✔ a dropped floor line is dialled again until it is back, and a dropped room is filed and re-entered (35.909663ms)
+✔ a reply that no voice call can carry goes in the chat, and never when the owner set listen only (84.327913ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7012.957375

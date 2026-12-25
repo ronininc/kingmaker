@@ -1,0 +1,13 @@
+✔ a short yes/no or "make it shorter" is a follow-up; a new request is not (2.145584ms)
+✔ a follow-up within ten minutes carries the last written exchange to the writer (0.392164ms)
+✔ "yes you may" to a screen recording ask: Kingmaker says only the owner can, in System Settings (1.048602ms)
+✔ a yes to anything else still goes to Kingmaker (0.351468ms)
+✔ an edit to the last answer goes straight to the writer; a yes, no or go ahead never does (it may approve something) (0.65756ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.990165

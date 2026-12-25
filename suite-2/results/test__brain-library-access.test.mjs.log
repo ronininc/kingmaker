@@ -1,0 +1,14 @@
+✔ shipped access keeps the 1 MiB portion bound and the segment plan (0.846995ms)
+✔ download keeps a verified resident and stream keeps one rolling portion (7.763134ms)
+✔ a hash mismatch never becomes a resident (0.880896ms)
+✔ catalog sources stay training and knowledge until a range fetcher is injected (6.021443ms)
+✔ fetchModelRange is the model source, and a tether in front can answer first (27.752468ms)
+✔ remote intelligence (FIX-G): an unreachable repo leaves the bundled floor standing, named on remoteError (5.702356ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.068357

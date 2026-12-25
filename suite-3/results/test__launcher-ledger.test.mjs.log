@@ -1,0 +1,18 @@
+✔ an issued build is told apart from an altered one: current, issued, revoked, unknown (1.323022ms)
+✔ the ledger only grows: an entry is never edited or removed, and a revocation is never lifted (0.263467ms)
+✔ an unsound ledger is refused by name (0.171067ms)
+✔ an installed launcher is fingerprinted by its code and its resource seal; any change is a different build (5.044898ms)
+✔ docking: none, issued, older issued, altered, revoked, and a channel that does not match its listing (3.609025ms)
+✔ a release manifest may carry the list, and then it must list its own launcher (0.413673ms)
+✔ the owner tool appends and revokes, and refuses anything else (2.792165ms)
+✔ the committed ledger is sound and only ever grew from what main has (3.517287ms)
+✔ `kingmaker launcher` reports docking and never needs a launcher to run (519.791582ms)
+✔ the successor install and update paths no longer pass an undocked option (1.221529ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.47022

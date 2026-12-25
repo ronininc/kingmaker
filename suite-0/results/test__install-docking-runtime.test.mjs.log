@@ -1,0 +1,13 @@
+﹣ concrete Armor verifier binds signature, embedded fingerprint, challenge and install claims (0.880868ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ proof producer uses the installed Armor identity and fails closed on trust or revocation (0.147476ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+✔ durable challenge consumption survives restart and permits only one winner (6.990621ms)
+﹣ Launcher gate runs concrete Armor verification and durable replay refusal (0.116999ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ revocation requires a fresh authenticated complete query-bound response (0.096019ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 89.79022

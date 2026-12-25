@@ -1,0 +1,16 @@
+✔ a finished task's readyLine is said once; old, unfinished, unlined and foreign tasks are not (1.114809ms)
+✔ capability asks: only PENDING, unannounced, well-formed ids not yet tried; none when the spoken line is off (0.251729ms)
+✔ followStream: reconnects when a stream ends, stops for good when refused, stops on abort (0.279621ms)
+✔ the streams Ghost opens are the task and feature-watch streams, with the owner nonce, never the conversation feed (0.439983ms)
+✔ streamEvents parses frames (CRLF too) and reports the stream open (0.373563ms)
+✔ ONE SPEAKER: an announcement waits for the turn in flight and for the line being said (4.347448ms)
+✔ background tasks: the stream's finished task is said once, even across a reconnect (1001.543977ms)
+✔ capability asks: the line is claimed with the nonce, said once, and a second snapshot claims nothing (0.977002ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1065.418433

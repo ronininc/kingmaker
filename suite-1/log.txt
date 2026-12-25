@@ -1,0 +1,7 @@
+tests 599
+pass 560
+fail 3
+skipped 36
+✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty
+✖ a user method written to the drive is found and run by the normal Kingmaker path (listMethods → conductor → report)
+✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install

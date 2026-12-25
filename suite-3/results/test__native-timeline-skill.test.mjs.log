@@ -1,0 +1,12 @@
+✔ frame exact sequence and rational duration (1.06259ms)
+✔ reject invalid ranges, unsupported edits, injection-like types and resource overflow (0.219661ms)
+✔ same input yields same artifact bytes (0.11934ms)
+✔ native dispatch writes edit artifact without media access (4.486437ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.444248

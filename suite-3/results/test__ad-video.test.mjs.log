@@ -1,0 +1,14 @@
+✔ an ad request is told apart from other writing (0.795789ms)
+✔ a script comes from a reasoning model's reply, only with real demos; else the plain-facts script (13.103065ms)
+✔ video tools: Kingmaker's own copy first, and what is missing is named (0.143867ms)
+﹣ a scene and the title card are cut by real ffmpeg, then joined (0.053401ms) # no ffmpeg or not a Mac
+✔ one request, one spoken line: progress is shown, the scenes are silent, and the voice comes back even on failure (713.945861ms)
+✔ each scene ends just after the action lands and is as long as its voice (0.466733ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 778.90266

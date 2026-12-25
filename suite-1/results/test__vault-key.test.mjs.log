@@ -1,0 +1,10 @@
+✔ vault key: made once, 32 random bytes as hex, owner-only (1.744695ms)
+✔ vault key: an existing key is kept; SOLOMON_VAULT_KEY skips the file (0.484271ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.849515

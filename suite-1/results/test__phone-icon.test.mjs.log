@@ -1,0 +1,10 @@
+✔ the icon the phone is served is really as big as the manifest says (1006.582377ms)
+✔ the companion's default is the square icon, and the engine and the by-hand script serve the square icon, not the raw crest (1.659266ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1136.311437

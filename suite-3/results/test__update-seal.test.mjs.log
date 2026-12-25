@@ -1,0 +1,11 @@
+﹣ real codesign seal rejects modified Contents/Info.plist (0.434043ms) # SKIP
+﹣ real codesign seal rejects modified Contents/Resources/other.txt (0.069886ms) # SKIP
+✔ missing pin and failed pinned verification fail closed (0.25176ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 47.63664

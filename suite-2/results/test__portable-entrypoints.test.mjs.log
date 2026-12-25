@@ -1,0 +1,14 @@
+Previous installation retained at /tmp/portable-boundary-hFtiRA/installed.backup-6641
+✔ portable verification rejects tamper, extra files, links and traversal (4.375635ms)
+✔ unsafe home/source/root/symlink and unrelated existing directories refused (1.091691ms)
+✔ installation lock and unrelated command preserve existing data (3.603513ms)
+✔ pre-existing staging directory is never removed (1.261684ms)
+✔ successful replacement retains prior installation without deleting owner files (4.461293ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.713518

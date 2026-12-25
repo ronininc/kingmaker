@@ -1,0 +1,11 @@
+✔ in the bar, a finished picture goes into the chat; only a terminal opens Preview (2.923122ms)
+﹣ inlineImage: fits the chat, never grows, links its file, refuses what is not a picture (0.141162ms) # AppKit is a macOS framework
+✔ a lone apostrophe is not a request for lettering; a quoted phrase is (7.726757ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 51.610051

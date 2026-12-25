@@ -1,0 +1,20 @@
+✔ channel stays off unless the enable flag and a join token are set (2.168794ms)
+✔ join-token proofs compare in constant time and reject a wrong token (0.724127ms)
+✔ sanitized capability allowlist rejects payloads, transcripts, and unmarked items (0.648006ms)
+✔ SOLOMON client completes /ks/handshake/init, reaches paired:true, and flushes a sanitized capability (62.593811ms)
+✔ wrong join token is rejected and never pairs (11.481724ms)
+✔ KINGMAKER listener attached to an existing HTTP server answers /ks on that same port (14.050912ms)
+✔ http.createServer attach intercepts /ks before the engine 404 handler (13.758251ms)
+✔ startKingmakerKsHost is a no-op when the channel is unset (0.431613ms)
+✔ unsanitized flush never leaves the SOLOMON client (11.109838ms)
+✔ logs never include the join token (10.225518ms)
+✔ KS paths match Solomon governed-ks-channel.ts (0.335764ms)
+✔ engine preload attaches /ks to a 404 server so handshake is no longer Cannot POST (97.764531ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 321.335451

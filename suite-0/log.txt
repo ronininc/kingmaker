@@ -1,0 +1,22 @@
+typecheck exit 0
+tests 686
+pass 614
+fail 17
+skipped 55
+✖ a non-owner cannot approve: no owner key → refused; its own keys → receivers reject; a tampered release is rejected
+✖ ability and runtime-release approvals are separate roles with separate keys
+✖ detects byte tampering and refuses noncanonical JSON even when given its matching digest
+✖ each permission raises its own prompt
+✖ end to end: user method → consented package (private prose stripped, provenance + rights) → owner queue → owner-signed approval → verified into the fleet store and run; no network
+✖ fleet abilities: accepted onto the drive (verified), run from the fleet layer there; reconnect at a new path; revocation quarantines on the drive
+✖ fleet abilities: missing or read-only drive → refused, nothing written on this Mac; interrupted save → index intact, recovered
+✖ free install: own methods are created, stored, listed and run with no entitlement; fleet abilities follow the policy flag (conservative default: members only)
+✖ owner revocation quarantines an accepted ability and blocks re-acceptance
+✖ paid corpus: refused without a valid entitlement at the host; served with a test-key entitlement into the curated cache ONLY
+✖ prepares a safe package with only versioned declarations and scans the exact reviewed bytes
+✖ requires a clean, bound Armor scan after provenance review
+✖ requires typed prior references and synthetic coverage of declared failure conditions
+✖ the engine routes a photo turn to the photo desk before any lane that cannot see it
+✖ the fleet store refuses unsigned, tampered, wrong-key, replayed, rolled-back and revoked releases — each with a reason
+✖ the owner queue refuses bundles without per-item consent, tampered bundles and failed evidence; a rejection is signed and releases nothing
+✖ valid proposal → review evidence → waits for owner approval → owner-signed release → accepted and run on a second install

@@ -1,0 +1,11 @@
+✔ layer 1 — catalog: the shipped tools index carries OpenCode, pinned and honest (2.59158ms)
+✔ layer 2 — method: opencode-code-task is listed and conducts its steps on paper (15.450885ms)
+﹣ layer 3 — ACCEPTANCE: conduction pulls the real OpenCode payload and executes it (0.248563ms) # no payload store (set KINGMAKER_TEST_OPENCODE_PAYLOAD_DIR) or windows host
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 110.53439

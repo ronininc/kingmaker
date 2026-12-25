@@ -1,0 +1,14 @@
+✔ options and words are kept apart, and a mistyped option is refused (1.027147ms)
+✔ search and read need no model server; library text cannot drive the terminal (2.728199ms)
+✔ ask streams the answer to stdout and names its sources on stderr; piped text joins the question (105.468802ms)
+✔ chat remembers the talk without the old passages; /new forgets it (19.626566ms)
+✔ a cut-off, empty, reasoning-only or failed answer is an error, never an answer (9.870366ms)
+✔ the installed command: search, ask, and a clear error when no server answers (471.314364ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 688.11987

@@ -1,0 +1,15 @@
+✔ the boat prompt is one direct-reasoning step (8.909811ms)
+✔ other self-contained word and logic problems stay one step (0.384185ms)
+✔ real multi-step and tool requests still split or leave the local writer (10.85642ms)
+✔ the bar calls the direct path before it splits a chain (8.256736ms)
+✔ the boat prompt runs the shipped method once on the hunter model, with no network (8.660735ms)
+✔ a library with no reasoning method gets one written, then one local pass (3.872876ms)
+✔ the shipped method file is the same document the writer emits (3.635178ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.313

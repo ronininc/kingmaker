@@ -1,0 +1,12 @@
+✔ client claims exact attempt and preserves idempotent CRM receipt (1.332651ms)
+✔ client submits bound evidence idempotently and reads authoritative status (6.573864ms)
+✔ client refuses unpinned origin, changed generation and invalid evidence (0.486237ms)
+✔ production transport refuses oversized response before reading it (11.326536ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.950295

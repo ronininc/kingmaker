@@ -1,0 +1,12 @@
+✔ held-out patch aspect ratios preserve metric edge and contact behavior (0.762529ms)
+✔ shared field drives consistent channels and bounded geometric offset (0.398535ms)
+✔ zero controls neutral; deterministic outputs; changed seed changes pixels (6.541711ms)
+✔ resource/injection/unsafe geometry controls rejected (0.355341ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.640263

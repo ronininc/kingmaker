@@ -1,0 +1,19 @@
+✔ accepts data-only shot plan and supplies bounded defaults (0.921006ms)
+✔ accepts JSON fenced model output (0.201551ms)
+✔ rejects invalid structured model answer instead of substituting demo (0.223124ms)
+✔ rejects unsafe/duplicate IDs (0.106559ms)
+✔ rejects code primitives and unbounded transforms (0.104336ms)
+✔ rejects unsafe audio references and requires provenance (0.201501ms)
+✔ rejects excessive frame counts and invalid dimensions (0.111276ms)
+✔ strips executable-looking unknown data instead of executing it (0.109073ms)
+✔ does not resolve tools from PATH (4.692573ms)
+✔ child failure and deadline reject instead of manufacturing success (54.336073ms)
+✔ quality target cannot silently downgrade to procedural proof (0.572025ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.53948

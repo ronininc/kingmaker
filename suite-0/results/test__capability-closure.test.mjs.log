@@ -1,0 +1,12 @@
+✔ production closure requires a parseable shared tensor/tokenizer, pinned executable and launcher wiring (4.335302ms)
+✔ missing or truncated embedding assets and tokenizer mismatch are fatal (5.193127ms)
+✔ wrong browser revision, architecture, permissions and old headless wiring cannot pass production closure (6.849657ms)
+✔ real ASAR shape uses verified entry bytes; unmodified older launchers and changed bytes still fail (3.932789ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.764094

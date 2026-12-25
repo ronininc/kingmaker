@@ -1,0 +1,17 @@
+✔ the biggest model that fits answers; models that cannot write never do (2.606746ms)
+✔ on 8, 16, 24, 32 and 64 GB the biggest model that fits answers, also when that is the starter writer; a decision model never does (30.554657ms)
+✔ the registry says who is a decision model, one registered later too; a name that only looks like one keeps the seat (1.778787ms)
+✔ when memory refuses the starter writer the next biggest steps in, and nobody is asked twice (0.706602ms)
+✔ the engine plans and codes with the big model too; the owner's settings and the decision model stay (0.832447ms)
+✔ a load refused for memory goes to the next biggest, then the floor; other failures are not hidden (0.643134ms)
+✔ a big model reads more, unless the owner set a number (0.182702ms)
+✔ building a website, app or game goes to the brain that can build it (8.952627ms)
+✔ the answer is shown as it is written, without the model's thinking (21.671179ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.634359

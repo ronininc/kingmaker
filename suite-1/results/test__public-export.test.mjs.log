@@ -1,0 +1,13 @@
+✔ the public export leaves out Solomon's source and the operator's own material (51.223451ms)
+✔ the leak gate catches personal data, clients, private-repo wording and secrets, and honours its allow list (3.261267ms)
+✔ a kept file that imports something left out is reported (1.1022ms)
+✔ the public package.json has no script that reaches into an add-on (0.31194ms)
+✔ the public tree names no Solomon and no TSS, except the bundled engine's interface names (0.91937ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.13907

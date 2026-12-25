@@ -1,0 +1,11 @@
+✔ incompatible Qwen and DeepSeek donors become teachers for a genuinely new model (2.332974ms)
+✔ unsafe raw weight merge is refused when donor fingerprints differ (0.30555ms)
+✔ completed weights remain review-held with donor provenance (0.847997ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.819985

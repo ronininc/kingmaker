@@ -1,0 +1,19 @@
+✔ missing reasoner is incomplete, not a success (5.859671ms)
+✔ a real reasoner and written output complete (2.22956ms)
+✔ declared rendering is not promoted by a successful metadata check (1.478007ms)
+✔ incomplete or declared-only work cannot be iterated as successful defaults (0.560016ms)
+✔ the actual shipped cinematic method cannot claim a completed film (4.000114ms)
+✔ execution loop forwards governed reasoner and supports per-run override (23.832072ms)
+✔ film production requires an explicitly approved producer (0.719916ms)
+✔ film seam verifies actual bytes and persisted receipt, not merely ok:true (3.489141ms)
+✔ film seam rejects missing metrics and escaped output paths (0.868637ms)
+✔ actual cinematic method passes reasoner JSON into approved producer (3.366067ms)
+✔ owner production quality target cannot be erased by model plan or producer (0.715719ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.634753

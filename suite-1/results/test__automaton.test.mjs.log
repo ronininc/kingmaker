@@ -1,0 +1,27 @@
+✔ pins: both Conway sources are pinned to a 40-hex commit; automaton is MIT and bundled, skills are unlicensed and never bundled (1.378774ms)
+✔ installPlan is pinned to the commits and fetches Conway skills only on enable (0.375599ms)
+✔ the Kronos catalog ships off and its pins are the same single source of truth as the module (0.159937ms)
+✔ ships off and safe: off, gate on, dry-run, no cap, no replication (0.172591ms)
+✔ the agent facade exposes only requestAction; the owner facade holds every authority (1.563949ms)
+✔ no cap, no start: enable is refused until a cap is set (1.496646ms)
+✔ cap math is pure and enforced: total and daily ceilings, and no cap means nothing spends (0.299727ms)
+✔ spentFrom splits total from the current UTC day (0.2746ms)
+✔ gate ON: every spend and every self-mod asks; a decline spends nothing; the ledger holds only approved spends (2.316259ms)
+✔ gate OFF needs a cap AND out-of-band consent; then money runs autonomously but self-mod still asks and replication is refused (2.303625ms)
+✔ gate-off cannot be self-serviced: without out-of-band consent it ships refusing and stays on (0.611216ms)
+✔ gate-off is refused without a cap even when the owner consents (0.308484ms)
+✔ requestAction cannot pass its own approver (no options override) (1.024595ms)
+✔ real funds are refused outside live mode, whatever the action asks (1.718185ms)
+✔ M8: two overlapping gate-on approvals cannot both slip past one cap (1.390256ms)
+✔ the kill switch stops everything, freezes spending, puts the gate back on; "stop approving" fires it; only the owner clears it (2.786813ms)
+✔ an ordinary line does not fire the kill switch (0.576132ms)
+✔ every decision is audited (request, approve/auto/refuse, cap, gate, kill) (1.551516ms)
+✔ state survives a reload: a second supervisor on the same folder sees the cap, gate and ledger (1.224017ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.535166

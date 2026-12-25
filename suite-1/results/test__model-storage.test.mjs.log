@@ -1,0 +1,17 @@
+✔ 8 GiB and smaller use the card for Ollama and Brain Library assembly (3.732782ms)
+✔ larger machines preserve both internal paths and explicit Ollama override priority (1.738774ms)
+✔ missing or unmounted card fails plainly and does not create a directory or fall back (2.324002ms)
+✔ a pinned installation refuses the wrong card identity without writing (0.971336ms)
+✔ an apparent card subdirectory cannot redirect model writes to disk (1.34404ms)
+✔ the Open-JEV tag and slug are reserved for the internal lane (0.331436ms)
+✔ an unowned Ollama endpoint is refused before any model-store writes (42.684155ms)
+﹣ managed Ollama receives the checked card store and reuses only its own listener (0.247852ms) # SKIP
+﹣ normal CLI model pull and startup report missing card without touching internal weights (0.137055ms) # SKIP
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 146.624523

@@ -1,0 +1,16 @@
+tests 524
+pass 491
+fail 12
+skipped 21
+✖ Armor refuses risky source patterns even inside Markdown
+✖ Jev routing closes the near-miss: a confident "none" makes the loop hunt the right method; a confident pick counts as coverage
+✖ KNOWN LIMIT: keyword coverage lets a near-miss local method satisfy the gate, so a better remote method is not hunted
+✖ a draft that fails its isolated test is NOT promoted and stays in drafts with its trace
+✖ a missing method is hunted from the configured source once, verified, filed locally, then reused with no network
+✖ actual Armor scanner inspects generated declarative method bytes as source
+✖ free install: the user writes their own method, it is tested in isolation, saved to THEIR library, then found and run — no curated access; it survives a lapsed membership
+✖ learning pipeline conducts original native artifacts then requires digest admission
+✖ member: a verified entitlement pulls the ONE missing curated method through the real gate, caches it, runs it, then reuses it with no request
+✖ method tampering invalidates review before admission
+✖ offline (remote off) with the method cached: runs; with it missing: refuses naming exactly what is missing
+✖ two hunted methods chain: step 1 consumes step 0 output
