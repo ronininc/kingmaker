@@ -23,6 +23,7 @@ import { storeAdd, writeMethod } from '../lib/method-writing.mjs';
 import { promoteDraft } from '../lib/method-from-source.mjs';
 import { createPaidAccess } from '../lib/paid-access.mjs';
 import { makeAddonVerifiers } from '../lib/addon-entitlement.mjs';
+import { curatedEntry, reviewOf } from './helpers/curated-method.mjs';
 
 const tmp = (p = 'km-fb-') => mkdtempSync(join(tmpdir(), p));
 const consentOn = (state) => { mkdirSync(join(state, 'fleet'), { recursive: true }); writeFileSync(join(state, 'fleet', 'sharing.json'), JSON.stringify({ on: true, shown: true, at: 'x', by: 'owner', how: 'box: share', wording: BOX_WORDING_VERSION, disclosureDigest: FLEET_DISCLOSURE_DIGEST })); writeFileSync(join(state, 'fleet', 'install-id'), 'synthetic-install-a\n'); };
@@ -213,7 +214,8 @@ const CORPUS_SPEC = { id: 'sail-race-pilot', version: '1.0', title: 'Sail race p
   steps: [{ n: 1, id: 'helm', type: 'reason', into: 'answer', preamble: 'Pick helm and sheet.', prompt: '{{inputs.prompt}}' },
     { n: 2, id: 'record', type: 'write-json', path: 'result.json', value: { method: 'sail-race-pilot', answer: '{{answer}}' } }, { n: 3, id: 'check', type: 'verify', assertions: [{ file: 'result.json', field: 'method', equals: 'sail-race-pilot' }] }] };
 const CORPUS = Buffer.from(`# Method — Sail race pilot (curated)\n\n\`\`\`kingmaker-method\n${JSON.stringify(CORPUS_SPEC, null, 2)}\n\`\`\`\n`);
-const R2 = { 'library/methods/index.json': Buffer.from(JSON.stringify({ schema: 'kingmaker.methods/1', methods: [{ id: 'sail-race-pilot', title: 'Sail race pilot', domain: 'sailing', file: 'sail-race-pilot.method.md', size: CORPUS.length, sha256: createHash('sha256').update(CORPUS).digest('hex'), quality: { tier: 'vetted', score: 90, basis: 'synthetic curated fixture' } }] })), 'library/methods/sail-race-pilot.method.md': CORPUS };
+const ENTRY = curatedEntry('sail-race-pilot', 'Sail race pilot', 'sailing', CORPUS);
+const R2 = { 'library/methods/index.json': Buffer.from(JSON.stringify({ schema: 'kingmaker.methods/1', methods: [ENTRY] })), 'library/methods/sail-race-pilot.method.md': CORPUS };
 async function updateHost() {
   const hits = [];
   const env = { CERT_SIGNING_KEY: ENT_PRIV, UPDATE_KEYS: 'op', DEVICES: { get: async () => null, put: async () => {} }, RELEASES: { get: async (k) => (R2[k] ? { size: R2[k].length, httpEtag: '"x"', writeHttpMetadata() {}, body: R2[k] } : null) } };
@@ -240,7 +242,7 @@ test('paid corpus: refused without a valid entitlement at the host; served with 
     assert.equal(existsSync(join(s, 'brain-library', 'methods', 'sail-race-pilot.method.md')), false);
 
     writeEnt(s, membership());
-    const ok = await handleMethodRequest('Kingmaker, run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub }), workDir: mk('ok'), inputs: { prompt: 'wind 040' } });
+    const ok = await handleMethodRequest('Kingmaker, run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub, auditLibraryInstructions: reviewOf(ENTRY) }), workDir: mk('ok'), inputs: { prompt: 'wind 040' } });
     assert.equal(ok.outcome, 'completed', ok.lines.join('\n')); assert.equal(ok.method.layer, 'curated library');
     const st = abilityStores(s);
     assert(existsSync(join(st.library, 'sail-race-pilot.method.md')));
