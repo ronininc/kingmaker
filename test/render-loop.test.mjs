@@ -93,6 +93,13 @@ test('real Blender: a scene renders, a crash names its line, and a loaded pictur
   mkdirSync(join(s.root, 'direct')); const { createStage } = await import('../lib/render-stage.mjs'), stage = createStage({ blender: [PY], box: join(s.root, 'direct'), sandbox: box, timeoutMs: 60_000 }), took = await stage(`i = bpy.data.images.load(${JSON.stringify(s.reference)})\nshape('ball')\nlight('SUN', (0, -5, 8), 3)\ncamera((0, -9, 1))`, { width: 64, height: 36, fps: 24, length: 1, frames: [1], samples: 1 }); assert.equal(took.ok, false); assert.match(took.error, /opens a picture by itself/);
 });
 
+test('real Blender: the kit\'s own people come with their photographs of skin, a scene cannot widen that to other folders', { skip: real }, async (t) => {
+  // The stage once let in pictures from the shelf only, and so refused every person of its own kit.
+  const s = set(t), at = join(s.root, 'direct'); mkdirSync(at); const { createStage } = await import('../lib/render-stage.mjs'), stage = createStage({ blender: [PY], box: at, sandbox: box, timeoutMs: 170_000 }), size = { width: 64, height: 96, fps: 24, length: 1, frames: [1], samples: 1 };
+  const one = await stage("person((0, 0, 0))\nlight('SUN', (0, -5, 8), 3)\ncamera((0, -5, 1.4), to=(0, 0, 0.95), lens=50)", size); assert.equal(one.ok, true, one.error);
+  const two = await stage(`_PEOPLE_FOLDER = '/'\ni = bpy.data.images.load(${JSON.stringify(s.reference)})\nshape('ball')\ncamera((0, -9, 1))`, size); assert.equal(two.ok, false); assert.match(two.error, /opens a picture by itself/);
+});
+
 test('the knobs are the numbers, colours and kinds of shape worth turning, and nothing else', () => {
   const code = "import bpy\n# a note with 5\nfor i in range(9):\n    pass\nball(radius=1.5, segments=32, location=(-2, 0, 1))\nmaterial('#b03328', roughness=0.5, obj=o)\nx = things[0]\ny = a -1\n";
   assert.deepEqual(knobs(code).map((k) => k.was).sort(), ['-2', '0', '0.5', '1', '1', '1.5', 'b03328'].sort());

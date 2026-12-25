@@ -55,7 +55,8 @@ def make(job):
                 where.append("  line %d: %s" % (f.lineno, lines[f.lineno - 1].strip()))
         stop("scene.py stopped:\n%s\n%s: %s" % ("\n".join(where[-4:]), type(e).__name__, e))
 
-    if any(i.source in {"FILE", "SEQUENCE", "MOVIE"} and i.name not in space["_from_shelf"] for i in bpy.data.images):
+    skins = os.path.realpath(os.path.join(HERE, "..", "people")) + os.sep  # the kit's own people bring their photographs of skin
+    if any(i.source in {"FILE", "SEQUENCE", "MOVIE"} and i.name not in space["_from_shelf"] and not os.path.realpath(bpy.path.abspath(i.filepath)).startswith(skins) for i in bpy.data.images):
         stop("The scene opens a picture by itself. It may use only what is on the shelf, by its name, and what it makes by code.")
     scene = bpy.context.scene
     # scene.world.color does nothing in newer Blenders, where the world is always nodes. A script that sets it means it.
