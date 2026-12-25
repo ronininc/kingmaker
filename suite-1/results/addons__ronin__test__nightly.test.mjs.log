@@ -1,0 +1,30 @@
+✔ ships off: no run, whatever the hour (1.809232ms)
+✔ the window: 1–5 am by default, and a window may wrap midnight (0.158017ms)
+✔ on, in the window: one run a night, held by a meeting or a turn in progress (41.393159ms)
+✔ draft-only: the night writes nothing anywhere but its own list, which is private (1.907196ms)
+✔ the local model never drafts at night: the list asks which cloud brain to use instead (1.294975ms)
+✔ parseDrafts: no source is dropped, no value is a question, sensitive numbers never land; phones and MIDs do (1.562558ms)
+✔ health: a page that does not answer or a stale file becomes a drafted fix; healthy ones do not (2.322117ms)
+✔ one click approves exactly what the card showed: an edit makes a new hash, the old card is refused (3.517684ms)
+✔ skip leaves items out; a failed submit is reported once and never retried (1.759999ms)
+✔ usage: a job the CRM holds for its allocation is Held, and cloud drafts stop at the daily cap (5.979574ms)
+✔ stale drafts: a list older than a day and a half, or replaced by a newer night, is refused (2.664931ms)
+✔ questions stay until answered, and the answers ride into the next night (2.377491ms)
+✔ commands: typed and the card's control lines (1.017203ms)
+✔ the job says exactly what was approved and how to report it (0.340581ms)
+✔ the draft runs are fresh, read-only and silent (0.339669ms)
+✔ the bar shows the card with its own words and commands, and takes it down when done (2.595561ms)
+✔ the night has its own brain: Claude unless set, or the daytime brain when that is a cloud one; never the local model (0.524146ms)
+✔ approving needs the code the owner saw: no code shows it instead of approving the latest list (1.275679ms)
+✔ two approvals at once submit once: the list is claimed before anything goes out (1.39302ms)
+✔ a wrapped window (23 → 4) is one night: the run at 23:30 is not repeated after midnight (61.960714ms)
+✔ the ChatGPT draft sees only the read-only Kingmaker tools (0.249039ms)
+✔ the bar queues a second card instead of hiding the first (1.719684ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 248.040462

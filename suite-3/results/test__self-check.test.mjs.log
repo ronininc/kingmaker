@@ -1,0 +1,16 @@
+✔ the core reads Kingmaker's own voice-turn ledger (SOLOMON_VOICE_TURNS_PATH in its userData) (2.163333ms)
+✔ ledger records are the window app's shape, lengths only, and the server's tally counts them (1.079648ms)
+✔ the voice loop records each command it sends (completed or failed), never the words (2.064564ms)
+✔ the microphone's real state: audio → granted; only digital silence → denied; no capture → unavailable (0.179601ms)
+✔ Accessibility and Screen Recording come from ghost-os's own status (0.507335ms)
+✔ the snapshot is the window app's DesktopHealthSnapshot shape, from what Kingmaker observed (0.28555ms)
+✔ posted at start and on change only; one follow-up absorbs a burst; refreshed before a turn only when stale (7.317238ms)
+✔ the live loop reports the mic from its actual capture (a fake capture, no real microphone) (3.1293ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.350509

@@ -1,0 +1,11 @@
+﹣ Kingmaker verifies the toolkit with Armor's pinned verifier, in place (pointers, no copies) (0.402356ms) # Armor source not found at /home/runner/Documents/Codex/2026-11-16/grok-handoff/worktrees/armor-123-human-gate/scripture-armor
+﹣ a modified Armor verifier, a modified tool or an unpinned module is refused (0.073651ms) # Armor source not found at /home/runner/Documents/Codex/2026-11-16/grok-handoff/worktrees/armor-123-human-gate/scripture-armor
+✔ Kingmaker refuses to run Little Brother in its own process (Armor's boundary is the separate lb-host process) (0.292992ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 55.118577

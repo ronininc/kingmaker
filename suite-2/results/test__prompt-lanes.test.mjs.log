@@ -1,0 +1,10 @@
+✔ each prompt lands on the lane that matches its explicit intent (21.965352ms)
+✔ a bare "I can't" offers the hands only for an explicit device ask (2.089992ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.45014

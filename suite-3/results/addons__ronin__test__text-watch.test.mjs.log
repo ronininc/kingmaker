@@ -1,0 +1,22 @@
+✔ defaults: off, Brent first, an hour, from the moment it is turned on (3.442189ms)
+✔ handles compare by the last 10 digits or the lowercased email (0.176426ms)
+✔ a text from Brent unanswered for an hour → exactly one request_owner_call in the #346 shape, with the desk key, and nothing to Brent (13.752634ms)
+✔ a reply from Robbie ends the wait; a new text after it is a new thread and gets its own one flag (1.376525ms)
+✔ texts from before the watch was turned on, tapbacks, and other people never count (0.90256ms)
+✔ off means off; a failing CRM is retried with the same flag (the CRM dedupes it), then given up once (8.824925ms)
+✔ no number saved: the watch looks Brent up in Contacts, and refuses to guess between two Brents (1.080859ms)
+✔ the flag is the #346 shape: name, CRM id when set, integer ms, imessage|sms; never the text (0.119ms)
+✔ an SMS thread goes out as channel sms (1.052867ms)
+✔ no desk key: the engine flags the CRM with the :key ronin-crm (master) key; nothing goes to the CRM from here (1.152237ms)
+✔ a desk route that fails falls back to REST, then to the engine; neither key: says so, no call (1.384687ms)
+✔ the engine route goes through the owner console with the launch nonce (0.152099ms)
+✔ the file cannot send a message: no Messages send, AppleScript or SMS path in it (0.317959ms)
+✔ kingmaker text-watch on|add|after|status (1.650809ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.055619

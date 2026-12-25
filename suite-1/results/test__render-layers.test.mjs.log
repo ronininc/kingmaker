@@ -1,0 +1,15 @@
+✔ the index knows how every surface looks, and is as new as the surfaces (9.438146ms)
+✔ two pictures of one material look alike, at the right size and turned the right way (54937.898069ms)
+✔ what a thing is made of is found by trying, one thing at a time, and only what helps is kept (91.776485ms)
+✔ a Blender that stays open takes many jobs, is started again when it breaks, and is not used where it can not stay open (1845.969038ms)
+﹣ surfaces go on one thing, a list, a group and copies, under everyday words (real Blender) (0.357722ms) # KINGMAKER_BPY_PYTHON or ffmpeg is not here
+﹣ parts become one thing, one thing stands in many places, and copies are drawn from one set of polygons (real Blender) (0.152767ms) # KINGMAKER_BPY_PYTHON or ffmpeg is not here
+﹣ photos, models, a sky and land come from the shelf, and nothing comes from anywhere else (real Blender) (0.114806ms) # KINGMAKER_BPY_PYTHON or ffmpeg is not here
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 56970.86676

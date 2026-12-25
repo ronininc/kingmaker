@@ -1,0 +1,23 @@
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ one reviewed fixture appears in both state directories and Add is isolated to one (585.213236ms)
+✔ tampered package is refused before files or connectors are added (12.217569ms)
+✔ revoked catalog version is visible but cannot be added (1.10156ms)
+✔ permission escalation requires fresh approval and unsupported access stays blocked (16.651173ms)
+✔ a supported update that expands access needs a fresh owner approval (38.908107ms)
+✔ an update replaces its prior My Tools connector and a catalog downgrade is blocked (44.015706ms)
+✔ unconfigured install reports the missing publication/sync path honestly (0.241134ms)
+✔ a signed package cannot increase permissions beyond its signed catalog entry (25.083074ms)
+✔ two fixture states invoke the reviewed skill explicitly and then refuse it after revocation (31.983307ms)
+✔ revocation received during Add prevents registration (1.271807ms)
+✔ index metadata has provenance and cannot carry private content or an unapproved tool package (0.525913ms)
+✔ an approved defensive tool registers as a declarative tool without running (11.930646ms)
+✔ two isolated clients fetch and refresh a signed Fleet feed automatically (175.9658ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1020.230527

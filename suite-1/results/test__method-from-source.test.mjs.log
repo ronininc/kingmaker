@@ -1,0 +1,12 @@
+✔ attachment paths are found in the bar text; the vocative is dropped (1.792294ms)
+✔ media is listed as NOT interpreted; text is read and hashed (1.402939ms)
+✔ commands come only from the documents; state keys, angles, tables are derived from code (4.535043ms)
+✔ validation rejects a terminal-flag objective, uncited rules and formula guidance (1.242155ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.578224

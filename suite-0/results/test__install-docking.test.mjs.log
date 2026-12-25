@@ -1,0 +1,15 @@
+✔ per-install certificate is signature, schema, issuer, bundle, key, and device bound (4.116702ms)
+✔ keychain handoff returns only independently verified local identity (2.275724ms)
+✔ Launcher verifies Kingmaker then reports the same fresh installation to CRM (0.860101ms)
+✔ Launcher refuses a CRM receipt for another installation (0.333926ms)
+✔ Launcher flow fails closed on revocation and missing durable adapters (0.651711ms)
+✔ Launcher refuses adapter identity that differs from verified local certificate or Armor key (0.375834ms)
+✔ device hashing matches installer newline semantics (0.404017ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.159402

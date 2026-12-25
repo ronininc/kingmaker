@@ -1,0 +1,26 @@
+✔ two hours actual OS idle, local only, one attempt per episode (4.45972ms)
+✔ user activity aborts running work and resets idle episode (1.055746ms)
+✔ battery blocks and cancels (0.814953ms)
+✔ unknown-power blocks and cancels (0.69652ms)
+✔ disk blocks and cancels (0.806317ms)
+✔ memory blocks and cancels (0.732489ms)
+✔ pressure blocks and cancels (0.800186ms)
+✔ unknown-activity blocks and cancels (1.382551ms)
+✔ sleep/clock jumps fail closed rather than treating missed time as observed idle (0.356521ms)
+✔ unknown observer cannot trigger; restart never trusts prior idle history (0.309863ms)
+✔ busy foreground blocks even if OS idle (0.585301ms)
+✔ stop cancels and prevents future work (0.46236ms)
+✔ worker failure is not retried repeatedly (0.476517ms)
+✔ HID parsing and unavailable platform/probe fail closed (0.778153ms)
+✔ run deadline cancels a bounded idle attempt (0.646266ms)
+✔ observer errors do not start jobs (0.945128ms)
+✔ headroom policy parses strictly, never claims normal pressure (1.231987ms)
+✔ observer requires two fresh stable swap samples; resets on failed reads and gaps (0.831454ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.562058

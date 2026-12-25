@@ -1,0 +1,20 @@
+✔ pin: one 40-hex commit, Apache-2.0, never vendored; the driver ships beside the module (0.804463ms)
+✔ installPlan: argv lists (no shell), the pinned commit, a uv-managed Python inside the ability folder (0.296377ms)
+✔ install: stops on a failed step, refuses a clone off the pin or one REA rejects, writes a receipt only when all pass (1.075792ms)
+✔ status: a receipt at the pin with its Python, nothing else (1.027399ms)
+✔ tickers and dates: Yahoo symbols only, a real day up to today (0.329667ms)
+✔ runPlan: local models, no Kingmaker keys in its environment, its writes kept in the ability folder (0.951705ms)
+✔ results: the last marked line is read; every answer carries the disclaimer; nothing reads as an order (0.255395ms)
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ analyze: refuses when not installed; runs the driver in its own group and reads its result (5.960326ms)
+✔ kingmaker markets: usage, status, install and a run, all through injected seams (0.618362ms)
+✔ the core skill ships (REA clean, Ronin licence) and picks up a request to research a ticker (558.545693ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 638.477521

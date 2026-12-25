@@ -1,0 +1,15 @@
+✔ the wake word rule: 1 to 3 words of letters, not a command word (1.231805ms)
+✔ cemented: install.json is read back exactly; a missing or broken one is a legacy install (2.068233ms)
+✔ mishearings are generated from the word: spacing, plurals, one slip after folding; short names stay exact (1.211577ms)
+✔ a cemented word wakes it, and "ghost" no longer does (3.12709ms)
+✔ the default cemented word is Kingmaker, heard as "king maker" too (1.445268ms)
+✔ legacy install (no install.json): the default Kingmaker AND the old ghost names wake it (1.990912ms)
+✔ the installer can write it once, read-only, and nothing in Kingmaker rewrites it (2.736342ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 297.122442

@@ -1,0 +1,14 @@
+Previous installation retained at /tmp/portable-boundary-U9glhb/installed.backup-7397
+✔ portable verification rejects tamper, extra files, links and traversal (6.402225ms)
+✔ unsafe home/source/root/symlink and unrelated existing directories refused (1.684319ms)
+✔ installation lock and unrelated command preserve existing data (5.434564ms)
+✔ pre-existing staging directory is never removed (2.251416ms)
+✔ successful replacement retains prior installation without deleting owner files (6.076101ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.111595

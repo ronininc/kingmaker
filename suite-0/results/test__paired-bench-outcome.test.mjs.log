@@ -1,0 +1,13 @@
+✔ accepts six alternating successful turns and totals child calls (1.040249ms)
+✔ fails a status-only JEV result without a numeric head score (0.401703ms)
+✔ fails errors, missing telemetry, and bad alternation (0.240852ms)
+✔ parses JSONL and names malformed rows (1.177246ms)
+✔ the real runner carries a disk safety gate and ephemeral JEV residency (10.619486ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.726308

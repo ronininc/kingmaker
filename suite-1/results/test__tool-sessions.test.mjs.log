@@ -1,0 +1,37 @@
+✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none (6.513691ms)
+﹣ real Blender render: live activity and progress from Blender's own sample counter, completed on exit (0.168808ms) # Blender not installed
+﹣ two tools as a team: concurrent Blender + python sessions keep separate state and output; dismissing one mid-task cancels only it, verified gone, files kept (0.15955ms) # Blender not installed
+✔ an unresponsive process (ignores SIGTERM) is escalated to SIGKILL and only reported cancelled once verified gone; a user-started process is untouched (593.789242ms)
+✔ typed/spoken input is routed to the right interactive tool; non-interactive tools refuse it (422.343039ms)
+✔ the panel follows the user's look, accent, size and font; dismissed panels disappear (0.790226ms)
+✔ voice/text routing: "tell python3 to …" reaches that tool; ambiguity is refused; the panel reads the bar's real look (725.016908ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 1812.051299
+
+✖ failing tests:
+
+test at test/tool-sessions.test.mjs:17:1
+✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none (6.513691ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/tool-sessions.test.mjs:24:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,14 @@
+✔ typed: plan first, then a running panel with the tool's real line and its own progress; "stop" kills the process tree, panel → cancelled, report says what ran, nothing completed (2518.099452ms)
+✔ only the owner decides: unverified voice and the job inbox can ask but never approve, decline or cancel (220.207861ms)
+✔ voice and typed take the same lane: same plan, same run, same honest final state (172.955254ms)
+✔ panel channel: forward-only states, final is final, progress only when the tool reports it, real output tail (0.559893ms)
+✔ attested owner voice = a solvox2 token AND the gate's owner_match; a token alone is not authority (0.193313ms)
+✔ wiring (source check): voice and typed bar turns reach the same lane with their source; a job turn is tagged; stop jumps the queue; the bar draws toolPanel events (2.50964ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3029.833472

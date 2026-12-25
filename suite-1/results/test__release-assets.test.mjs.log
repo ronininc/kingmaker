@@ -1,0 +1,13 @@
+✔ free release requires archive pin and signature while complete Armor remains valid (2.292062ms)
+✔ free release may omit Armor but partial or explicitly-required Armor is fatal (0.320092ms)
+✔ physical gate hashes every required asset and requires real signature and Armor verifiers (5.971625ms)
+﹣ mounted CLI and installer build entrypoints fail closed on unverified release assets (0.115097ms) # skipped: this VM has no macOS plutil, which the installer entrypoint calls
+✔ fixture finalizer staples before checking final bytes and exposes missing Armor verifier (0.758717ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 86.868276

@@ -1,0 +1,18 @@
+✔ tool results: structured content, JSON text, and errors that say when to retry (1.070564ms)
+✔ only hosted GGUF repos are looked up; a catalog entry needs a hosted GGUF with a SHA-256 (0.334454ms)
+✔ the pick is Q4_K_M, then IQ4_XS under the size cap, never a vision projector or a split part (0.435456ms)
+✔ a download is kept only when its size and SHA-256 match; a mismatch is deleted (25.231794ms)
+✔ the catalog keeps abliterated, hosted, verified GGUF models that fit, from every search page (1.116523ms)
+✔ the essentials join the catalog, marked, even though they are not abliterated; a failed or too-big one is left out (5.331027ms)
+✔ the MCP hub gets Hugging Bay once, read tools on, public-posting tools never (3.416961ms)
+✔ a public-posting tool switched on by mistake is reported, not hidden (0.697021ms)
+✔ a server whose tools cannot be listed says why, and nothing is switched on (0.479223ms)
+✔ churn: the first scan is a baseline; the next reports added, removed, worth-a-look and pick changes (1.26642ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.275311

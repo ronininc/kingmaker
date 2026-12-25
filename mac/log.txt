@@ -1,0 +1,18 @@
+swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+   1 app/Kingmaker.swift:3081:84: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3081:60: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3081:44: warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3081:16: warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3080:69: warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3080:45: warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3080:20: warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+   1 app/Kingmaker.swift:3077:67: warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+   1      |                `- warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+   1      |                    `- warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+   1      |                                            `- warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+   1      |                                             `- warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+   1      |                                                            `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1      |                                                                   `- warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+   1      |                                                                     `- warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+   1      |                                                                                    `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+swiftc exit 0

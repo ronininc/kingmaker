@@ -1,0 +1,23 @@
+✔ seal: AES-GCM round trip; the sealed bytes never contain the plaintext (1.758662ms)
+✔ seal: the key goes to the Keychain on stdin, never on argv, and is never overwritten (0.375536ms)
+✔ seal: tampering, a missing key or a locked Keychain all fail closed (0.571231ms)
+✔ enroll gate: only a terminal, never while Kingmaker runs (0.263728ms)
+﹣ enroll: the engine's own enrollment seals the print with the Keychain key; no audio, no plaintext on disk (0.080882ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ enroll: refused for a second voice, for Kingmaker's own voice, and from anywhere but this console (0.049004ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ the voice path can never start, commit or forget an enrollment (0.041904ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ attest: the owner's utterance mints owner_match bound to the EXACT text sent (0.048282ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ attest: another voice, Kingmaker's own echo, speech over Kingmaker, too short, no print — never owner_match (0.061793ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+✔ utterance handler: the wake phrase alone sends nothing; a command carries a token for its own text (12.294165ms)
+✔ turn headers: the nonce or an attestation, never both; the attestation only under the verified mode (0.971675ms)
+✔ voice authority: owner by default; the saved choice, then the env var, picks another (0.4842ms)
+✔ say → WAV → samples: only the 16 kHz mono data chunk is read (0.264809ms)
+﹣ enroll: a sentence whisper keeps mishearing is set aside, never retried forever (0.03325ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ enroll: a keyboard or a cough is not an attempt and never a sample (0.026279ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+ℹ tests 15
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 205.437824

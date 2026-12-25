@@ -1,0 +1,13 @@
+✔ the directory: real, checked entries only (Blender, Cloudflare, GitHub, Postiz), as the bar shows them (1.192768ms)
+✔ a bundle is unpacked only inside its folder: zip-slip, absolute paths and links are refused (1.088921ms)
+✔ launch: uv bundles run with Kingmaker's own uv inside their folder; unknown runtimes are refused (0.267653ms)
+✔ install a bundle: verified, unpacked, connected through REA and the engine; a tampered download is refused (12.333564ms)
+✔ a remote extension with a key: asks for it (with its page), hands it to the hub as a header, never stores it; several accounts (32.366926ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.951454

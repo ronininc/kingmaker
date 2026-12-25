@@ -1,0 +1,10 @@
+✔ everything goes in Files inside the hidden data folder (or KINGMAKER_HOME / SOL_GHOST_HOME) (1.670841ms)
+✔ tidy: Desktop leftovers by Kingmaker's names only, and the old visible folders, all move in; never an overwrite (4.051731ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.50189

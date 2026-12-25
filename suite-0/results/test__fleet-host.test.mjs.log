@@ -1,0 +1,12 @@
+✔ missing coordinator fails closed without KV/R2 authorization fallback (32.315074ms)
+✔ host rejects hostile content with signed fixed refusal, no values echoed (6.437011ms)
+✔ receipt pins and catalog verifier reject altered signatures/content/replay (4.675239ms)
+✔ fleet verifier pin equals existing enrollment authority and fixture override is double gated (0.825577ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.977222

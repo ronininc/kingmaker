@@ -1,0 +1,15 @@
+✔ classifyBuildAsk: status words read, modify words modify, everything else is a build (1.229325ms)
+✔ buildTurnText: a fresh ask gets a build verb; status carries no turn; empty is an error (1.0518ms)
+✔ buildTurnText modify: the project id rides the sentence so a threaded turn works on it (0.238429ms)
+✔ projectLine keeps only stable fields and never invents one (0.193094ms)
+✔ client.turn reads back a held build as confirmationRequired, not executed (0.756674ms)
+✔ MCP: kingmaker_build is a write that comes back proposed, and nothing here approves or runs or deploys (1.256155ms)
+✔ the build handle is on the command list (0.192883ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.563301

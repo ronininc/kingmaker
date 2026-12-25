@@ -1,0 +1,13 @@
+✔ the meter: rates over recent real answers, short ones not timed, null before anything ran (1.294525ms)
+✔ metrics: version, device facts, the floor lanes with what Ollama holds, the queue and tokens from the engine (3.679769ms)
+✔ GET /admin/metrics on the bridge: the engine's provider, loopback only, 500 when it fails (843.530942ms)
+✔ without the engine (scripts/ wrapper) the route still answers: no queue, no tokens (1297.28344ms)
+✔ the engine feeds it: its queue, and the meter on its own model calls (1.475558ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2268.439419

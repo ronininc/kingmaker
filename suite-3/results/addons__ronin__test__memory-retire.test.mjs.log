@@ -1,0 +1,11 @@
+✔ only the wrong claims are retired; a plain mention of Ronin Inc CRM stays (1.270115ms)
+✔ each match is marked stale with the owner nonce and its reason (13.79016ms)
+✔ the engine's memory records (content as an object) match too (0.142294ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.164857

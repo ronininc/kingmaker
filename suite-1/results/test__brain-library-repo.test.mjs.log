@@ -1,0 +1,18 @@
+✔ repo supplier builds the bundled ids and kinds, plus the skills lane, pins intact (23.88255ms)
+✔ payloads are lazy: building fetches indexes only, and a range read fetches only the members it overlaps (2.629635ms)
+✔ a payload that arrives at a different size than its pin is refused, never served (1.607332ms)
+✔ the skills lane is optional: a repo without one builds without skill sources (0.937132ms)
+✔ skills index validation: schema and pins are required (0.327556ms)
+✔ readText: https through fetch, 404 fails closed by name, file:// passes through to disk (6.512817ms)
+✔ readText offline floor: a failed repo read retries the bundled catalog, and a floor miss rethrows the repo error (1.219534ms)
+✔ the conductor conducts a repo-fetched method through the repo readText seam (3.525971ms)
+✔ download mode: a right pin is accepted as a verified resident; a wrong pin is refused and deleted (6.218804ms)
+✔ access merge: repo wins per id, the bundled floor stands for the rest, offline leaves the floor alone (8.404194ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.66184

@@ -1,0 +1,11 @@
+Open JEV has no muse seat bound. Start its local adapter with registerOpenJevSeat for muse.
+{"state":"answered","id":"beacf1fc-cd3f-4f84-a1e5-3eeadf5fcdeb","seat":"muse","answer":"Fixture Muse adapter received the invocation."}
+✔ Open JEV resolves a live local seat and reports the binding step when unbound (6.277404ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.102984

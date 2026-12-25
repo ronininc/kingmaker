@@ -1,0 +1,15 @@
+✔ the payload is every part of the free Kingmaker, in one file, and nothing paid (2153.153845ms)
+✔ the payload ships NO Scripture Armor code; unpacked, armor-native loads and fails closed on use without an installed Armor (186.049583ms)
+✔ armor vault, state, sealed bundles, app files and paid add-ons cannot enter through the runtime allowlist (1.453798ms)
+✔ unpacked whole it starts; with a folder missing it refuses, names what is missing, and exits 78 (543.023983ms)
+✔ a changed file is caught by the deep check (kingmaker doctor); a checkout without a list checks its essentials (0.545344ms)
+✔ inside an app, a missing or broken payload list is never taken for a checkout (201.259246ms)
+✔ the payload alias remains relocatable without symlinks or build-machine paths (1680.269533ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4848.735466

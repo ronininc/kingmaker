@@ -1,0 +1,12 @@
+✔ the strip removes the UI and the window shell, never the engines (0.493604ms)
+✔ a test suite goes only when it needs the stripped UI or Electron (0.235165ms)
+﹣ the imported tree records where it came from and has no dangling imports into stripped paths (0.060091ms) # skipped: the engine source is not imported (needs IMPORTED_FROM.json under /home/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+﹣ every suite left in solomon/tests/run-all.ts has its file (the import prunes what the strip removed) (0.071167ms) # skipped: the engine source is not imported (needs IMPORTED_FROM.json, tests/run-all.ts under /home/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 42.566612

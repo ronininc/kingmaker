@@ -1,0 +1,30 @@
+✔ every planted bug fails as planted, and a true fix passes both its shown and its hidden test (3248.137071ms)
+✔ it tries, rules out, tries again, then asks once and applies (947.938215ms)
+✔ a change that fixes some of the tests is kept and built on, and dropped if it leads nowhere (1834.200497ms)
+✔ a No leaves the files alone; so does a file that changed meanwhile (1519.127133ms)
+✔ a fix that was found but missed is offered again without looking for it again, and so is a test already confirmed (2708.267088ms)
+✔ a fix cannot pass by changing the test, the settings or a file it was not shown (459.394724ms)
+✔ a fix that breaks something else is not a fix (1538.544194ms)
+✔ repeats are noticed, a hang is a failure, and out of tries it says what it ruled out and can carry on (3925.736261ms)
+✔ with no failing test it writes one, and the owner says if it is the bug (1194.597817ms)
+✔ without a sandbox nothing runs until the owner says so (1.35052ms)
+﹣ the sandbox holds: no writes outside, no network, no keys (0.066054ms) # no sandbox on this machine
+✔ stopping ends it at once and leaves nothing running (454.665805ms)
+✔ answers are read in the forms small models use, and edits must match one place (1.171985ms)
+✔ what leaves the machine is only the bare error, and failures are read right (2.38017ms)
+✔ a project copy skips what it should, and links out of it are not followed (3.79518ms)
+✔ known breaks: right language, commonest first; the deeper places are opened only as tries fail (7.489662ms)
+✔ a page cannot lead off the approved sites (1.114488ms)
+✔ what was solved here comes first next time (1.259039ms)
+✔ the sorter is checked before it is trusted, and only ever changes the order (2.943003ms)
+✔ pages and captions become plain words (0.272451ms)
+✔ the command: options, the model it picks, and a bug named in plain words (1.970091ms)
+✔ in the app: it asks with a card and only a yes applies; one bug at a time; it can be stopped (2639.834879ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 20627.635203

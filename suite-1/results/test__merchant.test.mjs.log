@@ -1,0 +1,15 @@
+✔ cloverIntentBody: fixture sets fixtureMode; flags map to the engine fields; empties are omitted (1.518417ms)
+✔ cloverApplyBody always carries operatorConfirmed and reuses the dry-run diff (0.236317ms)
+✔ applyOutcome never reports a write that did not happen (0.351463ms)
+✔ diffLines summarizes stable fields only (0.316487ms)
+✔ client: a dry-run carries no nonce; apply refuses locally without one and sends operatorConfirmed + nonce with one (1.351582ms)
+✔ MCP: kingmaker_merchant_dryrun proposes only, and there is NO apply tool (0.989197ms)
+✔ the merchant handle is on the command list (0.244431ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.846023

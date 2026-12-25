@@ -1,0 +1,12 @@
+✔ fixture 1: langcheck unstaged — incomplete at STRUCT, record honest about the unrun check (20.088019ms)
+✔ fixture 2: langcheck staged — the parse check executes through the library lane and earns PARSE (64.561648ms)
+✔ fixture 3: a broken translation fails its parse — conduction fails, no record, evidence kept (62.453348ms)
+✔ fixture 4: the surface rule fires end to end (blender-script → python) (7.748473ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.228566

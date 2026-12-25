@@ -1,0 +1,12 @@
+✔ the menu is not attached to the status item, so a left click reaches the app (1.08898ms)
+✔ left click (or ⌥Space) opens the Kingmaker bar; right-, control- or option-click opens the menu (status line, Quit) (0.562855ms)
+✔ the click and the kingmaker:// link share one wake path, and it only ever sends "wake" (1.94801ms)
+✔ the dropdown accepts a typed command and frames it so text cannot become app control input (0.59223ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.606416

@@ -1,0 +1,13 @@
+✔ where it runs from: an app bundle, or a source checkout (1.071206ms)
+﹣ official, then an edited file, then someone else's signature: both are "modified" (0.241595ms) # needs Ronin's signing certificate (the owner's Mac)
+✔ the engine's view: optimistic until checked, then a modified copy is cut off and told once (1.412077ms)
+✔ daily sharing is skipped from a changed copy (1.173978ms)
+✔ a release signed with the pinned Kingmaker Release certificate is official (1.287122ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 72.959538

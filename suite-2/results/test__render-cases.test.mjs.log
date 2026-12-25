@@ -1,0 +1,14 @@
+✔ index lists every topic file (1.507323ms)
+✔ entries have the full schema and unique ids (2.834873ms)
+✔ each topic runs from most to least common (0.67127ms)
+✔ every pattern compiles, is specific, and is fast (13.371774ms)
+✔ nearly every entry has a demo, and code patterns see what they warn about (0.338964ms)
+﹣ demos: bad fails in the stated way, good runs and can be seen (159.974708ms) # no Blender Python here: install the bpy module or set KINGMAKER_BPY_PYTHON to a Python that has it
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 242.114967

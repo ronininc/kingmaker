@@ -1,0 +1,14 @@
+﹣ durable external review uses exact CRM manifest digest and stays review-held (0.663922ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ adapter refuses pending scope, digest, policy, method, source or id widening (0.104077ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ adapter rejects a source-root alias before reading Git objects (0.082811ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+✔ source root identifiers exactly match the CRM 1..128 contract (0.867387ms)
+✔ CRM Ed25519 receipt binds exact fresh scope, registered authority and one nonce (13.345006ms)
+﹣ authority lookup delay cannot carry an expired admission into Git inventory (0.114812ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 90.693182

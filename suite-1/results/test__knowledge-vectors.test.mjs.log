@@ -1,0 +1,21 @@
+✔ hybrid search is off unless the flag is set (1.880628ms)
+✔ normalizeVec returns a unit vector (and leaves a zero vector alone) (0.817478ms)
+✔ builds <field>.vec.db mirroring the FTS5 filter and chunk identity; records the embedder in meta (15.997158ms)
+✔ the vector shard holds exactly the chunks a real FTS5 shard would (fusion alignment) (10.350885ms)
+✔ freshness: stale when the jsonl is newer, when empty, and when a different embedder built it (10.55584ms)
+✔ a malformed non-empty line aborts the build and retains the previous shard (9.879538ms)
+✔ buildVectorShards loops fields and picks the embedder per field (9.507769ms)
+✔ vecSearch ranks by cosine, and its ranking fuses with a keyword list via RRF (5.498656ms)
+✔ cosineTopN is pure and respects n (0.321665ms)
+✔ provisionKnowledge builds vector shards after the FTS stages when the flag is on (9.161828ms)
+✔ with the flag off, no vector build runs and buildVectors is never called (1.585402ms)
+✔ the vector build defers during a meeting hold, same as the FTS stages (1.218323ms)
+✔ a failing embedder defers to a failed-vectors note but never fails the knowledge index (6.740602ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.953411

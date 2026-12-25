@@ -1,0 +1,1960 @@
+
+=== addons/meeting-notes/test/floor-participant-e2e.test.mjs (timeout 180000 ms) ===
+﹣ Mia joins the real CRM floor, takes notes, and makes GET /api/meetings non-empty (0.294624ms) # ronininc-crm not found at /home/runner/Projects/ronininc-crm
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 48.918259
+=== PASS addons/meeting-notes/test/floor-participant-e2e.test.mjs in 76 ms ===
+
+=== addons/ronin/test/agent-offices.test.mjs (timeout 180000 ms) ===
+✔ every acting brain carries Muse's authority boundary word for word and the same denied mutations (1.039968ms)
+✔ an office is private and an order goes inbox → brain → outbox → its own memory, once (4.031818ms)
+✔ one worker per office: a second order waits its turn instead of running twice (1.068581ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.202818
+=== PASS addons/ronin/test/agent-offices.test.mjs in 103 ms ===
+
+=== addons/ronin/test/crm-lock.test.mjs (timeout 180000 ms) ===
+✔ every lock-state writer can refuse a live daemon using recorded process evidence (0.697191ms)
+✔ a Ronin office desk or an explicit lock binds the install to Ronin; anything else keeps the no-CRM default (0.88218ms)
+✔ only https on Ronin's own hosts counts as the locked CRM (0.163847ms)
+✔ the backend binds env CRM transport to the exact locked tenant and host; unlocked installs keep overrides (2.060276ms)
+✔ the other company's apps are recognised by name, bundle id or path (0.21209ms)
+✔ a device map written before the lock removes the other company from every cached action surface (0.512993ms)
+✔ a Ronin-locked install pins "my CRM" to Ronin; an override toward another CRM or a foreign check-in is dropped (1.418789ms)
+✔ scan: on a Ronin-locked install the other company's app (OroSolu web app) is left out of the device map (7.769353ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.173173
+=== PASS addons/ronin/test/crm-lock.test.mjs in 121 ms ===
+
+=== addons/ronin/test/memory-retire.test.mjs (timeout 180000 ms) ===
+✔ only the wrong claims are retired; a plain mention of Ronin Inc CRM stays (1.270115ms)
+✔ each match is marked stale with the owner nonce and its reason (13.79016ms)
+✔ the engine's memory records (content as an object) match too (0.142294ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.164857
+=== PASS addons/ronin/test/memory-retire.test.mjs in 115 ms ===
+
+=== addons/ronin/test/package.test.mjs (timeout 180000 ms) ===
+✔ packed, installed and loaded the way a customer gets it, the add-on runs without one core import by path (42.150556ms)
+✔ without its core handed over, the add-on refuses to start rather than half-run (10.542704ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.114935
+=== PASS addons/ronin/test/package.test.mjs in 145 ms ===
+
+=== addons/ronin/test/text-watch.test.mjs (timeout 180000 ms) ===
+✔ defaults: off, Brent first, an hour, from the moment it is turned on (3.442189ms)
+✔ handles compare by the last 10 digits or the lowercased email (0.176426ms)
+✔ a text from Brent unanswered for an hour → exactly one request_owner_call in the #346 shape, with the desk key, and nothing to Brent (13.752634ms)
+✔ a reply from Robbie ends the wait; a new text after it is a new thread and gets its own one flag (1.376525ms)
+✔ texts from before the watch was turned on, tapbacks, and other people never count (0.90256ms)
+✔ off means off; a failing CRM is retried with the same flag (the CRM dedupes it), then given up once (8.824925ms)
+✔ no number saved: the watch looks Brent up in Contacts, and refuses to guess between two Brents (1.080859ms)
+✔ the flag is the #346 shape: name, CRM id when set, integer ms, imessage|sms; never the text (0.119ms)
+✔ an SMS thread goes out as channel sms (1.052867ms)
+✔ no desk key: the engine flags the CRM with the :key ronin-crm (master) key; nothing goes to the CRM from here (1.152237ms)
+✔ a desk route that fails falls back to REST, then to the engine; neither key: says so, no call (1.384687ms)
+✔ the engine route goes through the owner console with the launch nonce (0.152099ms)
+✔ the file cannot send a message: no Messages send, AppleScript or SMS path in it (0.317959ms)
+✔ kingmaker text-watch on|add|after|status (1.650809ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.055619
+=== PASS addons/ronin/test/text-watch.test.mjs in 106 ms ===
+
+=== test/ad-video.test.mjs (timeout 180000 ms) ===
+✔ an ad request is told apart from other writing (0.766716ms)
+✔ a script comes from a reasoning model's reply, only with real demos; else the plain-facts script (12.687919ms)
+✔ video tools: Kingmaker's own copy first, and what is missing is named (0.13243ms)
+﹣ a scene and the title card are cut by real ffmpeg, then joined (0.080041ms) # no ffmpeg or not a Mac
+✔ one request, one spoken line: progress is shown, the scenes are silent, and the voice comes back even on failure (713.570249ms)
+✔ each scene ends just after the action lands and is as long as its voice (0.483979ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 778.062048
+=== PASS test/ad-video.test.mjs in 803 ms ===
+
+=== test/announcements.test.mjs (timeout 180000 ms) ===
+✔ a finished task's readyLine is said once; old, unfinished, unlined and foreign tasks are not (1.089152ms)
+✔ capability asks: only PENDING, unannounced, well-formed ids not yet tried; none when the spoken line is off (0.248054ms)
+✔ followStream: reconnects when a stream ends, stops for good when refused, stops on abort (0.261514ms)
+✔ the streams Ghost opens are the task and feature-watch streams, with the owner nonce, never the conversation feed (0.450189ms)
+✔ streamEvents parses frames (CRLF too) and reports the stream open (0.296206ms)
+✔ ONE SPEAKER: an announcement waits for the turn in flight and for the line being said (4.161909ms)
+✔ background tasks: the stream's finished task is said once, even across a reconnect (1002.534142ms)
+✔ capability asks: the line is claimed with the nonce, said once, and a second snapshot claims nothing (0.952516ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1063.222956
+=== PASS test/announcements.test.mjs in 1088 ms ===
+
+=== test/armor-lb-bridge.test.mjs (timeout 180000 ms) ===
+﹣ Kingmaker verifies the toolkit with Armor's pinned verifier, in place (pointers, no copies) (0.402356ms) # Armor source not found at /home/runner/Documents/Codex/2026-11-16/grok-handoff/worktrees/armor-123-human-gate/scripture-armor
+﹣ a modified Armor verifier, a modified tool or an unpinned module is refused (0.073651ms) # Armor source not found at /home/runner/Documents/Codex/2026-11-16/grok-handoff/worktrees/armor-123-human-gate/scripture-armor
+✔ Kingmaker refuses to run Little Brother in its own process (Armor's boundary is the separate lb-host process) (0.292992ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 55.118577
+=== PASS test/armor-lb-bridge.test.mjs in 81 ms ===
+
+=== test/artifacts.test.mjs (timeout 180000 ms) ===
+✔ only Kingmaker's own folders are listed, newest first; the Desktop gives only its ads (2.199095ms)
+✔ a delete can only reach those files (0.936612ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.383277
+=== PASS test/artifacts.test.mjs in 71 ms ===
+
+=== test/bar-events.test.mjs (timeout 180000 ms) ===
+✔ overnight output cannot inherit a queued foreground request; completion follows all answer lines (1.175452ms)
+✔ failed and invalid requests cannot poison the queue or forge completion IDs (0.820617ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.36569
+=== PASS test/bar-events.test.mjs in 63 ms ===
+
+=== test/blender-workflow.test.mjs (timeout 180000 ms) ===
+✔ bounded declarative operations reject code and excessive input (0.938445ms)
+✔ demo requires attested source and preserves exact source digest (0.580275ms)
+✔ tampered compiled recipe fails before Blender (0.555568ms)
+✔ subdivision and shading validate as bounded declarative operations (0.551361ms)
+✔ replication requires equality on recorded topology and zero remaining modifiers (9.275244ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.343337
+=== PASS test/blender-workflow.test.mjs in 83 ms ===
+
+=== test/brain-gateway.test.mjs (timeout 180000 ms) ===
+✔ passages join the newest user message; everything else reaches the model unchanged (31.084779ms)
+✔ no match, or a broken library, leaves the request byte for byte (12.986949ms)
+✔ pictures stay in a mixed message (0.287944ms)
+✔ answers stream as they are made, and a client that leaves stops the model (13.763891ms)
+✔ model errors keep their status; a dead model server is reported (7.493637ms)
+✔ closed to web pages, renamed hosts, other routes and strangers (12.550722ms)
+✔ it finds whichever local model server is running (2.795996ms)
+✔ the real bundled library answers a real question, and stays quiet on an unrelated one (24.899027ms)
+✔ the MCP tools list, search and refuse nonsense (2.020476ms)
+✔ settings are printed for Hermes, plain MCP and any OpenAI-style agent (0.316807ms)
+✔ the command reaches each verb (1156.418913ms)
+✔ the large knowledge library is searched by field, skips weak and broken matches, and cannot stall an answer (52.49575ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1394.018199
+=== PASS test/brain-gateway.test.mjs in 1419 ms ===
+
+=== test/brain-library-fleet-churn.test.mjs (timeout 180000 ms) ===
+✔ a churn cycle: tamper verdict, refresh, stale + budget evictions, protected floor kept (28.239243ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.692056
+=== PASS test/brain-library-fleet-churn.test.mjs in 118 ms ===
+
+=== test/brain-library-list.test.mjs (timeout 180000 ms) ===
+✔ the shipped library list prints the floor role picks from the public catalog (12.245273ms)
+✔ an unknown library verb is refused (0.442437ms)
+✔ a library with picks per Mac size lists this Mac's, Jev among them, and says it isn't for chatting (5.819304ms)
+✔ list all prints the whole library, the list the launcher shows (39.755824ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.793084
+=== PASS test/brain-library-list.test.mjs in 141 ms ===
+
+=== test/brain-library.test.mjs (timeout 180000 ms) ===
+✔ every Mac configuration Apple sold is a device fact — no class, no pack (1.054319ms)
+✔ the catalog carries the floor: the smallest sufficient model per role (4.876313ms)
+✔ weights are republished only under a licence that allows it; a model with none stays a pointer (0.422477ms)
+✔ bench results fold into each model; fit is judged against the bench device's own memory (0.417349ms)
+✔ parts stay under GitHub's 2 GB release limit and cover the file exactly; slugs are release-safe (0.219581ms)
+✔ the rotation: role rules decide who may hold a role, and a change needs a clear lead (8.693027ms)
+✔ the rotation's guards (review 2026-10-15): tools floor, unmeasured pick, speed, one run, simulated speed, vision, censored (0.446794ms)
+✔ big-Mac options are listed, never picked, never republished, with their runtime and sizes (0.345061ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.368032
+=== PASS test/brain-library.test.mjs in 96 ms ===
+
+=== test/browse.test.mjs (timeout 180000 ms) ===
+✔ only data.liveWebBrowse.url opens, and only an http(s) page without credentials (0.970343ms)
+✔ chromeOnly: when Chrome cannot open it, no other browser does and nothing is claimed (0.277528ms)
+✔ a turn that says to open a site opens it in Chrome and says so only after it opened (0.674257ms)
+✔ with the bar (onLinks) a research answer opens nothing: its sources are listed, and the line says so (0.45142ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.065659
+=== PASS test/browse.test.mjs in 80 ms ===
+
+=== test/capability-closure.test.mjs (timeout 180000 ms) ===
+✔ production closure requires a parseable shared tensor/tokenizer, pinned executable and launcher wiring (2.65908ms)
+✔ missing or truncated embedding assets and tokenizer mismatch are fatal (3.545866ms)
+✔ wrong browser revision, architecture, permissions and old headless wiring cannot pass production closure (4.717002ms)
+✔ real ASAR shape uses verified entry bytes; unmodified older launchers and changed bytes still fail (2.638599ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.472795
+=== PASS test/capability-closure.test.mjs in 80 ms ===
+
+=== test/code-translate-conduction.test.mjs (timeout 180000 ms) ===
+✔ fixture 1: langcheck unstaged — incomplete at STRUCT, record honest about the unrun check (20.088019ms)
+✔ fixture 2: langcheck staged — the parse check executes through the library lane and earns PARSE (64.561648ms)
+✔ fixture 3: a broken translation fails its parse — conduction fails, no record, evidence kept (62.453348ms)
+✔ fixture 4: the surface rule fires end to end (blender-script → python) (7.748473ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.228566
+=== PASS test/code-translate-conduction.test.mjs in 241 ms ===
+
+=== test/command-list.test.mjs (timeout 180000 ms) ===
+✔ the README's command list is the list (edit lib/command-list.mjs, then regenerate) (0.928631ms)
+✔ every / command the bar answers, and every console command, is on the list (1.640704ms)
+✔ the listed phrases are the ones the tools really answer (0.966608ms)
+✔ the bar gets the list at launch, and :nightly typed in the bar reaches the loop, not a brain (2.213548ms)
+✔ the controller icon opens the library: a search that keeps every word, across titles, details and categories (13522.88441ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13584.662313
+=== PASS test/command-list.test.mjs in 13610 ms ===
+
+=== test/context-boundary.test.mjs (timeout 180000 ms) ===
+✔ minimalEnv: allowlist only; code-injection variables refused even when explicit (1.647624ms)
+✔ biliChildEnv: only the bili binding variables; CLAUDE_CODE_SESSION_ID never forwarded; proxy must be loopback (0.316657ms)
+✔ real child process (fake bili mcp) sees no canary — success path (21.804861ms)
+✔ failure paths (child exits at once; child hangs → timeout) never spawn with an inherited environment (321.105639ms)
+✔ other external tools: real child via runFilmTool sees no canary (22.874573ms)
+✔ no remaining full-environment spread in the patched external-tool call sites (0.856471ms)
+✔ spill: a legitimate large receipt in the spill dir is read byte-exact (8.067001ms)
+✔ spill: outside paths, traversal, wrong name and unexpected paths are refused (0.649689ms)
+✔ spill: symlinks, hard links, FIFOs, oversize, non-UTF-8 and a loose directory are refused (4.565392ms)
+✔ spill race: file swapped for a symlink after the path checks, before open → refused (0.83586ms)
+✔ spill race: path swapped AFTER open cannot redirect the read (descriptor is read, not the path) (0.80282ms)
+✔ receipt(): Kingmaker names the spill file, reads it, removes it; a different path from the engine is refused (1.973545ms)
+✔ owner-voice speaker sidecar is spawned with only its model variables (no canary) (1.090263ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 431.54301
+=== PASS test/context-boundary.test.mjs in 456 ms ===
+
+=== test/creative-motion-clips.test.mjs (timeout 180000 ms) ===
+✔ three clips are separately named and each publishes local root, entry/exit and blend timing (2.674202ms)
+✔ arbitrary permutations keep authored joins and physically planted anchors (8.992192ms)
+✔ root follows reordered yaw; rebound virtual controls preserve equivalent output (1.145347ms)
+✔ detect tangible foot slide and pose jumps; reject broad controls, commands or media (1.119478ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.006833
+=== PASS test/creative-motion-clips.test.mjs in 77 ms ===
+
+=== test/deepseek-skills-control.test.mjs (timeout 180000 ms) ===
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ legacy saved aliases and forged enabled records are quarantined at load and execution (560.995115ms)
+✔ governed skill policy fails closed and generic registration cannot shadow it (11.870145ms)
+✔ original DeepSeek skill bytes are registered but host policy keeps them uncallable (11.027114ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 646.267496
+=== PASS test/deepseek-skills-control.test.mjs in 671 ms ===
+
+=== test/device-scan.test.mjs (timeout 180000 ms) ===
+✔ scan: apps, their own CLIs, AppleScript, links and the hands; PATH links into a bundle; resumable phases (34.640443ms)
+✔ scan: MCP configs are read for names, packages and env NAMES only, never args or values (3.603042ms)
+✔ scan: Chrome session → hosts only (no paths, no queries); plist reading; URL schemes skip the web's own (0.897272ms)
+✔ pace: a congested Mac stretches the scan, an idle one runs straight through (0.414245ms)
+✔ never a bare "I can't": the closest capability Ghost has, and the proposal (2.348601ms)
+✔ keys: names, providers and files only; passwords, private keys, cards, placeholders, references and own secrets skipped (4.409047ms)
+✔ keys → vault: one owner call with the bytes; nothing comes back; the read buffers are zeroed; an older engine falls back (17.4382ms)
+✔ candidates: licence first (AGPL / non-commercial flagged), stars, recency; archived and gone repos dropped; only app names leave (3.541248ms)
+✔ install: npm only, at the exact version, tarball checked against npm's sha512, scripts off, sha256 recorded, registered as a RED proposal (3.028295ms)
+✔ desk: intents; a read-back waits for HIS word (typed, or spoken when his voice is his word) (3.746618ms)
+✔ desk: online search needs his consent, kept for later; first start scans and says one line, once (12.528388ms)
+✔ paste box: a hidden native dialog bound to one provider; Save / Skip / Stop / Cancel; bytes zeroed (1.096273ms)
+✔ one key: his Chrome opens on the key page (Apple events, never open -a), the box opens, Save seals through the vault path with a probe; nothing leaks (0.861349ms)
+✔ set up my keys: one provider at a time, Skip moves on, Stop ends; save it: the clipboard once (0.479002ms)
+✔ desk keys: a stored provider is never asked again (once per vault); get-key reads back then opens; a bare "save it" stays the engine's without a key page (0.745724ms)
+✔ reinstall: a new app location keeps the same data dir and the same vault (secure root outside every bundle) (2.036891ms)
+✔ mcp: device_capabilities is read-only and shows key counts by provider only; kingmaker_turn adds the closest capability (0.996192ms)
+✔ counts: what the doctor and the first-run line say (0.168594ms)
+✔ candidates: the app must be in the tool's NAME (a passing mention is not enough); Apple's apps need apple or mac; consent persists (1.879454ms)
+✔ session: an answer that only says it cannot is followed by what Ghost CAN do; the doctor shows the scan (0.823512ms)
+✔ acquire: a proposal goes to Kingmaker's acquisition loop as a neutral gap label, never run as-is (0.399262ms)
+✔ a cached map from an older Kingmaker: a route kind it renamed reads as the engine route, never a missing one (0.161964ms)
+✔ desk under verified voice: an attestation token from ANY speaker does not approve a read-back; the owner gate's match does (1.068461ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.598917
+=== PASS test/device-scan.test.mjs in 204 ms ===
+
+=== test/durable-job-pool.test.mjs (timeout 180000 ms) ===
+✔ job, event journal, and idempotency survive a database restart (15.041607ms)
+✔ lease tokens fence a stale worker after expiry and restart (7.420858ms)
+✔ a running worker renews its fenced lease (5.448113ms)
+✔ dispatcher heartbeats a long asynchronous analysis (81.065452ms)
+✔ idempotency covers adapter identity and cancellation remains terminal (4.657371ms)
+✔ governed intake may preserve a safe external job id but cannot reuse it (4.102094ms)
+✔ dispatcher executes a controlled job through the real local adapter and records evidence (5.165948ms)
+✔ failed local execution retries with bounded backoff and terminal evidence (6.44032ms)
+✔ database, WAL, and SHM remain owner-only under a permissive umask (3.901161ms)
+✔ unsafe existing directories and database symlinks are rejected (0.499263ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.353085
+=== PASS test/durable-job-pool.test.mjs in 205 ms ===
+
+=== test/engine-names.test.mjs (timeout 180000 ms) ===
+✔ the new names first, the older ones still run (an app built before 0.3.0) (0.997344ms)
+✔ the SearXNG pin is read from the setup script, plain or minified (0.34472ms)
+﹣ a release refuses older names, missing frontend and source maps inside the app; node_modules maps are fine (0.149846ms) # signed app fixture requires macOS codesign
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 408.40078
+=== PASS test/engine-names.test.mjs in 434 ms ===
+
+=== test/extensions.test.mjs (timeout 180000 ms) ===
+✔ the directory: real, checked entries only (Blender, Cloudflare, GitHub, Postiz), as the bar shows them (1.192768ms)
+✔ a bundle is unpacked only inside its folder: zip-slip, absolute paths and links are refused (1.088921ms)
+✔ launch: uv bundles run with Kingmaker's own uv inside their folder; unknown runtimes are refused (0.267653ms)
+✔ install a bundle: verified, unpacked, connected through REA and the engine; a tampered download is refused (12.333564ms)
+✔ a remote extension with a key: asks for it (with its page), hands it to the hub as a header, never stores it; several accounts (32.366926ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97.951454
+=== PASS test/extensions.test.mjs in 125 ms ===
+
+=== test/external-security-attempt-loader.test.mjs (timeout 180000 ms) ===
+✔ attempt runtime is disabled on platforms without an approved secret-store adapter (0.823712ms)
+✔ attempt loader rejects missing, plaintext-like, or identity-mismatched governed runtime data (5.607294ms)
+✔ bootstrap recovery is a strict transport/consumed-status allowlist (0.250838ms)
+✔ non-stream CRM responses enforce the same 256 KiB body limit (0.390599ms)
+✔ failed post-cache status validation closes the cache handle (0.220692ms)
+✔ otherwise valid legacy runtime without local Armor provisioning cannot make a CRM call (0.360334ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.879798
+=== PASS test/external-security-attempt-loader.test.mjs in 78 ms ===
+
+=== test/external-security-inventory-runtime.test.mjs (timeout 180000 ms) ===
+﹣ disabled runtime composes signed claim, verified Git inventory and signed review evidence offline (0.425241ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ composition refuses expired, revoked or changed-manifest authorization (0.068934ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ restart reconciles committed evidence after lost evidence response without reanalysis (0.049795ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ restart reconciles a lost final status without a new evidence submission (0.039489ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ recovery fails closed on a changed durable digest (0.043886ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ cached evidence cannot be recovered after executor revocation (0.038438ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ recovery refuses a fresh valid Armor packet for a different job before CRM reconciliation (0.037116ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 53.689014
+=== PASS test/external-security-inventory-runtime.test.mjs in 81 ms ===
+
+=== test/external-storage-routes.test.mjs (timeout 180000 ms) ===
+✔ memory: the engine opens its memory on the drive; a second engine start retrieves it; a changed mount path is followed (742.085004ms)
+✔ memory: missing or read-only drive → "Unavailable: memory", the engine is not started and no internal memory store is created (5.632731ms)
+✔ memory: an uncopied memory is refused, an interrupted copy leaves no half database, the verified copy keeps this Mac's original (298.86596ms)
+✔ files: saved to the drive and found through the normal path (homeFolder, listArtifacts, reports); a changed mount path is followed (9.115772ms)
+✔ files: missing drive → explicit unavailable everywhere; nothing is made on this Mac; Desktop tidy-up skipped (3.309014ms)
+✔ files: read-only drive → readable, every save refused; interrupted save → old file intact, recovered on the next start (44.638796ms)
+✔ files: copying this Mac's Files folder to the drive is verified, keeps the originals, and leaves a conflicting drive file alone (6.335666ms)
+✖ fleet abilities: accepted onto the drive (verified), run from the fleet layer there; reconnect at a new path; revocation quarantines on the drive (12.20518ms)
+✖ fleet abilities: missing or read-only drive → refused, nothing written on this Mac; interrupted save → index intact, recovered (2.441ms)
+✔ iteration: a drive method's next version is filed in ITS store on the drive (verified), and the next run reads it; reconnect follows the new path; a fleet method stays in the fleet store (404.180877ms)
+✔ iteration: read-only drive → not filed (recorded), drive unchanged; missing drive → an internal method iterates in its own internal store only (111.264197ms)
+✔ iteration: an interrupted save of the next version leaves the method of record intact; recovery cleans up (11.053193ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1740.182239
+
+✖ failing tests:
+
+test at test/external-storage-routes.test.mjs:250:1
+✖ fleet abilities: accepted onto the drive (verified), run from the fleet layer there; reconnect at a new path; revocation quarantines on the drive (12.20518ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at signedRelease (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:244:10)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:253:42)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/external-storage-routes.test.mjs:283:1
+✖ fleet abilities: missing or read-only drive → refused, nothing written on this Mac; interrupted save → index intact, recovered (2.441ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at signedRelease (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:244:10)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/external-storage-routes.test.mjs:286:35)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== FAIL test/external-storage-routes.test.mjs in 1766 ms ===
+
+=== test/field-photo.test.mjs (timeout 180000 ms) ===
+✔ what the turn wants done with the photo (4.772715ms)
+✔ upload types, freshness, and the vision-ready copy (0.885285ms)
+✔ does this Mac have a model the vision lane will look with (2.1027ms)
+✔ phone camera → stored where the runtime reads → on the turn → vision, OCR, save, CRM job (1140.94374ms)
+✔ a Mac with no model that sees says so plainly, or a cloud brain that sees looks; never silence (0.316808ms)
+✔ the image lane draws from the photo; without the engine it says so (2.763246ms)
+✔ cloud brains see the photo: Claude may Read exactly that file, Codex attaches it (1.425549ms)
+✔ uploads end cleanly: HEIC made readable, too big refused, empty refused, a video is kept but not looked at (497.76583ms)
+✔ the phone app: camera photos go as upright JPEGs, videos with a frame, retried, with progress; its script parses (872.638916ms)
+✖ the engine routes a photo turn to the photo desk before any lane that cannot see it (1.231337ms)
+✔ a CRM job carries the photo; the words that only point at it no longer read as a picture request (0.521386ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2615.689095
+
+✖ failing tests:
+
+test at test/field-photo.test.mjs:329:1
+✖ the engine routes a photo turn to the photo desk before any lane that cannot see it (1.231337ms)
+  AssertionError [ERR_ASSERTION]: else if (!programs.length && installRequest(text))
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/field-photo.test.mjs:336:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== FAIL test/field-photo.test.mjs in 2642 ms ===
+
+=== test/fleet-boundaries.test.mjs (timeout 180000 ms) ===
+✖ end to end: user method → consented package (private prose stripped, provenance + rights) → owner queue → owner-signed approval → verified into the fleet store and run; no network (86.730908ms)
+✖ the fleet store refuses unsigned, tampered, wrong-key, replayed, rolled-back and revoked releases — each with a reason (5.290897ms)
+✖ the owner queue refuses bundles without per-item consent, tampered bundles and failed evidence; a rejection is signed and releases nothing (7.768165ms)
+✖ free install: own methods are created, stored, listed and run with no entitlement; fleet abilities follow the policy flag (conservative default: members only) (2.186215ms)
+✖ paid corpus: refused without a valid entitlement at the host; served with a test-key entitlement into the curated cache ONLY (302.976857ms)
+✔ paid corpus items cannot be laundered into the user library, a contribution, the owner queue or the fleet store (8.817052ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.52845
+
+✖ failing tests:
+
+test at test/fleet-boundaries.test.mjs:71:1
+✖ end to end: user method → consented package (private prose stripped, provenance + rights) → owner queue → owner-signed approval → verified into the fleet store and run; no network (86.730908ms)
+  Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass
+      at approveAbility (file:///home/runner/work/kingmaker/kingmaker/lib/ability-pipeline.mjs:138:32)
+      at Object.decide (file:///home/runner/work/kingmaker/kingmaker/lib/fleet-review.mjs:84:25)
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:98:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/fleet-boundaries.test.mjs:113:1
+✖ the fleet store refuses unsigned, tampered, wrong-key, replayed, rolled-back and revoked releases — each with a reason (5.290897ms)
+  AssertionError [ERR_ASSERTION]: [{"name":"schema","pass":true,"detail":"kingmaker.ability-proposal/1"},{"name":"integrity","pass":true,"detail":"sha256 of the proposed text matches the bundle"},{"name":"privacy-rescreen","pass":true,"detail":"no flagged patterns","limitation":"Pattern screen only: it cannot recognize all personal or proprietary content in prose."},{"name":"rights","pass":true,"detail":"{\"source\":\"own-work\",\"licence\":\"own work\",\"attested\":true,\"attribution\":\"Kingmaker user (pseudonymous)\"}","limitation":"A rights statement is the proposer's assertion, not proof."},{"name":"parse","pass":true,"detail":"conductor parse ok, 4 steps"},{"name":"armor-lexical-scan","pass":false,"detail":"LEARNING_ARMOR_SCAN_UNAVAILABLE"},{"name":"rea","pass":true,"detail":"REA verdict clean (0 finding(s))","limitation":"Lexical rules for phone-home, credential reads, persistence and dynamic exec."},{"name":"little-brother","pass":null,"detail":"NOT APPLIED: Little Brother enriches embedded-endpoint findings via local OSINT datasets; it does not validate method files and is not wired into Kingmaker.","limitation":"Not a validator for abilities."},{"name":"independent-test","pass":false,"detail":"not run: an earlier check failed"}]
+  
+  false !== true
+  
+      at approvedRelease (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:62:76)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:117:21)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/fleet-boundaries.test.mjs:152:1
+✖ the owner queue refuses bundles without per-item consent, tampered bundles and failed evidence; a rejection is signed and releases nothing (7.768165ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /OWNER_AUTHORITY_REQUIRED|ENOENT/. Input:
+  
+  'Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass'
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:172:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass
+        at approveAbility (file:///home/runner/work/kingmaker/kingmaker/lib/ability-pipeline.mjs:138:32)
+        at Object.decide (file:///home/runner/work/kingmaker/kingmaker/lib/fleet-review.mjs:84:25)
+        at file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:172:32
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:172:12)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /OWNER_AUTHORITY_REQUIRED|ENOENT/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/fleet-boundaries.test.mjs:176:1
+✖ free install: own methods are created, stored, listed and run with no entitlement; fleet abilities follow the policy flag (conservative default: members only) (2.186215ms)
+  Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
+      at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
+      at async writeMethod (file:///home/runner/work/kingmaker/kingmaker/lib/method-writing.mjs:120:16)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:182:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/fleet-boundaries.test.mjs:229:1
+✖ paid corpus: refused without a valid entitlement at the host; served with a test-key entitlement into the curated cache ONLY (302.976857ms)
+  AssertionError [ERR_ASSERTION]: I don't have a method for "sail race pilot" yet, so I haven't done it.
+  I checked Ronin's ready-made library with your membership, and it doesn't have one for this either.
+  Access to Ronin's ready-made methods and Scripture Armor is a subscription, but the subscription link is not configured on this install.
+  Or I can help build a method for you. Point me at the idea or task you'd like to build: kingmaker method new "sail race pilot" [--source <file>].
+  Time: lookup 3 ms, execution 0 ms (model 0 ms), end-to-end 57 ms. Memory: process 109 MB; resident models none.
+  Model calls: 0 in Kingmaker + 0 by daemons (0 ms, 0 tokens).
+  Network: 1 request(s) from Kingmaker, 0 off-device; inference calls (all processes) local 0, external 0.
+  + actual - expected
+  
+  + 'refused'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/fleet-boundaries.test.mjs:244:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== FAIL test/fleet-boundaries.test.mjs in 532 ms ===
+
+=== test/fleet-privacy-boundary.test.mjs (timeout 180000 ms) ===
+✔ raw private report and extra fields rejected despite false privacy flag (1.501604ms)
+✔ real sanitizer and outbound sink exclude private fixture fields; no permissive validator override (3.42279ms)
+✔ withdrawal while a packet is building prevents send (1.01441ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.505952
+=== PASS test/fleet-privacy-boundary.test.mjs in 78 ms ===
+
+=== test/fleet-skills.test.mjs (timeout 180000 ms) ===
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ one reviewed fixture appears in both state directories and Add is isolated to one (585.213236ms)
+✔ tampered package is refused before files or connectors are added (12.217569ms)
+✔ revoked catalog version is visible but cannot be added (1.10156ms)
+✔ permission escalation requires fresh approval and unsupported access stays blocked (16.651173ms)
+✔ a supported update that expands access needs a fresh owner approval (38.908107ms)
+✔ an update replaces its prior My Tools connector and a catalog downgrade is blocked (44.015706ms)
+✔ unconfigured install reports the missing publication/sync path honestly (0.241134ms)
+✔ a signed package cannot increase permissions beyond its signed catalog entry (25.083074ms)
+✔ two fixture states invoke the reviewed skill explicitly and then refuse it after revocation (31.983307ms)
+✔ revocation received during Add prevents registration (1.271807ms)
+✔ index metadata has provenance and cannot carry private content or an unapproved tool package (0.525913ms)
+✔ an approved defensive tool registers as a declarative tool without running (11.930646ms)
+✔ two isolated clients fetch and refresh a signed Fleet feed automatically (175.9658ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1020.230527
+=== PASS test/fleet-skills.test.mjs in 1046 ms ===
+
+=== test/follow-up.test.mjs (timeout 180000 ms) ===
+✔ a short yes/no or "make it shorter" is a follow-up; a new request is not (1.321602ms)
+✔ a follow-up within ten minutes carries the last written exchange to the writer (0.21886ms)
+✔ "yes you may" to a screen recording ask: Kingmaker says only the owner can, in System Settings (0.662749ms)
+✔ a yes to anything else still goes to Kingmaker (0.200542ms)
+✔ an edit to the last answer goes straight to the writer; a yes, no or go ahead never does (it may approve something) (0.392862ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.619457
+=== PASS test/follow-up.test.mjs in 69 ms ===
+
+=== test/generative-capacity.test.mjs (timeout 180000 ms) ===
+✔ the switch is off unless calibration turns it on (0.65654ms)
+✔ a request is classified by what it asks to be made (0.441255ms)
+✔ the render method is in the catalog under the render domain (0.117207ms)
+✔ a tool is located by override, then PATH, then known places — and never run (0.548327ms)
+✔ with the image weights ready, a picture stays on the image weights (0.168233ms)
+✔ without image weights, a picture or a render is planned as a method plus its tool (0.151418ms)
+✔ when nothing on the machine can make it, the plan says exactly what is missing (0.216957ms)
+✔ conducting the plan writes a real scene script and job record and declares the render (11.577343ms)
+✔ an observation becomes a draft method with its numbers clamped to sane ranges (0.712484ms)
+✔ hostile text in an observation cannot break out of the draft (2.376513ms)
+✔ a draft is checked before it is kept, and one using an unknown step is refused (4.131268ms)
+✔ drafts are written only while the owner is away, never into the catalog, with one note (4.824343ms)
+✔ a subject cannot put code into the generated scene script (4.838505ms)
+✔ a video request is not answered with a still-render method (0.151419ms)
+✔ picture words the router accepts are pictures here too (0.161834ms)
+✔ a partial observation keeps the base method's other dials (0.279381ms)
+✔ draft validation rejects a failed guard rather than treating all incomplete work as valid (2.086285ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.248433
+=== PASS test/generative-capacity.test.mjs in 117 ms ===
+
+=== test/github-release-asset.test.mjs (timeout 180000 ms) ===
+✔ asset bytes come from the API redirect, with no credential by default (13.007119ms)
+✔ a 504 HTML body from the direct URL is not written; the API body is (4.943172ms)
+✔ API 504 HTML falls through to the direct URL and never leaves the HTML on disk (1.643828ms)
+✔ a non-2xx body is never written, including when the fallback is also an error page (1.270365ms)
+✔ HTTP 200 HTML is refused and not saved (0.696299ms)
+✔ an injected credential reaches only api.github.com and never an error (0.360874ms)
+✔ a rate-limit response backs off instead of hammering (0.41799ms)
+✔ a part already on disk with the catalog checksum is not downloaded again (2.242941ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.694632
+=== PASS test/github-release-asset.test.mjs in 98 ms ===
+
+=== test/huggingbay.test.mjs (timeout 180000 ms) ===
+✔ tool results: structured content, JSON text, and errors that say when to retry (1.070564ms)
+✔ only hosted GGUF repos are looked up; a catalog entry needs a hosted GGUF with a SHA-256 (0.334454ms)
+✔ the pick is Q4_K_M, then IQ4_XS under the size cap, never a vision projector or a split part (0.435456ms)
+✔ a download is kept only when its size and SHA-256 match; a mismatch is deleted (25.231794ms)
+✔ the catalog keeps abliterated, hosted, verified GGUF models that fit, from every search page (1.116523ms)
+✔ the essentials join the catalog, marked, even though they are not abliterated; a failed or too-big one is left out (5.331027ms)
+✔ the MCP hub gets Hugging Bay once, read tools on, public-posting tools never (3.416961ms)
+✔ a public-posting tool switched on by mistake is reported, not hidden (0.697021ms)
+✔ a server whose tools cannot be listed says why, and nothing is switched on (0.479223ms)
+✔ churn: the first scan is a baseline; the next reports added, removed, worth-a-look and pick changes (1.26642ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.275311
+=== PASS test/huggingbay.test.mjs in 152 ms ===
+
+=== test/import.test.mjs (timeout 180000 ms) ===
+✔ the strip removes the UI and the window shell, never the engines (0.493604ms)
+✔ a test suite goes only when it needs the stripped UI or Electron (0.235165ms)
+﹣ the imported tree records where it came from and has no dangling imports into stripped paths (0.060091ms) # skipped: the engine source is not imported (needs IMPORTED_FROM.json under /home/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+﹣ every suite left in solomon/tests/run-all.ts has its file (the import prunes what the strip removed) (0.071167ms) # skipped: the engine source is not imported (needs IMPORTED_FROM.json, tests/run-all.ts under /home/runner/work/kingmaker/kingmaker/solomon; run scripts/import-solomon.mjs or set KINGMAKER_ENGINE_SRC to an imported engine tree)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 42.566612
+=== PASS test/import.test.mjs in 69 ms ===
+
+=== test/install-docking-runtime.test.mjs (timeout 180000 ms) ===
+﹣ concrete Armor verifier binds signature, embedded fingerprint, challenge and install claims (0.413723ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ proof producer uses the installed Armor identity and fails closed on trust or revocation (0.06622ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+✔ durable challenge consumption survives restart and permits only one winner (5.928687ms)
+﹣ Launcher gate runs concrete Armor verification and durable replay refusal (0.062284ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ revocation requires a fresh authenticated complete query-bound response (0.047041ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 55.702356
+=== PASS test/install-docking-runtime.test.mjs in 80 ms ===
+
+=== test/installer.test.mjs (timeout 180000 ms) ===
+﹣ release parts: the archive splits into parts no bigger than asked, every sha256 pinned, re-read and verified (0.837763ms) # macOS only
+﹣ manifest rules: 1.9 GB per part at most, the parts must add up, digests are sha256; a tampered part is caught (0.094813ms) # macOS only
+✔ release pins: the abliterated models plus both coders, flat — no memory fields size a model to a Mac; registry URLs (0.787607ms)
+✔ the starter set is flat: registry retains planned model options without expanding the list (0.239601ms)
+﹣ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (0.070146ms) # macOS only
+﹣ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (0.054172ms) # macOS only
+﹣ resumable: a download cut off mid-part resumes from where it stopped on the next press (0.054152ms) # macOS only
+﹣ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (0.041022ms) # macOS only
+﹣ all or nothing: a failure before the commit (knowledge, models, unpack) leaves nothing in place (0.090837ms) # macOS only
+﹣ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (0.166211ms) # macOS only
+﹣ the engine applies the same wake word rule as the install screen (3.239894ms) # macOS only
+﹣ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (0.091478ms) # macOS only
+﹣ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (0.043115ms) # macOS only
+﹣ an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment (0.042124ms) # macOS only
+﹣ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (0.035073ms) # macOS only
+﹣ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable (0.064807ms) # macOS only
+﹣ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (0.030827ms) # macOS only
+﹣ Kingmaker installs alone from a public release, and leaves a Launcher that is already there (0.016415ms) # macOS only
+﹣ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing (0.015042ms) # macOS only
+﹣ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher (0.019549ms) # macOS only
+✔ the installer shows the community download count from ronininc.org, and nothing when it cannot reach it (0.333022ms)
+✔ Tailscale is pinned from its own stable index, its package hashed and checked against the sha256 it publishes (1.04148ms)
+﹣ fixture engine still rejects unsigned and tampered manifests before downloading (0.047692ms) # macOS only
+✔ installer contains no model pull route and documents inventory-only inference (0.369126ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 19
+ℹ todo 0
+ℹ duration_ms 587.084053
+=== PASS test/installer.test.mjs in 612 ms ===
+
+=== test/iphone-bridge.test.mjs (timeout 180000 ms) ===
+✔ a known contact is allowed, and still needs Ana's confirmation by default (2.152024ms)
+✔ an unknown number or handle is refused, with a clear refusal (0.233883ms)
+✔ a do-not-call number is refused, including another number on the same card (0.231829ms)
+✔ no do-not-call snapshot, a stale one or a truncated one blocks everything (fail closed) (0.538752ms)
+✔ ambiguous names and cards with several numbers are refused, not guessed (0.188995ms)
+✔ a trusted contact skips confirmation only on the channels Ana trusted (0.182264ms)
+✔ passwords, codes and card numbers are never sent or typed (0.226201ms)
+✔ screen guard: secret screens and compose boxes are recognized (0.519233ms)
+✔ send: Ana says no → nothing reaches Messages; says yes → it does, text as an argument, never in the script (2.112905ms)
+✔ send to a stranger is refused before Ana is even asked; no Contacts permission refuses too (0.819315ms)
+✔ no Contacts framework access → Contacts.app over Automation, same gate (0.916362ms)
+✔ matchContacts: a number or email must be on the card; names match whole words from the start (0.21901ms)
+✔ an exact full name picks its card over looser matches, on the Contacts-framework path too (0.827177ms)
+✔ DNC on the bridge: refused, Ana is not asked, nothing is sent (0.490539ms)
+✔ call: confirmed → tel: link for the contact's number; trusted → no prompt (0.751112ms)
+✔ tap by text clicks the element's center in screen points, then reads the screen again (1.115542ms)
+✔ a password screen stops tap and type and hands back; a compose box needs Ana (1.182313ms)
+✔ typing needs Ana in a messaging app or an app the bridge did not open; not in Settings (3.180695ms)
+✔ Wallet and Passwords are never opened; typing a code is refused (0.529919ms)
+✔ findTarget prefers an exact match, top to bottom (0.064247ms)
+✔ the registry carries the order's methods and no way to approve, trust or change policy (1.106438ms)
+✔ the loop stops on a secret screen and refuses unknown steps; the decider must be local (1.053007ms)
+✔ the loop stops when it is stuck: the same step three times, back and forth, or nothing changing (0.4314ms)
+✔ dnc sync: one GET with the bearer to the CRM list; no token → nothing fetched (0.825705ms)
+✔ through the MCP tools a brain calls: message, call, tap Send and type in a message box do nothing without Robbie's yes (1.195562ms)
+✔ the interactive Claude brain reaches the iPhone only through that gate; the draft denies the acting tools outright (0.261455ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.161862
+=== PASS test/iphone-bridge.test.mjs in 141 ms ===
+
+=== test/keys.test.mjs (timeout 180000 ms) ===
+✔ ownerCall: the nonce goes only on owner calls, and never without one (11.140716ms)
+✔ `say` and the MCP surface never carry the nonce (they stay local_process: propose-only) (2.451736ms)
+✔ key flow: catalog page in Chrome, steps printed and spoken, hidden key sealed once, nowhere else (2.533169ms)
+✔ key flow: "Saved" only after the engine confirms; a refusal says so and stores nothing here (4.018869ms)
+✔ key flow: a non-key is refused and asked again; yes connects and runs the live test (0.954218ms)
+✔ key flow: Ctrl-C cancels the handoff; nothing stored (0.474906ms)
+✔ key flow from a turn ("connect my GitHub key"): the event's handoff, no second start, steps not spoken twice (0.373342ms)
+✔ key flow: an unknown provider lists what the engine can key; nothing starts (0.289877ms)
+✔ opener: Chrome first, the default browser if Chrome will not open; only https pages (0.159501ms)
+✔ hidden prompt: no echo, paste markers and control bytes dropped, backspace works, Ctrl-C cancels (0.452002ms)
+✔ seal body: built from bytes, valid JSON, refuses anything that is not a key shape (0.22579ms)
+✔ owner secret file (a headless engine's, for its local owner): only a 0600 plain file of this user (0.706505ms)
+✔ console: `:key github` is a key command; a turn's key handoff event reaches the console handler (10.95758ms)
+✔ key field: a CRM key goes to /console/crm-seal with the nonce, and the bytes are wiped (0.594185ms)
+✔ key field: a provider key goes to /console/seal; connecting stays the owner's yes (0.227883ms)
+✔ key field: refusals never echo the key; a bad shape is never sent (0.307804ms)
+✔ consoleKeyHandoff reads the handoff inside the stream's event envelope (0.065198ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2090.355442
+=== PASS test/keys.test.mjs in 2116 ms ===
+
+=== test/lanes.test.mjs (timeout 180000 ms) ===
+✔ chatgpt lane: chosen by name, never bills the API, only Kingmaker MCP (0.713546ms)
+✔ chatgpt lane closes stdin so an argv prompt cannot wait forever (0.991475ms)
+✔ chatgpt lane: speaks the last message and resumes after the first turn (1.15429ms)
+✔ grok lane: cached login only, only Kingmaker MCP, bounded headless turns (0.317439ms)
+✔ grok lane: writes only Kingmaker MCP config, speaks, and resumes its exact session (0.879877ms)
+✔ catalog: ids unique, 8 GB has stock and abliterated picks, nothing big for 8 GB (0.175074ms)
+✔ chosen model pins the brain roles only when installed, operator pins win (0.102955ms)
+✔ drive library: .gguf files become pickable models, shards and projectors skipped (0.825414ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.376103
+=== PASS test/lanes.test.mjs in 90 ms ===
+
+=== test/lean-harness-heldout.test.mjs (timeout 180000 ms) ===
+✔ 30 frozen held-out outcomes preserve completion and correct refusals (2.936357ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.583964
+=== PASS test/lean-harness-heldout.test.mjs in 67 ms ===
+
+=== test/learning-local-adapters.test.mjs (timeout 180000 ms) ===
+✔ model evaluation cannot grant itself source rights; pinned provider requests no persistence (19.465346ms)
+✔ nonlocal providers refused and search results filtered by explicit origin (0.867799ms)
+✔ model cannot expand caller approved reconstruction scope (0.408766ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.690576
+=== PASS test/learning-local-adapters.test.mjs in 85 ms ===
+
+=== test/library-listing.test.mjs (timeout 180000 ms) ===
+✔ everything in the library is listed, once (130.430233ms)
+✔ Jev is in it, and works after the big model: never in the answering seat (2.77898ms)
+✔ names and facts only: no address, no raw note (0.926006ms)
+✔ a pick of Kingmaker's that the library has too is one entry; the rest get their own (1.284737ms)
+✔ names people can read (0.207723ms)
+✔ the owner's stream or download choices land on the entry, a tool's from any of its platforms (2.005734ms)
+✔ a library with one floor for every Mac is listed too, and anything else is refused (1.652671ms)
+✔ the live view: read at most every quarter of an hour, the last good copy answers offline (55.595506ms)
+✔ GET /admin/brain-library answers the launcher on this Mac (448.018675ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 737.667428
+=== PASS test/library-listing.test.mjs in 763 ms ===
+
+=== test/local-image-review.test.mjs (timeout 180000 ms) ===
+✔ image bytes actually sent locally, digest evidence retained, no quality certification (17.64452ms)
+✔ nonvision model cannot silently become image reviewer (3.561429ms)
+✔ valid JSON from truncated generation is not accepted as completed review (3.7871ms)
+✔ oversized streamed responses fail before complete buffering (2.171794ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.551518
+=== PASS test/local-image-review.test.mjs in 99 ms ===
+
+=== test/mac-release.test.mjs (timeout 180000 ms) ===
+✔ Mac code is told apart from everything else by its bytes (1.605661ms)
+✔ everything is signed once, inside out, frameworks included, the app last (2.88499ms)
+✔ every signature asks for the hardened runtime and Apple's timestamp (2.532809ms)
+✔ signing stops at the first refusal (2.822535ms)
+✔ only a pinned Developer ID certificate is used (0.858975ms)
+✔ the update script is signed with a pinned certificate this Mac has (0.749329ms)
+✔ the published app comes back whole, once, and a cut-off download carries on (73.266174ms)
+✔ a published app that is not exactly what Ronin signed is refused (108.313982ms)
+✔ the new app is this checkout's Kingmaker on the published engine (11.001506ms)
+✔ the app's fingerprint is taken, and notices a program that can no longer be started (5.225418ms)
+✔ new versions carry on the public keys of the last releases (0.075093ms)
+✔ the signed list names exactly the files in the release (48.741031ms)
+✔ check passes on a Mac that has everything (15.929915ms)
+✔ check names each missing thing, all at once (10.989998ms)
+✔ only the yes button is a yes (0.093732ms)
+✔ check says when this Mac cannot reach the update server, where installed copies look (26.241101ms)
+✔ a published release is sent to installed copies, and it is said only when the server really has it (1.320701ms)
+✔ releases are cut to what the update server can hold (0.235665ms)
+✔ nothing is accepted until this exact build is installed and open on this Mac (0.540104ms)
+✔ GitHub is asked as the signed-in person, and every lookup comes before the long wait for Apple (11.132112ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 385.430265
+=== PASS test/mac-release.test.mjs in 410 ms ===
+
+=== test/meeting.test.mjs (timeout 180000 ms) ===
+✔ the hold is the owner's explicit, bounded switch and expires by itself (1.718481ms)
+✔ pacer: a meeting pauses the job (duty 0), then it ramps back gently, not to full speed at once (0.467305ms)
+✔ pacer: during a hold the process group stays SIGSTOPped and stop() always leaves it running (0.290838ms)
+✔ cooperative scans rest at the maximum during a hold instead of dividing by zero (0.190458ms)
+✔ a deferred task polls the hold so meeting off wakes it before the original expiry (0.088754ms)
+✔ meeting polling performs no repeated knowledge work and releases it exactly once (0.144968ms)
+✔ a hand-edited or clock-skewed hold beyond the bound is ignored on read (0.350138ms)
+✔ a pacer resumes its group if Kingmaker exits mid-hold (0.180533ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.76033
+=== PASS test/meeting.test.mjs in 76 ms ===
+
+=== test/method-decisions.test.mjs (timeout 180000 ms) ===
+﹣ excerpts carry stable citation ids; Jev keeps only what it judges relevant (fallback recorded) (0.481716ms) # needs macOS sandbox-exec, python3 and zip
+✔ conditions, coverage gaps and never-reached rules are computed exactly (4.214193ms)
+✔ trial-run permission: the boat kit wording forbids it; a plain kit allows it (0.486453ms)
+﹣ a physically wrong rule is caught by the fixture, repaired with its counterexample; passing rules kept verbatim (0.052329ms) # needs macOS sandbox-exec, python3 and zip
+﹣ a rule the writer cannot fix fails after the repair limit and rejects the method (0.071868ms) # needs macOS sandbox-exec, python3 and zip
+﹣ a tolerance not stated in the cited excerpt is refused; situations then carry no number (recorded) (0.049334ms) # needs macOS sandbox-exec, python3 and zip
+﹣ without trial-run permission the effect is model-reviewed and marked unmeasured; nothing is executed (0.043125ms) # needs macOS sandbox-exec, python3 and zip
+✔ rendered guidance states each condition in the perception words and its citation (0.304289ms)
+﹣ a comparison over a field the observation does not return is refused before any writing (or the next valid one is used) (0.096756ms) # needs macOS sandbox-exec, python3 and zip
+﹣ relative actions are offered only when the observation reports the current output, and are measured from each probed state (0.137998ms) # needs macOS sandbox-exec, python3 and zip
+ℹ tests 10
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 55.100367
+=== PASS test/method-decisions.test.mjs in 80 ms ===
+
+=== test/method-inputs.test.mjs (timeout 180000 ms) ===
+✔ numeric method inputs come only from explicit values in the request; nothing is guessed (1.10759ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.381782
+=== PASS test/method-inputs.test.mjs in 89 ms ===
+
+=== test/metrics-history.test.mjs (timeout 180000 ms) ===
+✔ recording: each call as one line, no text, cancelled vs error, cloud usage as the provider reported it (2.477115ms)
+✔ provider usage parsers read only what was printed (0.211008ms)
+✔ the query: defaults, limits and errors (0.254644ms)
+✔ history: per bucket per model, local vs cloud, datasets and who read them; unknown stays null; only the range (2.344475ms)
+✔ a dataset use is recorded with no content (0.793316ms)
+✔ GET /admin/metrics/history on the bridge: loopback only, 400 on a bad query (386.56416ms)
+✔ every model call site records itself (1.099577ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 474.963482
+=== PASS test/metrics-history.test.mjs in 500 ms ===
+
+=== test/model-hosts.test.mjs (timeout 180000 ms) ===
+✔ a value that could not be measured is "unavailable", never a number (1.153709ms)
+✔ a host address is put in one form and sorted into this Mac, the local network, or the internet (0.977023ms)
+✔ a host is sent only its own key: never a provider key, and never over plain http across the internet (0.368425ms)
+✔ the host list always starts with this Mac, stores only the name of a key, and refuses a provider key (1.973295ms)
+✔ a host is really sent its own key and nothing else from the environment (24.479284ms)
+✔ one look at a host reports what it read, and marks the rest unavailable (8.977705ms)
+✔ model names are filed the way Ollama files them (0.571371ms)
+✔ two listings are compared by digest (0.264629ms)
+✔ an exact copy uploads each file under its SHA-256, rebuilds the model, and proves every file arrived (28.486825ms)
+✔ a file that does not match its name is refused by the destination and the copy fails (6.609133ms)
+✔ from another machine the model is downloaded by name, and a different build is called a different build (9.476627ms)
+✔ a model with an adapter, or with a file missing, is not rebuilt as something else (1.992184ms)
+✔ every run gets a prompt no other run had, and the typical figure is a median (0.37157ms)
+✔ a cold first run is reported by itself and kept out of the typical figures (8.343899ms)
+✔ with a warm-up every timed run is warm; one warm run is called one run, not typical (8.031578ms)
+✔ figures the host did not give are unavailable in the result, the text and the JSON (3.781931ms)
+✔ times are read the way Ollama writes them (0.254744ms)
+✔ warming is planned from what is loaded: it fits, it must ask, or it cannot be told (0.486213ms)
+✔ warming never unloads another model unless told to, and stop-all leaves other people's models (11.533568ms)
+✔ the memory limit is known for this Mac, and unavailable for another machine unless the owner gives one (0.221073ms)
+✔ doctor rows name each problem with its fix, and the scorecard counts only real checks (10.702184ms)
+✔ a host that withholds a key, or is reached in the clear across the internet, is a failed check (0.201404ms)
+✔ the commands: add a host, list it, copy a model to it, warm it, see whose it is, time it, stop it (23.988054ms)
+✔ without --evict, a model that would push another out is not loaded and the command says how to go ahead (5.256204ms)
+✔ a public name that only starts like a private address is remote, and gets no key over plain http (0.307383ms)
+✔ a port the owner typed is kept, including 80 and 443 (0.084608ms)
+✔ the size of a model's file never counts as "it fits": only a size seen loaded on that host does (8.107703ms)
+✔ a first run that cannot be told cold from warm is left out of the typical figures (4.082875ms)
+✔ sync with no model and no --all copies nothing (3.364262ms)
+✔ stored messages travel with an exact copy; a part this code does not know stops the exact copy (8.289367ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.575365
+=== PASS test/model-hosts.test.mjs in 267 ms ===
+
+=== test/model-seat.test.mjs (timeout 180000 ms) ===
+✔ the size of a model comes from its file, or from its name (0.754097ms)
+✔ the biggest writer gets the seat, never a sorter or an embedder, and one that does not fit only when nothing does (0.233452ms)
+✔ an agent that asks for the seat gets the biggest model, and Jev looks at the answer afterwards (33.229196ms)
+✔ an answer Jev finds to be none goes back to the big model once; the better one is what the agent gets (28.059282ms)
+✔ a tool call is no answer to judge, and passes as it is (6.8785ms)
+✔ a streamed answer passes piece by piece; one that ends without a word is asked for again in the same stream (16.492584ms)
+✔ a model named by the agent is left alone, whatever it is (3.832888ms)
+✔ without a Jev, or without room for both, answers are not judged; with no writer at all the agent is told so (6.611898ms)
+✔ the seat stands first in the list of models, in the printed settings, and in the terminal (5.463206ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.616682
+=== PASS test/model-seat.test.mjs in 194 ms ===
+
+=== test/native-asset-skills.test.mjs (timeout 180000 ms) ===
+✔ native PBR synthesizes five valid deterministic RGB maps (12.806036ms)
+✔ parameters change actual material bytes (18.728895ms)
+✔ texture bounds and unsupported style fail closed (0.296537ms)
+✔ lathe GLB has bounded geometry buffers and valid indices (0.764803ms)
+✔ lathe rejects unbounded/degenerate profiles and code-like input (0.161734ms)
+✔ native execution writes real artifacts and verifies persisted receipts (9.600008ms)
+✔ native execution never silently downgrades fidelity (0.415567ms)
+✔ native composition embeds glTF-compatible material maps without URLs (1.263445ms)
+✔ native USD writes bounded mesh and preview material without external references (0.659014ms)
+✔ USD material/unit inputs cannot inject scene text or exceed bounds (0.401525ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.38683
+=== PASS test/native-asset-skills.test.mjs in 114 ms ===
+
+=== test/native-cli.test.mjs (timeout 180000 ms) ===
+✔ real Kingmaker entry proposes then executes original native generation with exact review (524.232355ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 559.685988
+=== PASS test/native-cli.test.mjs in 586 ms ===
+
+=== test/native-runtime-profile.test.mjs (timeout 180000 ms) ===
+﹣ native state overrides are complete, absolute, distinct and fail closed before opening a saved profile (0.416408ms) # SKIP
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 39.572763
+=== PASS test/native-runtime-profile.test.mjs in 65 ms ===
+
+=== test/next-suggest.test.mjs (timeout 180000 ms) ===
+✔ a suggestion is one short command line, or nothing (0.961399ms)
+✔ the local router writes it; slow, down or unsure suggests nothing (0.618212ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.598542
+=== PASS test/next-suggest.test.mjs in 80 ms ===
+
+=== test/open-jev-seats.test.mjs (timeout 180000 ms) ===
+Open JEV has no muse seat bound. Start its local adapter with registerOpenJevSeat for muse.
+{"state":"answered","id":"beacf1fc-cd3f-4f84-a1e5-3eeadf5fcdeb","seat":"muse","answer":"Fixture Muse adapter received the invocation."}
+✔ Open JEV resolves a live local seat and reports the binding step when unbound (6.277404ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.102984
+=== PASS test/open-jev-seats.test.mjs in 73 ms ===
+
+=== test/owner-voice.test.mjs (timeout 180000 ms) ===
+✔ seal: AES-GCM round trip; the sealed bytes never contain the plaintext (1.758662ms)
+✔ seal: the key goes to the Keychain on stdin, never on argv, and is never overwritten (0.375536ms)
+✔ seal: tampering, a missing key or a locked Keychain all fail closed (0.571231ms)
+✔ enroll gate: only a terminal, never while Kingmaker runs (0.263728ms)
+﹣ enroll: the engine's own enrollment seals the print with the Keychain key; no audio, no plaintext on disk (0.080882ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ enroll: refused for a second voice, for Kingmaker's own voice, and from anywhere but this console (0.049004ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ the voice path can never start, commit or forget an enrollment (0.041904ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ attest: the owner's utterance mints owner_match bound to the EXACT text sent (0.048282ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ attest: another voice, Kingmaker's own echo, speech over Kingmaker, too short, no print — never owner_match (0.061793ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+✔ utterance handler: the wake phrase alone sends nothing; a command carries a token for its own text (12.294165ms)
+✔ turn headers: the nonce or an attestation, never both; the attestation only under the verified mode (0.971675ms)
+✔ voice authority: owner by default; the saved choice, then the env var, picks another (0.4842ms)
+✔ say → WAV → samples: only the 16 kHz mono data chunk is read (0.264809ms)
+﹣ enroll: a sentence whisper keeps mishearing is set aside, never retried forever (0.03325ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+﹣ enroll: a keyboard or a cough is not an attempt and never a sample (0.026279ms) # the engine's owner-voice modules not found at /home/runner/work/kingmaker/kingmaker/solomon/desktop
+ℹ tests 15
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 205.437824
+=== PASS test/owner-voice.test.mjs in 232 ms ===
+
+=== test/pbr-material-job.test.mjs (timeout 180000 ms) ===
+✔ prepared job retains rights/hash and color-space semantics, not import success (5.82373ms)
+✔ reject digest mismatch, unadmitted license and unsafe channel (2.628763ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.05375
+=== PASS test/pbr-material-job.test.mjs in 78 ms ===
+
+=== test/permissions.test.mjs (timeout 180000 ms) ===
+✖ each permission raises its own prompt (1.086869ms)
+✔ settings-only or denied: the exact pane, and a line saying what to switch on (0.17193ms)
+✔ Automation starts a closed app hidden, never in front, and the list refreshes itself (0.878194ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.771033
+
+✖ failing tests:
+
+test at test/permissions.test.mjs:12:1
+✖ each permission raises its own prompt (1.086869ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /CGRequestScreenCaptureAccess\(\)/. Input:
+  
+  '@objc fileprivate func openPermission(_ b: NSButton) {\n' +
+    '    let pane = b.identifier?.rawValue ?? "Privacy"\n' +
+    '    let refresh = { [weak self] in DispatchQueue.main.async { self?.watchPermissions() } }\n' +
+    '    func settings(_ what: String) {\n' +
+    '      NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\\(pane)")!)\n' +
+    '      append(who: "", "In System Settings → Privacy & Security → \\(what), turn on Kingmaker. This list updates by itself.")\n' +
+    '      refresh()\n' +
+    "      // The bar normally floats above everything; drop it below System Settings so that window isn't hidden behind the\n" +
+    '      // bar (confusing), and float again the next time the owner comes back to Kingmaker.\n' +
+    '      if self.settingsLevelObserver == nil {\n' +
+    '        let prior = self.panel.level\n' +
+    '        self.panel.level = .normal\n' +
+    '        self.settingsLevelObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in\n' +
+    '          guard let self = self else { return }\n' +
+    '          self.panel.level = prior\n' +
+    '          if let o = self.settingsLevelObserver { NotificationCenter.default.removeObserver(o); self.settingsLevelObserver = nil }\n' +
+    '        }\n' +
+    '      }\n' +
+    '    }\n' +
+    '    switch pane {\n' +
+    '    case "Privacy_Microphone":\n' +
+    '      if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined { AVCaptureDevice.requestAccess(for: .audio) { _ in refresh() } } else { settings("Microphone") }\n' +
+    '    case "Privacy_Contacts":\n' +
+    '      if CNContactStore.authorizationStatus(for: .contacts) == .notDetermined { CNContactStore().requestAccess(for: .contacts) { _, _ in refresh() } } else { settings("Contacts") }\n' +
+    '    case "Privacy_Accessibility":\n' +
+    `      // macOS's own "would like to control this computer" prompt, every time it isn't trusted.\n` +
+    '      if AXIsProcessTrusted() { settings("Accessibility") } else {\n' +
+    '        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary\n' +
+    '        _ = AXIsProcessTrustedWithOptions(opts); refresh()\n' +
+    '      }\n' +
+    '    case "Privacy_ScreenCapture":\n' +
+    '      settings("Screen & System Audio Recording")\n' +
+    '    case "Privacy_Automation":\n' +
+    "      // One prompt per app: an app that isn't running is started hidden first (never brought forward), since macOS\n" +
+    '      // can only ask about a running app.\n' +
+    '      var pending = false\n' +
+    '      for (name, id) in KingmakerBar.automationTargets where KingmakerBar.automationAllowed(id, ask: false) != true {\n' +
+    '        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { continue }\n' +
+    '        pending = true\n' +
+    '        let ask = { DispatchQueue.global().async { if KingmakerBar.automationAllowed(id, ask: true) == false { DispatchQueue.main.async { [weak self] in self?.append(who: "", "Automation for \\(name) is off: System Settings → Privacy & Security → Automation → Kingmaker → \\(name).") } }; refresh() } }\n' +
+    '        if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {\n' +
+    '          let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false; cfg.hides = true\n' +
+    '          NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { ask() } }\n' +
+    '        } else { ask() }\n' +
+    '      }\n' +
+    '      if !pending { settings("Automation") }\n' +
+    '    default:   // App Management and Full Disk Access are switched on in System Settings only.\n' +
+    '      settings(pane == "Privacy_AllFiles" ? "Full Disk Access" : pane == "Privacy_AppBundles" ? "App Management" : "the list")\n' +
+    '    }\n' +
+    '  }\n' +
+    '  /// After a "Turn on": check every 2 s for two minutes, and redraw the Access list the moment anything changes.\n' +
+    '  '
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/permissions.test.mjs:17:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `@objc fileprivate func openPermission(_ b: NSButton) {\n    let pane = b.identifier?.rawValue ?? "Privacy"\n    let refresh = { [weak self] in DispatchQueue.main.async { self?.watchPermissions() } }\n    func settings(_ what: String) {\n      NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?\\(pane)")!)\n      append(who: "", "In System Settings → Privacy & Security → \\(what), turn on Kingmaker. This list updates by itself.")\n      refresh()\n      // The bar normally floats above everything; drop it below System Settings so that window isn't hidden behind the\n      // bar (confusing), and float again the next time the owner comes back to Kingmaker.\n      if self.settingsLevelObserver == nil {\n        let prior = self.panel.level\n        self.panel.level = .normal\n        self.settingsLevelObserver = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in\n          guard let self = self else { return }\n          self.panel.level = prior\n          if let o = self.settingsLevelObserver { NotificationCenter.default.removeObserver(o); self.settingsLevelObserver = nil }\n        }\n      }\n    }\n    switch pane {\n    case "Privacy_Microphone":\n      if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined { AVCaptureDevice.requestAccess(for: .audio) { _ in refresh() } } else { settings("Microphone") }\n    case "Privacy_Contacts":\n      if CNContactStore.authorizationStatus(for: .contacts) == .notDetermined { CNContactStore().requestAccess(for: .contacts) { _, _ in refresh() } } else { settings("Contacts") }\n    case "Privacy_Accessibility":\n      // macOS's own "would like to control this computer" prompt, every time it isn't trusted.\n      if AXIsProcessTrusted() { settings("Accessibility") } else {\n        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary\n        _ = AXIsProcessTrustedWithOptions(opts); refresh()\n      }\n    case "Privacy_ScreenCapture":\n      settings("Screen & System Audio Recording")\n    case "Privacy_Automation":\n      // One prompt per app: an app that isn't running is started hidden first (never brought forward), since macOS\n      // can only ask about a running app.\n      var pending = false\n      for (name, id) in KingmakerBar.automationTargets where KingmakerBar.automationAllowed(id, ask: false) != true {\n        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { continue }\n        pending = true\n        let ask = { DispatchQueue.global().async { if KingmakerBar.automationAllowed(id, ask: true) == false { DispatchQueue.main.async { [weak self] in self?.append(who: "", "Automation for \\(name) is off: System Settings → Privacy & Security → Automation → Kingmaker → \\(name).") } }; refresh() } }\n        if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {\n          let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false; cfg.hides = true\n          NSWorkspace.shared.openApplication(at: url, configuration: cfg) { _, _ in DispatchQueue.global().asyncAfter(deadline: .now() + 1.5) { ask() } }\n        } else { ask() }\n      }\n      if !pending { settings("Automation") }\n    default:   // App Management and Full Disk Access are switched on in System Settings only.\n      settings(pane == "Privacy_AllFiles" ? "Full Disk Access" : pane == "Privacy_AppBundles" ? "App Management" : "the list")\n    }\n  }\n  /// After a "Turn on": check every 2 s for two minutes, and redraw the Access list the moment anything changes.\n  `,
+    expected: /CGRequestScreenCaptureAccess\(\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== FAIL test/permissions.test.mjs in 71 ms ===
+
+=== test/phone-companion.test.mjs (timeout 180000 ms) ===
+✔ the control line and the loopback rule are exact (0.814498ms)
+✔ on/off is remembered in the data folder (0.922701ms)
+✔ tailscalePeer reads the Mac Tailscale identity, stays off when told, and never throws (0.768569ms)
+✔ the bridge: status, pair-link rotation, devices, unpair cutting off /events, loopback only (1426.676889ms)
+usage: phone-companion unpair <id|all>
+No paired phone nope.
+✔ a taken port fails the start cleanly, and the companion can start after (824.140462ms)
+✔ the engine runs the companion: control line, remembered on/off, stop on shutdown (1.388273ms)
+✔ a phone's turn is one typed-turn line that round-trips text, thread and photo, and can only be demoted to a job (0.520024ms)
+✔ kingmaker://companion → the control line, never the bar or focus (168.422664ms)
+✔ scripts/phone-companion.mjs is a thin wrapper with devices and unpair (361.656098ms)
+✔ pairing: the code expires after ten minutes, is single use, locks after five misses for fifteen minutes, logs no secret, and a paired phone keeps its access (431.951774ms)
+✔ the certificate names only addresses its CA may vouch for: one outside them and all of it is refused (0.319913ms)
+✔ the Local CA carries critical nameConstraints and a two-year life, keeps its key 0600, and will not vouch for a public site (1279.381985ms)
+✔ Tailscale signed in after start: the running phone link re-issues its cert and serves it, no restart (1030.654844ms)
+✔ the re-check runs on its own while the phone link is up, and stops with it (1057.0114ms)
+✔ tailscalePeerAsync reads the same identity without blocking, and never rejects (0.40411ms)
+✔ the phone needs nothing from the engine: pairing page, app page, manifest, icon and service worker all come from the companion (354.631241ms)
+✔ the Scripture Armor phone companion can pair, and gets Armor’s tools only when paired and only from a checked install (521.79685ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7645.138561
+=== PASS test/phone-companion.test.mjs in 7672 ms ===
+
+=== test/phone-ring.test.mjs (timeout 180000 ms) ===
+✔ one ring at a time; a stale phone action is refused (0.760857ms)
+✔ web push: the message decrypts with the phone's keys (RFC 8291) and the VAPID token verifies (RFC 8292) (5.170775ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.301984
+=== PASS test/phone-ring.test.mjs in 75 ms ===
+
+=== test/pilot-prompt.test.mjs (timeout 180000 ms) ===
+✔ ruleLines parses top rules and sub-rules (1.059277ms)
+✔ decompose: the model classifies from conditions only, then decides under the chosen rule; votes are majorities (1.30696ms)
+✔ no agreed rule falls back to the full method prompt (still a model decision) (0.241023ms)
+✔ a parent rule with sub-rules triggers a second model classification among its sub-rules (0.341304ms)
+✔ level words: the pilot answers a word for a one-sided field; the value is converted, never chosen by code (0.394956ms)
+✔ diff views describe a measured difference in words (state, not action) (0.599935ms)
+✔ relative level words convert from the observed current output; no current value → no decision (0.330188ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.549923
+=== PASS test/pilot-prompt.test.mjs in 71 ms ===
+
+=== test/producers.test.mjs (timeout 180000 ms) ===
+✔ registration: exactly the five producers, uniquely named, MCP-shaped (0.854177ms)
+✔ validation: required keys, unknown keys, types, the youtube one-of rule (0.560174ms)
+✔ runner: a call lands a job folder and a receipt whose hash is recomputed from disk (3.746669ms)
+✔ runner: the producer command lines carry the tool args as argv (2.575022ms)
+✔ runner: failures never resolve with a receipt (1.520462ms)
+✔ callProducerTool: MCP result shape; errors are isError, never thrown (0.270979ms)
+✔ registry: tools/list carries the five producers; tools/call routes to the runner (0.506324ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.221118
+=== PASS test/producers.test.mjs in 96 ms ===
+
+=== test/protect-output-cli.test.mjs (timeout 180000 ms) ===
+kingmaker protect-output --input FILE --output FILE --language LANG --config PRIVATE_JSON --enrollment EXISTING_UPDATE_JSON
+✔ explicit output command has help, rejects unsafe config and never activates implicit output routing (5.386631ms)
+✔ fresh grant transport uses fixed origin and explicit basis without transmitting plaintext or creating consent (15.948464ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.089236
+=== PASS test/protect-output-cli.test.mjs in 97 ms ===
+
+=== test/rea.test.mjs (timeout 180000 ms) ===
+✔ phoning home is a bad part the sandbox takes away; the connector still runs (6.091644ms)
+✔ downloading and running code, or running hidden code, is rejected outright (0.363628ms)
+✔ advice it prints, comments, docstrings and docs are not things it does (1.0882ms)
+✔ credentials, login persistence and admin rights are found, and the sandbox always takes them away (0.778704ms)
+✔ a skill’s instructions are read as code: telling the model to send keys away is caught (1.680463ms)
+✔ a compiled program is read through its strings; nothing to read is never "clean" (1.716648ms)
+﹣ the sandbox really blocks what REA found (this Mac) (0.087832ms) # SKIP
+✔ REA pointed at itself: what a skill's words tell the model to do (0.328986ms)
+✔ a skill's examples are read, and its scripts are read as code (advice they print is not done) (1.487292ms)
+✔ licences: open ones may ship; all-rights-reserved, AGPL and none may not; found up to the repo root (1.191367ms)
+✔ a deny list names credential paths to keep them out: not a finding; reading one still is, whatever the comment says (0.554015ms)
+✔ REA pointed at Kingmaker's own lib/: its rules and its sandbox profile are not findings (222.540832ms)
+✔ every folder of a program is read; in its docs and tests only what the sandbox can't take away counts (2.605698ms)
+✔ an analytics SDK is phoning home wherever it points; a package name in a manifest is not (0.157728ms)
+✔ a skill telling the model to hide what it does from the owner is rejected; ordinary discretion is not (0.181754ms)
+✔ the sandbox keeps cloud, registry and coding-agent logins and shell history out too (0.159541ms)
+✔ reject gates are file-level: the decode/fetch and the exec needn’t share a line, and a bare eval/exec of a value is caught (0.254384ms)
+✔ a code file too big for REA to read downgrades the verdict and still re-checks when it changes (7.69415ms)
+✔ the sandbox denies minting new hard links to secrets, and cuts network for a credential or environment reader (0.192ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 298.955165
+=== PASS test/rea.test.mjs in 327 ms ===
+
+=== test/release-gate.test.mjs (timeout 180000 ms) ===
+  ok - root-form requirement passes (the self-signed phrasing)
+  ok - leaf-form requirement passes
+  ok - wrong signer refused
+  ok - adhoc refused
+  ok - missing probe refuses (fail-closed)
+  ok - strict verify failure refused
+  ok - treeHash is deterministic
+  ok - staged release passes end to end
+  ok - stale payload refused
+  ok - wrong signer refused at the gate
+  ok - corrupted part refused by verifyParts
+release-gate: 11 checks passed
+✔ test/release-gate.test.mjs (55.170962ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.909466
+=== PASS test/release-gate.test.mjs in 86 ms ===
+
+=== test/release-signing.test.mjs (timeout 180000 ms) ===
+✔ sign → verify round-trips with the generated keypair (648.993629ms)
+✔ a tampered manifest fails verification (488.322603ms)
+✔ a signature from a different key fails against the pinned key (691.833822ms)
+✔ garbage and empty signatures are rejected, not thrown on (839.007904ms)
+✔ a public key is pinned in the repo and has a stable fingerprint (0.791233ms)
+✔ the pinned public key is the current release key, not an earlier generation (0.121243ms)
+✔ the keypair is RSA of the pinned modulus (so stock macOS openssl can verify it) (115.219915ms)
+✔ stock openssl verifies the Node signature and rejects a tampered manifest (252.344596ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3083.970295
+=== PASS test/release-signing.test.mjs in 3110 ms ===
+
+=== test/render-idea.test.mjs (timeout 180000 ms) ===
+✔ a photo of a wall taken at a slant is straightened, and meets itself at its edges (2496.249849ms)
+✔ what a file is: by its name, by the words about it, and by what the picture itself shows (340.827016ms)
+✔ the shelf keeps each thing with its source and licence, by name, and gives a scene names and files only (2934.234369ms)
+✔ a model brings the parts it names, from its own folder only (4.257382ms)
+✔ public data: one question per site, no yes means no request, and only the words asked for are sent (8.327281ms)
+✔ a real place: its hills and its picture from above, put together from tiles (864.739495ms)
+✔ the idea: everything given is looked at together, sorted, and written down as one direction (2093.450838ms)
+✔ what nobody gave is looked for in public data: the place, the surfaces, the sky (2.652671ms)
+✔ a link is fetched once its site has a yes, and a lesson is read from its words (1750.924248ms)
+✔ with no picture to match, a render is measured by its light, framing, detail and what it uses (149.725623ms)
+✔ what a wish names is looked for in the script (0.920849ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10813.723175
+=== PASS test/render-idea.test.mjs in 10842 ms ===
+
+=== test/repo-root-routing-regression.test.mjs (timeout 180000 ms) ===
+✔ explicit root-lane source produces exact training path without activating it by default (0.679715ms)
+✔ injected private-repo transport receives exact configured path, no implicit auth or admission (0.314254ms)
+✔ root lane fallback maps to the same bundled lane, not an arbitrary path (0.500585ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.181816
+=== PASS test/repo-root-routing-regression.test.mjs in 85 ms ===
+
+=== test/ronin-installer.test.mjs (timeout 180000 ms) ===
+✔ repo links and the Mac file pick match the CRM (1.542386ms)
+﹣ a Mac .zip installs its app, quarantined; the old copy goes to the Trash; a bad SHA-256 installs nothing (0.084507ms) # macOS only
+﹣ a .dmg installs its app; REA refuses an app that fetches and runs code; a .pkg opens in macOS's Installer (0.049905ms) # macOS only
+✔ no release, or no Mac file, is said plainly (12.461276ms)
+✔ "install <repo>" is the installer only when it names a GitHub repo; "install <tool>" stays with the device desk (0.429138ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 66.30275
+=== PASS test/ronin-installer.test.mjs in 95 ms ===
+
+=== test/sandbox-lane.test.mjs (timeout 180000 ms) ===
+✔ posture normalization: absent, available, declined — declined always wins over available (0.611993ms)
+✔ the sandbox plan carries the tree-grounded concrete shape (0.274925ms)
+✔ unknown weights: the plan still forms, portions null, paging allowance falls back to the device memory (0.09314ms)
+✔ the probe: KINGMAKER_SANDBOX=off declines without touching Docker (0.190127ms)
+✔ the probe: a live daemon makes the lane available; a missing CLI or dead daemon makes it absent with its reason (0.252851ms)
+✔ the real probe answers with a posture and never throws, whatever this machine has (45.117104ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.947002
+=== PASS test/sandbox-lane.test.mjs in 129 ms ===
+
+=== test/self-check.test.mjs (timeout 180000 ms) ===
+✔ the core reads Kingmaker's own voice-turn ledger (SOLOMON_VOICE_TURNS_PATH in its userData) (2.163333ms)
+✔ ledger records are the window app's shape, lengths only, and the server's tally counts them (1.079648ms)
+✔ the voice loop records each command it sends (completed or failed), never the words (2.064564ms)
+✔ the microphone's real state: audio → granted; only digital silence → denied; no capture → unavailable (0.179601ms)
+✔ Accessibility and Screen Recording come from ghost-os's own status (0.507335ms)
+✔ the snapshot is the window app's DesktopHealthSnapshot shape, from what Kingmaker observed (0.28555ms)
+✔ posted at start and on change only; one follow-up absorbs a burst; refreshed before a turn only when stale (7.317238ms)
+✔ the live loop reports the mic from its actual capture (a fake capture, no real microphone) (3.1293ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.350509
+=== PASS test/self-check.test.mjs in 101 ms ===
+
+=== test/skill-distill.test.mjs (timeout 180000 ms) ===
+✖ prepares a safe package with only versioned declarations and scans the exact reviewed bytes (2.98361ms)
+✔ closes the gate for ambiguous provenance, redistribution rights, and confidential know-how (1.220321ms)
+✔ rejects private fields, known secret material, and unsafe capabilities before approval (0.439844ms)
+✖ requires typed prior references and synthetic coverage of declared failure conditions (0.568488ms)
+✖ requires a clean, bound Armor scan after provenance review (0.945697ms)
+✖ detects byte tampering and refuses noncanonical JSON even when given its matching digest (0.335386ms)
+✔ leaves the completed local deliverable intact when contribution is refused (6.982102ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.456618
+
+✖ failing tests:
+
+test at test/skill-distill.test.mjs:42:1
+✖ prepares a safe package with only versioned declarations and scans the exact reviewed bytes (2.98361ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:58:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/skill-distill.test.mjs:111:1
+✖ requires typed prior references and synthetic coverage of declared failure conditions (0.568488ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:141:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/skill-distill.test.mjs:144:1
+✖ requires a clean, bound Armor scan after provenance review (0.945697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      ok: false,
+  +   reason: 'armor-unavailable'
+  -   reason: 'armor-digest-mismatch'
+    }
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:156:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, reason: 'armor-unavailable' },
+    expected: { ok: false, reason: 'armor-digest-mismatch' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/skill-distill.test.mjs:160:1
+✖ detects byte tampering and refuses noncanonical JSON even when given its matching digest (0.335386ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:162:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== FAIL test/skill-distill.test.mjs in 90 ms ===
+
+=== test/stage-payload-app.test.mjs (timeout 180000 ms) ===
+✔ free Kingmaker carries no Scripture Armor files at all (Armor is installed separately) (1604.092212ms)
+﹣ verified raw payload stages into the installer app layout (0.117798ms) # codesign acceptance is macOS-only
+✔ unlisted payload files are rejected before signing (2160.364848ms)
+✔ payload executables without execute mode are rejected (2104.866643ms)
+✔ link archive entries are rejected before extraction (15.016934ms)
+✔ external payload digest is required and enforced (1520.463655ms)
+✔ production payload pin is derived from a signature-verified release manifest (251.992054ms)
+✔ alternate manifest public keys are rejected outside the double fixture gate (310.99952ms)
+﹣ real compiled native wrapper and bundled engine complete a fixture handshake (0.095754ms) # SKIP
+✔ production staging rejects unverified direct digest and version pins (2.193319ms)
+✔ production staging fails closed without release identity (1.842569ms)
+✔ fixture ad-hoc mode cannot be enabled accidentally (1.778393ms)
+✔ a Node host without the packaged backend resource tree is rejected (0.483499ms)
+✔ runtime closure rejects every omitted mandatory engine component and empty placeholders (14.227753ms)
+✔ runtime closure requires actual voice, frontend and backend marker files (7.090296ms)
+✔ runtime closure permits only symlinks contained inside their component (2.258397ms)
+✔ runtime closure preserves legacy Whisper but fails closed on declared invalid Parakeet or malformed manifests (2.900035ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 8061.165924
+=== PASS test/stage-payload-app.test.mjs in 8089 ms ===
+
+=== test/standalone-kingmaker.test.mjs (timeout 180000 ms) ===
+✔ a release without a Launcher is complete (1.629238ms)
+✔ the Launcher can never ship in the public repository (0.508948ms)
+✔ the installer skips a Launcher the release does not carry, and still checks one it does (13.434588ms)
+✔ the app starts its engine by itself when no signed Launcher is on this Mac (1.474405ms)
+✔ the release tool refuses to put the Launcher in the public repository (0.798994ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.341417
+=== PASS test/standalone-kingmaker.test.mjs in 105 ms ===
+
+=== test/studio-gated-pieces.test.mjs (timeout 180000 ms) ===
+✔ row 3: still and film scopes stay apart and outputs are measured (3.919423ms)
+✔ rows 4, 43, 45: inventories notice every change, including a new executable bit (2.357496ms)
+✔ row 5: readers are compared without seeing the answers; a crash counts against the reader (0.652615ms)
+✔ row 9: website prerequisites (2.208592ms)
+✔ rows 10, 11: drafts survive a restart, complete once, and a changed draft is noticed (9.18104ms)
+✔ row 13: host review ties grant, container and receipt together (2.932734ms)
+✔ row 14: a draft is bound to one synthetic thread and is not sent (0.794379ms)
+✔ rows 17, 21: a stage is proven only by evidence that is present and unchanged (1.250386ms)
+✔ row 20: the microphone recovers, reports refusal, and stays off after stop (11.455301ms)
+✔ rows 22, 25: a dirty checkout is not called its commit; an unproven phone ability is a gap (38.210683ms)
+✔ row 29: receipts survive a restart, cannot be rewritten, and tampering shows (7.027201ms)
+✔ rows 30, 33: a connector needs a real inspection; MCPorter calls only admitted tools (0.874029ms)
+✔ row 37: security reports are checked offline for scope, completeness and secrets (0.635649ms)
+✔ rows 40, 46, 47: public releases carry no private input, and build inputs are pinned (2.467222ms)
+✔ rows 48, 49: upgrade preflight, separate signing roles, and a handoff that rechecks (2.590317ms)
+✔ row 42: an installer that reaches for the network is caught (9.330692ms)
+✔ the ledger accounts for all 49 rows and every named file exists (1.084857ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.809315
+=== PASS test/studio-gated-pieces.test.mjs in 183 ms ===
+
+=== test/tool-discovery.test.mjs (timeout 180000 ms) ===
+✔ scan lists installed tools on PATH and executes none of them (1.507653ms)
+✔ adopt: read-only probe → sourced draft → validated version check → stored in the user library; rescan reuses; a changed binary keeps the prior version; a user edit is never overwritten (103.995248ms)
+✔ a tool whose version check fails is stored as an UNVERIFIED draft, not tested (19.686701ms)
+✔ plain-language request → tool method → approval → real execution with ordered live output and exit code → reuse; unapproved run stops clearly; secrets redacted (212.160878ms)
+✔ the runner refuses tools the user did not select, and never uses a shell (2.040937ms)
+✔ capabilities are parsed from real help text (0.290297ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.780628
+=== PASS test/tool-discovery.test.mjs in 439 ms ===
+
+=== test/trading-agents.test.mjs (timeout 180000 ms) ===
+✔ pin: one 40-hex commit, Apache-2.0, never vendored; the driver ships beside the module (0.804463ms)
+✔ installPlan: argv lists (no shell), the pinned commit, a uv-managed Python inside the ability folder (0.296377ms)
+✔ install: stops on a failed step, refuses a clone off the pin or one REA rejects, writes a receipt only when all pass (1.075792ms)
+✔ status: a receipt at the pin with its Python, nothing else (1.027399ms)
+✔ tickers and dates: Yahoo symbols only, a real day up to today (0.329667ms)
+✔ runPlan: local models, no Kingmaker keys in its environment, its writes kept in the ability folder (0.951705ms)
+✔ results: the last marked line is read; every answer carries the disclaimer; nothing reads as an order (0.255395ms)
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ analyze: refuses when not installed; runs the driver in its own group and reads its result (5.960326ms)
+✔ kingmaker markets: usage, status, install and a run, all through injected seams (0.618362ms)
+✔ the core skill ships (REA clean, Ronin licence) and picks up a request to research a ticker (558.545693ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 638.477521
+=== PASS test/trading-agents.test.mjs in 666 ms ===
+
+=== test/update-bundled-path.test.mjs (timeout 180000 ms) ===
+✔ production module default resolves bundled app path without trailing slash (7.537734ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.273119
+=== PASS test/update-bundled-path.test.mjs in 72 ms ===
+
+=== test/update-host-capability-authority.test.mjs (timeout 180000 ms) ===
+✔ real host issued paid/fleet grants and current status accepted by actual consumer (29.063628ms)
+✔ missing service/signing config and wrong enrollment fail closed (2.063401ms)
+✔ client payment assertions, bare opt-in, wrong nonce and binding cannot mint grant (4.240153ms)
+✔ status rechecks evidence and rejects stale, changed, revoked or mismatched grants (3.465244ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.926831
+=== PASS test/update-host-capability-authority.test.mjs in 115 ms ===
+
+=== test/update-notify.test.mjs (timeout 180000 ms) ===
+update-notify: 6/6 passed
+✔ test/update-notify.test.mjs (25.501988ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.13306
+=== PASS test/update-notify.test.mjs in 55 ms ===
+
+=== test/update.test.mjs (timeout 180000 ms) ===
+✔ versions compare numerically (0.540275ms)
+✔ config: https only, 0600, env wins (0.964354ms)
+✔ apply: authenticates the signed manifest, pins the engine to it, runs detached with the key in env (436.108593ms)
+✔ lock: one update at a time, stale lock released (0.395406ms)
+✔ lock: it lasts as long as its owner; a finished, failed or killed update never holds up the next one (1.042982ms)
+✔ the installer gives the update lock back when it ends, installed or not (0.414104ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 489.770947
+=== PASS test/update.test.mjs in 516 ms ===
+
+=== test/voice-authority.test.mjs (timeout 180000 ms) ===
+✔ turnWire: spoken turns never go as mode voice; owner authority carries the nonce, propose does not (0.938986ms)
+✔ "wake up" while awake is answered locally, never sent as a command; asleep it does nothing (1.845082ms)
+✔ on the wire: a spoken turn carries the launch nonce as text (owner); under propose it carries none (27.60509ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.985413
+=== PASS test/voice-authority.test.mjs in 158 ms ===
+
+=== test/weight-hunter-references.test.mjs (timeout 180000 ms) ===
+✔ eight unique pinned sources are immutable with document hashes and no authority (0.92862ms)
+✔ task-specific selection does not activate irrelevant sources (1.649917ms)
+✔ random labels and deprecated evaluation never become acceptance evidence (0.280653ms)
+✔ forge and runtime builders bind task context without expanding capabilities (1.020539ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.36159
+=== PASS test/weight-hunter-references.test.mjs in 79 ms ===
+
+=== test/workflow-planning.test.mjs (timeout 180000 ms) ===
+✔ selected workflow planner produces an explicitly untrusted governed envelope (0.958795ms)
+✔ ordinary actions and missing choices never invoke the planner (0.639524ms)
+✔ planner failure returns to the existing governed path without fabricated output (0.708398ms)
+✔ proposal is bounded and cannot replace the owner request (0.214123ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.682786
+=== PASS test/workflow-planning.test.mjs in 71 ms ===
+
+TEST_SHARD_SUMMARY {"shard":3,"shards":4,"timeoutMs":180000,"files":89,"pass":84,"fail":5,"timeout":0}

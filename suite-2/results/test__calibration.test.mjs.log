@@ -1,0 +1,12 @@
+✔ every function has its defaults, and the defaults are today's behaviour (1.341511ms)
+✔ anything saved is made valid: unknown keys dropped, numbers clamped and stepped, bad models refused (0.484373ms)
+✔ the Mac-profile tier control is retired: a macProfile key in an old file is dropped, not honored (0.170763ms)
+✔ saved to the data folder (0600) and read back; a broken file reads as the defaults (1.899284ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.121479

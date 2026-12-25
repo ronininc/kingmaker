@@ -1,0 +1,20 @@
+✔ passages join the newest user message; everything else reaches the model unchanged (31.084779ms)
+✔ no match, or a broken library, leaves the request byte for byte (12.986949ms)
+✔ pictures stay in a mixed message (0.287944ms)
+✔ answers stream as they are made, and a client that leaves stops the model (13.763891ms)
+✔ model errors keep their status; a dead model server is reported (7.493637ms)
+✔ closed to web pages, renamed hosts, other routes and strangers (12.550722ms)
+✔ it finds whichever local model server is running (2.795996ms)
+✔ the real bundled library answers a real question, and stays quiet on an unrelated one (24.899027ms)
+✔ the MCP tools list, search and refuse nonsense (2.020476ms)
+✔ settings are printed for Hermes, plain MCP and any OpenAI-style agent (0.316807ms)
+✔ the command reaches each verb (1156.418913ms)
+✔ the large knowledge library is searched by field, skips weak and broken matches, and cannot stall an answer (52.49575ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1394.018199

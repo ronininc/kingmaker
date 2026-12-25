@@ -1,0 +1,14 @@
+✔ ranges are verified but explicitly not renderable (22.594413ms)
+✔ unapproved origin and missing rights fail closed (0.757169ms)
+✔ server ignoring range or tampering fails (1.114999ms)
+✔ full download preserves exact bytes and metadata (14.111209ms)
+✔ budget and full digest failures leave no payload (4.19465ms)
+✔ CLI reviewed download uses exact destination and manifest before any network (6.482355ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.466278

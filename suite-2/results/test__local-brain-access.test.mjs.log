@@ -1,0 +1,64 @@
+✔ free install: a missing method is stated plainly with both paths; no link is invented; the curated library is not contacted (4095.650055ms)
+✔ the boundary is the server: a forged or missing entitlement sent anyway gets 401 → not-entitled, nothing cached (114.705011ms)
+✖ member: a verified entitlement pulls the ONE missing curated method through the real gate, caches it, runs it, then reuses it with no request (100.495448ms)
+✖ free install: the user writes their own method, it is tested in isolation, saved to THEIR library, then found and run — no curated access; it survives a lapsed membership (5.631004ms)
+✖ a draft that fails its isolated test is NOT promoted and stays in drafts with its trace (0.902676ms)
+✔ a drafted method may not smuggle in tool or declare steps (1.837206ms)
+✔ "done" requires an objective check: a record-only check reports "NOT verified"; an objective check that passes reports done (166.449391ms)
+✔ the method lane emits tool-panel events whose final state is the TRUE outcome, and the bar/voice turn chain routes to it (74.754649ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4681.194003
+
+✖ failing tests:
+
+test at test/local-brain-access.test.mjs:85:1
+✖ member: a verified entitlement pulls the ONE missing curated method through the real gate, caches it, runs it, then reuses it with no request (100.495448ms)
+  AssertionError [ERR_ASSERTION]: I don't have a method for "sail race pilot" yet, so I haven't done it.
+  I checked Ronin's ready-made library with your membership, and it doesn't have one for this either.
+  Access to Ronin's ready-made methods and Scripture Armor is a subscription, but the subscription link is not configured on this install.
+  Or I can help build a method for you. Point me at the idea or task you'd like to build: kingmaker method new "sail race pilot" [--source <file>].
+  Time: lookup 4 ms, execution 0 ms (model 0 ms), end-to-end 92 ms. Memory: process 88 MB; resident models none.
+  Model calls: 0 in Kingmaker + 0 by daemons (0 ms, 0 tokens).
+  Network: 1 request(s) from Kingmaker, 0 off-device; inference calls (all processes) local 0, external 0.
+  + actual - expected
+  
+  + 'refused'
+  - 'completed'
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/local-brain-access.test.mjs:92:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'refused',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/local-brain-access.test.mjs:102:1
+✖ free install: the user writes their own method, it is tested in isolation, saved to THEIR library, then found and run — no curated access; it survives a lapsed membership (5.631004ms)
+  Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
+      at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async writeMethod (file:///home/runner/work/kingmaker/kingmaker/lib/method-writing.mjs:120:16)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/local-brain-access.test.mjs:107:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/local-brain-access.test.mjs:117:1
+✖ a draft that fails its isolated test is NOT promoted and stays in drafts with its trace (0.902676ms)
+  Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
+      at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async writeMethod (file:///home/runner/work/kingmaker/kingmaker/lib/method-writing.mjs:120:16)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/local-brain-access.test.mjs:121:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

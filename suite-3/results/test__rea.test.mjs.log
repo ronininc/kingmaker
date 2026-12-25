@@ -1,0 +1,27 @@
+✔ phoning home is a bad part the sandbox takes away; the connector still runs (6.091644ms)
+✔ downloading and running code, or running hidden code, is rejected outright (0.363628ms)
+✔ advice it prints, comments, docstrings and docs are not things it does (1.0882ms)
+✔ credentials, login persistence and admin rights are found, and the sandbox always takes them away (0.778704ms)
+✔ a skill’s instructions are read as code: telling the model to send keys away is caught (1.680463ms)
+✔ a compiled program is read through its strings; nothing to read is never "clean" (1.716648ms)
+﹣ the sandbox really blocks what REA found (this Mac) (0.087832ms) # SKIP
+✔ REA pointed at itself: what a skill's words tell the model to do (0.328986ms)
+✔ a skill's examples are read, and its scripts are read as code (advice they print is not done) (1.487292ms)
+✔ licences: open ones may ship; all-rights-reserved, AGPL and none may not; found up to the repo root (1.191367ms)
+✔ a deny list names credential paths to keep them out: not a finding; reading one still is, whatever the comment says (0.554015ms)
+✔ REA pointed at Kingmaker's own lib/: its rules and its sandbox profile are not findings (222.540832ms)
+✔ every folder of a program is read; in its docs and tests only what the sandbox can't take away counts (2.605698ms)
+✔ an analytics SDK is phoning home wherever it points; a package name in a manifest is not (0.157728ms)
+✔ a skill telling the model to hide what it does from the owner is rejected; ordinary discretion is not (0.181754ms)
+✔ the sandbox keeps cloud, registry and coding-agent logins and shell history out too (0.159541ms)
+✔ reject gates are file-level: the decode/fetch and the exec needn’t share a line, and a bare eval/exec of a value is caught (0.254384ms)
+✔ a code file too big for REA to read downgrades the verdict and still re-checks when it changes (7.69415ms)
+✔ the sandbox denies minting new hard links to secrets, and cuts network for a credential or environment reader (0.192ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 298.955165

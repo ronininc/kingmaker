@@ -1,0 +1,16 @@
+✔ identity CLI selects the pinned release certificate, not a same-named local identity (33.992161ms)
+✔ actual pinned requirement succeeds even when diagnostic requirement text has no leaf (0.995786ms)
+✔ forged diagnostic text cannot substitute for actual pinned certificate verification (0.534391ms)
+✔ pin success never overrides strict verification, bundle identity, runtime, or ad-hoc rejection (0.361929ms)
+✔ thin app build fails closed onto the signing proof instead of ad-hoc signing (0.480821ms)
+✔ thin app replacement waits for the running signed app to finish its backend shutdown (0.293159ms)
+✔ release packaging also refuses to ship an unstable permission identity (1.144765ms)
+✔ installer removes an alternate Kingmaker copy before committing the new one (0.408826ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.300017

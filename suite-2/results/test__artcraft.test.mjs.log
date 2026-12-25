@@ -1,0 +1,34 @@
+﹣ the seven apps are the adapter's seven, at the commits its evaluation verified, under the CLI names it looks for (1.021219ms) # the engine's source is not in this checkout
+✔ the bin folder is Ghost's own data root (where the adapter also looks); the operator's folder wins (0.29865ms)
+✔ the backend env pins the knowledge library to Kingmaker's own data dir, never the desktop app's (2.343401ms)
+✔ the backend env carries the folder and a sha256 pin for each app sol-ghost installed and is there (1.729214ms)
+✔ doctor: all seven, found with version and pin, or missing with the exact fix line; a changed binary is named (1.603515ms)
+✔ the engine's own view of the install (GET /api/artcraft/doctor) in one line (0.250144ms)
+✔ craft asks are sentences to the engine: the app named with an action, the input by name, the words quoted; raw CLI/MCP never (1.096322ms)
+✔ what a request does is read from its arguments, never from a tool's readOnlyHint (0.777353ms)
+✔ inputs are copied into the ArtCraft inbox; the same bytes are reused, a different file keeps both; LightCraft's limits are counted (19.099061ms)
+✔ a build waits for the packager, another cargo and critical memory pressure — never for itself or a grep (1.19371ms)
+✔ waiting for room backs off and never gives up; a full disk stops it (0.560118ms)
+✔ the build: nice 15, release, locked, only the CLI package, 2 jobs on 8 GB; LTO off for memory (0.454917ms)
+✔ a running build backs off for distress (critical, paging, heat), not for this Mac's steady warning or its own CPU (0.249051ms)
+✔ an owner meeting is an admission blocker before an ArtCraft build starts (8.617557ms)
+✔ install: one app at a time, at the pinned commit, binary copied executable with its sha256, commit and version recorded; build folders removed (15.864995ms)
+✔ install: a failed build is reported and the next app still builds; a wrong commit is refused; the disk floor stops the rest (18.676154ms)
+✔ install: one installer at a time (a live lock refuses; a stale one is taken over) (7.744355ms)
+✔ install waits for the packager before building (a live sample says it is running, then gone) (7.038308ms)
+✔ craft args, the console's :craft, and what a run made (1.557427ms)
+✔ MCP: the apps are reachable only through the engine — status is a read, a request is a turn with no nonce, a write comes back proposed (2.301832ms)
+✔ MCP over stdio: a call still answering when a piped client closes stdin is answered before the server ends (31.183428ms)
+✔ an engine's read-back is a wait, though the core's confirmationRequired says false (live shape, 2026-10-08) (0.648918ms)
+✔ no Kingmaker code starts an ArtCraft app or its MCP server (78.29832ms)
+✔ a fake binary on disk is hashed by its bytes (streamed) (1.329454ms)
+✔ an operator env override into ~/.solomon is dropped back to Kingmaker's own library (1.301268ms)
+✔ a packaged runtime preserves an external library selected in runtime/.env (1.864221ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 482.952683

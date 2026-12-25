@@ -1,0 +1,11 @@
+✔ inside the engine a phone turn goes to onTurn in-process: no URL, no spawn, no key made (1696.645532ms)
+✔ a refused in-process turn answers 503 (696.941667ms)
+✔ by hand, the bar URL (with its key) goes to the opener on stdin; no spawned argv has the key (1362.022824ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3864.651846

@@ -1,0 +1,14 @@
+✔ normalizeTwinAction accepts only the engine's actions (1.624967ms)
+✔ twinLine and twinTaskBody keep only what is given (0.273985ms)
+✔ backBurnerLines summarizes tasks + the recommended next action (0.371609ms)
+✔ client: reads carry no nonce and send tenantId; a task action refuses locally without a nonce and sends it with one (1.25985ms)
+✔ MCP: kingmaker_twins is read-only and there is NO task-action tool (0.997626ms)
+✔ the twin handle is on the command list (0.21268ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.776115

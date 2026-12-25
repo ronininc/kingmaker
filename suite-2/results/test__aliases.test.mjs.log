@@ -1,0 +1,12 @@
+✔ CLI: kingmaker is the command, sol-ghost an alias of the same script (3604.54839ms)
+✔ links: kingmaker://wake, with solghost://wake still answered; Siri says "Wake Kingmaker" (0.430183ms)
+✔ kept on purpose: the bundle id, the data folder, the Keychain item (0.864308ms)
+✔ the menu bar app: the Ronin Inc logo as a template image, three looks, no windows by default (2.717328ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3898.295736

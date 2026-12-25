@@ -1,0 +1,14 @@
+✔ posture normalization: absent, available, declined — declined always wins over available (0.611993ms)
+✔ the sandbox plan carries the tree-grounded concrete shape (0.274925ms)
+✔ unknown weights: the plan still forms, portions null, paging allowance falls back to the device memory (0.09314ms)
+✔ the probe: KINGMAKER_SANDBOX=off declines without touching Docker (0.190127ms)
+✔ the probe: a live daemon makes the lane available; a missing CLI or dead daemon makes it absent with its reason (0.252851ms)
+✔ the real probe answers with a posture and never throws, whatever this machine has (45.117104ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.947002

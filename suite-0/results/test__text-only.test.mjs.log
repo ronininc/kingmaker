@@ -1,0 +1,13 @@
+✔ auto (the default) is text only on an 8 GB-class Mac and voice on anything bigger (4.625395ms)
+✔ the owner's choice wins on any Mac (0.16037ms)
+✔ text only never listens (0.180748ms)
+✔ a missing local mic never signals engine shutdown or grants voice approval (0.374572ms)
+✔ voice readiness and intentionally text-only mode remain distinct (0.762589ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.7727

@@ -1,0 +1,13 @@
+✔ the tour is three steps: permissions, the wake word, a first thing to ask (2.326786ms)
+✔ shown once: seen after it is finished or skipped, and back when asked for (1.182072ms)
+✔ the bar's control lines: check, start, done (0.373962ms)
+✔ `kingmaker tour` forgets it was seen and asks the bar for it (a stubbed opener: no real link opens) (0.645828ms)
+✔ the phone app has its own first-open tour: once per phone, its three controls real, its script valid (57.016815ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.47872

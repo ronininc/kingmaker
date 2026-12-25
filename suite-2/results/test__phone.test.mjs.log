@@ -1,0 +1,11 @@
+✔ numbers: US 10/11 digits and +E.164 accepted, junk refused (0.843604ms)
+✔ the saved setup round-trips through the Keychain, secrets on stdin only (1.561074ms)
+✔ a call goes only to the saved owner number, with the update spoken and escaped (0.767205ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.599192

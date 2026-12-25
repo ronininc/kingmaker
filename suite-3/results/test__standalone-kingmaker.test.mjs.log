@@ -1,0 +1,13 @@
+✔ a release without a Launcher is complete (1.629238ms)
+✔ the Launcher can never ship in the public repository (0.508948ms)
+✔ the installer skips a Launcher the release does not carry, and still checks one it does (13.434588ms)
+✔ the app starts its engine by itself when no signed Launcher is on this Mac (1.474405ms)
+✔ the release tool refuses to put the Launcher in the public repository (0.798994ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.341417

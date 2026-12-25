@@ -1,0 +1,21 @@
+✔ minimalEnv: allowlist only; code-injection variables refused even when explicit (1.647624ms)
+✔ biliChildEnv: only the bili binding variables; CLAUDE_CODE_SESSION_ID never forwarded; proxy must be loopback (0.316657ms)
+✔ real child process (fake bili mcp) sees no canary — success path (21.804861ms)
+✔ failure paths (child exits at once; child hangs → timeout) never spawn with an inherited environment (321.105639ms)
+✔ other external tools: real child via runFilmTool sees no canary (22.874573ms)
+✔ no remaining full-environment spread in the patched external-tool call sites (0.856471ms)
+✔ spill: a legitimate large receipt in the spill dir is read byte-exact (8.067001ms)
+✔ spill: outside paths, traversal, wrong name and unexpected paths are refused (0.649689ms)
+✔ spill: symlinks, hard links, FIFOs, oversize, non-UTF-8 and a loose directory are refused (4.565392ms)
+✔ spill race: file swapped for a symlink after the path checks, before open → refused (0.83586ms)
+✔ spill race: path swapped AFTER open cannot redirect the read (descriptor is read, not the path) (0.80282ms)
+✔ receipt(): Kingmaker names the spill file, reads it, removes it; a different path from the engine is refused (1.973545ms)
+✔ owner-voice speaker sidecar is spawned with only its model variables (no canary) (1.090263ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 431.54301

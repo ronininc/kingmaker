@@ -1,0 +1,13 @@
+✔ the skills route is the owner console's jobs route (0.873927ms)
+✔ only a CRM tool name is a skill name (0.329838ms)
+✔ the picks are bounded, deduplicated, and an unknown gate reads as confirm (0.904014ms)
+✔ a picked skill becomes the form Solomon's CRM bridge reads (0.174737ms)
+✔ an empty list says why (0.296586ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.907579

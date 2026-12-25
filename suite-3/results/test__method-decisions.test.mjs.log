@@ -1,0 +1,18 @@
+﹣ excerpts carry stable citation ids; Jev keeps only what it judges relevant (fallback recorded) (0.481716ms) # needs macOS sandbox-exec, python3 and zip
+✔ conditions, coverage gaps and never-reached rules are computed exactly (4.214193ms)
+✔ trial-run permission: the boat kit wording forbids it; a plain kit allows it (0.486453ms)
+﹣ a physically wrong rule is caught by the fixture, repaired with its counterexample; passing rules kept verbatim (0.052329ms) # needs macOS sandbox-exec, python3 and zip
+﹣ a rule the writer cannot fix fails after the repair limit and rejects the method (0.071868ms) # needs macOS sandbox-exec, python3 and zip
+﹣ a tolerance not stated in the cited excerpt is refused; situations then carry no number (recorded) (0.049334ms) # needs macOS sandbox-exec, python3 and zip
+﹣ without trial-run permission the effect is model-reviewed and marked unmeasured; nothing is executed (0.043125ms) # needs macOS sandbox-exec, python3 and zip
+✔ rendered guidance states each condition in the perception words and its citation (0.304289ms)
+﹣ a comparison over a field the observation does not return is refused before any writing (or the next valid one is used) (0.096756ms) # needs macOS sandbox-exec, python3 and zip
+﹣ relative actions are offered only when the observation reports the current output, and are measured from each probed state (0.137998ms) # needs macOS sandbox-exec, python3 and zip
+ℹ tests 10
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 55.100367

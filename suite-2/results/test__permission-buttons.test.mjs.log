@@ -1,0 +1,15 @@
+✔ one card at a time; a button answers only the question on it, once (2.121608ms)
+✔ everything the desk holds has buttons, and a yes aloud answers the same question (2.909972ms)
+✔ a button on an engine proposal confirms exactly that proposal (22.437387ms)
+✔ the owner gate: asked aloud and on a card, runs once on a yes by button or voice, never on a no (57.976489ms)
+✔ outside the app: real buttons, and anything but a pressed Yes is a no (5.942236ms)
+✔ a method plan has its own card, and an old card never approves a newer plan (41.866189ms)
+✔ no command asks for a typed yes any more (22.471187ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.931193

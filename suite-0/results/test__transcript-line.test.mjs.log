@@ -1,0 +1,15 @@
+✔ an accepted command sends its words to the transcript line with the thinking state (3.395902ms)
+✔ speech heard while asleep and non-speech never reach the transcript line (0.820707ms)
+✔ the words are capped at 280 characters (0.617748ms)
+✔ the cap never splits an emoji (a lone surrogate would drop the whole status line) (1.084482ms)
+✔ a bystander's accepted words never reach the transcript line (0.439013ms)
+✔ with no voice check configured, nothing is shown (fail closed) (0.401332ms)
+✔ the words appear only after the check, never before it (0.402544ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.901803

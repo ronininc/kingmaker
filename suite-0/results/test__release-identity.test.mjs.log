@@ -1,0 +1,17 @@
+✔ requirements name this app and exactly this certificate; fingerprints and codesign output are read right (1.742976ms)
+✔ the pin is the public fingerprint only; none yet reads as none, and builds fall back to this Mac's own identity (0.886852ms)
+✔ the shipped pin is decoded JSON for the established Kingmaker release identity (0.247484ms)
+✔ create: once ever; the key goes to the keychain and an encrypted vault backup, the fingerprint to the pin (3.907652ms)
+✔ create needs nothing typed: the passphrase is made and kept in the keychain first, by stdin, never argv (1.774374ms)
+✔ restore puts back only the pinned certificate (1.428046ms)
+✔ an update runs only an installer script signed by the pinned certificate, and hands the pin on (130.882499ms)
+✔ a create cut off after the backup is finished by restore, never stranded (2.032709ms)
+✔ Studio certificate continuity adds exactly one pinned leaf without dropping the earlier Apple or owner identity (0.851304ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 221.907352

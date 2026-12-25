@@ -1,0 +1,9 @@
+﹣ installed-Armor identity reports only actual keys, signs claims, and refuses unsupported key requirements (0.608498ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 66.228072

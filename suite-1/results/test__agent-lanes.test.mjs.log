@@ -1,0 +1,16 @@
+✔ router: a command the rules can't place is held to the five lanes, at the router's small context (49.470272ms)
+✔ router: a lane it made up, a broken reply or a server error all go to the governed brain (act); rules never call it (15.778491ms)
+✔ two-step tool call: the pick is held to the tools or none, then the arguments to that tool's own schema (9.812031ms)
+✔ two-step tool call: an unknown tool does nothing; arguments that never fit give up after one retry (15.006817ms)
+✔ connector lane: the model reads --help and picks arguments; the program's real output is shown, not retold (13.870952ms)
+✔ connector lane: a plan that isn't JSON runs nothing; a rejected connector never reaches the model (4.365109ms)
+✔ write lane: the system brief is the same turn after turn, so Ollama reuses it; only what was picked rides with the turn (65.121691ms)
+✔ bench: how much of a repeated brief the model read again; a bench file carrying it still passes the library scan (2.645314ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.196847

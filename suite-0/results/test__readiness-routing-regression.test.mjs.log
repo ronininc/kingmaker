@@ -1,0 +1,11 @@
+✔ media brief contents do not trigger self-readiness audit (18.749649ms)
+✔ actual self-readiness requests still use the audit lane (0.921477ms)
+✔ engine source overlay preserves production asks as well as shell helper (133.17787ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 266.634101

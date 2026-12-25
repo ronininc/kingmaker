@@ -1,0 +1,14 @@
+✔ off by default; sharing requires explicit current-disclosure choice (2.208637ms)
+✔ "Share" in the box: the next contribution is sent, logged exactly as sent, and the box is not asked again (1.456438ms)
+✔ "Keep it on this Mac", "sharing off", learning off or the install: nothing is sent (1.859884ms)
+✔ an invalid packet is never sent; with no server yet it is logged locally as not sent (1.365338ms)
+✔ the bar words: "what have you shared" reads the log back; "forget what I shared" is honest when the server is not live (1.588335ms)
+✔ the packet this Mac builds: the engine's own sanitizer; a random install id kept on the Mac; preferences as kinds only (2.090116ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.229553

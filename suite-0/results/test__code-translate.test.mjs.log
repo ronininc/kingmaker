@@ -1,0 +1,24 @@
+✔ target precedence: explicit beats declared, surface and intent (1.896744ms)
+✔ target precedence: method-declared beats surface and intent (0.176601ms)
+✔ target precedence: surface beats intent keywords naming another language (0.180929ms)
+✔ target precedence: intent keywords — a named language, then a named surface (0.526556ms)
+✔ target precedence: aliases normalize, and no signal resolves to null (0.610904ms)
+✔ grade: an executed parse at exit 0 with the OK verdict is PARSE (0.443901ms)
+✔ grade: an exit-0 NO-CHECKER is STRUCT, never PARSE (0.297707ms)
+✔ grade: a declared (unexecuted) parse check is STRUCT when verifies passed (0.215003ms)
+✔ grade: a failed conduction earns NONE, however far it got (0.30928ms)
+✔ grade: a completed conduction with no checks at all is NONE (0.29345ms)
+✔ caller: no target signal conducts nothing and picks nothing (10.685159ms)
+✔ caller: escalation passes through untouched — no conduction, no substitution (2.744341ms)
+✔ caller: no sufficient model returns the considered[] receipt (1.803639ms)
+✔ caller: a sufficient pick conducts once, on the picked model, inputs recorded (1.523955ms)
+✔ caller: a failed conduction returns failed with the step named (1.29182ms)
+✔ caller: complete() is a precondition, not an option (0.56585ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.242686

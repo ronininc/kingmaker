@@ -1,0 +1,23 @@
+✔ creates exactly one private Muse office with the required identity and authority boundary (3.615845ms)
+✔ uses the exact Ronin desk inbox and outbox message shapes (0.681988ms)
+✔ Kingmaker routes inbox → working brain → outbox → idle and only Ronin Muse memory persists (4.80892ms)
+✔ an Orosolu Muse sentinel is never read, changed, or shared (2.78136ms)
+✔ workspace tool is read-only and path-confined; other office memory is unreachable (1.040309ms)
+✔ local responder is loopback-only, refuses mutations before inference, and unloads after a turn (83.121533ms)
+✔ retries an existing Muse inbox item with the same id and records a bounded attempt history (3.650359ms)
+✔ concurrent same-id retry runs the responder once and refuses the competing attempt (10.743619ms)
+✔ retry fails closed for the wrong office or profile before responder execution (2.616732ms)
+✔ completed-item retry replays the exact answer without responder or memory duplication (3.667682ms)
+✔ retry never initializes or repairs a missing or wrong profile (1.193576ms)
+✔ an uncertain timed-out provider blocks retry even if provider work continues (4.753416ms)
+✔ a generic connection failure after dispatch also leaves lifecycle uncertain (2.516364ms)
+✔ a separate process cannot remove or replace a live office lock (292.23462ms)
+✔ stale-lock contenders fail closed without removing or replacing the lock (39.642839ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 567.405168

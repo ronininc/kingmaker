@@ -1,0 +1,14 @@
+✔ versions compare numerically (0.540275ms)
+✔ config: https only, 0600, env wins (0.964354ms)
+✔ apply: authenticates the signed manifest, pins the engine to it, runs detached with the key in env (436.108593ms)
+✔ lock: one update at a time, stale lock released (0.395406ms)
+✔ lock: it lasts as long as its owner; a finished, failed or killed update never holds up the next one (1.042982ms)
+✔ the installer gives the update lock back when it ends, installed or not (0.414104ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 489.770947

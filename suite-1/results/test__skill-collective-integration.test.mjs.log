@@ -1,0 +1,28 @@
+✖ real distillate passes Armor, test collective, fresh peer use and revocation (5.748371ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.99827
+
+✖ failing tests:
+
+test at test/skill-collective-integration.test.mjs:33:1
+✖ real distillate passes Armor, test collective, fresh peer use and revocation (5.748371ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-collective-integration.test.mjs:45:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

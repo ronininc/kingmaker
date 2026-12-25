@@ -1,0 +1,11 @@
+✔ it scans only after 10 idle minutes, never mid-turn, at most once an hour (0.974315ms)
+✔ the note says what moved, names the gaps, and stays silent when nothing did (0.473677ms)
+✔ the loop: a turn resets the clock; one scan at a time; a failed scan is logged, not spoken (0.628096ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.903174

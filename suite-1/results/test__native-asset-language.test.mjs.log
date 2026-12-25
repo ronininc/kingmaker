@@ -1,0 +1,10 @@
+✔ maps ordinary supported creation phrasing to native parameter plans (2.529155ms)
+✔ does not invent unknown capability or silently admit unavailable method (0.588992ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.061915

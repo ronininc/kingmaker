@@ -1,0 +1,13 @@
+✔ bumpMethodVersion bumps the last numeric component (1.012346ms)
+✔ iterateMethod files the next version: proven inputs in, steps verbatim, receipt appended (13.971507ms)
+✔ iteration is recursive: the store file iterates again, and the conductor conducts from the store (9.106662ms)
+✔ iterateMethod fails closed: unknown method, missing storeDir — nothing written (3.827421ms)
+✔ iteration refuses declared-only evidence even when its status claims completed (1.363484ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.643898

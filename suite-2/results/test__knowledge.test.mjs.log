@@ -1,0 +1,19 @@
+✔ pace: congestion halves the duty, critical pressure drops it to the floor, headroom adds a tenth (2.417352ms)
+✔ pace: the duty cycle pauses and resumes the group, and stop always leaves it running (1.420406ms)
+✔ the library is Kingmaker's own: index, sources and extracted under its data dir (1.469398ms)
+✔ room: the 8 GB Mac keeps its swap floor; a stage starts only when it fits (0.425766ms)
+✔ provision: index what is extracted, say ONE line when it first becomes context, then wait for room (2.642789ms)
+✔ provision: all three stages with room; nothing said when the library was already context (1.218121ms)
+✔ provision: a present library, no sources, or a stop all end quietly (1.904906ms)
+✔ a running script is paced, stopped (resumable) at the disk floor or on abort, and never left frozen (5.36833ms)
+✔ a job a killed Kingmaker left behind is resumed and stopped at the next start, a reused pid never (0.621007ms)
+✔ provision: an owner meeting hold defers the next heavy stage; nothing starts (1.370052ms)
+✔ the ~/.solomon guard survives ./, //, case, ~, symlinks and a different HOME (1.443885ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.884554

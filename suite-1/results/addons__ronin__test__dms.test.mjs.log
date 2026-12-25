@@ -1,0 +1,12 @@
+✔ the pause words (1.537231ms)
+✔ :dms on / off / status (0.304252ms)
+✔ status lines say why it is off and that replies stay drafts (0.331874ms)
+✔ cli wiring: pause before every lane, enable typed only; profile carries the one-line scope switch (1.606321ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.139458

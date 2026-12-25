@@ -1,0 +1,16 @@
+ok 1 - fresh identity granted, signed, audited
+ok 2 - double grant refused (idempotent)
+ok 3 - unverified identity refused
+ok 4 - incomplete identity refused
+ok 5 - canonical signing form is key-order stable
+
+5/5 ubi-grant tests pass
+✔ test/ubi-grant.test.mjs (33.759562ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.022593

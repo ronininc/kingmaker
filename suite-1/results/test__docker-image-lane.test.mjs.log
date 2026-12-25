@@ -1,0 +1,18 @@
+✔ normalize — a well-formed docker-image-tar platform validates; the shipped catalog carries the bench staged; zip is untouched (2.576311ms)
+✔ normalize — malformed docker-image-tar entries are refused with clear errors (1.233182ms)
+✔ access — a staged docker-image platform is a kind:tool source over its parts; an incomplete store serves nothing (28.405679ms)
+✔ materialize — a corrupt part refuses BEFORE any docker load: hash verification gates the load (19.24902ms)
+✔ materialize — good parts: probe, hash-verified pull, load, re-probe, honest registry record; re-materialize reuses (22.197982ms)
+✔ materialize — adoption: an already-local image registers with NO pull and NO load (4.643974ms)
+✔ materialize — no docker CLI on PATH refuses, naming docker as the missing prerequisite (15.795122ms)
+✔ materialize — a failed load, and a load that does not produce the image, both refuse and register nothing (34.987095ms)
+✔ materialize — adoption provenance survives re-materialize: reuse never launders adopted into verified (29.355097ms)
+✔ conductor — an image-backed tool: the check pulls + registers it, the command stays off PATH, the declare stays declared (24.584215ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.380976

@@ -1,0 +1,37 @@
+✔ macOS: diskutil plists (captured from exFAT and FAT32 test images) → name, fs, id, removable, limits (3.116148ms)
+✔ macOS: mount / df parsing (spaces in names, read-only flag) and discovery runs only read-only commands (1.674557ms)
+✔ Linux (fixture text): /proc/mounts + lsblk JSON → USB FAT, LUKS-encrypted ext4, read-only SD card; system mounts not offered (1.080355ms)
+✔ Windows (fixture text): Get-Volume and Win32_Volume JSON → volume GUID / serial ids (0.687778ms)
+✔ approval: only on explicit confirmation; no stable id, internal disks and unknown filesystems are refused (5.763814ms)
+✔ another install's root is refused, and other users' folders on the drive are never read or changed (26.771007ms)
+✖ a user method written to the drive is found and run by the normal Kingmaker path (listMethods → conductor → report) (7.625106ms)
+✔ layer order: drive stores join the same layers (user > fleet > library > built-in); the drive copy of a user method wins (13.74896ms)
+✔ a hunted curated method is filed on the drive's library cache — not on the internal disk (4580.431921ms)
+✔ reconnect under a changed mount path: recognized by stable id; a same-named volume with another or no id is NOT used (9.616917ms)
+✔ missing drive: each unavailable resource is reported; local abilities keep working; no cloud fetch; no silent duplicate library (128.672998ms)
+✔ read-only drive: its methods are still read; every save is refused and reported (9.517037ms)
+✔ interrupted save (in-process fault): the old file is intact, and recovery on the next start removes the temp (8.780631ms)
+✔ interrupted save (process killed with SIGKILL mid-transfer): no corrupt final file; recovery cleans up (58.096911ms)
+✔ limits: capacity, file size (FAT32 4 GiB), symlink destination and paths outside the root are refused before writing (5.511587ms)
+✔ copy to a drive is verified and preserves the internal originals; a conflicting file on the drive is left alone (11.407583ms)
+✔ safe-eject awareness: open handles and unfinished saves are reported; nothing is unmounted (3.450955ms)
+✔ no drives.json → nothing is discovered and the brain is unchanged (0.60307ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4982.003996
+
+✖ failing tests:
+
+test at test/external-storage.test.mjs:156:1
+✖ a user method written to the drive is found and run by the normal Kingmaker path (listMethods → conductor → report) (7.625106ms)
+  Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
+      at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
+      at async writeMethod (file:///home/runner/work/kingmaker/kingmaker/lib/method-writing.mjs:120:16)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/external-storage.test.mjs:163:16)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

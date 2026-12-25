@@ -1,0 +1,18 @@
+✔ nothing set: a turn goes through unchanged, and the brief has only the auto language line (334.26652ms)
+✔ short instructions and guardrails ride along in full, guardrails first (1.101103ms)
+✔ read once: an edit takes effect only after reload (0.530274ms)
+✔ ten million characters: the opening plus the sections about the turn, within budget, fast (718.130151ms)
+✔ long guardrails: every turn still gets guardrails, at most GUARD_BUDGET, the relevant ones (11.939199ms)
+✔ any language: Spanish words and Japanese text match (2.723683ms)
+✔ language: a fixed language always applies; auto only in the brief (0.799788ms)
+✔ csv: quoted commas, doubled quotes, newlines inside quotes, CRLF and a BOM (0.285114ms)
+✔ operating SOP: no file adds nothing; a short one rides along whole, each row headed by its id and workflow (1.042684ms)
+✔ operating SOP: a long one sends every name but only the rows about the turn, within budget, in both lanes (6.818745ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1186.185621

@@ -1,0 +1,15 @@
+✔ actual installer commit guard: none (155.178828ms)
+✔ actual installer commit guard: trailing-slash (118.54495ms)
+✔ actual installer commit guard: receipt (27.116392ms)
+✔ actual installer commit guard: Contents/MacOS/Kingmaker (45.738399ms)
+✔ actual installer commit guard: Contents/Info.plist (98.993321ms)
+✔ actual installer commit guard: Contents/_CodeSignature/CodeResources (119.686184ms)
+✔ actual installer commit guard: seal (8.94401ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.451429

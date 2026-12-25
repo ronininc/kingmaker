@@ -1,0 +1,73 @@
+✖ valid proposal → review evidence → waits for owner approval → owner-signed release → accepted and run on a second install (20.203673ms)
+✔ without current fleet consent, or with private data, device paths or unestablished rights, the method stays local (3.722684ms)
+✔ a tampered bundle or a failed independent test cannot be approved (6.538631ms)
+✖ a non-owner cannot approve: no owner key → refused; its own keys → receivers reject; a tampered release is rejected (3.787165ms)
+✖ owner revocation quarantines an accepted ability and blocks re-acceptance (3.68293ms)
+✖ ability and runtime-release approvals are separate roles with separate keys (5.420104ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.811315
+
+✖ failing tests:
+
+test at test/ability-pipeline.test.mjs:36:1
+✖ valid proposal → review evidence → waits for owner approval → owner-signed release → accepted and run on a second install (20.203673ms)
+  AssertionError [ERR_ASSERTION]: [{"name":"schema","pass":true,"detail":"kingmaker.ability-proposal/1"},{"name":"integrity","pass":true,"detail":"sha256 of the proposed text matches the bundle"},{"name":"privacy-rescreen","pass":true,"detail":"no flagged patterns","limitation":"Pattern screen only: it cannot recognize all personal or proprietary content in prose."},{"name":"rights","pass":true,"detail":"{\"source\":\"own-work\",\"licence\":\"own work\",\"attested\":true,\"attribution\":\"Kingmaker user (pseudonymous)\"}","limitation":"A rights statement is the proposer's assertion, not proof."},{"name":"parse","pass":true,"detail":"conductor parse ok, 4 steps"},{"name":"armor-lexical-scan","pass":false,"detail":"LEARNING_ARMOR_SCAN_UNAVAILABLE"},{"name":"rea","pass":true,"detail":"REA verdict clean (0 finding(s))","limitation":"Lexical rules for phone-home, credential reads, persistence and dynamic exec."},{"name":"little-brother","pass":null,"detail":"NOT APPLIED: Little Brother enriches embedded-endpoint findings via local OSINT datasets; it does not validate method files and is not wired into Kingmaker.","limitation":"Not a validator for abilities."},{"name":"independent-test","pass":false,"detail":"not run: an earlier check failed"}]
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/ability-pipeline.test.mjs:43:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/ability-pipeline.test.mjs:83:1
+✖ a non-owner cannot approve: no owner key → refused; its own keys → receivers reject; a tampered release is rejected (3.787165ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /OWNER_AUTHORITY_REQUIRED|ENOENT/. Input:
+  
+  'Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass'
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/ability-pipeline.test.mjs:88:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass
+        at approveAbility (file:///home/runner/work/kingmaker/kingmaker/lib/ability-pipeline.mjs:138:32)
+        at file:///home/runner/work/kingmaker/kingmaker/test/ability-pipeline.test.mjs:88:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/ability-pipeline.test.mjs:88:12)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /OWNER_AUTHORITY_REQUIRED|ENOENT/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at test/ability-pipeline.test.mjs:99:1
+✖ owner revocation quarantines an accepted ability and blocks re-acceptance (3.68293ms)
+  Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass
+      at approveAbility (file:///home/runner/work/kingmaker/kingmaker/lib/ability-pipeline.mjs:138:32)
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/ability-pipeline.test.mjs:103:21)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/ability-pipeline.test.mjs:112:1
+✖ ability and runtime-release approvals are separate roles with separate keys (5.420104ms)
+  Error: ABILITY_NOT_APPROVABLE: the review evidence did not pass
+      at approveAbility (file:///home/runner/work/kingmaker/kingmaker/lib/ability-pipeline.mjs:138:32)
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/ability-pipeline.test.mjs:127:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

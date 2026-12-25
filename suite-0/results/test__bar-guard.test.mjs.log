@@ -1,0 +1,18 @@
+✔ B1: stop approving / stop forwarding fire under every frame combination and every model, and never reach a model (10.343079ms)
+✔ B1 (defence in depth): even a string that is already framed is recognised once the known frames are stripped (1.517262ms)
+✔ B1: a doctrine or personality that merely MENTIONS the phrase does not fire the switch, and ordinary asks go to the model (0.425467ms)
+✔ B1: the voice loop and the typed bar use the same guard (voice says via "voice") (0.439854ms)
+✔ B2: arm, status and disarm from the bar path, without the password reaching a brain, a log or a spoken line (46.80265ms)
+✔ B2: the armed password, typed under any frame or model, fires the panic (mocked effects) and goes nowhere else (1458.718063ms)
+✔ B2: a wrong or near-miss password, or a disarmed switch, is an ordinary line for the brain (and still never wipes) (102.781432ms)
+✔ B2: the password is also caught when it arrives only inside a frame (138.709968ms)
+✔ B2 wiring: the app-mode control lines (":duress …" on stdin, typed-turn, typed-command) all reach the same guard before anything else (1.365359ms)
+✔ personality: no preset and no adversarial free text changes the kill switch, duress or the outbound gate (1046.47548ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2883.857292

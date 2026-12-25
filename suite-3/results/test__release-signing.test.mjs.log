@@ -1,0 +1,16 @@
+✔ sign → verify round-trips with the generated keypair (648.993629ms)
+✔ a tampered manifest fails verification (488.322603ms)
+✔ a signature from a different key fails against the pinned key (691.833822ms)
+✔ garbage and empty signatures are rejected, not thrown on (839.007904ms)
+✔ a public key is pinned in the repo and has a stable fingerprint (0.791233ms)
+✔ the pinned public key is the current release key, not an earlier generation (0.121243ms)
+✔ the keypair is RSA of the pinned modulus (so stock macOS openssl can verify it) (115.219915ms)
+✔ stock openssl verifies the Node signature and rejects a tampered manifest (252.344596ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3083.970295

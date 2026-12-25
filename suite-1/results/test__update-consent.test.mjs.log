@@ -1,0 +1,14 @@
+✔ nothing installs until it was asked aloud and answered yes (2.713404ms)
+✔ no clears it; anything else is a command and the question waits for the next wake (0.804113ms)
+✔ what's in it: hears an outcome summary, then is asked again; still no install without yes (0.400624ms)
+✔ spoken notes: two sentences, 240 characters at most (8.838584ms)
+✔ barge-in: talking while the reply is still being prepared (nothing audible yet) interrupts (0.406445ms)
+✔ barge-in: once sound plays, its own echo never interrupts but talking over it does (0.318689ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.189314

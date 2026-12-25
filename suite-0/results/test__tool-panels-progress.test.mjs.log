@@ -1,0 +1,15 @@
+✔ readers: steps, bytes and percent come only from what the tool printed; no total → no percentage (2.821026ms)
+✔ panel channel: job steps/bytes/phase drive progress; unknown total is indeterminate; final is never indeterminate and never forced to 100%; no timer moves anything (252.056659ms)
+✔ a real tool: progress from its own output, phase lines, still "running" after it prints 100% — completed only on its observed exit 0 (1122.396444ms)
+✔ a real tool with no measurable progress is indeterminate while running; a failure keeps its last real reading and is reported failed (437.189891ms)
+✔ cancel: the whole tree (including a setsid grandchild outside the group) is killed and EVERY pid verified gone before the panel says cancelled (87.358233ms)
+✔ the panel follows the user's real settings: look (black / glass / system), reply colour, text size, Reduce Motion; unknown values fall back to the bar's defaults (0.630631ms)
+✔ Swift source (NOT built, not run in-app): showToolPanel reads the same settings and the same progress fields (2.105935ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1965.387751

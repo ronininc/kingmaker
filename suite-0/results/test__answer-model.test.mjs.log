@@ -1,0 +1,14 @@
+✔ the biggest model that fits answers; models that cannot write never do (1.772641ms)
+✔ the engine plans and codes with the big model too; the owner's settings and the decision model stay (1.490122ms)
+✔ a load refused for memory goes to the next biggest, then the floor; other failures are not hidden (1.235254ms)
+✔ a big model reads more, unless the owner set a number (0.188643ms)
+✔ building a website, app or game goes to the brain that can build it (8.482553ms)
+✔ the answer is shown as it is written, without the model's thinking (22.128981ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.213369

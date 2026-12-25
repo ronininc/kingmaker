@@ -1,0 +1,23 @@
+✔ the chip and its bandwidth come from machdep.cpu.brand_string (1.75193ms)
+✔ detectMac reads hw.memsize and the chip from sysctl (the 8 GB M3 and this M5 Pro) (0.290846ms)
+✔ the floor names the smallest sufficient model for every role — the same on every Mac (0.312299ms)
+✔ the write lane and the router default to the floor; a pin always wins (0.323956ms)
+✔ the floor line names this Mac and the floor it shares with every Mac (0.280071ms)
+✔ the floor is chosen from measured numbers: each pick was benchmarked on the 8 GB simulation and fits that device (3.279259ms)
+✔ tool calls: the pick is held to the tool names or none, and arguments must fit their schema (0.514243ms)
+✔ two-step: a pick of none or arguments that never fit do nothing (1.520645ms)
+✔ bench scoring: steps match by name and argument, amounts as numbers; kinds are summarized (0.961511ms)
+✔ bench memory: only the runner under the server being measured counts, by its largest process (0.813559ms)
+✔ the bench never starts a model on a hot Mac or under 20% free memory (the owner uses it meanwhile) (0.225171ms)
+✔ bench files are named by chip and RAM; inside the app they go to Kingmaker's one folder, never the Desktop or the bundle (0.705998ms)
+✔ the brain-library script is found beside lib/ in a checkout, else in the source checkout, else a plain message names the path (no ENOENT from the installed app) (0.398552ms)
+✔ a bench file says what made it: the version and the commit, read from .git, never by running git (0.542497ms)
+✔ a bench set is a named candidate list; there are no per-class sets anymore (0.332864ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.212518

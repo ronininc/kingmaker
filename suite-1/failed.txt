@@ -1,0 +1,2 @@
+✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none
+✖ real distillate passes Armor, test collective, fresh peer use and revocation

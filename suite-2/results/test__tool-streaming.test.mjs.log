@@ -1,0 +1,21 @@
+✔ layer 1 — catalog: the tools schema validates staged and declared payloads, and refuses malformed ones (2.408787ms)
+✔ layer 2 — sources: a staged tool platform is a kind:tool source over its parts; unstaged and unstored are absent (32.916455ms)
+✔ layers 2+3 — ACCEPTANCE: a method pulls its missing tool from the library, registers it, and EXECUTES the step (25.536056ms)
+✔ layer 3 — negative: tools NOT in the catalog, and Blender while unstaged, keep the declared behavior exactly (3.135774ms)
+✔ layer 3 — the production wiring: a no-arg conductor (the execution loop path) is unchanged on the shipped catalog (6.705211ms)
+Brain Library tools (kingmaker.tools/1), 4 item(s). This machine: linux-x64.
+  blender 4.5 (gpl-3.0) — provides blender; linux-x64: declared-not-staged
+  kali-bench 1.0.0 (mixed-open-source) — provides nmap, sqlmap, ghidraRun, analyzeHeadless, msfconsole, msfvenom, nikto, nuclei, ffuf, gobuster, whatweb, wapiti, burpsuite, john, hashcat, hydra, netexec, responder, evil-winrm, searchsploit, setoolkit, beef, yara, binwalk, exiftool, clamav, testssl.sh, ssh-audit; no linux-x64 build declared (declares: linux-arm64: staged)
+  langcheck 1.0.0 (first-party-ronin) — provides langcheck; linux-x64: declared-not-staged
+  opencode 1.19.5 (mit) — provides opencode; linux-x64: staged, 79.6 MB in 1 part(s)
+✗ blender 4.5 for linux-x64 is declared-not-staged — the payload packaging step has not staged it.
+✗ The library has no tool "no-such-tool".
+✔ layer 2 — the CLI entry: tools library list works; pulling unstaged Blender refuses with the reason (2.300716ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.350797

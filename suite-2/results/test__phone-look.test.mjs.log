@@ -1,0 +1,30 @@
+✔ the frame: the sharpest one taken while the words were said, never a sharper one from before or after (1.054221ms)
+✔ the frame: none taken during the words → the newest there is; no frame at all → none (0.146336ms)
+✔ sharpness: an edge counts more than the same edge blurred, and a flat picture has none (2.025019ms)
+✔ memory: nothing older than 35 seconds, never more bytes than the limit, and always the newest (0.847612ms)
+✔ the page runs this very code, and opens the camera only from a tap (11.616746ms)
+✔ a bare yes or no is an answer and takes no picture; anything about the picture does (1.636089ms)
+✔ the words of someone holding up a camera go to the vision lane (6.24726ms)
+✔ the body: speech first, then the picture, wherever the network cuts the pieces (9.253413ms)
+✔ the body: a picture over the limit is dropped and the words kept; a body that is too short or far too long is refused (152.297868ms)
+✔ what a picture is, by its first bytes (0.831753ms)
+✔ words and picture arrive as one turn: the picture is a field photo like any other, and goes on this turn alone (1025.732673ms)
+✔ "what is this", "read this", "save this": the photo desk does with it what it does with a photo that was sent (761.814928ms)
+✔ not paired: refused, and neither the words nor the picture get in (1320.034509ms)
+✔ the picture did not come: Kingmaker says it heard the words, and asks the brain nothing (1794.247472ms)
+✔ the picture cannot be saved: said in words too, never answered as if it had been seen (556.822273ms)
+✔ requests that are not a turn are refused: no length, a wrong one, too much speech, far too much of anything (761.387274ms)
+✔ no words: no turn, and the picture is not kept (1039.255059ms)
+✔ a yes said with the camera open reaches what is waiting for it: the words alone (483.734723ms)
+✔ a picture never lands on another turn or another phone, however they cross (1280.370539ms)
+✔ an iPhone's own format is made readable the way an upload is; a PNG goes as it is (864.828475ms)
+✔ when the Mac cannot take it: a failed transcriber and a refusing engine answer as they do for any utterance (1269.662907ms)
+✔ by hand, without the engine: the bar gets the words with the picture's path in them, as for a file dropped on it (1281.290115ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12742.875791

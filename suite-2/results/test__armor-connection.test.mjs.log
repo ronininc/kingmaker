@@ -1,0 +1,17 @@
+✔ missing install refuses with ARMOR_MISSING (1.184854ms)
+✔ an unsigned install is refused until the owner pins it; a correct pin authenticates (3.928114ms)
+✔ a changed module in the import closure (even a transitive one) is refused as tampered (1.476561ms)
+✔ an import escaping the install is refused; dynamic literal imports are part of the closure (1.600631ms)
+✔ an older Armor is incompatible (1.059869ms)
+✔ an app whose signature fails the pinned requirement is refused (codesign seam) (1.382568ms)
+✔ an install missing a contract export is incompatible, and the connection then stays refused (1.996741ms)
+﹣ the real installed Armor authenticates and mints hybrid identities (0.073075ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+✔ phone tools: the checked bytes, refused when missing or changed, checked again after an update (2.640498ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 84.885223

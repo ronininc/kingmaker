@@ -1,0 +1,38 @@
+✔ a value that could not be measured is "unavailable", never a number (1.153709ms)
+✔ a host address is put in one form and sorted into this Mac, the local network, or the internet (0.977023ms)
+✔ a host is sent only its own key: never a provider key, and never over plain http across the internet (0.368425ms)
+✔ the host list always starts with this Mac, stores only the name of a key, and refuses a provider key (1.973295ms)
+✔ a host is really sent its own key and nothing else from the environment (24.479284ms)
+✔ one look at a host reports what it read, and marks the rest unavailable (8.977705ms)
+✔ model names are filed the way Ollama files them (0.571371ms)
+✔ two listings are compared by digest (0.264629ms)
+✔ an exact copy uploads each file under its SHA-256, rebuilds the model, and proves every file arrived (28.486825ms)
+✔ a file that does not match its name is refused by the destination and the copy fails (6.609133ms)
+✔ from another machine the model is downloaded by name, and a different build is called a different build (9.476627ms)
+✔ a model with an adapter, or with a file missing, is not rebuilt as something else (1.992184ms)
+✔ every run gets a prompt no other run had, and the typical figure is a median (0.37157ms)
+✔ a cold first run is reported by itself and kept out of the typical figures (8.343899ms)
+✔ with a warm-up every timed run is warm; one warm run is called one run, not typical (8.031578ms)
+✔ figures the host did not give are unavailable in the result, the text and the JSON (3.781931ms)
+✔ times are read the way Ollama writes them (0.254744ms)
+✔ warming is planned from what is loaded: it fits, it must ask, or it cannot be told (0.486213ms)
+✔ warming never unloads another model unless told to, and stop-all leaves other people's models (11.533568ms)
+✔ the memory limit is known for this Mac, and unavailable for another machine unless the owner gives one (0.221073ms)
+✔ doctor rows name each problem with its fix, and the scorecard counts only real checks (10.702184ms)
+✔ a host that withholds a key, or is reached in the clear across the internet, is a failed check (0.201404ms)
+✔ the commands: add a host, list it, copy a model to it, warm it, see whose it is, time it, stop it (23.988054ms)
+✔ without --evict, a model that would push another out is not loaded and the command says how to go ahead (5.256204ms)
+✔ a public name that only starts like a private address is remote, and gets no key over plain http (0.307383ms)
+✔ a port the owner typed is kept, including 80 and 443 (0.084608ms)
+✔ the size of a model's file never counts as "it fits": only a size seen loaded on that host does (8.107703ms)
+✔ a first run that cannot be told cold from warm is left out of the typical figures (4.082875ms)
+✔ sync with no model and no --all copies nothing (3.364262ms)
+✔ stored messages travel with an exact copy; a part this code does not know stops the exact copy (8.289367ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.575365

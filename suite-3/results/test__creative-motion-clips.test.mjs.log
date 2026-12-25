@@ -1,0 +1,12 @@
+✔ three clips are separately named and each publishes local root, entry/exit and blend timing (2.674202ms)
+✔ arbitrary permutations keep authored joins and physically planted anchors (8.992192ms)
+✔ root follows reordered yaw; rebound virtual controls preserve equivalent output (1.145347ms)
+✔ detect tangible foot slide and pose jumps; reject broad controls, commands or media (1.119478ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.006833

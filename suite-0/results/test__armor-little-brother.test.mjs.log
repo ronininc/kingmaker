@@ -1,0 +1,11 @@
+✔ no usable Armor: access reports the refusal; a run throws before anything is spawned (1.692532ms)
+✔ panel mapping carries only real counts — never a percentage (1.054335ms)
+✔ identity folder: Armor standalone default, overridable for tests (0.229159ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.25087

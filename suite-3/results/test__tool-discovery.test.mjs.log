@@ -1,0 +1,14 @@
+✔ scan lists installed tools on PATH and executes none of them (1.507653ms)
+✔ adopt: read-only probe → sourced draft → validated version check → stored in the user library; rescan reuses; a changed binary keeps the prior version; a user edit is never overwritten (103.995248ms)
+✔ a tool whose version check fails is stored as an UNVERIFIED draft, not tested (19.686701ms)
+✔ plain-language request → tool method → approval → real execution with ordered live output and exit code → reuse; unapproved run stops clearly; secrets redacted (212.160878ms)
+✔ the runner refuses tools the user did not select, and never uses a shell (2.040937ms)
+✔ capabilities are parsed from real help text (0.290297ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.780628

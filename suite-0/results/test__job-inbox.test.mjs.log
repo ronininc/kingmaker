@@ -1,0 +1,15 @@
+✔ a job may only propose: decisions and owner commands are refused (1.432904ms)
+✔ conversation labels and answer lines are cleaned (0.924572ms)
+✔ the inbox queues a typed turn, tracks it to the end and returns only the new answer (45.180447ms)
+✔ queued receipts exclude preceding answers and following turns even before the first status read (16.569384ms)
+✔ the inbox refuses a wrong key, a web page, a decision and a command, and queues nothing (15.380586ms)
+✔ no running inbox: submitJob says so; the link fallback carries the key and reads the next answer (2.175246ms)
+✔ the daemon wires the inbox to the same typed-turn path, and `kingmaker job` is a command (2.18819ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.847536

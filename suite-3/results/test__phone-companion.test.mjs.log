@@ -1,0 +1,27 @@
+✔ the control line and the loopback rule are exact (0.814498ms)
+✔ on/off is remembered in the data folder (0.922701ms)
+✔ tailscalePeer reads the Mac Tailscale identity, stays off when told, and never throws (0.768569ms)
+✔ the bridge: status, pair-link rotation, devices, unpair cutting off /events, loopback only (1426.676889ms)
+usage: phone-companion unpair <id|all>
+No paired phone nope.
+✔ a taken port fails the start cleanly, and the companion can start after (824.140462ms)
+✔ the engine runs the companion: control line, remembered on/off, stop on shutdown (1.388273ms)
+✔ a phone's turn is one typed-turn line that round-trips text, thread and photo, and can only be demoted to a job (0.520024ms)
+✔ kingmaker://companion → the control line, never the bar or focus (168.422664ms)
+✔ scripts/phone-companion.mjs is a thin wrapper with devices and unpair (361.656098ms)
+✔ pairing: the code expires after ten minutes, is single use, locks after five misses for fifteen minutes, logs no secret, and a paired phone keeps its access (431.951774ms)
+✔ the certificate names only addresses its CA may vouch for: one outside them and all of it is refused (0.319913ms)
+✔ the Local CA carries critical nameConstraints and a two-year life, keeps its key 0600, and will not vouch for a public site (1279.381985ms)
+✔ Tailscale signed in after start: the running phone link re-issues its cert and serves it, no restart (1030.654844ms)
+✔ the re-check runs on its own while the phone link is up, and stops with it (1057.0114ms)
+✔ tailscalePeerAsync reads the same identity without blocking, and never rejects (0.40411ms)
+✔ the phone needs nothing from the engine: pairing page, app page, manifest, icon and service worker all come from the companion (354.631241ms)
+✔ the Scripture Armor phone companion can pair, and gets Armor’s tools only when paired and only from a checked install (521.79685ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7645.138561

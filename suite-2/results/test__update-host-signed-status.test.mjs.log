@@ -1,0 +1,13 @@
+✔ actual host signs bound fresh status; actual client verifies roundtrip (33.503467ms)
+✔ revoked or superseded enrollment never reports current (6.375295ms)
+✔ forged certificate, wrong bearer/device, unknown record refused (4.699794ms)
+✔ missing signer/latest and oversized or invalid request fail closed (5.945596ms)
+✔ production provider allows only committed destination and no injected transport or trust (0.68832ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.010141

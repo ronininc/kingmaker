@@ -1,0 +1,51 @@
+✔ a fresh free install: own methods on; curated library and fleet abilities are shown NOT active; nothing is fetched (6.781826ms)
+✔ the policy flag defaults to false and only an exact, well-formed owner policy turns it on (1.645923ms)
+✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty (23.588023ms)
+✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install (9.231085ms)
+✔ the curated library is shown active only with a membership that verifies; forged, wrong-sku, expired or a stale cache are not (8.50251ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.701469
+
+✖ failing tests:
+
+test at test/free-paid-boundaries.test.mjs:83:1
+✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty (23.588023ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at approvedRelease (file:///home/runner/work/kingmaker/kingmaker/test/free-paid-boundaries.test.mjs:51:10)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/free-paid-boundaries.test.mjs:86:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/free-paid-boundaries.test.mjs:110:1
+✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install (9.231085ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at approvedRelease (file:///home/runner/work/kingmaker/kingmaker/test/free-paid-boundaries.test.mjs:51:10)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/free-paid-boundaries.test.mjs:121:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

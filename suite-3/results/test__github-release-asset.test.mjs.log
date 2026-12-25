@@ -1,0 +1,16 @@
+✔ asset bytes come from the API redirect, with no credential by default (13.007119ms)
+✔ a 504 HTML body from the direct URL is not written; the API body is (4.943172ms)
+✔ API 504 HTML falls through to the direct URL and never leaves the HTML on disk (1.643828ms)
+✔ a non-2xx body is never written, including when the fallback is also an error page (1.270365ms)
+✔ HTTP 200 HTML is refused and not saved (0.696299ms)
+✔ an injected credential reaches only api.github.com and never an error (0.360874ms)
+✔ a rate-limit response backs off instead of hammering (0.41799ms)
+✔ a part already on disk with the catalog checksum is not downloaded again (2.242941ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.694632

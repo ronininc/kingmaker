@@ -1,0 +1,11 @@
+✔ adding Linux and Windows preserves the exact macOS artifact set (1.69566ms)
+✔ publication inputs add ready non-Mac files without duplicating or replacing Mac parts (0.324306ms)
+✔ a platform cannot claim readiness without a signed, hashed, sized artifact (1.262227ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.741271

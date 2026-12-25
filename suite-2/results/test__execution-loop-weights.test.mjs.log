@@ -1,0 +1,21 @@
+✔ the smallest sufficient model wins; size ties break on measured speed, not the other way round (1.516973ms)
+✔ the eval-share floor is the task requirement, and an unmeasured model passes on measurement alone (0.262349ms)
+✔ role and capability requirements screen on evidence, never on size (0.293049ms)
+✔ role evidence takes precedence: an evidenced larger model beats an unevidenced smaller one (0.197506ms)
+✔ the unevidenced fallback serves a role only when nothing is evidenced — and is labeled, never silent (0.177086ms)
+✔ a tabled role is capability evidence for its own name (0.181051ms)
+✔ the delivery plan: resident when the pick fits the measured free memory, metered-stream in 1 MiB portions otherwise (0.211211ms)
+✔ a requirement only an over-device model meets escalates through the existing lanes — it never refuses (0.971136ms)
+✔ Part C: with the sandbox in the device posture, an over-RAM model is picked and served through the sandbox lane (0.577505ms)
+✔ Part C: a declined sandbox posture escalates with the corrected, policy-framed reason (0.349024ms)
+✔ Part C: the sandbox lane never hijacks an in-memory pick — resident and metered-stream keep their order (0.21378ms)
+✔ with no hunter the resolved pick is the selector pick (0.196106ms)
+✔ an enabled hunter replaces the selector pick and a declined hunter does not (5.646132ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.796454

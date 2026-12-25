@@ -1,0 +1,15 @@
+✔ bounds the task record and rejects unknown authority (1.546838ms)
+✔ reviewed replay uses zero generation calls and learning cannot revoke delivery (0.530363ms)
+✔ known replay refuses a hidden generation call (0.296075ms)
+✔ typed plan executes ready dependencies once and verifies the artifact (2.758869ms)
+✔ unknown state observes once and a failed step repairs only itself (0.6031ms)
+✔ permission, decline, missing input, no progress and repeated state stop honestly (0.897121ms)
+✔ cycles, unsafe operations and false completion never deliver (0.60847ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.977907

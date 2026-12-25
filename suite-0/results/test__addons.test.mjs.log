@@ -1,0 +1,10 @@
+✔ without the Ronin add-on its commands say so and exit 2; nothing else changes (1581.244748ms)
+✔ the add-on loader is the only way in: no core module imports an add-on file directly (21.106915ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1660.428338

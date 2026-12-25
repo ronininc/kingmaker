@@ -1,0 +1,13 @@
+✔ release issuance binds a separately maintained Launcher repository and commit (1.762175ms)
+✔ Launcher provenance cannot be omitted or reduced to an archive hash (0.301908ms)
+✔ installer provenance must still match the Kingmaker release tree (0.270679ms)
+✔ launcher issuance cannot disagree with the actual pinned artifact (0.213161ms)
+✔ manifest construction preserves the exact separately pinned Launcher provenance (0.943735ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.969877

@@ -1,0 +1,34 @@
+✔ a known contact is allowed, and still needs Ana's confirmation by default (2.152024ms)
+✔ an unknown number or handle is refused, with a clear refusal (0.233883ms)
+✔ a do-not-call number is refused, including another number on the same card (0.231829ms)
+✔ no do-not-call snapshot, a stale one or a truncated one blocks everything (fail closed) (0.538752ms)
+✔ ambiguous names and cards with several numbers are refused, not guessed (0.188995ms)
+✔ a trusted contact skips confirmation only on the channels Ana trusted (0.182264ms)
+✔ passwords, codes and card numbers are never sent or typed (0.226201ms)
+✔ screen guard: secret screens and compose boxes are recognized (0.519233ms)
+✔ send: Ana says no → nothing reaches Messages; says yes → it does, text as an argument, never in the script (2.112905ms)
+✔ send to a stranger is refused before Ana is even asked; no Contacts permission refuses too (0.819315ms)
+✔ no Contacts framework access → Contacts.app over Automation, same gate (0.916362ms)
+✔ matchContacts: a number or email must be on the card; names match whole words from the start (0.21901ms)
+✔ an exact full name picks its card over looser matches, on the Contacts-framework path too (0.827177ms)
+✔ DNC on the bridge: refused, Ana is not asked, nothing is sent (0.490539ms)
+✔ call: confirmed → tel: link for the contact's number; trusted → no prompt (0.751112ms)
+✔ tap by text clicks the element's center in screen points, then reads the screen again (1.115542ms)
+✔ a password screen stops tap and type and hands back; a compose box needs Ana (1.182313ms)
+✔ typing needs Ana in a messaging app or an app the bridge did not open; not in Settings (3.180695ms)
+✔ Wallet and Passwords are never opened; typing a code is refused (0.529919ms)
+✔ findTarget prefers an exact match, top to bottom (0.064247ms)
+✔ the registry carries the order's methods and no way to approve, trust or change policy (1.106438ms)
+✔ the loop stops on a secret screen and refuses unknown steps; the decider must be local (1.053007ms)
+✔ the loop stops when it is stuck: the same step three times, back and forth, or nothing changing (0.4314ms)
+✔ dnc sync: one GET with the bearer to the CRM list; no token → nothing fetched (0.825705ms)
+✔ through the MCP tools a brain calls: message, call, tap Send and type in a message box do nothing without Robbie's yes (1.195562ms)
+✔ the interactive Claude brain reaches the iPhone only through that gate; the draft denies the acting tools outright (0.261455ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.161862

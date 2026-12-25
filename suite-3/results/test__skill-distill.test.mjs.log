@@ -1,0 +1,90 @@
+✖ prepares a safe package with only versioned declarations and scans the exact reviewed bytes (2.98361ms)
+✔ closes the gate for ambiguous provenance, redistribution rights, and confidential know-how (1.220321ms)
+✔ rejects private fields, known secret material, and unsafe capabilities before approval (0.439844ms)
+✖ requires typed prior references and synthetic coverage of declared failure conditions (0.568488ms)
+✖ requires a clean, bound Armor scan after provenance review (0.945697ms)
+✖ detects byte tampering and refuses noncanonical JSON even when given its matching digest (0.335386ms)
+✔ leaves the completed local deliverable intact when contribution is refused (6.982102ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62.456618
+
+✖ failing tests:
+
+test at test/skill-distill.test.mjs:42:1
+✖ prepares a safe package with only versioned declarations and scans the exact reviewed bytes (2.98361ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:58:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/skill-distill.test.mjs:111:1
+✖ requires typed prior references and synthetic coverage of declared failure conditions (0.568488ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:141:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/skill-distill.test.mjs:144:1
+✖ requires a clean, bound Armor scan after provenance review (0.945697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      ok: false,
+  +   reason: 'armor-unavailable'
+  -   reason: 'armor-digest-mismatch'
+    }
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:156:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, reason: 'armor-unavailable' },
+    expected: { ok: false, reason: 'armor-digest-mismatch' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/skill-distill.test.mjs:160:1
+✖ detects byte tampering and refuses noncanonical JSON even when given its matching digest (0.335386ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/skill-distill.test.mjs:162:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

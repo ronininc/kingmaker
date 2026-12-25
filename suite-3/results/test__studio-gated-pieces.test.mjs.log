@@ -1,0 +1,25 @@
+✔ row 3: still and film scopes stay apart and outputs are measured (3.919423ms)
+✔ rows 4, 43, 45: inventories notice every change, including a new executable bit (2.357496ms)
+✔ row 5: readers are compared without seeing the answers; a crash counts against the reader (0.652615ms)
+✔ row 9: website prerequisites (2.208592ms)
+✔ rows 10, 11: drafts survive a restart, complete once, and a changed draft is noticed (9.18104ms)
+✔ row 13: host review ties grant, container and receipt together (2.932734ms)
+✔ row 14: a draft is bound to one synthetic thread and is not sent (0.794379ms)
+✔ rows 17, 21: a stage is proven only by evidence that is present and unchanged (1.250386ms)
+✔ row 20: the microphone recovers, reports refusal, and stays off after stop (11.455301ms)
+✔ rows 22, 25: a dirty checkout is not called its commit; an unproven phone ability is a gap (38.210683ms)
+✔ row 29: receipts survive a restart, cannot be rewritten, and tampering shows (7.027201ms)
+✔ rows 30, 33: a connector needs a real inspection; MCPorter calls only admitted tools (0.874029ms)
+✔ row 37: security reports are checked offline for scope, completeness and secrets (0.635649ms)
+✔ rows 40, 46, 47: public releases carry no private input, and build inputs are pinned (2.467222ms)
+✔ rows 48, 49: upgrade preflight, separate signing roles, and a handoff that rechecks (2.590317ms)
+✔ row 42: an installer that reaches for the network is caught (9.330692ms)
+✔ the ledger accounts for all 49 rows and every named file exists (1.084857ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.809315

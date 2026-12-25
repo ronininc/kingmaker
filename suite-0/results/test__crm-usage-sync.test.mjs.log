@@ -1,0 +1,12 @@
+✔ explicit flush only, numeric-only local log, unknown propagation and 0600 (2.546522ms)
+✔ restart recovers the exact snapshot identity after an uncertain response (0.902942ms)
+✔ lost response retries exact id and forged receipt cannot clear pending data (1.138733ms)
+✔ provider failures and missing transport cannot break a turn or invent usage (0.217718ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.33508

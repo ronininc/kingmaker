@@ -1,0 +1,11 @@
+✔ fixed inventory reads only the verified tracked closure (41.374415ms)
+✔ same-descriptor open refuses swapped symlink and changed bytes (67.726176ms)
+✔ manifest, file, total and abort limits fail closed (116.292602ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294.67695

@@ -1,0 +1,12 @@
+✔ the same settings as Kingmaker, read and written in its own defaults and language file (1.726618ms)
+✔ the window moves, resizes, goes full screen and remembers where it was (0.421123ms)
+✔ its words follow the language setting, including the bundled Launcher (0.28207ms)
+✔ the stock installer always includes the Launcher (0.212781ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.792365

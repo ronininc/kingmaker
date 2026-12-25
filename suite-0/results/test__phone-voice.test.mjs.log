@@ -1,0 +1,12 @@
+✔ hear: raw 16 kHz PCM to words; silence, nothing and too much are ignored (5.813773ms)
+✔ speak: English with Kokoro, another language with the Mac voice for it (18.881686ms)
+✔ the call routes: only a paired phone; its words become a turn; the answer comes back as audio (815.352562ms)
+✔ the call screen: the pulsing crest, mute, voice, end, hold-to-talk, the fallback, and no forbidden name (1.282853ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 960.979406

@@ -1,0 +1,19 @@
+✔ a minted entitlement verifies in lib/addons.mjs and in the update host, and writes the envelope the engine reads (29.969765ms)
+✔ a wrong key, an expired entitlement or a mismatched installId or device fails, in both verifiers (11.701669ms)
+✔ with no --order the update host keys revocation by installId:sku, as entitlementId does (3.362358ms)
+✔ the CLI never prints a key, takes the key only by path, and refuses nonsense (2.194024ms)
+✔ --this-mac reads the installId and device hash from the install certificate in the Keychain (1.864046ms)
+﹣ --this-mac on a Mac with no install certificate falls back to owner-<hostname> and the installer's device hash, and says so (0.137381ms) # fixture add-on is pinned to arm64
+✔ the built and signed add-on installs into a temp state dir and loads with the Ronin features; without its entitlement it does not (80.477625ms)
+✔ a manifest signed by the wrong release key does not install (19.422431ms)
+﹣ owner flow: builds, signs, mints this Mac's entitlement and installs with the installed app's own engine; re-running works; secrets are never printed (0.10954ms) # fixture add-on is pinned to arm64
+✔ owner flow: --dry-run installs nothing; a wrong key, a version mismatch or an app without add-on support stops it with nothing installed (58.165526ms)
+✔ owner flow arguments (0.203409ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 442.534444

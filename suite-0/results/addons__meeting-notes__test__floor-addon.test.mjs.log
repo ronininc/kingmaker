@@ -1,0 +1,19 @@
+✔ manifestProblems accepts a good manifest and rejects bad ones (3.160512ms)
+✔ satisfies / checkRequires compare versions and arch (0.898072ms)
+✔ verifyGates fails closed: no verifier, bad signature, or missing entitlement all refuse (1.300356ms)
+✔ installAddon places files atomically, writes current.json + entitlement; tamper/fail-closed throw (3.873878ms)
+✔ list / remove (2.130461ms)
+✔ loadAddons re-verifies and calls register(host); a tampered install is skipped (3.93351ms)
+✔ dispatchAddons handles list/remove/install and reports refusals (2.510303ms)
+✔ built-in verifiers match the RSA-PSS manifest + ES256 entitlement conventions and reject tampering (4.213515ms)
+✔ end-to-end: a correctly signed add-on installs and loads with the built-in verifiers (4.734661ms)
+✔ the pinned public keys committed in lib/ load as valid keys (0.51765ms)
+✔ register wires the floor command and refuses with no CRM configured (1.203505ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.810398

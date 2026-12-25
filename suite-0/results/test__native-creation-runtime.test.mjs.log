@@ -1,0 +1,14 @@
+✔ colloquial proposal composes admitted methods into a real local artifact after approval (13.468555ms)
+✔ missing or wrong proposal approval does not execute (2.941311ms)
+✔ unadmitted method, unknown inputs and forward reference are refused (2.085176ms)
+✔ declared native capability stops composition without claiming creation (2.202597ms)
+✔ fabricated proposal cannot bypass planner and approval (2.306021ms)
+✔ owner fidelity target is retained outside planner response (1.290688ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.281226

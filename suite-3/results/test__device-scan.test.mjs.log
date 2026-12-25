@@ -1,0 +1,31 @@
+✔ scan: apps, their own CLIs, AppleScript, links and the hands; PATH links into a bundle; resumable phases (34.640443ms)
+✔ scan: MCP configs are read for names, packages and env NAMES only, never args or values (3.603042ms)
+✔ scan: Chrome session → hosts only (no paths, no queries); plist reading; URL schemes skip the web's own (0.897272ms)
+✔ pace: a congested Mac stretches the scan, an idle one runs straight through (0.414245ms)
+✔ never a bare "I can't": the closest capability Ghost has, and the proposal (2.348601ms)
+✔ keys: names, providers and files only; passwords, private keys, cards, placeholders, references and own secrets skipped (4.409047ms)
+✔ keys → vault: one owner call with the bytes; nothing comes back; the read buffers are zeroed; an older engine falls back (17.4382ms)
+✔ candidates: licence first (AGPL / non-commercial flagged), stars, recency; archived and gone repos dropped; only app names leave (3.541248ms)
+✔ install: npm only, at the exact version, tarball checked against npm's sha512, scripts off, sha256 recorded, registered as a RED proposal (3.028295ms)
+✔ desk: intents; a read-back waits for HIS word (typed, or spoken when his voice is his word) (3.746618ms)
+✔ desk: online search needs his consent, kept for later; first start scans and says one line, once (12.528388ms)
+✔ paste box: a hidden native dialog bound to one provider; Save / Skip / Stop / Cancel; bytes zeroed (1.096273ms)
+✔ one key: his Chrome opens on the key page (Apple events, never open -a), the box opens, Save seals through the vault path with a probe; nothing leaks (0.861349ms)
+✔ set up my keys: one provider at a time, Skip moves on, Stop ends; save it: the clipboard once (0.479002ms)
+✔ desk keys: a stored provider is never asked again (once per vault); get-key reads back then opens; a bare "save it" stays the engine's without a key page (0.745724ms)
+✔ reinstall: a new app location keeps the same data dir and the same vault (secure root outside every bundle) (2.036891ms)
+✔ mcp: device_capabilities is read-only and shows key counts by provider only; kingmaker_turn adds the closest capability (0.996192ms)
+✔ counts: what the doctor and the first-run line say (0.168594ms)
+✔ candidates: the app must be in the tool's NAME (a passing mention is not enough); Apple's apps need apple or mac; consent persists (1.879454ms)
+✔ session: an answer that only says it cannot is followed by what Ghost CAN do; the doctor shows the scan (0.823512ms)
+✔ acquire: a proposal goes to Kingmaker's acquisition loop as a neutral gap label, never run as-is (0.399262ms)
+✔ a cached map from an older Kingmaker: a route kind it renamed reads as the engine route, never a missing one (0.161964ms)
+✔ desk under verified voice: an attestation token from ANY speaker does not approve a read-back; the owner gate's match does (1.068461ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.598917

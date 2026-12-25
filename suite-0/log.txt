@@ -1,0 +1,12 @@
+typecheck exit 0
+tests 574
+pass 534
+fail 7
+skipped 33
+✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty
+✖ a non-owner cannot approve: no owner key → refused; its own keys → receivers reject; a tampered release is rejected
+✖ a user method written to the drive is found and run by the normal Kingmaker path (listMethods → conductor → report)
+✖ ability and runtime-release approvals are separate roles with separate keys
+✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install
+✖ owner revocation quarantines an accepted ability and blocks re-acceptance
+✖ valid proposal → review evidence → waits for owner approval → owner-signed release → accepted and run on a second install

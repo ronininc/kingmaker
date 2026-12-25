@@ -1,0 +1,17 @@
+✔ the size of a model comes from its file, or from its name (0.754097ms)
+✔ the biggest writer gets the seat, never a sorter or an embedder, and one that does not fit only when nothing does (0.233452ms)
+✔ an agent that asks for the seat gets the biggest model, and Jev looks at the answer afterwards (33.229196ms)
+✔ an answer Jev finds to be none goes back to the big model once; the better one is what the agent gets (28.059282ms)
+✔ a tool call is no answer to judge, and passes as it is (6.8785ms)
+✔ a streamed answer passes piece by piece; one that ends without a word is asked for again in the same stream (16.492584ms)
+✔ a model named by the agent is left alone, whatever it is (3.832888ms)
+✔ without a Jev, or without room for both, answers are not judged; with no writer at all the agent is told so (6.611898ms)
+✔ the seat stands first in the list of models, in the printed settings, and in the terminal (5.463206ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.616682

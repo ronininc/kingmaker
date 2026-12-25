@@ -1,0 +1,26 @@
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ a connected CLI never sees Kingmaker's keys, only the system's variables and its own; a timeout ends all it started (3692.028308ms)
+✔ any CLI connects; REA reads it first; it is kept and can be removed (79.657291ms)
+✔ code that fetches and runs is never connected; code that phones home runs sandboxed, its bad part blocked (30.868601ms)
+✔ a skill folder connects and guides the local model; one that reaches for keys is sandboxed (26.216363ms)
+✔ the local model drives a CLI: reads --help, picks the arguments, runs it, answers from the output (20.473854ms)
+✔ a CLI whose code changes after it connected is read again before it runs; the new verdict holds (17.875666ms)
+✔ the owner can clear a finding REA got wrong, for that exact code only; a reject can never be cleared (23.074878ms)
+✔ a skill is re-checked each turn: a SKILL.md edited after it connected must pass REA again or the turn is refused (11.399472ms)
+✔ the Kingmaker CLI Hub install runs the fetched package’s build with SAFE_ENV only, never Kingmaker’s keys (12.335618ms)
+✔ a same-size, backdated Trojan update still trips recheck (the stamp hashes content, not just size and mtime) (11.352902ms)
+✔ a child that escapes its process group (setsid) is still reaped on timeout (4525.366541ms)
+✔ a sandboxed stdio MCP server is registered with the sandbox profile its findings build, or a clean one with none (26.583661ms)
+✔ cliRisk: read verbs pass; write, delete, send, execute and anything unknown is gated (1.278851ms)
+✔ maskArgs hides tokens, secret flag values, URL passwords and key-shaped strings but keeps the command readable (0.420933ms)
+✔ connectorTurn: a read-only run goes straight through; a write is held for the owner and runs only on his yes; no gate, no run (1.175549ms)
+✔ the desk holds a connector write for the owner: yes (typed) runs it, no drops it, a bare spoken yes without his voice does not (1.163689ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8587.201369

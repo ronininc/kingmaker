@@ -1,0 +1,12 @@
+﹣ discovery finds the ONE installed Armor, verifies its tools in place against Armor's pins, and reports the missing Little Brother toolkit plainly (0.796278ms) # Scripture Armor not installed
+﹣ entitled profile: invokes Armor's REA from the installed Armor bundle; Armor's Ghidra is refused in place (0.115136ms) # Scripture Armor not installed
+﹣ free / expired / revoked / wrong-SKU / offline-beyond-grace profiles cannot invoke Armor tools; offline within grace can; reasons are plain (0.119385ms) # Scripture Armor not installed
+✔ the free tier and the user's own tools never need the entitlement (1.671914ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 81.02765

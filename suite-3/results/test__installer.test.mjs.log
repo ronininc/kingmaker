@@ -1,0 +1,32 @@
+﹣ release parts: the archive splits into parts no bigger than asked, every sha256 pinned, re-read and verified (0.837763ms) # macOS only
+﹣ manifest rules: 1.9 GB per part at most, the parts must add up, digests are sha256; a tampered part is caught (0.094813ms) # macOS only
+✔ release pins: the abliterated models plus both coders, flat — no memory fields size a model to a Mac; registry URLs (0.787607ms)
+✔ the starter set is flat: registry retains planned model options without expanding the list (0.239601ms)
+﹣ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (0.070146ms) # macOS only
+﹣ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (0.054172ms) # macOS only
+﹣ resumable: a download cut off mid-part resumes from where it stopped on the next press (0.054152ms) # macOS only
+﹣ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (0.041022ms) # macOS only
+﹣ all or nothing: a failure before the commit (knowledge, models, unpack) leaves nothing in place (0.090837ms) # macOS only
+﹣ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (0.166211ms) # macOS only
+﹣ the engine applies the same wake word rule as the install screen (3.239894ms) # macOS only
+﹣ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (0.091478ms) # macOS only
+﹣ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (0.043115ms) # macOS only
+﹣ an installer ships only when it can: the launcher, the macOS floor, this version, and update enrollment (0.042124ms) # macOS only
+﹣ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (0.035073ms) # macOS only
+﹣ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable (0.064807ms) # macOS only
+﹣ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (0.030827ms) # macOS only
+﹣ Kingmaker installs alone from a public release, and leaves a Launcher that is already there (0.016415ms) # macOS only
+﹣ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing (0.015042ms) # macOS only
+﹣ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher (0.019549ms) # macOS only
+✔ the installer shows the community download count from ronininc.org, and nothing when it cannot reach it (0.333022ms)
+✔ Tailscale is pinned from its own stable index, its package hashed and checked against the sha256 it publishes (1.04148ms)
+﹣ fixture engine still rejects unsigned and tampered manifests before downloading (0.047692ms) # macOS only
+✔ installer contains no model pull route and documents inventory-only inference (0.369126ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 19
+ℹ todo 0
+ℹ duration_ms 587.084053

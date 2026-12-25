@@ -1,0 +1,16 @@
+✔ peekaboo binary: explicit path must exist; then Homebrew, /usr/local, PATH (1.102365ms)
+✔ selection: the operator's SOLOMON_MAC_HANDS wins; else Peekaboo when installed; else ghost-os; else none (0.238358ms)
+✔ backend env: Peekaboo installed → SOLOMON_MAC_HANDS=peekaboo + its MCP command + Mac control on (ghost-os kept configured) (3.063604ms)
+✔ backend env: no Peekaboo → ghost-os exactly as today; neither → no Mac control (1.112724ms)
+✔ backend env: the operator's own SOLOMON_* env still wins (hands, command, the Mac-control switch) (0.691381ms)
+✔ banner: "Hands: Hands of Horus <version> live (N tools…)" when the server drives with it; ghost-os otherwise (0.514739ms)
+✔ doctor / self-check: `peekaboo permissions status --json` → Accessibility + Screen Recording (1.115029ms)
+✔ banner info: version and tool count from Peekaboo's own CLI (0.605119ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 305.24702

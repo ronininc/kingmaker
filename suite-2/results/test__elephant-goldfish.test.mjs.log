@@ -1,0 +1,13 @@
+✔ structural checks find missing outcomes, failure handling, branches and unknown citations (1.090422ms)
+✔ Goldfish sees only rubric + plan + sources (fresh context); fixes resolve findings; unverifiable evidence is dropped (2.801093ms)
+✔ a contest without a verified citation is escalated; declining a major finding is escalated (0.455459ms)
+✔ a reviewer that returns no valid JSON is "not run", never a clean round (0.347821ms)
+✔ citation ids written loosely by a small model resolve to the real id; truly unknown ids stay findings (0.975575ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.133312

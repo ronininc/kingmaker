@@ -1,0 +1,18 @@
+✔ native PBR synthesizes five valid deterministic RGB maps (12.806036ms)
+✔ parameters change actual material bytes (18.728895ms)
+✔ texture bounds and unsupported style fail closed (0.296537ms)
+✔ lathe GLB has bounded geometry buffers and valid indices (0.764803ms)
+✔ lathe rejects unbounded/degenerate profiles and code-like input (0.161734ms)
+✔ native execution writes real artifacts and verifies persisted receipts (9.600008ms)
+✔ native execution never silently downgrades fidelity (0.415567ms)
+✔ native composition embeds glTF-compatible material maps without URLs (1.263445ms)
+✔ native USD writes bounded mesh and preview material without external references (0.659014ms)
+✔ USD material/unit inputs cannot inject scene text or exceed bounds (0.401525ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.38683

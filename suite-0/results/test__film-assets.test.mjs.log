@@ -1,0 +1,19 @@
+✔ preserves attribution and explicit license scope (2.080197ms)
+✔ rejects non-admitted license, unknown formats and unbounded paths (0.632044ms)
+✔ dependency graph rejects missing references, duplicates and cycles (0.599062ms)
+✔ verifies bytes without claiming visual or license verification (12.178848ms)
+✔ rejects same-length hash tampering (2.873419ms)
+✔ rejects symlink outside admitted root (3.252544ms)
+✔ PBR adapter maps color spaces, references admitted textures only (0.604061ms)
+✔ character adapter is narrow data contract, not generated Python (0.227256ms)
+✔ preparation does not execute/install and absent adapter fails (3.036259ms)
+✔ adapter boundary rejects changed input before calling adapter (3.793046ms)
+✔ fixture adapter verifies output bytes and retains source attribution (4.977556ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.400009

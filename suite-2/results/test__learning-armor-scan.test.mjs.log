@@ -1,0 +1,44 @@
+✖ actual Armor scanner inspects generated declarative method bytes as source (4.716461ms)
+✖ Armor refuses risky source patterns even inside Markdown (0.988876ms)
+✔ missing Armor scanner fails closed rather than certifying a candidate (12.160281ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.38197
+
+✖ failing tests:
+
+test at test/learning-armor-scan.test.mjs:5:1
+✖ actual Armor scanner inspects generated declarative method bytes as source (4.716461ms)
+  Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
+      at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/learning-armor-scan.test.mjs:7:20)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at test/learning-armor-scan.test.mjs:13:1
+✖ Armor refuses risky source patterns even inside Markdown (0.988876ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /LEARNING_ARMOR_SCAN_REJECTED/. Input:
+  
+  'Error: LEARNING_ARMOR_SCAN_UNAVAILABLE'
+  
+      at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/learning-armor-scan.test.mjs:14:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
+        at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/learning-armor-scan.test.mjs:14:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /LEARNING_ARMOR_SCAN_REJECTED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

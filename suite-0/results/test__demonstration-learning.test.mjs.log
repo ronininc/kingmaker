@@ -1,0 +1,13 @@
+✔ sends verified PNG frames only to loopback and requires a complete streamed reply (24.87198ms)
+✔ compiles vision evidence through local Open JEV and applies the same observation check (3.924032ms)
+✔ writes a fleet-format draft and never registers a mismatched replication (14.027201ms)
+✔ compact watch intake passes pinned pixels and timestamped captions to the local learner (21.216059ms)
+✔ physical printer demonstrations write a gated method without a callable step (2.042056ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.701122

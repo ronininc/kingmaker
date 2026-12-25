@@ -1,0 +1,17 @@
+✔ fuses by rank, not score: a doc high in both lists beats one that only tops one list (1.84168ms)
+✔ RRF score matches the formula with the default k (0.829443ms)
+✔ weights lean a list without recalibrating scores (0.259636ms)
+✔ a missing list contributes nothing; fusing one list just reproduces it (0.228458ms)
+✔ limit caps the results; ranks are recorded per list (0.226615ms)
+✔ objects carrying an id work, as do numeric ids, and a repeat in one list counts only its best rank (0.219681ms)
+✔ ties always break the same way (deterministic by id) (0.243396ms)
+✔ toRanked sorts scored hits best-first and drops bad entries (0.361497ms)
+✔ bad input never throws (0.28279ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.895551

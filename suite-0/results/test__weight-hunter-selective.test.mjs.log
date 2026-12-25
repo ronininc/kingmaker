@@ -1,0 +1,19 @@
+✔ 101 model catalog probes only winning score and ensures only one model (9.860794ms)
+✔ installed winner needs no cache probes or materialization (0.648706ms)
+✔ ties retain cache preference; irrelevant lane avoids probing (0.245159ms)
+✔ disabled hunter does not load catalog or ensure weights (0.215303ms)
+✔ verified cached selected GGUF transfers zero remote bytes (12.510097ms)
+✔ default hunter never ensures missing weights (0.709269ms)
+✔ offline materializer refuses absent weights without network (1.866768ms)
+✔ pause policy is reversible and blocked hunter carries no fallback model (1.925998ms)
+✔ local-only ranks available models before inference without materializing remote winner (0.502011ms)
+✔ local-only cache candidates include locally cached alternatives below remote score (0.397374ms)
+✔ execution loop honors the same local-only selection (0.539982ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.921346

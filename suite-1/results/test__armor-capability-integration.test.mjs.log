@@ -1,0 +1,17 @@
+✔ hybrid possession, dual signature, pins and one-shot challenge verified (17.676019ms)
+✔ same Armor capability requires signed paid or explicitly opted-in fleet grant plus real PQ proof (9.753471ms)
+✔ unsigned, expired/revoked and replayed grants cannot unlock features (3.640957ms)
+✔ production owner socket adapter verifies real hybrid proof without identity-file access (20.613703ms)
+✔ output receipts bind both signatures, content, recipient and one-shot challenge (19.939506ms)
+✔ production factories reject caller-defined authority and unverified installation (0.508756ms)
+✔ output composition demands fresh signed grants before and after every seal, and denies withdrawal (58.76202ms)
+✔ absolute socket deadline defeats slow-drip and parent symlink is rejected (57.392765ms)
+✔ output composition revalidates signed installation revocation before and after sealing (57.438762ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 321.20738

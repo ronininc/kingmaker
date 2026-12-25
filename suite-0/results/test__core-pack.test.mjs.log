@@ -1,0 +1,19 @@
+{"event":"core_pack_skill_disabled","skill":"bad-one","origin":"core","verdict":"rejected","reason":"inspection rejected: remote_code.pipe — downloads code and runs it","checks":["remote_code.pipe"]}
+{"event":"core_pack_skill_disabled","skill":"no-licence","origin":"core","verdict":"clean","reason":"licence: none is not redistributable, so this core skill is listed but never callable","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"theirs","origin":"core","verdict":"clean","reason":"licence: proprietary is not redistributable, so this core skill is listed but never callable","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-feishu","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+{"event":"core_pack_skill_disabled","skill":"dsh-superagent-github","origin":"core","verdict":"clean","reason":"import policy: Disabled: the required orchestrator and provider adapters are not registered as host-enforced Kingmaker tools; prompt text cannot grant those capabilities.","checks":[]}
+✔ a SKILL.md's name and description, folded blocks included (1.898005ms)
+✔ core and private skills are listed, REA-checked; private never shadows core; neither is saved or removable (26.012386ms)
+✔ adding a connector never writes the built-ins into connectors.json; removing one is refused (929.516414ms)
+✔ a request finds its built-in skill only on a clear match (0.536355ms)
+✔ the pack description ships and names every stack with licences (0.487383ms)
+✔ every shipped core skill passes REA and is licensed to give away (18.691851ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1073.315292
