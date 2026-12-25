@@ -1440,12 +1440,19 @@ def city(seed=1, plan=None, trees=1.0, cars=1.0, boats=1.0, air=1.0, sky=True, s
     if plan is None:
         _harbour_town(t, trees, cars, boats)
         t.flat(_outline([(-4000, -4000), (4000, -4000), (4000, 1400), (-4000, 1400)]), -2.2, "#2f4a46", "city water")
+        # for cameras that look up to the horizon: the sea goes on, and low coasts lie in it
+        a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+        for k, (x, y, long, deep, turn) in enumerate(((-5200, 5600, 9000, 1100, 12), (4300, 8200, 7500, 1000, -8), (9500, 1500, 5200, 800, 75), (-9800, -1500, 6500, 900, 100), (1500, -9500, 8000, 1000, 5))):
+            r, c, b = 1 + 0.30 * _wild(np.stack([np.cos(a) * 1.7 + k * 9, np.sin(a) * 1.7], 1), 1.0, 3, k), math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            u, w = np.cos(a) * r * long / 2, np.sin(a) * r * deep / 2
+            t.flat(_outline(np.stack([x + u * c - w * b, y + u * b + w * c], 1)), 6.0, "#5d6b54")
     else:
         place = _planned_town(t, plan, trees, cars)
+    t.flat(_outline([(-45000, -45000), (45000, -45000), (45000, 45000), (-45000, 45000)]), *((-2.9, "#2f4a46", "city water") if plan is None else (-0.05, "#70755c", "city ground")))
     out = t.done("City")
     if photo is not None:
         _ground_photo(photo, place)
-    scene["far"] = 20000.0  # how far the camera has to see
+    scene["far"] = 90000.0  # how far the camera has to see
     if air:
         far_haze(36000 / air, (0.56, 0.60, 0.84), (0.68, 0.70, 0.80), sun, start=700.0, low=0.0)
     return out
