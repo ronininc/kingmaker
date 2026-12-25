@@ -7,7 +7,7 @@ import { pickModel } from '../lib/brain-cli.mjs';
 
 const GB = 1e9, HAVE = [{ name: 'open-jev-2b:q4', size: 1.4 * GB }, { name: 'nomic-embed-text:latest', size: 300 * GB }, { name: 'small:1.5b', size: 1 * GB }, { name: 'large:32b', size: 20 * GB }];
 const words = (...w) => w.map((x) => `data: ${JSON.stringify({ choices: [{ delta: { content: x } }] })}\n\n`).join(''), END = 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n';
-/** A stand-in for Ollama. reply(n, body) answers the big model's nth question; verdict(prompt) is Jev's letter. */
+/** A stand-in for Ollama. reply(n, body) answers the big model's nth question; verdict(prompt) is Jev's letter, or all of what comes back. */
 async function ollama(t, reply, { verdict = () => 'A', have = HAVE } = {}) {
   const asked = [], judged = [];
   const s = createServer(async (req, res) => {
@@ -15,7 +15,7 @@ async function ollama(t, reply, { verdict = () => 'A', have = HAVE } = {}) {
     if (req.url === '/api/tags') return json({ models: have });
     if (req.url === '/v1/models') return json({ object: 'list', data: have.map((m) => ({ id: m.name })) });
     const body = JSON.parse(b);
-    if (req.url === '/api/chat') { const q = body.messages.at(-1).content, l = /Is ice cold/.test(q) ? 'A' : /equal to nine/.test(q) ? 'B' : (judged.push({ model: body.model, q }), verdict(q)); return json({ message: { content: l }, logprobs: [{ top_logprobs: [{ token: l, logprob: -0.01 }] }] }); }
+    if (req.url === '/api/chat') { const q = body.messages.at(-1).content, l = /Is ice cold/.test(q) ? 'A' : /equal to nine/.test(q) ? 'B' : (judged.push({ model: body.model, q }), await verdict(q)); return json(typeof l === 'string' ? { message: { content: l }, logprobs: [{ top_logprobs: [{ token: l, logprob: -0.01 }] }] } : l); }
     asked.push(body); const r = reply(asked.length, body); json(r, body.stream ? 'text/event-stream' : 'application/json');
   });
   await new Promise((r) => s.listen(0, '127.0.0.1', r)); t.after(() => { s.closeAllConnections(); s.close(); });
@@ -57,6 +57,22 @@ test('without a Jev, or without room for both, answers are not judged; with no w
   const none = await ollama(t, () => said('Yes.'), { have: HAVE.slice(3), verdict: () => 'B' }); assert.equal((await (await none.chat({})).json()).choices[0].message.content, 'Yes.'); assert.equal(none.judged.length, 0);
   const o = await ollama(t, () => said('Yes.'), { verdict: () => 'B' }), tight = createSeat({ url: o.upstream, memory: 24 * GB }); assert.equal(await tight.big(), 'large:32b'); assert.equal(await tight.finished('q', 'Yes.'), true); assert.equal(await tight.finished('q', ' '), false); assert.equal(o.judged.length, 0);
   const empty = await ollama(t, () => said('x'), { have: HAVE.slice(0, 2) }), r = await empty.chat({}); assert.equal(r.status, 503); assert.match((await r.json()).error.message, /no model that writes/); assert.equal(empty.asked.length, 0);
+});
+test('Jev holds nobody up: late, unsure or talking nonsense, the answer stands; three times late in a row and he is left out', async (t) => {
+  let wait = 400; const o = await ollama(t, () => said('x'), { verdict: () => new Promise((r) => setTimeout(r, wait, 'B')) }), logs = [], seat = createSeat({ url: o.upstream, memory: 64 * GB, log: (l) => logs.push(l) });
+  for (let i = 0; i < 3; i++) { const t0 = Date.now(); assert.equal(await seat.finished('q', 'Yes.', { within: 60 }), true); assert.ok(Date.now() - t0 < 300, 'the answer waited for Jev'); }
+  assert.match(logs.join(), /too long/); wait = 0; const before = o.judged.length; assert.equal(await seat.finished('q', 'Yes.', { within: 1000 }), true); assert.equal(o.judged.length, before);
+  const quick = createSeat({ url: o.upstream, memory: 64 * GB }); assert.equal(await quick.finished('q', 'Yes.', { within: 5000 }), false, 'in time, he is heard');
+  for (const odd of ['C', { message: { content: 'B' }, logprobs: [{ top_logprobs: [{ token: 'B', logprob: Math.log(0.6) }, { token: 'A', logprob: Math.log(0.4) }] }] }, { message: { content: 'A' }, logprobs: [{ top_logprobs: [{ token: 'B', logprob: -0.01 }] }] }, { hello: 1 }, {}]) {
+    const p = await ollama(t, () => said('x'), { verdict: () => odd }); assert.equal(await createSeat({ url: p.upstream, memory: 64 * GB }).finished('q', 'Yes.', { within: 5000 }), true); assert.equal(p.judged.length, 1);
+  }
+});
+test('Jev never judges his own words, and is chosen again when a model comes or goes', async (t) => {
+  const have = HAVE.slice(2), o = await ollama(t, () => said('x'), { have, verdict: () => 'B' }), seat = createSeat({ url: o.upstream, memory: 64 * GB, keepMs: -1 });
+  assert.equal(await seat.finished('q', 'Yes.'), true); assert.equal(o.judged.length, 0);
+  have.push({ name: 'open-jev-2b:q4', size: 1.4 * GB }); assert.equal(await seat.finished('q', 'Yes.'), false); assert.equal(o.judged.at(-1).model, 'open-jev-2b:q4');
+  assert.equal(await seat.finished('q', 'Yes.', { by: 'open-jev-2b:q4' }), true); assert.equal(o.judged.length, 1);
+  have.pop(); assert.equal(await seat.finished('q', 'Yes.'), true); assert.equal(o.judged.length, 1);
 });
 test('the seat stands first in the list of models, in the printed settings, and in the terminal', async (t) => {
   const o = await ollama(t, () => said('x')); assert.deepEqual((await (await fetch(`${o.url}/models`)).json()).data.map((m) => m.id), [SEAT, ...HAVE.map((m) => m.name)]);

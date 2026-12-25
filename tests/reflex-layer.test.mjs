@@ -1,6 +1,7 @@
 // Tests for the reflex layer wiring (lib/reflex-layer.mjs over lib/decision-router.mjs): decision-shaped requests
-// are answered by the System One router first, confidence bands route/escalate, failures fall back, the kill
-// switch restores the legacy flow, and every disposition is audit-chained.
+// are scored by the System One router, confidence bands route/escalate, failures fall back, the kill switch
+// restores the legacy flow, and every disposition is audit-chained. That the big model has decided before any of
+// this is asked is test/big-model-first.test.mjs.
 // Run: node tests/reflex-layer.test.mjs
 import assert from 'node:assert/strict';
 import { DecisionRouter } from '../lib/decision-router.mjs';
@@ -43,13 +44,13 @@ const spy = () => { const f = async (...args) => { f.calls.push(args); return { 
 
 /* ---------------- confidence bands ---------------- */
 {
-  // >= 0.9: the reflex answers; the reasoning brain is NEVER woken.
+  // >= 0.9: the verdict is sure; what takes the unsure ones is not called.
   const chain = createChain('test-reflex');
   const reasoning = spy(); const escalate = spy();
   const layer = createReflexLayer({ router: mkRouter(fetchReturning({ scam: 0.03, legit: 0.97 })), reasoning, escalate, audit: chainAuditSink(chain) });
   const r = await layer.handle(REQ);
   ok('high confidence answered by reflex', r.answeredBy === 'reflex' && r.via === 'reflex');
-  ok('high confidence never wakes reasoning', reasoning.calls.length === 0 && escalate.calls.length === 0);
+  ok('high confidence calls neither reasoning nor escalate', reasoning.calls.length === 0 && escalate.calls.length === 0);
   ok('verdict attached to the reflex result', r.reflexVerdicts[0].kind === 'auto-proceed');
   ok('audit entry written for auto-proceed', chain.some((e) => e.action === 'reflex.auto-proceed'));
   ok('audit meta carries the top probability', chain.at(-1).meta.verdicts[0].top === 0.97);
@@ -65,7 +66,8 @@ const spy = () => { const f = async (...args) => { f.calls.push(args); return { 
   ok('mid confidence routes to reasoning', reasoning.calls.length === 1 && escalate.calls.length === 0);
   const ctx = reasoning.calls[0][1];
   ok('route-to-reasoning carries the verdict as context', ctx.via === 'reflex' && ctx.reflexVerdicts[0].kind === 'route-to-reasoning');
-  ok('the brief text carries the verdict', decisionBriefText(REQ, ctx).includes('route-to-reasoning') || decisionBriefText(REQ, ctx).includes('top answer legit at 0.750'));
+  // The big model decides first now (ff92741, 0483f35), so its brief can't carry a verdict: it has the situation and the answers to choose from.
+  ok('the brief text carries the situation and the listed answers', decisionBriefText(REQ).includes('Your invoice is ready to view') && decisionBriefText(REQ).includes('["scam","legit"]'));
   ok('audit entry written for route-to-reasoning', chain.some((e) => e.action === 'reflex.route-to-reasoning'));
 }
 {
