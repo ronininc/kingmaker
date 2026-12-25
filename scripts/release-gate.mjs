@@ -267,7 +267,11 @@ async function main(argv = process.argv.slice(2)) {
   return verdict.ok ? 0 : 1;
 }
 
+/** End the program with `code`. Not with process.exit() at once: that waits for Node's own threads, and one of them can be
+ *  waiting for this one, forever. Node ends by itself when nothing is left to do; what was left open gets 3 seconds. */
+export const endWith = (code) => { process.exitCode = code; setTimeout(() => process.exit(code), 3000).unref(); };
+
 function invokedDirectly() {
   try { return resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url); } catch { return false; }
 }
-if (invokedDirectly()) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
+if (invokedDirectly()) main().then(endWith, (e) => { console.error(e); endWith(1); });
