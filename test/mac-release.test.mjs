@@ -12,6 +12,7 @@ import { AUTHORITY_SHA256, QUESTIONS, accept, askWithButtons, assembleApp, cloud
 import { signFile } from '../scripts/kingmaker-release-identity.mjs';
 import { candidateReceipt } from '../scripts/release-candidate-receipt.mjs';
 import { treeDiff, treeHash } from '../scripts/release-gate.mjs';
+import { githubAssetPin } from '../scripts/release-parts.mjs';
 import { signManifestBytes } from '../lib/release-signing.mjs';
 import { spawnSync } from 'node:child_process';
 import { pinSha1s, readPin, readPins } from '../lib/release-identity.mjs';
@@ -280,4 +281,14 @@ test('nothing is accepted until this exact build is installed and open on this M
   assert.deepEqual([go({ yes: false }).code, existsSync(f.acceptance)], [1, false]);
   const r = go(); assert.deepEqual([r.code, r.asked, r.accepted], [0, QUESTIONS.length, true]);
   const proof = JSON.parse(readFileSync(f.acceptance, 'utf8')); assert.equal(proof.schema, 'ronin.kingmaker.production-acceptance/1'); for (const [name] of QUESTIONS) assert.equal(proof[name], true);
+});
+
+test('GitHub is asked as the signed-in person, and every lookup comes before the long wait for Apple', async () => {
+  const asked = [], fetcher = async (url, { headers }) => { asked.push([url, headers.authorization]); return Response.json({ tag_name: 'v1', assets: [{ name: 'a.zip', digest: `sha256:${'a'.repeat(64)}`, size: 1, browser_download_url: 'https://github.com/o/r/a.zip' }] }); };
+  assert.equal((await githubAssetPin('o/r', /a\.zip/, { fetcher, token: 'mine' })).version, 'v1'); await githubAssetPin('o/r', /a\.zip/, { fetcher, token: '' });
+  assert.deepEqual(asked, [['https://api.github.com/repos/o/r/releases/latest', 'Bearer mine'], ['https://api.github.com/repos/o/r/releases/latest', undefined]]);
+  const main = readFileSync(new URL('../scripts/release-parts.mjs', import.meta.url), 'utf8').split('export async function main(')[1];
+  const at = (text) => { const i = main.indexOf(text); assert.ok(i > 0, text); return i; };
+  for (const lookup of ['githubAssetPin(', 'tailscalePin(', 'registryPin(', 'knowledgePlan(app)']) assert.ok(at(lookup) < at('notarizeApp(app'), `${lookup} comes first`);
+  assert.ok(at('notarizeApp(app') < at('The archive, streamed'), 'what is packed carries Apple\'s ticket');
 });

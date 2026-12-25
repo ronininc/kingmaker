@@ -238,7 +238,7 @@ export async function build({ env: settingsFrom = process.env, run = shell, prin
 
   print('· notarizing, packing and signing the release');
   must(run(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', found.tag, '--part-size', String(PART_BYTES), '--notarize', '--sign-key', env.KINGMAKER_RELEASE_SIGNING_KEY,
-    '--tree-repo', DEFAULT_REPO, '--tree-commit', found.commit], { env, show: true }), 'Packing the release stopped.');
+    '--tree-repo', DEFAULT_REPO, '--tree-commit', found.commit], { env: { ...env, GH_TOKEN: env.GH_TOKEN || run('gh', ['auth', 'token']).out }, show: true }), 'Packing the release stopped.');
   must(run('/bin/sh', ['scripts/build-installer.sh', '--manifest', join(f.dir, 'kingmaker-manifest.json')], {
     env: { ...env, ...settings, KINGMAKER_SIGN_IDENTITY: found.certificate.name, KINGMAKER_SIGN_SHA1: found.certificate.sha1 }, show: true }), 'Building the installer stopped.');
   renameSync(join(ROOT, 'dist', `Kingmaker-Installer-${found.tag}.dmg`), f.dmg);
