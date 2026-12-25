@@ -1,0 +1,39 @@
+26.7.3
+── the installer as it was: exit 1 (must not be 0)
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (4559.688875ms)
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (21.6325ms)
+✖ a second run that finds another one at work leaves the files of the first alone (3917.042834ms)
+ℹ fail 3
+✖ failing tests:
+ℹ pass 0
+ℹ tests 3
+ installer/engine.sh | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+── the installer with the switch: exit 1
+test/governed-ks-channel.test.mjs test/import.test.mjs test/installer-signature.test.mjs test/installer.test.mjs test/launcher-ledger.test.mjs test/mac-release.test.mjs test/mac-signing.test.mjs test/macos-minimum.test.mjs test/make-room.test.mjs test/owner-voice.test.mjs test/phase2.test.mjs test/portable-installers.test.mjs test/release-identity.test.mjs test/stage-payload-app.test.mjs test/standalone-installer.test.mjs test/standalone-kingmaker.test.mjs test/update-cas.test.mjs test/update-host-download.test.mjs test/update-receipt.test.mjs test/update-revision.test.mjs test/update.test.mjs 
+ℹ tests 245
+ℹ pass 219
+ℹ fail 17
+ℹ skipped 9
+ℹ duration_ms 213979.098292
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (5753.619542ms)
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (4727.834875ms)
+✖ a part that does not match its sha256 fails the install: nothing is in place, the good parts are kept (1074.68525ms)
+✖ a second run that finds another one at work leaves the files of the first alone (4060.633084ms)
+✖ a tool that needs a newer macOS than this Mac is left out, said plainly, and the install still finishes (3967.23925ms)
+✖ all or nothing: a failure while moving into place puts everything back, including an old Sol Ghost.app and its data (17502.820542ms)
+✖ cemented: an installed Kingmaker keeps its word; a different one is refused until Kingmaker is deleted (4091.016875ms)
+✖ dry run into a temp prefix: downloads, verifies, unpacks, commits the app and the cemented wake word, touches nothing else (4053.527625ms)
+✖ failing tests:
+✖ Kingmaker installs alone from a public release, and leaves a Launcher that is already there (4291.044083ms)
+✖ private repo: assets come through the GitHub API with a token (header file, never argv or URL); without one, a plain answer (4105.253917ms)
+✖ resumable: a download cut off mid-part resumes from where it stopped on the next press (4715.169125ms)
+✖ the installer rejects the legacy undocked flag and preserves a Mac App Store Launcher (4689.571417ms)
+✖ the installer skips a Launcher the release does not carry, and still checks one it does (18.255417ms)
+✖ the Ronin Launcher installs beside Kingmaker when a private release carries it: placed after verify; a tampered zip installs nothing (4763.764959ms)
+✖ the terms hook: the install screen needs "I accept" (TERMS.md readable), and install.json records which text was accepted (4125.7245ms)
+✖ with a Kingmaker Release certificate pinned, an app signed by anything else is never installed (3841.606208ms)
+✖ with live tools no model pulls occur; exact models reused and missing or wrong digests unavailable (4269.519125ms)
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (5753.619542ms)
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (4727.834875ms)
+✖ a second run that finds another one at work leaves the files of the first alone (4060.633084ms)

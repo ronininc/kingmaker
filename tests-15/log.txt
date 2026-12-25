@@ -1,0 +1,11 @@
+15.8.3
+── the installer as it was: exit 1 (must not be 0)
+✖ --tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker (4349.517542ms)
+✖ --tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words (21.17225ms)
+✖ a second run that finds another one at work leaves the files of the first alone (3938.258083ms)
+ℹ fail 3
+✖ failing tests:
+ℹ pass 0
+ℹ tests 3
+ installer/engine.sh | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
