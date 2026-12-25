@@ -2914,7 +2914,8 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
   }
   private func resizeOutput(by delta: CGFloat) {
     guard delta != 0 else { return }
-    let limit = max(270, panel.frame.width - 390 - (side.isHidden ? 0 : navigationWidth))
+    let navigation: CGFloat = side.isHidden ? 0 : navigationWidth
+    let limit = max(270, panel.frame.width - 390 - navigation)
     outputWidth = min(limit, max(270, outputWidth + (outputOnLeft ? delta : -delta)))
     KingmakerBar.d.set(Double(outputWidth), forKey: "km.outputWidth")
     layout()
