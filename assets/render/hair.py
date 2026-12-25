@@ -720,7 +720,7 @@ def _sunk(x, mass, skull, enough, steps=10):
     return x
 
 
-def _filled(x, skull, reach):
+def _lock_filled(x, skull, reach):
     """The outside of the hair, brought to the height it is combed to: what stands out is pressed down, what has sunk in is lifted. reach: how high at the five places, and how high it still is at the foot of the sides and of the back (cm)."""
     gap, e = skull.off(x)
     r = x - skull.c + [0.0, 4.4, -0.6]
@@ -1028,7 +1028,7 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0, mane=False, on=No
         rest, tied = _tied(s, rest, lp, lr, wild, skull)
     paths = _settled(rest, np.full(L, 95000 / L), skull, s["firm"], s["room"], hold=0.0 if tied is None else tied)
     if s["reach"]:
-        paths = _filled(paths, skull, s["reach"])
+        paths = _lock_filled(paths, skull, s["reach"])
     fell = None
     if s["drop"]:
         more, fell = _dropped(s["drop"], lp, ln, lr, begin[use][_closest(lp, head.v[use])], skull, K, np.random.default_rng([seed, 9, s["layout"] or 0]))
