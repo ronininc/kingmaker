@@ -238,7 +238,7 @@ def person(location=(0, 0, 0), turn=0.0, sex="man", age=30, looks="mixed", wears
         f = B.b["f_" + k]
         o = _as_object(k, _stand(_tuck(_tuck(v, f, [shoe], 0.25, 2.2) if k == "legs" else v, f, [cloth])), f, flesh)
         _skin_marks(o, B, f)
-        show = np.asarray(_in_sight(v, f, [cloth], ends=np.where(np.isin(names, ends))[0])) & ~_deep_in(v, f, holes, limb, deep)
+        show = _in_sight(v, f, [cloth], ends=np.where(np.isin(names, ends))[0], gone=_deep_in(v, f, holes, limb, deep))
         if k == "legs":
             show &= ~np.where(f >= 0, gone[f], True).all(1)
         if show.any():
