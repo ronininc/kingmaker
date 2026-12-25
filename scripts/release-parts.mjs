@@ -399,7 +399,9 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     print(`· deterministic archive (${det.flavor} tar, normalized): sha256 ${det.sha256}`);
     archiveSource = createReadStream(detTmp);
   } else {
-    const tar = spawn('tar', ['-c', '-z', '--xattrs', '--options', `gzip:compression-level=${level}`, '-f', '-', '-C', dirname(app), basename(app)], { env: { ...env, COPYFILE_DISABLE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    // Only the app goes out, as in 4.6.3: not the marks macOS puts on files (it guards some of them, so unpacking them on
+    // another Mac could fail), and not the name of the account it was made in.
+    const tar = spawn('tar', ['-c', '-z', '--no-xattrs', '--numeric-owner', '--options', `gzip:compression-level=${level}`, '-f', '-', '-C', dirname(app), basename(app)], { env: { ...env, COPYFILE_DISABLE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
     tar.stderr.on('data', (d) => { tarErr += d; });
     tarExit = new Promise((r) => tar.once('exit', (code) => r(code)));
     killArchive = () => tar.kill('SIGTERM');

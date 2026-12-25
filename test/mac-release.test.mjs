@@ -17,6 +17,7 @@ import { REQUIRED_RUNTIMES, githubAssetPin } from '../scripts/release-parts.mjs'
 import { buildManifest } from '../lib/release-manifest.mjs';
 import { signManifestBytes } from '../lib/release-signing.mjs';
 import { spawnSync } from 'node:child_process';
+import { gunzipSync } from 'node:zlib';
 import { pinSha1s, readPin, readPins } from '../lib/release-identity.mjs';
 
 const SHA = 'A'.repeat(40);
@@ -203,7 +204,7 @@ function wholeApp(root, version = '9.0.0') {
 function packs(d, app, { other = '', extra = ['--receipt', join(d, 'receipt.json'), '--give-back'] } = {}) {
   const bin = join(d, 'bin'), tool = (name, text) => chmodSync(put(join(bin, name), `#!/bin/sh\n${text}\n`), 0o755);
   tool('plutil', `for f in "$@"; do :; done; exec "${process.execPath}" -e 'console.log(JSON.stringify(Object.fromEntries([...require("fs").readFileSync(process.argv[1], "utf8").matchAll(/<key>(.*?)<.key><string>(.*?)<.string>/g)].map((m) => [m[1], m[2]]))))' "$f"`);
-  tool('tar', `n=$#; while [ $n -gt 0 ]; do a="$1"; shift; n=$((n-1)); [ "$n" = 0 ] && [ "$a" = Kingmaker.app ] && [ -n "$OTHER" ] && set -- "$@" -C "$OTHER"; case "$a" in --options) shift; n=$((n-1));; *) set -- "$@" "$a";; esac; done; PATH=/usr/bin:/bin exec tar "$@"`);
+  tool('tar', `n=$#; while [ $n -gt 0 ]; do a="$1"; shift; n=$((n-1)); [ "$n" = 0 ] && [ "$a" = Kingmaker.app ] && [ -n "$OTHER" ] && set -- "$@" -C "$OTHER"; case "$a" in --options) shift; n=$((n-1));; *) set -- "$@" "$a";; esac; done; echo "$*" >> "${join(d, 'tar.log')}"; PATH=/usr/bin:/bin exec tar "$@"`);
   const out = join(d, 'release'), r = spawnSync(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--out', out, '--part-size', '20000', '--level', '1', '--offline', '--skip-codesign', '--tree-repo', 'o/r', '--tree-commit', 'a'.repeat(40), ...extra],
     { cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, OTHER: other, KINGMAKER_RELEASE_SIGNING_KEY: '' } });
   return { code: r.status, said: r.stdout + r.stderr, out, receipt: existsSync(join(d, 'receipt.json')) ? JSON.parse(readFileSync(join(d, 'receipt.json'), 'utf8')) : null };
@@ -229,6 +230,13 @@ function pack(dir, app, { version, commit = 'c'.repeat(40), key, receipt = join(
 }
 /** Apple's answers about an app that Ronin signed. */
 const SIGNED = { strictOk: true, pinVerified: true, verifiedPin: readPins()[0].sha1, requirementText: '', detailsText: 'Identifier=com.ronininc.solghost\nflags=0x10000(runtime)' };
+
+test('what goes out is the app, not what this Mac wrote on its files', (t) => {
+  const d = scratch(t), r = packs(d, wholeApp(join(d, 'app'))); assert.equal(r.code, 0, r.said);
+  const packed = readFileSync(join(d, 'tar.log'), 'utf8').split('\n').find((l) => l.startsWith('-c ')); assert.match(packed, / --no-xattrs /, 'macOS marks files with where they came from, and that is nobody else\'s business'); assert.doesNotMatch(packed, / --xattrs /);
+  const all = gunzipSync(Buffer.concat(readdirSync(r.out).filter((n) => /\.part\d+$/.test(n)).sort().map((n) => readFileSync(join(r.out, n))))), text = (from, to) => all.subarray(from, to).toString().replaceAll('\0', '');
+  assert.equal(text(0, 100), 'Kingmaker.app/'); assert.equal(text(265, 297) + text(297, 329), '', 'nor does it say whose account it was made in');
+});
 
 test('the last check takes the app out of the parts, looks at that one, and leaves nothing behind', async (t) => {
   const d = scratch(t), k = KEYS, dir = join(d, 'release'), app = wholeApp(join(d, 'app')); chmodSync(put(join(app, 'Contents/MacOS/KingmakerInstallIdentity'), PROGRAM), 0o755);
