@@ -363,7 +363,7 @@ def _court_gym(glass, luck):
             (x, y), t = band.at(float(s), 0.10)
             p.lamp((x, y, 2.86), w, "#ffb870", 1.9, 0.05, (x, y, up))
     # behind the slats: a dark strip of windows with the last light in them, over a timber wall
-    back = _Way([(5.4, 30.0), (13.6, 17.0), (15.5, 11.0)])
+    back = _Way([(5.4, 30.0), (13.6, 17.0), (15.5, 11.0), (24.6, 3.6, 2.0), (26.9, -0.8)])
     back.run(p, [(-0.05, 0.05), (0.0, 0.05), (0.0, 1.0), (-0.05, 1.0)], "timber #5d4433 0.3")
     back.run(p, [(-0.05, 1.0), (0.0, 1.0), (0.0, 2.3), (-0.05, 2.3)], "glow #6d7296 0.10")
     for k in range(int(back.long / 1.15) + 1):
@@ -376,7 +376,7 @@ def _court_gym(glass, luck):
     _curtain_on(p, _Way([(4.9, 18.9), (5.5, 19.4)]), 0.08, 3.46, luck, look="sheer #8f83a6 0.55", fold=0.14, deep=0.05)
     p.box((5.95, 18.9, 1.78), (0.9, 0.10, 3.44), "timber #6d5844 0.3", (0, 0, 38), 0.006)
     p.round([(0.42, 0.06), (0.42, 3.5)], (6.95, 19.2, 0), "smooth #ddd3c6", None, 48, open=True)
-    for x, y, w in ((5.6, 13.0, 250), (10.0, 9.6, 410), (8.6, 16.4, 270), (14.5, 2.5, 420), (19.0, 6.0, 330)):  # one light from above and one that lights the ceiling
+    for x, y, w in ((5.6, 13.0, 250), (10.0, 9.6, 410), (8.6, 16.4, 270), (14.5, 2.5, 420), (19.0, 6.0, 330), (21.5, 0.8, 330)):  # one light from above and one that lights the ceiling
         p.lamp((x, y, 3.42), w * 0.84, "#ffcc9c", 3.0, 3.0, (x, y, 0)).lamp((x, y, 1.9), w * 0.31, "#ffdfc8", 4.5, 4.5, (x, y, 9))
     p.lamp((4.75, 10.75, 3.2), 55, "#ffdcb8", 0.5, 0.5, (6.24, 11.07, 0.9))  # on the round column
     p.lamp((3.7, 15.6, 3.3), 330, "#ffcc98", 1.6, 0.5, (4.3, 18.3, 1.5)).lamp((6.0, 16.4, 3.3), 230, "#ffcc98", 1.2, 0.5, (6.9, 19.0, 1.4))  # on the curtains and the pale wall
@@ -401,6 +401,11 @@ def _court_gym(glass, luck):
     add("tub palm", 3.02, 12.85, 130, 0.90, high=1.75, seed=1, pot="#8d8b88", leaves=22, upright=0.6)
     add("tub palm", 8.9, 20.2, 40, 1.0, high=2.0, seed=2)
     add("tub palm", 11.4, 17.0, 90, 1.0, high=2.0, seed=0)
+    # the far end of the room, for cameras that stand elsewhere; with seeds of its own, so that nothing before it changes
+    more = [("treadmill", 11.70, 3.48, -50, {}), ("treadmill", 12.87, 2.10, -50, {}), ("cross trainer", 14.03, 0.73, 230, {}), ("exercise bike", 15.20, -0.64, -50, {}), ("exercise bike", 16.20, -1.80, -50, {}),
+            ("weight rack", 16.9, 7.4, -45, {}), ("dumbbell rack", 19.6, 5.4, -42, {}), ("gym bench", 15.4, 5.0, 40, {}), ("gym bench", 17.8, 2.9, 48, {}), ("gym ball", 21.4, 3.6, 0, {"wide": 0.42, "color": "#4b4e52"}),
+            ("concrete column", 13.4, 5.6, 20, {"radius": 0.594, "high": 3.44, "color": "#a29c95"}), ("concrete column", 20.2, -0.4, 20, {"radius": 0.594, "high": 3.44, "color": "#a29c95"}), ("tub palm", 23.6, 2.2, 60, {"high": 2.0})]
+    out += [put(name, (x, y, 0.066), turn, 0.97 if i < 5 else 1.0, seed=i % 3, **said) for i, (name, x, y, turn, said) in enumerate(more)]
     return out
 
 
@@ -713,7 +718,9 @@ def _court_behind(luck):
         put("hedge", (x, y, 0), t, 1.0, seed=luck.randrange(2), wide=5.4, high=1.05, deep=0.9)
     for x, y, h, k in ((-3.6, -13.0, 6.4, 1), (0.6, -14.5, 7.2, 2), (5.6, -13.5, 6.0, 3), (-9.5, -14.0, 7.0, 2), (-25.0, 0.5, 6.8, 1), (-24.0, -6.5, 7.4, 3)):
         _coarse(tree((x, y, 0), h, "bare", seed=k))
-    for h, k, places in ((8.4, 5, ((-27.5, 7.5, 0, 0), (-29.5, -4.0, 0, 70), (-20.5, -13.5, 0, 200), (-33.0, 15.0, 0, 130))), (6.6, 8, ((-14.0, -17.0, 0, 0), (-6.0, -19.0, 0, 90), (3.2, -19.5, 0, 200), (11.5, -18.0, 0, 300), (19.0, -15.0, 0, 40), (-24.5, -9.0, 0, 250)))):
+    for x, y, t in ((-32.0, 11.0, 78), (-32.9, 16.3, 82), (-33.4, 21.7, 86), (-33.6, 27.1, 90), (31.0, 3.0, -72), (32.4, 8.2, -78), (33.2, 13.5, -84), (33.5, 18.9, -88), (33.5, 24.3, -90), (10.5, 35.0, 0), (15.9, 35.2, 2), (21.3, 35.2, 0), (26.7, 34.8, -4), (31.5, 31.5, -60)):
+        put("hedge", (x, y, 0), t, 1.0, seed=int(abs(y)) % 2, wide=5.4, high=1.05, deep=0.9)
+    for h, k, places in ((8.4, 5, ((-27.5, 7.5, 0, 0), (-29.5, -4.0, 0, 70), (-20.5, -13.5, 0, 200), (-33.0, 15.0, 0, 130), (-38.5, 21.0, 0, 20), (-41.0, 29.0, 0, 250), (36.0, 6.0, 0, 80), (39.5, 15.0, 0, 310), (35.5, 23.0, 0, 170), (44.0, -4.0, 0, 30), (13.0, 40.0, 0, 60), (20.5, 43.0, 0, 190), (27.5, 40.0, 0, 270))), (6.6, 8, ((-14.0, -17.0, 0, 0), (-6.0, -19.0, 0, 90), (3.2, -19.5, 0, 200), (11.5, -18.0, 0, 300), (19.0, -15.0, 0, 40), (-24.5, -9.0, 0, 250), (27.0, -13.0, 0, 120), (34.0, -9.0, 0, 200), (-36.5, 33.0, 0, 70), (41.0, 27.0, 0, 330), (17.0, 47.0, 0, 20), (33.5, 45.0, 0, 110)))):
         one = _coarse(tree(places[0][:3], h, "oak", seed=k))  # a park edge, dark against the sky
         repeat(one, list(places), vary=0.08)
 
@@ -769,7 +776,8 @@ def court(seed=1, people=5, walker=None, flowers=1.0, towers=True, air=1.0, sky=
         out.append(put("balcony tower", (-9.6, 84.0, 0), 4, 1.0, seed=1, wide=8.5, deep=12.0, floors=16))
         out.append(put("balcony tower", (-3.2, 116.0, 0), 20, 1.0, seed=1, wide=20.0, floors=11, ribs=True, lit=0.24, storey=3.9))
         out.append(put("balcony tower", (12.6, 122.0, 0), -6, 1.0, seed=2, wide=20.0, floors=9, ribs=True, lit=0.16, storey=3.7))
-        out.append(put("balcony tower", (34.0, -34.0, 0), 146, 1.0, seed=0))  # only the panes on the left see this one
+        for x, y, turn in ((34.0, -34.0, 146), (74.0, 20.0, -78), (-76.0, 34.0, 70), (42.0, 66.0, -24)):  # the panes on the left see the first, and other cameras the rest
+            out.append(put("balcony tower", (x, y, 0), turn, 1.0, seed=0))
     spots = [((-5.5, 10.2, 0.006), 108, {"umbrella": True, "doing": "walk"}), ((5.72, 12.1, 0.066), 100, {"umbrella": False, "doing": "walk"}), ((4.85, 13.9, 0.066), 165, {"umbrella": False, "doing": "stand"}),
              ((-6.2, 17.95, 0.055), 185, {"umbrella": False, "doing": "stand"}), ((-6.9, 15.3, 0.48), 150, {"umbrella": False, "doing": "sit"})]
     if walker is None and "person" not in globals():  # the plain figure cannot sit
