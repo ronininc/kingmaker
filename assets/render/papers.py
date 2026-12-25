@@ -120,8 +120,9 @@ _INKS = ["#b23a2a", "#c89a2c", "#2c6272", "#24395c", "#b8587a", "#5f8a4c", "#d0c
 def _flyer(p, w, h, luck, old=0.6, loose=0.0, glossy=False, far=0.4, words=None, inks=None):
     """One printed sheet at the present place, w wide and h high, hanging on the wall at y = 0."""
     leaf, fade = _Leaf(w, h, luck, old, loose), luck.uniform(0.12, 0.62) * old + 0.04
+    papers = inks or ["#cfc6ac", "#d6cfbb", "#c4b893", *_INKS]
     inks = inks or _INKS
-    base, main, second = luck.choice(["#cfc6ac", "#d6cfbb", "#c4b893", *inks]), luck.choice(inks), luck.choice(inks)
+    base, main, second = luck.choice(papers), luck.choice(inks), luck.choice(inks)
     light = sum(rgb(base)[:3]) / 3 > 0.22
     ink = _dye("#1d1b1c" if light else "#d8d0ba", fade * 0.8)
     if main == base:
@@ -285,8 +286,8 @@ def _flat_box(p, luck, w=0.7, h=0.5):
 
 
 @_part("posters", "poster", "stickers", "flyers", "bills")
-def _posters(p, wide=2.0, high=1.5, count=9, old=0.65, words=None):
-    """Sheets of all sizes pasted over each other. old: 0 fresh from the press to 1 falling off the wall."""
+def _posters(p, wide=2.0, high=1.5, count=9, old=0.65, words=None, inks=None):
+    """Sheets of all sizes pasted over each other. old: 0 fresh from the press to 1 falling off the wall. inks: the colours of the print."""
     luck = p.chance
     for k in range(max(1, int(count * 0.45 * old + wide * high * 1.6 * old))):  # those that were there before
         w, h = luck.uniform(0.2, 0.6) * min(1.0, wide / 0.45), luck.uniform(0.25, 0.7) * min(1.0, high / 0.5)
@@ -299,7 +300,7 @@ def _posters(p, wide=2.0, high=1.5, count=9, old=0.65, words=None):
         w, h = luck.choice(fits)
         x, z = luck.uniform(-0.5, 0.5) * max(0.0, wide - w), luck.uniform(-0.5, 0.5) * max(0.0, high - h)
         p.here((x, -0.0045 - i * 0.0032, z), (0, luck.gauss(0, 1.6), 0))
-        _flyer(p, w, h, luck, old, words=words if i == count - 1 else None)
+        _flyer(p, w, h, luck, old, words=words if i == count - 1 else None, inks=inks)
         p.back()
 
 
