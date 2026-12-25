@@ -6,7 +6,7 @@ Kingmaker stands alone, so a public release carries no Ronin Launcher.
 
 **A release starts from the last published Kingmaker.** The script gets it, checks that Ronin signed it, and puts this version's code, menu bar app and icons on it. The engine, voice, browser and knowledge parts inside stay as published. That is why it needs no engine source.
 
-It works on a copy of the Kingmaker in Applications if that is exactly the published one: Ronin's seal is whole, and the receipt its installer left fits the app and names the same signed release. In any other case it downloads the published one. It decides that by itself, and the Kingmaker in Applications is only read.
+It works on a copy of the Kingmaker in Applications if that is exactly the published one: Ronin's seal is whole, no file it names is missing (Apple's own check lets languages be missing), and the receipt its installer left fits the app and names the same signed release. In any other case it downloads the published one. It decides that by itself, and the Kingmaker in Applications is only read.
 
 ## Before the first run
 
@@ -36,7 +36,7 @@ node scripts/mac-release.mjs build
 
 Takes the published app (a download is about 3 GB), puts the new version together, signs every program in it with the Developer ID and Apple's timestamp, has Apple notarize it, packs and signs the release, builds the installer, and checks the finished files. Nothing is published. The files go to `dist/release/v<version>`.
 
-If it stops, run `build` again. It carries on from the last thing it finished: the download, the signed app or the finished parts. It only does so with what was made from the same commit, and it checks it first. To start over, delete the `dist` folder.
+If it stops, run `build` again. It carries on from the last thing it finished: the download, the signed app or the finished parts. It only does so with what was made from the same commit, and it checks it first. What an earlier try did not finish goes first, so that its room is free again. Finished parts are only thrown away when they are proven to be wrong, not when there was no room to check them. To start over, delete the `dist` folder.
 
 ```sh
 node scripts/mac-release.mjs try
@@ -56,7 +56,7 @@ node scripts/mac-release.mjs publish
 
 Checks the files again, asks once more with a button, tags the source commit, uploads a draft, compares every uploaded file with the local one, and only then makes it the latest release. A failed upload stays a draft. It never replaces a published release or goes back to an older version.
 
-Then it sends the same files to the update server. **That is how installed copies get it**: each one looks there when it starts and when its Mac wakes, and updates itself. If this last part is cut off, run `node scripts/mac-release.mjs reach`. It needs the Cloudflare sign-in on this Mac (`npx wrangler login --profile ronin-personal`), and `check` tests that. Once the update server has the release, the parts are removed from this Mac: 3 GB that are in both places by then.
+Then it sends the same files to the update server. **That is how installed copies get it**: each one looks there when it starts and when its Mac wakes, and updates itself. If this last part is cut off, run `node scripts/mac-release.mjs reach`: it asks that server first and carries on from there. It needs the Cloudflare sign-in on this Mac (`npx wrangler login --profile ronin-personal`), and `check` tests that. Once the update server has the release, the parts are removed from this Mac: 3 GB that are in both places by then.
 
 ## Where the room goes
 
@@ -70,7 +70,7 @@ No step holds more than one packed and one unpacked Kingmaker at a time. With th
 | the two checks of the parts, and `publish` | the parts and one unpacked copy: about 8.2 GB |
 | `try` | the parts, the new app next to the installed one, and the 2 GB the installer keeps free: about 10.2 GB |
 
-`check` asks for the last of these and 1 GB more, for what the Mac itself uses up in the meantime. `build` and `publish` look again on the way, for what is still to come. On a Mac without Kingmaker the new one stays on top from `try` on, so there `publish` is the fullest: about 13.2 GB, and `check` asks for 16.
+`check` asks for the last of these and 1 GB more, for what the Mac itself uses up in the meantime. What this release has in `dist` already is taken off, and a build that carries on from the signed app or the finished parts asks for that 1 GB no more. `build` and `publish` look again on the way, for what is still to come. On a Mac without Kingmaker the new one stays on top from `try` on, so there `publish` is the fullest: about 13.2 GB, and `check` asks for 16.
 
 A copy of the Kingmaker in Applications takes no room of its own, so with that the first three rows are lower. The last one is not, so `check` asks for the same either way.
 
@@ -84,18 +84,19 @@ The two checks of the parts do not need the signed app beside the unpacked one: 
 curl -fsSL https://raw.githubusercontent.com/ronininc/kingmaker/main/scripts/make-room.mjs -o ~/make-room.mjs && node ~/make-room.mjs
 ```
 
-It looks first. Then a window says what can go, in a few groups with sizes. **Make room** removes it, **Show the list** opens the exact folders first and asks again, **Stop** changes nothing. At the end it says how much is free by measuring, and gives the line that starts the build. If that is not enough, it says how much is missing and names the three biggest things it left alone.
+It looks first, which can take a few minutes. Then a window says what can go, in a few groups with sizes. **Make room** removes it, **Show the list** opens the list of exact folders first and asks again, **Stop** changes nothing. At the end it says how much is free by measuring, and gives the line that starts the build. If that is not enough, it says how much is missing and one thing to do next.
 
-It takes only what a program made and can make or fetch again, and only with proof on the disk, never because of a name:
+It takes only what a program made and can make or fetch again. The name of a folder is never enough: every file in it has to be called what that program calls its files, or carry its checksum or seal.
 
-- downloads that npm, Homebrew, Go, Cargo, pip, uv and the Kingmaker installer keep;
-- build leftovers of Rust, Go and Xcode. Finished programs stay;
-- spare copies of Kingmaker that are, to the byte, a published version, the app beside them, or a file on GitHub;
-- npm packages of projects that nobody has used for three weeks, when `npm ci` brings back the same.
+- Downloads that npm, Homebrew, Go, Cargo, pip and the Kingmaker installer keep. Go's modules have to fit Go's own checksums, and the installer's parts have to be on GitHub.
+- Build leftovers of Rust, Go and Xcode. Finished programs stay.
+- Spare copies of Kingmaker that are, to the byte, a published version, the app beside them, or a file on GitHub, as long as a whole Kingmaker of the same version or a later one is in Applications.
 
-It leaves alone keys, models, app data, everything in Applications, and anything in a project with work that is not saved or not pushed. A private build of Kingmaker stays too, because it cannot be downloaded again; the list names it with its size. What it left alone, and why, is in the same list (`~/make-room-list.txt`).
+It leaves alone keys, models, app data, everything in Applications, everything a release has put together, and anything in a project that is not under git or has work that is not saved or not pushed, in any of its folders. Anything something on the Mac starts from stays too, and so does a private build of Kingmaker, because it cannot be downloaded again. The packages of projects (`node_modules`) and uv's folder are only named, with their size: nothing on the disk shows for certain that nobody changed something in them or kept something there. What was left alone, and why, is in the same list (`~/make-room-list.txt`), also when nothing can go.
 
-`node scripts/make-room.mjs --look` prints the list and changes nothing. After a release, add the hash that `codesign -dv --verbose=4 /Applications/Kingmaker.app` shows as `CDHash` to `PUBLISHED` in the script, so that copies of that version are recognised.
+When it is cut off, the next run puts back what was only set aside, and offers to finish what was half gone.
+
+`node scripts/make-room.mjs --look` prints the list and changes nothing. After a release, add the hash that `codesign -dv --verbose=4 /Applications/Kingmaker.app` shows as `CDHash` to `PUBLISHED` in the script, so that copies of that version are recognised. **Make room proof** (GitHub, Actions) runs it on one of GitHub's Macs, with real leftovers and things that must stay.
 
 ## When the engine itself has to change
 
