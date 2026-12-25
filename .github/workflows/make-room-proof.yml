@@ -1,0 +1,46 @@
+# scripts/make-room.mjs and scripts/mac-release.mjs on one of GitHub's Macs: their tests, and one real run that has to
+# free what may go and leave everything else as it was. It holds no keys, uploads nothing and publishes nothing.
+name: Make room proof
+
+on:
+  push:
+    branches: [claude/release-room]
+  pull_request:
+    paths:
+      - scripts/make-room.mjs
+      - scripts/mac-release.mjs
+      - test/make-room.test.mjs
+      - test/make-room-mac.proof.mjs
+      - test/mac-release.test.mjs
+      - .github/workflows/make-room-proof.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: make-room-proof-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: What this Mac answers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FACTS_OUT: ${{ runner.temp }}/facts
+        run: node test/mac-facts.mjs
+      - name: Tests
+        if: always()
+        run: node --test test/make-room.test.mjs test/mac-release.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facts
+          path: ${{ runner.temp }}/facts
+          retention-days: 3
