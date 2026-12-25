@@ -5,14 +5,14 @@ import {
   appendAuditRecord,
   createEmptyAuditChain,
   verifyAuditChain,
-} from '../runtime/audit-chain';
+} from '../stack/darkweb-search/runtime/audit-chain';
 import {
   ingestContent,
   mayInfluence,
   sanitizeContent,
   scanForInjection,
-} from '../runtime/ingestion-guard';
-import { checkEgress, checkEgressTorOnly } from '../runtime/egress-guard';
+} from '../stack/darkweb-search/runtime/ingestion-guard';
+import { checkEgress, checkEgressTorOnly } from '../stack/darkweb-search/runtime/egress-guard';
 
 function assert(cond: boolean, msg: string): void {
   if (!cond) throw new Error(`ASSERT FAILED: ${msg}`);

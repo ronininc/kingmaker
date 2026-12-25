@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createAbliterationRequest, verifyProvenance, runAbliteration } from '../lib/abliterate-model.mjs';
 import { createSpineContext, tapSession, resolveModelForInference, SPINES } from '../lib/governance-spine.mjs';
-import { createRegistry, pinModel, canLoad } from '../lib/model-pin-registry.mjs';
+import { createRegistry, pinModel, canLoad, revokePin } from '../lib/model-pin-registry.mjs';
 import { resolveBrain } from '../lib/claude-brain.mjs';
 import { codexArgs } from '../lib/chatgpt-brain.mjs';
 const hash='a'.repeat(64);
@@ -31,6 +31,14 @@ test('existing local inference spine requires a pin and per-session owner tap; t
   assert.equal(resolveModelForInference(ctx,registry,canLoad,hash,'s').ok,false);
   tapSession(ctx,'s');assert.equal(resolveModelForInference(ctx,registry,canLoad,hash,'s').ok,true);
   assert.equal(resolveModelForInference(ctx,registry,canLoad,hash,'different-session').ok,false);
+});
+test('a pinned model that is not altered loads under the ordinary spine only, and a revoked pin loads nowhere', () => {
+  const plain=createSpineContext(),heretic=createSpineContext(SPINES.HERETIC),registry=createRegistry();tapSession(heretic,'s');
+  const load=(ctx)=>resolveModelForInference(ctx,registry,canLoad,hash,'s');
+  assert.match(load(plain).reason,/unpinned weights refused/);
+  const pin=pinModel(registry,{name:'synthetic',sha256:hash,source:'fixture',license:'fixture'});
+  assert.equal(load(plain).ok,true);assert.match(load(heretic).reason,/not abliterated/);
+  revokePin(registry,pin.pinId);assert.equal(load(plain).ok,false);assert.equal(load(heretic).ok,false);
 });
 test('hosted assistant uses its ordinary governed read-only tool adapter, not Heretic modification', () => {
   assert.equal(resolveBrain({SOL_GHOST_BRAIN:'chatgpt'}),'chatgpt');
