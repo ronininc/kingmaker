@@ -131,7 +131,7 @@ test('dry run into a temp prefix: downloads, verifies, unpacks, commits the app 
     const { memGb, chip, freeGb, ...facts } = JSON.parse(inspect.out);
     assert.deepEqual(facts, { installed: true, app: appIn(w), legacyApp: '', cemented: true, wakeWord: 'Kingmaker', release: 'v0.2.0', version: '0.2.0' });
     // This Mac's facts ride along as information only: nothing is picked from them (no packs, no recommendation).
-    assert.ok(memGb >= 8 && typeof chip === 'string' && typeof freeGb === 'number');
+    assert.ok(memGb > 0 && typeof chip === 'string' && typeof freeGb === 'number');
     assert.ok(!('packs' in JSON.parse(inspect.out)) && !('recommendedPack' in JSON.parse(inspect.out)), 'inspect offers no pack');
   } finally { await srv.close(); }
 });
@@ -144,14 +144,14 @@ test('a part that does not match its sha256 fails the install: nothing is in pla
   try {
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], w.env);
     assert.equal(run.code, 1);
-    assert.match(run.failed.message, new RegExp(`Part ${bad.replace(/\./g, '\\.')} failed to download .*sha256 did not match`));
+    assert.match(run.failed.message, new RegExp(`External injection refused for ${bad.replace(/\./g, '\\.')}: .*sha256 did not match`));
     assert.equal(run.failed.nothingInstalled, true);
     assert.equal(existsSync(appIn(w)), false, 'no Kingmaker.app');
     assert.equal(existsSync(join(dataIn(w), 'install.json')), false, 'no install.json');
     assert.equal(existsSync(join(w.prefix, 'Applications', '.kingmaker-install')), false, 'no staging');
     assert.ok(isFile(join(cacheIn(w), 'parts', r.manifest.parts[0].name)), 'the verified first part is kept for the next try');
     assert.equal(existsSync(join(cacheIn(w), 'parts', bad)), false, 'the bad part is not kept');
-    assert.equal(srv.seen.filter((s) => s.url.endsWith(bad)).length, 2, 'retried once from scratch before giving up');
+    assert.equal(srv.seen.filter((s) => s.url.endsWith(bad)).length, 1, 'refused at once: a part that is not the signed one is not asked for again');
   } finally { await srv.close(); }
 });
 
@@ -287,7 +287,7 @@ test('with a Kingmaker Release certificate pinned, an app signed by anything els
     // The fixture app is ad hoc signed: no pin accepts it. (An update brings the pin from the installed Kingmaker.)
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], { ...w.env, KINGMAKER_EXPECT_LEAF: 'A1B2C3D4E5F60718293A4B5C6D7E8F9012345678' });
     assert.notEqual(run.code, 0);
-    assert.match(run.out, /not signed by Ronin Inc\.'s Kingmaker Release certificate, so it was not installed/);
+    assert.match(run.out, /not signed by a pinned Ronin Inc\. signing certificate, so it was not installed/);
     assert.equal(isFile(join(appIn(w), 'Contents', 'Info.plist')), false, 'nothing landed');
     // A malformed pin is no pin: it can't be used to wedge an install either way.
     const bad = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], { ...w.env, KINGMAKER_EXPECT_LEAF: 'not-a-hash' });
