@@ -572,7 +572,8 @@ test('what is only in iCloud stays, and is not fetched just to be looked at', as
   await mustStay(t, [['one file of a build folder', rust((m, d) => away(m.at(`${d}/debug/deps/${UNIT}.o`))), /only in iCloud/]]);
   const m = mac(t, { answers: ['Show the list', 'Make room'] }), app = m.app('Documents/old/Kingmaker.app'); m.npmCache(); m.installed(); away(join(app, 'Contents', 'Resources', 'model.safetensors')); away(m.at('Desktop/film.mov'));
   const zipped = m.app('Documents/zipped/Kingmaker.app'); away(`${zipped}.notarize.zip`); const part = 'Kingmaker-4.6.1.tar.gz.part01'; m.repo('Documents/shipped', { '.gitignore': 'dist/\n' }, { url: 'https://github.com/ronininc/kingmaker.git' }); away(m.at(`Documents/shipped/dist/${part}`)); m.online.push([part, 5e6, `sha256:${'0'.repeat(64)}`]);
-  assert.deepEqual((await press(m)).gone, [...NPM, 'Documents/zipped/Kingmaker.app'].sort()); assert.match(m.lists[0].split('LEFT ALONE')[1], /only in iCloud[^\n]* \(3\)\n/); assert.ok(!m.ran.some((l) => l.includes(`codesign`) && l.endsWith(app)), 'the seal of it was not worked out');
+  const half = m.app('Documents/half/Kingmaker.app'); writeFileSync(`${half}.notarize.zip`, zipOf(half)); away(join(half, 'Contents', 'Resources', 'model.safetensors')); // its zip would have to be held against it
+  assert.deepEqual((await press(m)).gone, [...NPM, 'Documents/zipped/Kingmaker.app'].sort()); assert.match(m.lists[0].split('LEFT ALONE')[1], /only in iCloud[^\n]* \(5\)\n/); assert.ok(!m.ran.some((l) => l.includes(`codesign`) && l.endsWith(app)), 'the seal of it was not worked out');
 });
 
 test('what lies on another disk or belongs to another account stays', async (t) => {
