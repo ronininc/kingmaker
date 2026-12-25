@@ -1,0 +1,447 @@
+{
+  "topic": "shapes",
+  "entries": [
+    {
+      "id": "shape-from-primitives",
+      "title": "Furniture and other made things from parts",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "object",
+        "furniture",
+        "chair",
+        "table",
+        "toy",
+        "build",
+        "bench",
+        "shelf",
+        "desk",
+        "box",
+        "crate"
+      ],
+      "cause": "Most made things are boards, turned legs and rails of the right proportions. Wrong proportions, not missing detail, make them hard to recognise.",
+      "check": "Measure widths and heights of the main parts in the reference and compare the ratios.",
+      "fix": "Write a small function for one kind of part, give every part its surface in there, and call it for each place. Use true sizes: a table is 0.75 high, a board 0.03 thick.",
+      "demo": {
+        "good": "def board(size, at, color='#8a5a34'): o = shape('box', at, size, color, bevel=0.008); surface(o, 'wood', color=color, scale=1); return o\nfor i in range(5): board((1.6, 0.17, 0.035), (0, (i - 2) * 0.175, 0.74), ('#8a5a34', '#7f5230', '#93613a', '#86562f', '#8d5d38')[i])\nfor x in (-0.7, 0.7):\n    for y in (-0.35, 0.35):\n        leg = lathe([(0, 0), (0.022, 0), (0.035, 0.45), (0.028, 0.5), (0.04, 0.56), (0.04, 0.72), (0, 0.72)], (x, y, 0), '#7a4c2a'); surface(leg, 'wood', color='#7a4c2a')\nfor y in (-0.35, 0.35): board((1.36, 0.025, 0.1), (0, y, 0.67), '#7a4c2a')\nfor x in (-0.7, 0.7): board((0.025, 0.66, 0.1), (x, 0, 0.67), '#7a4c2a')\n"
+      }
+    },
+    {
+      "id": "shape-bevel-edges",
+      "title": "Round the edges",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "sharp edges",
+        "rounded",
+        "realistic",
+        "box",
+        "soft edges",
+        "product"
+      ],
+      "cause": "Real edges are never perfectly sharp; a tiny round edge catches a highlight. Its absence is the clearest sign of computer graphics.",
+      "check": "Look for a thin bright line along the edges in the reference.",
+      "fix": "shape() rounds its edges by itself. Set bevel for more or less: 1 to 3 percent of the size for made things, 5 percent and more for worn ones.",
+      "demo": {
+        "good": "a = shape('box', (-1.2, 0, 0.5), (1.6, 1, 1), '#8a8f94', bevel=0.02); surface(a, 'metal', scale=1)\nb = shape('box', (1.2, 0, 0.5), (1.6, 1, 1), '#c9862b', bevel=0.09); surface(b, 'painted metal', color='#c9862b', scale=1)\n"
+      }
+    },
+    {
+      "id": "shape-smooth-organic",
+      "title": "Soft rounded forms",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "organic",
+        "smooth",
+        "rounded",
+        "cushion",
+        "character",
+        "blob",
+        "clay",
+        "balloon"
+      ],
+      "cause": "Soft bodies are balls of different sizes that melt into one another. The places where they melt make the neck, the waist and the hips.",
+      "check": "Facets on the outline mean too few levels.",
+      "fix": "blob() with a ball for each mass, each reaching halfway into the next: hips, belly, chest, neck, head, nose. Legs and tails are tubes with a radius for each point. Then one surface over all.",
+      "demo": {
+        "good": "skin = '#a9764a'\nbody = blob([(-0.42, 0, 0.63, 0.19), (-0.22, 0, 0.61, 0.175), (0, 0, 0.6, 0.18), (0.22, 0, 0.62, 0.205), (0.4, 0, 0.67, 0.19), (0.52, 0, 0.8, 0.13), (0.62, 0, 0.92, 0.115), (0.72, 0, 1.0, 0.13), (0.85, 0, 0.96, 0.08), (0.93, 0, 0.945, 0.06)], (0, 0, 0), skin)\nlegs = [tube([(x, y, 0.6), (x + 0.03, y, 0.34), (x, y, 0.05)], [0.085, 0.05, 0.038], color=skin) for x in (-0.45, 0.38) for y in (-0.11, 0.11)]\npaws = [shape('egg', (x + 0.03, y, 0.03), (0.13, 0.09, 0.06), skin) for x in (-0.45, 0.38) for y in (-0.11, 0.11)]\ntail = tube([(-0.58, 0, 0.7), (-0.78, 0, 0.8), (-0.9, 0, 1.0)], [0.045, 0.03, 0.015], color=skin)\nears = [outline([(0, 0), (0.09, 0.01), (0.06, -0.17)], 0.02, (0.64, y, 1.09), '#7d5233', puff=0.5, smooth=70) for y in (-0.115, 0.115)]\nsurface([body, *legs, *paws, tail, *ears], 'leather', color=skin, scale=0.25)\nfor y in (-0.07, 0.07): shape('ball', (0.8, y, 1.03), 0.035, '#0d0a08', roughness=0.05)\nshape('ball', (0.985, 0, 0.965), 0.045, '#17110e', roughness=0.2)\n"
+      }
+    },
+    {
+      "id": "shape-lathe",
+      "title": "Turned forms: bottle, vase, glass",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "bottle",
+        "vase",
+        "cup",
+        "glass",
+        "bowl",
+        "lamp",
+        "chess piece",
+        "round",
+        "column"
+      ],
+      "cause": "Anything made on a wheel is one outline turned around an axis.",
+      "check": "Compare the outline at the bottom, belly, neck and rim.",
+      "fix": "lathe() takes (width from the middle, height) points from bottom to top. For a hollow thing go up on the outside and down again on the inside.",
+      "demo": {
+        "good": "pot = lathe([(0, 0), (0.3, 0), (0.55, 0.35), (0.6, 0.8), (0.3, 1.35), (0.25, 1.6), (0.36, 1.78), (0.33, 1.78), (0.21, 1.6), (0.26, 1.35), (0.55, 0.8), (0, 0.1)], (0, 0, 0), '#b0623f')\nsurface(pot, 'clay', scale=0.8); layer(pot, 'cracks', size=0.4, depth=0.004)\nwine = lathe([(0, 0), (0.24, 0), (0.22, 0.03), (0.03, 0.08), (0.03, 0.55), (0.2, 0.7), (0.27, 0.95), (0.21, 1.25), (0.2, 1.25), (0.255, 0.95), (0.18, 0.72), (0, 0.62)], (1.2, 0, 0), '#ffffff', glass=1, roughness=0)\n"
+      }
+    },
+    {
+      "id": "shape-text",
+      "title": "Letters and logos in 3D",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "text",
+        "title",
+        "logo",
+        "letters",
+        "words",
+        "sign",
+        "typography",
+        "name"
+      ],
+      "cause": "Text is a curve object with depth and a round edge.",
+      "check": "Is it readable and facing the camera, and is it centred?",
+      "fix": "FONT curve: body, align_x and align_y CENTER, extrude, bevel_depth. It lies flat on the floor at first; turn it 90 degrees around X to stand up.",
+      "demo": {
+        "good": "cu = bpy.data.curves.new('Title', 'FONT')\ncu.body = 'BLENDER'\ncu.align_x = 'CENTER'; cu.align_y = 'CENTER'\ncu.size = 1; cu.extrude = 0.12; cu.bevel_depth = 0.015; cu.bevel_resolution = 2\no = bpy.data.objects.new('Title', cu); scene.collection.objects.link(o)\no.rotation_euler = (math.pi / 2, 0, 0)\nm = bpy.data.materials.new('Red'); m.use_nodes = True; cu.materials.append(m)\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.7, 0.03, 0.03, 1)\n"
+      }
+    },
+    {
+      "id": "shape-tube-along-path",
+      "title": "Tubes, cables and pipes",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "cable",
+        "wire",
+        "pipe",
+        "rope",
+        "tube",
+        "hose",
+        "neon sign",
+        "railing",
+        "spiral",
+        "spring"
+      ],
+      "cause": "A curve with a thickness is a tube, and it can follow any formula.",
+      "check": "Compare the thickness with the length.",
+      "fix": "tube(points, radius) goes smoothly through all points. radius may be a list, one for each point: a horn, a tail, a branch. closed=True joins the ends.",
+      "demo": {
+        "good": "spring = tube([(0.7 * math.cos(i * 0.5), 0.7 * math.sin(i * 0.5), i * 0.04) for i in range(75)], 0.07, color='#b9bcc0'); surface(spring, 'metal', scale=1)\ncable = tube([(1.4, 0, 0.06), (1.7, -0.4, 0.06), (2.2, 0.2, 0.06), (2.6, 0, 0.5), (2.6, 0, 1.6)], 0.06, color='#1d1d1f'); surface(cable, 'rubber', scale=0.5)\n"
+      }
+    },
+    {
+      "id": "shape-outline-extrude",
+      "title": "Flat outline with thickness",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "star",
+        "heart",
+        "arrow",
+        "icon",
+        "badge",
+        "coin",
+        "cookie",
+        "floor plan",
+        "silhouette"
+      ],
+      "cause": "Icons and cut-out things are one closed outline with depth.",
+      "check": "Compare the outline from the front.",
+      "fix": "outline(points, thick) with the points in order around the form: (right, up). holes=[…] takes more outlines out of it, puff=1 makes it round like a cushion.",
+      "demo": {
+        "good": "star = [((1.0 if i % 2 == 0 else 0.45) * math.sin(i * math.pi / 5), (1.0 if i % 2 == 0 else 0.45) * math.cos(i * math.pi / 5)) for i in range(10)]\na = outline(star, 0.25, (-1.2, 0, 1), '#e0a83c', puff=0.6); surface(a, 'gold', scale=1)\nring = [(math.cos(i * math.pi / 16), math.sin(i * math.pi / 16)) for i in range(32)]\nb = outline(ring, 0.2, (1.2, 0, 1), '#8a5a34', holes=[[(p * 0.45, q * 0.45) for p, q in ring]]); surface(b, 'wood', scale=1)\n"
+      }
+    },
+    {
+      "id": "shape-repeat-array",
+      "title": "Rows and grids of the same thing",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "row",
+        "grid",
+        "stairs",
+        "fence",
+        "windows",
+        "columns",
+        "repeat",
+        "building",
+        "shelves"
+      ],
+      "cause": "Repeated parts are best made once; many thousand objects made with bpy.ops are slow.",
+      "check": "Count the parts in the reference.",
+      "fix": "Make one, give it its surface, then repeat(it, places) puts it at more places. vary=0.03 makes each a little different. Several parts become one thing with group([a, b]) first. Copies cost no polygons.",
+      "demo": {
+        "good": "post = outline([(0, 0), (0.1, 0), (0.1, 0.95), (0.05, 1.05), (0, 0.95)], 0.022, (-2, 0, 0), '#e8e2d4'); surface(post, 'wood', color='#e8e2d4', scale=0.8)\nrepeat(post, [(i * 0.152 - 2, 0, 0) for i in range(27)], vary=0.02)\nrails = [shape('box', (0.02, 0.028, z), (4.15, 0.03, 0.09), '#ddd6c6') for z in (0.28, 0.75)]; surface(rails, 'wood', color='#ddd6c6', scale=0.8)\npole = tube([(0, 0, 0), (0, 0, 2.2), (0.25, 0, 2.5), (0.5, 0, 2.4)], 0.035, color='#2b3230'); shade = lathe([(0.05, 0.12), (0.17, 0), (0.16, 0)], (0.5, 0, 2.27), '#2b3230')\nbulb = shape('ball', (0.5, 0, 2.27), 0.11, '#ffe2b0', glow=6); surface([pole, shade], 'painted metal', color='#2b3230', scale=0.5)\nrepeat(group([pole, shade, bulb]), [(-1.6, 0.6, 0), (0.2, 0.6, 0), (2, 0.6, 0)])\ng = shape('floor', (0, 0, 0), 20, '#4d6b27'); surface(g, 'grass'); grass((0, -0.3, 0), 2.2, 9000, height=0.16)\n"
+      }
+    },
+    {
+      "id": "shape-scatter",
+      "title": "Scatter many copies on a surface",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "grass",
+        "stones",
+        "flowers",
+        "forest",
+        "trees",
+        "leaves",
+        "pebbles",
+        "crowd",
+        "scatter"
+      ],
+      "cause": "Natural fields are irregular: place, turn and size differ, and there are two or three kinds of thing, not one.",
+      "check": "Compare how dense they are near the camera and far away.",
+      "fix": "scatter([a, b, c], 80, around=…, spread=…, size=(0.5, 1.4)) copies several kinds at once. on=hill puts them on the upper sides of an object. Trees and other groups are copied whole.",
+      "demo": {
+        "good": "g = shape('floor', (0, 0, 0), 30, '#5a4a35'); surface(g, 'soil', scale=1.2)\nstones = [shape('rock', (i, 0, 0.1), 0.35, c, seed=i + 1) for i, c in enumerate(('#8a8680', '#77706a', '#9a9184'))]; surface(stones, 'stone')\nscatter(stones, 45, around=(0, 1, 0), spread=4, size=(0.3, 1.5))\nstalk = tube([(0, 0, 0), (0.02, 0, 0.2), (0, 0, 0.4)], 0.006, color='#5a7a35')\nbloom = outline([(0.09 * (1 if i % 2 else 0.45) * math.sin(i * math.pi / 8), 0.09 * (1 if i % 2 else 0.45) * math.cos(i * math.pi / 8)) for i in range(16)], 0.012, (0, 0, 0.42), '#e8c12f', turn=(-65, 0, 0), puff=0.6)\nscatter(group([stalk, bloom]), 60, around=(0, 0.5, 0), spread=3.5); grass((0, 0.5, 0), 4, 16000, height=0.24)\n"
+      }
+    },
+    {
+      "id": "shape-terrain",
+      "title": "Land, hills and mountains",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "landscape",
+        "mountains",
+        "hills",
+        "terrain",
+        "desert",
+        "dunes",
+        "valley",
+        "island"
+      ],
+      "cause": "Land is a height map: ridges that water has cut, with large forms and small ones. Where people live it is nearly flat.",
+      "check": "Compare the height of the skyline with the width of the frame.",
+      "fix": "With land on the shelf use land(). Otherwise build a grid of heights, keep the middle low and flat for what stands there, and give it a surface with a large scale.",
+      "demo": {
+        "good": "n, size = 160, 70.0\ndef height(x, y):\n    far = min(1, max(0, (math.hypot(x, y - 4) - 9) / 16)); far = far * far * (3 - 2 * far)     # flat where the main thing stands\n    return far * (1.2 + 6.5 * max(0, noise.ridged_multi_fractal(Vector((x, y, 3)) * 0.045, 1.0, 2.1, 6, 1.0, 2.0) - 0.7)) + 0.05 * noise.noise(Vector((x, y, 0)))\nat = lambda i, j: ((i / (n - 1) - 0.5) * size, (j / (n - 1) - 0.5) * size)\nverts = [(*at(i, j), height(*at(i, j))) for j in range(n) for i in range(n)]\nfaces = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]\nme = bpy.data.meshes.new('Land'); me.from_pydata(verts, [], faces); hills = bpy.data.objects.new('Land', me); scene.collection.objects.link(hills)\nmaterial('#55663a', roughness=0.95, obj=hills); surface(hills, 'grass', color='#55663a', scale=2.5); layer(hills, 'patches', size=5, color='#7d7048', amount=0.4)\nsurroundings('sunset', strength=0.7, sun=(-65, 14), clouds=0.3); light('SUN', (-10, -4, 4), 4, '#ffd0a0', size=0.6)\ncamera((0, -13, 2), to=(0, 4, 2.6), lens=30)\n"
+      }
+    },
+    {
+      "id": "shape-boolean-cut",
+      "title": "Cut holes and slots",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "hole",
+        "cut out",
+        "window opening",
+        "slot",
+        "door",
+        "carved",
+        "drill"
+      ],
+      "cause": "A hole is one object taken away from another.",
+      "check": "If nothing is cut, check that the cutter goes right through the body.",
+      "fix": "cut(wall, [hole, hole]) takes shapes out of the wall. Let each one stick out on both sides, and do it before surface().",
+      "demo": {
+        "good": "w = shape('box', (0, 0, 1.2), (3.4, 0.45, 2.4), '#8d877c')\nround_top = outline([(-0.4, 0), (0.4, 0), (0.4, 1.0)] + [(0.4 * math.cos(i * math.pi / 12), 1.0 + 0.4 * math.sin(i * math.pi / 12)) for i in range(1, 12)] + [(-0.4, 1.0)], 1.2, (-0.8, 0, 0.55), '#ffffff')\ncut(w, [round_top, shape('box', (0.8, 0, 1.3), (0.7, 1.2, 1.1))])\nsurface(w, 'stone', scale=1); layer(w, 'moss', size=0.25, amount=0.3)\n"
+      }
+    },
+    {
+      "id": "shape-mirror",
+      "title": "Symmetric things",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "symmetric",
+        "symmetry",
+        "face",
+        "mask",
+        "vehicle",
+        "butterfly",
+        "both sides"
+      ],
+      "cause": "Faces, vehicles and tools are the same on both sides; modelling both by hand drifts apart.",
+      "check": "Compare left and right.",
+      "fix": "Build one side in a loop over s in (-1, 1) and multiply every x by s: both sides are always the same.",
+      "demo": {
+        "good": "head = blob([(0, 0, 1, 0.55), (0, -0.3, 0.72, 0.3), (0, -0.5, 0.62, 0.17)], (0, 0, 0), '#b08a5e'); surface(head, 'leather', color='#b08a5e', scale=0.4)\nfor s in (-1, 1):\n    ear = lathe([(0, 0), (0.17, 0), (0.12, 0.22), (0.02, 0.46), (0, 0.47)], (s * 0.34, 0.05, 1.4), '#94714a', turn=(0, s * 24, 0)); surface(ear, 'leather', color='#94714a', scale=0.4)\n    shape('ball', (s * 0.2, -0.46, 1.08), 0.13, '#140e0a', roughness=0.04)\n"
+      }
+    },
+    {
+      "id": "shape-rock",
+      "title": "Rocks and lumps",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "rock",
+        "stone",
+        "boulder",
+        "asteroid",
+        "meteor",
+        "potato",
+        "lump",
+        "coral"
+      ],
+      "cause": "A rock is a ball pushed in and out by noise in two or three sizes, then flattened.",
+      "check": "The outline should be uneven, not a circle.",
+      "fix": "shape('rock', place, size, seed=…) is knocked flat from many sides like a broken stone; another seed gives another one. Then surface(it, 'rock'), 'granite' or 'stone'.",
+      "demo": {
+        "good": "for i, kind in enumerate(('rock', 'granite', 'stone')):\n    o = shape('rock', (i * 2.6 - 2.6, 0, 0.8), (2.2, 1.8, 1.6), '#7b746a', seed=i + 3); surface(o, kind)\nlayer(o, 'moss', size=0.3, amount=0.45)\n"
+      }
+    },
+    {
+      "id": "shape-cloth-drape",
+      "title": "Draped cloth without a simulation",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "cloth",
+        "tablecloth",
+        "curtain",
+        "flag",
+        "blanket",
+        "folds",
+        "sail"
+      ],
+      "cause": "Folds are waves whose depth grows with the distance from the place where the cloth is held.",
+      "check": "Folds should start at the support and get deeper downwards.",
+      "fix": "Make a fine grid and set each vertex by a formula. This is repeatable and quick; a cloth simulation has to be played frame by frame.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=60, size=2); o = bpy.context.object\nfor v in o.data.vertices:\n    x, drop = v.co.x * 1.8, (1 - v.co.y) / 2          # drop: 0 at the rail, 1 at the hem\n    depth = 0.05 + 0.16 * drop\n    wave = math.sin(x * 9 + 0.6 * math.sin(x * 3)) + 0.3 * math.sin(x * 21)\n    v.co = (x, depth * wave, 2 - 2.4 * drop)\nmaterial('#5a1420', roughness=0.9, obj=o); surface(o, 'cloth', color='#5a1420', scale=0.5)\n"
+      }
+    },
+    {
+      "id": "shape-city-blocks",
+      "title": "City of simple blocks",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "city",
+        "skyline",
+        "buildings",
+        "skyscraper",
+        "street",
+        "town"
+      ],
+      "cause": "From far away a city is boxes of different heights on a street grid, with lit windows at night.",
+      "check": "Compare the skyline and the width of the streets.",
+      "fix": "A tower is a dark glass core with a slab for each floor and piers around it. Make three or four kinds, group() each, and repeat() them over a street grid. The highest stand in the middle, and streets stay free.",
+      "demo": {
+        "good": "random.seed(5)\ndef tower(k, w, h, color):\n    core = shape('box', (k * 4, 50, h / 2), (w * 0.93, w * 0.93, h - 0.1), '#1c2a33', roughness=0.05, metallic=0.5)\n    parts = [shape('box', (k * 4, 50, 0.05 + r * 0.33), (w, w, 0.1), color) for r in range(int(h / 0.33) + 1)]\n    parts += [shape('box', (k * 4 + x * w / 2, 50 + y * w / 2, h / 2), (0.08, 0.08, h), color) for x, y in [(a, b) for a in (-1, -0.33, 0.33, 1) for b in (-1, 1)] + [(a, b) for a in (-1, 1) for b in (-0.33, 0.33)]]\n    roof = shape('box', (k * 4 + 0.1, 50, h + 0.2), (w * 0.45, w * 0.35, 0.4), color); surface([*parts, roof], 'concrete', color=color, scale=1)\n    return group([core, roof, *parts])\ntall = [tower(0, 1.1, 9, '#8d949a'), tower(1, 1.0, 12, '#77848c')]; low = [tower(2, 1.3, 5, '#a89a86'), tower(3, 1.4, 3.3, '#b0aca4')]\nspots = [(i * 2.2, j * 2.2, 0, 90 * (i % 2)) for i in range(-7, 8) for j in range(11)]\nmiddle = [p for p in spots if random.random() < 1.2 * math.exp(-(p[0] ** 2 + (p[1] - 12) ** 2) / 45)]\nrepeat(tall, middle, vary=0.1); repeat(low, [p for p in spots if p not in middle], vary=0.12)\nroad = shape('floor', (0, 8, 0), 70, '#47474a'); surface(road, 'asphalt', scale=2)\ncamera((-13, -14, 8), to=(0, 8, 3.6), lens=35)\n"
+      }
+    },
+    {
+      "id": "shape-branching-plant",
+      "title": "Plants, coral and lightning by branching",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "plant",
+        "branches",
+        "coral",
+        "lightning",
+        "roots",
+        "vine",
+        "ivy"
+      ],
+      "cause": "A plant repeats one rule: each branch splits into shorter, thinner ones at an angle.",
+      "check": "Compare the number of splits and how wide the crown is.",
+      "fix": "For a tree call tree(). For other branching things: a function that draws one tube and calls itself for shorter, thinner ones at an angle.",
+      "demo": {
+        "good": "random.seed(4); arms = []\ndef branch(p, d, length, r, level):\n    q = p + d * length; mid = (p + q) / 2 + Vector([random.gauss(0, 0.06 * length) for _ in range(3)])\n    arms.append(tube([p, mid, q], [r, r * 0.85, r * 0.72], color='#d9563f'))\n    for _ in range(3 if level else 0):\n        branch(q, (d + Vector([random.gauss(0, 0.5) for _ in range(3)]) + Vector((0, 0, 0.15))).normalized(), length * 0.74, r * 0.72, level - 1)\nbranch(Vector((0, 0, 0)), Vector((0, 0, 1)), 0.8, 0.13, 3)\nfor a in arms: material('#d9563f', roughness=0.7, obj=a)\nrock = shape('rock', (0, 0, -0.1), (1.6, 1.4, 0.6), '#6f6a60'); surface(rock, 'rock')\n"
+      }
+    },
+    {
+      "id": "shape-instances-nodes",
+      "title": "Thousands of copies with Geometry Nodes",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "thousands",
+        "many",
+        "dense",
+        "field",
+        "instancing",
+        "points",
+        "lawn"
+      ],
+      "cause": "For ten thousand and more copies single objects get slow. Geometry Nodes places instances that share one mesh.",
+      "check": "If memory or start time grows quickly, switch to this.",
+      "fix": "Object modifier NODES with a small tree: Distribute Points on Faces, then Instance on Points. Do not add Realize Instances.",
+      "demo": {
+        "good": "t = bpy.data.node_groups.new('Field', 'GeometryNodeTree')\nfor io in ('INPUT', 'OUTPUT'):\n    t.interface.new_socket(name='Geometry', in_out=io, socket_type='NodeSocketGeometry')\nnew = t.nodes.new; gi, go = new('NodeGroupInput'), new('NodeGroupOutput')\npts, inst = new('GeometryNodeDistributePointsOnFaces'), new('GeometryNodeInstanceOnPoints')\ncone, size = new('GeometryNodeMeshCone'), new('FunctionNodeRandomValue')\ncone.inputs['Radius Bottom'].default_value = 0.04; cone.inputs['Depth'].default_value = 0.6\ncone.inputs['Vertices'].default_value = 5\npts.inputs['Density'].default_value = 60\nlow, high = [s for s in size.inputs if s.type == 'VALUE'][:2]      # places differ between versions\nlow.default_value = 0.4; high.default_value = 1.2\nscale = next(s for s in size.outputs if s.type == 'VALUE')\nfor a, b in ((gi.outputs[0], pts.inputs[0]), (pts.outputs['Points'], inst.inputs['Points']), (cone.outputs[0], inst.inputs['Instance']),\n             (pts.outputs['Rotation'], inst.inputs['Rotation']), (scale, inst.inputs['Scale']), (inst.outputs[0], go.inputs[0])):\n    t.links.new(a, b)\nbpy.ops.mesh.primitive_plane_add(size=8)\nbpy.context.object.modifiers.new('Field', 'NODES').node_group = t\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); scene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 4); cam.rotation_euler = (math.radians(66), 0, 0)\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "topic": "layers",
+  "entries": [
+    {
+      "id": "lay-big-to-small",
+      "title": "Detail from big to small",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "detail",
+        "layers",
+        "realistic",
+        "photoreal",
+        "flat",
+        "plain",
+        "smooth",
+        "blocky",
+        "low quality",
+        "fake"
+      ],
+      "cause": "Real things have detail at every size: the form, the parts on it, damage, then grain. A thing with only one of these looks like plastic.",
+      "check": "Look at one object and count the sizes of detail on it. Fewer than three is too few.",
+      "fix": "Start with surface(), which lays all sizes at once. Then add one or two layers of another size: large 'dents', 'patches' or 'cracks', or fine 'scratches' and 'grain'.",
+      "demo": {
+        "good": "w = shape('box', (0, 0, 1), (3, 0.8, 2), '#8d877c')\nsurface(w, 'stone', scale=1)\nlayer(w, 'cracks', size=0.8, depth=0.02)\nlayer(w, 'moss', size=0.2, amount=0.3)\n"
+      }
+    },
+    {
+      "id": "lay-true-size",
+      "title": "Bricks, boards and tiles at their true size",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "scale",
+        "size",
+        "too big",
+        "toy",
+        "miniature",
+        "bricks",
+        "wall",
+        "tiles",
+        "boards",
+        "house"
+      ],
+      "cause": "Bricks half a metre wide make a house look like a toy. The eye reads the size of a building from its bricks, boards and doors.",
+      "check": "A brick is 0.22 wide, a door 2.1 high, a floor board 0.14 wide. Compare them with the object.",
+      "fix": "Build in metres, one unit is one metre, and use surface(wall, 'brick', scale=1), which is true size. A bigger scale makes bigger bricks.",
+      "demo": {
+        "good": "w = shape('box', (0, 0, 1.4), (6, 0.3, 2.8), '#8f452f')\nsurface(w, 'brick', scale=1)\nd = shape('box', (1.6, -0.17, 1.05), (0.95, 0.08, 2.1), '#5b3a22')\nsurface(d, 'planks', scale=0.6, turn=90)\n"
+      }
+    },
+    {
+      "id": "lay-side-light",
+      "title": "Relief shows in light from the side",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "light",
+        "relief",
+        "sun",
+        "texture does not show",
+        "depth",
+        "shadow",
+        "flat light"
+      ],
+      "cause": "Light from behind the camera fills every gap, so bricks and bark look painted on. Low light from one side gives each of them a bright edge and a shadow.",
+      "check": "The small shadows between the bricks should be visible.",
+      "fix": "Put a small, strong sun low at one side: light('SUN', (-8, -3, 3), 4, size=0.5), and keep surroundings() weak, about 0.4.",
+      "demo": {
+        "good": "w = shape('box', (0, 0, 1.2), (4, 0.4, 2.4), '#8f452f')\nsurface(w, 'brick', scale=1)\nsurroundings('sunset', strength=0.4, sun=(-60, 12))\nlight('SUN', (-8, -3, 3), 4, '#ffd2a0', size=0.5)\n"
+      }
+    },
+    {
+      "id": "lay-never-bare-ground",
+      "title": "The ground is never empty",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "ground",
+        "floor",
+        "empty",
+        "garden",
+        "field",
+        "yard",
+        "grass",
+        "stones",
+        "lawn",
+        "path"
+      ],
+      "cause": "A bare flat floor is the first thing that looks made by a computer. Real ground is uneven and has things lying on it.",
+      "check": "Look at the front of the picture: something small should lie there.",
+      "fix": "Give the floor a surface ('soil', 'gravel', 'grass', 'cobbles'), then scatter() a few stones and add grass() where nobody walks.",
+      "demo": {
+        "good": "g = shape('floor', (0, 0, 0), 30, '#5a4230')\nsurface(g, 'soil')\ns = shape('rock', (0, 0, 0.1), 0.3, '#8a8680')\nsurface(s, 'granite')\nscatter(s, 40, around=(0, 1, 0), spread=4)\ngrass((-1.5, 1.5, 0), 1.5, 3000, height=0.25)\n"
+      }
+    },
+    {
+      "id": "lay-photo-first",
+      "title": "A real photo goes on first",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "photo",
+        "texture",
+        "shelf",
+        "scan",
+        "real surface",
+        "uploaded",
+        "picture"
+      ],
+      "cause": "A photographed surface has colours and stains nobody makes up. What is on the shelf looks truer than any made surface.",
+      "check": "Every photo on the shelf that fits the wish should be in the scene.",
+      "fix": "Put it on with photo(wall, 'its_name', scale=...), at the size given on the shelf. Layers go on top of it: layer(wall, 'moss', amount=0.3).",
+      "demo": {
+        "good": "w = shape('box', (0, 0, 1), (3, 0.5, 2), '#7a7067')\n# with a photo on the shelf: photo(w, 'old_wall', scale=1)\nsurface(w, 'stone', scale=1)\nlayer(w, 'moss', size=0.25, amount=0.35)\n"
+      }
+    },
+    {
+      "id": "lay-age",
+      "title": "Old, worn and dirty",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "old",
+        "worn",
+        "dirty",
+        "aged",
+        "weathered",
+        "abandoned",
+        "rust",
+        "moss",
+        "used",
+        "vintage"
+      ],
+      "cause": "Everything outside is stained. A clean wall or a clean machine looks new, and most often wrong.",
+      "check": "Ask where water runs, where hands touch and where the sun never comes.",
+      "fix": "Add layers that lie on top, each with amount 0.2 to 0.5: 'rust' on iron, 'moss' and 'streaks' on stone, 'chips' and 'wear' on paint, 'dust' on anything.",
+      "demo": {
+        "good": "b = shape('cylinder', (0, 0, 0.9), (1.2, 1.2, 1.8), '#39617a')\nsurface(b, 'painted metal', color='#39617a', scale=1)\nlayer(b, 'rust', size=0.35, amount=0.4)\nlayer(b, 'streaks', size=0.3, color='#4a3626')\n"
+      }
+    },
+    {
+      "id": "lay-true-forms",
+      "title": "More than boxes",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "blocky",
+        "box",
+        "boxes",
+        "cubes",
+        "shape",
+        "form",
+        "simple shapes",
+        "minecraft",
+        "lego"
+      ],
+      "cause": "A fine surface cannot save a form that is only a box. The outline is what the eye checks first.",
+      "check": "Look at the black outline of each thing. If it is a rectangle and the real thing is not, change the form.",
+      "fix": "Use lathe() for round things, outline() for flat ones with a contour, tube() for pipes and branches, blob() for soft bodies, cut() for openings, and build one thing from several of them.",
+      "demo": {
+        "good": "pot = lathe([(0, 0), (0.45, 0), (0.7, 0.5), (0.55, 1.0), (0.62, 1.1), (0.52, 1.1), (0.45, 1.0), (0.58, 0.5), (0.35, 0.1), (0, 0.1)], (0, 0, 0), '#b0623f')\nsurface(pot, 'clay', scale=0.8)\nstem = tube([(0, 0, 0.9), (0.1, 0, 1.6), (0.35, 0, 2.2)], 0.05, (0, 0, 0), '#5a7a35')\nleaf = outline([(-0.25, 0), (0, -0.15), (0.45, 0), (0, 0.15)], 0.02, (0.6, 0, 2.2), '#5f8a3a', puff=0.5)\n"
+      }
+    },
+    {
+      "id": "lay-openings",
+      "title": "Windows and doors are holes with frames",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "window",
+        "door",
+        "opening",
+        "facade",
+        "building",
+        "house",
+        "glass",
+        "frame"
+      ],
+      "cause": "A window painted on a wall has no depth. A real one is a hole: the wall has thickness, a frame stands in it and the glass lies behind.",
+      "check": "You should see the side of the wall inside the opening.",
+      "fix": "cut(wall, box) makes the hole. Then put a thin dark glass box inside, 0.1 behind the front, and four frame boxes around it.",
+      "demo": {
+        "good": "w = shape('box', (0, 0, 1.4), (4, 0.4, 2.8), '#d8d0c2')\ncut(w, shape('box', (0, 0, 1.5), (1.1, 1, 1.3)))\nsurface(w, 'plaster', scale=1)\ng = shape('box', (0, 0.05, 1.5), (1.1, 0.02, 1.3), '#20303a', roughness=0.05)\nfor x, z, a, b in ((-0.55, 1.5, 0.08, 1.3), (0.55, 1.5, 0.08, 1.3), (0, 2.15, 1.18, 0.08), (0, 0.85, 1.3, 0.1), (0, 1.5, 0.05, 1.3)):\n    f = shape('box', (x, -0.05, z), (a, 0.12, b), '#efe9dc')\n    surface(f, 'wood', color='#efe9dc', scale=0.5)\n"
+      }
+    },
+    {
+      "id": "lay-roof",
+      "title": "A roof with an overhang",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "roof",
+        "gable",
+        "house",
+        "shed",
+        "barn",
+        "shingles",
+        "chimney"
+      ],
+      "cause": "A pyramid on a box is a toy house. A real roof is two thin slabs that stand out over the walls and throw a shadow on them.",
+      "check": "There should be a dark line of shadow under the edge of the roof.",
+      "fix": "Make the gable wall with outline(), then two thin boxes turned to the slope, longer and wider than the house. Give them surface(roof, 'shingles').",
+      "demo": {
+        "good": "house = outline([(-2, 0), (2, 0), (2, 2.2), (0, 3.8), (-2, 2.2)], 4, (0, 0, 0), '#8f452f')\nsurface(house, 'brick', scale=1)\nfor side in (-1, 1):\n    r = shape('box', (side * 1.12, 0, 3.02), (2.95, 4.8, 0.12), '#5a4032', turn=(0, side * 38.7, 0))\n    surface(r, 'shingles', scale=1.2)\n"
+      }
+    },
+    {
+      "id": "lay-repeat",
+      "title": "The same pattern again and again",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "repeat",
+        "repetition",
+        "tiling",
+        "pattern",
+        "same",
+        "copies",
+        "uniform",
+        "even"
+      ],
+      "cause": "When every board and stone is the same, the eye sees the trick at once.",
+      "check": "Look for two identical spots next to each other.",
+      "fix": "Break it up with something larger than the pattern: layer(wall, 'patches', size=2, amount=0.4). Give copies their own seed, turn and colour in a loop.",
+      "demo": {
+        "good": "for i in range(5):\n    b = shape('box', ((i - 2) * 1.05, 0, 0.9), (1, 0.12, 1.8), '#a87848')\n    surface(b, 'wood', color=('#a87848', '#94673c', '#b58453', '#8a5f38', '#a06f42')[i], scale=1, seed=i + 1, turn=90)\n    layer(b, 'patches', size=0.7, color='#6d4c2e', amount=0.3, seed=i + 3)\n"
+      }
+    },
+    {
+      "id": "lay-soft-edges",
+      "title": "Edges that catch the light",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "edge",
+        "edges",
+        "sharp",
+        "bevel",
+        "corner",
+        "corners",
+        "computer look",
+        "rounded"
+      ],
+      "cause": "No real edge is perfectly sharp. A small rounding catches a thin line of light, and without it things look cut out of paper.",
+      "check": "A bright line should run along the edges that face the light.",
+      "fix": "shape() rounds its edges by itself. For more or less: shape(..., bevel=0.03), about 1 to 3 percent of the size. Worn stone gets more, machined metal less.",
+      "demo": {
+        "good": "a = shape('box', (-1, 0, 0.6), 1.2, '#b9bcc0', bevel=0.02)\nsurface(a, 'metal', scale=1)\nb = shape('box', (1, 0, 0.6), 1.2, '#8d877c', bevel=0.09)\nsurface(b, 'stone', scale=1)\n"
+      }
+    },
+    {
+      "id": "lay-cloth-folds",
+      "title": "Cloth, leather and skin at their own size",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "cloth",
+        "fabric",
+        "leather",
+        "skin",
+        "curtain",
+        "cushion",
+        "sofa",
+        "soft"
+      ],
+      "cause": "Threads and pores are tiny. Laid out over a whole sofa they become ropes.",
+      "check": "Threads should only be visible from near.",
+      "fix": "Use a small scale: surface(sofa, 'cloth', scale=0.4). Big folds come from layer(sofa, 'wrinkles', size=0.5, depth=0.03).",
+      "demo": {
+        "good": "c = shape('box', (0, 0, 0.4), (1.6, 0.9, 0.6), '#4c6a92', bevel=0.2)\nsurface(c, 'cloth', scale=0.5)\nlayer(c, 'wrinkles', size=0.5, depth=0.03)\n"
+      }
+    },
+    {
+      "id": "lay-real-land",
+      "title": "Hills of a real place",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "hills",
+        "mountain",
+        "mountains",
+        "valley",
+        "terrain",
+        "landscape",
+        "satellite",
+        "land",
+        "place"
+      ],
+      "cause": "Made-up hills look like cushions. Real ones have valleys that water cut, all running downhill.",
+      "check": "With land on the shelf the scene should stand on it.",
+      "fix": "land('its_name', size=60, height=1) puts it in the scene. Keep the camera low, let the hills start behind the house, and put a floor with a near surface in front.",
+      "demo": {
+        "good": "# with land on the shelf: land('its_name', size=60, height=1)\nhill = shape('rock', (0, 9, -1), (16, 8, 5), '#6f7a4a')\nsurface(hill, 'grass', scale=4)\ng = shape('floor', (0, 0, 0), 30, '#6f6a63')\nsurface(g, 'gravel', scale=1)\ns = shape('box', (0, 0, 0.6), 1.2, '#8f452f')\nsurface(s, 'brick', scale=1)\n"
+      }
+    },
+    {
+      "id": "lay-too-heavy",
+      "title": "The render takes too long",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "slow",
+        "too long",
+        "heavy",
+        "memory",
+        "time",
+        "timeout",
+        "stuck",
+        "performance"
+      ],
+      "cause": "Every surface with depth is cut into pieces as big as a dot in the picture. That is cheap for ten things and heavy for hundreds of different ones.",
+      "check": "Count the objects that have their own surface.",
+      "fix": "Make one thing, give it its surface, then scatter() copies of it: copies share their polygons. Give far or tiny things a plain material().",
+      "demo": {
+        "good": "s = shape('rock', (0, 0, 0.2), 0.5, '#8a8680')\nsurface(s, 'stone')\nscatter(s, 60, around=(0, 2, 0), spread=5)\ng = shape('floor', (0, 0, 0), 30, '#5a4230')\nsurface(g, 'soil')\n"
+      }
+    }
+  ]
+}

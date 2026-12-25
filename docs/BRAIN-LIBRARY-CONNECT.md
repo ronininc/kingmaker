@@ -25,6 +25,13 @@ Point the agent at `http://127.0.0.1:8765/v1`. Requests go to the model server t
 matches the library, the passages are added to that question. Answers stream back as the model writes them, and tool
 calls pass through unchanged. If nothing matches, the request is sent on exactly as it came.
 
+**Which model answers.** Give the agent the model name `kingmaker`. Then the biggest model your server has, of those that fit
+into this machine, writes the answer. After that Jev, the small fast one, checks it: does it really answer the message? If not,
+the big model is asked once more, and the agent gets the better answer. Jev never answers by itself. What is streamed is already
+with the agent, so there only an answer without a single word is asked for again. Tool calls are not judged. Without a Jev on the
+model server, or without room in memory for both, answers are passed on as they are. Any other model name goes to that model,
+unchanged.
+
 | Option | What it does |
 |---|---|
 | `--upstream http://host:port/v1` | Use this model server instead of the first local one found |
@@ -60,8 +67,8 @@ kingmaker library ask "What goes in a method file?"
 kingmaker library chat
 ```
 
-`search` and `read <id>` need no model. `ask` and `chat` use the model server already running; `--model NAME` picks the
-model. Text piped into `ask` is added to the question. Answers go to stdout and the sources to stderr, so an answer can be
+`search` and `read <id>` need no model. `ask` and `chat` use the biggest model on the server already running, and Jev says so if
+it doubts the answer; `--model NAME` picks another. Text piped into `ask` is added to the question. Answers go to stdout and the sources to stderr, so an answer can be
 saved or piped. `--json` prints one JSON object, and `--plain` leaves the library out.
 
 ## Hermes

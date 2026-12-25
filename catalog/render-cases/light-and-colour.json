@@ -1,0 +1,345 @@
+{
+  "topic": "light-and-colour",
+  "entries": [
+    {
+      "id": "light-three-point",
+      "title": "Three-point studio light",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "studio",
+        "portrait light",
+        "product photo",
+        "key light",
+        "rim light",
+        "professional photo"
+      ],
+      "cause": "A strong key from one side shows the shape, a weak fill opens the shadows, a rim from behind separates the subject from the background.",
+      "check": "Look for one main shadow side, no fully black areas and a bright edge.",
+      "fix": "Area lights: key 45 degrees to the side, fill on the other side at about a fifth of the power, rim behind and above.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\ndef light(kind, loc, power, color, size):\n    d = bpy.data.lights.new(kind, kind); d.energy = power; d.color = color\n    setattr(d, 'size' if kind == 'AREA' else 'shadow_soft_size', size)\n    o = bpy.data.objects.new(kind, d); scene.collection.objects.link(o); o.location = loc\n    o.rotation_euler = (Vector((0, 0, 1)) - o.location).to_track_quat('-Z', 'Y').to_euler()\nlight('AREA', (3, -4, 4), 400, (1, 0.95, 0.9), 2)    # key\nlight('AREA', (-4, -3, 2), 80, (0.85, 0.92, 1), 3)   # fill\nlight('AREA', (-1, 4, 4), 300, (1, 1, 1), 1)         # rim\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-direction-from-reference",
+      "title": "Read the light direction from the shadows",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "shadow",
+        "sunlight",
+        "light from the left",
+        "light from the right",
+        "hard shadow",
+        "long shadow"
+      ],
+      "cause": "Shadows point away from the light, and their length gives its height: length = height / tan(elevation).",
+      "check": "Compare the direction and length of one shadow in the reference and the render.",
+      "fix": "Use one SUN: aim it with elevation and azimuth as below. Its location does not matter.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=2, location=(0, 0, 1))\nelevation, azimuth = math.radians(35), math.radians(140)  # where the light comes from\nd = Vector((math.cos(elevation) * math.cos(azimuth), math.cos(elevation) * math.sin(azimuth), math.sin(elevation)))\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun); sun.data.energy = 4\nsun.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 5); cam.rotation_euler = (math.radians(65), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-soft-or-hard",
+      "title": "Soft or hard shadow edges",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "soft light",
+        "hard light",
+        "sharp shadow",
+        "overcast",
+        "cloudy",
+        "diffuse light",
+        "softbox"
+      ],
+      "cause": "Softness depends on how large the light looks from the subject. A big or near light is soft, a small or far one is hard.",
+      "check": "Look at the edge of a shadow in the reference: sharp or blurred?",
+      "fix": "Raise light.data.size (area), shadow_soft_size (point, spot) or angle (sun; 0.5 degrees is a clear sky, 20 or more is hazy).",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nkey = bpy.data.objects.new('Key', bpy.data.lights.new('Key', 'AREA'))\nscene.collection.objects.link(key); key.location = (3, -3, 5)\nkey.rotation_euler = (Vector((0, 0, 1)) - key.location).to_track_quat('-Z', 'Y').to_euler()\nkey.data.energy = 500\nkey.data.size = 4        # soft; 0.1 would be hard\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-sunset",
+      "title": "Low warm sun",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "sunset",
+        "sunrise",
+        "golden hour",
+        "warm light",
+        "evening",
+        "dusk",
+        "orange sky"
+      ],
+      "cause": "The sun is a few degrees high, deep orange, and shadows are long and bluish because the sky fills them.",
+      "check": "Warm lit sides, cool shadow sides, long shadows.",
+      "fix": "SUN 5 to 10 degrees high with colour (1, 0.45, 0.15), and a weak blue-violet world. Put the camera so that the light comes from the side or from behind the subject.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nbg = w.node_tree.nodes['Background']\nbg.inputs[0].default_value = (0.25, 0.2, 0.4, 1); bg.inputs[1].default_value = 0.4\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))\nscene.collection.objects.link(sun)\nsun.rotation_euler = (math.radians(80), 0, math.radians(65))   # 10 degrees above the horizon\nsun.data.color = (1, 0.45, 0.15); sun.data.energy = 5; sun.data.angle = math.radians(1)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-gradient-sky",
+      "title": "Sky with a colour gradient",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "sky",
+        "blue sky",
+        "gradient background",
+        "horizon",
+        "outdoor",
+        "sunset sky"
+      ],
+      "cause": "The sky is paler near the horizon and deeper above. A gradient on the world gives this without an image and also lights the scene.",
+      "check": "Compare the colour at the horizon and at the top of the reference.",
+      "fix": "World: Texture Coordinate (Generated), Separate XYZ, Z into a Color Ramp, then into Background. Z is 0 at the horizon and 1 straight up.",
+      "demo": {
+        "good": "w = bpy.data.worlds.new('Sky'); scene.world = w; w.use_nodes = True; nt = w.node_tree\nco = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ')\nramp = nt.nodes.new('ShaderNodeValToRGB')\nnt.links.new(co.outputs['Generated'], sep.inputs[0])\nnt.links.new(sep.outputs['Z'], ramp.inputs[0])\nnt.links.new(ramp.outputs[0], nt.nodes['Background'].inputs[0])\ne = ramp.color_ramp.elements\ne[0].position, e[0].color = 0.0, (1, 0.45, 0.2, 1)      # horizon\ne[1].position, e[1].color = 0.5, (0.05, 0.12, 0.4, 1)   # above\ne.new(0.15).color = (0.6, 0.3, 0.45, 1)\nbpy.ops.mesh.primitive_plane_add(size=200)\nbpy.ops.mesh.primitive_cone_add(radius1=1, depth=3, location=(0, 0, 1.5))\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 1.5); cam.rotation_euler = (math.radians(97), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-night",
+      "title": "Night with moonlight",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "night",
+        "moonlight",
+        "dark",
+        "midnight",
+        "blue light",
+        "street at night"
+      ],
+      "cause": "Night pictures are not black: a weak blue light shows the shapes and a few warm lamps make the contrast.",
+      "check": "The darkest large area should still show some detail.",
+      "fix": "World very dark blue at 0.05 or less, a SUN with blue colour and energy 0.3, and one or two warm POINT lights near things.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nbg = w.node_tree.nodes['Background']\nbg.inputs[0].default_value = (0.02, 0.04, 0.12, 1); bg.inputs[1].default_value = 0.5\nmoon = bpy.data.objects.new('Moon', bpy.data.lights.new('Moon', 'SUN'))\nscene.collection.objects.link(moon); moon.rotation_euler = (0.7, -0.6, 0)\nmoon.data.color = (0.4, 0.6, 1); moon.data.energy = 0.4\nlamp = bpy.data.objects.new('Lamp', bpy.data.lights.new('Lamp', 'POINT'))\nscene.collection.objects.link(lamp); lamp.location = (2, -1.5, 2.2)\nlamp.data.color = (1, 0.55, 0.2); lamp.data.energy = 60\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-neon",
+      "title": "Coloured neon light",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "neon",
+        "cyberpunk",
+        "club",
+        "pink and blue",
+        "magenta",
+        "cyan",
+        "glowing tubes",
+        "synthwave"
+      ],
+      "cause": "Two strong opposite colours, usually magenta and cyan, light a dark scene from both sides; the tubes themselves glow.",
+      "check": "Each side of the subject should have its own colour, with dark between.",
+      "fix": "Dark world, one magenta and one cyan AREA light on the two sides, thin emissive cylinders as tubes, and a slightly shiny floor.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\ndef light(kind, loc, power, color, size):\n    d = bpy.data.lights.new(kind, kind); d.energy = power; d.color = color\n    setattr(d, 'size' if kind == 'AREA' else 'shadow_soft_size', size)\n    o = bpy.data.objects.new(kind, d); scene.collection.objects.link(o); o.location = loc\n    o.rotation_euler = (Vector((0, 0, 1)) - o.location).to_track_quat('-Z', 'Y').to_euler()\nlight('AREA', (4, -2, 2), 250, (1, 0.05, 0.5), 1)\nlight('AREA', (-4, -2, 2), 250, (0.0, 0.6, 1), 1)\nm = bpy.data.materials.new('Tube'); m.use_nodes = True\nb = m.node_tree.nodes['Principled BSDF']\nb.inputs['Emission Color'].default_value = (1, 0.05, 0.5, 1); b.inputs['Emission Strength'].default_value = 8\nbpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=5, location=(0, 2, 2.6), rotation=(0, 1.2, 0))\nbpy.context.object.data.materials.append(m)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-exposure",
+      "title": "Overall brightness and contrast",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "brighter",
+        "darker",
+        "exposure",
+        "contrast",
+        "flat",
+        "punchy"
+      ],
+      "cause": "When everything is too dark or too bright by the same amount, change the exposure, not each light.",
+      "check": "Compare the average brightness of both pictures: a factor of 2 in light is one stop.",
+      "fix": "Set view_settings.exposure in stops (log2 of the factor) and choose a contrast look.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nv = scene.view_settings\nv.view_transform = 'AgX'\nv.look = 'AgX - Medium High Contrast'\nreference, render = 0.20, 0.35     # average linear brightness of both pictures\nv.exposure = math.log2(reference / render)\n"
+      }
+    },
+    {
+      "id": "light-white-background",
+      "title": "Clean white studio background",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "white background",
+        "product shot",
+        "catalogue",
+        "e-commerce",
+        "cutout",
+        "plain background"
+      ],
+      "cause": "Product pictures stand on white without a visible horizon, with a soft contact shadow.",
+      "check": "The background should be near white, and the product must not be.",
+      "fix": "A curved backdrop (floor bending up into a wall), a big soft light above and the Standard view transform. For a cutout use film_transparent.",
+      "demo": {
+        "good": "prof = [(0, -6, 0), (0, 3, 0)] + [(0, 3 + 2 * math.sin(a / 8 * math.pi / 2), 2 - 2 * math.cos(a / 8 * math.pi / 2)) for a in range(1, 9)] + [(0, 5, 9)]\nv = [(x, p[1], p[2]) for p in prof for x in (-12, 12)]\nf = [(i, i + 1, i + 3, i + 2) for i in range(0, len(v) - 2, 2)]\nme = bpy.data.meshes.new('Sweep'); me.from_pydata(v, [], f); me.shade_smooth()\nscene.collection.objects.link(bpy.data.objects.new('Sweep', me))\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nm = bpy.data.materials.new('Product'); m.use_nodes = True; bpy.context.object.data.materials.append(m)\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.7, 0.1, 0.05, 1)\nscene.view_settings.view_transform = 'Standard'\ntop = bpy.data.objects.new('Top', bpy.data.lights.new('Top', 'AREA'))\nscene.collection.objects.link(top); top.location = (0, -2, 6); top.data.size = 6; top.data.energy = 700\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-window",
+      "title": "Light through a window",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "window light",
+        "room",
+        "interior",
+        "sun patch",
+        "indoor"
+      ],
+      "cause": "A room is lit by a bright opening on one side; the light falls off quickly and makes a bright patch on the floor.",
+      "check": "The wall near the window is brighter than the far wall.",
+      "fix": "Put an AREA light the size of the window at the opening, pointing in, and a SUN outside for the patch. Keep the world weak.",
+      "demo": {
+        "good": "for loc, rot in (((0, 0, 0), (0, 0, 0)), ((0, 3, 3), (math.pi / 2, 0, 0))):\n    bpy.ops.mesh.primitive_plane_add(size=6, location=loc, rotation=rot)\nfor loc, sc in (((3, 0, 0.6), (0.1, 3, 0.6)), ((3, 0, 2.8), (0.1, 3, 0.3)), ((3, -2, 1.8), (0.1, 1, 0.8)), ((3, 2, 1.8), (0.1, 1, 0.8))):\n    bpy.ops.mesh.primitive_cube_add(size=2, location=loc); bpy.context.object.scale = sc\nsky = bpy.data.objects.new('Window', bpy.data.lights.new('Window', 'AREA')); scene.collection.objects.link(sky)\nsky.location = (2.8, 0, 1.8); sky.rotation_euler = (0, math.pi / 2, 0)\nsky.data.size = 1.6; sky.data.energy = 120; sky.data.color = (0.8, 0.9, 1)\nsun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); scene.collection.objects.link(sun)\nsun.rotation_euler = (0, math.radians(55), 0); sun.data.energy = 6; sun.data.color = (1, 0.85, 0.6)\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (-1.5, -8, 2); cam.rotation_euler = (math.radians(85), 0, math.radians(-8))\n"
+      }
+    },
+    {
+      "id": "light-silhouette",
+      "title": "Dark subject in front of a bright background",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "silhouette",
+        "backlight",
+        "backlit",
+        "against the light",
+        "outline"
+      ],
+      "cause": "Only the background is lit, so the subject shows as a dark shape.",
+      "check": "The subject has nearly no inner detail and a clean outline.",
+      "fix": "Use an emissive background or a bright sky, no light on the camera side and a dark material.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nm = bpy.data.materials.new('Dark'); m.use_nodes = True; bpy.context.object.data.materials.append(m)\nm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.01, 0.01, 0.01, 1)\nw = bpy.data.worlds.new('W'); scene.world = w; w.use_nodes = True\nbg = w.node_tree.nodes['Background']\nbg.inputs[0].default_value = (1, 0.4, 0.12, 1); bg.inputs[1].default_value = 1\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-spot-stage",
+      "title": "Spotlight cone",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "spotlight",
+        "stage",
+        "theatre",
+        "cone of light",
+        "concert"
+      ],
+      "cause": "A narrow beam lights a round pool on the floor and the rest stays dark.",
+      "check": "Look at the size of the pool and how soft its edge is.",
+      "fix": "SPOT light above, spot_size is the full cone angle in radians, spot_blend the edge softness (0 to 1). For a visible beam add thin fog in a box.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nspot = bpy.data.objects.new('Spot', bpy.data.lights.new('Spot', 'SPOT'))\nscene.collection.objects.link(spot); spot.location = (0, -1, 6)\nspot.rotation_euler = (Vector((0, 0, 0)) - spot.location).to_track_quat('-Z', 'Y').to_euler()\nspot.data.energy = 1500\nspot.data.spot_size = math.radians(35); spot.data.spot_blend = 0.3\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -9, 4); cam.rotation_euler = (math.radians(71), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-colour-temperature",
+      "title": "Warm and cold white",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "warm",
+        "cold",
+        "tungsten",
+        "candle",
+        "fluorescent",
+        "daylight",
+        "white balance",
+        "kelvin"
+      ],
+      "cause": "Lamps are described in kelvin: candle 1900, bulb 2700, flash 5500, shade 7500. Low is orange, high is blue.",
+      "check": "Compare a thing that should be white in both pictures.",
+      "fix": "Use a Blackbody node in a material, or set light.color from the table in the example. That works in every version.",
+      "demo": {
+        "good": "bpy.ops.mesh.primitive_plane_add(size=40)\nbpy.ops.mesh.primitive_monkey_add(location=(0, 0, 1))\nkelvin = {1900: (1, 0.27, 0.02), 2700: (1, 0.42, 0.13), 4000: (1, 0.65, 0.37), 5500: (1, 0.86, 0.75), 7500: (0.8, 0.86, 1)}\nfor x, k in ((3, 2700), (-3, 7500)):\n    lamp = bpy.data.objects.new(str(k), bpy.data.lights.new(str(k), 'POINT'))\n    scene.collection.objects.link(lamp); lamp.location = (x, -2, 2)\n    lamp.data.color = kelvin[k]; lamp.data.energy = 200\ncam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))\nscene.collection.objects.link(cam); scene.camera = cam\ncam.location = (0, -7, 1.6); cam.rotation_euler = (math.radians(86), 0, 0)\n"
+      }
+    },
+    {
+      "id": "light-limited-palette",
+      "title": "Copy the colours of the reference",
+      "langs": [
+        "py"
+      ],
+      "frequency": "occasional",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "palette",
+        "colour scheme",
+        "colours",
+        "mood",
+        "pastel",
+        "monochrome",
+        "teal and orange"
+      ],
+      "cause": "A picture usually lives from 3 to 5 colours. Free choice of colours is what makes tries look unlike the reference.",
+      "check": "List the main colours of the reference with the share of the frame each one covers.",
+      "fix": "Write them as hex codes, convert to linear, make one material for each, and use only those.",
+      "demo": {
+        "good": "def lin(h):\n    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]\n    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1,)\npalette = {}\nfor name, h in (('floor', 'E9D8C4'), ('main', 'C8553D'), ('accent', '2A6F77')):\n    m = bpy.data.materials.new(name); m.use_nodes = True; palette[name] = m\n    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = lin(h)\n    m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.8\nbpy.ops.mesh.primitive_plane_add(size=40); bpy.context.object.data.materials.append(palette['floor'])\nbpy.ops.mesh.primitive_uv_sphere_add(location=(-1, 0, 1)); bpy.context.object.data.materials.append(palette['main'])\nbpy.ops.mesh.primitive_cube_add(size=1.2, location=(1.3, -0.5, 0.6)); bpy.context.object.data.materials.append(palette['accent'])\n"
+      }
+    }
+  ]
+}

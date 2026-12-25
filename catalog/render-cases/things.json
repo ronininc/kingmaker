@@ -1,0 +1,284 @@
+{
+  "topic": "things",
+  "entries": [
+    {
+      "id": "thing-house",
+      "title": "A house: walls with real openings, a roof that stands out",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "house",
+        "farm house",
+        "farmhouse",
+        "cottage",
+        "barn",
+        "cabin",
+        "home",
+        "hut",
+        "shed",
+        "villa",
+        "building",
+        "farm",
+        "church"
+      ],
+      "cause": "A house is a wall form with holes in it, windows set back into the holes, and two thin slabs that stand out as a roof. A box with a cone on top is a toy.",
+      "check": "You should see the depth of the wall in every window, and the shadow of the roof on the wall.",
+      "fix": "Change w, d and h, the list of holes and the surfaces. The front looks at the camera. Put gravel, grass and a path in front, and trees behind.",
+      "demo": {
+        "good": "x, y, w, d, h = 0, 0, 9, 6, 2.9; front = y - d / 2; rise = d * 0.42; a = math.atan2(rise, d / 2)\nbody = outline([(-d / 2, 0), (d / 2, 0), (d / 2, h), (0, h + rise), (-d / 2, h)], w, (x, y, 0), '#8f452f', turn=(0, 0, 90))\nwindows = [(x + k, 1.6, 1.1, 1.3) for k in (-3.2, -1.7, 1.7, 3.2)]\ncut(body, [shape('box', (i, front, j), (p, 0.9, q)) for i, j, p, q in windows + [(x, 1.05, 1.0, 2.1)]])\nsurface(body, 'brick', color='#8f452f', scale=1)\nfor i, j, p, q in windows:\n    shape('box', (i, front + 0.2, j), (p, 0.02, q), '#18242c', roughness=0.04)\n    bars = [(-p / 2, 0, 0.08, q), (p / 2, 0, 0.08, q), (0, q / 2, p, 0.08), (0, -q / 2, p + 0.2, 0.09), (0, 0, 0.05, q), (0, 0.15, p, 0.04)]\n    surface([shape('box', (i + u, front + 0.08, j + v), (s, 0.16, t), '#ece7da') for u, v, s, t in bars], 'wood', color='#ece7da')\ndoor = shape('box', (x, front + 0.15, 1.05), (1.0, 0.08, 2.1), '#5b3a22'); surface(door, 'planks', color='#5b3a22', turn=90)\nshape('ball', (x + 0.38, front + 0.07, 1.05), 0.07, '#c9a24a', metallic=1, roughness=0.25)\nrun = d / 2 + 0.5\nfor s in (-1, 1):\n    slab = shape('box', (x, y + s * run / 2, h + rise - math.tan(a) * run / 2 + 0.1), (w + 0.9, run / math.cos(a), 0.14), '#5a4032', turn=(-s * math.degrees(a), 0, 0))\n    surface(slab, 'shingles', scale=1.3)\nchimney = shape('box', (x + 2.6, y + 0.6, h + rise + 0.1), (0.7, 0.7, 1.9), '#8f452f'); surface(chimney, 'brick', scale=1)\n"
+      }
+    },
+    {
+      "id": "thing-outdoors",
+      "title": "A whole view outside: ground, grass, stones, trees, low sun",
+      "langs": [
+        "py"
+      ],
+      "frequency": "very-common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "hills",
+        "field",
+        "garden",
+        "meadow",
+        "countryside",
+        "landscape",
+        "outdoors",
+        "nature",
+        "yard",
+        "park",
+        "path",
+        "gravel",
+        "sunset",
+        "farm"
+      ],
+      "cause": "A view has something near, the thing itself, and something far. Real ground is rough and has things on it, and the sun stands low at the side.",
+      "check": "Cover the main thing with a hand: ground, plants and sky alone should already look real.",
+      "fix": "Put the main thing where the stone stands. Trees go to the sides and behind it, never in front. With land on the shelf use land() for the far hills.",
+      "demo": {
+        "good": "ground = shape('floor', (0, 0, 0), 80, '#5f6a3a'); surface(ground, 'grass', scale=1.2)\npath = outline([(-1.2, -9), (1.4, -9), (0.9, -4), (1.1, 1), (-1.0, 1), (-0.6, -4)], 0.05, (0, 0, 0.02), '#7d766c', turn=(-90, 0, 0)); surface(path, 'gravel', scale=1)\nmain = shape('rock', (0, 2, 0.8), (2.2, 1.6, 2), '#8a8680'); surface(main, 'stone', scale=1)\ngrass((-3.2, -2.5, 0), 2.6, 14000, height=0.22); grass((3.4, -2.5, 0), 2.6, 14000, height=0.22)\npebble = shape('rock', (1.3, -4, 0.05), 0.16, '#8d877c'); surface(pebble, 'granite'); scatter(pebble, 40, around=(0, -4, 0), spread=3)\ntree((-6.5, 7, 0), 8, 'oak'); tree((6, 8, 0), 7, 'birch', seed=2); scatter([tree((-20, 30, 0), 9, 'oak', seed=3), tree((20, 30, 0), 10, 'pine')], 16, around=(0, 38, 0), spread=26)\nsurroundings('sunset', strength=0.7, sun=(-65, 14), clouds=0.35)\nlight('SUN', (-10, -5, 4.5), 4, '#ffcf9a', size=0.6)\ncamera((0.6, -11, 1.6), to=(0, 2, 1.5), lens=35)\n"
+      }
+    },
+    {
+      "id": "thing-trees",
+      "title": "Trees and a wood",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "tree",
+        "trees",
+        "forest",
+        "woods",
+        "oak",
+        "pine",
+        "birch",
+        "palm",
+        "orchard",
+        "jungle",
+        "bush",
+        "bushes",
+        "leaves",
+        "autumn",
+        "christmas tree"
+      ],
+      "cause": "A tree is a trunk that splits again and again, with thousands of separate leaves. A cone or a ball on a stick is a toy.",
+      "check": "Light should fall through the crown, and the shadow on the ground should have holes.",
+      "fix": "Call tree(place, height, kind, seed=…): 'oak', 'birch', 'pine', 'bush', 'palm', 'bare'. color='#c8742a' is autumn. Make two or three and scatter() copies: they cost almost nothing.",
+      "demo": {
+        "good": "ground = shape('floor', (0, 0, 0), 90, '#5a4d35'); surface(ground, 'soil', scale=1.5)\ngrass((0, 0, 0), 7, 22000, height=0.25)\nnear = tree((-2.6, 1, 0), 8, 'oak', seed=5); small = tree((2.4, 0, 0), 1.6, 'bush'); golden = tree((3.4, 4, 0), 7, 'birch', color='#c8902a', seed=2)\nkinds = [tree((-9, 14, 0), 9, 'pine', seed=k) for k in (1, 2)] + [tree((9, 14, 0), 8, 'oak', seed=k) for k in (7, 8)]\nscatter(kinds, 26, around=(0, 26, 0), spread=17)\nsurroundings('sky', strength=0.7, sun=(-50, 30), clouds=0.3); light('SUN', (-9, -4, 7), 4, '#ffe6c0', size=0.6)\ncamera((0, -11, 1.6), to=(0, 3, 3), lens=32)\n"
+      }
+    },
+    {
+      "id": "thing-room",
+      "title": "A room with light from the window",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "room",
+        "interior",
+        "kitchen",
+        "bedroom",
+        "living room",
+        "office",
+        "cafe",
+        "inside",
+        "studio flat",
+        "window",
+        "hall",
+        "library"
+      ],
+      "cause": "A room is lit by its window. Sun falls through it onto the floor, and the walls send soft light back. Lights in the middle of the ceiling make it flat.",
+      "check": "There should be a bright patch of sun on the floor, and the corners should be dark.",
+      "fix": "Build the floor, a back wall and a side wall with a hole for the window, and leave the side to the camera open. Then the furniture, from boards and turned legs.",
+      "demo": {
+        "good": "floor = shape('box', (0, 0, -0.05), (6, 5, 0.1), '#9a6a40'); surface(floor, 'planks', color='#9a6a40')\nback = shape('box', (0, 2.6, 1.35), (6.2, 0.2, 2.7), '#d9d2c4'); surface(back, 'plaster', color='#d9d2c4', scale=1.5)\nside = shape('box', (-3.1, 0, 1.35), (0.25, 5.4, 2.7), '#d9d2c4'); cut(side, shape('box', (-3.1, 0.3, 1.5), (1, 1.6, 1.4))); surface(side, 'plaster', color='#d9d2c4', scale=1.5)\nsurface([shape('box', (-3.08, 0.3 + u, 1.5 + v), (0.1, s, t), '#f0ece2') for u, v, s, t in ((-0.8, 0, 0.07, 1.4), (0.8, 0, 0.07, 1.4), (0, 0, 0.05, 1.4), (0, 0.7, 1.6, 0.07), (0, -0.7, 1.8, 0.08))], 'wood', color='#f0ece2')\nshape('box', (0, 0, 2.75), (6.4, 5.4, 0.1), '#e6e1d6')\ndef table(x, y, w, d, h, color='#7a4a2a'):\n    top = shape('box', (x, y, h - 0.02), (w, d, 0.04), color); surface(top, 'wood', color=color)\n    surface([lathe([(0, 0), (0.02, 0), (0.035, h * 0.7), (0.03, h - 0.04), (0, h - 0.04)], (x + i * (w / 2 - 0.07), y + j * (d / 2 - 0.07), 0), color) for i in (-1, 1) for j in (-1, 1)], 'wood', color=color)\ntable(0.3, 0.6, 1.6, 0.9, 0.75); table(-0.4, -0.35, 0.42, 0.42, 0.46)\nsofa = [shape('box', at, size, '#5d6f7d', bevel=0.09) for at, size in (((1.9, 1.7, 0.3), (1.9, 0.85, 0.3)), ((1.9, 2.15, 0.62), (1.9, 0.26, 0.6)), ((0.9, 1.75, 0.42), (0.22, 0.95, 0.5)))]; surface(sofa, 'cloth', color='#5d6f7d', scale=0.5)\nsurroundings('sky', strength=0.9); light('SUN', (-9, 1.5, 6), 7, '#ffe2b8', size=0.4)\ncamera((1.6, -3.4, 1.5), to=(-0.5, 1, 0.9), lens=24)\n"
+      }
+    },
+    {
+      "id": "thing-still-life",
+      "title": "Things on a table, near",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "still life",
+        "table",
+        "cup",
+        "coffee",
+        "mug",
+        "bottle",
+        "vase",
+        "fruit",
+        "apple",
+        "breakfast",
+        "food",
+        "product",
+        "plate",
+        "bowl",
+        "glass"
+      ],
+      "cause": "Near things are judged by their edges, their fine surface and by what they mirror. One soft light from the side does more than three from the front.",
+      "check": "Every round thing needs a bright side, a dark side and a thin line of light on its rim.",
+      "fix": "Turn round things with lathe(), with a real wall: the outline goes up outside and down inside. Use true sizes: a cup is 0.09 wide. The camera is near and low.",
+      "demo": {
+        "good": "top = shape('box', (0, 0, -0.02), (1.4, 0.8, 0.04), '#8a5a34'); surface(top, 'planks', color='#8a5a34', scale=0.9)\ncup = lathe([(0, 0), (0.028, 0), (0.04, 0.02), (0.045, 0.09), (0.042, 0.092), (0.038, 0.088), (0.034, 0.02), (0, 0.012)], (0.02, -0.05, 0), '#e9e4d8'); surface(cup, 'clay', color='#e9e4d8', scale=0.12)\near = tube([(0.043, 0, 0.075), (0.075, 0, 0.07), (0.078, 0, 0.04), (0.041, 0, 0.025)], 0.0055, (0.02, -0.05, 0), '#e9e4d8'); surface(ear, 'clay', color='#e9e4d8', scale=0.12)\nshape('cylinder', (0.02, -0.05, 0.076), (0.079, 0.079, 0.002), '#24130a', roughness=0.05, bevel=0)\nfor k, (x, y) in enumerate(((-0.16, 0.02), (-0.09, 0.1), (0.2, 0.09))):\n    apple = lathe([(0, 0.008), (0.014, 0.002), (0.036, 0.018), (0.042, 0.045), (0.032, 0.07), (0.012, 0.074), (0, 0.062)], (x, y, 0), '#a3261c', turn=(k * 7 - 6, 5, k * 70)); surface(apple, 'peel', color=('#a3261c', '#8f9a2a', '#b33a22')[k], scale=0.1)\n    tube([(0, 0, 0.06), (0.003, 0, 0.075), (0.01, 0.002, 0.09)], 0.0014, (x, y, 0), '#4a3421')\nvase = lathe([(0, 0), (0.04, 0), (0.06, 0.05), (0.055, 0.12), (0.022, 0.19), (0.026, 0.215), (0.022, 0.214), (0.018, 0.19), (0.05, 0.12), (0.054, 0.05), (0, 0.01)], (0.12, 0.2, 0), '#35566b'); surface(vase, 'gloss', color='#35566b', scale=0.3)\nsurroundings('studio', strength=0.25, seen='#4a4038'); light('AREA', (-0.9, -0.1, 0.7), 14, '#fff0dc', size=0.6, to=(0, 0, 0.05))\ncamera((0.12, -0.75, 0.3), to=(0.01, 0.03, 0.055), lens=60, blur=0.35)\n"
+      }
+    },
+    {
+      "id": "thing-car",
+      "title": "A car",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "car",
+        "vehicle",
+        "sports car",
+        "taxi",
+        "van",
+        "truck",
+        "jeep",
+        "automobile",
+        "race car",
+        "wheels",
+        "pickup"
+      ],
+      "cause": "A car is its side line, cut from one sheet, with wheel arches taken out, a darker glass part on top, and wheels that fill the arches.",
+      "check": "Look at the outline from the side first: the wheels are a third as high as the car.",
+      "fix": "Change the side line for another car. Paint is gloss, tyres are rubber. Let it mirror something: a sky or a studio.",
+      "demo": {
+        "good": "paint = '#a3161c'\nbody = outline([(-2.15, 0.4), (-2.0, 0.26), (2.0, 0.24), (2.2, 0.42), (2.15, 0.66), (1.2, 0.86), (0.75, 0.9), (-1.75, 0.98), (-2.15, 0.88)], 1.78, (0, 0, 0), paint, puff=0.22, smooth=60)\ncut(body, [shape('cylinder', (i, 0, 0.33), (0.78, 0.78, 2.4), turn=(90, 0, 0)) for i in (-1.32, 1.35)]); surface(body, 'gloss', color=paint)\nglass = outline([(-1.7, 0.93), (0.95, 0.86), (0.2, 1.27), (-0.75, 1.31)], 1.5, (0, 0, 0), '#0c1114', puff=0.35, smooth=40, roughness=0.03)\nroof = outline([(-0.95, 1.27), (0.28, 1.235), (0.12, 1.3), (-0.75, 1.345)], 1.16, (0, 0, 0), paint, puff=0.2); surface(roof, 'gloss', color=paint)\nfor i in (-1.32, 1.35):\n    for s in (-1, 1):\n        tyre = lathe([(0.22, -0.1), (0.31, -0.11), (0.335, -0.07), (0.34, 0), (0.335, 0.07), (0.31, 0.11), (0.22, 0.1)], (i, s * 0.77, 0.34), '#19191a', turn=(90, 0, 0)); surface(tyre, 'rubber', color='#19191a', scale=0.4)\n        lathe([(0, -0.05), (0.19, -0.05), (0.2, 0.08), (0.225, 0.105), (0.24, 0.1), (0.24, -0.09), (0, -0.09)], (i, s * 0.77, 0.34), '#9da1a6', turn=(-90 * s, 0, 0), metallic=1, roughness=0.3)\n        for k in range(5): shape('box', (i + 0.11 * math.cos(k * 1.257), s * 0.84, 0.34 + 0.11 * math.sin(k * 1.257)), (0.22, 0.035, 0.05), '#c9ccd0', turn=(0, -72 * k, 0), metallic=1, roughness=0.2)\nfor s in (-1, 1):\n    shape('egg', (2.02, s * 0.6, 0.62), (0.3, 0.34, 0.13), '#f4f7ff', roughness=0.05, glow=1.2); shape('box', (-2.13, s * 0.62, 0.78), (0.05, 0.38, 0.09), '#ff2a18', glow=1.5)\n    shape('egg', (0.62, s * 0.92, 0.95), (0.14, 0.2, 0.12), paint, roughness=0.08)\nroad = shape('floor', (0, 0, 0), 60, '#3c3c3e'); surface(road, 'asphalt', color='#3c3c3e', scale=1)\nsurroundings('sunset', strength=0.9, sun=(-50, 10)); light('AREA', (0, -4, 5), 500, size=5, to=(0, 0, 0.5))\ncamera((3.4, -5.6, 1.1), to=(0, 0, 0.6), lens=45)\n"
+      }
+    },
+    {
+      "id": "thing-machine",
+      "title": "A robot or a machine",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "intermediate",
+      "signals": [],
+      "words": [
+        "robot",
+        "machine",
+        "mech",
+        "android",
+        "engine",
+        "drone",
+        "spaceship",
+        "spacecraft",
+        "gear",
+        "mechanical",
+        "sci-fi",
+        "space"
+      ],
+      "cause": "A machine looks real when you can see how it works: outer plates with gaps, dark parts between them, joints that could turn, cables and screws.",
+      "check": "Count sizes: big plates, joints, then cables and rivets. All three must be there.",
+      "fix": "Outer plates get surface(part, 'hull') or 'painted metal', joints 'metal', cables 'rubber'. Build one arm as a function and call it for both sides.",
+      "demo": {
+        "good": "def plate(at, size, color='#c9862b', turn=(0, 0, 0)): o = shape('box', at, size, color, turn=turn, bevel=min(size) * 0.16); surface(o, 'painted metal', color=color, scale=1); return o\ndef joint(at, r): o = shape('ball', at, r * 2, '#55585c'); surface(o, 'metal', color='#55585c', scale=0.4)\ndef limb(points, r): surface(tube(points, r, color='#3a3c40'), 'metal', color='#3a3c40', scale=0.5)\nplate((0, 0, 1.25), (0.62, 0.4, 0.5)); plate((0, -0.02, 0.88), (0.42, 0.3, 0.16), '#4a4d52'); plate((0, 0, 1.68), (0.36, 0.32, 0.26))\nfor s in (-1, 1):\n    shape('ball', (s * 0.085, -0.155, 1.7), 0.085, '#bfe9ff', glow=4); lathe([(0.045, 0), (0.062, 0), (0.062, 0.03), (0.045, 0.03)], (s * 0.085, -0.15, 1.7), '#1c1d20', turn=(90, 0, 0))\n    joint((s * 0.4, 0, 1.42), 0.09); limb([(s * 0.4, 0, 1.4), (s * 0.52, -0.02, 1.12)], 0.045); joint((s * 0.53, -0.02, 1.1), 0.065)\n    plate((s * 0.56, -0.13, 0.95), (0.13, 0.15, 0.3), turn=(28, 0, 0)); joint((s * 0.57, -0.22, 0.78), 0.05)\n    for k in (-1, 0, 1): limb([(s * 0.57 + k * 0.035, -0.23, 0.76), (s * 0.57 + k * 0.05, -0.29, 0.7), (s * 0.57 + k * 0.03, -0.29, 0.62)], 0.014)\n    joint((s * 0.15, 0, 0.78), 0.08); limb([(s * 0.15, 0, 0.76), (s * 0.18, -0.05, 0.45)], 0.05); joint((s * 0.18, -0.05, 0.43), 0.07); plate((s * 0.18, -0.01, 0.24), (0.15, 0.17, 0.3)); plate((s * 0.18, -0.07, 0.05), (0.2, 0.36, 0.1), '#4a4d52')\n    cable = tube([(s * 0.12, -0.2, 1.12), (s * 0.2, -0.27, 0.98), (s * 0.12, -0.2, 0.86)], 0.013, color='#151516'); surface(cable, 'rubber', color='#151516', scale=0.2)\ntube([(0.1, 0, 1.8), (0.12, 0.02, 2.02)], 0.008, color='#8a8d92', metallic=1); shape('ball', (0.12, 0.02, 2.03), 0.035, '#ff3b22', glow=5)\nfloor = shape('floor', (0, 0, 0), 30, '#6a6862'); surface(floor, 'concrete', scale=1)\nsurroundings('studio', strength=0.6); light('AREA', (-2.5, -2.5, 3), 220, '#fff1de', size=1.5, to=(0, 0, 1)); light('AREA', (2.5, 1.5, 2.2), 120, '#9fc4ff', size=1, to=(0, 0, 1.2))\ncamera((1.3, -5.2, 1.35), to=(0, 0, 1.03), lens=50)\n"
+      }
+    },
+    {
+      "id": "thing-street",
+      "title": "A street with house fronts",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "advanced",
+      "signals": [],
+      "words": [
+        "street",
+        "city",
+        "town",
+        "road",
+        "alley",
+        "downtown",
+        "avenue",
+        "buildings",
+        "shops",
+        "skyline",
+        "village",
+        "square"
+      ],
+      "cause": "House fronts are flat walls with rows of windows that lie deep in them, a base, a ledge at each floor and a cornice on top. Heights and colours differ from house to house.",
+      "check": "No two houses next to each other should have the same height, colour or window size.",
+      "fix": "Write one front as a function with width, floors, wall and colour, and put several next to each other on both sides of the road. At night set glow on some of the panes.",
+      "demo": {
+        "good": "def front(x, w, floors, wall, color, side=1):\n    h, y = floors * 3.2 + 0.8, side * 5.5; n = max(2, round(w / 1.9)); f = y - side * 1.0\n    body = shape('box', (x, y, h / 2), (w, 2, h), color, bevel=0.03)\n    holes = [(x + (i - (n - 1) / 2) * w / n, 1.9 + k * 3.2) for i in range(n) for k in range(floors)]\n    cut(body, [shape('box', (a, f, b), (w / n * 0.52, 0.7, 1.75)) for a, b in holes]); surface(body, wall, color=color, scale=1)\n    for a, b in holes:\n        shape('box', (a, f + side * 0.22, b), (w / n * 0.52, 0.02, 1.75), '#141c22', roughness=0.04, glow=0)\n        shape('box', (a, f + side * 0.16, b), (0.05, 0.06, 1.75), '#e8e3d6'); shape('box', (a, f + side * 0.16, b + 0.25), (w / n * 0.52, 0.06, 0.05), '#e8e3d6')\n        shape('box', (a, f - side * 0.06, b - 0.93), (w / n * 0.62, 0.22, 0.1), '#cfc8b8')\n    surface([shape('box', (x, f - side * 0.08, z), (w, 0.25, t), '#cfc8b8') for z, t in ((h - 0.1, 0.3), (3.45, 0.16), (0.3, 0.6))], 'concrete', color='#cfc8b8')\nfor x, w, n, wall, color in ((-9, 6.5, 3, 'brick', '#8f452f'), (-2.4, 6.4, 4, 'plaster', '#d8c9a4'), (4, 6, 3, 'plaster', '#9fb0b5'), (10.2, 6, 4, 'brick', '#a5643f')): front(x, w, n, wall, color)\nroad = shape('floor', (0, 0, 0), 70, '#47474a'); surface(road, 'asphalt', scale=1)\nwalk = shape('box', (0, 3.7, 0.07), (40, 1.8, 0.16), '#99938a'); surface(walk, 'slabs', scale=1)\nsurroundings('sky', strength=0.8, sun=(-60, 35), clouds=0.4); light('SUN', (-7, -6, 8), 4, '#fff0d6', size=0.5)\ncamera((-7, -7, 1.7), to=(1.5, 5, 4.2), lens=26)\n"
+      }
+    },
+    {
+      "id": "thing-water",
+      "title": "Water with a shore",
+      "langs": [
+        "py"
+      ],
+      "frequency": "common",
+      "level": "basic",
+      "signals": [],
+      "words": [
+        "lake",
+        "sea",
+        "ocean",
+        "river",
+        "beach",
+        "pond",
+        "shore",
+        "coast",
+        "island",
+        "harbour",
+        "waves",
+        "seaside",
+        "pool"
+      ],
+      "cause": "Water is mostly a mirror for the sky. It looks right when the sky is good, when small waves break the mirror, and when wet stones stand at its edge.",
+      "check": "The far water is bright like the sky, the near water is dark and lets you see down.",
+      "fix": "Use a large floor with surface(sea, 'water', scale=3) a little below the land. The shore is a wide flat rock or a hill, with sand or stones on it.",
+      "demo": {
+        "good": "bed = shape('floor', (0, 0, -1.2), 120, '#4d5a50'); surface(bed, 'sand', color='#5d6a58', scale=3)\nsea = shape('floor', (0, 0, 0), 120, '#2f6276'); surface(sea, 'water', color='#2f6276', scale=3)\nshore = shape('rock', (-5, -3, -0.9), (13, 9, 2.6), '#c2a273'); surface(shore, 'sand', scale=1.5)\nstone = shape('rock', (0.6, -3.4, 0.05), (0.9, 0.7, 0.6), '#5d5a55'); surface(stone, 'rock', color='#5d5a55', scale=0.8); scatter(stone, 26, around=(1.2, -3, 0), spread=3, size=(0.3, 1.3))\nfar = shape('rock', (14, 46, -2), (46, 14, 13), '#4a5a45'); surface(far, 'grass', color='#4a5a3a', scale=8)\ntree((-3.3, -2.2, 0.3), 5.2, 'palm'); tree((-4.6, -0.6, 0.3), 4.6, 'palm', seed=3)\nsurroundings('sunset', strength=0.9, sun=(25, 9), clouds=0.4); light('SUN', (6, 12, 4), 3, '#ffb878', size=0.6)\ncamera((-1, -11, 1.7), to=(-0.4, 0, 1.9), lens=28)\n"
+      }
+    }
+  ]
+}
