@@ -13,8 +13,9 @@ const runtimePrefix = 'Contents/Resources/sol-ghost/';
 const hex = /^[a-f0-9]{64}$/;
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-export function candidateReceipt(app) {
-  const { hash, files, entries } = treeHash(app);
+/** `tree`: the app's treeHash, when the caller has just taken it. */
+export function candidateReceipt(app, tree = treeHash(app)) {
+  const { hash, files, entries } = tree;
   const byPath = new Map(entries.map(e => [e.rel, e]));
   function requireFile(path, executable = false) {
     const e = byPath.get(path);

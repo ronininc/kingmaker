@@ -2,17 +2,19 @@
 // that nothing is accepted or listed without a yes and the right key. Real signing and notarizing only happen on a Mac.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync } from 'node:crypto';
-import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
+import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { INSTALL_IDENTITY_ID, machKind, signCommands, signPlan } from '../scripts/mac-sign-plan.mjs';
 import { RECORD_FILE, RECORD_SIG_FILE, isReleaseKey, releaseRecordProblems, writeReleaseRecord } from '../scripts/release-record.mjs';
-import { AUTHORITY_SHA256, QUESTIONS, accept, askWithButtons, assembleApp, cloudflare, look, publishedApp, reach, signApp, spoken, usableCertificates } from '../scripts/mac-release.mjs';
+import { AUTHORITY_SHA256, QUESTIONS, accept, askWithButtons, assembleApp, build, cloudflare, look, publish, publishedApp, reach, signApp, spoken, tryOut, usableCertificates } from '../scripts/mac-release.mjs';
 import { signFile } from '../scripts/kingmaker-release-identity.mjs';
+import { workflow as lastCheck } from '../scripts/owner-mac-release.mjs';
 import { candidateReceipt } from '../scripts/release-candidate-receipt.mjs';
-import { treeDiff, treeHash } from '../scripts/release-gate.mjs';
-import { githubAssetPin } from '../scripts/release-parts.mjs';
+import { treeDiff, treeHash, verifyStagedRelease } from '../scripts/release-gate.mjs';
+import { REQUIRED_RUNTIMES, githubAssetPin } from '../scripts/release-parts.mjs';
+import { buildManifest } from '../lib/release-manifest.mjs';
 import { signManifestBytes } from '../lib/release-signing.mjs';
 import { spawnSync } from 'node:child_process';
 import { pinSha1s, readPin, readPins } from '../lib/release-identity.mjs';
@@ -22,7 +24,9 @@ const scratch = (t) => { const d = mkdtempSync(join(tmpdir(), 'km-mac-release-')
 const put = (path, bytes) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes); return path; };
 function mach(type) { const b = Buffer.alloc(64); b.writeUInt32LE(0xfeedfacf, 0); b.writeUInt32LE(type, 12); return b; }
 function fat(type) { const b = Buffer.alloc(256); b.writeUInt32BE(0xcafebabe, 0); b.writeUInt32BE(1, 4); b.writeUInt32BE(128, 16); mach(type).copy(b, 128); return b; }
-const PROGRAM = mach(2), LIBRARY = mach(6);
+const PROGRAM = mach(2), LIBRARY = mach(6), OK = { ok: true, out: '', err: '' };
+/** The release key of these tests. Making one is slow, so they share it; the real one is "another key" to them. */
+const KEYS = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
 
 function pretendApp(root) {
   const app = join(root, 'Kingmaker.app'), c = join(app, 'Contents'), fw = join(c, 'Frameworks', 'Electron Framework.framework');
@@ -108,17 +112,19 @@ test('the update script is signed with a pinned certificate this Mac has', (t) =
   const second = with_([all[1]]); assert.equal(second[0], all[1]); assert.ok(second[1].toUpperCase().includes(all[1]), 'and checked against the same one');
 });
 
+/** gh, bringing the signed list of a published release. */
+function givesList(args, list, key) { const dir = args[args.indexOf('--dir') + 1]; put(join(dir, 'kingmaker-manifest.json'), list); put(join(dir, 'kingmaker-manifest.json.sig'), signManifestBytes(list, key)); return OK; }
 /** A published release on disk, and a curl that can be cut off. */
-function published(t, { cut = 0, tamper = false } = {}) {
-  const d = scratch(t), k = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
-  const src = join(d, 'src'), app = pretendApp(src), dir = join(d, 'from'); put(join(app, 'Contents', 'Resources', 'kingmaker-runtime', 'solomon-build.json'), '{"buildId":"abc123"}');
+function published(t, { cut = 0, tamper = false, tag = 'v1.0.0', make = pretendApp } = {}) {
+  const d = scratch(t), k = KEYS;
+  const src = join(d, 'src'), app = make(src), dir = join(d, 'from'); put(join(app, 'Contents', 'Resources', 'kingmaker-runtime', 'solomon-build.json'), '{"buildId":"abc123"}');
   const tar = join(d, 'all.tgz'); assert.equal(spawnSync('tar', ['-czf', tar, '-C', src, 'Kingmaker.app']).status, 0);
   const all = readFileSync(tar), half = Math.ceil(all.length / 2), remote = { 'K.part01': all.subarray(0, half), 'K.part02': all.subarray(half) };
   const parts = Object.entries(remote).map(([name, b]) => ({ name, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }));
-  const list = Buffer.from(JSON.stringify({ tag: 'v1.0.0', parts })), state = { downloads: [], signed: true, cut };
+  const list = Buffer.from(JSON.stringify({ tag, app: { unpackedBytes: all.length }, parts })), state = { downloads: [], signed: true, cut };
   if (tamper) remote['K.part02'] = Buffer.from(remote['K.part02']).fill(0, 0, 9);
   const run = (cmd, args) => {
-    if (cmd === 'gh') { put(join(dir, 'kingmaker-manifest.json'), list); put(join(dir, 'kingmaker-manifest.json.sig'), signManifestBytes(list, k.privateKey)); return { ok: true, out: '', err: '' }; }
+    if (cmd === 'gh') return givesList(args, list, k.privateKey);
     if (cmd === '/usr/bin/codesign') return { ok: state.signed, out: '', err: '' };
     if (cmd === '/usr/bin/curl') {
       const file = args[args.indexOf('-o') + 1], name = args.at(-1).split('/').at(-1), have = existsSync(file) ? readFileSync(file).length : 0; state.downloads.push([name, have]);
@@ -127,7 +133,7 @@ function published(t, { cut = 0, tamper = false } = {}) {
     }
     const r = spawnSync(cmd, args.map((a) => a.replace('/usr/bin/tar', 'tar')), { encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout, err: r.stderr };
   };
-  return { get: (extra = {}) => publishedApp({ tag: 'v1.0.0', dir, run, print() {}, publicPem: k.publicKey, ...extra }), state, dir, app };
+  return { get: (extra = {}) => publishedApp({ tag, dir, run, print() {}, publicPem: k.publicKey, ...extra }), state, dir, app, run, list };
 }
 
 test('the published app comes back whole, once, and a cut-off download carries on', (t) => {
@@ -180,10 +186,73 @@ test('the app\'s fingerprint is taken, and notices a program that can no longer 
   chmodSync(programs[0], 0o711); assert.equal(treeHash(app).hash, whole.hash, 'only whether it can be started counts');
 });
 
+/** A Kingmaker.app with everything a release looks for in one, small enough to pack in a test. */
+function wholeApp(root, version = '9.0.0') {
+  const app = join(root, 'Kingmaker.app'), c = join(app, 'Contents'), r = join(c, 'Resources'), ghost = join(r, 'sol-ghost'), start = `#!/bin/sh\necho ${version}\n`;
+  put(join(c, 'Info.plist'), `<dict><key>CFBundleIdentifier</key><string>com.ronininc.solghost</string><key>CFBundleExecutable</key><string>Kingmaker</string><key>CFBundleShortVersionString</key><string>${version}</string></dict>`);
+  for (const [n, text] of [['Kingmaker', start], ['KingmakerEngine', `#!/bin/sh\nexec "${process.execPath}" "$@"\n`]]) chmodSync(put(join(c, 'MacOS', n), text), 0o755);
+  for (const n of REQUIRED_RUNTIMES) if (n !== 'sol-ghost' && n !== 'app.asar') put(join(r, n, 'part'), n);
+  put(join(r, 'app.asar'), 'asar'); put(join(r, 'kingmaker-runtime', 'app', 'dist', 'index.html'), '<!doctype html>'); put(join(r, 'big.bin'), randomBytes(60_000)); symlinkSync('big.bin', join(r, 'link'));
+  const own = { 'package.json': '{}', 'bin/kingmaker': start, 'lib/cli.mjs': '//', 'vendor/a': 'a', 'catalog/a': 'a', 'core/a': 'a', 'assets/a': 'a' };
+  for (const [path, text] of Object.entries(own)) put(join(ghost, path), text); chmodSync(join(ghost, 'bin/kingmaker'), 0o755);
+  put(join(ghost, 'payload.json'), JSON.stringify({ schema: 'kingmaker.payload/1', version, count: Object.keys(own).length, files: Object.entries(own).map(([path, text]) => ({ path, size: text.length, sha256: createHash('sha256').update(text).digest('hex') })) }));
+  return app;
+}
+
+/** The packing script itself, as "build" starts it, with stand-ins for the two Mac tools it needs. `other`: a tar that packs something else than it was asked to. */
+function packs(d, app, { other = '', extra = ['--receipt', join(d, 'receipt.json'), '--give-back'] } = {}) {
+  const bin = join(d, 'bin'), tool = (name, text) => chmodSync(put(join(bin, name), `#!/bin/sh\n${text}\n`), 0o755);
+  tool('plutil', `for f in "$@"; do :; done; exec "${process.execPath}" -e 'console.log(JSON.stringify(Object.fromEntries([...require("fs").readFileSync(process.argv[1], "utf8").matchAll(/<key>(.*?)<.key><string>(.*?)<.string>/g)].map((m) => [m[1], m[2]]))))' "$f"`);
+  tool('tar', `n=$#; while [ $n -gt 0 ]; do a="$1"; shift; n=$((n-1)); [ "$n" = 0 ] && [ "$a" = Kingmaker.app ] && [ -n "$OTHER" ] && set -- "$@" -C "$OTHER"; case "$a" in --options) shift; n=$((n-1));; *) set -- "$@" "$a";; esac; done; PATH=/usr/bin:/bin exec tar "$@"`);
+  const out = join(d, 'release'), r = spawnSync(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--out', out, '--part-size', '20000', '--level', '1', '--offline', '--skip-codesign', '--tree-repo', 'o/r', '--tree-commit', 'a'.repeat(40), ...extra],
+    { cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, OTHER: other, KINGMAKER_RELEASE_SIGNING_KEY: '' } });
+  return { code: r.status, said: r.stdout + r.stderr, out, receipt: existsSync(join(d, 'receipt.json')) ? JSON.parse(readFileSync(join(d, 'receipt.json'), 'utf8')) : null };
+}
+
+test('the packing step gives the app back before it unpacks the parts, and still holds them against it', (t) => {
+  const d = scratch(t), app = wholeApp(join(d, 'app')), before = candidateReceipt(app), r = packs(d, app);
+  assert.equal(r.code, 0, r.said); assert.match(r.said, /staged gate: the archived app is identical/);
+  assert.deepEqual(r.receipt, before, 'the receipt is the app that was packed'); assert.ok(!existsSync(app), 'one unpacked copy at a time');
+  assert.ok(readdirSync(r.out).filter((n) => /\.part\d+$/.test(n)).length > 2); assert.ok(!existsSync(join(r.out, '.gate-stage')));
+  const e = scratch(t), kept = wholeApp(join(e, 'app')), k = packs(e, kept, { extra: [] }); assert.equal(k.code, 0, k.said); assert.ok(existsSync(kept), 'an app is only given back when the caller says so'); assert.equal(k.receipt, null);
+  const f = scratch(t), mine = wholeApp(join(f, 'app')), stale = wholeApp(join(f, 'other')); appendFileSync(join(stale, 'Contents/Resources/voice-runtime/part'), '!');
+  const bad = packs(f, mine, { other: join(f, 'other') }); assert.equal(bad.code, 1); assert.match(bad.said, /fails the gate: .*voice-runtime\/part: content differs from the inspected app/);
+});
+
+/** What the packing step leaves in `dir`: the app in parts, the signed list of them, and the app's receipt. */
+function pack(dir, app, { version, commit = 'c'.repeat(40), key, receipt = join(dir, '.receipt.json') }) {
+  const all = spawnSync('tar', ['-cz', '-C', dirname(app), 'Kingmaker.app'], { maxBuffer: 1 << 26 }).stdout, half = Math.ceil(all.length / 2), sha256 = (b) => createHash('sha256').update(b).digest('hex'), tree = { repo: 'ronininc/Kingmaker', commit, version };
+  const parts = [all.subarray(0, half), all.subarray(half)].map((b, i) => { const name = `Kingmaker-${version}.tar.gz.part0${i + 1}`; put(join(dir, name), b); return { name, size: b.length, sha256: sha256(b) }; });
+  const list = Buffer.from(JSON.stringify(buildManifest({ version, tag: `v${version}`, app: { bundleId: 'com.ronininc.solghost', version, unpackedBytes: all.length }, archive: { name: `Kingmaker-${version}.tar.gz`, size: all.length, sha256: sha256(all) }, parts, partSize: half, issuance: { tree, installer: tree } })));
+  put(join(dir, 'kingmaker-manifest.json'), list); put(join(dir, 'kingmaker-manifest.json.sig'), signManifestBytes(list, key)); put(join(dir, 'SHA256SUMS'), 'sums'); put(receipt, JSON.stringify(candidateReceipt(app)));
+  return { parts, receipt };
+}
+/** Apple's answers about an app that Ronin signed. */
+const SIGNED = { strictOk: true, pinVerified: true, verifiedPin: readPins()[0].sha1, requirementText: '', detailsText: 'Identifier=com.ronininc.solghost\nflags=0x10000(runtime)' };
+
+test('the last check takes the app out of the parts, looks at that one, and leaves nothing behind', async (t) => {
+  const d = scratch(t), k = KEYS, dir = join(d, 'release'), app = wholeApp(join(d, 'app')); chmodSync(put(join(app, 'Contents/MacOS/KingmakerInstallIdentity'), PROGRAM), 0o755);
+  const { receipt, parts } = pack(dir, app, { version: '9.0.0', key: k.privateKey }), candidate = JSON.parse(readFileSync(receipt, 'utf8')), stage = join(realpathSync(dir), '.gate-stage'), named = join(d, 'named', 'Kingmaker.app'); mkdirSync(dirname(named)); spawnSync('cp', ['-R', app, named]); rmSync(app, { recursive: true });
+  const go = async ({ from = 'parts', proof = {}, refuse = null, probe = SIGNED } = {}) => {
+    const ran = [], file = put(join(d, 'proof.json'), JSON.stringify({ schema: 'ronin.kingmaker.owner-staging/1', tag: 'v9.0.0', candidate, ...proof }));
+    const run = async (cmd, args) => { ran.push([cmd.split('/').at(-1), ...args].join(' ')); if (refuse && ran.at(-1).includes(refuse)) throw new Error(`${cmd} refused`); if (/codesign|stapler|spctl/.test(ran.at(-1))) assert.ok(existsSync(args.at(-1)), 'the app is there while Apple\'s tools look at it'); return ''; };
+    let error = ''; try { await lastCheck(['check', dir, from, 'none', put(join(d, 'notes.md'), 'n'), file], { platform: 'darwin', run, publicKey: k.publicKey, probe, print() {} }); } catch (e) { error = e.message; }
+    assert.ok(!existsSync(stage), 'nothing stays unpacked'); return { ran, error };
+  };
+  const good = await go(), byName = await go({ from: named }); assert.deepEqual([good.error, byName.error], ['', '']); assert.ok(existsSync(named), 'an app that was named is never removed');
+  assert.ok(byName.ran.every((l) => !l.includes(stage)) && byName.ran.some((l) => l.includes('spctl') && l.includes(realpathSync(named))), 'by name, the named app is looked at, and the parts are held against it');
+  for (const tool of ['codesign --verify --deep --strict -R=identifier "com.ronininc.solghost"', 'stapler validate', 'spctl -a -vv -t execute', 'codesign --verify --strict -R=identifier "com.ronininc.solghost.install-identity"']) assert.ok(good.ran.some((l) => l.includes(tool) && l.includes(join(stage, 'Kingmaker.app'))), `${tool} looks at the app from the parts`);
+  assert.match((await go({ proof: { candidate: { ...candidate, appTreeSha256: 'f'.repeat(64) } } })).error, /not the one in the receipt/); assert.match((await go({ proof: { candidate: undefined } })).error, /nothing to compare/);
+  assert.match((await go({ proof: { candidate: { ...candidate, engineExecutableSha256: 'f'.repeat(64) } } })).error, /different app bytes/); assert.match((await go({ proof: { tag: 'v8.0.0' } })).error, /does not match the intended release/);
+  assert.match((await go({ probe: { ...SIGNED, pinVerified: false } })).error, /pinned/); for (const tool of ['--deep', 'stapler', 'spctl', 'install-identity']) assert.match((await go({ refuse: tool })).error, /refused/);
+  appendFileSync(join(named, 'Contents/Resources/voice-runtime/part'), '!'); assert.match((await go({ from: named })).error, /different app bytes/); assert.match((await go({ from: join(d, 'nowhere.app') })).error, /ENOENT/);
+  appendFileSync(join(dir, parts[1].name), 'x'); assert.match((await go()).error, /part02 is \d+ bytes/);
+});
+
 test('new versions carry on the public keys of the last releases', () => assert.match(AUTHORITY_SHA256, /^42a777d192fd/));
 
 test('the signed list names exactly the files in the release', async (t) => {
-  const dir = scratch(t), k = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+  const dir = scratch(t), k = KEYS;
   const paths = [put(join(dir, 'b.dmg'), 'installer'), put(join(dir, 'a.json'), 'manifest')];
   const assets = await writeReleaseRecord({ repo: 'o/r', tag: 'v1.2.3', dir, paths, privatePem: k.privateKey });
   assert.deepEqual(assets.map((a) => a.name), ['a.json', 'b.dmg']);
@@ -198,8 +267,10 @@ test('the signed list names exactly the files in the release', async (t) => {
   assert.equal(isReleaseKey(k.privateKey), false);
 });
 
-function pretendMac(t) {
-  const d = scratch(t), k = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+/** What 4.6.3 really is, from its signed list: 2.9 GB in two parts, 5.0 GB unpacked. */
+const PACKED = 2_902_863_841, UNPACKED = 5_018_402_816, LIST = Buffer.from(JSON.stringify({ tag: 'v4.6.3', app: { unpackedBytes: UNPACKED }, parts: [{ name: 'K.part01', size: 1_900_000_000 }, { name: 'K.part02', size: PACKED - 1_900_000_000 }] }));
+function pretendMac(t, { list = LIST } = {}) {
+  const d = scratch(t), k = KEYS;
   const root = join(d, 'kingmaker');
   mkdirSync(root);
   const key = put(join(d, 'key.pem'), k.privateKey); chmodSync(key, 0o600);
@@ -209,9 +280,10 @@ function pretendMac(t) {
     if (line.includes('find-identity')) return { ok: true, out: `1) ${pin.sha1} "${pin.name}"`, err: '' };
     if (line.includes('releases/latest')) return { ok: true, out: 'v4.6.3', err: '' };
     if (line.includes('rev-parse')) return { ok: true, out: 'c'.repeat(40), err: '' };
+    if (line.includes('gh release download')) return givesList(args, list, k.privateKey);
     return { ok: true, out: '', err: '' };
   };
-  return { env: { KINGMAKER_RELEASE_SIGNING_KEY: key }, run, key, d, opts: { platform: 'darwin', root, tag: 'v4.6.4', freeGb: 100, releaseKey: k.publicKey } };
+  return { env: { KINGMAKER_RELEASE_SIGNING_KEY: key }, run, key, d, opts: { platform: 'darwin', root, tag: 'v4.6.4', freeGb: 100, releaseKey: k.publicKey, installed: put(join(d, 'Applications', 'Kingmaker.app'), '') } };
 }
 
 test('check passes on a Mac that has everything', (t) => {
@@ -235,6 +307,86 @@ test('check names each missing thing, all at once', (t) => {
   assert.deepEqual(look({ platform: 'linux', run: mac.run }).problems.length, 1);
 });
 
+test('check asks for the room a release really takes, and what is already here counts', (t) => {
+  const mac = pretendMac(t), dist = (...p) => join(mac.opts.root, 'dist', ...p), big = (path, bytes) => truncateSync(put(path, ''), bytes), clear = () => rmSync(dist(), { recursive: true, force: true });
+  const says = (freeGb, opts = {}) => look({ ...mac.opts, freeGb, ...opts, env: mac.env, run: mac.run }).problems.join('\n'), needs = (opts) => Number(/needs (\d+) GB/.exec(says(0, opts))[1]);
+  assert.equal(says(11), 'Only 11 GB is free and this release needs 12 GB, so make room first: node scripts/make-room.mjs');
+  assert.equal(says(11.9), '', 'one packed and one unpacked Kingmaker, and 3.3 GB to spare'); assert.ok(!existsSync(dist()), 'looking changes nothing');
+  assert.equal(needs({ installed: '/nowhere' }), 16, 'on a Mac without Kingmaker the new one comes on top');
+  big(dist('from', 'v4.6.3', 'K.part01'), 1_900_000_000); assert.equal(needs(), 10, 'half of the download is here'); clear();
+  big(dist('from', 'v4.6.3', 'Kingmaker.app', 'all'), UNPACKED); assert.equal(needs(), 7, 'the published app is here');
+  big(dist('app', 'Kingmaker.app', 'all'), UNPACKED); assert.equal(needs(), 7, 'the new one is a clone of it, so it does not count twice');
+  rmSync(dist('from'), { recursive: true }); assert.equal(needs(), 7, 'the signed app is here'); clear();
+  big(dist('release', 'v4.6.4', 'K.part01'), PACKED); assert.equal(needs(), 9, 'the finished parts are here'); clear();
+  // A try that began with just enough room does not run out of it by its own doing: what it wrote is what it needs less.
+  const own = 150_000_000; big(dist('app', 'Kingmaker.app', 'all'), UNPACKED + own); big(dist('payload', 'tar'), own); assert.equal(says(11.3 - (UNPACKED + 2 * own) / 1e9), ''); clear();
+  const cut = look({ ...mac.opts, env: mac.env, run: (c, a, o) => (a[0] === 'release' ? { ok: false, out: '', err: 'no network' } : mac.run(c, a, o)) }).problems; assert.equal(cut.length, 1); assert.match(cut[0], /list of files in v4\.6\.3/);
+});
+
+/** A release from start to finish on a pretend Mac: small files, every tool played, and a power switch for any step. */
+function pretendRelease(t) {
+  const p = published(t, { tag: 'v4.6.3', make: (src) => { const app = wholeApp(src); chmodSync(put(join(app, 'Contents/MacOS/KingmakerInstallIdentity'), PROGRAM), 0o755); return app; } });
+  const mac = pretendMac(t, p), dist = (...x) => join(mac.opts.root, 'dist', ...x), now = { off: null, commit: 'c'.repeat(40), good: true, did: [], said: [], pack: null, check: null };
+  put(join(mac.opts.root, 'docs', 'releases', '4.6.4-notes.md'), '- New.\n');
+  const off = (step) => { if (now.off === step) { now.off = null; throw new Error('the Mac was switched off'); } };
+  const run = (cmd, args, o) => {
+    const line = [cmd, ...args].join(' '), step = cmd === '/usr/bin/curl' ? 'download' : args.includes('--sign') ? 'sign' : { 'release-parts.mjs': 'pack', 'build-installer.sh': 'installer', 'owner-mac-release.mjs': 'check' }[args[0]?.split('/').at(-1)];
+    if (step && now.did.at(-1) !== step) now.did.push(step); if (step) off(step);
+    if (line.includes('rev-parse')) return { ...OK, out: now.commit };
+    if (step === 'pack') {
+      const at = (n) => args[args.indexOf(n) + 1]; now.pack = { args, from: existsSync(dist('from')) };
+      pack(dist('release', 'v4.6.4'), at('--app'), { version: '4.6.4', commit: at('--tree-commit'), key: KEYS.privateKey, receipt: at('--receipt') });
+      if (args.includes('--give-back')) rmSync(at('--app'), { recursive: true }); off('gate'); return OK;
+    }
+    if (step === 'installer') { put(dist('Kingmaker-Installer-v4.6.4.dmg'), 'installer'); return OK; }
+    if (step === 'check') { now.check = { args, app: existsSync(dist('app', 'Kingmaker.app')) }; return { ...OK, ok: now.good }; }
+    return args[0] === 'release' || ['/usr/bin/curl', '/usr/bin/codesign', '/bin/bash'].includes(cmd) ? p.run(cmd, args) : mac.run(cmd, args, o);
+  };
+  const assemble = ({ from, out }) => { cpSync(from, out, { recursive: true, verbatimSymlinks: true }); put(join(out, 'Contents/Resources/kingmaker-runtime/authority-bootstrap.json'), 'the keys'); return out; };
+  const go = async (extra = {}) => { now.did = []; now.said = []; return build({ ...mac.opts, env: { ...mac.env, KINGMAKER_ENROLL_URL: 'https://x', KINGMAKER_ENROLL_CODE: 'y' }, run, assemble, authority: createHash('sha256').update('the keys').digest('hex'), gate: (x) => verifyStagedRelease({ ...x, probe: SIGNED }), print: (x) => now.said.push(x), ...extra }); };
+  return { go, now, dist, mac, p, assemble };
+}
+const ALL = ['download', 'sign', 'pack', 'installer', 'check'];
+
+test('a build gives back every big thing as soon as nothing needs it, and never an app it was given', async (t) => {
+  const r = pretendRelease(t); assert.equal(await r.go(), 0, r.now.said.join('\n')); assert.deepEqual(r.now.did, ALL);
+  assert.equal(r.now.pack.from, false, 'the published copy is gone before Apple\'s check'); assert.ok(r.now.pack.args.includes('--give-back'), 'the signed one makes room for the unpacked parts');
+  assert.deepEqual(r.now.check.args.slice(1, 4), ['check', r.dist('release', 'v4.6.4'), 'parts']); assert.equal(r.now.check.app, false);
+  assert.ok(!existsSync(r.dist('from')) && !existsSync(r.dist('app', 'Kingmaker.app')), 'the parts are all that stays'); assert.match(r.now.said.join('\n'), /mac-release\.mjs try\n.*mac-release\.mjs accept/);
+  for (const place of [(x) => join(x.mac.d, 'elsewhere'), (x) => x.dist('from', 'mine'), (x) => x.dist('app', 'mine')]) {
+    const x = pretendRelease(t), mine = x.assemble({ from: x.p.app, out: join(place(x), 'Kingmaker.app') });
+    assert.equal(await x.go({ app: mine }), 0); assert.deepEqual(x.now.did, ALL.slice(1), 'an app that was given is signed and packed'); assert.ok(existsSync(join(mine, 'Contents')) && !x.now.pack.args.includes('--give-back'), `${mine} is still there`);
+  }
+});
+
+test('a build that was cut off carries on from the last thing it finished', async (t) => {
+  for (const [off, then] of [['download', ALL], ['sign', ALL.slice(1)], ['pack', ALL.slice(2)], ['gate', ALL.slice(3)], ['installer', ALL.slice(3)], ['check', ALL.slice(3)]]) {
+    const r = pretendRelease(t); r.now.off = off; await assert.rejects(r.go(), /switched off/); assert.equal(await r.go(), 0, r.now.said.join('\n'));
+    assert.deepEqual(r.now.did, then, `switched off at: ${off}`); assert.ok(existsSync(r.dist('release', 'v4.6.4', 'Kingmaker-Installer-v4.6.4.dmg'))); assert.ok(!existsSync(r.dist('app', 'Kingmaker.app')));
+  }
+});
+
+test('a build carries on only with what was made from this very source, and only when it is whole', async (t) => {
+  for (const off of ['pack', 'gate']) { const r = pretendRelease(t); r.now.off = off; await assert.rejects(r.go()); r.now.commit = 'd'.repeat(40); assert.equal(await r.go(), 0); assert.deepEqual(r.now.did, ALL, `another commit after: ${off}`); assert.equal(r.now.pack.args.at(r.now.pack.args.indexOf('--tree-commit') + 1), 'd'.repeat(40)); }
+  const r = pretendRelease(t); r.now.off = 'pack'; await assert.rejects(r.go()); r.p.state.signed = false; await assert.rejects(r.go(), /does not carry Ronin's signature|does not verify/, 'an app whose seal is broken is not carried on with');
+  const receipt = (x) => { const f = x.dist('release', 'v4.6.4', '.receipt.json'), j = JSON.parse(readFileSync(f, 'utf8')); writeFileSync(f, JSON.stringify({ ...j, appTreeSha256: 'f'.repeat(64) })); };
+  for (const [what, harm] of [['parts of another app', receipt], ['no receipt', (x) => rmSync(x.dist('release', 'v4.6.4', '.receipt.json'))], ['a broken part', (x) => appendFileSync(x.dist('release', 'v4.6.4', 'Kingmaker-4.6.4.tar.gz.part02'), 'x')], ['an unsigned list', (x) => appendFileSync(x.dist('release', 'v4.6.4', 'kingmaker-manifest.json'), ' ')], ['no checksums', (x) => rmSync(x.dist('release', 'v4.6.4', 'SHA256SUMS'))]]) {
+    const x = pretendRelease(t); x.now.off = 'gate'; await assert.rejects(x.go()); harm(x); assert.equal(await x.go(), 0, what); assert.deepEqual(x.now.did, ALL, `${what}: it starts over`);
+  }
+});
+
+test('only a release that passed its last check can be accepted, and it is not built over', async (t) => {
+  const r = pretendRelease(t), staging = r.dist('v4.6.4-staging.json'); r.now.good = false; await assert.rejects(r.go(), /did not pass its own check/); assert.ok(!existsSync(staging), 'nothing to accept');
+  r.now.good = true; assert.equal(await r.go(), 0); assert.deepEqual(r.now.did, ALL.slice(3)); const proof = JSON.parse(readFileSync(staging, 'utf8')); assert.equal(proof.tag, 'v4.6.4'); assert.match(proof.candidate.appTreeSha256, /^[0-9a-f]{64}$/);
+  const before = treeHash(r.dist('release')).hash; assert.equal(await r.go(), 1); assert.deepEqual(r.now.did, []); assert.match(r.now.said.join(), /already built/); assert.equal(treeHash(r.dist('release')).hash, before);
+  writeFileSync(r.dist('v4.6.4-acceptance.json'), '{}'); rmSync(r.dist('release'), { recursive: true }); assert.equal(await r.go(), 0); assert.deepEqual(r.now.did, ALL); assert.ok(!existsSync(r.dist('v4.6.4-acceptance.json')), 'a yes to an older build does not count for this one');
+});
+
+test('there is a second look at the room before the long wait for Apple', async (t) => {
+  const r = pretendRelease(t), after = (...free) => ({ freeGb: () => free.shift() }); assert.equal(await r.go(after(3.4, 2.2)), 1); assert.deepEqual(r.now.did, ['download', 'sign']); assert.match(r.now.said.join('\n'), /Only 2 GB is free .*make-room\.mjs/);
+  assert.equal(await r.go(after(3.4, 2.4)), 0, 'the 1 GB for what the Mac uses up in the meantime may be used up by then'); assert.deepEqual(r.now.did, ALL.slice(2), 'with room it carries on from the signed app');
+});
+
 test('only the yes button is a yes', () => {
   const says = (r) => askWithButtons('Publish?', 'Publish', 'Not now', { run: () => r });
   assert.equal(says({ ok: true, out: 'Publish' }), true);
@@ -247,8 +399,37 @@ test('check says when this Mac cannot reach the update server, where installed c
   assert.match(look({ ...mac.opts, env: mac.env, run }).problems.join(), /update server/);
 });
 
+test('"try" lays the parts in the installer\'s own folder, where they take no room, and opens it', (t) => {
+  const d = scratch(t), root = join(d, 'kingmaker'), dir = join(root, 'dist', 'release', 'v9.9.9'), home = join(d, 'home'), cache = join(home, 'Library/Caches/Kingmaker Installer/v9.9.9/parts'), said = [];
+  const go = (cp) => { const ran = []; const code = tryOut({ env: { PATH: 'x' }, tag: 'v9.9.9', root, home, print: (x) => said.push(x), run: (c, a, o = {}) => { ran.push([c, a, o.env?.KINGMAKER_INSTALLER_ARGS, existsSync(cache) ? readdirSync(cache).sort() : null]); return c === '/bin/cp' ? cp(a) : OK; } }); return { code, ran, opened: ran.at(-1) }; };
+  assert.equal(go(() => OK).code, 1); put(join(root, 'dist', 'v9.9.9-staging.json'), '{}'); assert.equal(go(() => OK).code, 1, 'the release folder was moved away'); assert.match(said.join(), /not built yet.*not built yet/);
+  const { parts } = pack(dir, wholeApp(join(d, 'app')), { version: '9.9.9', key: KEYS.privateKey }); put(join(cache, 'old.partial'), 'half');
+  const clone = ([flag, from, to]) => { assert.equal(flag, '-c'); copyFileSync(from, to); return OK; }, r = go(clone); assert.equal(r.code, 0);
+  assert.deepEqual(r.opened, [join(root, 'dist/Kingmaker Installer.app/Contents/MacOS/Kingmaker Installer'), [], `--source|${dir}`, parts.flatMap((p) => [p.name, `${p.name}.ok`])], 'only the parts of this release are there when the installer opens'); assert.match(said.join('\n'), /accept/);
+  // The installer's own room check, as it is in installer/engine.sh: with the parts in its folder it asks for the app and its 2 GB only.
+  const engine = readFileSync(new URL('../installer/engine.sh', import.meta.url), 'utf8'), room = engine.slice(engine.indexOf('CACHED=0; i=0'), engine.indexOf('# Existing corpora are inventoried')); assert.ok(room.includes('NEED='));
+  assert.match(engine, /CACHE="\$H\/Library\/Caches\/Kingmaker Installer\/\$TAG"/);
+  const asks = () => Number(spawnSync('/bin/bash', ['-c', `mf() { case "$1" in ${parts.map((p, i) => `parts.${i}.name) echo ${p.name};; parts.${i}.sha256) echo ${p.sha256};;`).join(' ')} esac; }; fsize() { wc -c < "$1" 2>/dev/null || echo 0; }; PART_COUNT=${parts.length}; UNPACKED=5000000000; ARCHIVE_SIZE=${parts.reduce((n, p) => n + p.size, 0)}; CACHE='${dirname(cache)}'; ${room}\necho $NEED`], { encoding: 'utf8' }).stdout);
+  assert.equal(asks(), 7_000_000_000); rmSync(cache, { recursive: true }); assert.ok(asks() > 7_000_000_000);
+  const no = go(() => ({ ok: false, out: '', err: 'no clones on this disk' })); assert.equal(no.code, 0); assert.deepEqual(no.opened[3], [], 'then the installer takes them from the release itself');
+});
+
+test('publish takes the app from the parts, asks in between, and says so first when there is no room to check it', (t) => {
+  const d = scratch(t), root = join(d, 'kingmaker'), dir = join(root, 'dist', 'release', 'v9.9.9'), dist = (n) => join(root, 'dist', n), key = KEYS.privateKey; put(join(root, 'docs/releases/9.9.9-notes.md'), '- New.\n');
+  const go = ({ yes = true, freeGb = 100, good = true } = {}) => {
+    const ran = [], said = []; let error = '', code = null;
+    const run = (c, a, o = {}) => { const line = a.join(' '); ran.push(line.includes('owner-mac-release') ? [...a.slice(1), o.env.KINGMAKER_CONFIRM_PUBLISH ?? ''].join(' ') : line); if (line.includes('owner-mac-release')) return { ...OK, ok: good }; if (line.includes('git/ref/tags')) return { ok: false, out: '', err: '' }; if (line.includes('latest.json')) return { ...OK, out: '{"tag":"v9.9.9"}' }; if (line.includes('releases/latest')) return { ...OK, out: 'v9.9.9' }; return OK; };
+    try { code = publish({ env: {}, run, root, tag: 'v9.9.9', freeGb, ask: (q) => { ran.push(`asked: ${q}`); return yes; }, print: (x) => said.push(x) }); } catch (e) { error = e.message; } return { ran, said: said.join('\n'), error, code };
+  };
+  assert.match(go().said, /accept/); pack(dir, wholeApp(join(d, 'app')), { version: '9.9.9', commit: 'e'.repeat(40), key }); put(dist('v9.9.9-acceptance.json'), '{}');
+  const args = (mode) => `${mode} ${dir} parts none ${join(root, 'docs/releases/9.9.9-notes.md')} ${dist('v9.9.9-acceptance.json')}`;
+  const tight = go({ freeGb: 1 }); assert.deepEqual([tight.code, tight.ran], [1, []]); assert.match(tight.said, /Only 1 GB is free .* needs \d+ GB, .*make-room/);
+  const no = go({ yes: false }); assert.deepEqual([no.code, no.ran], [1, [`${args('check')} `, 'asked: Publish Kingmaker v9.9.9 to everyone?']]); assert.match(go({ good: false }).error, /nothing was published/);
+  const r = go(); assert.equal(r.code, 0, r.error); assert.equal(r.ran[0], `${args('check')} `); assert.ok(r.ran.some((l) => l.includes(`sha=${'e'.repeat(40)}`)), 'the tag is put on the commit the signed list names'); assert.ok(r.ran.includes(`${args('publish')} v9.9.9`)); assert.match(r.said, /is out/);
+});
+
 test('a published release is sent to installed copies, and it is said only when the server really has it', (t) => {
-  const d = scratch(t), f = { dir: d, notes: put(join(d, 'n.md'), 'Kingmaker 9\n\n- It is **faster**.\n- It is `kinder`.\n') }; put(join(d, 'kingmaker-manifest.json.sig'), 'x');
+  const d = scratch(t), f = { dir: d, notes: put(join(d, 'n.md'), 'Kingmaker 9\n\n- It is **faster**.\n- It is `kinder`.\n') }, part = put(join(d, 'Kingmaker-9.0.0.tar.gz.part01'), 'x'); put(join(d, 'kingmaker-manifest.json.sig'), 'x');
   const go = ({ live = 'v9.0.0', served = 'v9.0.0', sent = true } = {}) => {
     const ran = [], said = []; let error = '', code = null;
     const run = (c, a, o = {}) => { ran.push([c, ...a].join(' ')); if (c === 'gh') return { ok: true, out: live, err: '' }; if (a[0] === 'scripts/publish-update.sh') { assert.equal(o.env.CLOUDFLARE_API_TOKEN, undefined); assert.match(o.env.WRANGLER, /ronin-personal/); return { ok: sent, out: '', err: '' }; } return { ok: true, out: JSON.stringify({ tag: served }), err: '' }; };
@@ -256,8 +437,9 @@ test('a published release is sent to installed copies, and it is said only when 
     return { ran, said: said.join('\n'), error, code };
   };
   const good = go(); assert.equal(good.code, 0); assert.match(good.said, /is out/); assert.equal(readFileSync(join(d, 'NOTES.txt'), 'utf8'), 'It is faster. It is kinder.\n');
-  const early = go({ live: 'v8.0.0' }); assert.equal(early.code, 1); assert.equal(early.ran.length, 1, 'nothing is sent before GitHub has it');
-  for (const bad of [{ sent: false }, { served: 'v8.0.0' }]) assert.match(go(bad).error, /mac-release\.mjs reach/);
+  assert.ok(!existsSync(part) && existsSync(join(d, 'kingmaker-manifest.json.sig')), 'then this Mac no longer keeps the parts'); const twice = go({ sent: false }); assert.equal(twice.code, 0); assert.ok(!twice.ran.some((l) => l.includes('publish-update')), 'there is nothing left to send'); assert.match(go({ served: 'v8.0.0' }).error, /reach/);
+  put(part, 'x'); const early = go({ live: 'v8.0.0' }); assert.equal(early.code, 1); assert.equal(early.ran.length, 1, 'nothing is sent before GitHub has it');
+  for (const bad of [{ sent: false }, { served: 'v8.0.0' }]) { assert.match(go(bad).error, /mac-release\.mjs reach/); assert.ok(existsSync(part), 'the parts stay until every installed copy can get them'); }
 });
 
 test('releases are cut to what the update server can hold', () => {
