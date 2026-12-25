@@ -4,7 +4,7 @@
 // report or control is refused by validation, and the server binds loopback only.
 // Run: node tests/light-runtime.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ import { createLightRuntimeServer, listenLightRuntime, meterTotalsFromLog } from
 
 let passed = 0;
 const ok = (name, cond) => { assert.ok(cond, name); passed += 1; console.log(`  ok - ${name}`); };
+const folder = (name) => { const d = mkdtempSync(join(tmpdir(), name)); process.on('exit', () => rmSync(d, { recursive: true, force: true })); return d; };
 
 /* ---------------- fixtures ---------------- */
 // A 10M token run, hand-computed: 9.8M read in 44,000 s (222.7 t/s) + 200k written in 5,000 s (40 t/s).
@@ -85,7 +86,7 @@ const PLAN = { active: true, model: 'tev1', seatGb: 1.01, workerGb: 3.3, pairGb:
 
 /* ---------------- control: validate, write, read back ---------------- */
 {
-  const dir = mkdtempSync(join(tmpdir(), 'km-light-'));
+  const dir = folder('km-light-');
   ok('control: absent file reads as the default', JSON.stringify(readControl(dir)) === JSON.stringify(defaultControl()));
   ok('control: the default carries no run intent', defaultControl().proofRun === null && defaultControl().reflex === true);
   const written = writeControl(dir, { proofRun: 'start', reflex: false });
@@ -100,7 +101,7 @@ const PLAN = { active: true, model: 'tev1', seatGb: 1.01, workerGb: 3.3, pairGb:
 
 /* ---------------- the meter's log ---------------- */
 {
-  const dir = mkdtempSync(join(tmpdir(), 'km-meter-'));
+  const dir = folder('km-meter-');
   const { mkdirSync } = await import('node:fs');
   mkdirSync(join(dir, 'metrics'), { recursive: true });
   const month = new Date().toISOString().slice(0, 7);
@@ -114,7 +115,7 @@ const PLAN = { active: true, model: 'tev1', seatGb: 1.01, workerGb: 3.3, pairGb:
 /* ---------------- the server: page, state, control over HTTP ---------------- */
 {
   const assetsDir = fileURLToPath(new URL('../light-runtime/', import.meta.url));
-  const stateDir = mkdtempSync(join(tmpdir(), 'km-light-srv-'));
+  const stateDir = folder('km-light-srv-');
   const fixture = assembleState({ meter: METER, profile: PROFILE, seatPlan: PLAN, report: REPORT, control: readControl(stateDir) });
   const server = createLightRuntimeServer({ assetsDir, stateDir, stateProvider: () => fixture });
   const addr = await listenLightRuntime(server, 0);
