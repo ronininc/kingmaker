@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answerInSeat, bigModelEnv, rankAnswerModels, seatContext, sizedModels } from '../lib/answer-model.mjs';
+import { DECISION_MODEL_REGISTRY, DecisionRouter } from '../lib/decision-router.mjs';
 import { ruleLane } from '../lib/fast-route.mjs';
 import { localModelTurn } from '../lib/local-turn.mjs';
+import { FLOOR_MODELS, FLOOR_ROLES, MODEL_GB, QWEN36_27B } from '../lib/mac-profiles.mjs';
+import { biggest } from '../lib/model-seat.mjs';
 
 const G = 1e9;
 const rows = sizedModels([
@@ -19,6 +22,35 @@ test('the biggest model that fits answers; models that cannot write never do', (
   assert.equal(rankAnswerModels(rows, { memGb: 8 })[0].tag, 'huihui_ai/granite4.1-abliterated:3b', 'an 8 GB computer keeps the small one');
   assert.equal(rankAnswerModels(rows, { memGb: 24, kind: 'code' })[0].tag, 'huihui_ai/qwen2.5-coder-abliterate:7b', 'a coder at least half as big writes the code');
   assert.equal(rankAnswerModels(sizedModels([{ name: 'a:20b', size: 10 * G }, { name: 'b-abliterated:12b', size: 7 * G }]), { memGb: 32 })[0].tag, 'b-abliterated:12b');
+});
+
+// Who answers, by what is installed: what a new Mac has (lib/mac-profiles.mjs) and what its owner adds on a bigger one.
+const have = (...tags) => tags.map((tag) => ({ tag, gb: MODEL_GB[tag] })), STARTER = have(...FLOOR_MODELS), WRITER = FLOOR_ROLES.writer, EIGHT = 'huihui_ai/qwen3-abliterated:8b';
+const DECIDERS = [...DECISION_MODEL_REGISTRY.flatMap(({ name }) => [name, `maker/${name.replace(':', '-').toUpperCase()}-GGUF:Q4_K_M`]), 'laya:latest',
+  'open-jev-2b:q4', 'open-jev:latest', 'openjev', 'open_jev:2b', 'OpenJEV', 'APUS-OpenJev-v1-9B', 'zefancai/open-jev-2b:merged', 'zefancai/open-jev-2b:merged-abliterated'];
+const agentSeat = (models, memGb) => biggest(models.map(({ tag, gb }) => ({ name: tag, size: gb * G })), { room: memGb * 0.85 * G });
+
+test('on 8, 16, 24, 32 and 64 GB the biggest model that fits answers, also when that is the starter writer; a decision model never does', async () => {
+  for (const [memGb, more, who] of [[8, [], WRITER], [16, [], WRITER], [24, [], WRITER], [32, [], WRITER], [64, [], WRITER],
+    [16, [EIGHT], EIGHT], [24, [EIGHT], EIGHT], [32, [EIGHT, QWEN36_27B], QWEN36_27B], [64, [EIGHT, QWEN36_27B], QWEN36_27B]]) {
+    for (const decider of [null, ...DECIDERS]) {
+      const models = [...STARTER, ...have(...more), ...(decider ? [{ tag: decider, gb: (memGb * 0.75 - 2) / 1.1 }] : [])], what = `${memGb} GB, starter set${more.map((m) => ` + ${m}`).join('')}${decider ? ` + ${decider}` : ''}`;
+      assert.equal(await answerInSeat({ list: async () => models, floor: WRITER, memGb, env: {}, run: async (m) => m }), who, `the bar, the voice and say: ${what}`);
+      assert.equal(agentSeat(models, memGb), who, `an agent: ${what}`);
+    }
+  }
+});
+
+test('the registry says who is a decision model, one registered later too; a name that only looks like one keeps the seat', (t) => {
+  DecisionRouter.registerModel({ name: 'quickjudge:3b', license: 'mit' }); t.after(() => DECISION_MODEL_REGISTRY.pop());
+  const first = (tag) => { const m = [{ tag, gb: 5 }, { tag: 'small:1b', gb: 1 }]; return [rankAnswerModels(m, { memGb: 24 })[0].tag, agentSeat(m, 24)]; };
+  assert.deepEqual(first('quickjudge:3b-q4'), ['small:1b', 'small:1b']);
+  for (const tag of ['playa:7b', 'nimbletext:7b', 'cleft-9b']) assert.deepEqual(first(tag), [tag, tag]);
+});
+
+test('when memory refuses the starter writer the next biggest steps in, and nobody is asked twice', async () => {
+  const tried = []; await assert.rejects(answerInSeat({ list: async () => STARTER, floor: WRITER, memGb: 24, env: {}, run: async (m) => { tried.push(m); throw Object.assign(new Error('no room'), { refused: true }); } }), /no room/);
+  assert.deepEqual(tried.slice(0, 2), [WRITER, FLOOR_ROLES.vision]); assert.equal(new Set(tried).size, tried.length);
 });
 
 test('the engine plans and codes with the big model too; the owner\'s settings and the decision model stay', () => {
