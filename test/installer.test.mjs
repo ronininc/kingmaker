@@ -3,6 +3,7 @@
 // resumable downloads, and the private-repo token path. macOS only (codesign, plutil, bsdtar).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -533,4 +534,91 @@ test('installer contains no model pull route and documents inventory-only infere
   assert.match(script,/weight streaming is not verified/);
   assert.doesNotMatch(script,/\"\$NODE_BIN\" \"\$KNOW_SCRIPT\"/);
   assert.doesNotMatch(script,/NEED=.*knowledge.totalMB/);
+});
+
+// ── engine.sh --tools-only: Kingmaker is here, one of the shared tools is not ────────────────────────────────────
+
+/** Every file under a folder with its sha256, so "nothing was touched" is a comparison and not a guess. */
+function everything(dir) {
+  const out = {};
+  for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    const f = join(e.parentPath, e.name);
+    out[f.slice(dir.length + 1)] = e.isSymbolicLink() ? `→ ${readlinkSync(f)}` : e.isDirectory() ? 'folder' : createHash('sha256').update(readFileSync(f)).digest('hex');
+  }
+  return out;
+}
+/** A Mac with Kingmaker installed and all its tools there. */
+async function installedWorld(r) {
+  const w = world();
+  const run = await runEngine(['--wake-word', 'Sentinel', '--prefix', w.prefix, '--source', r.out, '--manifest', r.manifestFile], w.env);
+  assert.equal(run.code, 0, run.out);
+  return w;
+}
+const answersTags = (req, res) => { res.setHeader('content-type', 'application/json'); res.end('{"models":[]}'); };
+
+test('--tools-only brings what is missing for the Kingmaker that is installed, and touches nothing of Kingmaker', opts, async () => {
+  const r = await release();
+  const w = await installedWorld(r);
+  const srv = await serveRelease(r.out, { ollama: answersTags });
+  try {
+    rmSync(join(w.root, 'bin', 'peekaboo'));
+    rmSync(join(w.root, 'brew.calls'), { force: true });
+    writeFileSync(join(dataIn(w), 'update.lock'), 'an update is running');
+    const app = everything(appIn(w)), data = everything(dataIn(w));
+    const run = await runEngine(['--tools-only', '--prefix', w.prefix, '--with-tools', '--base-url', srv.url, '--manifest', r.manifestFile], { ...w.env, KINGMAKER_OLLAMA_URL: srv.url });
+    assert.equal(run.code, 0, run.out);
+    assert.match(run.out, /Release signature verified/);
+    assert.deepEqual(readFileSync(join(w.root, 'brew.calls'), 'utf8').trim().split('\n'), ['brew install openclaw/tap/peekaboo'], 'only what was missing');
+    assert.ok(isFile(join(w.prefix, 'home', 'Library', 'Application Support', 'solomon-desktop', 'services', 'searxng-native', 'commit.txt')), 'private search is set up from the installed app');
+    assert.deepEqual(everything(appIn(w)), app, 'Kingmaker.app is the same to the byte');
+    assert.deepEqual(everything(dataIn(w)), data, 'so are its data, its wake word and the lock of an update that runs');
+    assert.deepEqual(srv.seen.filter((x) => !x.url.startsWith('/api/')), [], 'not one part of Kingmaker was loaded again');
+    assert.equal(existsSync(join(w.prefix, 'Applications', '.kingmaker-install')), false, 'no staging is left');
+    assert.deepEqual({ ...run.done }, { t: 'done', app: appIn(w), wakeWord: 'Sentinel', release: r.manifest.tag, launched: false, toolsOnly: true, dryRun: true });
+    const bar = run.events.filter((e) => e.t === 'progress').map((e) => e.pct);
+    assert.ok(bar.every((p, i) => p >= 0 && p <= 100 && p >= (bar[i - 1] ?? 0)) && bar[1] < 20 && bar.at(-1) === 100, `the bar runs from its beginning to its end: ${bar}`);
+  } finally { await srv.close(); }
+});
+
+test('--tools-only refuses a Mac without Kingmaker, another version, an altered app and an unsigned release, in plain words', opts, async () => {
+  const r = await release();
+  const only = (w, manifest = r.manifestFile) => runEngine(['--tools-only', '--prefix', w.prefix, '--with-tools', '--manifest', manifest], w.env);
+  const brewed = (w) => existsSync(join(w.root, 'brew.calls'));
+  const none = world();
+  let run = await only(none);
+  assert.equal(run.code, 1);
+  assert.match(run.failed.message, /Kingmaker is not installed on this Mac/);
+
+  const w = await installedWorld(r);
+  rmSync(join(w.root, 'bin', 'peekaboo'));
+  rmSync(join(w.root, 'brew.calls'), { force: true });
+  const other = join(mkdtempSync(join(tmpdir(), 'km-other-')), 'kingmaker-manifest.json');
+  writeFileSync(other, JSON.stringify({ ...r.manifest, version: '9.9.9' }));
+  assert.match((await only(w, other)).failed.message, /This release is not signed/);
+  signFixtureManifest(other);
+  assert.match((await only(w, other)).failed.message, /This Mac has Kingmaker 0\.2\.0, and this installer brings the tools of 9\.9\.9\./);
+
+  const page = join(appIn(w), 'Contents', 'Resources', 'kingmaker-runtime', 'scripts', 'solomon-searxng-native-setup.mjs');
+  writeFileSync(page, 'console.log("somebody else wrote this");');
+  run = await only(w);
+  assert.match(run.failed.message, /The installed Kingmaker\.app fails its code signature check/);
+  assert.doesNotMatch(run.out, /somebody else wrote this/);
+  assert.equal(brewed(w), false, 'nothing was installed in any of them');
+  assert.equal((await runEngine(['--tools-only', '--guard-installed-update', '--prefix', w.prefix, '--manifest', r.manifestFile], w.env)).code, 2, 'it is no way to update');
+});
+
+test('a second run that finds another one at work leaves the files of the first alone', opts, async () => {
+  const r = await release();
+  const w = await installedWorld(r);
+  const stage = join(w.prefix, 'Applications', '.kingmaker-install');
+  mkdirSync(join(stage, 'lock'), { recursive: true });
+  mkdirSync(join(stage, 'old', 'Kingmaker.app'), { recursive: true });
+  writeFileSync(join(stage, 'lock', 'pid'), String(process.pid));   // a run that is alive
+  writeFileSync(join(stage, 'old', 'Kingmaker.app', 'owner'), 'the app that was moved aside');
+  for (const args of [['--wake-word', 'Sentinel', '--source', r.out], ['--tools-only']]) {
+    const run = await runEngine([...args, '--prefix', w.prefix, '--manifest', r.manifestFile], w.env);
+    assert.match(run.failed?.message ?? run.err, /Another Kingmaker install is running/);
+    assert.equal(readFileSync(join(stage, 'old', 'Kingmaker.app', 'owner'), 'utf8'), 'the app that was moved aside');
+    assert.equal(isFile(join(stage, 'lock', 'pid')), true, 'its lock too');
+  }
 });
