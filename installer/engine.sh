@@ -7,6 +7,9 @@
 #   engine.sh --wake-word W --prefix DIR [--source D]  dry run: the app, its config and data go under DIR; the shared
 #                                                      tools (Ollama, Homebrew, SearXNG, the knowledge library; models are inventory-only)
 #                                                      are only checked, never installed
+#   engine.sh --tools-only --manifest M                Kingmaker is installed and a shared tool is missing: steps 3 and 4 for
+#                                                      the installed Kingmaker.app, of the release it came from. Kingmaker
+#                                                      itself is not loaded, moved or opened, and its data is not touched
 #
 # What it does, in order (each download is resumable and sha256-verified; see the README "Installer" section):
 #   1 preflight    macOS 14+ (15 for Hands of Horus), Apple silicon, the wake word (1–3 words, letters only), room on disk
@@ -41,7 +44,7 @@ if [ -n "${KINGMAKER_PATH:-}" ]; then export PATH="$KINGMAKER_PATH"; else export
 
 GUARD_INSTALLED_UPDATE=0
 REMOTE_NO_PROMPT=0
-WAKE=""; TERMS=""; MANIFEST="$HERE/kingmaker-manifest.json"; SOURCE=""; BASE_URL=""; PREFIX=""; WITH_TOOLS=0; NO_LAUNCH=0; INSPECT=0
+WAKE=""; TERMS=""; MANIFEST="$HERE/kingmaker-manifest.json"; SOURCE=""; BASE_URL=""; PREFIX=""; WITH_TOOLS=0; TOOLS_ONLY=0; NO_LAUNCH=0; INSPECT=0
 # The pinned release-signing public key (build-installer.sh ships it beside engine.sh) and whether an unsigned release
 # is refused on first install and updates alike. --require-signed remains a compatible no-op.
 RELEASE_PUBKEY="$HERE/kingmaker-release-public.pem"; REQUIRE_SIGNED="${KINGMAKER_REQUIRE_SIGNED:-0}"
@@ -56,6 +59,7 @@ while [ $# -gt 0 ]; do
     --base-url) BASE_URL="${2:-}"; shift 2 ;;
     --prefix) PREFIX="${2:-}"; shift 2 ;;
     --with-tools) WITH_TOOLS=1; shift ;;
+    --tools-only) TOOLS_ONLY=1; shift ;;
     --no-launch) NO_LAUNCH=1; shift ;;
     --inspect) INSPECT=1; shift ;;
     --terms-accepted) TERMS="${2:-}"; shift 2 ;; # sha256 of the TERMS.md the install screen showed (the terms hook)
@@ -72,6 +76,11 @@ if [ "$REMOTE_NO_PROMPT" = 1 ]; then
   fi
 fi
 
+if [ "$TOOLS_ONLY" = 1 ] && [ "$GUARD_INSTALLED_UPDATE" = 1 ]; then
+  echo "engine.sh: --tools-only installs shared tools; it is no way to update Kingmaker." >&2
+  exit 2
+fi
+
 # ── output: one "@@km {json}" line per event (the installer reads these), plus a plain line for people ──────────────
 json_str() {
   local s="$1"
@@ -83,8 +92,10 @@ event() { printf '@@km %s\n' "$1"; }
 PHASE_BASE=0; PHASE_SPAN=0; PHASE_LABEL=""
 phase() { # phase <base%> <span%> <label>
   PHASE_BASE="$1"; PHASE_SPAN="$2"; PHASE_LABEL="$3"
+  # --tools-only has nothing before 47 (checking the app), so its bar begins there.
+  if [ "$TOOLS_ONLY" = 1 ]; then PHASE_BASE=$(($1 < 47 ? 0 : ($1 - 47) * 100 / 53)); PHASE_SPAN=$(($2 * 100 / 53)); fi
   say "▸ $3"
-  event "{\"t\":\"progress\",\"pct\":$1,\"label\":$(json_str "$3"),\"detail\":\"\"}"
+  event "{\"t\":\"progress\",\"pct\":$PHASE_BASE,\"label\":$(json_str "$3"),\"detail\":\"\"}"
 }
 progress() { # progress <fraction 0..1> [detail]
   local pct
@@ -228,8 +239,8 @@ cleanup() {
   [ -n "$BG_PID" ] && { pkill -TERM -P "$BG_PID" 2>/dev/null; kill "$BG_PID" 2>/dev/null; }
   [ -n "$AUTH_HEADER" ] && rm -f "$AUTH_HEADER"
   [ -n "${GH_HDR:-}" ] && rm -f "$GH_HDR"
-  rm -rf "$STAGE/unpack" "$STAGE/ollama" "$STAGE/launcher" "$STAGE/old" "$STAGE/whole.fifo" "$STAGE/model-availability.json" "$STAGE/knowledge-availability.json" "$DSTAGE/config"
-  [ "$LOCKED" = 1 ] && rm -rf "$STAGE/lock"
+  # Without the lock this folder belongs to another run, which may have the owner's old Kingmaker lying in it.
+  [ "$LOCKED" = 1 ] && rm -rf "$STAGE/unpack" "$STAGE/ollama" "$STAGE/launcher" "$STAGE/old" "$STAGE/whole.fifo" "$STAGE/model-availability.json" "$STAGE/knowledge-availability.json" "$DSTAGE/config" "$STAGE/lock"
   rmdir "$STAGE" 2>/dev/null
   true
 }
@@ -245,7 +256,8 @@ fail_at() { [ "${KINGMAKER_FAIL_AT:-}" = "$1" ] && fail "stopped on purpose at $
 trap 'fail "Cancelled."' INT TERM HUP
 # An update holds Kingmaker's update lock while this runs (lib/update.mjs hands it to this process): give it back when
 # this ends, installed or not, so the next update never waits on a finished one.
-trap 'rm -f "$DATA/update.lock"' EXIT
+# --tools-only is never that installer, so a lock it finds is somebody else's.
+[ "$TOOLS_ONLY" = 1 ] || trap 'rm -f "$DATA/update.lock"' EXIT
 
 run_logged() { "$@" >> "$LOG" 2>&1; }
 
@@ -301,7 +313,11 @@ validate_wake() {
   case "$lower" in yes|no|cancel|stop|quit|exit|ok|okay|hey|hi|sleep|wake|"wake up"|mute|go|"go ahead"|confirm) return 1 ;; esac
   WAKE="$w"
 }
-validate_wake "$WAKE" || fail "The wake word must be 1 to 3 words, letters only, and not a command word (got \"$WAKE\")."
+if [ "$TOOLS_ONLY" = 1 ]; then
+  STAGED_APP="$(installed_app)" || fail "Kingmaker is not installed on this Mac. Install it first; its tools come with it."
+  WAKE="$(cemented_word)"
+fi
+[ "$TOOLS_ONLY" = 1 ] || validate_wake "$WAKE" || fail "The wake word must be 1 to 3 words, letters only, and not a command word (got \"$WAKE\")."
 case "$TERMS" in "") ;; *[!0-9a-f]*) fail "The accepted terms must be named by their sha256." ;; *) [ ${#TERMS} -eq 64 ] || fail "The accepted terms must be named by their sha256." ;; esac
 
 # macOS 14 is the floor: Ollama dropped 13 (0.12.4), and the voice runs on 14's Neural Engine API. Hands of Horus
@@ -323,7 +339,7 @@ rm -rf "$STAGE/unpack" "$STAGE/old" "$JOURNAL"
 
 # Cemented: an installed Kingmaker keeps its wake word. Changing it means deleting Kingmaker and installing again.
 KEEP_CONFIG=0
-if existing_app="$(installed_app)"; then
+if [ "$TOOLS_ONLY" = 0 ] && existing_app="$(installed_app)"; then
   existing="$(cemented_word)"
   if [ -n "$existing" ]; then
     if [ "$(printf '%s' "$existing" | tr 'A-Z' 'a-z')" != "$(printf '%s' "$WAKE" | tr 'A-Z' 'a-z')" ]; then
@@ -337,7 +353,8 @@ fi
 PART_COUNT="$(mfn parts)"; [ "$PART_COUNT" -ge 1 ] || fail "The release manifest lists no parts."
 ARCHIVE_SIZE="$(mfn app.size)"; ARCHIVE_SHA="$(mf app.sha256)"; BUNDLE_ID="$(mf app.bundleId)"
 UNPACKED="$(mfn app.unpackedBytes)"; [ "$UNPACKED" -gt 0 ] || UNPACKED=$((ARCHIVE_SIZE * 3 / 2))
-note "Release $TAG (Kingmaker $VERSION): $PART_COUNT part(s), $(gb "$ARCHIVE_SIZE") to download, $(gb "$UNPACKED") installed; this Mac has ${MEM_GB} GB of memory."
+if [ "$TOOLS_ONLY" = 1 ]; then PART_COUNT=0; ARCHIVE_SIZE=0; UNPACKED=0   # nothing of Kingmaker itself is loaded
+else note "Release $TAG (Kingmaker $VERSION): $PART_COUNT part(s), $(gb "$ARCHIVE_SIZE") to download, $(gb "$UNPACKED") installed; this Mac has ${MEM_GB} GB of memory."; fi
 
 # Tool lookups (Ollama, brew, python, a formula's binary): PATH, then the usual app folders.
 find_ollama() {
@@ -379,11 +396,12 @@ NEED=$((ARCHIVE_SIZE - CACHED + UNPACKED + 2000000000))
 if [ "$TOOLS_LIVE" = 1 ] && ! find_ollama >/dev/null; then NEED=$((NEED + 2 * $(mfn ollama.size))); fi
 FREE=$(( $(df -k "$APPS" | awk 'NR==2 {print $4}') * 1024 ))
 if [ "$FREE" -lt "$NEED" ]; then
-  if [ "$TOOLS_LIVE" = 1 ]; then fail "Kingmaker needs about $(gb "$NEED") free; this Mac has $(gb "$FREE"). Free some space and press Download & Install again."; fi
+  if [ "$TOOLS_LIVE" = 1 ]; then fail "Kingmaker needs about $(gb "$NEED") free; this Mac has $(gb "$FREE"). Free some space and $([ "$TOOLS_ONLY" = 1 ] && echo "try" || echo "press Download & Install") again."; fi
   note "A real install would need about $(gb "$NEED") free; $(gb "$FREE") is free here."
 fi
 fail_at preflight
 
+if [ "$TOOLS_ONLY" = 0 ]; then
 # Self-enrollment (operator 2026-10-08: "anyone who downloads it auto gets a Mac key … as easy as possible"): an
 # installer that carries enroll.json ({"url", "code"}) asks the update host for THIS Mac's own key, so nobody pastes
 # anything. The Mac is named only by a sha256 of its hardware UUID (never the UUID itself, never its computer name:
@@ -444,6 +462,7 @@ fi
 if [ -n "$BASE_URL" ] && [ -n "${KINGMAKER_UPDATE_KEY:-}" ]; then
   AUTH_HEADER="$CACHE/.auth-header"
   ( umask 077; printf 'Authorization: Bearer %s\n' "$KINGMAKER_UPDATE_KEY" > "$AUTH_HEADER" )
+fi
 fi
 asset_id() { # asset_id <name> → the release asset's API id
   local n i
@@ -552,6 +571,13 @@ fetch() {
   return 1
 }
 
+WHICH="unpacked"
+if [ "$TOOLS_ONLY" = 1 ]; then
+  WHICH="installed"
+  phase 47 8 "Checking the installed Kingmaker"
+  GOT_VERSION="$(plutil -extract CFBundleShortVersionString raw -o - "$STAGED_APP/Contents/Info.plist" 2>/dev/null)"
+  [ "$GOT_VERSION" = "$VERSION" ] || fail "This Mac has Kingmaker $GOT_VERSION, and this installer brings the tools of $VERSION. Update Kingmaker, or use the installer of the version that is here."
+else
 phase 1 46 "Downloading Kingmaker"
 DONE_BYTES=0; i=0
 while [ "$i" -lt "$PART_COUNT" ]; do
@@ -623,9 +649,10 @@ STAGED_APP="$STAGE/unpack/$APP_NAME"
 # The bytes are the release's own (every part and the whole matched the manifest this installer carries); a quarantine
 # flag that rode along from the build machine is not part of the code seal and would only make macOS ask again.
 xattr -dr com.apple.quarantine "$STAGED_APP" 2>/dev/null
+fi
 GOT_ID="$(plutil -extract CFBundleIdentifier raw -o - "$STAGED_APP/Contents/Info.plist" 2>/dev/null)"
-[ "$GOT_ID" = "$BUNDLE_ID" ] || fail "The unpacked app's bundle id is $GOT_ID, not $BUNDLE_ID."
-codesign --verify --deep --strict "$STAGED_APP" >>"$LOG" 2>&1 || fail "The unpacked Kingmaker.app fails its code signature check (codesign --verify --deep --strict)."
+[ "$GOT_ID" = "$BUNDLE_ID" ] || fail "The $WHICH app's bundle id is $GOT_ID, not $BUNDLE_ID."
+codesign --verify --deep --strict "$STAGED_APP" >>"$LOG" 2>&1 || fail "The $WHICH Kingmaker.app fails its code signature check (codesign --verify --deep --strict)."
 # The pinned signing certificates (lib/release-identity.mjs, pin_requirement above): only an app signed by
 # one of them is installed. An update brings the pin from the Kingmaker already on this Mac
 # (KINGMAKER_EXPECT_LEAF), never from the download; a first install from the ones this installer carries.
@@ -633,12 +660,13 @@ codesign --verify --deep --strict "$STAGED_APP" >>"$LOG" 2>&1 || fail "The unpac
 PIN_REQ="$(pin_requirement)"
 if [ -n "$PIN_REQ" ]; then
   /usr/bin/codesign --verify --deep --strict -R="$PIN_REQ" "$STAGED_APP" >>"$LOG" 2>&1 \
-    || fail "This Kingmaker.app is not signed by a pinned Ronin Inc. signing certificate, so it was not installed. Download Kingmaker again from ronininc.org."
+    || fail "This Kingmaker.app is not signed by a pinned Ronin Inc. signing certificate, so $([ "$TOOLS_ONLY" = 1 ] && echo "nothing was installed for it" || echo "it was not installed"). Download Kingmaker again from ronininc.org."
   note "Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."
 fi
 NODE_BIN="$STAGED_APP/Contents/MacOS/KingmakerEngine"; [ -x "$NODE_BIN" ] || NODE_BIN="$STAGED_APP/Contents/MacOS/Solomon"   # before 0.3.0
 progress 1 "code signature valid"
-note "Kingmaker.app unpacked into staging and verified (bundle id $GOT_ID, signature valid)."
+if [ "$TOOLS_ONLY" = 1 ]; then note "$STAGED_APP is Kingmaker $VERSION (bundle id $GOT_ID, signature valid). It stays as it is."
+else note "Kingmaker.app unpacked into staging and verified (bundle id $GOT_ID, signature valid)."; fi
 fail_at unpack
 
 # Stage the pinned Launcher before committing either application.
@@ -646,7 +674,8 @@ LAUNCHER_STAGED=""
 L_ARCHIVE="$(mf launcher.archive)"
 # Kingmaker stands alone. The Launcher is private, so public releases carry none; a release that pins one still has every
 # byte of it checked, and a bad copy still installs nothing.
-if [ -z "$L_ARCHIVE" ] || [ "$L_ARCHIVE" = "null" ]; then
+if [ "$TOOLS_ONLY" = 1 ]; then :
+elif [ -z "$L_ARCHIVE" ] || [ "$L_ARCHIVE" = "null" ]; then
   note "This release installs Kingmaker by itself."
 else
 case "$L_ARCHIVE" in *.zip) ;; *) fail "The release's Ronin Launcher pin is not a zip." ;; esac
@@ -851,6 +880,14 @@ else
   fi
 fi
 fail_at tailscale
+
+# --tools-only ends here.
+if [ "$TOOLS_ONLY" = 1 ]; then
+  cleanup
+  phase 100 0 "Kingmaker has its tools"
+  event "{\"t\":\"done\",\"app\":$(json_str "$STAGED_APP"),\"wakeWord\":$(json_str "$WAKE"),\"release\":$(json_str "$TAG"),\"launched\":false,\"toolsOnly\":true,\"dryRun\":$([ -n "$PREFIX" ] && echo true || echo false)}"
+  exit 0
+fi
 
 # ── 5 the knowledge library ──────────────────────────────────────────────────────────────────────────────────────
 phase 88 9 "Checking existing knowledge (no downloads)"
