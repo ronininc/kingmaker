@@ -4,7 +4,9 @@ One script does it: `scripts/mac-release.mjs`. It has to run on the owner's Mac,
 
 Kingmaker stands alone, so a public release carries no Ronin Launcher.
 
-**A release starts from the last published Kingmaker.** The script downloads it, checks that Ronin signed it, and puts this version's code, menu bar app and icons on it. The engine, voice, browser and knowledge parts inside stay as published. That is why it needs no engine source and no installed copy.
+**A release starts from the last published Kingmaker.** The script gets it, checks that Ronin signed it, and puts this version's code, menu bar app and icons on it. The engine, voice, browser and knowledge parts inside stay as published. That is why it needs no engine source.
+
+It works on a copy of the Kingmaker in Applications if that is exactly the published one: Ronin's seal is whole, and the receipt its installer left fits the app and names the same signed release. In any other case it downloads the published one. It decides that by itself, and the Kingmaker in Applications is only read.
 
 ## Before the first run
 
@@ -32,7 +34,7 @@ Looks at everything and lists what is missing, in one go. It changes nothing.
 node scripts/mac-release.mjs build
 ```
 
-Downloads the published app (about 3 GB), puts the new version together, signs every program in it with the Developer ID and Apple's timestamp, has Apple notarize it, packs and signs the release, builds the installer, and checks the finished files. Nothing is published. The files go to `dist/release/v<version>`.
+Takes the published app (a download is about 3 GB), puts the new version together, signs every program in it with the Developer ID and Apple's timestamp, has Apple notarize it, packs and signs the release, builds the installer, and checks the finished files. Nothing is published. The files go to `dist/release/v<version>`.
 
 If it stops, run `build` again. It carries on from the last thing it finished: the download, the signed app or the finished parts. It only does so with what was made from the same commit, and it checks it first. To start over, delete the `dist` folder.
 
@@ -68,7 +70,9 @@ No step holds more than one packed and one unpacked Kingmaker at a time. With th
 | the two checks of the parts, and `publish` | the parts and one unpacked copy: about 8.2 GB |
 | `try` | the parts, the new app next to the installed one, and the 2 GB the installer keeps free: about 10.2 GB |
 
-`check` asks for the last of these and 1 GB more, for what the Mac itself uses up in the meantime. The two checks of the parts do not need the signed app beside the unpacked one: it is listed, file by file, before it is packed, and what comes out of the parts is held against that list.
+`check` asks for the last of these and 1 GB more, for what the Mac itself uses up in the meantime. A copy of the Kingmaker in Applications takes no room of its own, so with that the first three rows are lower. The last one is not, so `check` asks for the same either way.
+
+The two checks of the parts do not need the signed app beside the unpacked one: it is listed, file by file, before it is packed, and what comes out of the parts is held against that list.
 
 ## When the engine itself has to change
 
