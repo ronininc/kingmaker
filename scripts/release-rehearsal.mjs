@@ -64,6 +64,7 @@ clear(join(ROOT, 'dist', 'from'));
 sh(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', `v${version}`, '--out', parts, '--part-size', '300000000', '--skip-codesign', '--tree-repo', DEFAULT_REPO, '--tree-commit', sh('git', ['rev-parse', 'HEAD']), '--receipt', receiptFile, '--give-back'], { stdio: 'inherit' });
 if (existsSync(app)) throw new Error('the packed app was not given back');
 const receipt = json(receiptFile); console.log(`fingerprint ${receipt.appTreeSha256}, ${receipt.files} files`);
+if (json(join(parts, 'kingmaker-manifest.json')).app.treeSha256 !== receipt.appTreeSha256) throw new Error('the list does not have the fingerprint of the app');
 // Unpacked the way the installer does it (installer/engine.sh), and still sealed. The gate asks codesign that as well in the real
 // release; here it would refuse this Mac's own signature.
 sh('/bin/bash', ['-c', 'set -euo pipefail; mkdir -p "$1"; cat "$2"/*.part* | tar -x -z --xattrs -f - -C "$1"', 'unpack', again, parts]);
@@ -88,7 +89,11 @@ step(`installing the published ${previous} into a folder, and starting from that
 const kit = join(ROOT, 'dist', 'rehearsal-kit'), mac = join(ROOT, 'dist', 'rehearsal-mac'), seen = [];
 for (const f of ['installer/engine.sh', 'lib/kingmaker-release-public.pem', 'lib/release-identity.json']) cpSync(join(ROOT, f), join(kit, basename(f)));
 sh('/bin/bash', [join(kit, 'engine.sh'), '--wake-word', 'Kingmaker', '--prefix', mac, '--source', real, '--manifest', join(real, 'kingmaker-manifest.json')], { stdio: 'inherit' });
-assembleApp({ from: join(mac, 'Applications', 'Kingmaker.app'), out: join(ROOT, 'dist', 'rehearsal-copy', 'Kingmaker.app'), proven: (copy) => { seen.push(isPublished(copy, { list: manifest, home: join(mac, 'home') })); return false; } });
+assembleApp({ from: join(mac, 'Applications', 'Kingmaker.app'), out: join(ROOT, 'dist', 'rehearsal-copy', 'Kingmaker.app'), proven: (copy) => {
+  const same = () => isPublished(copy, { list: manifest, home: join(mac, 'home') }), language = join(copy, 'Contents', 'Frameworks', 'Electron Framework.framework', 'Versions', 'A', 'Resources', 'de.lproj');
+  seen.push(same()); if (!existsSync(language)) throw new Error('there is no language to take out of it'); clear(language); seen.push(same()); return false;
+} });
 if (seen[0] !== true) throw new Error('the script does not recognise it as the published one, so it would download it');
-console.log('it is recognised as exactly the published one');
+if (seen[1] !== false) throw new Error('with a language missing it still counts as the published one');
+console.log('it is recognised as exactly the published one, and no longer when one language is missing, which Apple\'s own check does not mind');
 step(`✓ Kingmaker ${version} can be released from here`);

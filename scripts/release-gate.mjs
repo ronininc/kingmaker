@@ -224,6 +224,7 @@ export async function verifyStagedRelease({ manifest, partsDir, sourceApp = null
     if (src && src.hash !== got.hash) problems.push(...treeDiff(src, got).slice(0, 10));
     if (expectedAppTreeSha256 && expectedAppTreeSha256 !== got.hash) problems.push('the app in the parts is not the one in the receipt');
     if (!src && !expectedAppTreeSha256) problems.push('there is nothing to compare the app in the parts with');
+    if (manifest.app.treeSha256 && manifest.app.treeSha256 !== got.hash) problems.push('the app in the parts does not have the fingerprint in the list');
 
     if (signature === 'skip') {
       checks.signature = { skipped: true, note: 'signature check waived by the operator (--skip-codesign); recorded, never silent' };
