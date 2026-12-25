@@ -21,7 +21,10 @@ const start = (dir, args = ['version']) => spawnSync(process.execPath, [join(dir
 test('the payload is every part of the free Kingmaker, in one file, and nothing paid', { timeout: 120_000 }, () => {
   const files = payloadFiles(ROOT);
   for (const part of ['lib/', 'bin/', 'vendor/fleet/', 'vendor/office/', 'catalog/', 'core/skills/']) assert.ok(files.some((f) => f.startsWith(part)), part);
-  assert.ok(!files.some((f) => new RegExp(`^(addons|${FORK_DIR}|test|scripts|docs)/`).test(f)), 'no add-ons, engine source, tests, scripts or docs');
+  // Two scripts are delivered on purpose: the render conductor and node (docs/render-carriage.md, "Installed runtime").
+  // They are named here, not read from PAYLOAD_PARTS, so any other file from these folders still fails.
+  assert.deepEqual(files.filter((f) => new RegExp(`^(addons|${FORK_DIR}|test|scripts|docs)/`).test(f)),
+    ['scripts/render-conductor.mjs', 'scripts/render-node.mjs'], 'no add-ons, engine source, tests, docs or other scripts');
   assert.ok(!PAYLOAD_PARTS.includes('addons'));
   const p = payload();
   assert.match(readFileSync(`${p.tar}.sha256`, 'utf8'), /^[0-9a-f]{64} {2}kingmaker-payload\.tar\n$/);
