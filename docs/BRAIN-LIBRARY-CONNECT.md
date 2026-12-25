@@ -11,6 +11,10 @@ Start a model server first: Ollama, LM Studio, llama.cpp or vLLM, with any model
 kingmaker models library pull <tag>
 ```
 
+`kingmaker models library` names the picks for this Mac, and `kingmaker models library list all` names everything in the
+library. Give the agent the biggest model that fits. Open Jev is not one to talk to: it sorts, chooses and checks after
+the big model has answered.
+
 Then:
 
 ```bash

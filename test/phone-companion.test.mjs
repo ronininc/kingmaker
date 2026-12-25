@@ -9,16 +9,16 @@ import { get as httpGet } from 'node:http';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CA_DAYS, PAIR_CODE_TTL_MS, PAIR_LOCK_MS, caConfig, companionControl, companionWanted, createCompanion, ensureTls, deviceStore, isLoopback, lanIp, setCompanionWanted, tailscalePeer, tailscalePeerAsync } from '../lib/phone-companion.mjs';
+import { CA_DAYS, PAIR_CODE_TTL_MS, PAIR_LOCK_MS, caConfig, caVouchesFor, companionControl, companionWanted, createCompanion, ensureTls, deviceStore, isLoopback, lanIp, setCompanionWanted, tailscalePeer, tailscalePeerAsync } from '../lib/phone-companion.mjs';
 import { connect as tlsConnect } from 'node:tls';
 import { phoneTurnLine } from '../lib/cli.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 
-/** One HTTPS call to the companion, trusting only the Ronin Local CA (the way the launcher pins it). */
+/** One HTTPS call to the companion, trusting only the Ronin Local CA (the way the launcher pins it), by a name its certificate always carries. */
 function call(ca, { host = '127.0.0.1', port, method = 'GET', path, body = null, cookie = null }) {
   return new Promise((resolve, reject) => {
-    const req = request({ host, port, method, path, ca, agent: false, headers: { ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}) } }, (res) => {
+    const req = request({ host, servername: 'localhost', port, method, path, ca, agent: false, headers: { ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}) } }, (res) => {
       let data = ''; res.setEncoding('utf8'); res.on('data', (d) => { data += d; });
       res.on('end', () => { let json = null; try { json = JSON.parse(data); } catch { /* not JSON */ } resolve({ status: res.statusCode, headers: res.headers, text: data, json }); });
     });
@@ -336,6 +336,11 @@ test('pairing: the code expires after ten minutes, is single use, locks after fi
 });
 
 // ── The Local CA: constrained, short-lived, 0600 key; a certificate for any other name does not verify under it.
+test('the certificate names only addresses its CA may vouch for: one outside them and all of it is refused', () => {
+  for (const ip of ['127.0.0.1', '10.1.2.3', '172.16.0.9', '172.31.255.1', '192.168.1.20', '100.64.0.1', '100.127.9.9', '169.254.3.4']) assert.ok(caVouchesFor(ip), ip);
+  for (const ip of ['127.0.0.2', '172.15.0.1', '172.32.0.1', '192.0.2.2', '192.169.0.1', '100.128.0.1', '100.63.0.1', '128.30.1.7', '8.8.8.8', '', 'localhost', '10.0.0']) assert.ok(!caVouchesFor(ip), ip || 'nothing');
+});
+
 test('the Local CA carries critical nameConstraints and a two-year life, keeps its key 0600, and will not vouch for a public site', { timeout: 60_000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'km-ca-'));
   const ssl = (...args) => execFileSync('/usr/bin/openssl', args, { stdio: ['pipe', 'pipe', 'pipe'] }).toString();
