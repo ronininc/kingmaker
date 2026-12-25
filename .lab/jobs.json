@@ -1,0 +1,6 @@
+[
+ {"name":"tests-15","os":"macos-15","minutes":35,"script":"tools-tests.sh"},
+ {"name":"tests-26","os":"macos-26","minutes":35,"script":"tools-tests.sh"},
+ {"name":"real-15","os":"macos-15","minutes":70,"script":"tools-real.sh"},
+ {"name":"real-26","os":"macos-26","minutes":70,"script":"tools-real.sh"}
+]
