@@ -57,7 +57,7 @@ const DAY = 86_400_000, NOTE = 'agreed.jsonl', HOLD = /^\.kingmaker-make-room-[A
 const UNREADABLE = 'It could not be read completely.', REFUSED = 'macOS did not allow it.', CLOSED = 'macOS did not let this look into it.';
 const OPEN = 'Something in it is open.', NOT_SAID = 'macOS could not say what is open.', HISTORY = 'A project with its own history is in it.', ELSEWHERE = 'There is another disk inside it.';
 const GIT_SILENT = 'Git could not say whether the work around it is saved.', NO_GIT = 'The project is not under git, so its source may exist only here.';
-const RELEASE = 'A release still needs it.', PACKAGES = 'Packages of a project. npm fetches them again, but not a change somebody made in them.', UV = 'Tools that uv starts can keep their own data in it.';
+const AWAY = 'Part of it is only in iCloud now.', RELEASE = 'A release still needs it.', PACKAGES = 'Packages of a project. npm fetches them again, but not a change somebody made in them.', UV = 'Tools that uv starts can keep their own data in it.';
 
 // ---- What may never go ----
 
@@ -157,6 +157,9 @@ async function* below(top) {
     await breathe();
   }
 }
+/** macOS can keep a file only in iCloud: its name and size are here, none of its bytes, and it is fetched when somebody reads it. */
+const away = (s) => s.isFile() && s.size > 0 && s.blocks === 0;
+async function partlyAway(path) { const s = stat(path); if (!s.isDirectory()) return away(s); for await (const f of below(path)) if (!f.dir && away(stat(f.path))) return true; return false; }
 /** When a file was last written, or changed or moved in any way. An old date that was set by hand does not hide a change. */
 const written = (s) => Math.max(s.mtimeMs, s.ctimeMs);
 /** The newest date of these paths and of what lies directly in them. */
@@ -275,6 +278,7 @@ async function locked(mac, paths) {
  * "$HOME"/a/b and "cd a/b" alike. With `only`, it has to be the folder itself. Both have gone through fold().
  */
 function named(text, rel, only = false) {
+  if (!rel) return false; // the home folder itself; and looking for nothing would never end
   for (let i = text.indexOf(rel); i >= 0; i = text.indexOf(rel, i + 1)) {
     const before = text.slice(Math.max(0, i - 24), i), after = text.slice(i + rel.length, i + rel.length + 2);
     if (/^([\p{L}\p{N}_-]|\.[\p{L}\p{N}])/u.test(after) || (only && /^\/[^\s"'<]/.test(after))) continue; // a longer name, or something in it
@@ -378,6 +382,7 @@ async function whyNot(mac, item) {
   if (connected.some(({ from }) => from.startsWith('/') && keys.some((p) => under(p, from) || under(from, p)))) return OPEN;
   if (!open) return NOT_SAID;
   if ([...paths, ...item.watch].some((p) => isOpen(open, p))) return OPEN;
+  if (!item.known) for (const p of paths) if (await partlyAway(p)) return AWAY; // from here on it is read
   return await item.prove() ?? (item.clear ? null : locked(mac, paths));
 }
 
@@ -406,7 +411,7 @@ const CARGO_TAG = 'Signature: 8a477f597d28d172789f06886806bc55\n# This file is a
  */
 const HASH = '[0-9a-f]{16}', KIND = '((test|doc|run|check)-)?(lib|bin|example|test|bench|integration-test|build-script|custom-build)', TRACE = `(invoked\\.timestamp|((dep|output)-)?${KIND}-[^/]+)`;
 const CARGO_NAMES = Object.freeze({
-  incremental: /^[\w-]+-[0-9a-z]{9,14}\/s-[0-9a-z]+-[0-9a-z]+(\.lock|-[0-9a-z]+\/([0-9a-z]{20,30}([.-][\w-]+)*\.(o|dwo|bc|ll|s)|(dep-graph|query-cache|work-products)(\.part)?\.bin|metadata\.rmeta))$/,
+  incremental: /^[\w-]+-[0-9a-z]{9,14}\/s-[0-9a-z]+-[0-9a-z]+(\.lock|-[0-9a-z]+\/([0-9a-z]{20,30}([.-][\w.-]*)?\.(o|dwo|bc|ll|s)|(dep-graph|query-cache|work-products)(\.part)?\.bin|metadata\.rmeta))$/,
   deps: new RegExp(`^((lib)?[^/]+-${HASH}(\\.[^/]+)?(/Contents/.+)?|[\\w-]+\\.(rlib|rmeta|d|a|so|dylib|dll|lib|pdb|wasm|exe))$`),
   build: new RegExp(`^([^/]+-${HASH}/(build[-_]script[-_][^/]*(/Contents/.+)?|invoked\\.timestamp|output|root-output|stderr|out/.+)|[^/]+/${HASH}/(fingerprint/${TRACE}|run/(invoked\\.timestamp|root-output|stdout|stderr)|out/.+))$`),
   '.fingerprint': new RegExp(`^[^/]+-${HASH}/${TRACE}$`),
@@ -531,7 +536,7 @@ async function pointedAt(mac, path) {
   const { texts, links, aliases, closed } = await once(mac, 'starts', () => startsFrom(mac), mac.steady);
   if (closed) return `Something may start from it: ${short(mac, closed)} could not be read.`;
   const repo = projectsAround(mac, path)[0], rel = (p) => fold(relative(mac.home, p)), over = [];
-  for (let d = dirname(path); repo ? under(repo, d) : d === dirname(path) && rel(d).includes('/'); d = dirname(d)) over.push(d);
+  for (let d = dirname(path); d !== mac.home && (repo ? under(repo, d) : d === dirname(path) && rel(d).includes('/')); d = dirname(d)) over.push(d);
   return texts.some((t) => named(t, rel(path)) || over.some((d) => named(t, rel(d), true))) || links.some((l) => under(path, l)) || aliases.some((a) => rel(path).split('/').every((n) => a.includes(n)))
     || Object.entries(process.env).some(([k, v]) => /^(KINGMAKER|SOL_GHOST|SOLOMON)_/.test(k) && under(fold(path), fold(String(v)))) ? POINTED : null;
 }
@@ -545,8 +550,10 @@ async function startsFrom(mac) {
       if (size > 100e6) throw Error('too big to be read');
       const bytes = readFileSync(file); if (!bytes.subarray(0, 8).equals(Buffer.from('bplist00'))) return bytes.toString('utf8');
       const r = await mac.run('/usr/bin/plutil', ['-convert', 'xml1', '-o', '-', file]); if (!r.ok) throw Error('not a list'); return r.out;
-    } catch { if (under(mac.home, file)) closed ??= file; return ''; } // what only an administrator can read does not start a project of yours
+    } catch { return unread(file); }
   };
+  /** What only an administrator can read (macOS has a few such programs) does not start a project of yours. */
+  const unread = (file) => { if (under(mac.home, file)) closed ??= file; return ''; }, first = (file, bytes) => { try { return away(stat(file)) ? '' : begins(file, bytes); } catch { return unread(file); } };
   /** A path can be written with &amp;, %20, \u00f6, "\ " or with quotes in it. */
   const add = (text) => {
     const letters = text.replace(/&#x([0-9a-f]+);|\\u([0-9a-f]{4})/gi, (_, a, b) => String.fromCodePoint(Math.min(parseInt(a ?? b, 16), 0x10ffff))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(Number(n), 0x10ffff)))
@@ -569,11 +576,11 @@ async function startsFrom(mac) {
   if (claude) try { (function walk(v) { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (START.test(k)) told.push(x); else walk(x); })(JSON.parse(claude)); add(JSON.stringify(told)); } catch { closed ??= at('.claude.json'); }
   add((await mac.run('/usr/bin/crontab', ['-l'])).out);
   const commands = new Set([at('.local/bin'), at('bin'), '/usr/local/bin', '/opt/homebrew/bin', ...String(process.env.PATH ?? '').split(':').filter((d) => d.startsWith('/'))]);
-  for (const p of [...commands].flatMap(pathsIn)) if (isLink(p)) links.push(leadsTo(p)); else if (begins(p, 2) === '#!') add(begins(p, 65_536));
+  for (const p of [...commands].flatMap(pathsIn)) if (isLink(p)) links.push(leadsTo(p)); else if (first(p, 2) === '#!') add(first(p, 65_536));
   for (const p of [...mac.applications, at('Desktop')].flatMap(pathsIn)) {
     if (isLink(p)) links.push(leadsTo(p));
-    else if (/\.(command|sh|tool|zsh|bash)$/.test(p)) add(begins(p, 65_536));
-    else if (begins(p, 12) === 'book\0\0\0\0mark') aliases.push(fold(readFileSync(p).toString('utf8'))); // an alias made in Finder
+    else if (/\.(command|sh|tool|zsh|bash)$/.test(p)) add(first(p, 65_536));
+    else if (first(p, 12) === 'book\0\0\0\0mark') aliases.push(fold(first(p, 4 << 20))); // an alias made in Finder
   }
   return { texts, links: links.filter(Boolean), aliases, closed };
 }
@@ -583,7 +590,7 @@ function packedCopy(mac, zip) {
   const app = zip.slice(0, -'.notarize.zip'.length);
   return thing({ group: 'kingmaker', file: true, path: zip, paths: [zip], async prove() {
     if (!isDir(app)) return 'The app is not beside it, so it may be the only copy.';
-    return await running(mac, RELEASE_RUNS, 'A release is running.') ?? await inProject(mac, zip) ?? await isCopyOf(zip, app);
+    return await running(mac, RELEASE_RUNS, 'A release is running.') ?? await inProject(mac, zip) ?? (await partlyAway(app) ? AWAY : await isCopyOf(zip, app));
   } });
 }
 /** Why a zip is more than a second copy of the app beside it, or null. Reads the zip's own table and the app; unpacks nothing. */
