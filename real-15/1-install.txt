@@ -6,12 +6,12 @@
 @@km {"t":"note","text":"Release v4.6.1 (Kingmaker 4.6.1): 8 part(s), 2.3 GB to download, 4.5 GB installed; this Mac has 7 GB of memory."}
 ▸ Downloading Kingmaker
 @@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
-@@km {"t":"progress","pct":7.1,"label":"Downloading Kingmaker (part 1 of 8)","detail":"0.3 GB of 2.3 GB"}
+@@km {"t":"progress","pct":1.0,"label":"Downloading Kingmaker (part 1 of 8)","detail":"0.0 GB of 2.3 GB"}
 @@km {"t":"progress","pct":7.1,"label":"Downloading Kingmaker (part 2 of 8)","detail":"0.3 GB of 2.3 GB"}
-@@km {"t":"progress","pct":19.2,"label":"Downloading Kingmaker (part 3 of 8)","detail":"0.9 GB of 2.3 GB"}
+@@km {"t":"progress","pct":13.1,"label":"Downloading Kingmaker (part 3 of 8)","detail":"0.6 GB of 2.3 GB"}
 @@km {"t":"progress","pct":19.2,"label":"Downloading Kingmaker (part 4 of 8)","detail":"0.9 GB of 2.3 GB"}
-@@km {"t":"progress","pct":31.3,"label":"Downloading Kingmaker (part 5 of 8)","detail":"1.5 GB of 2.3 GB"}
-@@km {"t":"progress","pct":31.3,"label":"Downloading Kingmaker (part 6 of 8)","detail":"1.5 GB of 2.3 GB"}
+@@km {"t":"progress","pct":25.3,"label":"Downloading Kingmaker (part 5 of 8)","detail":"1.2 GB of 2.3 GB"}
+@@km {"t":"progress","pct":37.4,"label":"Downloading Kingmaker (part 6 of 8)","detail":"1.8 GB of 2.3 GB"}
 @@km {"t":"progress","pct":37.4,"label":"Downloading Kingmaker (part 7 of 8)","detail":"1.8 GB of 2.3 GB"}
 @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 8 of 8)","detail":"2.3 GB of 2.3 GB"}
 @@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 8 of 8)","detail":"2.3 GB downloaded, every part verified"}
@@ -21,14 +21,12 @@
 @@km {"t":"progress","pct":47.3,"label":"Verifying and unpacking","detail":"0.3 GB of 4.5 GB unpacked"}
 @@km {"t":"progress","pct":47.6,"label":"Verifying and unpacking","detail":"0.6 GB of 4.5 GB unpacked"}
 @@km {"t":"progress","pct":47.9,"label":"Verifying and unpacking","detail":"0.9 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":48.4,"label":"Verifying and unpacking","detail":"1.5 GB of 4.5 GB unpacked"}
 @@km {"t":"progress","pct":48.5,"label":"Verifying and unpacking","detail":"1.5 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":48.8,"label":"Verifying and unpacking","detail":"1.8 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":49.2,"label":"Verifying and unpacking","detail":"2.2 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":49.6,"label":"Verifying and unpacking","detail":"2.6 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":50.0,"label":"Verifying and unpacking","detail":"3.0 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":50.5,"label":"Verifying and unpacking","detail":"3.5 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":50.8,"label":"Verifying and unpacking","detail":"3.9 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":51.2,"label":"Verifying and unpacking","detail":"4.2 GB of 4.5 GB unpacked"}
-@@km {"t":"progress","pct":51.4,"label":"Verifying and unpacking","detail":"4.5 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":48.7,"label":"Verifying and unpacking","detail":"1.7 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.0,"label":"Verifying and unpacking","detail":"2.1 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.5,"label":"Verifying and unpacking","detail":"2.5 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.9,"label":"Verifying and unpacking","detail":"2.9 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":50.4,"label":"Verifying and unpacking","detail":"3.4 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":50.8,"label":"Verifying and unpacking","detail":"3.8 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":51.3,"label":"Verifying and unpacking","detail":"4.4 GB of 4.5 GB unpacked"}
 @@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}

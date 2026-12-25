@@ -1,0 +1,230 @@
+26.7.3
+arm64
+/dev/disk2s1s1   320Gi    12Gi    96Gi    11%    459k  1.0G    0%   /
+ 
+300000000 Kingmaker-4.6.1.tar.gz.part01
+300000000 Kingmaker-4.6.1.tar.gz.part02
+300000000 Kingmaker-4.6.1.tar.gz.part03
+300000000 Kingmaker-4.6.1.tar.gz.part04
+300000000 Kingmaker-4.6.1.tar.gz.part05
+300000000 Kingmaker-4.6.1.tar.gz.part06
+300000000 Kingmaker-4.6.1.tar.gz.part07
+173986560 Kingmaker-4.6.1.tar.gz.part08
+12442 kingmaker-manifest.json
+684 kingmaker-manifest.json.sig
+17401691 Ronin-Launcher-0.3.23-arm64-stapled.zip
+/opt/homebrew/bin/brew
+── 1-install: exit 0 after 202 s
+▸ Checking this Mac
+  · Release signature verified: this is Ronin Inc.'s own v4.6.1.
+@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v4.6.1."}
+  · Release v4.6.1 (Kingmaker 4.6.1): 8 part(s), 2.3 GB to download, 4.5 GB installed; this Mac has 7 GB of memory.
+@@km {"t":"note","text":"Release v4.6.1 (Kingmaker 4.6.1): 8 part(s), 2.3 GB to download, 4.5 GB installed; this Mac has 7 GB of memory."}
+▸ Downloading Kingmaker
+▸ Verifying and unpacking
+  · Kingmaker.app is signed by a pinned Ronin Inc. signing certificate.
+@@km {"t":"note","text":"Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."}
+  · Kingmaker.app unpacked into staging and verified (bundle id com.ronininc.solghost, signature valid).
+@@km {"t":"note","text":"Kingmaker.app unpacked into staging and verified (bundle id com.ronininc.solghost, signature valid)."}
+▸ Getting the Ronin Launcher
+  · Ronin Launcher 0.3.23 verified and staged.
+@@km {"t":"note","text":"Ronin Launcher 0.3.23 verified and staged."}
+▸ Checking Apple's Command Line Tools and Homebrew
+  · Command Line Tools and Homebrew are already here.
+@@km {"t":"note","text":"Command Line Tools and Homebrew are already here."}
+▸ Checking Ollama
+  · Installed Ollama v0.40.21 in /Applications.
+@@km {"t":"note","text":"Installed Ollama v0.40.21 in /Applications."}
+▸ Checking available models (no downloads)
+  · huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer.
+@@km {"t":"note","text":"Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer."}
+▸ Getting Hands of Horus, sox and Python
+  · Installed Hands of Horus (Peekaboo).
+@@km {"t":"note","text":"Installed Hands of Horus (Peekaboo)."}
+  · Installed microphone capture (sox).
+@@km {"t":"note","text":"Installed microphone capture (sox)."}
+  · Python for SearXNG is here.
+@@km {"t":"note","text":"Python for SearXNG is here."}
+▸ Setting up SearXNG (private web search)
+  · SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native.
+@@km {"t":"note","text":"SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native."}
+▸ Kingmaker Phone away from home (Tailscale)
+  · Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only.
+@@km {"t":"note","text":"Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only."}
+▸ Checking existing knowledge (no downloads)
+  · spec-standards: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"spec-standards: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikisource-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikisource-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · kaikki-multilingual: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"kaikki-multilingual: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wiktionary-etymology: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wiktionary-etymology: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wordnet-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wordnet-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · stackexchange: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"stackexchange: unavailable. No corpus downloaded; provision requested sources separately."}
+  · scripture-core: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"scripture-core: unavailable. No corpus downloaded; provision requested sources separately."}
+  · perseus-classics: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"perseus-classics: unavailable. No corpus downloaded; provision requested sources separately."}
+  · design-standards: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"design-standards: unavailable. No corpus downloaded; provision requested sources separately."}
+  · game-systems-docs: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"game-systems-docs: unavailable. No corpus downloaded; provision requested sources separately."}
+  · graphics-specs: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"graphics-specs: unavailable. No corpus downloaded; provision requested sources separately."}
+  · govinfo-law: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"govinfo-law: unavailable. No corpus downloaded; provision requested sources separately."}
+  · economic-truth: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"economic-truth: unavailable. No corpus downloaded; provision requested sources separately."}
+  · frus-diplomacy: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"frus-diplomacy: unavailable. No corpus downloaded; provision requested sources separately."}
+  · first1kgreek: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"first1kgreek: unavailable. No corpus downloaded; provision requested sources separately."}
+  · eng-practice: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"eng-practice: unavailable. No corpus downloaded; provision requested sources separately."}
+  · render-craft: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"render-craft: unavailable. No corpus downloaded; provision requested sources separately."}
+  · architecture-canon: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"architecture-canon: unavailable. No corpus downloaded; provision requested sources separately."}
+  · simplewiki: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"simplewiki: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikiquote-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikiquote-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikibooks-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikibooks-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikiversity-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikiversity-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · world-chronicles: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"world-chronicles: unavailable. No corpus downloaded; provision requested sources separately."}
+  · Knowledge inventory: 0 of 23 registered corpora present with receipts. Automatic corpus downloads disabled. Retrieval and streamed capability are not verified by installation.
+@@km {"t":"note","text":"Knowledge inventory: 0 of 23 registered corpora present with receipts. Automatic corpus downloads disabled. Retrieval and streamed capability are not verified by installation."}
+▸ Installing
+  · Kingmaker.app is in /Applications; the wake word "Kingmaker" is cemented in /Users/runner/Library/Application Support/sol-ghost/install.json.
+@@km {"t":"note","text":"Kingmaker.app is in /Applications; the wake word \"Kingmaker\" is cemented in /Users/runner/Library/Application Support/sol-ghost/install.json."}
+▸ Kingmaker is installed
+@@km {"t":"done","app":"/Applications/Kingmaker.app","wakeWord":"Kingmaker","release":"v4.6.1","launched":false,"dryRun":false}
+signature of the installed app is fine
+install.json
+installed-release.json
+knowledge-availability.json
+model-availability.json
+wake-word.txt
+/Users/runner/Library/Application Support/solomon-desktop/services/searxng-native
+/dev/disk2s1s1   320Gi    12Gi    90Gi    12%    459k  946M    0%   /
+To restore one, run `brew install <formula>`.
+Hide these hints with `HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
+── 2-tools-only: exit 0 after 102 s
+▸ Checking this Mac
+  · Release signature verified: this is Ronin Inc.'s own v4.6.1.
+@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v4.6.1."}
+▸ Checking the installed Kingmaker
+  · Kingmaker.app is signed by a pinned Ronin Inc. signing certificate.
+@@km {"t":"note","text":"Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."}
+  · /Applications/Kingmaker.app is Kingmaker 4.6.1 (bundle id com.ronininc.solghost, signature valid). It stays as it is.
+@@km {"t":"note","text":"/Applications/Kingmaker.app is Kingmaker 4.6.1 (bundle id com.ronininc.solghost, signature valid). It stays as it is."}
+▸ Checking Apple's Command Line Tools and Homebrew
+  · Command Line Tools and Homebrew are already here.
+@@km {"t":"note","text":"Command Line Tools and Homebrew are already here."}
+▸ Checking Ollama
+  · Installed Ollama v0.40.21 in /Applications.
+@@km {"t":"note","text":"Installed Ollama v0.40.21 in /Applications."}
+▸ Checking available models (no downloads)
+  · huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer.
+@@km {"t":"note","text":"Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer."}
+▸ Getting Hands of Horus, sox and Python
+  · Installed Hands of Horus (Peekaboo).
+@@km {"t":"note","text":"Installed Hands of Horus (Peekaboo)."}
+  · Installed microphone capture (sox).
+@@km {"t":"note","text":"Installed microphone capture (sox)."}
+  · Python for SearXNG is here.
+@@km {"t":"note","text":"Python for SearXNG is here."}
+▸ Setting up SearXNG (private web search)
+  · SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native.
+@@km {"t":"note","text":"SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native."}
+▸ Kingmaker Phone away from home (Tailscale)
+  · Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only.
+@@km {"t":"note","text":"Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only."}
+▸ Kingmaker has its tools
+@@km {"t":"done","app":"/Applications/Kingmaker.app","wakeWord":"Kingmaker","release":"v4.6.1","launched":false,"toolsOnly":true,"dryRun":false}
+   52672 files of Kingmaker and its data: not one changed, moved or added
+/opt/homebrew/bin/peekaboo
+/opt/homebrew/bin/sox
+Ollama is back
+{"version":"0.40.21"}
+private search is back
+── 3-tools-only-again: exit 0 after 36 s
+▸ Checking this Mac
+  · Release signature verified: this is Ronin Inc.'s own v4.6.1.
+@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v4.6.1."}
+▸ Checking the installed Kingmaker
+  · Kingmaker.app is signed by a pinned Ronin Inc. signing certificate.
+@@km {"t":"note","text":"Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."}
+  · /Applications/Kingmaker.app is Kingmaker 4.6.1 (bundle id com.ronininc.solghost, signature valid). It stays as it is.
+@@km {"t":"note","text":"/Applications/Kingmaker.app is Kingmaker 4.6.1 (bundle id com.ronininc.solghost, signature valid). It stays as it is."}
+▸ Checking Apple's Command Line Tools and Homebrew
+  · Command Line Tools and Homebrew are already here.
+@@km {"t":"note","text":"Command Line Tools and Homebrew are already here."}
+▸ Checking Ollama
+  · Ollama is here (/Applications/Ollama.app/Contents/Resources/ollama).
+@@km {"t":"note","text":"Ollama is here (/Applications/Ollama.app/Contents/Resources/ollama)."}
+▸ Checking available models (no downloads)
+  · huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+  · Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer.
+@@km {"t":"note","text":"Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer."}
+▸ Getting Hands of Horus, sox and Python
+  · Hands of Horus (Peekaboo) is here.
+@@km {"t":"note","text":"Hands of Horus (Peekaboo) is here."}
+  · microphone capture (sox) is here.
+@@km {"t":"note","text":"microphone capture (sox) is here."}
+  · Python for SearXNG is here.
+@@km {"t":"note","text":"Python for SearXNG is here."}
+▸ Setting up SearXNG (private web search)
+  · SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native.
+@@km {"t":"note","text":"SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native."}
+▸ Kingmaker Phone away from home (Tailscale)
+  · Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only.
+@@km {"t":"note","text":"Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only."}
+▸ Kingmaker has its tools
+@@km {"t":"done","app":"/Applications/Kingmaker.app","wakeWord":"Kingmaker","release":"v4.6.1","launched":false,"toolsOnly":true,"dryRun":false}
+── 4-altered-manifest: exit 1 after 0 s
+▸ Checking this Mac
+✗ The release signature does NOT match Ronin Inc.'s key. This copy has been altered or did not come from Ronin Inc. Refusing to install it.
+@@km {"t":"failed","message":"The release signature does NOT match Ronin Inc.'s key. This copy has been altered or did not come from Ronin Inc. Refusing to install it.","log":"/Users/runner/Library/Caches/Kingmaker Installer/v4.6.1/install.log","nothingInstalled":true}
+everything right: yes

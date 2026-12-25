@@ -1,0 +1,4 @@
+▸ Checking this Mac
+@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+✗ The release signature does NOT match Ronin Inc.'s key. This copy has been altered or did not come from Ronin Inc. Refusing to install it.
+@@km {"t":"failed","message":"The release signature does NOT match Ronin Inc.'s key. This copy has been altered or did not come from Ronin Inc. Refusing to install it.","log":"/Users/runner/Library/Caches/Kingmaker Installer/v4.6.1/install.log","nothingInstalled":true}

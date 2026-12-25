@@ -1,0 +1,161 @@
+▸ Checking this Mac
+@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+  · Release signature verified: this is Ronin Inc.'s own v4.6.1.
+@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v4.6.1."}
+  · Release v4.6.1 (Kingmaker 4.6.1): 8 part(s), 2.3 GB to download, 4.5 GB installed; this Mac has 7 GB of memory.
+@@km {"t":"note","text":"Release v4.6.1 (Kingmaker 4.6.1): 8 part(s), 2.3 GB to download, 4.5 GB installed; this Mac has 7 GB of memory."}
+▸ Downloading Kingmaker
+@@km {"t":"progress","pct":1,"label":"Downloading Kingmaker","detail":""}
+@@km {"t":"progress","pct":7.1,"label":"Downloading Kingmaker (part 1 of 8)","detail":"0.3 GB of 2.3 GB"}
+@@km {"t":"progress","pct":7.1,"label":"Downloading Kingmaker (part 2 of 8)","detail":"0.3 GB of 2.3 GB"}
+@@km {"t":"progress","pct":13.1,"label":"Downloading Kingmaker (part 3 of 8)","detail":"0.6 GB of 2.3 GB"}
+@@km {"t":"progress","pct":19.2,"label":"Downloading Kingmaker (part 4 of 8)","detail":"0.9 GB of 2.3 GB"}
+@@km {"t":"progress","pct":25.3,"label":"Downloading Kingmaker (part 5 of 8)","detail":"1.2 GB of 2.3 GB"}
+@@km {"t":"progress","pct":37.4,"label":"Downloading Kingmaker (part 6 of 8)","detail":"1.8 GB of 2.3 GB"}
+@@km {"t":"progress","pct":43.5,"label":"Downloading Kingmaker (part 7 of 8)","detail":"2.1 GB of 2.3 GB"}
+@@km {"t":"progress","pct":43.5,"label":"Downloading Kingmaker (part 8 of 8)","detail":"2.1 GB of 2.3 GB"}
+@@km {"t":"progress","pct":47.0,"label":"Downloading Kingmaker (part 8 of 8)","detail":"2.3 GB downloaded, every part verified"}
+▸ Verifying and unpacking
+@@km {"t":"progress","pct":47,"label":"Verifying and unpacking","detail":""}
+@@km {"t":"progress","pct":47.0,"label":"Verifying and unpacking","detail":"0.0 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":47.3,"label":"Verifying and unpacking","detail":"0.3 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":47.6,"label":"Verifying and unpacking","detail":"0.6 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":47.9,"label":"Verifying and unpacking","detail":"0.9 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":48.4,"label":"Verifying and unpacking","detail":"1.5 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":48.5,"label":"Verifying and unpacking","detail":"1.5 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":48.8,"label":"Verifying and unpacking","detail":"1.8 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.0,"label":"Verifying and unpacking","detail":"2.0 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.3,"label":"Verifying and unpacking","detail":"2.4 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.6,"label":"Verifying and unpacking","detail":"2.6 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":49.7,"label":"Verifying and unpacking","detail":"2.8 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":50.2,"label":"Verifying and unpacking","detail":"3.2 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":50.3,"label":"Verifying and unpacking","detail":"3.3 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":50.4,"label":"Verifying and unpacking","detail":"3.5 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":50.7,"label":"Verifying and unpacking","detail":"3.8 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":51.1,"label":"Verifying and unpacking","detail":"4.1 GB of 4.5 GB unpacked"}
+@@km {"t":"progress","pct":51.8,"label":"Verifying and unpacking","detail":"archive sha256 verified"}
+  · Kingmaker.app is signed by a pinned Ronin Inc. signing certificate.
+@@km {"t":"note","text":"Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."}
+@@km {"t":"progress","pct":55.0,"label":"Verifying and unpacking","detail":"code signature valid"}
+  · Kingmaker.app unpacked into staging and verified (bundle id com.ronininc.solghost, signature valid).
+@@km {"t":"note","text":"Kingmaker.app unpacked into staging and verified (bundle id com.ronininc.solghost, signature valid)."}
+▸ Getting the Ronin Launcher
+@@km {"t":"progress","pct":55,"label":"Getting the Ronin Launcher","detail":""}
+@@km {"t":"progress","pct":55.0,"label":"Getting the Ronin Launcher","detail":"0.0 GB of 0.0 GB"}
+  · Ronin Launcher 0.3.23 verified and staged.
+@@km {"t":"note","text":"Ronin Launcher 0.3.23 verified and staged."}
+▸ Checking Apple's Command Line Tools and Homebrew
+@@km {"t":"progress","pct":55,"label":"Checking Apple's Command Line Tools and Homebrew","detail":""}
+  · Command Line Tools and Homebrew are already here.
+@@km {"t":"note","text":"Command Line Tools and Homebrew are already here."}
+▸ Checking Ollama
+@@km {"t":"progress","pct":60,"label":"Checking Ollama","detail":""}
+@@km {"t":"progress","pct":60.0,"label":"Checking Ollama","detail":"0.0 GB of 0.2 GB"}
+@@km {"t":"progress","pct":60.0,"label":"Checking Ollama","detail":"0.0 GB of 0.2 GB"}
+@@km {"t":"progress","pct":60.5,"label":"Checking Ollama","detail":"0.0 GB of 0.2 GB"}
+@@km {"t":"progress","pct":61.2,"label":"Checking Ollama","detail":"0.1 GB of 0.2 GB"}
+@@km {"t":"progress","pct":61.8,"label":"Checking Ollama","detail":"0.1 GB of 0.2 GB"}
+@@km {"t":"progress","pct":62.5,"label":"Checking Ollama","detail":"0.1 GB of 0.2 GB"}
+@@km {"t":"progress","pct":63.0,"label":"Checking Ollama","detail":"0.2 GB of 0.2 GB"}
+@@km {"t":"progress","pct":63.6,"label":"Checking Ollama","detail":"0.2 GB of 0.2 GB"}
+  · Installed Ollama v0.40.21 in /Applications.
+@@km {"t":"note","text":"Installed Ollama v0.40.21 in /Applications."}
+▸ Checking available models (no downloads)
+@@km {"t":"progress","pct":64,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":66.7,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":69.3,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":72.0,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":74.7,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":77.3,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":80.0,"label":"Checking available models (no downloads)","detail":""}
+  · Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer.
+@@km {"t":"note","text":"Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer."}
+▸ Getting Hands of Horus, sox and Python
+@@km {"t":"progress","pct":80,"label":"Getting Hands of Horus, sox and Python","detail":""}
+  · Installed Hands of Horus (Peekaboo).
+@@km {"t":"note","text":"Installed Hands of Horus (Peekaboo)."}
+@@km {"t":"progress","pct":81.7,"label":"Getting Hands of Horus, sox and Python","detail":""}
+  · Installed microphone capture (sox).
+@@km {"t":"note","text":"Installed microphone capture (sox)."}
+@@km {"t":"progress","pct":83.3,"label":"Getting Hands of Horus, sox and Python","detail":""}
+  · Python for SearXNG is here.
+@@km {"t":"note","text":"Python for SearXNG is here."}
+@@km {"t":"progress","pct":85.0,"label":"Getting Hands of Horus, sox and Python","detail":""}
+▸ Setting up SearXNG (private web search)
+@@km {"t":"progress","pct":85,"label":"Setting up SearXNG (private web search)","detail":""}
+  · SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native.
+@@km {"t":"note","text":"SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native."}
+▸ Kingmaker Phone away from home (Tailscale)
+@@km {"t":"progress","pct":87,"label":"Kingmaker Phone away from home (Tailscale)","detail":""}
+  · Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only.
+@@km {"t":"note","text":"Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only."}
+▸ Checking existing knowledge (no downloads)
+@@km {"t":"progress","pct":88,"label":"Checking existing knowledge (no downloads)","detail":""}
+  · spec-standards: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"spec-standards: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikisource-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikisource-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · kaikki-multilingual: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"kaikki-multilingual: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wiktionary-etymology: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wiktionary-etymology: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wordnet-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wordnet-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · stackexchange: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"stackexchange: unavailable. No corpus downloaded; provision requested sources separately."}
+  · scripture-core: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"scripture-core: unavailable. No corpus downloaded; provision requested sources separately."}
+  · perseus-classics: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"perseus-classics: unavailable. No corpus downloaded; provision requested sources separately."}
+  · design-standards: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"design-standards: unavailable. No corpus downloaded; provision requested sources separately."}
+  · game-systems-docs: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"game-systems-docs: unavailable. No corpus downloaded; provision requested sources separately."}
+  · graphics-specs: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"graphics-specs: unavailable. No corpus downloaded; provision requested sources separately."}
+  · govinfo-law: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"govinfo-law: unavailable. No corpus downloaded; provision requested sources separately."}
+  · economic-truth: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"economic-truth: unavailable. No corpus downloaded; provision requested sources separately."}
+  · frus-diplomacy: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"frus-diplomacy: unavailable. No corpus downloaded; provision requested sources separately."}
+  · first1kgreek: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"first1kgreek: unavailable. No corpus downloaded; provision requested sources separately."}
+  · eng-practice: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"eng-practice: unavailable. No corpus downloaded; provision requested sources separately."}
+  · render-craft: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"render-craft: unavailable. No corpus downloaded; provision requested sources separately."}
+  · architecture-canon: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"architecture-canon: unavailable. No corpus downloaded; provision requested sources separately."}
+  · simplewiki: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"simplewiki: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikiquote-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikiquote-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikibooks-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikibooks-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · wikiversity-en: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"wikiversity-en: unavailable. No corpus downloaded; provision requested sources separately."}
+  · world-chronicles: unavailable. No corpus downloaded; provision requested sources separately.
+@@km {"t":"note","text":"world-chronicles: unavailable. No corpus downloaded; provision requested sources separately."}
+  · Knowledge inventory: 0 of 23 registered corpora present with receipts. Automatic corpus downloads disabled. Retrieval and streamed capability are not verified by installation.
+@@km {"t":"note","text":"Knowledge inventory: 0 of 23 registered corpora present with receipts. Automatic corpus downloads disabled. Retrieval and streamed capability are not verified by installation."}
+▸ Installing
+@@km {"t":"progress","pct":97,"label":"Installing","detail":""}
+@@km {"t":"progress","pct":99.0,"label":"Installing","detail":"installed"}
+  · Kingmaker.app is in /Applications; the wake word "Kingmaker" is cemented in /Users/runner/Library/Application Support/sol-ghost/install.json.
+@@km {"t":"note","text":"Kingmaker.app is in /Applications; the wake word \"Kingmaker\" is cemented in /Users/runner/Library/Application Support/sol-ghost/install.json."}
+▸ Kingmaker is installed
+@@km {"t":"progress","pct":100,"label":"Kingmaker is installed","detail":""}
+@@km {"t":"done","app":"/Applications/Kingmaker.app","wakeWord":"Kingmaker","release":"v4.6.1","launched":false,"dryRun":false}
