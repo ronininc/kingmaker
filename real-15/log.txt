@@ -1,0 +1,16 @@
+15.8.3
+arm64
+/dev/disk2s1s1   320Gi    10Gi    44Gi    20%    426k  463M    0%   /
+ 
+300000000 Kingmaker-4.6.1.tar.gz.part01
+300000000 Kingmaker-4.6.1.tar.gz.part02
+300000000 Kingmaker-4.6.1.tar.gz.part03
+300000000 Kingmaker-4.6.1.tar.gz.part04
+300000000 Kingmaker-4.6.1.tar.gz.part05
+300000000 Kingmaker-4.6.1.tar.gz.part06
+300000000 Kingmaker-4.6.1.tar.gz.part07
+173986560 Kingmaker-4.6.1.tar.gz.part08
+12442 kingmaker-manifest.json
+684 kingmaker-manifest.json.sig
+17401691 Ronin-Launcher-0.3.23-arm64-stapled.zip
+/opt/homebrew/bin/brew
