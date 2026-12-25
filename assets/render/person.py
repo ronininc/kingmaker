@@ -14,13 +14,16 @@ _DYES.update({k.replace("grey", "gray"): v for k, v in _DYES.items() if "grey" i
 
 _JOGGER = dict(rib=5, cuff=24, end=38, thigh=13, long=13, seat=10)
 _SWEAT = dict(long=0, blouse=4, loose=21, sleeve=9, arm=24.5, end=14.5, cuff=9.2, drop=6)
+# a hood hangs on a wide neckline that lies close to the throat, is made of two layers of cloth and falls in one thick roll behind the neck
+_HOODED = dict(_SWEAT, collar=0, long=2, loose=18, drop=5, neck=(10.6, 10.0, 3.0), snug=1.2, yoke="all round")
+_HOOD = dict(high=34.5, deep=30.0, stand=3.0, nape=5.3, vee=-4.0, over=9.0, round_=1.4, crown_=12.0, cloth="double fleece")
 _WEAR = {  # every garment: where it goes, how it is cut (centimetres, see _shirt and _trousers), what cloth hangs like it and looks like it, and what is sewn on
     "t-shirt": dict(on="top", cut=dict(long=4, loose=7, sleeve=-31, arm=19, end=16, cuff=99, rib=0, hem_rib=0, collar=2.0, drop=1.0), cloth="jersey", look="jersey", thick=0.12, color="white"),
     "oversized t-shirt": dict(on="top", cut=dict(long=8, loose=20, sleeve=-26, arm=23, end=20.5, cuff=99, rib=0, hem_rib=0, collar=2.2, drop=6), cloth="jersey", look="jersey", thick=0.14, color="black"),
     "long-sleeved shirt": dict(on="top", cut=dict(long=4, loose=8, sleeve=2, arm=19, end=11, cuff=99, rib=0, hem_rib=0, collar=2.0, drop=1.0), cloth="jersey", look="jersey", thick=0.12, color="grey"),
     "sweater": dict(on="top", cut=dict(long=1, blouse=2, loose=14, sleeve=5, arm=22, end=13, cuff=9.0, rib=6, hem_rib=6, collar=2.6, drop=3), cloth="wool", look="wool", thick=0.34, color="grey"),
     "sweatshirt": dict(on="top", cut=dict(_SWEAT, collar=2.4), cloth="heavy fleece", look="fleece", thick=0.26, color="grey"),
-    "hoodie": dict(on="top", cut=dict(_SWEAT, collar=0), cloth="heavy fleece", look="fleece", thick=0.26, color="grey", more=("hood", "pocket")),
+    "hoodie": dict(on="top", cut=_HOODED, hood=_HOOD, cloth="heavy fleece", look="fleece", thick=0.26, color="grey", more=("hood", "pocket")),
     "jacket": dict(on="top", cut=dict(long=3, loose=19, sleeve=2, arm=24, end=15.5, cuff=99, rib=0, hem_rib=0, collar=4.0, drop=1.5), cloth="denim", look="twill", thick=0.24, color="charcoal", more=("jacket",)),
     "denim jacket": dict(on="top", cut=dict(long=2, loose=17, sleeve=2, arm=24, end=14.5, cuff=99, rib=0, hem_rib=0, collar=4.0, drop=2.5), cloth="denim", look="denim", thick=0.24, color="#3a5273", more=("jacket",)),
     "bomber jacket": dict(on="top", cut=dict(long=0, blouse=3, loose=22, sleeve=6, arm=25, end=15, cuff=9.4, collar=3.4, drop=3), cloth="twill", look="twill", thick=0.26, color="olive", more=("jacket",)),
@@ -40,7 +43,7 @@ _SAME = {"tee": "t-shirt", "tshirt": "t-shirt", "t shirt": "t-shirt", "shirt": "
          "work boots": "boots", "lace boots": "boots", "shades": "sunglasses", "glasses": "sunglasses", "handbag": "bag", "shoulder bag": "bag", "crossbody bag": "bag"}
 _STANCES = {"standing": "stand", "stands": "stand", "walking": "walk", "walks": "walk", "running": "run", "runs": "run", "jogging": "run", "sitting on the edge": "sit on the edge", "sitting": "sit", "sits": "sit", "seated": "sit",
             "jump kick": "flying kick", "kicking": "flying kick", "kick": "flying kick", "jumping": "flying kick", "riding": "ride", "rides": "ride"}
-_MADE_BY = 9  # goes up whenever cloth is made to hang another way, so that nothing old is taken from the closet
+_MADE_BY = 10  # goes up whenever cloth is made to hang another way, so that nothing old is taken from the closet
 
 
 def _in_words(text, names):
@@ -146,13 +149,13 @@ def _hung(body, fit, RP, outfit, bust, detail, fall=(0, -1.0, 0), wide=1.0):
         if finest:
             out["top"] = _folds(body, RP, C2, out["top"], top["cloth"], [(out["legs"], T2.faces)], [chest], fall=fall, moves=(40, 30), step=0.00025, **thin)[1]
         if hooded:
-            out["hood"] = _hood(C, over.end, body, RP, [(body.posed(RP), body.b["f_shell"]), neck, (over.end, C.faces)])[1]
+            out["hood"] = _hood(C, over.end, body, RP, [(body.posed(RP), body.b["f_shell"]), neck, (over.end, C.faces)], **top.get("hood", {}))[1]
             out["coarse"] = over.end
         return out
 
-    key = (body.sex, body.height, np.round(body.v[::37], 2).tobytes(), np.round(RP[0], 3).tobytes(), np.round(RP[1], 1).tobytes(), sorted(legs["cut"].items()), legs["cloth"], sorted(top["cut"].items()), top["cloth"], hooded, net, fine, finest, np.round(fall, 3).tobytes(), kind if detail >= 0.25 else "", wide)
+    key = (body.sex, body.height, np.round(body.v[::37], 2).tobytes(), np.round(RP[0], 3).tobytes(), np.round(RP[1], 1).tobytes(), sorted(legs["cut"].items()), legs["cloth"], sorted(top["cut"].items()), top["cloth"], hooded and sorted(top.get("hood", {}).items()), net, fine, finest, np.round(fall, 3).tobytes(), kind if detail >= 0.25 else "", wide)
     z = _stored(key, make)
-    hood = (_hood(C, z["coarse"].astype(float), body, RP, [], settle=False)[0], z["hood"].astype(float)) if hooded else None
+    hood = (_hood(C, z["coarse"].astype(float), body, RP, [], settle=False, **top.get("hood", {}))[0], z["hood"].astype(float)) if hooded else None
     return T2, z["legs"].astype(float), C3, z["top"].astype(float), hood
 
 
@@ -225,15 +228,17 @@ def person(location=(0, 0, 0), turn=0.0, sex="man", age=30, looks="mixed", wears
         colors = dict(upper=feet["color"], accent=feet["color"], **{k: c for k, c in colors.items() if k not in ("upper", "accent")})
     sock = get("sock", 2.5 if feet["kind"] == "boot" else 9.0)
     shoes, gone = _shod(B, RP, feet["kind"], colors=colors or None, sock=sock, seed=seed, worn=get("worn", 0.25), detail=min(1.0, detail) if detail >= 0.3 else 0.05, wide=wide, tread=get("tread", 1.0))
+    shoe, on_it = _shoe_solid(B, feet["kind"], wide)
+    shoe = _ball_tree(shoe(RP), on_it)
     # the skin that shows: hands and arms, and ankles
     flesh = _flesh(tone, seed=seed, age=age)
     names = np.array(B.names)[B.b["bone"][:, 0]]
     short = outfit["top"]["cut"].get("sleeve", 0) < -3
     for k, cloth, ends, holes, limb, deep in (("arms", over, ("finger3-3.L", "finger3-3.R"), _openings(top, C.faces), 5.0 if short else 2.8, 30.0 if short else 16.0), ("legs", below, ("toe1-1.L", "toe1-1.R"), _openings(legs, T.faces), 4.2, 16.0)):
         f = B.b["f_" + k]
-        o = _as_object(k, _stand(_tuck(v, f, [cloth])), f, flesh)
+        o = _as_object(k, _stand(_tuck(_tuck(v, f, [shoe], 0.25, 2.2) if k == "legs" else v, f, [cloth])), f, flesh)
         _skin_marks(o, B, f)
-        show = np.asarray(_in_sight(v, f, [cloth], ends=np.where(np.isin(names, ends))[0])) & ~_deep_in(v, f, holes, limb, deep)
+        show = _in_sight(v, f, [cloth], ends=np.where(np.isin(names, ends))[0], gone=_deep_in(v, f, holes, limb, deep))
         if k == "legs":
             show &= ~np.where(f >= 0, gone[f], True).all(1)
         if show.any():
@@ -313,7 +318,11 @@ def _tailored(B, F, RP, outfit, T, legs, C, top, hood, detail, seed):
     times = 1 if detail >= 0.7 else 1 if detail >= 0.3 else 0
     cloth = _fabric(L["look"], L["color"], thread="#a9702c" if "jeans" in low else None, faded=0.55 if "jeans" in low else 0.0, seed=seed)
     o1, on1 = _made_up(L["name"], T, legs, cloth, times=times)
-    knit = _fabric(S["look"], S["color"], seed=seed + 1)
+    word = None
+    if S.get("says") and detail >= 0.3:
+        words, dark = S["says"].upper(), sum(rgb(S["color"])[:3]) < 0.25
+        word = _word_picture(words, 5.6 if len(words) > 4 else 7.5, min(27.0, 4.5 * len(words)), bold=0.012)
+    knit = _fabric(S["look"], S["color"], seed=seed + 1, word=(word, "#e6e3da" if dark else "#0b0b0d") if word else None)
     o2, on2 = _made_up(S["name"], C, top, knit, thick=S.get("thick", 0.22), times=times)
     made += [o1, o2]
     if detail < 0.3:
@@ -336,20 +345,19 @@ def _tailored(B, F, RP, outfit, T, legs, C, top, hood, detail, seed):
         hc, hp = hood[0], _sewn_on(hood[0], hood[1], on2["v"])
         o3, on3 = _made_up("hood", hc, hp, knit, thick=0.42, times=2)
         made.append(o3)
-        made += _hem(on3, knit, 0.36, np.abs(on3["flat"][:, 0]) < 0.35)
+        lies = on3["flat"]
+        made += _hem(on3, knit, 0.36, np.abs(lies[:, 0]) < 0.35)
+        for left in (True, False):  # beside the neck its edge rolls over
+            made += _hem(on3, knit, 0.62, (np.abs(lies[:, 0]) < 0.35) & ((lies[:, 2] > 0) == left) & (lies[:, 1] < lies[:, 1].min() + 9), name="roll")
         dark = sum(rgb(S["color"])[:3]) < 0.12
-        made += _strings(on3, _ball_tree(on2["v"], on2["f"]), RP[0][B.at["spine01"]] @ np.array([0, 0, 1.0]), _braid(S.get("strings", "#d9d6ce" if dark else "#101012")), material("#17181a", 0.35, 0.6), long=(15.0, 16.5))
+        made += _strings(on3, _ball_tree(on2["v"], on2["f"]), RP[0][B.at["spine01"]] @ np.array([0, 0, 1.0]), _braid(S.get("strings", "#d9d6ce" if dark else "#101012")), material("#17181a", 0.35, 0.6), long=(18.3, 18.7), radius=0.16, pair=1.3, eye=(1.5, 1.2))
     if "pocket" in high:
         y = on2["flat"][:, 1].min() + 6.5
         made.append(_patch("pocket", on2, front, [(-15.5, y + 0.4), (15.5, y + 0.4), (11, y + 19), (-11, y + 19)], knit, 0.5, open_="lr"))
     if "jacket" in high:
         made += _jacket_details(on2, C, knit, seed=seed)
-    if S.get("says"):
-        words = S["says"].upper()
-        wide = min(28.0, 4.6 * len(words))
-        y = F.v[:, 1].max() - (23.5 if hood else 19.0)
-        dark = sum(rgb(S["color"])[:3]) < 0.25
-        made.append(_printed(words, on2, front, np.array([0, y]), 6.6 if len(words) > 4 else 9.0, wide, _ink("#e6e3da" if dark else "#0b0b0d")))
+    if word:  # low enough on the chest that hood and cords leave it free
+        _worn_word(o2, on2, front, (0.0, F.v[:, 1].max() - (26.0 if hood else 19.0)), word)
     return made
 
 
