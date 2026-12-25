@@ -189,14 +189,15 @@ def _grime(holes, x0, x1, z0, z1, much=1.0, seed=1, ground=True):
 
 # What is set into walls -----------------------------------------------------------------------------------------------------
 @_part("sash window", "old window")
-def _sash(p, wide=1.0, high=1.95, down=4, across=2, color="#8f918c", stone="stone #94866c", top="lintel", deep=0.15, inside=None, unit=None, dirt=0.5, shine=0.05, drapes=0.8):
+def _sash(p, wide=1.0, high=1.95, down=4, across=2, color="#8f918c", stone="stone #94866c", top="lintel", deep=0.15, inside=None, unit=None, dirt=0.5, shine=0.05, drapes=0.8, up=None):
     """A window with two sashes that slide past each other. down, across: how many panes; top: 'lintel', 'hood', 'cap' or 'none';
     unit: an air conditioner in it. shine: how much its panes mirror the street, 0.05 to 0.8. drapes: how often a curtain
-    or a blind hangs in it. Its hole goes from z = 0 to `high`;
-    the sill and the stone over it are part of it."""
+    or a blind hangs in it. up: how far it is open, 0 to 0.4; without it some are open and some are not. Its hole goes from z = 0
+    to `high`; the sill and the stone over it are part of it."""
     c, luck = "paint " + color, p.chance
     unit = luck.random() < 0.15 if unit is None else unit
-    up = high * luck.choice([0, 0, 0, 0.08, 0.22]) if not unit else 0.44
+    chance = high * luck.choice([0, 0, 0, 0.08, 0.22]) if not unit else 0.44
+    up = chance if up is None or unit else high * up
     y = deep
     p.frame((0, y + 0.02, high / 2), (wide, high), 0.045, 0.11, c)
     p.box((0, y - 0.035, high - 0.03), (wide, 0.02, 0.06), c, edge=0.004)
@@ -436,11 +437,11 @@ def _spray(p, points, wide, look, on, fine=0.014, soft=8):
     return p
 
 
-def _painted_face(p, x, z, high, on, one="paint #8d9450", two="paint #cfd0c4"):
+def _painted_face(p, x, z, high, on, one="paint #8d9450", two="paint #cfd0c4", broad=1.0):
     """A face somebody sprayed on a shutter: a hood, a long chin, two eyes and a grin."""
     s = high
     at = lambda *q: [(x + a * s, z + b * s) for a, b in q]
-    for k, (w, look) in enumerate(((0.075, one), (0.020, two))):
+    for k, (w, look) in enumerate(((0.075 * broad, one), (0.020 * broad, two))):
         _spray(p, at((-0.30, -0.42), (-0.36, 0.05), (-0.24, 0.42), (0.02, 0.55), (0.27, 0.40), (0.36, 0.05), (0.28, -0.30), (0.08, -0.55), (-0.14, -0.50), (-0.27, -0.25)), w * s, look, on)
         _spray(p, at((-0.18, -0.20), (-0.22, 0.08), (-0.12, 0.28), (0.05, 0.32), (0.18, 0.20), (0.20, -0.08)), w * s * 0.8, look, on)
     for e in (-1, 1):
@@ -451,9 +452,10 @@ def _painted_face(p, x, z, high, on, one="paint #8d9450", two="paint #cfd0c4"):
 
 
 @_part("old shutter", "slatted shutter", "shutter with tags", "rolled down shutter")
-def _old_shutter(p, wide=2.6, high=2.9, color="#3c3d3f", top=None, tags=2, face=False, slat=0.075, box=False):
+def _old_shutter(p, wide=2.6, high=2.9, color="#3c3d3f", top=None, tags=2, face=False, slat=0.075, box=False, grime=0.0):
     """A shutter of bent slats that was beaten in and painted over. top: another colour for its upper part. tags: how many names
-    were sprayed on it, or what they say: [(words, x, z, high, colour), ...]. face: with a painted face."""
+    were sprayed on it, or what they say: [(words, x, z, high, colour), ...]. face: with a painted face, True or its colour. grime: how black the grooves
+    between the slats are by day, 0 to 1."""
     luck, seed = p.chance, p.chance.randrange(999)
     dents = [(luck.uniform(-0.45, 0.45) * wide, luck.uniform(0.1, 0.6) * high, luck.uniform(0.15, 0.5), luck.uniform(0.008, 0.03)) for _ in range(int(wide * 1.5) + 1)]
 
@@ -474,7 +476,8 @@ def _old_shutter(p, wide=2.6, high=2.9, color="#3c3d3f", top=None, tags=2, face=
         a, b = np.array(rgb(top)[:3]), np.array(rgb(color)[:3])
         t = np.clip((gz / high - 0.45 + 0.10 * _wild(spot * (1, 0.6), 1.3, 3, seed)) / 0.22, 0, 1)[:, None]
         tint = (a * t + b * (1 - t)) / b - 1
-    dirt = np.clip(0.18 + 0.35 * _wild(spot * (2.2, 0.35), 1.2, 3, seed) + 0.40 * np.clip(1 - gz / 0.5, 0, 1) + 0.25 * np.clip((gz - high + 0.4) / 0.4, 0, 1), 0, 0.8)
+    groove = np.interp(np.mod(gz, slat) / slat, [0, 0.15, 0.42, 0.56, 0.76, 0.88, 1], [1, 0.85, 0.40, 0, 0, 0.55, 1])  # dirt lies where one slat hangs in the next
+    dirt = np.clip(0.18 + 0.35 * _wild(spot * (2.2, 0.35), 1.2, 3, seed) + 0.40 * np.clip(1 - gz / 0.5, 0, 1) + 0.25 * np.clip((gz - high + 0.4) / 0.4, 0, 1) + grime * (groove * 0.75 + 0.30 * np.clip((gz - high + 1.7) / 1.7, 0, 1)), 0, 0.8 + 0.12 * grime)
     i = (np.arange(len(z) - 1)[:, None] * (n + 1) + np.arange(n)).ravel()
     p.add(np.stack([gx, on(gx, np.clip(gz, 0.051, high - 0.021)), gz], 1), np.stack([i, i + 1, i + n + 2, i + n + 1], 1), "paint " + color, True, tint=tint, soot=dirt)
     p.box((0, -0.012, 0.045), (wide - 0.05, 0.045, 0.085), "zinc", edge=0.008).box((0, -0.04, 0.05), (wide * 0.12, 0.03, 0.03), "dark")
@@ -486,7 +489,7 @@ def _old_shutter(p, wide=2.6, high=2.9, color="#3c3d3f", top=None, tags=2, face=
     for words, x, zz, h, tone in said:
         _tag(p, (x, 0, zz), h, "paint " + tone, words, on, luck, True, 0.013)
     if face:
-        _painted_face(p, 0.0, high * 0.42, min(high * 0.46, wide * 1.05), on)
+        _painted_face(p, 0.0, high * 0.42, min(high * 0.46, wide * 1.05), on, *(("paint " + face, "paint #cfd0c4", 1.4) if isinstance(face, str) else ()))
 
 
 @_part("concrete beam", "beam over a shop", "lintel beam")
@@ -598,19 +601,30 @@ def _old_door(p, wide=1.0, high=2.3, color="#1c1d1e", number="330", light=True):
 
 @_part("covered window", "window full of stickers", "sticker window", "glass with stickers")
 def _stuck(p, wide=1.6, high=2.4, much=0.75, frame="paint #a39a86", light="#ffc95a", power=60, deep=1.6, old=0.45):
-    """A shop window that is papered over with flyers and stickers, with warm light behind it."""
+    """A shop window that is papered over with flyers and stickers, with warm light behind it. much: 0.75 lets one look in here and
+    there; over 1 no glass is left, only rows of old magazines and leaflets."""
     luck = p.chance
     _shell(p, wide, high, deep, "paint #8a6a34", "wood #5a4330")
     _rack(p, 0, deep - 0.42, 0, wide - 0.12, max(2, int(high / 0.5)), 0.46, luck, "mixed", 0.32, "wood #6b4a2a", "paint #7a5a2a", light)
-    p.frame((0, 0.03, high / 2), (wide, high), 0.055, 0.10, frame).box((0, 0.03, 0.05), (wide, 0.12, 0.10), frame, edge=0.006).box((0, 0.045, high / 2), (wide - 0.10, 0.007, high - 0.10), "glass #d2d0bc 0.86", (0, 0, 0.3), 0.001)
-    inks = ["#b8362a", "#d0a02a", "#2b6a8a", "#d6d0be", "#c65f2c", "#23262b", "#4f8a52", "#c9c3b0", "#a34a7a", "#e0c04a", "#cfc8b4"]
-    spots = []
+    p.frame((0, 0.03, high / 2), (wide, high), 0.055, 0.10, frame).box((0, 0.03, 0.05), (wide, 0.12, 0.10), frame, edge=0.006).box((0, 0.045, high / 2), (wide - 0.10, 0.007, high - 0.10), "glass #d2d0bc 0.86" if much <= 1 else "glass #988f83", (0, 0, 0.3), 0.001)
+    inks, front = ["#b8362a", "#d0a02a", "#2b6a8a", "#d6d0be", "#c65f2c", "#23262b", "#4f8a52", "#c9c3b0", "#a34a7a", "#e0c04a", "#cfc8b4"], 0.0405
+    if much > 1:
+        dim = ["#7a3226", "#8f6d22", "#2c4a60", "#8d826c", "#7d4a26", "#23262b", "#3c5a40", "#8a7f6a", "#70405a", "#94733a", "#5d2c24", "#a08f74"]
+        z, k, power, much, front, old = 0.10, 0, power * 0.25, much - 0.75, 0.0545, 0.0  # behind the glass print does not fade
+        while z < high - 0.16:
+            x, row = -wide / 2 + 0.05, luck.uniform(0.23, 0.30)
+            while x < wide / 2 - 0.10:
+                w, h, k = luck.choice([0.16, 0.19, 0.21, 0.21, 0.27]), row * luck.uniform(0.92, 1.18), k + 1
+                p.here((min(x + w / 2, wide / 2 - 0.05 - w / 2), 0.0560 - (k % 5) * 0.0004, min(z + h / 2, high - 0.07 - h / 2)), (0, luck.gauss(0, 1.8), 0))
+                _flyer(p, w, h, luck, 0.0, glossy=True, far=0.0, inks=dim)
+                p.back()
+                x += w * luck.uniform(0.90, 1.03)
+            z += row * 0.97
     for k in range(int(wide * high * 16 * much)):
         w = luck.choice([0.10, 0.14, 0.18, 0.21, 0.25, 0.30])
         h = w * luck.choice([1.0, 1.35, 1.4, 0.72, 0.6])
         x, z = luck.uniform(-0.5, 0.5) * (wide - 0.12 - w), 0.14 + h / 2 + luck.random() ** 0.85 * (high - 0.30 - h)
-        spots.append((x, z))
-        p.here((x, 0.0405 - (k % 9) * 0.0022, z), (0, luck.gauss(0, 5), 0))
+        p.here((x, front - (k % 9) * (0.0022 if front < 0.05 else 0.0006), z), (0, luck.gauss(0, 5), 0))
         if luck.random() < 0.22:  # round ones
             t = np.linspace(0, 2 * np.pi, 26, endpoint=False)
             leaf = _Leaf(w, w, luck, 0.1)
@@ -643,7 +657,7 @@ def _foot_shutters(add, luck, w, foot, words):
     for i, k in enumerate((0.60, 0.33)):
         q = k * (w - 0.9)
         x += 0.15 + q / 2
-        add("old shutter", x, -0.10, 0.10, wide=round(q, 2), high=round(top - 0.12, 2), tags=2 if i == 0 else 1, face=i == 1, top=luck.choice(["#5a2f28", "#3e4a44"]) if i else None, seed=luck.randrange(3))
+        add("old shutter", x, -0.10, 0.10, wide=round(q, 2), high=round(top - 0.12, 2), tags=2 if i == 0 else 1, face=i == 1, top=luck.choice(["#5a2f28", "#3e4a44"]) if i else None, grime=0.5, seed=luck.randrange(3))
         x += q / 2 + 0.15
         add("pier", x, 0, 0, wide=0.28, high=round(top, 2), deep=0.38)
     for s in (-1, 1):
@@ -675,13 +689,16 @@ def _foot_repair(add, luck, w, foot, words):
     a = min(0.94, 5.0 / r)  # the words begin at the left end, as on boards that were made longer later
     b = -0.485 + a / 2
     add("painted board", x0 + r / 2, -0.10, foot - 0.32, wide=round(r, 2), high=0.76, color="#c0b8a3", frame="paint #8f8570", lines=[("COMMERCIAL AND HOUSEHOLD SETS REPAIRED WHILE YOU WAIT", "narrow", "#9a3b2c", 0.13, 0.84, a, b), (words or "T.V. RADIO SALES - SERVICE - REPAIR", "roman", "#2b2a2a", 0.32, 0.54, a, b), ("Electrical Contractors - Electrical Repairs", "italic", "#3a3632", 0.20, 0.19, a * 0.9, b)])
-    add("painted board", x0 + r * 0.60, 0.0, foot - 0.90, wide=round(r * 0.80, 2), high=0.36, color="#26305c", frame=None, lamps=False, lines=[("VALVES   TUBES   AERIALS   SPEAKERS   CABLE", "narrow", "#a9b0c4", 0.42, 0.5)])
-    add("painted board", x0 + r / 2, -0.08, foot - 1.28, wide=round(r, 2), high=0.46, color="#c0900e", frame=None, lamps=False, lines=[("T.V. VIDEO ETC. REPAIR CENTER", "heavy", "#7a2418", 0.60, 0.5, a, b), ("VIDEO & HI-FI", "block", "#2b2a2a", 0.5, 0.5, max(0.05, 0.9 - a), 0.48 - max(0.05, 0.9 - a) / 2)])
+    add("painted board", x0 + r * 0.60, 0.0, foot - 0.90, wide=round(r * 0.80, 2), high=0.36, color="#222845", frame=None, lamps=False, lines=[("VALVES   TUBES   AERIALS   SPEAKERS   CABLE", "narrow", "#747a90", 0.42, 0.5)])
+    add("painted board", x0 + r / 2, -0.08, foot - 1.28, wide=round(r, 2), high=0.46, color="#b49b0a", frame=None, lamps=False, lines=[("T.V. VIDEO ETC. REPAIR CENTER", "heavy", "#7a2418", 0.60, 0.5, a, b), ("VIDEO & HI-FI", "block", "#2b2a2a", 0.5, 0.5, max(0.05, 0.9 - a), 0.48 - max(0.05, 0.9 - a) / 2)])
     d, h = 1.02, foot - 1.62
     add("old door", x0 + d / 2 + 0.1, 0.02, 0.04, wide=d, high=round(min(2.35, h - 0.5), 2), number="336", color="#0c0c0d")
-    add("covered window", x0 + d + 0.95, 0.03, 0.14, wide=1.24, high=round(h - 0.5, 2), much=1.1, seed=1)
+    add("covered window", x0 + d + 0.95, 0.03, 0.14, wide=1.24, high=round(h - 0.5, 2), much=1.1, seed=1)  # one cannot see in here at all
     q = x0 + d + 1.62
-    add("shopfront", (q + w / 2 - 0.1) / 2, 0.06, 0.12, wide=round(w / 2 - 0.1 - q, 2), high=round(h - 0.28, 2), kind="electronics", color="#ffb63a", power=230, frame="paint #7d7566")
+    add("shopfront", (q + w / 2 - 0.1) / 2, 0.06, 0.12, wide=round(w / 2 - 0.1 - q, 2), high=round(h - 0.28, 2), kind="electronics", color="#ffd39a", power=24, frame="paint #6d665a")
+    for i, x in enumerate((0.34, 0.72, 1.38, 1.78, 2.35, 2.80, 3.35)):  # small bills and price boards on the glass
+        if q + x < w / 2 - 0.3:
+            add("posters", q + x, 0.045, 1.30 + 0.17 * (i * 3 % 5), wide=0.30, high=0.75, count=3, old=0.1, seed=i, inks=["#9c2f22", "#b48f1c", "#2a5273", "#23262b", "#7a3a24", "#2f5a48", "#a89d86"])
     add("painted board", (x0 + d + 0.3 + w / 2) / 2, -0.16, foot - 1.68, wide=round(w / 2 - x0 - d - 0.35, 2), high=0.36, color="#b8a78f", frame=None, lamps=False, lines=[(" ", "block", "#000000", 0.5, 0.5)])
 
 
@@ -689,9 +706,9 @@ _FEET = {"shutters": _foot_shutters, "lamps": _foot_lamps, "pawn": _foot_pawn, "
 
 
 @_part("dark shop", "pawn shop", "closed shop")
-def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH", "4 GOLD"), panel="paint #4a2422", inks=("#7d2a1e", "#7a2218"), ground="#b0862a"):
+def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH", "4 GOLD"), panel="paint #4a2422", inks=("#7d2a1e", "#7a2218"), ground="#b0862a", stock=True):
     """A dim shop: letters painted on the glass, a red panel below it and a doorway set back into the front. The words from the third
-    line on stand on a coloured ground."""
+    line on stand on a coloured ground. stock: with goods in the window."""
     luck = p.chance
     _shell(p, wide, high, 2.0, "paint #2a2622", "tiled #4a4742")
     d, x0 = min(1.05, wide * 0.36), -wide / 2
@@ -712,18 +729,19 @@ def _dark_shop(p, wide=3.0, high=3.3, lines=("LOANS", "WATCHES & RINGS", "CASH",
             p.box((x, 0.047, z - room / 2), (w * 0.94, 0.003, room * 0.97), "sign " + back, None, 0.0005)
         _letters(p, words, (x, 0.0445, z - room / 2), h, "sign " + tone, "heavy", w * 0.86)
         z -= room
-    _shop_stock(p, x - w / 2 + 0.1, x + w / 2 - 0.1, 0.22, 0.95, 0.5, 0.4, luck, "pale")
+    if stock:
+        _shop_stock(p, x - w / 2 + 0.1, x + w / 2 - 0.1, 0.22, 0.95, 0.5, 0.4, luck, "pale")
     p.box((x, 0.42, 0.93), (w - 0.06, 0.60, 0.03), "wood #4a3726").box((x, 0.75, 1.5), (w - 0.06, 0.02, 1.2), "cloth #3a2a26")
     p.lamp((x, 0.5, high - 0.15), 14, "#ffd9a0", w * 0.7, 0.3, (x, 0.35, 0))
 
 
-def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=None, escape=None, seed=1, foot=4.4, windows=None, sill=0.75, storey=None, window=None, units=0.16, words=None, deep=9.0, soot=1.0, shine=0.05, drapes=0.8, top=None, roof=True, color=None, stone=None, frame=None, tags=0, gaps=()):
+def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=None, escape=None, seed=1, foot=4.4, windows=None, sill=0.75, storey=None, window=None, units=0.16, words=None, deep=9.0, soot=1.0, shine=0.05, drapes=0.8, top=None, roof=True, color=None, stone=None, frame=None, tags=0, gaps=(), up=None):
     """An old town house of real bricks with sash windows, a crown, a shop at its foot and iron stairs. It stands on `location`
     with its front, `wide` metres, towards -y; turn 90 or -90 for one along a street.
     kind: maroon, tan, white, grey, red or brown. shop: shutters, lamps, pawn, repair, a kind of shopfront such as 'books', or
     'none'. escape: a colour for a fire escape, True or False. windows: how many on a floor, or where along the front they are.
     units: how many of its windows have an air conditioner, or which: [(floor, window), ...] from 0. shine: how much its windows
-    mirror the street. drapes: how often they have curtains. tags: how many names are sprayed on the bricks over the shop. shop 'free' leaves the foot open for your own;
+    mirror the street. drapes: how often they have curtains. up: how far they are open, 0 for all shut. tags: how many names are sprayed on the bricks over the shop. shop 'free' leaves the foot open for your own;
     gaps: openings in a wall that goes down to the ground, for doors and shops of your own: [(from, to, how high), ...]."""
     luck = random.Random(seed * 6151 + 11)
     kind = kind or luck.choice(sorted(_HOUSES))
@@ -759,7 +777,7 @@ def old_house(location=(0, 0, 0), wide=8.0, floors=4, turn=0, kind=None, shop=No
         _tag(p, (luck.uniform(-0.46, 0.46) * wide, -0.004, max(foot, 2.6) + luck.uniform(-0.40, 0.22)), luck.uniform(0.22, 0.50) * (0.72 if tags > 20 else 1), "paint " + luck.choice(["#b9bac4", "#7f86b8", "#c9c9c4", "#5a5f94", "#8a6a94", "#2a2a30", "#a9abb8"]), None, None, luck, True, 0.016)
     for f in range(floors):
         for x in windows:
-            add("sash window", x, 0, foot + f * storey + sill, wide=round(w, 2), high=round(h, 2), down=panes[1], across=panes[0], color=paint, stone=stone_, top=over, unit=(luck.random() < units if isinstance(units, (int, float)) else (f, windows.index(x)) in units), shine=shine, drapes=drapes, dirt=0.5 * soot)
+            add("sash window", x, 0, foot + f * storey + sill, wide=round(w, 2), high=round(h, 2), down=panes[1], across=panes[0], color=paint, stone=stone_, top=over, unit=(luck.random() < units if isinstance(units, (int, float)) else (f, windows.index(x)) in units), shine=shine, drapes=drapes, up=up, dirt=0.5 * soot)
     # what is behind the front, its sides and its roof
     for s in (-1, 1):
         p.box((s * (wide / 2 - 0.11), deep / 2 + 0.05, high / 2), (0.22, deep - 0.1, high), "bricks " + wall.split()[1] if not wall.startswith("plaster") else wall, None, 0.002)

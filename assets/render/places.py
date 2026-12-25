@@ -383,13 +383,14 @@ def skyline(around=(0, 90, 0), wide=160, count=26, high=(40, 150), near=None, se
 # The ground -----------------------------------------------------------------------------------------------------------------
 # People -------------------------------------------------------------------------------------------------------------------------
 def _where_people_walk(count, long, wide, walk, luck, start=6.5, on_road=0.35, top=0.13):
-    """Places for people along a road that begins at y = 0: [((x, y, z), turn), ...]. No two stand in one another."""
+    """Places for people along a road that begins at y = 0: [((x, y, z), turn), ...]. No two stand in one another, and in the first
+    14 metres they keep to the pavement, because that is where a picture has its hero."""
     spots, sides = [], walk if isinstance(walk, (tuple, list)) else (walk, walk)
     for i in range(count):
         for _ in range(12):
             y = start + long * 0.72 * ((i + luck.random()) / max(1, count)) ** 1.25
             s = luck.choice([-1, 1])
-            street_ = luck.random() < on_road or sides[(s + 1) // 2] < 0.6
+            street_ = luck.random() < on_road and y > 14 or sides[(s + 1) // 2] < 0.6
             x = luck.uniform(-0.3, 0.3) * wide if street_ else s * (wide / 2 + 0.16 + sides[(s + 1) // 2] * luck.uniform(0.25, 0.5))
             if all(math.hypot(x - a[0], y - a[1]) > 0.8 for a, _ in spots):
                 break
