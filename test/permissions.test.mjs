@@ -14,7 +14,8 @@ test('each permission raises its own prompt', () => {
   assert.match(body, /CNContactStore\(\)\.requestAccess\(for: \.contacts\)/);
   assert.match(body, /AXIsProcessTrustedWithOptions\(opts\)/);
   assert.match(body, /kAXTrustedCheckOptionPrompt/);
-  assert.match(body, /CGRequestScreenCaptureAccess\(\)/);
+  // Setup may have been told to go on without it, so this is where it is asked for, and the pane opens as well.
+  assert.match(body, /if !CGPreflightScreenCaptureAccess\(\) \{ _ = CGRequestScreenCaptureAccess\(\) \}\n\s+settings\("Screen & System Audio Recording"\)/);
   assert.match(body, /automationAllowed\(id, ask: true\)/);
 });
 

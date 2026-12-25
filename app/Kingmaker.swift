@@ -3772,6 +3772,9 @@ final class KingmakerBar: NSObject, NSTextFieldDelegate, NSWindowDelegate, NSTex
         _ = AXIsProcessTrustedWithOptions(opts); refresh()
       }
     case "Privacy_ScreenCapture":
+      // Asking is what puts Kingmaker in this pane's list, and macOS shows its own prompt only the first time (setup may
+      // have been told "continue with screen features off", or may have asked already): so ask, and open the pane either way.
+      if !CGPreflightScreenCaptureAccess() { _ = CGRequestScreenCaptureAccess() }
       settings("Screen & System Audio Recording")
     case "Privacy_Automation":
       // One prompt per app: an app that isn't running is started hidden first (never brought forward), since macOS
