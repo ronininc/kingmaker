@@ -1,6 +1,8 @@
 # Hair, written as code: a few hundred locks that bend like rods, and every hair follows its lock.
 # The locks are combed, hang by their own weight, lie on the head and on one another, and move with wind and head.
 # Runs after people.py, in the same space. Everything here is in centimetres on the head: y up, the face looks to z, the person's left is x.
+import atexit
+
 import numpy as np
 
 
@@ -37,7 +39,7 @@ _HAIR = {"black": (0.976, 0.08), "jet black": (0.9996, 0.0), "dark brown": (0.91
 def _hair_look(color="black", rough=None, name="hair"):
     """What hair is made of. rough: how wide its shine is; if it is left out: narrow and strong on black hair, where the shine is all there is to see, wide on other hair."""
     clear = rough is None and color in ("black", "jet black")
-    rough = rough or (0.16 if clear else 0.42)
+    rough = rough or (0.18 if clear else 0.42)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     t = m.node_tree
@@ -90,13 +92,14 @@ def _hair_spots(head, weight, count, rng):
     return pick(head.v)[keep], _unit(pick(head.normals))[keep], pick(head.rest)[keep]
 
 
-def _moved_ahead(head, front=0.0, temples=0.0):
-    """How far these two numbers move the hairline at each place: over the forehead, and in the two corners at the temples (one number, or two: the person's right, left)."""
+def _moved_ahead(head, front=0.0, temples=0.0, at=56, wide=15.0):
+    """How far these two numbers move the hairline at each place: over the forehead, and in the two corners at the temples (one number, or two: the person's right, left).
+    at, wide: where the corners are, in degrees from the middle of the forehead."""
     r = head.rest[: len(head.hairline)]
     side = np.degrees(np.arctan2(np.abs(r[:, 0]), r[:, 2]))
     high = _ease(r[:, 1], 5.5, 8.0)
     temples = np.where(r[:, 0] < 0, *np.broadcast_to(np.array(temples, float), 2))
-    return high * (front * _ease(-side, -75, -45) + temples * np.exp(-(((side - 56) / 15.0) ** 2)))
+    return high * (front * _ease(-side, -75, -45) + temples * np.exp(-(((side - at) / wide) ** 2)))
 
 
 def _line_moved(head, all=0.0, front=0.0, temples=0.0):
@@ -386,9 +389,11 @@ class _Pile:
         return sum(self._part(f, c) * self.d.ravel()[i[m]] for m, c in enumerate(self.CORNERS)).reshape(x.shape[:-1])
 
     def push(self, room):
-        """Where hair is packed closer than room (hairs through a square centimetre), it pushes apart: the push at every point."""
+        """Where hair is packed closer than room (hairs through a square centimetre; two numbers: on the head and at the neck), it pushes apart: the push at every point."""
         n, skull = self.N, self.skull
-        p = np.maximum(self.d / room - 1, 0)
+        up, low = np.broadcast_to(np.array(room, float), 2)
+        y = np.arange(n) * self.CELL + self.low[1] - skull.c[1] + 4.4
+        p = np.maximum(self.d / (up + (low - up) * _ease(-y, -7.0, 0.0))[:, None] - 1, 0)
         wall = getattr(skull, "_wall", None)
         if wall is None:
             g = (np.stack(np.meshgrid(*[np.arange(n)] * 3, indexing="ij"), -1) * self.CELL + self.low).reshape(-1, 3)
@@ -406,10 +411,14 @@ class _Pile:
 
 # One line per haircut. Five numbers, or five ways, stand for five places: the front, the top, the crown, the sides, the back.
 # long: how long (cm). neck: how long at the neck. way: where it is combed to (to the person's left, up, ahead); fall: where it goes further out.
-# part: where it divides, cm from the middle to the person's left; blend: how unevenly (cm); other: the way beyond that line, on the outer side.
+# part: where it divides, cm from the middle to the person's left (two numbers: at the forehead, at the crown); blend: how unevenly (cm); other: the way beyond that line, on the outer side.
 # beside: the front beside the parting has its own: between which distances from the parting this ends (cm), lift, turn, way, fall.
+# over: between which two distances from the middle (cm) hair that is combed across the head turns to fall, and which way it falls there.
 # lift: degrees it stands off the skin where it grows; flat: how much less beside a parting (0..1). turn: within how many cm it lies over. high: how far above the skin the uppermost locks lie then.
 # roof: what stands further off the skin than this is pressed down (cm).
+# drop: small strands that fall over the line of the hair onto the forehead: how many, how far at least and at most (cm), between which degrees from the middle (more than 0: to the person's left).
+# reach: how high the outside of the hair stands off the skin in the end (cm): at the five places, and at the foot of the sides and of the back.
+# sink: a lock with less hair than this under it sinks, so that no loops stand in the air (hairs through a square centimetre; 0: never).
 # even: how much all locks lie at that same height, as one sheet (0..1).
 # tufts: some locks go together and lie on top of the others: how wide such a tuft is at the skin (cm), the share of the locks in tufts, how alike they are (0..1), how much they draw together (0..1), how much higher they lie (cm). Each also as five numbers.
 # other_tufts: the same beyond the parting.
@@ -417,9 +426,11 @@ class _Pile:
 # firm: how long a lock is before it bends under its own weight. loose: how many degrees the locks differ in their way (one number, or five).
 # trim: how much shorter and flatter hair is where the top turns into the sides (0..1); tight: how much closer it lies further down.
 # wave, span: how far the waves go to either side (cm), and how long one is. locks: how many.
+# layout: any whole number: another way for the locks to fall, one that stays the same when the face or the line of the hair is changed a little.
 # gather: how much a lock narrows, point: how much more its end does (0..1; one number, or five); fine: how wide the small strands in it stay (0..1);
 # alone: less means more hairs that keep to no strand;
 # mix: how far the hairs of locks side by side run into one another (cm).
+# room: how closely hair may be packed before it pushes apart, hairs through a square centimetre (one number, or two: on the head, at the neck).
 # sticks: how much the locks move together; keeps: how much they want back to their place; supple: how much less firm it is when it moves;
 # heavy: how fast air must be to carry a lock, cm a second; calm: how quickly swinging dies away.
 # wide: how far hair may reach to the side of the middle (cm).
@@ -429,10 +440,10 @@ class _Pile:
 # frizz: how much hairs wander off their strand; thin: how much shorter some hairs are than the lock, so that ends get thin (0..1).
 # tie: long hair is drawn to one place at the back and tied: how high (degrees, 0 is straight behind), and "tail" or "bun".
 # bare: how much further back than usual hair begins before the ears, and behind them; if there is a third number: how much skin shows between the ear and the hair before it (cm). burns, nape: how far down it grows before the ears and at the neck.
-# corner: how much further ahead than usual hair begins in the corners at the temples (cm; one number, or two: the person's right, left).
+# ahead: how much further into the face than usual hair begins: over the forehead, in the corner at the right temple, at the left one (cm); if there are two more numbers: how many degrees from the middle those corners are, and how wide.
 # short: how long hair is below the scissors' line (cm). uneven: how much the locks differ in length; soft: how much the hairs do at the scissors' line (cm).
 # edge: where the scissors went, how high (cm, 3.6 is the height of the eyes) for each side of the head (degrees: 0 ahead, 90 the left ear, -90 the right one, 180 behind).
-_ANY_CUT = dict(neck=2.0, lift=(50, 45, 35, 22, 22), turn=3.5, high=(1.2, 1.1, 0.9, 0.6, 0.7), even=0.0, firm=7.0, loose=18, wave=(0.3, 0.3, 0.3, 0.2, 0.2), span=5.5, locks=300, gather=0.20, point=0.45, slant=9, fine=0.45, alone=2.2, mix=0.32, room=700.0, part=None, short=0.8, blend=0.6, burns=0.4, bare=(0.0, 0.0), corner=0.0, nape=-6.0, stray=0.012, uneven=0.12, soft=0.12, flat=0.45, tight=0.6, trim=0.0, sticks=0.20, keeps=0.025, supple=0.62, heavy=170.0, calm=5.0, hang=0.0, thin=0.32, frizz=1.0)
+_ANY_CUT = dict(neck=2.0, lift=(50, 45, 35, 22, 22), turn=3.5, high=(1.2, 1.1, 0.9, 0.6, 0.7), even=0.0, firm=7.0, loose=18, wave=(0.3, 0.3, 0.3, 0.2, 0.2), span=5.5, locks=300, gather=0.20, point=0.45, slant=9, fine=0.45, alone=2.2, mix=0.32, room=700.0, part=None, short=0.8, blend=0.6, burns=0.4, bare=(0.0, 0.0), ahead=(0.0, 0.0, 0.0), layout=None, sink=0, reach=None, drop=None, nape=-6.0, stray=0.012, uneven=0.12, soft=0.12, flat=0.45, tight=0.6, trim=0.0, sticks=0.20, keeps=0.025, supple=0.62, heavy=170.0, calm=5.0, hang=0.0, thin=0.32, frizz=1.0)
 
 
 def _edge(front=7.2, ears=4.2, neck=-6.5):
@@ -442,12 +453,13 @@ def _edge(front=7.2, ears=4.2, neck=-6.5):
 
 
 _CUTS = {
-    "parted": dict(long=(16.0, 14.0, 11.0, 6.0, 12.0), neck=2.6, nape=-7.4, wide=10.6, burns=-1.0, bare=(-0.6, 1.2, 1.1), corner=(1.6, 0.0), short=0.9, lift=(84, 62, 44, 26, 20), high=(3.2, 2.4, 2.2, 0.7, 0.4), roof=(4.4, 3.8, 3.8, 3.2, 2.4), even=0.85, tight=0.5, firm=9.0, room=420.0, flat=0.0, blend=1.1, part=-3.4,
-        way=((0.7, 0.42, 0.28), (0.8, 0.1, -0.15), (0.25, -0.3, -0.75), (0.0, -0.9, -0.4), (0.0, -1.0, 0.0)), fall=((0.52, -1.1, -0.45), (0.48, -1.1, -0.45), (0.2, -0.85, -0.4), (0.0, -1.0, -0.2), (0.0, -1.0, 0.1)),
-        other=((-0.55, -0.55, 0.0), (-0.6, 0.05, -0.4), (-0.2, -0.3, -0.75), (0.0, -0.95, -0.3), (0.0, -1.0, 0.0)), other_fall=((-0.15, -0.9, -0.65), (-0.35, -1.0, -0.3), (-0.15, -0.8, -0.5), (0.0, -1.0, -0.3), (0.0, -1.0, 0.1)), other_lift=(60, 40, 28, 20, 18), beside=(3.0, 5.0, 58, 4.5, (0.35, 0.95, 0.0), (0.52, -1.1, -0.45)),
-        tufts=((1.5, 1.5, 1.6, 1.4, 1.4), (0.33, 0.35, 0.3, 0, 0), 0.98, (0.8, 0.5, 0.3, 0, 0), (0.5, 0, 0, 0, 0)), other_tufts=((1.3, 1.3, 1.6, 1.4, 1.4), (0.45, 0.35, 0.3, 0, 0), 0.98, (0.9, 0.9, 0.3, 0, 0), (1.0, 0, 0, 0, 0)), slant=22,
-        loose=(20, 10, 10, 7, 7), wave=(0.05, 0.22, 0.3, 0.18, 0.14), span=6.5, frizz=0.2, uneven=0.04, soft=0.4, locks=1200, gather=(0.25, 0.3, 0.26, 0.1, 0.06), point=(0.35, 0.4, 0.35, 0.2, 0.1), fine=0.6, mix=0.15, thin=0.15, stray=0.004, fade=(-1.5, 6.0, 1.9),
-        edge=((-180, -7.8), (-150, -8.0), (-138, -7.8), (-126, -6.0), (-114, -0.6), (-104, 3.6), (-92, 5.6), (-84, 5.8), (-79, 5.0), (-75, 3.4), (-70, 2.8), (-65, 4.0), (-58, 5.6), (-48, 6.8), (-38, 8.0), (-25, 9.0), (0, 9.0), (20, 8.8), (32, 8.0), (42, 7.2), (52, 6.6), (62, 6.0), (69, 5.6), (74, 5.2), (79, 4.8), (84, 5.4), (92, 5.4), (104, 3.6), (114, -0.6), (126, -6.0), (138, -7.8), (150, -8.0), (180, -7.8))),
+    "parted": dict(long=(16.0, 14.0, 11.0, 6.0, 12.0), neck=2.6, nape=-7.4, wide=10.2, burns=-1.0, bare=(-1.7, 1.7, 1.1), short=0.9, lift=(84, 62, 44, 26, 20), high=(3.5, 2.2, 3.1, 1.2, 0.9), roof=(4.9, 3.1, 4.8, 3.4, 3.4), even=0.5, tight=0.6, firm=9.0, room=(420.0, 1000.0), flat=0.0, blend=1.1, part=(-3.4, -1.0), ahead=(1.0, 2.4, 0.0, 42, 14), layout=46,
+        way=((0.7, 0.1, -0.1), (0.8, 0.1, -0.15), (0.25, -0.3, -0.75), (0.0, -0.9, -0.4), (0.0, -1.0, 0.0)), fall=((0.52, -1.1, -0.45), (0.48, -1.1, -0.45), (0.2, -0.85, -0.4), (0.0, -1.0, -0.2), (0.0, -1.0, 0.1)),
+        other=((-0.3, -0.95, -0.25), (-0.6, 0.05, -0.4), (-0.2, -0.3, -0.75), (0.0, -0.95, -0.3), (0.0, -1.0, 0.0)), other_fall=((-0.1, -1.0, -0.35), (-0.35, -1.0, -0.3), (-0.15, -0.8, -0.5), (0.0, -1.0, -0.3), (0.0, -1.0, 0.1)), other_lift=(34, 48, 48, 24, 18), beside=(3.0, 5.0, 58, 4.5, (0.35, 0.95, 0.0), (0.52, -1.1, -0.45)), over=(0.0, 4.0, (0.2, -1.0, -0.45)),
+        tufts=((2.6, 2.6, 2.0, 1.4, 1.4), (0.75, 0.75, 0.3, 0, 0), 0.98, (0.5, 0.4, 0.3, 0, 0), (0.4, 0.2, 0, 0, 0)), other_tufts=((2.2, 2.4, 2.0, 1.4, 1.4), (0.75, 0.6, 0.3, 0, 0), 0.98, (0.5, 0.4, 0.2, 0, 0), (0.4, 0, 0, 0, 0)), slant=4,
+        loose=(4, 4, 6, 7, 7), wave=(0.05, 0.1, 0.2, 0.18, 0.14), span=6.5, frizz=0.12, uneven=0.02, soft=0.4, locks=1200, gather=(0.1, 0.12, 0.2, 0.1, 0.06), point=(0.12, 0.2, 0.3, 0.2, 0.1), fine=0.9, mix=0.4, thin=0.15, stray=0.004, fade=(-1.5, 6.0, 1.9),
+        reach=(4.55, 3.05, 3.65, 3.4, 3.9, 2.0, 1.75), sink=100, drop=(12, 1.6, 3.4, -42, 34),
+        edge=((-180, -7.8), (-150, -8.0), (-138, -7.8), (-126, -6.0), (-114, -0.6), (-104, 3.6), (-92, 5.6), (-84, 5.8), (-79, 5.0), (-75, 3.2), (-70, 2.0), (-65, 2.0), (-58, 4.0), (-48, 6.4), (-38, 8.0), (-25, 9.0), (0, 9.0), (20, 8.8), (32, 8.0), (42, 7.2), (52, 6.6), (62, 6.0), (69, 5.6), (74, 5.2), (79, 4.8), (84, 5.4), (92, 5.4), (104, 3.6), (114, -0.6), (126, -6.0), (138, -7.8), (150, -8.0), (180, -7.8))),
     "textured": dict(long=(6.6, 6.3, 5.5, 3.2, 3.2), neck=1.2, nape=-5.4, lift=(72, 66, 50, 8, 14), high=(2.1, 2.0, 1.4, 0.5, 0.6), even=0.3, part=3.0, blend=2.4, flat=0.10, firm=7.0, loose=(12, 17, 14, 6, 6), uneven=0.12, soft=0.3, locks=900, gather=(0.20, 0.20, 0.15, 0.06, 0.06), point=(0.45, 0.45, 0.40, 0.20, 0.10), wave=(0.24, 0.26, 0.20, 0.06, 0.06), span=6.0, fade=(-2.0, 7.0, 1.4), trim=0.4, wide=9.0,
         way=((-0.50, 0.45, 0.50), (-0.75, 0.12, 0.10), (-0.20, -0.40, -0.60), (0, -0.95, 0.05), (0, -1, 0)), fall=((-0.75, -0.15, 0.35), (-0.80, -0.40, 0.15), (-0.25, -0.70, -0.40), (0, -1, 0.05), (0, -1, 0)),
         other=((0.40, 0.40, 0.45), (0.75, 0.0, 0.0), (0.25, -0.40, -0.60), (0, -0.95, 0.05), (0, -1, 0)), other_fall=((0.65, -0.20, 0.30), (0.70, -0.60, 0.05), (0.20, -0.70, -0.40), (0, -1, 0.05), (0, -1, 0)), other_lift=(68, 62, 50, 8, 14), edge=_edge(9.2, neck=-6.0)),
@@ -524,6 +536,40 @@ def _spread_out(p, many, rng, near=None):
     return np.array(out)
 
 
+def _apart(p, near):
+    """Numbers of some of the points, taken in their order, each at least near from all that were taken before it. What is taken here hardly depends on what there is elsewhere."""
+    far, out, i = np.full(len(p), 1e9), [], 0
+    while True:
+        free = far[i:] > near[i:] ** 2
+        k = int(free.argmax())
+        if not free[k]:
+            return np.array(out)
+        i += k
+        out.append(i)
+        far = np.minimum(far, ((p - p[i]) ** 2).sum(1))
+
+
+def _steady_locks(head, grows, many, size, rng):
+    """Places for the locks that stay where they are when the face or the line of the hair is changed a little, and what is special about each: eight numbers that are mostly small and two between 0 and 1.
+    size: how large the locks are in the five zones."""
+    q = head.faces[np.all(head.faces < 11248, 1)]
+    t = np.concatenate([q[:, :3], q[q[:, 3] >= 0][:, [0, 2, 3]]])
+    a, b, c = (head.rest[t[:, i]] for i in range(3))
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
+    n = 40000
+    i = rng.choice(len(t), n, p=area / area.sum())
+    r, w = np.sqrt(rng.random(n)), rng.random(n)
+    w = np.stack([1 - r, r * (1 - w), r * w], 1)
+    bell, even = rng.normal(0, 1, (n, 8)).clip(-2, 2), rng.random((n, 3))
+    keep = (grows[t[i]] * w).sum(1) > even[:, 2] * 0.7 + 0.05
+    i, w, bell, even = i[keep], w[keep], bell[keep], even[keep]
+    p, out, rest = (np.einsum("ij,ijk->ik", w, m[t[i]]) for m in (head.v, head.normals, head.rest))
+    wide = _zones(rest) @ np.array(size, float)
+    near = wide * math.sqrt(0.80 * area.sum() / n * (1 / wide ** 2).sum() / many)
+    k = _apart(rest, near)
+    return p[k], _unit(out[k]), rest[k], wide[k], bell[k], even[k]
+
+
 def _closest(a, b, wide=None, rng=None, blur=0.0):
     """Which of b is closest to each of a. wide: how large each of b is. blur: how frayed the borders are."""
     out = []
@@ -536,6 +582,12 @@ def _closest(a, b, wide=None, rng=None, blur=0.0):
             d = np.sqrt(d.clip(0)) + rng.normal(0, blur, d.shape).astype(np.float32)
         out.append(d.argmin(1))
     return np.concatenate(out)
+
+
+def _parting(s, r):
+    """How far to the person's left of the middle hair divides at these places (cm)."""
+    ahead, behind = np.broadcast_to(np.array(s["part"], float), 2)
+    return behind + (ahead - behind) * _ease(r[:, 2], -2.0, 5.0)
 
 
 def _dried(s, p, n, r, inside, past, wild, skull, K, proud=0.0):
@@ -559,7 +611,7 @@ def _dried(s, p, n, r, inside, past, wild, skull, K, proud=0.0):
     cos, sin = np.cos(turn)[:, None], np.sin(turn)[:, None]
     if "beside" in s:  # the front beside the parting has its own way
         c0, c1, lift2, turn2, way2, fall2 = s["beside"]
-        by = w[:, 0] * (1 - _ease(np.abs(s["flip"] * r[:, 0] - s["part"]) + 0.5 * wild[:, 4], c0, c1)) * (1 - past[:, 0])
+        by = w[:, 0] * (1 - _ease(np.abs(s["flip"] * r[:, 0] - _parting(s, r)) + 0.5 * wild[:, 4], c0, c1)) * (1 - past[:, 0])
         way2, fall2 = (np.array(q, float) * [s["flip"], 1, 1] for q in (way2, fall2))
     front = np.where(r[:, 2] + 1.2 * wild[:, 2] > s.get("behind", -1.0), 1.0, -1.0)  # which locks fall in front of the shoulders
 
@@ -570,6 +622,9 @@ def _dried(s, p, n, r, inside, past, wild, skull, K, proud=0.0):
         if "beside" in s:
             a, b = a + by[:, None] * (way2 - way[0]), b + by[:, None] * (fall2 - fall[0])
         f = a + (b - a) * np.reshape(_ease(t if s["hang"] == 0 else t * long / 14, 0.20, 0.75), (-1, 1))
+        if "over" in s:  # what has come across the head falls
+            o0, o1, down_ = s["over"]
+            f = f + (np.array(down_, float) * [s["flip"], 1, 1] - f) * (_ease(s["flip"] * (q - back)[:, 0], o0, o1) * (w[:, 0] + w[:, 1]) * (1 - past[:, 0]))[:, None]
         if not s["hang"]:  # in front of the ears it is combed straight down
             burn = (_ease(3.9 - (q - back)[:, 1], 0.0, 1.2) * _ease((q - back)[:, 2], -0.2, 0.6))[:, None]
             f = f + (np.array([0, -1.0, 0.15]) - f) * burn
@@ -593,7 +648,7 @@ def _dried(s, p, n, r, inside, past, wild, skull, K, proud=0.0):
     if "beside" in s:
         rise = rise + by * (lift2 - s["lift"][0])
     if s["part"] is not None:  # beside a parting hair lies flatter
-        rise = rise * (1 - s["flat"] * (1 - _ease(np.abs(s["flip"] * r[:, 0] - s["part"]), 0.4, 3.0)) * w[:, :3].sum(1) * _ease(r[:, 2], -3.0, 2.0))
+        rise = rise * (1 - s["flat"] * (1 - _ease(np.abs(s["flip"] * r[:, 0] - _parting(s, r)), 0.4, 3.0)) * w[:, :3].sum(1) * _ease(r[:, 2], -3.0, 2.0))
     lift = np.radians((rise * (1 - 0.7 * over) * (0.6 - 0.3 * over + (0.4 + 0.3 * over) * _ease(inside, 0.0, 1.5 + over)) + s["slant"] * wild[:, 2] * (1 - 0.5 * over)).clip(4, 88))[:, None]
     f, _ = comb(p, n, 0.0)
     d = f * np.cos(lift) + n * np.sin(lift)
@@ -623,13 +678,17 @@ def _dried(s, p, n, r, inside, past, wild, skull, K, proud=0.0):
     return x + grow * (S * (big * np.cos(lean) - 0.45 * small * np.sin(lean))[..., None] + U * (big * np.sin(lean) + 0.45 * small * np.cos(lean))[..., None])
 
 
-def _in_tufts(tufts, p, wild, rng):
-    """Some locks go together in tufts on top of the pile, the others stay spread out below them and are the dark ground between. Gives the tuft of every lock (-1: none); changes wild."""
+def _in_tufts(tufts, p, wild, rng, even=None):
+    """Some locks go together in tufts on top of the pile, the others stay spread out below them and are the dark ground between. Gives the tuft of every lock (-1: none); changes wild.
+    even: a number (0..1) for each lock that says whether it lies on top, for locks that keep their places."""
     want, share, alike = tufts[:3]
-    each = 600.0 / len(p)  # square centimetres that one lock covers
-    heads = _spread_out(p, max(int((each / want ** 2).sum()), 2), rng, want)
-    near = _closest(p, p[heads], want[heads], rng, 0.10)
-    on_top = rng.random(len(p)) < share
+    if even is None:
+        each = 600.0 / len(p)  # square centimetres that one lock covers
+        heads = _spread_out(p, max(int((each / want ** 2).sum()), 2), rng, want)
+        near, on_top = _closest(p, p[heads], want[heads], rng, 0.10), rng.random(len(p)) < share
+    else:
+        heads = _apart(p, 0.9 * want)
+        near, on_top = _closest(p, p[heads], want[heads]), even < share
     on_top[heads] = True
     first, own = wild[heads][near], np.sqrt(1 - alike ** 2)
     for k in (0, 1, 2, 4, 5, 7, 8):
@@ -648,6 +707,59 @@ def _drawn_together(x, tuft, much):
     mid /= np.bincount(tuft[use], minlength=n).clip(1)[:, None, None]
     cm = np.concatenate([np.zeros((len(x), 1)), np.cumsum(np.linalg.norm(np.diff(x, axis=1), axis=2), 1)], 1)
     return np.where(use[:, None, None], x + (mid[tuft] - x) * (much[:, None] * _ease(cm, 0.4, 4.0))[..., None], x)
+
+
+def _sunk(x, mass, skull, enough, steps=10):
+    """Hair does not float in the air: where too little hair lies under a lock, it sinks until there is some. Only the hair over the forehead stands free."""
+    back = skull.c - np.array([0.0, 4.4, -0.6])
+    for _ in range(steps):
+        gap, e = skull.off(x)
+        free = _zones((x - back).reshape(-1, 3))[:, 0].reshape(gap.shape)
+        lack = (1 - _Pile(x, mass, skull).at(x - 0.9 * e) / enough).clip(0, 1)
+        x = x - e * (0.3 * lack * _ease(gap, 0.6, 1.4) * (1 - free))[..., None]
+    return x
+
+
+def _filled(x, skull, reach):
+    """The outside of the hair, brought to the height it is combed to: what stands out is pressed down, what has sunk in is lifted. reach: how high at the five places, and how high it still is at the foot of the sides and of the back (cm)."""
+    gap, e = skull.off(x)
+    r = x - skull.c + [0.0, 4.4, -0.6]
+    w, y = _zones(r.reshape(-1, 3)).reshape(gap.shape + (5,)), r[..., 1]
+    top = np.array(reach[:5], float)
+    want = w @ top - w[..., 3] * (top[3] - reach[5]) * (1 - _ease(y, 6.0, 11.5)) - w[..., 4] * (top[4] - reach[6]) * (1 - _ease(y, 0.0, 8.5))
+    k = np.arange(320) + 0.5  # places all over the ball; the outside is measured round each of them
+    up, turn = 1 - 2 * k / len(k), k * np.pi * (3 - math.sqrt(5))
+    c = np.stack([np.sqrt(1 - up * up) * np.cos(turn), up, np.sqrt(1 - up * up) * np.sin(turn)], 1).astype(np.float32)
+    near = np.exp((e.reshape(-1, 3).astype(np.float32) @ c.T - 1) / 0.014)
+    g = gap.ravel().clip(0)
+    out = 1.2 * ((near * (g ** 8)[:, None]).sum(0) / near.sum(0).clip(1e-6)) ** 0.125
+    much = (want.ravel() / ((near @ out) / near.sum(1).clip(1e-6)).clip(0.3)).clip(0.5, 2.2).reshape(gap.shape)
+    new = gap + gap.clip(0) * (much - 1) * _ease(gap, 0.0, 0.8)
+    new = new - 0.8 * (new - want - 0.25).clip(0)  # and no single lock sticks out
+    return x + e * (new - gap)[..., None]
+
+
+def _dropped(drop, p, n, r, inside, skull, K, rng):
+    """Small strands that have come loose at the front and fall over the line of the hair onto the forehead: their locks, and the numbers of the locks they start from."""
+    many, least, most, right, left = drop
+    way = np.degrees(np.arctan2(r[:, 0], r[:, 2]))
+    can = np.where((inside < 1.3) & (r[:, 1] > 6.5))[0]
+    spots = right + (left - right) * (np.arange(many) + rng.uniform(0.1, 0.9, many)) / many
+    k = can[np.unique(np.abs(way[can][None] - spots[:, None]).argmin(1))]
+    M = len(k)
+    long = inside[k].clip(0) + least + (most - least) * rng.random(M) ** 1.5
+    h = (long / (K - 1))[:, None]
+    side, bend, high = rng.normal(0, 0.35, M), rng.normal(0, 0.35, M), rng.uniform(0.15, 0.45, M)
+    x = [p[k]]
+    d = None
+    for i in range(K - 1):
+        gap, e = skull.off(x[-1])
+        f = np.stack([side + bend * i / K, -np.ones(M), np.full(M, 0.1)], 1)
+        f = _unit(f - e * (f * e).sum(1, keepdims=True))
+        want = _unit(f + e * ((high - gap) / 0.5).clip(-0.9, 0.9)[:, None])
+        d = _unit(0.6 * n[k] + f) if d is None else _unit(d + (want - d) * (1 - np.exp(-h / 0.6)))
+        x.append(x[-1] + d * h)
+    return np.stack(x, 1), k
 
 
 def _tied(s, hangs, p, r, wild, skull):
@@ -867,29 +979,37 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0, mane=False, on=No
                 s[k] = np.array(s[k], float) * np.array([-1, 1, 1])
         if "edge" in s:
             s["edge"] = [(-a, h) for a, h in s["edge"]]
+        if s["drop"]:
+            s["drop"] = s["drop"][:3] + (-s["drop"][4], -s["drop"][3])
     x_ = head.rest[: len(head.hairline)]
-    begin = _line_shaped(head, head.hairline - line + _moved_ahead(head, temples=np.broadcast_to(s["corner"], 2)[:: int(flip)]) + 0.20 * np.sin(x_[:, 0] * 2.1 + seed) + 0.12 * np.sin(x_[:, 0] * 5.3 + x_[:, 2] * 3 + seed), s["burns"], s["nape"], seed, s["bare"])
+    begin = _line_shaped(head, head.hairline - line + _moved_ahead(head, s["ahead"][0], s["ahead"][1:3][:: int(flip)], *s["ahead"][3:]) + 0.20 * np.sin(x_[:, 0] * 2.1 + seed) + 0.12 * np.sin(x_[:, 0] * 5.3 + x_[:, 2] * 3 + seed), s["burns"], s["nape"], seed, s["bare"])
     grows = _ease(begin, -0.30, 0.6)
     skull = _Skull(head, s["hang"] > 0, on)
     use = np.where(begin > -1.5)[0]
     # the locks: the same ones for few hairs and for many
     K = 26 if s["hang"] else 20
-    lp, ln, lr = _hair_spots(head, grows, 9000, rng)
-    wide = _zones(lr) @ np.array(s.get("size", (1.1, 1.1, 1.0, 0.9, 0.9)), float)
-    main = _spread_out(lp, s["locks"], rng, wide)
-    lp, ln, lr, wide = lp[main], ln[main], lr[main], wide[main]
-    L = len(main)
-    wild = np.column_stack([rng.normal(0, 1, (L, 3)).clip(-2, 2), rng.random(L), rng.normal(0, 1, (L, 2)).clip(-2, 2), rng.random(L) * 2 * np.pi, rng.normal(0, 1, (L, 2))])
+    size, bell, even = s.get("size", (1.1, 1.1, 1.0, 0.9, 0.9)), None, None
+    if s["layout"] is None:
+        lp, ln, lr = _hair_spots(head, grows, 9000, rng)
+        wide = _zones(lr) @ np.array(size, float)
+        main = _spread_out(lp, s["locks"], rng, wide)
+        lp, ln, lr, wide = lp[main], ln[main], lr[main], wide[main]
+        L = len(main)
+        wild = np.column_stack([rng.normal(0, 1, (L, 3)).clip(-2, 2), rng.random(L), rng.normal(0, 1, (L, 2)).clip(-2, 2), rng.random(L) * 2 * np.pi, rng.normal(0, 1, (L, 2))])
+    else:
+        lp, ln, lr, wide, bell, even = _steady_locks(head, grows, s["locks"], size, np.random.default_rng([seed, s["layout"]]))
+        L = len(lp)
+        wild = np.column_stack([bell[:, :3], even[:, 0], bell[:, 3:5], even[:, 0], bell[:, 5:7]])
     a, b, c = (lp @ np.array(v) for v in ((0.9, 0.2, 0.5), (-0.3, 0.8, 0.4), (0.4, -0.5, 0.8)))
-    wild[:, 6] = 1.6 * np.sin(a * 0.55 + seed) + 1.6 * np.sin(b * 0.62 + 2 * seed) + 1.2 * np.sin(c * 0.5) + rng.normal(0, 0.8, L)  # a wave runs on from lock to lock, not quite in step
+    wild[:, 6] = 1.6 * np.sin(a * 0.55 + seed) + 1.6 * np.sin(b * 0.62 + 2 * seed) + 1.2 * np.sin(c * 0.5) + (rng.normal(0, 0.8, L) if bell is None else 0.8 * bell[:, 7])  # a wave runs on from lock to lock, not quite in step
     past = np.zeros((L, 1))
     if s["part"] is not None:
-        past = _ease((flip * lr[:, 0] - s["part"]) * np.sign(s["part"]) + s["blend"] * wild[:, 8], -1.0, 1.0)[:, None]
+        past = _ease((flip * lr[:, 0] - _parting(s, lr)) * np.sign(np.ravel(s["part"])[0]) + s["blend"] * wild[:, 8], -1.0, 1.0)[:, None]
     tuft = None
     if "tufts" in s:
         mix = lambda a, b: (_zones(lr) @ np.stack([np.broadcast_to(np.array(v, float), 5) for v in (a, b)], 1) * np.column_stack([1 - past, past])).sum(1)
         tufts = [mix(a, b) for a, b in zip(s["tufts"], s.get("other_tufts", s["tufts"]))]
-        tuft = _in_tufts(tufts, lp, wild, rng)
+        tuft = _in_tufts(tufts, lp if even is None else lr, wild, rng, None if even is None else even[:, 1])
     for k in ("gather", "point"):  # one number for each lock
         s[k] = _zones(lr) @ np.broadcast_to(np.array(s[k], float), 5)
     rest = _dried(s, lp, ln, lr, begin[use][_closest(lp, head.v[use])], past, wild, skull, K, 0.0 if tuft is None else np.where(tuft >= 0, tufts[4], 0.0))
@@ -897,17 +1017,33 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0, mane=False, on=No
         rest = _drawn_together(rest, tuft, tufts[3])
     if "roof" in s:
         gap, e = skull.off(rest)
-        roof = _zones((rest - skull.c + [0.0, 4.4, -0.6]).reshape(-1, 3)).reshape(L, K, 5) @ np.array(s["roof"], float)
+        at = rest - skull.c + [0.0, 4.4, -0.6]
+        w = _zones(at.reshape(-1, 3)).reshape(L, K, 5)
+        roof = (w @ np.array(s["roof"], float)) * (1 - s["tight"] * (1 - _ease(at[..., 1], -3.0, 8.0)) * (w[..., 3] + w[..., 4]))
         rest = rest - e * (0.8 * np.maximum(gap - roof, 0))[..., None]
+    if s["sink"]:
+        rest = _sunk(rest, np.linalg.norm(np.diff(rest, axis=1), axis=2).mean(1)[:, None] * np.full((L, K), 95000 / L), skull, s["sink"])
     tied = None
     if "tie" in s:
         rest, tied = _tied(s, rest, lp, lr, wild, skull)
     paths = _settled(rest, np.full(L, 95000 / L), skull, s["firm"], s["room"], hold=0.0 if tied is None else tied)
+    if s["reach"]:
+        paths = _filled(paths, skull, s["reach"])
+    fell = None
+    if s["drop"]:
+        more, fell = _dropped(s["drop"], lp, ln, lr, begin[use][_closest(lp, head.v[use])], skull, K, np.random.default_rng([seed, 9, s["layout"] or 0]))
+        paths, ln = np.concatenate([paths, more]), np.concatenate([ln, ln[fell]])
+        wild = np.concatenate([wild, wild[fell]])
+        s["gather"], s["point"] = np.r_[s["gather"], np.full(len(fell), 0.45)], np.r_[s["point"], np.full(len(fell), 0.7)]
     long = np.linalg.norm(np.diff(paths, axis=1), axis=2).sum(1)
     # the hairs in their locks
     p, n, r = _hair_spots(head, grows, count, rng)
     inside = begin[use][_closest(p, head.v[use])]  # how far inside the hairline
     lock = _closest(p, lp, wide, rng, s["mix"])
+    if fell is not None:  # the hairs closest to where a loose strand begins go with it
+        far = np.linalg.norm(p[:, None] - lp[fell][None], axis=2)
+        lock = np.where(far.min(1) < 0.42, L + far.argmin(1), lock)
+        lp, L = np.concatenate([lp, lp[fell]]), L + len(fell)
     T, S, U = _lock_ways(paths[:, :3], ln)
     d = p - lp[lock]
     o = np.stack([(d * W[lock, 0]).sum(1) for W in (T, S, U)], 1)
@@ -915,6 +1051,8 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0, mane=False, on=No
     t = np.linspace(0, 1, steps)[None]
     ends = 1 - s["thin"] * rng.random(len(p)) ** 2
     ends = np.where((inside < 0.7) & (rng.random(len(p)) < 0.55), ends * rng.uniform(0.12, 0.7, len(p)), ends)  # small hairs where it begins
+    if fell is not None:
+        ends = np.where(lock >= L - len(fell), 1 - 0.5 * np.random.default_rng(seed + 9).random(len(p)) ** 2, ends)
     lone = rng.random(len(p)) < s["stray"]
     ends = np.where(lone, ends * rng.uniform(0.35, 1.0, len(p)), ends)
     u = t * ends[:, None] * (K - 1)
@@ -929,7 +1067,7 @@ def _haircut(head, cut="messy", seed=1, count=46000, line=0.0, mane=False, on=No
         u = t * ends_[:, None] * (K - 1)
         off, near, strand = _places_in(o, lock, L, u, long, np.random.default_rng(seed + 5), s, K, lone, wild[:, 6])
     m = _Mane(paths, ln, lock, u, off, thick, skull, s, strand)
-    m.tied = tied
+    m.tied, m.fell = tied, 0 if fell is None else len(fell)
     if mane:
         return m
     _GROWN[:] = [m]
@@ -988,7 +1126,7 @@ def _open_air(mane):
         h = np.linalg.norm(np.diff(P, axis=1), axis=2)
         pile = _Pile(P, h.mean(1)[:, None] * (95000 / len(P)) * np.ones(P.shape[1]), mane.skull)
         above = sum(pile.at(P + mane.skull.off(P)[1] * d) for d in (1.0, 2.1, 3.2)) * 1.1
-        mane.open = (0.08 + 0.92 * np.exp(-above / mane.s["room"] / 0.8)) * _ease(np.cumsum(np.pad(h, ((0, 0), (1, 0))), 1), 0.0, 3.0)
+        mane.open = (0.08 + 0.92 * np.exp(-above / np.ravel(mane.s["room"])[0] / 0.8)) * _ease(np.cumsum(np.pad(h, ((0, 0), (1, 0))), 1), 0.0, 3.0)
     return mane.open
 
 
@@ -1013,7 +1151,7 @@ def _hair_in_wind(mane, wind=None, moved=None, frames=1, fps=24, seed=1, base=No
     skull, s = mane.skull, mane.s
     under = None if body is None or skull.low is None else [np.linalg.inv(np.asarray(b, float) @ base) @ (np.eye(4) if moved is None else moved[min(i, len(moved) - 1)]) @ base for i, b in enumerate(body)]
     moved = [base] if moved is None else [m @ base for m in moved]
-    free = np.where(np.linalg.norm(np.diff(whole, axis=1), axis=2).sum(1) > 2.5)[0]  # what is shorter than that stands still
+    free = np.where((np.linalg.norm(np.diff(whole, axis=1), axis=2).sum(1) > 2.5) | (np.arange(len(whole)) >= len(whole) - mane.fell))[0]  # what is shorter than that stands still
     if not len(free):
         return np.broadcast_to(whole, (frames,) + whole.shape)
     P = whole[free]
@@ -1030,6 +1168,7 @@ def _hair_in_wind(mane, wind=None, moved=None, frames=1, fps=24, seed=1, base=No
 
     calm = packed(P)
     open_ = _open_air(mane)[free]
+    open_[free >= len(whole) - mane.fell] *= 12  # a few hairs alone on the forehead: air carries them far more easily than a whole lock
     middle = whole[:, P.shape[1] // 2]
     near = np.argsort(((middle[free][:, None] - middle[None]) ** 2).sum(-1), 1)[:, 1:8]  # the locks beside each lock: they stick to one another a little
     R0, size, _ = _turn_of(moved[0])
@@ -1155,6 +1294,8 @@ def _hair_moves(o, wind=None, moved=None, seed=1, body=None):
         c.update_tag()
 
     calls = bpy.app.handlers.frame_change_pre
+    if not _PLAYS:  # Blender 4.2 crashes when it closes if these calls are still there
+        atexit.register(lambda: [calls.remove(q) for q in _PLAYS.values() if q in calls])
     if _PLAYS.get(o.name) in calls:
         calls.remove(_PLAYS[o.name])
     _PLAYS[o.name] = play
