@@ -107,18 +107,19 @@ const holds = (path) => {
  * release, or of the finished one.
  * No step holds more than one packed and one unpacked Kingmaker at a time: signing and Apple's zip, both checks of the
  * parts, and the new app next to the installed one while its installer is tried. The installer keeps 2 GB free for itself,
- * small files take 0.3, and 1 GB is for what the Mac uses up before that (`spare`). On a Mac without Kingmaker the new one
- * stays on top, and publishing unpacks the parts once more.
+ * small files take 0.3, and the Mac may use up 1 GB before it comes to that: 3.3 to `spare`. A later look leaves out what is
+ * over by then, or it would stop a release that began with just enough. On a Mac without Kingmaker (`first`) the fullest
+ * moment is another one: the new app is in Applications, and publishing unpacks the parts once more.
  * What this release already has in dist counts as there.
  */
-function room({ list, tag, root = ROOT, installed = INSTALLED, freeGb = null, spare = 3.3 }) {
+function room({ list, tag, root = ROOT, freeGb = null, first = false, spare = 3.3 }) {
   const packed = list.parts.reduce((n, p) => n + p.size, 0) / 1e9, unpacked = list.app.unpackedBytes / 1e9, dist = (...p) => holds(join(root, 'dist', ...p));
-  const most = Math.max(packed + unpacked + spare, existsSync(installed) ? 0 : packed + 2 * unpacked + 2.3);
+  const most = packed + (first ? 2 * unpacked - 1 : unpacked) + spare; // - 1: the installer is over then, and of its 2 GB 1 is enough
   // The new app is a clone of the published one until it is signed, so before that it takes nothing, and later only the bigger of
-  // the two counts. Made from the Kingmaker in Applications, it goes on sharing everything but its programs with that one.
+  // the two counts. Made from the Kingmaker in Applications, it goes on sharing all but its programs and Kingmaker's own files with it.
   const signed = json(files(tag, root).signed), app = join(root, 'dist', 'app', 'Kingmaker.app');
-  const programs = () => signPlan(app).filter((p) => p.kind !== 'bundle').reduce((n, p) => n + holds(p.path), holds(`${app}.notarize.zip`));
-  const made = !signed || !existsSync(app) ? 0 : signed.copied ? programs() : dist('app');
+  const written = () => signPlan(app).filter((p) => p.kind !== 'bundle').reduce((n, p) => n + holds(p.path), holds(join(app, 'Contents', 'Resources', 'sol-ghost')) + holds(`${app}.notarize.zip`));
+  const made = !signed || !existsSync(app) ? 0 : signed.copied ? written() : dist('app');
   const here = Math.max(dist('from'), made) + dist('release', tag) + dist('payload'), disk = () => { const s = statfsSync(root); return (s.bavail * s.bsize) / 1e9; };
   return { needs: most - here, free: typeof freeGb === 'function' ? freeGb() : freeGb ?? disk() };
 }
@@ -164,7 +165,8 @@ export function look({ env = process.env, run = shell, platform = process.platfo
 
   need(run('/usr/bin/xcrun', ['--find', 'swiftc']).ok, 'Apple\'s command line tools are missing. Run: xcode-select --install');
 
-  if (found.list) { found.room = room({ list: found.list, tag, root, installed, freeGb }); need(!tooFull(found.room), tooFull(found.room)); }
+  found.first = !existsSync(installed);
+  if (found.list) { found.room = room({ list: found.list, tag, root, freeGb, first: found.first }); need(!tooFull(found.room), tooFull(found.room)); }
   return { problems, found };
 }
 
@@ -292,7 +294,7 @@ async function partsFinished({ f, tag, commit, publicPem, gate, print, alone }) 
 
 /** From the published app to a finished release. Two rules keep it small and make it safe to stop: each big thing goes as soon
  *  as the next one is finished and written down, and a later try takes up only what it has checked again. */
-export async function build({ print = console.log, app: given = null, assemble = assembleApp, authority = AUTHORITY_SHA256, gate = verifyStagedRelease, ...mac } = {}) {
+export async function build({ print = console.log, app: given = null, assemble = assembleApp, authority = AUTHORITY_SHA256, gate = verifyStagedRelease, wait = (ms) => new Promise((done) => setTimeout(done, ms)), ...mac } = {}) {
   const { env: settings = process.env, run = shell, root = ROOT, releaseKey = RELEASE_PUBLIC_KEY_PEM, installed = INSTALLED, home = homedir() } = mac;
   const { problems, found } = look(mac), { tag, commit, previous } = found, env = { ...settings, KINGMAKER_NOTARY_PROFILE: found.profile };
   if (problems.length) { for (const p of problems) print(`✗ ${p}`); return 1; }
@@ -338,7 +340,9 @@ export async function build({ print = console.log, app: given = null, assemble =
       if (app === own) writeFileSync(f.signed, `${JSON.stringify({ commit, copied })}\n`);
     }
     clear(from); // about 3 GB: the signed app no longer shares its programs with it
-    const full = tooFull(room({ ...mac, list: found.list, tag, spare: 2.3 })); // Apple's check takes the longest, so look before it at all that still comes
+    // Apple's check takes the longest, so look before it at all that still comes. A disk gives room back a little after something was removed.
+    const again = () => tooFull(room({ ...mac, list: found.list, tag, first: found.first, spare: 2.3 }));
+    let full = again(); for (let i = 0; full && i < 10; i += 1) { await wait(2000); full = again(); }
     if (full) { print(`✗ ${full}`); return 1; }
 
     print('· notarizing, packing and signing the release');
@@ -398,7 +402,7 @@ export function accept({ tag = `v${version()}`, ask = askWithButtons, print = co
 export function publish({ env = process.env, run = shell, tag = `v${version()}`, root = ROOT, freeGb = null, ask = askWithButtons, print = console.log } = {}) {
   const f = files(tag, root), list = json(f.list);
   if (!list || !existsSync(f.acceptance)) { print('✗ Try the installer and run "accept" first.'); return 1; }
-  const full = tooFull(room({ list, tag, root, freeGb, spare: 2.3 })), { commit } = list.issuance.tree;
+  const full = tooFull(room({ list, tag, root, freeGb, spare: 0.3 })), { commit } = list.issuance.tree; // one unpacked copy: the installer is over
   if (full) { print(`✗ ${full}`); return 1; }
   must(ownerRelease('check', f, f.acceptance, env, run), 'The release did not pass its check, so nothing was published.');
   if (!ask(`Publish Kingmaker ${tag} to everyone?`, 'Publish', 'Not now')) { print('Not published.'); return 1; }
