@@ -623,8 +623,8 @@ def _hair_spots(head, weight, count, rng):
 _BROW = {"man": ([(0.95, 5.12), (2.3, 5.38), (3.6, 5.62), (4.8, 5.50), (5.95, 4.86)], (0.44, 0.52, 0.47, 0.32, 0.12), 1500), "woman": ([(1.15, 5.45), (2.4, 5.85), (3.6, 6.15), (4.8, 5.95), (5.75, 5.20)], (0.27, 0.32, 0.28, 0.19, 0.07), 1050)}
 
 
-def _brows(head, rng, sex="man", thick=1.0, color=None):
-    """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down. thick: above 1 they are bushier than the skin's own, and run on nearer to the nose."""
+def _brows(head, rng, sex="man", thick=1.0, apart=1.0):
+    """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down. thick: above 1 they are bushier than the skin's own, and run on nearer to the nose. apart: how many cm from the middle of the face they begin, for both or as a pair (right, left)."""
     line, half, many = _BROW[sex]
     line = np.array(line)
     if head.photo:  # where the photo has them; there they are painted already, these stand out of it
@@ -649,6 +649,9 @@ def _brows(head, rng, sex="man", thick=1.0, color=None):
             inner = min(thick - 1, 1.0) * _ease(-np.abs(r[:, 0]), -3.1, -2.2)  # its root at the nose, where most photos of skin have next to nothing, as dense as its middle
             more = int(900 * (thick - 1) * (here * (1 + 2.2 * inner)).sum() / max(1e-6, here.sum()))
             spots = [np.concatenate([a, b]) for a, b in zip(spots, _hair_spots(head, here * (1 + 2.2 * inner), more, rng))]
+        x, begin = spots[2][:, 0], np.broadcast_to(np.asarray(apart, float), 2)
+        keep = rng.random(len(x)) < _ease(np.abs(x) - np.where(x < 0, begin[0], begin[1]), -0.10, 0.45)
+        spots = [a[keep] for a in spots]
         path, w = _brow_hairs(rng, line, half, *spots)
         return path, w * (1 + 0.35 * min(1.0, max(0.0, thick - 1)) * _ease(-np.abs(spots[2][:, 0]), -2.6, -1.6))  # the end at the nose as full as the rest
     r = head.rest[: len(head.hairline)]
@@ -2659,10 +2662,11 @@ def _loop(name, middle, way, radius, thick, look, sides=20):
     return _as_object(name, _stand(v.reshape(-1, 3)), f, look)
 
 
-def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, radius=0.20, pair=0.0, eye=(1.5, 2.4), drift=(0.0, 0.0)):
+def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, radius=0.20, pair=0.0, eye=(1.5, 2.4), drift=(0.0, 0.0), close=(0.05, 0.46)):
     """The two cords of a hood: out of their eyelets, down over the chest, a metal tip at each end. ahead: where the chest looks.
     pair: each cord doubled, as a long thin loop: its two halves leave the eyelet this far apart, come together on the way down and hang side by side. eye: where the
-    eyelets are, in from the hood's front edge and up from the neckline (one place, or the left and the right one). drift: how far the left and the right one have slid sideways by their ends, to the left."""
+    eyelets are, in from the hood's front edge and up from the neckline (one place, or the left and the right one). drift: how far the left and the right one have slid sideways by their ends, to the left.
+    close: between which shares of its length a doubled cord comes together."""
     out, rng = [], np.random.default_rng(seed)
     flat = hood_on["flat"]
     f = _unit(np.asarray(ahead, float) * [1, 0, 1])
@@ -2689,7 +2693,7 @@ def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, r
         if pair:
             m = _line(np.array(p), len(p) * 3)
             t = np.arange(len(m)) / (len(m) - 1.0)
-            open_ = radius * 1.02 + pair / 2 * _ease(t, 0.0, 0.06) * (1 - _ease(t, 0.05, 0.46))
+            open_ = radius * 1.02 + pair / 2 * _ease(t, 0.0, 0.06) * (1 - _ease(t, *close))
             for half in (1, -1):
                 w = m + side * (open_ * half)[:, None] + f * radius * 0.6
                 w[-1] = w[-1] + [0, 0.25 * (half + 1), 0]  # cut at a slant
@@ -3324,8 +3328,8 @@ def _only(o, show):
     return o
 
 
-def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, sit=(0, 0, 0), photo="auto", lively=1.0, throat=0.0):
-    """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair. lively: how strongly the skin answers to the look on the face."""
+def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, sit=(0, 0, 0), photo="auto", lively=1.0, throat=0.0, apart=1.0):
+    """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair. lively: how strongly the skin answers to the look on the face. apart: how far from the middle the brows begin."""
     F = _shapes("face")
     photo = _skin_for(sex, looks, age, face) if photo == "auto" else photo
     head = _Head(_who(sex, age, looks, face, heavy, bone=bone, traits=traits), mood, gaze, photo)
@@ -3373,7 +3377,7 @@ def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard
     rng = np.random.default_rng(face * 17 + seed)
     who = "woman" if body.sex == "female" else "man"
     dark = {"blond": "light brown", "blonde": "light brown", "white": "grey", "silver": "grey", "jet black": "black"}.get(hair_color, hair_color)
-    b, bw = _brows(head, rng, who, brows)
+    b, bw = _brows(head, rng, who, brows, apart)
     l, lw = _lashes(head, rng, 1.25 if who == "woman" else 1.0)
     lay = lambda q: _stand(rigid(q.reshape(-1, 3))).reshape(q.shape)
     out += [_strands("brows", lay(b), bw * 0.01 * size, _hair_look(dark, 0.35, "brow")), _strands("lashes", lay(l), lw * 0.01 * size, _hair_look("black", 0.35, "lash"))]
