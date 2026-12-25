@@ -44,6 +44,13 @@ test('every call the coder is shown exists, and takes what it is told', () => {
   for (const n of ['street', 'back_street', 'boulevard', 'court', 'city', 'person', 'passer_by', 'face_light', 'open_sky', 'sea', 'jet', 'eagle', 'mountain', 'put', 'building', 'old_house', 'rain', 'film', 'clip', 'passing', 'handheld', 'adrift', 'greeble']) assert.ok(seen.has(n), `${n}() is never shown to anyone`);
 });
 
+test('the places can call for the people in them', () => {
+  // walkers() tells whoever makes a person where they stand, how big they are, whether they carry an umbrella or a light. It once told person(), which knows none of that, and every street stopped.
+  const body = readFileSync(join(HOME, 'places.py'), 'utf8').split('def walkers(')[1].split('\ndef ')[0], told = calls(body).find((c) => c.name === 'dict').told, can = signature('passer_by');
+  assert.ok(told.length > 4, 'the list of what walkers() tells was found'); for (const k of told) assert.ok(can.any || can.names.includes(k), `walkers() says ${k}=, which passer_by() does not know (${can.names.join(', ')})`);
+  assert.match(body, /get\("passer_by"\) or globals\(\)\.get\("person"\)/, 'passer_by() comes first');
+});
+
 test('a wish is shown what suits it, first the whole place, and little enough for a small model', () => {
   const night = kitFor(WISHES[2]), day = kitFor(WISHES[3]), man = kitFor(WISHES[1]), box = kitFor(WISHES[0]);
   assert.match(night, /street\(seed=1/); assert.doesNotMatch(night, /boulevard\(/); assert.match(day, /boulevard\(/); assert.doesNotMatch(day, /film\('neon'\)\n/); assert.match(day, /'sports car'/); assert.match(man, /person\(/); assert.match(man, /open_sky\(/); assert.match(man, /jet\(/);
