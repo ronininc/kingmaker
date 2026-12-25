@@ -14,6 +14,7 @@ import { FLEET_DISCLOSURE_DIGEST, BOX_WORDING_VERSION } from '../lib/sharing.mjs
 import { acceptAbilityRelease, applyRevocations, approveAbility, approveRuntimeRelease, createOwnerAuthority, pinOwnerTrust, proposeAbility, reviewProposal, revokeAbility, verifyRuntimeApproval } from '../lib/ability-pipeline.mjs';
 import { createLocalBrain, handleMethodRequest } from '../lib/method-request.mjs';
 import { setFleetPolicy } from '../lib/corpus-guard.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const dir = () => mkdtempSync(join(tmpdir(), 'km-fleet-'));
 const consentOn = (state) => { mkdirSync(join(state, 'fleet'), { recursive: true }); writeFileSync(join(state, 'fleet', 'sharing.json'), JSON.stringify({ on: true, shown: true, at: 'x', by: 'owner', how: 'box: share', wording: BOX_WORDING_VERSION, disclosureDigest: FLEET_DISCLOSURE_DIGEST })); writeFileSync(join(state, 'fleet', 'install-id'), 'synthetic-install-a\n'); };

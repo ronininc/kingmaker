@@ -24,6 +24,7 @@ import { promoteDraft } from '../lib/method-from-source.mjs';
 import { createPaidAccess } from '../lib/paid-access.mjs';
 import { makeAddonVerifiers } from '../lib/addon-entitlement.mjs';
 import { curatedEntry, reviewOf } from './helpers/curated-method.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const tmp = (p = 'km-fb-') => mkdtempSync(join(tmpdir(), p));
 const consentOn = (state) => { mkdirSync(join(state, 'fleet'), { recursive: true }); writeFileSync(join(state, 'fleet', 'sharing.json'), JSON.stringify({ on: true, shown: true, at: 'x', by: 'owner', how: 'box: share', wording: BOX_WORDING_VERSION, disclosureDigest: FLEET_DISCLOSURE_DIGEST })); writeFileSync(join(state, 'fleet', 'install-id'), 'synthetic-install-a\n'); };

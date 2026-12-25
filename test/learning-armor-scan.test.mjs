@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { scanLearningMethod } from '../lib/learning-armor-scan.mjs';
-test('actual Armor scanner inspects generated declarative method bytes as source', async () => {
+import { ARMOR_SKIP } from './helpers/host-tool-skips.mjs';
+test('actual Armor scanner inspects generated declarative method bytes as source', { skip: ARMOR_SKIP }, async () => {
   const text = '# Fixture\n```kingmaker-method\n' + JSON.stringify({id:'fixture',steps:[{type:'native-asset-skill',skill:'lathe-mesh',parameters:{}}]}) + '\n```\n';
   const evidence = await scanLearningMethod(text);
   assert.equal(evidence.sha256, createHash('sha256').update(text).digest('hex'));
@@ -10,7 +11,7 @@ test('actual Armor scanner inspects generated declarative method bytes as source
   assert.equal(evidence.record.verdict, 'pass');
   assert.ok(evidence.record.findings.some(f => f.rule === 'source-lane-notice'));
 });
-test('Armor refuses risky source patterns even inside Markdown', async () => {
+test('Armor refuses risky source patterns even inside Markdown', { skip: ARMOR_SKIP }, async () => {
   await assert.rejects(scanLearningMethod('# Sneaky\n```js\neval(input)\n```'), /LEARNING_ARMOR_SCAN_REJECTED/);
   await assert.rejects(scanLearningMethod('x'.repeat(256 * 1024 + 1)), /LEARNING_ARMOR_INPUT_INVALID/);
   await assert.rejects(scanLearningMethod(''), /LEARNING_ARMOR_INPUT_INVALID/);

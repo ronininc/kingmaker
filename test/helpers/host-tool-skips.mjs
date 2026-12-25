@@ -25,8 +25,11 @@ export const JQ_SKIP = JQ ? false : 'skipped: jq is not installed on this comput
 /** False when this process is connected to an INSTALLED, authenticated, compatible Scripture Armor (lib/armor-connection.mjs);
  *  otherwise a visible skip reason with the precise refusal code. These tests exercise the real integration — the installed
  *  Armor's own code — so where no Armor is installed they are SKIPPED (reported as skips, never counted as passes).
- *  2026-11-17: replaces ARMOR_PQ_TODO; the classical-only vendored copy is gone. */
+ *  2026-11-17: replaces ARMOR_PQ_TODO; the classical-only vendored copy is gone.
+ *  KINGMAKER_TEST_REQUIRE_ARMOR=1 (.github/workflows/test.yml, which installs the published Armor): never skipped, so a
+ *  missing or refused Armor makes each of these tests fail by its own name. */
 export const ARMOR_SKIP = (() => {
+  if (process.env.KINGMAKER_TEST_REQUIRE_ARMOR === '1') return false;
   try { const c = connectArmor(); return c.ok ? false : 'skipped: Armor connection not ok'; }
   catch (e) { return `skipped: no usable installed Scripture Armor (${e.code}): ${String(e.detail ?? e.message).slice(0, 160)}`; }
 })();

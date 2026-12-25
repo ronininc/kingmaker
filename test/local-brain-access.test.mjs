@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { createLocalBrain, handleMethodRequest } from '../lib/method-request.mjs';
 import { writeMethod } from '../lib/method-writing.mjs';
 import { curatedEntry, reviewOf } from './helpers/curated-method.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const enc = new TextEncoder();
 const b64 = (bytes) => { let s = ''; for (const byte of bytes) s += String.fromCharCode(byte); return btoa(s); };

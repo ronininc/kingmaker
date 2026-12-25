@@ -10,6 +10,7 @@ import {
   publishTestedSkill,
 } from '../lib/collective-skill-roundtrip.mjs';
 import { prepareSkillContribution, verifySkillPackage } from '../lib/skill-distill.mjs';
+import { ARMOR_SKIP } from './helpers/host-tool-skips.mjs';
 
 const draft = {
   intent: 'normalize-text',
@@ -30,7 +31,7 @@ function runNormalized(input) {
   return { status: 'completed', text: input.trim().replace(/\s+/g, ' ') };
 }
 
-test('real distillate passes Armor, test collective, fresh peer use and revocation', async (t) => {
+test('real distillate passes Armor, test collective, fresh peer use and revocation', { skip: ARMOR_SKIP }, async (t) => {
   const state = mkdtempSync(join(tmpdir(), 'kingmaker-real-skill-roundtrip-'));
   t.after(() => rmSync(state, { recursive: true, force: true }));
   const prepared = await prepareSkillContribution(draft, {

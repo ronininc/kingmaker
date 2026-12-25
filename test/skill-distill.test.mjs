@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { prepareSkillContribution, SKILL_PACKAGE_SCHEMA, verifySkillPackage } from '../lib/skill-distill.mjs';
 import { connectArmor } from '../lib/armor-connection.mjs';
+import { ARMOR_SKIP } from './helpers/host-tool-skips.mjs';
 const scanSourceText = (...args) => connectArmor().modules['scan.mjs'].scanSourceText(...args);
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -39,7 +40,7 @@ const approvedReview = ({ digest }) => ({
 });
 const approvals = { provenance, reviewProvenance: approvedReview };
 
-test('prepares a safe package with only versioned declarations and scans the exact reviewed bytes', async () => {
+test('prepares a safe package with only versioned declarations and scans the exact reviewed bytes', { skip: ARMOR_SKIP }, async () => {
   let reviewed;
   let scanned;
   const draft = safeDraft();
@@ -108,7 +109,7 @@ test('rejects private fields, known secret material, and unsafe capabilities bef
   assert.equal(reviewCalls, 0);
 });
 
-test('requires typed prior references and synthetic coverage of declared failure conditions', async () => {
+test('requires typed prior references and synthetic coverage of declared failure conditions', { skip: ARMOR_SKIP }, async () => {
   const invalidCases = [
     (draft) => { draft.steps[0].input = { from: 'step', index: 1 }; },
     (draft) => { draft.steps[1].type = 'count-records'; },
@@ -141,7 +142,7 @@ test('requires typed prior references and synthetic coverage of declared failure
   assert.equal((await prepareSkillContribution(records, approvals)).ok, true);
 });
 
-test('requires a clean, bound Armor scan after provenance review', async () => {
+test('requires a clean, bound Armor scan after provenance review', { skip: ARMOR_SKIP }, async () => {
   const cases = [
     [() => { throw new Error('scanner unavailable'); }, 'armor-unavailable'],
     [(bytes) => ({ ...armor(bytes), target_sha256: hash(Buffer.from('different bytes')) }), 'armor-digest-mismatch'],
@@ -157,7 +158,7 @@ test('requires a clean, bound Armor scan after provenance review', async () => {
   }
 });
 
-test('detects byte tampering and refuses noncanonical JSON even when given its matching digest', async () => {
+test('detects byte tampering and refuses noncanonical JSON even when given its matching digest', { skip: ARMOR_SKIP }, async () => {
   const prepared = await prepareSkillContribution(safeDraft(), approvals);
   assert.equal(prepared.ok, true);
   const altered = Buffer.concat([prepared.bytes, Buffer.from(' ')]);
