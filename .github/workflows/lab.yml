@@ -1,0 +1,76 @@
+# A work check of one branch on GitHub's own machines. It lives on scratch branches only and is never merged.
+# .lab/jobs.json names the jobs; each runs one script and puts what it found in $OUT. The last job saves all of it on a results branch.
+name: Lab
+on:
+  push:
+    branches: ['claude/lab-*']
+permissions:
+  contents: read
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "jobs=$(jq -c . .lab/jobs.json)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: ${{ matrix.job.name }}
+    runs-on: ${{ matrix.job.os }}
+    timeout-minutes: ${{ matrix.job.minutes || 30 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ matrix.job.depth || 1 }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.job.node || 24 }}
+      - name: Run
+        env:
+          SHARD: ${{ matrix.job.shard }}
+          SHARDS: ${{ matrix.job.shards }}
+          WHAT: ${{ matrix.job.what }}
+        run: |
+          export OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          set +e; bash ".lab/${{ matrix.job.script }}" 2>&1 | tee "$OUT/log.txt"; code=${PIPESTATUS[0]}
+          echo "$code" > "$OUT/exit.txt"; exit "$code"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.job.name }}
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+          if-no-files-found: ignore
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: r
+      - name: Save on the results branch
+        env:
+          TOKEN: ${{ github.token }}
+          TO: ${{ github.ref_name }}
+        run: |
+          to="claude/results-${TO#claude/lab-}"
+          git init -q x; cd x; git config user.name lab; git config user.email lab@users.noreply.github.com
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 origin "$to"; then git checkout -q -b "$to" FETCH_HEAD; git rm -rq . ; else git checkout -q --orphan "$to"; fi
+          for d in ../r/*/; do [ -d "$d" ] && cp -R "$d" "$(basename "$d" | sed 's/^result-//')"; done
+          echo "$GITHUB_SHA" > commit.txt; find . -type f -size +20M -not -path './.git/*' -print -delete
+          git add -A; git commit -qm "What the lab found for $GITHUB_SHA"; git push -q origin "$to"
