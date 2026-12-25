@@ -1,6 +1,6 @@
 // Local-brain methods: the method hunt, the device-local store, offline reuse and chaining.
 // A fixture Brain Library repo (the real intelligence/methods layout) is served on loopback, so the
-// hunt's real fetch, pin, parse, Armor and filing path runs — no internet, no model (stub reasoner).
+// hunt's real fetch, pin, parse, Armor (a stand-in where none is installed) and filing path runs — no internet, no model (stub reasoner).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createExecutionLoop } from '../lib/execution-loop.mjs';
 import { huntMethod } from '../lib/weight-hunter.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const methodFile = (id, title, domain, preamble, input = 'prompt') => `# Method — ${title}\n\nFixture method for the hunt tests.\n\n\`\`\`kingmaker-method\n${JSON.stringify({
   id, version: '1.0', title, domain, inputs: { [input]: '' }, weights: { role: 'writer' },

@@ -16,6 +16,7 @@ import { storeAdd } from '../lib/method-writing.mjs';
 import { createPaidAccess } from '../lib/paid-access.mjs';
 import { makeAddonVerifiers } from '../lib/addon-entitlement.mjs';
 import { abilityAccess, verifiedFleetAbilities } from '../lib/access-status.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'km-fp-'));
 const ent = generateKeyPairSync('ec', { namedCurve: 'P-256' });

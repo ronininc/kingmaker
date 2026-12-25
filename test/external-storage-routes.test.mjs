@@ -30,6 +30,7 @@ import { FLEET_DISCLOSURE_DIGEST, BOX_WORDING_VERSION } from '../lib/sharing.mjs
 import { setFleetPolicy } from '../lib/corpus-guard.mjs';
 import { createLocalBrain, handleMethodRequest } from '../lib/method-request.mjs';
 import { iterateMethod, methodStoreIndexUrl } from '../lib/method-iteration.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const STUB = fileURLToPath(new URL('./fixtures/external-storage/stub-engine.mjs', import.meta.url));
 const LIB = new URL('../lib/external-storage.mjs', import.meta.url).href;

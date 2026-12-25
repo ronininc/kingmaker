@@ -18,6 +18,7 @@ import {
 import { createLocalBrain, handleMethodRequest } from '../lib/method-request.mjs';
 import { writeMethod } from '../lib/method-writing.mjs';
 import { promoteDraft } from '../lib/method-from-source.mjs';
+import './helpers/armor-stand-in.mjs';
 
 const FIX = fileURLToPath(new URL('./fixtures/external-storage/', import.meta.url));
 const fx = (n) => readFileSync(join(FIX, n), 'utf8');
