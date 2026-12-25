@@ -24,7 +24,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
-import { backupDir, backupFile, certConfig, fileRequirement, passphraseProblem, PIN_FILE, readPin, RELEASE_CERT_DAYS, RELEASE_IDENTITY_NAME, sha1FromFingerprint } from '../lib/release-identity.mjs';
+import { backupDir, backupFile, certConfig, fileRequirement, passphraseProblem, PIN_FILE, pinSha1s, readPin, RELEASE_CERT_DAYS, RELEASE_IDENTITY_NAME, sha1FromFingerprint } from '../lib/release-identity.mjs';
 
 const realRun = (cmd, args, { env = {}, input } = {}) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8', env: { ...process.env, ...env }, input });
@@ -177,10 +177,12 @@ export function identityStatus({ run = realRun, env = process.env, pinFile = PIN
 export function signFile(file, { run = realRun, pinFile = PIN_FILE } = {}) {
   const pin = readPin(pinFile);
   if (!pin) throw new Error('No Kingmaker Release certificate is pinned.');
+  // Installed copies take any pinned certificate. The first one is preferred: the oldest copies know only that one.
+  const sha1 = pinSha1s(pin).find((s) => keychainHas(s, { run })) ?? pin.sha1;
   const sig = `${file}.sig`; rmSync(sig, { force: true });
-  const s = run('codesign', ['--force', '--sign', pin.sha1, '--detached', sig, file]);
+  const s = run('codesign', ['--force', '--sign', sha1, '--detached', sig, file]);
   if (s.status !== 0) throw new Error(`codesign could not sign ${file}: ${s.stderr.trim()}`);
-  const v = run('codesign', ['--verify', '--detached', sig, `-R=${fileRequirement(pin.sha1)}`, file]);
+  const v = run('codesign', ['--verify', '--detached', sig, `-R=${fileRequirement(sha1)}`, file]);
   if (v.status !== 0) { rmSync(sig, { force: true }); throw new Error(`the signature does not verify against the pin: ${v.stderr.trim()}`); }
   return sig;
 }

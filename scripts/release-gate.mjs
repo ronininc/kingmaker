@@ -56,7 +56,8 @@ export function treeHash(root) {
       else if (e.isFile()) {
         const h = createHash('sha256');
         h.update(readFileSync(p));
-        entries.push({ rel, type: 'file', size: lstatSync(p).size, sha256: h.digest('hex') });
+        const st = lstatSync(p); // whether it can be started is part of the app; the rest of the mode is the unpacking Mac's
+        entries.push({ rel, type: 'file', size: st.size, mode: st.mode & 0o111 ? 0o755 : 0o644, sha256: h.digest('hex') });
       }
     }
   };
@@ -76,6 +77,7 @@ export function treeDiff(a, b) {
     if (!o) problems.push(`staged app is missing ${rel}`);
     else if (e.type !== o.type) problems.push(`${rel}: type differs (${e.type} vs ${o.type})`);
     else if (e.type === 'file' && e.sha256 !== o.sha256) problems.push(`${rel}: content differs from the inspected app`);
+    else if (e.mode !== o.mode) problems.push(`${rel}: can${o.mode & 0o111 ? '' : 'not'} be started, unlike in the inspected app`);
     else if (e.type === 'link' && e.target !== o.target) problems.push(`${rel}: symlink target differs`);
   }
   for (const rel of mapB.keys()) if (!mapA.has(rel)) problems.push(`staged app carries an extra ${rel} the inspected app does not have`);

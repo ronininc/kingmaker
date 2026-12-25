@@ -125,10 +125,11 @@ export async function registryPin(name, fetcher = fetchOk) {
   return { digest: createHash('sha256').update(body).digest('hex'), size };
 }
 
-/** A GitHub release asset's pin, from the release API's own sha256 digest (no download). */
-export async function githubAssetPin(repo, match, { version = 'latest', fetcher = fetchOk } = {}) {
+/** A GitHub release asset's pin, from the release API's own sha256 digest (no download). GitHub answers only a few
+ *  lookups an hour from one address when nobody is signed in, so it is asked with GH_TOKEN when there is one. */
+export async function githubAssetPin(repo, match, { version = 'latest', fetcher = fetchOk, token = process.env.GH_TOKEN } = {}) {
   const url = version === 'latest' ? `https://api.github.com/repos/${repo}/releases/latest` : `https://api.github.com/repos/${repo}/releases/tags/${version}`;
-  const release = await (await fetcher(url, { headers: { accept: 'application/vnd.github+json' } })).json();
+  const release = await (await fetcher(url, { headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) } })).json();
   const asset = (release.assets ?? []).find((a) => match.test(a.name));
   if (!asset) throw new Error(`${repo} ${release.tag_name}: no asset matching ${match}`);
   const sha256 = String(asset.digest ?? '').replace(/^sha256:/, '');
@@ -269,6 +270,7 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
   if (archive.status !== 0) return { ok: false, line: 'Notarization failed at: ditto -c -k' };
   const submission = run('xcrun', ['notarytool', 'submit', zip, '--keychain-profile', profile,
     '--wait', '--output-format', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  rmSync(zip, { force: true }); // 3 GB, and Apple has it
   if (submission.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun notarytool submit' };
   let verdict;
   try { verdict = JSON.parse(submission.stdout); }
@@ -300,11 +302,6 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   try { facts = inspectApp(app, { skipCodesign: argv.includes('--skip-codesign'), allowAdhoc: env.KINGMAKER_ALLOW_ADHOC === '1' }); } catch (error) { print(`✗ ${error.message}`); return 1; }
   const tag = arg(argv, '--tag', `v${facts.version}`);
   const outDir = resolve(arg(argv, '--out', join(ROOT, 'dist', 'release', tag)));
-  if (argv.includes('--notarize')) {
-    const n = notarizeApp(app, { env });
-    print(n.ok ? `✓ ${n.line}` : `✗ ${n.line}`);
-    if (!n.ok) return 1;
-  }
   print(`Kingmaker ${facts.version} (engine build ${facts.solomonBuild ?? '?'}, signed: ${facts.signing}, ${(facts.unpackedBytes / 1e9).toFixed(2)} GB unpacked)`);
   print(dryRun ? '· dry run: hashing the archive as it streams; no part is written' : `· writing parts of at most ${(partSize / 1e9).toFixed(2)} GB into ${outDir}`);
 
@@ -363,6 +360,13 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
     const own = ledger.entries.find((e) => e.archiveSha256 === launcher.sha256);
     if (own && !own.revoked) launcher.issued = ledger.entries;
     else print(`! Ronin Launcher ${launcher.version} is ${own ? 'REVOKED on' : 'not on'} the issued-build list (lib/launcher-issued.json). An installed Kingmaker will call it unknown and stay undocked until it is listed: node scripts/launcher-ledger.mjs add --zip <its zip> --version ${launcher.version}`);
+  }
+
+  // Apple's check takes the longest, so it comes after everything above that could still stop the release.
+  if (argv.includes('--notarize')) {
+    const n = notarizeApp(app, { env });
+    print(n.ok ? `✓ ${n.line}` : `✗ ${n.line}`);
+    if (!n.ok) return 1;
   }
 
   // The archive, streamed straight into the parts. With --deterministic the archive is first written by
