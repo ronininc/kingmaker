@@ -1893,6 +1893,36 @@ def boulevard(long=76.0, bend=84.0, seed=1, people=6, cars=4, city=True, walker=
         p.round([(r, 0), (r * 0.9, 0.0015), (0, 0.002)], (luck.uniform(-4.2, 4.0), luck.uniform(1.0, 16), 0.031), "dark", None, 9)
     p.bow(bend)
     out.append(_on_its_feet(p.done("Boulevard"), tuple(o0), turn0))
+    # the road behind the camera, coarser and with dice of its own: for whoever turns round, never in a mirror
+    p, y_, back = _Parts(seed + 1), -92.0, random.Random(seed)
+    _flat_ground(p, np.concatenate([np.arange(-5.03, 4.6, 0.17), np.arange(4.7, 13.3, 0.34)]), np.append(np.arange(y_, y0, 0.5), y0), 0.0, "boulevard road", lie=lie, tint=lanes)
+    _flat_ground(p, np.arange(-8.32, -5.80, 0.28), np.append(np.arange(y_, y0, 0.6), y0), high, "boulevard walk")
+    _painted_kerbs(p, -4.87, -1, y_, y0, high, back, long=1.36, wide=0.13, foot=0.47)
+    _painted_kerbs(p, far, 1, y_, y0, top, back)
+    _paved(p, -17.6, -12.0, y_, y0, high, back, "flags", None, seed + 3, 0.0, 0.35, "#b0a794")
+    _paved(p, far + 0.36, far + 9.0, y_, y0, top, back, "flags", None, seed + 4, 0.0, 0.3, "#a59c8b")
+    for x0, x1, look in ((-5.85, -5.02, "concrete #a79c8a"), (-9.40, -8.30, "concrete #d6cfbd"), (-10.28, -9.42, "concrete #9d9384"), (-12.0, -10.28, "paint #2a689f")):
+        _strip(p, x0, x1, y_, y0, high + 0.002, look, back, 1.36, 0.008)
+    p.bow(bend)
+    rear = [_on_its_feet(p.done("Boulevard behind"), tuple(o0), turn0)]
+    behind = lambda name, u, y, z, t, size=1.0, **said: rear.append(put(name, at(u, y, z), way(y) + t, size, **said))
+    for k in range(15):
+        behind("safety rail", -6.16, -20.0 - 4.28 * k, high, 90, seed=k % 3, wide=3.9)
+    for k in range(12):
+        behind("wire fence", -18.2, -19.0 - 5.9 * k, high, 90, seed=k % 3, wide=5.78, high=5.5)
+        behind("wire fence", far + 9.4, -19.0 - 6.6 * k, top, -90, seed=k % 3, wide=5.78, high=5.5)
+    for k in range(5):
+        behind("palm", -14.5, -25.0 - 15.5 * k, high, 40 * k, 1.25, seed=1, high=10.1, thick=0.24, skirt=0.90)
+        behind("palm", far + 5.0, -21.0 - 15.5 * k, top, 70 * k, 1.25, seed=2, high=10.2, thick=0.24, skirt=0.90)
+        behind("palm bush", -14.0, -27.5 - 15.5 * k, high, 90 * k, 0.8, seed=2)
+        behind("flood lamp", -11.0, -32.0 - 15.5 * k, high, 90, seed=k % 3)
+    for k in range(4):
+        behind("snack machine", -16.6, -36.0 - 1.35 * k, high, 90, 1.2, seed=k % 3, lit=0.04)
+        behind("locker", far + 7.8, -33.0 - 1.75 * k, top, -90, 1.34, seed=k % 3, color="#8a2f24")
+    for o in rear:
+        for one in (o, *o.children_recursive):
+            one.visible_glossy = False
+    out += rear
     q = _Parts(seed)
     q.box((0, 260, -0.06), (1500, 1200, 0.1), "concrete #6d675e", edge=0.01)
     out.append(_on_its_feet(q.done("Ground"), (0, 0, 0)))
@@ -2064,6 +2094,13 @@ def _city_of_giants(luck, towers=True):
         q = _Parts(3)
         q.box((26.4, 78, 3.5), (25, 15, 7), _city(q, "#55504c"), edge=0.05)
         out.append(_on_its_feet(q.done("Plinth")))
+        # the same houses once more behind the camera: not in mirrors, and they take nothing from the light of the sky
+        for k, x, y, turn in ((1, 20, -118, 172), (6, 62, -98, 150), (2, -44, -150, 10), (3, 6, -172, 0), (4, 62, -160, -8), (9, -92, -96, 50), (15, 108, -120, -40), (1, -78, -52, 236), (11, 158, -60, -80), (8, -150, -40, 80), (13, 118, -34, -70)):
+            o = _twin(out[k])
+            o.location, o.rotation_euler, o["clear air"] = (x, y, 0), (0, 0, math.radians(turn)), 0.35
+            for one in (o, *o.children_recursive):
+                one.visible_glossy = one.visible_diffuse = one.visible_shadow = False
+            out.append(o)
         o = put("sky bridge", (47.3, 10, 85), -2.6, seed=0, long=152, wide=24.5, high=21.0, drop=32.4)
         o["clear air"] = 0.35  # its shadow lies on the right side of the road
         out.append(o)
