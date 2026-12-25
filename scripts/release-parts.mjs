@@ -294,7 +294,7 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
   };
 }
 
-export async function main({ argv = process.argv.slice(2), env = process.env, out: print = console.log, offlineDigests = localOllamaDigests, fetcher = fetchOk, stagedVerifier = verifyStagedRelease } = {}) {
+export async function main({ argv = process.argv.slice(2), env = process.env, out: print = console.log, offlineDigests = localOllamaDigests, fetcher = fetchOk, stagedVerifier = verifyStagedRelease, partsVerifier = verifyParts } = {}) {
   const dryRun = argv.includes('--dry-run');
   const offline = argv.includes('--offline');
   const engineSrc = env.KINGMAKER_ENGINE_SRC ? resolve(env.KINGMAKER_ENGINE_SRC) : null; // the engine's source checkout
@@ -448,7 +448,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   const engineSha256 = createHash('sha256').update(readFileSync(join(ROOT, 'installer', 'engine.sh'))).digest('hex');
   const manifest = buildManifest({
     version: facts.version, tag, repo: arg(argv, '--repo', DEFAULT_REPO),
-    app: facts, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
+    app: { ...facts, treeSha256: tree?.hash }, archive: { name: archive, size: split.size, sha256: split.sha256 }, parts: split.parts, partSize,
     ollama, homebrew, tailscale, models, brew: BREW_TOOLS, knowledge, searxng, launcher, engineSha256,
     platforms, issuance,
   });
@@ -487,7 +487,7 @@ export async function main({ argv = process.argv.slice(2), env = process.env, ou
   }
 
   writeFileSync(join(outDir, 'SHA256SUMS'), sha256sums([...split.parts, ...(launcher ? [{ name: launcher.archive, sha256: launcher.sha256 }] : []), { name: MANIFEST_FILE, sha256: createHash('sha256').update(manifestText).digest('hex') }]));
-  const check = await verifyParts(manifest, outDir);
+  const check = await partsVerifier(manifest, outDir);
   if (!check.ok) { print(`✗ The parts just written do not verify: ${check.problems.join('; ')}`); return 1; }
   print(`✓ ${split.parts.length} part(s) + ${MANIFEST_FILE} + SHA256SUMS in ${outDir}, re-read and verified.`);
   // THE STAGED GATE (finish plan Phase 2): extract the parts just written and test the app inside them —
