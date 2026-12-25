@@ -3,13 +3,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { INSTALL_IDENTITY_ID, machKind, signCommands, signPlan } from '../scripts/mac-sign-plan.mjs';
 import { RECORD_FILE, RECORD_SIG_FILE, isReleaseKey, releaseRecordProblems, writeReleaseRecord } from '../scripts/release-record.mjs';
-import { askWithButtons, cloudflare, look, reach, signApp, spoken, usableCertificates } from '../scripts/mac-release.mjs';
-import { readPins } from '../lib/release-identity.mjs';
+import { AUTHORITY_SHA256, askWithButtons, assembleApp, cloudflare, look, publishedApp, reach, signApp, spoken, usableCertificates } from '../scripts/mac-release.mjs';
+import { signFile } from '../scripts/kingmaker-release-identity.mjs';
+import { candidateReceipt } from '../scripts/release-candidate-receipt.mjs';
+import { treeDiff, treeHash } from '../scripts/release-gate.mjs';
+import { signManifestBytes } from '../lib/release-signing.mjs';
+import { spawnSync } from 'node:child_process';
+import { pinSha1s, readPin, readPins } from '../lib/release-identity.mjs';
 
 const SHA = 'A'.repeat(40);
 const scratch = (t) => { const d = mkdtempSync(join(tmpdir(), 'km-mac-release-')); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
@@ -90,7 +95,91 @@ test('only a pinned Developer ID certificate is used', () => {
   const list = `  1) ${SHA} "Developer ID Application: Someone Else (AAAAAAAAAA)"\n  2) ${pin.sha1} "${pin.name}"\n     2 valid identities found`;
   assert.deepEqual(usableCertificates(list, readPins()), [{ sha1: pin.sha1, name: pin.name }]);
   assert.deepEqual(usableCertificates('0 valid identities found', readPins()), []);
+  const ids = readPins().filter((p) => p.name.startsWith('Developer ID Application:'));
+  const reversed = [...ids].reverse().map((p, i) => `  ${i + 1}) ${p.sha1} "${p.name}"`).join('\n');
+  assert.equal(usableCertificates(reversed, readPins())[0].sha1, ids[0].sha1, 'the first pinned one, which the oldest copies know, wherever the keychain lists it');
 });
+
+test('the update script is signed with a pinned certificate this Mac has', (t) => {
+  const f = put(join(scratch(t), 'engine.sh'), 'x'), all = pinSha1s(readPin());
+  const with_ = (has) => { const used = []; signFile(f, { run: (c, a) => { if (c === 'security') return { status: 0, stdout: has.map((s) => `1) ${s} "x"`).join('\n'), stderr: '' }; used.push(a.includes('--sign') ? a[a.indexOf('--sign') + 1] : a.find((x) => x.startsWith('-R='))); return { status: 0, stdout: '', stderr: '' }; } }); return used; };
+  assert.equal(with_([...all].reverse())[0], all[0]);
+  const second = with_([all[1]]); assert.equal(second[0], all[1]); assert.ok(second[1].toUpperCase().includes(all[1]), 'and checked against the same one');
+});
+
+/** A published release on disk, and a curl that can be cut off. */
+function published(t, { cut = 0, tamper = false } = {}) {
+  const d = scratch(t), k = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+  const src = join(d, 'src'), app = pretendApp(src), dir = join(d, 'from'); put(join(app, 'Contents', 'Resources', 'kingmaker-runtime', 'solomon-build.json'), '{"buildId":"abc123"}');
+  const tar = join(d, 'all.tgz'); assert.equal(spawnSync('tar', ['-czf', tar, '-C', src, 'Kingmaker.app']).status, 0);
+  const all = readFileSync(tar), half = Math.ceil(all.length / 2), remote = { 'K.part01': all.subarray(0, half), 'K.part02': all.subarray(half) };
+  const parts = Object.entries(remote).map(([name, b]) => ({ name, size: b.length, sha256: createHash('sha256').update(b).digest('hex') }));
+  const list = Buffer.from(JSON.stringify({ tag: 'v1.0.0', parts })), state = { downloads: [], signed: true, cut };
+  if (tamper) remote['K.part02'] = Buffer.from(remote['K.part02']).fill(0, 0, 9);
+  const run = (cmd, args) => {
+    if (cmd === 'gh') { put(join(dir, 'kingmaker-manifest.json'), list); put(join(dir, 'kingmaker-manifest.json.sig'), signManifestBytes(list, k.privateKey)); return { ok: true, out: '', err: '' }; }
+    if (cmd === '/usr/bin/codesign') return { ok: state.signed, out: '', err: '' };
+    if (cmd === '/usr/bin/curl') {
+      const file = args[args.indexOf('-o') + 1], name = args.at(-1).split('/').at(-1), have = existsSync(file) ? readFileSync(file).length : 0; state.downloads.push([name, have]);
+      const stop = state.cut && name === 'K.part02'; appendFileSync(file, remote[name].subarray(have, stop ? have + 10 : undefined)); if (stop) { state.cut -= 1; return { ok: false, out: '', err: 'cut off' }; }
+      return { ok: true, out: '', err: '' };
+    }
+    const r = spawnSync(cmd, args.map((a) => a.replace('/usr/bin/tar', 'tar')), { encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout, err: r.stderr };
+  };
+  return { get: (extra = {}) => publishedApp({ tag: 'v1.0.0', dir, run, print() {}, publicPem: k.publicKey, ...extra }), state, dir, app };
+}
+
+test('the published app comes back whole, once, and a cut-off download carries on', (t) => {
+  const p = published(t, { cut: 1 });
+  assert.throws(() => p.get(), /carries on/);
+  const app = p.get();
+  assert.deepEqual(p.state.downloads, [['K.part01', 0], ['K.part02', 0], ['K.part02', 10]]);
+  assert.equal(treeHash(app).hash, treeHash(p.app).hash); assert.ok(!existsSync(join(p.dir, 'K.part01')), 'the parts are gone once it is unpacked');
+  p.get(); assert.equal(p.state.downloads.length, 3, 'nothing is downloaded twice');
+});
+
+test('a published app that is not exactly what Ronin signed is refused', (t) => {
+  assert.throws(() => published(t, { tamper: true }).get(), /did not arrive as published/);
+  assert.throws(() => published(t).get({ publicPem: undefined }), /not signed by Ronin/, 'another key');
+  assert.throws(() => published(t).get({ tag: 'v2.0.0' }), /not signed by Ronin/, 'another version\'s list');
+  const p = published(t); p.state.signed = false; assert.throws(() => p.get(), /does not carry Ronin's signature/);
+});
+
+test('the new app is this checkout\'s Kingmaker on the published engine', (t) => {
+  const d = scratch(t), from = pretendApp(join(d, 'old')), c = join(from, 'Contents'), root = join(d, 'checkout'), out = join(d, 'new', 'Kingmaker.app');
+  put(join(c, '_CodeSignature', 'CodeResources'), 'seal'); put(join(c, 'CodeResources'), 'ticket'); put(join(c, 'Resources', 'sol-ghost', 'lib', 'gone.mjs'), 'old'); put(join(c, 'Resources', 'Icon.icns'), 'old');
+  put(join(c, 'Resources', 'kingmaker-runtime', 'solomon-build.json'), '{"buildId":"abc123"}');
+  put(join(root, 'app', 'bundle.json'), JSON.stringify({ executable: 'Kingmaker', swift: ['app/K.swift'], frameworks: ['AppKit'], resources: 'app/Resources', infoPlist: 'app/Info.plist' }));
+  put(join(root, 'app', 'Info.plist'), '<v>@VERSION@</v><e>@SOLOMON_BUILD@</e>'); put(join(root, 'app', 'Resources', 'Icon.icns'), 'new');
+  const ran = [], run = (cmd, args) => {
+    ran.push([cmd, ...args].join(' '));
+    if (cmd === '/bin/cp') return { ok: false, out: '', err: 'no clones on this disk' };
+    if (cmd === '/usr/bin/ditto') { cpSync(args[0], args[1], { recursive: true, verbatimSymlinks: true }); return { ok: true, out: '', err: '' }; }
+    if (args[0] === 'swiftc') { writeFileSync(args[args.indexOf('-o') + 1], 'new menu bar app'); return { ok: true, out: '', err: '' }; }
+    if (cmd === '/bin/sh') { assert.ok(!existsSync(join(out, 'Contents/MacOS/KingmakerInstallIdentity')), 'the helper\'s builder refuses to replace one'); put(join(out, 'Contents/MacOS/KingmakerInstallIdentity'), 'new helper'); return { ok: true, out: '', err: '' }; }
+    const r = spawnSync('tar', args); return { ok: r.status === 0, out: '', err: '' };
+  };
+  const payload = () => { put(join(d, 'p', 'sol-ghost', 'lib', 'new.mjs'), 'new'); spawnSync('tar', ['-cf', join(d, 'p.tar'), '-C', join(d, 'p'), 'sol-ghost']); return { tar: join(d, 'p.tar'), version: '9.0.0' }; };
+  const checked = [], before = treeHash(from).hash; assembleApp({ from, out, run, root, payload, closures: [(r) => checked.push(r)] });
+  const at = (f) => readFileSync(join(out, 'Contents', f), 'utf8');
+  assert.equal(at('MacOS/Kingmaker'), 'new menu bar app'); assert.equal(at('Resources/sol-ghost/lib/new.mjs'), 'new'); assert.equal(at('Resources/Icon.icns'), 'new'); assert.equal(at('Info.plist'), '<v>9.0.0</v><e>abc123</e>');
+  for (const gone of ['_CodeSignature', 'CodeResources', 'Resources/sol-ghost/lib/gone.mjs']) assert.ok(!existsSync(join(out, 'Contents', gone)), gone);
+  assert.deepEqual(readFileSync(join(out, 'Contents/MacOS/KingmakerEngine')), PROGRAM, 'the engine is the published one'); assert.deepEqual(checked, [join(out, 'Contents', 'Resources')]);
+  assert.equal(treeHash(from).hash, before, 'the published copy is not touched'); assert.match(ran.join('\n'), /swiftc -O -target arm64-apple-macosx14\.0/);
+});
+
+test('the app\'s fingerprint is taken, and notices a program that can no longer be started', (t) => {
+  const app = pretendApp(scratch(t)), c = join(app, 'Contents'), ghost = join(c, 'Resources', 'sol-ghost'), files = ['package.json', 'bin/kingmaker', 'lib/cli.mjs'];
+  put(join(c, 'Resources', 'app.asar'), 'asar'); for (const f of files) put(join(ghost, f), f);
+  put(join(ghost, 'payload.json'), JSON.stringify({ schema: 'kingmaker.payload/1', version: '9.0.0', count: 3, files: files.map((path) => ({ path, size: path.length, sha256: createHash('sha256').update(path).digest('hex') })) }));
+  const programs = [join(c, 'MacOS', 'Kingmaker'), join(c, 'MacOS', 'KingmakerEngine'), join(ghost, 'bin', 'kingmaker')]; for (const p of programs) chmodSync(p, 0o755);
+  assert.equal(candidateReceipt(app).version, '9.0.0');
+  const whole = treeHash(app); chmodSync(programs[0], 0o644);
+  assert.match(treeDiff(whole, treeHash(app)).join(), /MacOS\/Kingmaker: cannot be started/); assert.throws(() => candidateReceipt(app), /executable/);
+  chmodSync(programs[0], 0o711); assert.equal(treeHash(app).hash, whole.hash, 'only whether it can be started counts');
+});
+
+test('new versions carry on the public keys of the last releases', () => assert.match(AUTHORITY_SHA256, /^42a777d192fd/));
 
 test('the signed list names exactly the files in the release', async (t) => {
   const dir = scratch(t), k = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
@@ -110,10 +199,8 @@ test('the signed list names exactly the files in the release', async (t) => {
 
 function pretendMac(t) {
   const d = scratch(t), k = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
-  const root = join(d, 'kingmaker'), engine = join(d, 'engine'), installed = join(d, 'Installed', 'Kingmaker.app');
+  const root = join(d, 'kingmaker');
   mkdirSync(root);
-  put(join(engine, 'scripts', 'solomon-package-ghost.mjs'), ''); put(join(engine, 'desktop', 'public-authority-bootstrap.mjs'), '');
-  put(join(installed, 'Contents/Resources/kingmaker-runtime/authority-bootstrap.json'), 'keys');
   const key = put(join(d, 'key.pem'), k.privateKey); chmodSync(key, 0o600);
   const pin = readPins().find((p) => p.name.startsWith('Developer ID Application:'));
   const run = (cmd, args) => {
@@ -123,26 +210,25 @@ function pretendMac(t) {
     if (line.includes('rev-parse')) return { ok: true, out: 'c'.repeat(40), err: '' };
     return { ok: true, out: '', err: '' };
   };
-  const env = { KINGMAKER_ENGINE_SRC: engine, KINGMAKER_NOTARY_PROFILE: 'ronin', KINGMAKER_RELEASE_SIGNING_KEY: key, KINGMAKER_INSTALLED_APP: installed };
-  return { env, run, key, d, opts: { platform: 'darwin', root, tag: 'v4.6.4', home: d, freeGb: 100, releaseKey: k.publicKey, authority: createHash('sha256').update('keys').digest('hex') } };
+  return { env: { KINGMAKER_RELEASE_SIGNING_KEY: key }, run, key, d, opts: { platform: 'darwin', root, tag: 'v4.6.4', freeGb: 100, releaseKey: k.publicKey } };
 }
 
 test('check passes on a Mac that has everything', (t) => {
   const mac = pretendMac(t), r = look({ ...mac.opts, env: mac.env, run: mac.run });
   assert.deepEqual(r.problems, []);
   assert.equal(r.found.previous, 'v4.6.3');
-  assert.match(r.notes[0], /Whisper/);
+  assert.equal(r.found.profile, 'ronin-notary');
 });
 
 test('check names each missing thing, all at once', (t) => {
   const mac = pretendMac(t), said = (env = {}, opts = {}, run = mac.run) => look({ ...mac.opts, ...opts, env: { ...mac.env, ...env }, run }).problems.join('\n');
-  const all = look({ ...mac.opts, env: { KINGMAKER_INSTALLED_APP: join(mac.d, 'nowhere') }, run: () => ({ ok: false, out: '', err: '' }) }).problems;
+  const all = look({ ...mac.opts, env: {}, run: () => ({ ok: false, out: '', err: '' }) }).problems;
   assert.ok(all.length >= 7, all.join('\n'));
   assert.match(said({}, { tag: 'v4.6.3' }), /already published/);
   assert.match(said({}, { freeGb: 3 }), /Only 3 GB/);
-  assert.match(said({}, { authority: '0'.repeat(64) }), /trust keys/);
   assert.match(said({}, { releaseKey: undefined }), /not the release key/);
-  assert.match(said({}, {}, (c, a, o) => (a.includes('--dry-run') ? { ok: false, out: '', err: 'FAIL_CLOSED: voice-runtime is required but not staged.' } : mac.run(c, a, o))), /voice-runtime is required/);
+  assert.match(said({}, {}, (c, a, o) => (a.includes('swiftc') ? { ok: false, out: '', err: '' } : mac.run(c, a, o))), /command line tools/);
+  assert.match(said({ KINGMAKER_NOTARY_PROFILE: 'mine' }, {}, (c, a, o) => (a.includes('notarytool') ? { ok: false, out: '', err: '' } : mac.run(c, a, o))), /"mine"/);
   chmodSync(mac.key, 0o644);
   assert.match(said(), /chmod 600/);
   assert.deepEqual(look({ platform: 'linux', run: mac.run }).problems.length, 1);

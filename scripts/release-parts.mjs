@@ -269,6 +269,7 @@ export function notarizeApp(app, { env = process.env, run = spawnSync } = {}) {
   if (archive.status !== 0) return { ok: false, line: 'Notarization failed at: ditto -c -k' };
   const submission = run('xcrun', ['notarytool', 'submit', zip, '--keychain-profile', profile,
     '--wait', '--output-format', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  rmSync(zip, { force: true }); // 3 GB, and Apple has it
   if (submission.status !== 0) return { ok: false, line: 'Notarization failed at: xcrun notarytool submit' };
   let verdict;
   try { verdict = JSON.parse(submission.stdout); }

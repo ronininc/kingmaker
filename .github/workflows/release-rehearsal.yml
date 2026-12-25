@@ -1,0 +1,25 @@
+# A practice run of the next release on a GitHub Mac, before the owner spends an evening on the real one.
+# It holds no keys and uploads nothing. scripts/release-rehearsal.mjs says what it covers.
+name: Release rehearsal
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [claude/release-from-published]
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rehearse
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-rehearsal.mjs
