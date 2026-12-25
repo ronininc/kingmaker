@@ -244,7 +244,8 @@ and answer within that memory.
 here:
 - **`library.json`**, with its schema (`kingmaker.brain-library/1`): all 52 Apple-silicon Mac configurations (chip ×
   RAM, M1 to M5 Max and the Ultras), the class each gets, the picks per class, and every model measured, with its
-  source, licence and results.
+  source, licence and results. Also what is only listed by hand: Open Jev (it decides and checks after the big model has
+  answered; it is not a chat model), new builds nobody has measured yet, options for bigger Macs, applications and skills.
 - **`bench/`**: every Mac's results.
 - **The weights:** each redistributable pick as a release, its GGUF split into parts under 2 GB. Each part and the
   joined file are SHA-256 checked, and the release carries the Ollama Modelfile the model was measured with.
@@ -252,12 +253,22 @@ here:
 Models without a licence on their card stay pointers: listed and measured, but their weights are not republished.
 
 ```
-node scripts/brain-library.mjs build ~/Projects/kingmaker-brain-library    # regenerate it from this checkout
+node scripts/brain-library.mjs build ~/Projects/kingmaker-brain-library    # bring it up to date with this checkout's measurements
+node scripts/brain-library.mjs page ~/Projects/kingmaker-brain-library     # write the tables of its README and NOTICE from library.json (--check: are they behind?)
 node scripts/brain-library.mjs weights ~/Projects/kingmaker-brain-library  # publish picks not released yet
 kingmaker models library                     # this Mac's picks from the published library
+kingmaker models library list all            # everything in it: models, tools, training, skills, sources
 kingmaker models library pull <tag>          # a pick from the library: parts checked, joined, loaded into Ollama
 kingmaker models library submit <bench.json> --yes   # this Mac's results, as a pull request to the library
 ```
+
+`build` never takes anything out of the published library. Runs, capabilities and released weights are added; the picks,
+the models listed by hand and everything else stay as published. A model it didn't have comes in as an option.
+
+The Ronin Launcher shows this same list. `lib/library-listing.mjs` makes it: names people can read and plain facts, no
+addresses. While Kingmaker runs, the Launcher asks it on this Mac (`GET /admin/brain-library`), which reads the
+published library at most every 15 minutes and keeps the last good copy for when there is no connection. When Kingmaker
+isn't running, the Launcher shows the copy it was built with.
 
 Every Mac that runs the bench and submits its results turns its class from **estimate** into **measured**. The
 30-day churn finds new builds, a benchmark decides whether one replaces a pick, and a replaced pick's release is kept
