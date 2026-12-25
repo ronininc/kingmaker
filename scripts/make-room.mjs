@@ -737,8 +737,11 @@ async function newerThan(path, time) {
   for await (const f of below(path)) if (!f.dir && written(stat(f.path)) > time) return NEW;
   return null;
 }
-/** Removes the folder for what is set aside, when nothing but its notes is in it. */
-function tidy(hold) { if (namesIn(hold)?.every((n) => n === NOTE)) { if (stat(join(hold, NOTE))) unlinkSync(join(hold, NOTE)); rmdirSync(hold); } }
+/** Removes the folder for what is set aside, when only its notes are in it, and what Finder leaves in every folder. */
+function tidy(hold) {
+  if (!namesIn(hold)?.every((n) => n === NOTE)) return;
+  try { for (const n of ['.DS_Store', '.localized', NOTE]) if (stat(join(hold, n))) unlinkSync(join(hold, n)); rmdirSync(hold); } catch { /* an empty folder is no reason to stop */ }
+}
 
 // ---- Looking ----
 

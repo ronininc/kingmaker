@@ -254,6 +254,21 @@ test('a build folder stays whole when one file in it is not called what its make
     `incremental/${SESSION}/dep-graph.bin`, `incremental/${SESSION}/query-cache.bin`, `incremental/${SESSION}/work-products.bin`, `incremental/${SESSION}/metadata.rmeta`, 'incremental/tool-0v7jwefhcw8b8/s-hpeou2ooyb-1su197h.lock', `.fingerprint/${UNIT}/invoked.timestamp`, `.fingerprint/${UNIT}/dep-test-integration-test-whole`, `.fingerprint/${UNIT}/run-build-script-build-script-build.json`, `.fingerprint/${UNIT}/doc-lib-tool`, `.fingerprint/${UNIT}/output-lib-tool`]) m.put(`${d}/debug/${f}`); put(m.at(`${d}/debug/build/${UNIT}/output`)); }), cuts('Developer/tool')]]);
 });
 
+test('Rust builds by the newer way of cargo go in the same way, and stay for the same reasons', async (t) => {
+  const A = '0123456789abcdef', B = 'fedcba9876543210', files = [`tool/${A}/out/my_tool`, `tool/${A}/out/my_tool.d`, `tool/${A}/out/my_tool.my_tool.${A}-cgu.0.rcgu.o`, `tool/${A}/fingerprint/invoked.timestamp`, `tool/${A}/fingerprint/dep-bin-my-tool`, `tool/${A}/fingerprint/bin-my-tool`, `tool/${A}/fingerprint/bin-my-tool.json`,
+    `tool/${B}/out/made.rs`, `tool/${B}/out/web/index.html`, `tool/${B}/run/stdout`, `tool/${B}/run/stderr`, `tool/${B}/run/root-output`, `tool/${B}/run/invoked.timestamp`, `tool/${B}/fingerprint/run-build-script-build-script-build`, `itoa/${A}/out/libitoa-${A}.rlib`, `itoa/${A}/out/itoa-${A}.d`, `itoa/${A}/fingerprint/lib-itoa`];
+  const newer = (change, profile = 'debug') => async (m) => { const dir = m.repo('Developer/tool', { 'Cargo.toml': '[package]', '.gitignore': 'target\n' }), at = `Developer/tool/target/${profile}`; m.put('Developer/tool/target/CACHEDIR.TAG', CARGO); m.put('Developer/tool/target/.rustc_info.json', '{}'); for (const f of files) if (profile === 'debug' || !f.endsWith('.rcgu.o')) m.put(`${at}/build/${f}`); m.put(`${at}/incremental/${MADE.incremental}`); m.put(`${at}/my-tool`, 'a finished program'); m.put(`${at}/.cargo-build-lock`, ''); await change?.(m, at, dir); };
+  const goes = (p) => ['build', 'incremental'].map((n) => `Developer/tool/target/${p}/${n}`); await mustGo(t, [['debug', newer(), goes('debug')], ['release', newer(null, 'release'), goes('release')]]);
+  await mustStay(t, [
+    ...['notes.txt', 'tool/notes.txt', `tool/${A}/notes.txt`, `tool/${A}/out/notes.md`, `tool/${A}/out/my_tools.csv`, `tool/${A}/fingerprint/notes`, `tool/${B}/run/notes.txt`, 'mine/.git/HEAD', `tool/${A}/deps/a.o`].map((f) => [f, newer((m, at) => m.put(`${at}/build/${f}`, 'mine')), /something Cargo did not put there/]),
+    ['a file changed in what rustc made', newer(async (m, at) => { await pause(1100); m.put(`${at}/build/tool/${A}/out/my_tool.d`, 'mine'); }), /changed after Cargo made it/],
+    ['a note put beside what a build script made', newer(async (m, at) => { await pause(1100); m.put(`${at}/build/tool/${B}/out/notes.md`, 'mine'); }), /changed after Cargo made it/],
+    ['a database in what a build script made', newer((m, at) => m.put(`${at}/build/tool/${B}/out/people.sqlite3`)), /data/],
+    ['the debug symbols of a program to give out', newer((m, at) => { m.put(`${at}/build/tool/${A}/out/my_tool.my_tool.${A}-cgu.0.rcgu.o`); m.put(`${at}/build/tool/${A}/fingerprint/bin-my-tool`); }, 'release'), /debug symbols/],
+    ['used today', newer((m, at) => m.touch(`${at}/build/tool/${A}/fingerprint/bin-my-tool`)), /used today/],
+  ]);
+});
+
 test('nothing is taken from beside a key or somebody\'s data', async (t) => {
   const near = (name, text = 'x') => [`${name} beside it`, rust((m, d, dir) => { hidden(dir, name); m.put(`Developer/tool/${name}`, text); }), /A key lies/];
   await mustStay(t, [
@@ -533,7 +548,7 @@ test('a run that was cut off: what was only set aside is back, what was half gon
   m.programs = ['node /x/make-room.mjs']; assert.equal(await m.go({ look: true }), 0); assert.match(m.text(), /still at work in another window/); m.programs = [];
   m.answers = ['Stop']; await m.go(); assert.deepEqual(changes(before, tree(m.home)), { gone: [], other: [] }, 'everything is back, and a "Stop" leaves it so');
   // Now one that was cut off while it was removing: half of the folder is gone.
-  const half = (id = null) => { const h = mac(t); h.npmCache(); h.put(`.kingmaker-make-room-Abc123/1/${'c'.repeat(60)}`); h.put('.kingmaker-make-room-Abc123/2/file'); const of = (n) => { const s = lstatSync(h.at(`.kingmaker-make-room-Abc123/${n}`), { bigint: true }); return `${s.dev}:${s.ino}`; };
+  const half = (id = null) => { const h = mac(t); h.npmCache(); h.put(`.kingmaker-make-room-Abc123/1/${'c'.repeat(60)}`); h.put('.kingmaker-make-room-Abc123/2/file'); h.put('.kingmaker-make-room-Abc123/.DS_Store', 'Finder looked into it'); const of = (n) => { const s = lstatSync(h.at(`.kingmaker-make-room-Abc123/${n}`), { bigint: true }); return `${s.dev}:${s.ino}`; };
     h.put('.kingmaker-make-room-Abc123/agreed.jsonl', [{ n: '1', from: h.at(`${NPM[1]}-was`), id: id ?? of(1) }, { n: '2', from: h.at('Developer/x'), id: of(2) }, { n: '1', begun: Date.now() + 1000 }].map((l) => `${JSON.stringify(l)}\n`).join('')); mkdirSync(h.at('Developer')); return h; };
   const h = half(); h.weigh('.kingmaker-make-room-Abc123/1', 0.03); h.answers = ['Show the list', 'Make room']; const r = await press(h, { worth: 50e6 });
   assert.deepEqual([r.gone, r.other], [['.kingmaker-make-room-Abc123', ...NPM], ['Developer/x', 'Developer/x/file']], 'also when it is small'); assert.match(h.asked[0][0], /The rest of what was being removed when this was cut off\./); assert.ok(h.lists[0].includes(`from ~/${NPM[1]}-was`));
