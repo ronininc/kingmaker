@@ -19,7 +19,7 @@ def stop(text):
     raise Stop(text)
 
 
-HELPERS = [compile(open(os.path.join(HERE, name), encoding="utf-8").read(), name, "exec") for name in ("helpers.py", "layers.py", "shelf.py", "kit.py", "parts.py", "machines.py", "places.py")]
+HELPERS = [compile(open(os.path.join(HERE, name), encoding="utf-8").read(), name, "exec") for name in ("helpers.py", "layers.py", "shelf.py", "kit.py", "letters.py", "ground.py", "papers.py", "parts.py", "machines.py", "vehicles.py", "old_town.py", "shops.py", "places.py", "back_street.py", "downtown.py", "gardens.py", "rooms.py", "courts.py", "city.py", "harbour.py")]
 
 
 REMEMBER = {}  # what was worked out from the files on the shelf, while this Blender stays open
@@ -68,6 +68,7 @@ def make(job):
         scene.camera = cams[0]
     if scene.camera is None:
         stop("There is no camera in the scene. Add one, point it at the subject and set scene.camera.")
+    scene.camera.data.clip_end = max(scene.camera.data.clip_end, scene.get("far", 0))  # a city reaches farther than a new camera sees
     if not any(o.type in {"MESH", "CURVE", "FONT", "SURFACE", "META", "VOLUME", "CURVES", "POINTCLOUD"} for o in scene.objects):
         stop("There is nothing in the scene to see.")
 
