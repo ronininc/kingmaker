@@ -92,11 +92,16 @@ try {
 
   step('the real window, with the list open in TextEdit');
   const list = join(real, 'make-room-list-proof.txt'); writeFileSync(list, page); sh(`open -e "${list}"`); await pause(4000);
-  put('front.swift', 'import CoreGraphics\nfor w in (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]) { let b = w["kCGWindowBounds"] as! [String: Any]; print("\\(w["kCGWindowOwnerName"] ?? "?") \\(b["Width"] ?? 0)x\\(b["Height"] ?? 0) layer \\(w["kCGWindowLayer"] ?? 0)") }\n'); sh('xcrun swiftc -o front front.swift');
+  put('front.swift', 'import CoreGraphics\nfor w in (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]) { let b = w["kCGWindowBounds"] as! [String: Any]; print("\\(w["kCGWindowOwnerName"] ?? "?") \\(b["Width"] ?? 0)x\\(b["Height"] ?? 0) layer \\(w["kCGWindowLayer"] ?? 0) number \\(w["kCGWindowNumber"] ?? 0)") }\n'); sh('xcrun swiftc -o front front.swift');
+  put('letters.swift', 'import AppKit\nimport Vision\nlet picture = NSImage(contentsOfFile: CommandLine.arguments[1])!.cgImage(forProposedRect: nil, context: nil, hints: nil)!, ask = VNRecognizeTextRequest()\nask.usesLanguageCorrection = false\ntry VNImageRequestHandler(cgImage: picture).perform([ask])\nfor r in ask.results ?? [] { print(r.topCandidates(1)[0].string) }\n');
+  const lettersIn = (picture) => { try { return sh(`[ -x letters ] || xcrun swiftc -o letters letters.swift; ./letters "${picture}"`); } catch (error) { console.log(error.message.slice(0, 2000)); return ''; } };
   for (const listed of [false, true]) {
     const last = 'cancel button (item 3 of argv)', shown = askInWindow(texts[0], { listed, run: (cmd, args) => shell(cmd, args.map((a) => a.replace(last, `${last} giving up after 6`)), { timeout: 60_000 }) }); await pause(3500);
     const windows = sh('./front').split('\n'), mine = windows.findIndex((w) => w.startsWith('osascript')), text = windows.findIndex((w) => w.startsWith('TextEdit')); console.log(`front to back: ${windows.slice(0, 6).join(' | ')}`);
-    if (process.env.PICTURES) { mkdirSync(process.env.PICTURES, { recursive: true }); spawnSync('/usr/sbin/screencapture', ['-x', join(process.env.PICTURES, `window-${listed ? 'after' : 'before'}-the-list.png`)]); }
+    const pictures = process.env.PICTURES ?? box, picture = join(pictures, `window-${listed ? 'after' : 'before'}-the-list.png`), number = /number (\d+)/.exec(windows[mine])?.[1]; mkdirSync(pictures, { recursive: true });
+    spawnSync('/usr/sbin/screencapture', ['-x', picture.replace('window', 'screen')]); const taken = number && spawnSync('/usr/sbin/screencapture', ['-x', '-o', `-l${number}`, picture]).status === 0 && existsSync(picture);
+    const letters = taken ? lettersIn(picture) : ''; console.log(letters ? `what can be read in it:\n  ${letters.replaceAll('\n', '\n  ')}` : 'No picture of it could be read.');
+    if (letters) for (const part of [/free on this Mac/, /to remove it/, /Stop/, /Show the list/, /Make room/]) assert.match(letters.replace(/\s+/g, ' '), part, 'the whole text and all three buttons can be read');
     assert.equal(await shown, 'stop', 'nobody pressed anything, and that is not a yes'); assert.ok(mine >= 0, 'the window is there'); assert.ok(text < 0 || mine < text, 'and in front of the list'); done(`the window ${listed ? 'comes back in front of the list' : 'comes up with the whole text'}`);
   }
   spawnSync('killall', ['TextEdit']); rmSync(list, { force: true }); process.kill(-held.pid);

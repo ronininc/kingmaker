@@ -1,5 +1,6 @@
-# scripts/make-room.mjs and scripts/mac-release.mjs on one of GitHub's Macs: their tests, and one real run in a home folder
-# of its own that has to free exactly what may go. It holds no keys, uploads no release and publishes nothing.
+# scripts/make-room.mjs and scripts/mac-release.mjs on one of GitHub's Macs: their tests, the line the owner pastes, and one
+# real run in a home folder of its own that has to free exactly what may go. It holds no keys, uploads no release and
+# publishes nothing.
 name: Make room proof
 
 on:
@@ -25,6 +26,8 @@ jobs:
   proof:
     runs-on: macos-26
     timeout-minutes: 45
+    env:
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +39,14 @@ jobs:
           cache: false
       - name: Tests
         run: node --test test/make-room.test.mjs test/mac-release.test.mjs
+      - name: The line the owner pastes, in zsh
+        if: always()
+        run: |
+          line() { echo "curl -fsSL https://raw.githubusercontent.com/ronininc/kingmaker/$1/scripts/make-room.mjs -o ~/make-room.mjs && node ~/make-room.mjs"; }
+          line "$COMMIT" | zsh -i
+          rm ~/make-room.mjs
+          if line 0000000000000000000000000000000000000000 | zsh -i || [ -e ~/make-room.mjs ]; then echo "A failed download did not stop it."; exit 1; fi
+          echo "A download that fails stops it."
       - name: One real run, with real leftovers and things that must stay
         if: always()
         env:
@@ -49,10 +60,3 @@ jobs:
           path: ${{ runner.temp }}/pictures
           retention-days: 7
           if-no-files-found: ignore
-      - name: What this Mac answers
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for f in "$RUNNER_TEMP"/pictures/*.png; do sips -Z 1000 -s format jpeg -s formatOptions 40 "$f" --out "$f.jpg" >/dev/null; echo "PICTURE $(basename "$f")"; base64 -i "$f.jpg" | fold -w 4000; echo "PICTURE END"; done
-          node test/mac-facts.mjs
