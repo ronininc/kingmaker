@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // A practice run of the next Kingmaker release, on any Apple silicon Mac, without Ronin's keys. It gets the published app,
 // puts the new one on it, signs it in the same order (with a signature only this Mac accepts), starts it, packs it and
-// runs the same last checks. It uploads nothing. What it cannot practise: the real certificate, Apple's scan, the release
-// key and the two uploads.
+// unpacks it again. The last check wants Ronin's certificate and Apple's ticket, so it is practised on the published
+// release, which has both. It uploads nothing. What it cannot practise: signing with the real certificate, Apple's scan,
+// the release key and the two uploads.
 //
-//   node scripts/release-rehearsal.mjs        needs about 20 GB free; GitHub runs it from Actions → Release rehearsal
+//   node scripts/release-rehearsal.mjs        needs about 12 GB free; GitHub runs it from Actions → Release rehearsal
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statfsSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,10 +15,12 @@ import { DEFAULT_REPO } from '../lib/release-manifest.mjs';
 import { AUTHORITY_SHA256, assembleApp, publishedApp } from './mac-release.mjs';
 import { signCommands, signPlan } from './mac-sign-plan.mjs';
 import { candidateReceipt } from './release-candidate-receipt.mjs';
+import { extractParts } from './release-gate.mjs';
 import { inspectApp } from './release-parts.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..'), version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
-const free = () => { const s = statfsSync(ROOT); return `${((s.bavail * s.bsize) / 1e9).toFixed(0)} GB free`; };
+const free = () => { const s = statfsSync(ROOT); return `${((s.bavail * s.bsize) / 1e9).toFixed(1)} GB free`; };
+const json = (file) => JSON.parse(readFileSync(file, 'utf8')), clear = (path) => rmSync(path, { recursive: true, force: true });
 const started = Date.now(), step = (text) => console.log(`\n== ${text} (${Math.round((Date.now() - started) / 1000)} s, ${free()})`);
 const sh = (cmd, args, opts = {}) => { const r = spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'inherit'], ...opts }); if (r.status !== 0) throw new Error(`${cmd} ${args.slice(0, 3).join(' ')} ended with ${r.status ?? r.error?.message}`); return String(r.stdout ?? '').trim(); };
 
@@ -55,11 +58,25 @@ if (facts.version !== version) throw new Error(`the app says it is ${facts.versi
 const keys = sh('/usr/bin/shasum', ['-a', '256', join(app, 'Contents/Resources/kingmaker-runtime/authority-bootstrap.json')]).slice(0, 64); if (keys !== AUTHORITY_SHA256) throw new Error(`it carries other public keys: ${keys}`);
 await engineStarts(app); console.log('its engine answers that it is healthy');
 
-step('packing it and unpacking it again');
-rmSync(join(ROOT, 'dist', 'from'), { recursive: true, force: true });
-sh(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', `v${version}`, '--out', join(ROOT, 'dist', 'rehearsal'), '--part-size', '300000000', '--skip-codesign', '--tree-repo', DEFAULT_REPO, '--tree-commit', sh('git', ['rev-parse', 'HEAD'])], { stdio: 'inherit' });
-const receipt = candidateReceipt(app); console.log(`fingerprint ${receipt.appTreeSha256}, ${receipt.files} files`);
+step('packing it and unpacking it again, with one unpacked copy at a time');
+const parts = join(ROOT, 'dist', 'rehearsal'), receiptFile = join(ROOT, 'dist', 'rehearsal-receipt.json'), again = join(ROOT, 'dist', 'rehearsal-unpacked');
+clear(join(ROOT, 'dist', 'from'));
+sh(process.execPath, ['scripts/release-parts.mjs', '--app', app, '--tag', `v${version}`, '--out', parts, '--part-size', '300000000', '--skip-codesign', '--tree-repo', DEFAULT_REPO, '--tree-commit', sh('git', ['rev-parse', 'HEAD']), '--receipt', receiptFile, '--give-back'], { stdio: 'inherit' });
+if (existsSync(app)) throw new Error('the packed app was not given back');
+const receipt = json(receiptFile); console.log(`fingerprint ${receipt.appTreeSha256}, ${receipt.files} files`);
+// The gate in the real release also asks codesign about the unpacked app. It would refuse this Mac's own signature, so that is asked here.
+sh('/usr/bin/codesign', ['--verify', '--deep', '--strict', await extractParts({ manifest: json(join(parts, 'kingmaker-manifest.json')), partsDir: parts, stageDir: again })]); console.log('what comes out of the parts still has its seal');
+clear(again); clear(parts);
 
 step('building the installer');
 sh('/bin/sh', ['scripts/build-installer.sh', '--no-dmg', '--out', join(ROOT, 'dist', 'rehearsal-installer')], { stdio: 'inherit' });
+
+step(`the last check, on the published ${previous}: really signed, and stapled by Apple`);
+const real = join(ROOT, 'dist', 'published'), proof = join(ROOT, 'dist', 'published-proof.json');
+sh('gh', ['release', 'download', previous, '--repo', DEFAULT_REPO, '--dir', real, '--clobber', ...['*.tar.gz.part*', 'kingmaker-manifest.json*', 'Ronin-Launcher-*.zip'].flatMap((n) => ['--pattern', n])]);
+const manifest = json(join(real, 'kingmaker-manifest.json')), { launcher } = manifest, beside = join(ROOT, 'dist', 'published-launcher');
+const candidate = candidateReceipt(await extractParts({ manifest, partsDir: real, stageDir: again })); clear(again);
+if (launcher) sh('/usr/bin/ditto', ['-x', '-k', join(real, launcher.archive), beside]);
+writeFileSync(proof, JSON.stringify({ schema: 'ronin.kingmaker.owner-staging/1', tag: previous, candidate, launcherArchiveSha256: launcher?.sha256 }));
+sh(process.execPath, ['scripts/owner-mac-release.mjs', 'check', real, 'parts', launcher ? join(beside, launcher.name) : 'none', join(ROOT, 'docs', 'releases', `${version}-notes.md`), proof], { stdio: 'inherit' });
 step(`✓ Kingmaker ${version} can be released from here`);

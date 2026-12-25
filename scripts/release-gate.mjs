@@ -172,16 +172,20 @@ export async function extractParts({ manifest, partsDir, stageDir }) {
 /* ------------------------------------------------------------------ */
 
 /**
- * verifyStagedRelease({ manifest, partsDir, sourceApp, stageDir, pin, probe })
+ * verifyStagedRelease({ manifest, partsDir, sourceApp | sourceTree, expectedAppTreeSha256, stageDir, pin, probe })
  *   manifest   parsed release manifest
  *   partsDir   directory holding the written parts + manifest file
  *   sourceApp  the Kingmaker.app that was inspected and signed (build tree)
+ *   sourceTree its treeHash, taken before it was packed. With it the app itself can be gone already: two unpacked
+ *              copies at once are 10 GB. The unpacked one is held against every entry of it, exactly as against the app.
+ *   expectedAppTreeSha256  the fingerprint in the app's receipt (release-candidate-receipt.mjs). When given, the unpacked
+ *              app must have it, whatever else it is compared with; on its own it is enough to compare with.
  *   stageDir   scratch dir to extract into (removed unless keepStage)
  *   pin        accepted leaf SHA-1s (defaults to readPins(): the primary pin plus alsoAccepted)
  *   probe      codesign probe for the STAGED app (defaults to codesignProbe
  *              on macOS; injectable for tests)
  */
-export async function verifyStagedRelease({ manifest, partsDir, sourceApp, stageDir, pin, probe, keepStage = false, signature = 'require', requireIssuance = false }) {
+export async function verifyStagedRelease({ manifest, partsDir, sourceApp = null, sourceTree = null, expectedAppTreeSha256 = null, stageDir, pin, probe, keepStage = false, signature = 'require', requireIssuance = false }) {
   const problems = [];
   const checks = {};
 
@@ -214,10 +218,12 @@ export async function verifyStagedRelease({ manifest, partsDir, sourceApp, stage
   }
 
   if (stagedApp) {
-    const src = treeHash(sourceApp);
+    const src = sourceTree ?? (sourceApp ? treeHash(sourceApp) : null);
     const got = treeHash(stagedApp);
-    checks.treeHash = { source: src.hash, staged: got.hash, files: got.files };
-    if (src.hash !== got.hash) problems.push(...treeDiff(src, got).slice(0, 10));
+    checks.treeHash = { source: src?.hash ?? expectedAppTreeSha256, staged: got.hash, files: got.files };
+    if (src && src.hash !== got.hash) problems.push(...treeDiff(src, got).slice(0, 10));
+    if (expectedAppTreeSha256 && expectedAppTreeSha256 !== got.hash) problems.push('the app in the parts is not the one in the receipt');
+    if (!src && !expectedAppTreeSha256) problems.push('there is nothing to compare the app in the parts with');
 
     if (signature === 'skip') {
       checks.signature = { skipped: true, note: 'signature check waived by the operator (--skip-codesign); recorded, never silent' };

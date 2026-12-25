@@ -2,7 +2,7 @@
 // Run: node test/release-gate.test.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createReadStream, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { buildManifest, splitStream } from '../lib/release-manifest.mjs';
@@ -90,6 +90,37 @@ const leafProbe = { strictOk: true, pinVerified: true, verifiedPin: PIN, require
   const bytes = readFileSync(part0); bytes[10] ^= 0xff; writeFileSync(part0, bytes);
   const corrupt = await verifyStagedRelease({ manifest, partsDir: relDir, sourceApp: app, stageDir: join(d, 'stage4'), pin: PIN, probe: rootProbe });
   ok('corrupted part refused by verifyParts', corrupt.ok === false && corrupt.checks.parts.ok === false);
+}
+
+/* The app was given back before the parts were unpacked: its listing or its fingerprint still holds the parts to it */
+{
+  const d = mkdtempSync(join(tmpdir(), 'gate-back-'));
+  const packed = async (name, change = () => {}) => {
+    const parent = join(d, name), relDir = join(d, `${name}-release`); mkdirSync(relDir, { recursive: true });
+    const app = makeApp(parent); chmodSync(join(app, 'Contents/MacOS/KingmakerEngine'), 0o755);
+    const sourceTree = treeHash(app); change(app);
+    const { manifest } = await makeRelease(app, relDir); rmSync(app, { recursive: true });
+    return { manifest, partsDir: relDir, sourceTree, stageDir: join(d, `${name}-stage`), pin: PIN, probe: rootProbe };
+  };
+  const same = await packed('same');
+  ok('the same app passes against its listing', (await verifyStagedRelease({ ...same, expectedAppTreeSha256: same.sourceTree.hash })).ok === true);
+  ok('the same app passes against its fingerprint alone', (await verifyStagedRelease({ ...same, sourceTree: undefined, expectedAppTreeSha256: same.sourceTree.hash })).ok === true);
+  const other = await verifyStagedRelease({ ...same, sourceTree: undefined, expectedAppTreeSha256: 'f'.repeat(64) });
+  ok('an app with another fingerprint is refused', other.ok === false && other.problems.some((p) => p.includes('not the one in the receipt')));
+  const both = await verifyStagedRelease({ ...same, expectedAppTreeSha256: 'f'.repeat(64) });
+  ok('the fingerprint counts even when the listing agrees', both.ok === false && both.problems.some((p) => p.includes('not the one in the receipt')));
+  const nothing = await verifyStagedRelease({ ...same, sourceTree: undefined });
+  ok('with nothing to compare it with, it is refused', nothing.ok === false && nothing.problems.some((p) => p.includes('nothing to compare')));
+  for (const [what, change, says] of [
+    ['other bytes', (a) => writeFileSync(join(a, 'Contents/MacOS/KingmakerEngine'), 'engine-v2'), 'Contents/MacOS/KingmakerEngine: content differs'],
+    ['a file too many', (a) => writeFileSync(join(a, 'Contents/extra'), 'x'), 'an extra Contents/extra'],
+    ['a file too few', (a) => rmSync(join(a, 'Contents/Resources/payload-note.txt')), 'is missing Contents/Resources/payload-note.txt'],
+    ['a program that can no longer be started', (a) => chmodSync(join(a, 'Contents/MacOS/KingmakerEngine'), 0o644), 'Contents/MacOS/KingmakerEngine: cannot be started'],
+  ]) {
+    const r = await packed(what.replaceAll(' ', '-'), change), v = await verifyStagedRelease(r);
+    ok(`${what} in the parts: refused by name`, v.ok === false && v.problems.some((p) => p.includes(says)));
+    ok(`${what}: nothing is left unpacked`, !existsSync(r.stageDir));
+  }
 }
 
 console.log(`release-gate: ${passed} checks passed`);
