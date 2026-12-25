@@ -65,6 +65,17 @@ writeFileSync(join(root, 'commit.txt'), SEARXNG_PIN + '\\n');
 console.log('SearXNG native installed at ' + root);
 `;
 
+/** A program that starts this Node, made once. Not a script: codesign keeps a script's signature in the marks macOS puts on
+ *  files, and a release is packed without those, as the real app can be: its programs carry their signature inside. */
+function engineStandIn() {
+  const file = join(fixtureEngineDir, 'KingmakerEngine');
+  if (!existsSync(file)) {
+    const made = spawnSync('cc', ['-x', 'c', '-o', file, '-'], { input: `#include <unistd.h>\nint main(int n, char **v) { return execv(${JSON.stringify(process.execPath)}, v); }\n`, encoding: 'utf8' });
+    if (made.status !== 0) throw new Error(`cc could not make the stand-in for Kingmaker's engine (are Apple's command line tools here?): ${made.stderr || made.error}`);
+  }
+  return file;
+}
+
 /** A Kingmaker.app small enough for a test, signed ad hoc so codesign --verify --deep --strict passes. */
 export function makeFixtureApp(parent, { version = '0.2.0', padBytes = 300_000, executable = 'Kingmaker' } = {}) {
   const app = join(parent, 'Kingmaker.app');
@@ -96,7 +107,7 @@ export function makeFixtureApp(parent, { version = '0.2.0', padBytes = 300_000, 
 `);
   writeFileSync(join(c, 'MacOS', executable), '#!/bin/sh\nexit 0\n');
   // Electron-as-Node stand-in: the engine runs the bundled scripts with Contents/MacOS/KingmakerEngine + ELECTRON_RUN_AS_NODE=1.
-  writeFileSync(join(c, 'MacOS', 'KingmakerEngine'), `#!/bin/sh\nexec "${process.execPath}" "$@"\n`);
+  copyFileSync(engineStandIn(), join(c, 'MacOS', 'KingmakerEngine'));
   chmodSync(join(c, 'MacOS', executable), 0o755);
   chmodSync(join(c, 'MacOS', 'KingmakerEngine'), 0o755);
   writeFileSync(join(c, 'Resources', 'kingmaker-runtime', 'scripts', 'solomon-bootstrap-corpus.mjs'), CORPUS);

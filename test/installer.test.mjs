@@ -145,7 +145,7 @@ test('a part that does not match its sha256 fails the install: nothing is in pla
   try {
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], w.env);
     assert.equal(run.code, 1);
-    assert.match(run.failed.message, new RegExp(`Part ${bad.replace(/\./g, '\\.')} failed to download .*sha256 did not match`));
+    assert.match(run.failed.message, new RegExp(`External injection refused for ${bad.replace(/\./g, '\\.')}: .*sha256 did not match`));
     assert.equal(run.failed.nothingInstalled, true);
     assert.equal(existsSync(appIn(w)), false, 'no Kingmaker.app');
     assert.equal(existsSync(join(dataIn(w), 'install.json')), false, 'no install.json');
