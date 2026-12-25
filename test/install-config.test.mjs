@@ -102,7 +102,9 @@ test('the installer can write it once, read-only, and nothing in Kingmaker rewri
   const file = join(dir, 'install.json');
   writeFileSync(file, installConfigJson({ wakeWord: 'Kingmaker' }), { mode: 0o444 });
   chmodSync(file, 0o444);
-  assert.throws(() => writeFileSync(file, '{}'), /EACCES|EPERM/, 'a stray write fails: the file is read-only');
+  assert.equal(statSync(file).mode & 0o777, 0o444);
+  // The system lets root write to any file, whatever its mode (a container's only user): the refusal is an ordinary user's.
+  if (process.getuid?.() !== 0) assert.throws(() => writeFileSync(file, '{}'), /EACCES|EPERM/, 'a stray write fails: the file is read-only');
   const lib = ['cli.mjs', 'voice.mjs', 'install-config.mjs', 'session.mjs', 'runtime.mjs'].map((f) => readFileSync(new URL(`../lib/${f}`, import.meta.url), 'utf8')).join('\n');
   assert.doesNotMatch(lib, /writeFileSync\([^)]*INSTALL_CONFIG_FILE|writeFileSync\([^)]*install\.json/, 'no code path in Kingmaker writes install.json');
 });
