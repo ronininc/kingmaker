@@ -1,0 +1,7 @@
+[
+ {"name":"suite-0","os":"ubuntu-24.04","minutes":35,"script":"suite.sh","shard":0,"shards":4},
+ {"name":"suite-1","os":"ubuntu-24.04","minutes":35,"script":"suite.sh","shard":1,"shards":4},
+ {"name":"suite-2","os":"ubuntu-24.04","minutes":35,"script":"suite.sh","shard":2,"shards":4},
+ {"name":"suite-3","os":"ubuntu-24.04","minutes":35,"script":"suite.sh","shard":3,"shards":4},
+ {"name":"mac","os":"macos-26","minutes":40,"script":"mac.sh"}
+]
