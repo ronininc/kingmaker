@@ -388,6 +388,9 @@ def _flesh(tone="light", beard=0.0, lips=None, age=30, seed=1, scalp="#1c1512", 
         relief = g.out(g.node("TexImage", {"Vector": at}, image=fine, interpolation="Cubic", extension="EXTEND"), "Color")
         deep_, _, _ = g.xyz(relief)
         c = g.shade(c, g.line(deep_, 0.30, 0.62, 0.86, 1.06))
+        c = g.shade(c, g.line(g.noise(p, 2.4, 3, 0.62), 0.28, 0.72, 0.87, 1.13))  # no skin is one tone: it changes every few millimetres
+        c = g.shade(c, g.line(g.noise(p, 6.0, 2, 0.6), 0.30, 0.70, 0.90, 1.10))
+        c = g.blend(c, _times(base, (1.02, 0.66, 0.60)), g.step(g.noise(p, 1.1, 2, 0.5), 0.52, 0.74) * 0.14)
     valley = None
     if lively:
         across, by, deep = g.xyz(g.stored("lined"))
@@ -613,7 +616,7 @@ _BROW = {"man": ([(0.95, 5.12), (2.3, 5.38), (3.6, 5.62), (4.8, 5.50), (5.95, 4.
 
 
 def _brows(head, rng, sex="man", thick=1.0, color=None):
-    """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down."""
+    """Every hair of the eyebrows, lying in the way brows grow: up at the nose, then out, then down. thick: above 1 they are bushier than the skin's own, and run on nearer to the nose."""
     line, half, many = _BROW[sex]
     line = np.array(line)
     if head.photo:  # where the photo has them; there they are painted already, these stand out of it
@@ -621,7 +624,23 @@ def _brows(head, rng, sex="man", thick=1.0, color=None):
         many = min(len(t), int(1100 * thick))
         t, w = t[:many], w[:many]
         pick = lambda a: np.einsum("ij,ijk->ik", w, a[t])
-        return _brow_hairs(rng, line, half, pick(head.v), _unit(pick(head.normals)), pick(head.rest))
+        spots = [pick(head.v), _unit(pick(head.normals)), pick(head.rest)]
+        if thick > 1:  # hairs beside the painted ones, and on towards the root of the nose
+            from mathutils.kdtree import KDTree
+            r, own = head.rest[: len(head.hairline)], spots[2]
+            on = own - np.sign(own[:, :1]) * [min(0.9, 1.4 * (thick - 1)), 0, 0]
+            all_ = np.concatenate([own, on[np.abs(on[:, 0]) > 0.75]])
+            tree = KDTree(len(all_))
+            for i, q in enumerate(all_):
+                tree.insert((q[0], q[1], 0), i)
+            tree.balance()
+            close = np.flatnonzero((r[:, 2] > 5) & (np.abs(r[:, 1] - own[:, 1].mean()) < 3))
+            far = np.full(len(r), 9.0)
+            far[close] = [tree.find((r[i, 0], r[i, 1], 0))[2] for i in close]
+            here = _ease(0.10 + 0.34 * min(thick - 1, 0.8) - far, -0.05, 0.10) * (0.35 + 0.65 * _ease(-far, -0.30, -0.05))  # from 1.8 on they only get denser
+            spots = [np.concatenate([a, b]) for a, b in zip(spots, _hair_spots(head, here, int(900 * (thick - 1)), rng))]
+        path, w = _brow_hairs(rng, line, half, *spots)
+        return path, w * (1 + 0.35 * min(1.0, max(0.0, thick - 1)) * _ease(-np.abs(spots[2][:, 0]), -2.6, -1.6))  # the end at the nose as full as the rest
     r = head.rest[: len(head.hairline)]
     ax = np.abs(r[:, 0])
     mid, wide = np.interp(ax, line[:, 0], line[:, 1]), np.interp(ax, line[:, 0], half) * (0.75 + 0.25 * thick)
@@ -2633,37 +2652,39 @@ def _loop(name, middle, way, radius, thick, look, sides=20):
 
 def _strings(hood_on, top_tree, ahead, look, metal, long=(18.0, 20.0), seed=1, radius=0.20, pair=0.0, eye=(1.5, 2.4), drift=(0.0, 0.0)):
     """The two cords of a hood: out of their eyelets, down over the chest, a metal tip at each end. ahead: where the chest looks.
-    pair: each cord doubled, as a thin loop whose two halves (this far apart) turn round each other and end in a knot. eye: where the eyelets are,
-    in from the hood's front edge and up from the neckline. drift: how far the left and the right one have slid sideways by their ends, to the left."""
+    pair: each cord doubled, as a long thin loop: its two halves leave the eyelet this far apart, come together on the way down and hang side by side. eye: where the
+    eyelets are, in from the hood's front edge and up from the neckline (one place, or the left and the right one). drift: how far the left and the right one have slid sideways by their ends, to the left."""
     out, rng = [], np.random.default_rng(seed)
     flat = hood_on["flat"]
     f = _unit(np.asarray(ahead, float) * [1, 0, 1])
-    for s, l, off in zip((1, -1), long, drift):
+    for s, l, off, at in zip((1, -1), long, drift, eye if np.ndim(eye) == 2 else (eye, eye)):
         where = (flat[:, :2], (flat[hood_on["f"]][..., 2] * s > 0.05).all(1))
-        hole, way = _lie_on([eye], hood_on, where, 0.05)
+        hole, way = _lie_on([at], hood_on, where, 0.05)
         out.append(_loop("eyelet", hole[0], way[0], 0.42, 0.11, metal))
         p = [hole[0] - way[0] * 0.3, hole[0] + way[0] * 0.45]
         side = np.cross([0, 1.0, 0], f)
         now, far = hole[0] + way[0] * 0.5, None
         for k in range(1, int(l) + 1):
-            now = now + [0, -1.0, 0] + side * (rng.normal(0, 0.05) + 0.10 * s * math.sin(k * 0.35 + s) + off / l)
+            now = now + [0, -1.0, 0] + side * (rng.normal(0, 0.02) + 0.04 * s * math.sin(k * 0.35 + s) + off / l)
             h = top_tree.ray_cast(Vector(now + f * 14), Vector(-f), 30)
             if h[0] is not None:
                 deep = (np.array(h[0]) - now) @ f + radius * 0.8
                 now = now + f * max(deep, -0.10)  # it lies on the cloth, and swings free where the chest falls away
             p.append(now)
+        q = np.array(p)  # its own weight keeps it straight: it rests on what stands out and passes over the dips between
+        far = q[2:] @ f
+        for _ in range(60):
+            far[1:-1] = np.maximum(far[1:-1], (far[:-2] + far[2:]) / 2)
+        q[2:] += (far - q[2:] @ f)[:, None] * f
+        p = list(q)
         if pair:
             m = _line(np.array(p), len(p) * 3)
-            t = np.arange(len(m)) / 3.0
-            turn = t * rng.uniform(0.38, 0.50) + rng.uniform(0, 6.28)
-            open_ = pair / 2 * _ease(t, 0.0, 2.5) * (1 - 0.75 * _ease(t, t[-1] - 2.5, t[-1])) * (1 + 0.35 * np.sin(t * 0.9 + s))
+            t = np.arange(len(m)) / (len(m) - 1.0)
+            open_ = radius * 1.02 + pair / 2 * _ease(t, 0.0, 0.06) * (1 - _ease(t, 0.05, 0.46))
             for half in (1, -1):
-                w = m + (side * (np.cos(turn) * open_ * half)[:, None] + f * (np.abs(np.sin(turn)) * radius * half + radius * 0.6)[:, None])
+                w = m + side * (open_ * half)[:, None] + f * radius * 0.6
+                w[-1] = w[-1] + [0, 0.25 * (half + 1), 0]  # cut at a slant
                 out.append(_cord("string", list(w), radius, look))
-            k = p[-1]
-            out.append(_cord("knot", [k + np.array([math.cos(q) * 0.20, -q * 0.045, math.sin(q) * 0.20]) for q in np.linspace(0, 11, 26)], radius * 1.15, look))
-            for half in (1, -1):  # the ends hang out of the knot
-                out.append(_cord("string", [k, k + [half * 0.10, -0.9, 0.05], k + [half * 0.28, -2.1 - 0.3 * half, 0.05]], radius, look))
             continue
         out.append(_cord("string", p, radius, look))
         out.append(_cord("tip", [p[-1] + (p[-2] - p[-1]) * 0.6, p[-1], p[-1] + (p[-1] - p[-2]) * 0.9], radius * 1.12, metal, tight=3))
@@ -3127,8 +3148,9 @@ def _outward(v, faces):
     return _unit(o)
 
 
-def _on_neck(body, head, RP, nod=6.0, size=0.96, sit=(0, 0, 0)):
+def _on_neck(body, head, RP, nod=6.0, size=0.96, sit=(0, 0, 0), throat=0.0):
     """Sets the scanned head on the body's neck, in the body's pose. sit: centimetres the head is moved on its neck (to the person's left, up, ahead): chin drawn in, stretched out.
+    throat: how many centimetres the front of the neck lies further back than the scan's: a slender neck, a clear angle under the jaw.
     Gives the points of its skin and a way to bring along what moves with the skull."""
     J, (R, P), at = body.joint[:, 0], RP, body.at
     mid = (head.eyes[0][0] + head.eyes[1][0]) / 2
@@ -3139,6 +3161,8 @@ def _on_neck(body, head, RP, nod=6.0, size=0.96, sit=(0, 0, 0)):
     q = on(head.v)
     y, z = head.v[:, 1], head.v[:, 2]
     low, high = y + 14.5 + 0.55 * z, y + 7.7 + 0.46 * z  # over the base of the neck, over the base of the skull
+    if throat:
+        q[:, 2] -= throat * _ease(low, -1.5, 1.5) * _ease(-high, -3.4, -0.8) * _ease(z, -6.0, 0.0)
     t = np.clip(low / np.maximum(low - high, 0.1), 0, 1) * 4
     a = np.floor(t).astype(int).clip(0, 3)
     chain = np.array([at[n] for n in ("spine01", "neck01", "neck02", "neck03", "head")])
@@ -3286,13 +3310,13 @@ def _only(o, show):
     return o
 
 
-def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, sit=(0, 0, 0), photo="auto", lively=1.0):
+def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard, tone, eyes, brows=1.0, seed=1, count=46000, covers=(), nod=6.0, detail=2, heavy=0.0, bone=1.0, traits=(), line=0.0, big=0.96, sit=(0, 0, 0), photo="auto", lively=1.0, throat=0.0):
     """The whole head as objects, on its body: skin down to the collar, eyes, brows, lashes, hair. lively: how strongly the skin answers to the look on the face."""
     F = _shapes("face")
     photo = _skin_for(sex, looks, age, face) if photo == "auto" else photo
     head = _Head(_who(sex, age, looks, face, heavy, bone=bone, traits=traits), mood, gaze, photo)
     head.hairline, line = _line_moved(head, *np.atleast_1d(line)), 0.0
-    skin, rigid = _on_neck(body, head, RP, nod, big, sit)
+    skin, rigid = _on_neck(body, head, RP, nod, big, sit, throat)
     out = []
     f = head.faces
     low = np.where(f >= 0, head.v[f][..., 1] + 14.5 + 0.55 * head.v[f][..., 2], 99).min(1) < 3
@@ -3305,7 +3329,7 @@ def _a_head(body, RP, sex, age, looks, face, mood, gaze, hair, hair_color, beard
         for name, a in zip(("lined", "moved"), _lined(head)):
             _keep(o, name, pad(a))
     own_tree, there = _ball_tree(head.v, f), (head.rest[:n, 1] > -9.5) & (head.rest[:n, 1] < 7.5) & ((head.rest[:n, 2] > 1.5) | (head.maps["ear"] > 0.2))
-    _keep(o, "hollow", pad(_hollows(head.v[:n], head.normals[:n], [own_tree], only=there)))
+    _keep(o, "hollow", pad(_hollows(head.v[:n], head.normals[:n], [own_tree], only=there) * (1 - 0.7 * head.maps["ear"][:n].clip(0, 1))))  # an ear is thin: light comes through it into its own bowl
     _keep(o, "rest", head.rest)
     for name, three in (("map1", ("lips", "blush", "beard")), ("map2", ("socket", "margin", "oil"))):
         _keep(o, name, np.stack([pad(head.maps[k]) for k in three], 1))
@@ -3367,7 +3391,7 @@ def _curves_of(d):
 _SOLE_UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)  # from the body's measure (y up) to the scene's (z up)
 
 
-def _on_foot(body, s, wide=1.0):
+def _on_foot(body, s, wide=1.0, kind="sneaker"):
     """How a shoe sits on one foot of someone who stands: how long and how broad it is, the place below the ankle it stands on, how it is turned, and which points of the body it hides."""
     J, sign = body.joint[body.at["foot." + s], 0], 1 if s == "L" else -1
     legs = np.unique(body.b["f_legs"][body.b["f_legs"] >= 0])
@@ -3380,16 +3404,27 @@ def _on_foot(body, s, wide=1.0):
         t = (a - a.min()) / np.ptp(a)
         heel, ball = (b[(t > u) & (t < w)] for u, w in ((0.10, 0.24), (0.64, 0.76)))
         d = _unit(d * np.ptp(a) * 0.53 + c * ((ball.min() + ball.max()) - (heel.min() + heel.max())) / 2)
-    long, broad = np.ptp(a), np.ptp(b)
-    return long, min(broad, long * 0.385) * wide, d * (a.min() + long * 0.25) + c * (b.min() + b.max()) / 2, np.array(_spin((0, 0, 1), math.degrees(math.atan2(d[0], d[2])))), mine[body.v[mine, 1] < J[1] - 1.0]
+    long, broad = np.ptp(a), min(np.ptp(b), np.ptp(a) * 0.385) * wide
+    # what lies below its collar, and all of the instep under its tongue, is not seen; the ankle above a low collar is
+    said, k = _SHOES[kind], long / 27.0
+    high, top = (k + broad / 10.0) / 2, np.array(sorted(side[-1] for side in _SHOES[kind]["sides"]), float)
+    ahead, up = body.v[mine] @ d - a.min() + 1.15 * k, body.v[mine, 1] + said["sole"] * high
+    collar = np.interp(ahead, top[:, 0] * k, top[:, 2] * high) - 0.6
+    collar = np.where(ahead > 11.6 * k, np.maximum(collar, (top[:, 2].max() + 0.6 * said["tongue"]) * high), collar)
+    return long, broad, d * (a.min() + long * 0.25) + c * (b.min() + b.max()) / 2, np.array(_spin((0, 0, 1), math.degrees(math.atan2(d[0], d[2])))), mine[up < collar]
+
+
+def _one_of(pair, s):
+    """What the left or the right foot gets: the same for both, or (left, right)."""
+    return pair["LR".index(s)] if isinstance(pair, (tuple, list)) else pair
 
 
 def _shoe_solid(body, kind="sneaker", wide=1.0):
     """Both shoes as something trousers lie on: a function that gives their points for a pose (in the body's measure), and their faces."""
     J, bones, V, F, n = body.joint[:, 0], [], [], [], 0
     for s in "LR":
-        long, broad, below, spin, _ = _on_foot(body, s, wide)
-        made = _far_shoe(kind, long, broad, 0, 0)
+        long, broad, below, spin, _ = _on_foot(body, s, wide, _one_of(kind, s))
+        made = _far_shoe(_one_of(kind, s), long, broad, 0, 0)
         v, f = made["v"] * ([-1, 1, 1] if s == "R" else [1, 1, 1]), made["f"].copy()
         if s == "R":
             four, three = f[:, 3] >= 0, f[:, 3] < 0
@@ -3447,22 +3482,21 @@ def _sock_on(body, RP, s, high, look, thick=0.16):
 
 
 def _shod(body, RP, kind="sneaker", colors=None, sock=9.0, seed=1, worn=0.25, detail=1.0, wide=1.0, tread=1.0):
-    """Both shoes on the feet, turned and lifted with them. wide: 1 is as wide as the foot asks for, 1.08 a chunky shoe. tread: how deep the pattern under the sole is. sock: how far it goes up beyond the shoe.
+    """Both shoes on the feet, turned and lifted with them. kind and colors: for both, or (left, right). wide: 1 is as wide as the foot asks for, 1.08 a chunky shoe. tread: how deep the pattern under the sole is. sock: how far it goes up beyond the shoe.
     Gives the empties the shoes hang on, in the person's own frame, and which points of the body they hide."""
     (R, P), J, way = RP, body.joint[:, 0], _SOLE_UP
     out, gone = [], np.zeros(len(body.v), bool)
     own = sock and detail > _FAR  # close by the sock is made of the leg itself
-    knit = (colors or {}).get("sock") or _SHOE_COLORS[kind]["sock"]
-    colors = dict(colors or {}, **({} if sock and not own else {"sock": None}))
     for s in "LR":
-        i = body.at["foot." + s]
-        long, broad, below, spin, hidden = _on_foot(body, s, wide)
+        i, its, said = body.at["foot." + s], _one_of(kind, s), dict(_one_of(colors, s) or {})
+        knit = said.get("sock") or _SHOE_COLORS[its]["sock"]
+        long, broad, below, spin, hidden = _on_foot(body, s, wide, its)
         gone[hidden] = True
-        o = _shoe(kind, length=long, width=broad, side=s, colors=colors, seed=seed, worn=worn, detail=detail, sock=sock or 9.0, tread=tread)
+        o = _shoe(its, length=long, width=broad, side=s, colors=dict(said, **({} if sock and not own else {"sock": None})), seed=seed, worn=worn, detail=detail, sock=sock or 9.0, tread=tread)
         m = np.eye(4)
         m[:3, :3], m[:3, 3] = way @ R[i] @ way.T @ spin, way @ (R[i] @ (below - [0, o["sole"] * 100, 0] - J[i]) + P[i]) * 0.01
         o.matrix_basis = Matrix(m.tolist())
         out.append(o)
         if own:
-            out.append(_sock_on(body, RP, s, _SHOES[kind].get("sock_from", (4.0, 9.2))[1] - o["sole"] * 100 + sock, _woven(knit, "sock", 0.05)))
+            out.append(_sock_on(body, RP, s, _SHOES[its].get("sock_from", (4.0, 9.2))[1] - o["sole"] * 100 + sock, _woven(knit, "sock", 0.05)))
     return out, gone
