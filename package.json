@@ -9,7 +9,7 @@
     "sol-ghost": "bin/sol-ghost"
   },
   "scripts": {
-    "test": "node --test --test-timeout=600000 \"test/*.test.mjs\" \"addons/*/test/*.test.mjs\"",
+    "test": "node --test --test-timeout=600000 \"test/*.test.mjs\" \"addons/*/test/*.test.mjs\" \"tests/*.test.mjs\" && npm run -s test:os",
     "proof:floor": "node --test --test-timeout=600000 addons/meeting-notes/test/floor-participant.test.mjs addons/meeting-notes/test/floor-addon.test.mjs addons/meeting-notes/test/floor-participant-stt.test.mjs addons/meeting-notes/test/floor-participant-audio.test.mjs addons/meeting-notes/test/floor-participant-audio-e2e.test.mjs addons/meeting-notes/test/floor-participant-e2e.test.mjs addons/meeting-notes/test/floor-participant-orosolu.test.mjs",
     "build:webrtc-vendor": "addons/meeting-notes/scripts/build-webrtc-vendor.sh",
     "build:floor-addon": "node addons/meeting-notes/scripts/build-floor-addon.mjs",
