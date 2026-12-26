@@ -9,7 +9,7 @@ import { get as httpGet } from 'node:http';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CA_DAYS, PAIR_CODE_TTL_MS, PAIR_LOCK_MS, caConfig, caVouchesFor, companionControl, companionWanted, createCompanion, ensureTls, deviceStore, isLoopback, lanIp, setCompanionWanted, tailscalePeer, tailscalePeerAsync } from '../lib/phone-companion.mjs';
+import { CA_DAYS, PAIR_CODE_TTL_MS, PAIR_LOCK_MS, caConfig, caVouchesFor, companionControl, companionWanted, createCompanion, ensureTls, deviceStore, isLoopback, lanIp, setCompanionWanted, tailscalePeer, tailscalePeerAsync, tailscaleSocketPath, tailscaleStatusArgs } from '../lib/phone-companion.mjs';
 import { connect as tlsConnect } from 'node:tls';
 import { phoneTurnLine } from '../lib/cli.mjs';
 
@@ -63,6 +63,35 @@ test('tailscalePeer reads the Mac Tailscale identity, stays off when told, and n
   assert.deepEqual(tailscalePeer(twoClis), { name: 'mac.tail1234.ts.net', ip: '100.64.0.7' });
   // Running but no 100.x address → null, not a half-answer.
   assert.equal(tailscalePeer({ ...base, run: () => JSON.stringify({ BackendState: 'Running', Self: { DNSName: 'm.ts.net.', TailscaleIPs: ['fd7a::2'] } }) }), null);
+});
+
+test('userspace Tailscale socket is auto-detected and passed as --socket; system Tailscale stays default', () => {
+  const home = '/Users/hoid';
+  const sock = `${home}/Library/Application Support/Ronin/tailscale-userspace/tailscaled.sock`;
+  assert.equal(tailscaleSocketPath({ env: {}, home, exists: (p) => p === sock }), sock);
+  assert.deepEqual(tailscaleStatusArgs(sock), ['--socket', sock, 'status', '--json']);
+  assert.equal(tailscaleSocketPath({ env: {}, home, exists: () => false }), null);
+  assert.deepEqual(tailscaleStatusArgs(null), ['status', '--json']);
+  const running = JSON.stringify({ BackendState: 'Running', Self: { DNSName: 'studio.tail1234.ts.net.', TailscaleIPs: ['100.64.0.9'] } });
+  let seen;
+  const peer = tailscalePeer({
+    env: {},
+    home,
+    clis: ['/x/tailscale'],
+    exists: (p) => p === '/x/tailscale' || p === sock,
+    run: (cli, args) => { seen = { cli, args }; return running; },
+  });
+  assert.deepEqual(peer, { name: 'studio.tail1234.ts.net', ip: '100.64.0.9' });
+  assert.deepEqual(seen.args, ['--socket', sock, 'status', '--json']);
+  seen = null;
+  tailscalePeer({
+    env: {},
+    home,
+    clis: ['/x/tailscale'],
+    exists: (p) => p === '/x/tailscale',
+    run: (cli, args) => { seen = { cli, args }; return running; },
+  });
+  assert.deepEqual(seen.args, ['status', '--json']);
 });
 
 test('the bridge: status, pair-link rotation, devices, unpair cutting off /events, loopback only', { timeout: 60_000 }, async (t) => {

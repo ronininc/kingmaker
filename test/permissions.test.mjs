@@ -14,7 +14,8 @@ test('each permission raises its own prompt', () => {
   assert.match(body, /CNContactStore\(\)\.requestAccess\(for: \.contacts\)/);
   assert.match(body, /AXIsProcessTrustedWithOptions\(opts\)/);
   assert.match(body, /kAXTrustedCheckOptionPrompt/);
-  assert.match(body, /CGRequestScreenCaptureAccess\(\)/);
+  assert.match(body, /Privacy_ScreenCapture/);
+  assert.match(body, /settings\("Screen & System Audio Recording"\)/);
   assert.match(body, /automationAllowed\(id, ask: true\)/);
 });
 
