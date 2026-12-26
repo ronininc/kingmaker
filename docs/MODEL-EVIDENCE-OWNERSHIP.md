@@ -1,0 +1,28 @@
+# Model assets, benchmark evidence and Kingmaker source
+
+Kingmaker is the owner of its model acquisition, residency, verification, task selection and execution implementation. The [Brain Library](https://github.com/ronininc/kingmaker-brain-library) is its versioned catalog and evidence register; it is not an executable update or approval authority.
+
+## Ownership and trust
+
+- Keep model bytes, split parts, digests, licences, private QA archives and restoration manifests in the appropriate artifact store. A release tag with no payload, a checksum alone, a catalog pointer, or a receipt referring to local bytes is not a backed-up model. Never delete the original on that basis.
+- Keep reviewable source and runnable, synthetic benchmark harnesses in the application repo: `lib/brain-library.mjs`, `lib/brain-shards.mjs`, `lib/model-residency.mjs`, `lib/gguf-loader-layout.mjs`, `lib/open-jev.mjs`, and `catalog/bench/`. These are code, not weights. The loader's repaired tensor-layout checks and the readiness probe remain part of the runtime contract; see [8 GB Class Layout](8GB-CLASS-LAYOUT.md).
+- Solomon/TSS owns its own governed model router, voice and user-facing workflows, and consumes reviewed catalog evidence without copying model blobs into its source or bypassing readiness/approval. The two applications do not share implicit authority.
+- A non-model tool image is a tool artifact, not a model or application source. Its identity and approval remain in the tool catalog; a stored archive does not authorize deployment or execution.
+
+## December 24–25, 2026 Colosseum
+
+The sanitized machine-readable [Memphis Palace review records](https://github.com/ronininc/kingmaker-brain-library/pull/8) contain 23 terminal runs, 224 attempted cases and 222 recorded outputs across isolated Studio CPU-VM profiles. The recorded output cap, exact checkpoint/runtime, guest RAM, virtual CPU/thread policy, correctness, truncation, availability and timing are essential to interpretation. The records are a separate schema from earlier class/VM benchmarks. No tested model passed all tasks; the smaller notes-only repeated passes cannot certify mixed-workload performance. The CRM-shaped screening and holdout are likewise evidence for review, not a live-agent or production-policy approval.
+
+Keep full raw receipts separately. Use the reviewed public evidence to support a candidate routing recommendation; recheck current device resources, exact checkpoint compatibility, task-specific behavior and authorization before applying any change. Do not automatically download, promote, expose a cloud credential, or treat a published score as an authority to execute an action.
+
+## Intended mesh handoff contract (owner design; implementation qualification pending)
+
+Obliterated OpenJEV sits on the mesh handoff line, not at the display boundary. For each completed job or stage, Kingmaker passes the canonical job record and verified result to the OpenJEV handoff layer. It should translate the relevant task context into the next brain's supported input contract, recommend a receiving brain from the current task-specific evidence and real availability, and return a structured disposition. Kingmaker remains the dispatcher and enforces the owner's approved tool list, tenant scope, provider limits, hardware budget and release constraints. The receiver verifies its input and may reject a malformed or incomplete handoff. Neither OpenJEV nor the receiver can invent authority or widen the approved task.
+
+- Eligible pools: exact local Glimmer and other locally installed and verified brains; owner-approved official provider API lanes with explicit usage/credit limits; Hermes and OpenBot for their demonstrated specialty jobs. FreeBuff's personal user-operated window is not an automatic inference API or relay; do not silently route to it unless the provider explicitly supports that integration and the owner authorizes it. Uncensored.ai membership is separate from API credits. No automatic cloud transfer or fallback of private data.
+- Selection key: task kind and expected artifact; exact model/checkpoint version and runtime; current hardware, RAM/context, availability, measured correctness/latency/failures and approved cost. Unknown or unqualified capabilities remain unscored. Do not force every brain into every job.
+- Each handoff records parent job/stage and artifact digest, source and recipient identities, translation revision, source provenance and omissions, allowed actions, candidate evidence/score and disposition, reason for fallback/rejection, and the observed result. Reassess only when a specific authorized stage completes; no autonomous background chain or recursive spend.
+
+Kingmaker's display may present the direct engine result and its provenance. Solomon is the optional command-intake and business-governance layer: it applies the approved business rules and independent review before its own display delivers the result. This distinction is not a bypass of provider terms, tool approval, privacy, tenant boundaries or application safety rules.
+
+**Current proof limit:** the existing OpenJEV decision/method-router implementation and loader evidence do not prove full semantic translation for every brain. Before activation, qualify the handoff with paired synthetic jobs, exact artifact hashes, receiving-brain task tests, missing/unsupported receiver, malformed output, unauthorized action and no-cloud regressions. Use the Colosseum records to choose candidates, not to fabricate performance or enable automatic routing. This is the owner-directed target design, not a claim of installed or shipped behavior.
