@@ -213,7 +213,10 @@ const CORPUS_SPEC = { id: 'sail-race-pilot', version: '1.0', title: 'Sail race p
   steps: [{ n: 1, id: 'helm', type: 'reason', into: 'answer', preamble: 'Pick helm and sheet.', prompt: '{{inputs.prompt}}' },
     { n: 2, id: 'record', type: 'write-json', path: 'result.json', value: { method: 'sail-race-pilot', answer: '{{answer}}' } }, { n: 3, id: 'check', type: 'verify', assertions: [{ file: 'result.json', field: 'method', equals: 'sail-race-pilot' }] }] };
 const CORPUS = Buffer.from(`# Method — Sail race pilot (curated)\n\n\`\`\`kingmaker-method\n${JSON.stringify(CORPUS_SPEC, null, 2)}\n\`\`\`\n`);
-const R2 = { 'library/methods/index.json': Buffer.from(JSON.stringify({ schema: 'kingmaker.methods/1', methods: [{ id: 'sail-race-pilot', title: 'Sail race pilot', domain: 'sailing', file: 'sail-race-pilot.method.md', size: CORPUS.length, sha256: createHash('sha256').update(CORPUS).digest('hex'), quality: { tier: 'vetted', score: 90, basis: 'synthetic curated fixture' } }] })), 'library/methods/sail-race-pilot.method.md': CORPUS };
+const CORPUS_SHA = createHash('sha256').update(CORPUS).digest('hex');
+const CORPUS_DECL = { schema: 'ronin.skill-declaration/1', id: 'sail-race-pilot', version: '1.0', sha256: CORPUS_SHA, sourceRepo: 'ronininc/kingmaker', sourceCommit: 'b44cea4132ba4a569b724969152134bf80cee470', license: 'mit', requests: { en: ['Sail race pilot', 'run the sail race pilot'] }, requires: { weightsClass: 'writer', softwareLevel: '1.0', dependencies: [] }, permissions: { read: ['request/input'], write: ['answer/output'], touch: ['local/reasoner'] } };
+const approveFixture = ({ sha256 }) => ({ approved: true, sha256, auditor: 'fixture', reason: 'fixture' });
+const R2 = { 'library/methods/index.json': Buffer.from(JSON.stringify({ schema: 'kingmaker.methods/1', methods: [{ id: 'sail-race-pilot', title: 'Sail race pilot', domain: 'sailing', file: 'sail-race-pilot.method.md', size: CORPUS.length, sha256: CORPUS_SHA, quality: { tier: 'vetted', score: 90, basis: 'synthetic curated fixture' }, declaration: CORPUS_DECL }] })), 'library/methods/sail-race-pilot.method.md': CORPUS };
 async function updateHost() {
   const hits = [];
   const env = { CERT_SIGNING_KEY: ENT_PRIV, UPDATE_KEYS: 'op', DEVICES: { get: async () => null, put: async () => {} }, RELEASES: { get: async (k) => (R2[k] ? { size: R2[k].length, httpEtag: '"x"', writeHttpMetadata() {}, body: R2[k] } : null) } };
@@ -230,17 +233,17 @@ test('paid corpus: refused without a valid entitlement at the host; served with 
   const host = await updateHost(); const s = tmp();
   try {
     const mk = (n) => { const d = join(s, 'tasks', n); mkdirSync(d, { recursive: true }); return d; };
-    const none = await handleMethodRequest('run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub }), workDir: mk('a') });
+    const none = await handleMethodRequest('run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub, auditLibraryInstructions: approveFixture }), workDir: mk('a') });
     assert.equal(none.hunt.status, 'not-entitled'); assert.deepEqual(host.hits, [], 'no entitlement → not contacted');
     for (const bad of [membership({}, generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey), membership({ sku: 'scripture-armor' }), membership({ expiresAt: '2026-01-01T00:00:00Z' })]) {
-      const r = await handleMethodRequest('run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub, entitlement: bad }), workDir: mk(`bad-${host.hits.length}`) });
+      const r = await handleMethodRequest('run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub, entitlement: bad, auditLibraryInstructions: approveFixture }), workDir: mk(`bad-${host.hits.length}`) });
       assert.equal(r.hunt.status, 'not-entitled');
     }
     assert.deepEqual(host.hits.map((h) => h.status), [401, 401, 401], 'wrong key, wrong sku, expired: the host refuses');
     assert.equal(existsSync(join(s, 'brain-library', 'methods', 'sail-race-pilot.method.md')), false);
 
     writeEnt(s, membership());
-    const ok = await handleMethodRequest('Kingmaker, run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub }), workDir: mk('ok'), inputs: { prompt: 'wind 040' } });
+    const ok = await handleMethodRequest('Kingmaker, run the sail race pilot', { brain: createLocalBrain({ state: s, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stub, auditLibraryInstructions: approveFixture }), workDir: mk('ok'), inputs: { prompt: 'wind 040' } });
     assert.equal(ok.outcome, 'completed', ok.lines.join('\n')); assert.equal(ok.method.layer, 'curated library');
     const st = abilityStores(s);
     assert(existsSync(join(st.library, 'sail-race-pilot.method.md')));
