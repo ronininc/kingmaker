@@ -36,7 +36,10 @@ const CURATED = `# Method — Sail race pilot\n\n\`\`\`kingmaker-method\n${JSON.
   steps: [{ n: 1, id: 'plan', type: 'note', text: 'Steer outside the no-go cone.' }, { n: 2, id: 'helm', type: 'reason', into: 'answer', preamble: 'Pick helm and sheet.', prompt: '{{inputs.prompt}}' },
     { n: 3, id: 'record', type: 'write-json', path: 'result.json', value: { method: 'sail-race-pilot', answer: '{{answer}}' } }, { n: 4, id: 'check', type: 'verify', assertions: [{ file: 'result.json', field: 'method', equals: 'sail-race-pilot' }] }] }, null, 2)}\n\`\`\`\n`;
 const CUR_BUF = Buffer.from(CURATED);
-const INDEX = Buffer.from(JSON.stringify({ schema: 'kingmaker.methods/1', methods: [{ id: 'sail-race-pilot', title: 'Sail race pilot', domain: 'sailing', file: 'sail-race-pilot.method.md', size: CUR_BUF.length, sha256: createHash('sha256').update(CUR_BUF).digest('hex'), quality: { tier: 'vetted', score: 90, basis: 'curated fixture' } }] }));
+const CUR_SHA = createHash('sha256').update(CUR_BUF).digest('hex');
+const CUR_DECL = { schema: 'ronin.skill-declaration/1', id: 'sail-race-pilot', version: '1.0', sha256: CUR_SHA, sourceRepo: 'ronininc/kingmaker', sourceCommit: 'b44cea4132ba4a569b724969152134bf80cee470', license: 'mit', requests: { en: ['Sail race pilot', 'run the sail race pilot'] }, requires: { weightsClass: 'writer', softwareLevel: '1.0', dependencies: [] }, permissions: { read: ['request/input'], write: ['answer/output'], touch: ['local/reasoner'] } };
+const INDEX = Buffer.from(JSON.stringify({ schema: 'kingmaker.methods/1', methods: [{ id: 'sail-race-pilot', title: 'Sail race pilot', domain: 'sailing', file: 'sail-race-pilot.method.md', size: CUR_BUF.length, sha256: CUR_SHA, quality: { tier: 'vetted', score: 90, basis: 'curated fixture' }, declaration: CUR_DECL }] }));
+const approveFixture = ({ sha256 }) => ({ approved: true, sha256, auditor: 'fixture', reason: 'fixture' });
 const R2 = { 'library/methods/index.json': INDEX, 'library/methods/sail-race-pilot.method.md': CUR_BUF };
 
 async function updateHost() {
@@ -58,7 +61,7 @@ test('free install: a missing method is stated plainly with both paths; no link 
   const host = await updateHost(); const p = freshProfile();
   delete process.env.KINGMAKER_SUBSCRIBE_URL;
   try {
-    const brain = createLocalBrain({ state: p.state, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stubReasoner });
+    const brain = createLocalBrain({ state: p.state, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stubReasoner, auditLibraryInstructions: approveFixture });
     const r = await handleMethodRequest('Kingmaker, run the sail race pilot', { brain, workDir: p.work('a') });
     assert.equal(r.outcome, 'refused'); assert.equal(r.hunt.status, 'not-entitled');
     const text = r.lines.join('\n');
@@ -75,7 +78,7 @@ test('the boundary is the server: a forged or missing entitlement sent anyway ge
   const host = await updateHost(); const p = freshProfile();
   try {
     const forged = { ...(await member()), payload: (await member()).payload.replace('library.methods', 'library.methodz') };
-    const brain = createLocalBrain({ state: p.state, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stubReasoner, entitlement: forged });
+    const brain = createLocalBrain({ state: p.state, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stubReasoner, entitlement: forged, auditLibraryInstructions: approveFixture });
     const r = await handleMethodRequest('run the sail race pilot', { brain, workDir: p.work('a') });
     assert.equal(r.hunt.status, 'not-entitled'); assert.deepEqual(host.hits.map((h) => h.status), [401]);
     assert.equal(existsSync(join(p.state, 'brain-library', 'methods', 'sail-race-pilot.method.md')), false);
@@ -87,7 +90,7 @@ test('member: a verified entitlement pulls the ONE missing curated method throug
   try {
     mkdirSync(join(p.state, 'entitlements'), { recursive: true });
     writeFileSync(join(p.state, 'entitlements', 'library.methods.json'), JSON.stringify(await member()));
-    const brain = () => createLocalBrain({ state: p.state, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stubReasoner });
+    const brain = () => createLocalBrain({ state: p.state, remote: { baseUrl: host.url, intelligencePath: '' }, reasoner: stubReasoner, auditLibraryInstructions: approveFixture });
     const r = await handleMethodRequest('Kingmaker, run the sail race pilot.', { brain: brain(), workDir: p.work('a'), inputs: { prompt: 'wind 040, heading 090' } });
     assert.equal(r.outcome, 'completed', r.lines.join('\n')); assert.equal(r.hunt.status, 'acquired');
     assert.equal(r.method.layer, 'curated library'); assert.equal(r.method.id, 'sail-race-pilot');
