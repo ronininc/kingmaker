@@ -21,28 +21,28 @@ test('no client CRM configured keeps Ronin Inc as the default origin', () => {
 
 test('a configured client CRM is allowlisted by its explicit origin only', () => {
   const env = {
-    KINGMAKER_CRM_BASE_URL: 'https://crm.orosolu.example',
-    KINGMAKER_CRM_ORIGIN: 'https://crm.orosolu.example',
-    KINGMAKER_CRM_TENANT_ID: 'orosolu',
-    KINGMAKER_CRM_TOKEN_ENV: 'OROSOLU_CRM_TOKEN',
-    OROSOLU_CRM_TOKEN: 'fixture-client-crm-token',
+    KINGMAKER_CRM_BASE_URL: 'https://crm.client.example',
+    KINGMAKER_CRM_ORIGIN: 'https://crm.client.example',
+    KINGMAKER_CRM_TENANT_ID: 'client-tenant',
+    KINGMAKER_CRM_TOKEN_ENV: 'CLIENT_CRM_TOKEN',
+    CLIENT_CRM_TOKEN: 'fixture-client-crm-token',
   };
   const crm = resolveCrmConnector({ env });
-  assert.equal(crm.origin, 'https://crm.orosolu.example');
-  assert.equal(crm.tenantId, 'orosolu');
-  assert.equal(crm.mcpUrl, 'https://crm.orosolu.example/mcp/solomon');
-  assert.equal(isAllowedCrmUrl('https://crm.orosolu.example/api', crm), true);
+  assert.equal(crm.origin, 'https://crm.client.example');
+  assert.equal(crm.tenantId, 'client-tenant');
+  assert.equal(crm.mcpUrl, 'https://crm.client.example/mcp/solomon');
+  assert.equal(isAllowedCrmUrl('https://crm.client.example/api', crm), true);
   assert.equal(isAllowedCrmUrl('https://www.ronininc.org/', crm), false);
   assert.equal(resolveCrmBearer({ connector: crm, env }), 'fixture-client-crm-token');
   const view = crmConnectorView(crm);
   assert.equal(JSON.stringify(view).includes('fixture-client-crm-token'), false);
-  assert.deepEqual(crmMcpConnectorSpec(crm).crm.tokenRef, { env: 'OROSOLU_CRM_TOKEN' });
+  assert.deepEqual(crmMcpConnectorSpec(crm).crm.tokenRef, { env: 'CLIENT_CRM_TOKEN' });
 });
 
 test('mismatched origin, credentials in the URL, and non-HTTPS remotes are refused', () => {
-  assert.throws(() => resolveCrmConnector({ env: { KINGMAKER_CRM_BASE_URL: 'https://crm.orosolu.example', KINGMAKER_CRM_ORIGIN: 'https://evil.invalid' } }), /CRM_CONNECTOR_ORIGIN/);
-  assert.throws(() => resolveCrmConnector({ env: { KINGMAKER_CRM_BASE_URL: 'http://crm.orosolu.example' } }), /CRM_CONNECTOR_ORIGIN/);
-  assert.throws(() => resolveCrmConnector({ env: { KINGMAKER_CRM_BASE_URL: 'https://user:pass@crm.orosolu.example' } }), /CRM_CONNECTOR_ORIGIN/);
+  assert.throws(() => resolveCrmConnector({ env: { KINGMAKER_CRM_BASE_URL: 'https://crm.client.example', KINGMAKER_CRM_ORIGIN: 'https://evil.invalid' } }), /CRM_CONNECTOR_ORIGIN/);
+  assert.throws(() => resolveCrmConnector({ env: { KINGMAKER_CRM_BASE_URL: 'http://crm.client.example' } }), /CRM_CONNECTOR_ORIGIN/);
+  assert.throws(() => resolveCrmConnector({ env: { KINGMAKER_CRM_BASE_URL: 'https://user:pass@crm.client.example' } }), /CRM_CONNECTOR_ORIGIN/);
   assert.throws(() => assertAllowedCrmOrigin('https://evil.invalid', { allowedOrigin: RONIN_CRM_ORIGIN }), /CRM_CONNECTOR_ORIGIN/);
 });
 

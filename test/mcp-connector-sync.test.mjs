@@ -85,9 +85,9 @@ test('a configured client CRM MCP connector is synced when it is not already sav
       port: 3413,
       nonce: 'n'.repeat(64),
       env: {
-        KINGMAKER_CRM_BASE_URL: 'https://crm.orosolu.example',
-        KINGMAKER_CRM_ORIGIN: 'https://crm.orosolu.example',
-        KINGMAKER_CRM_TENANT_ID: 'orosolu',
+        KINGMAKER_CRM_BASE_URL: 'https://crm.client.example',
+        KINGMAKER_CRM_ORIGIN: 'https://crm.client.example',
+        KINGMAKER_CRM_TENANT_ID: 'client-tenant',
       },
       call: async (path, opts = {}) => {
         if ((opts.method || 'GET') === 'GET') return { ok: true, status: 200, json: { servers: [] } };
@@ -96,7 +96,7 @@ test('a configured client CRM MCP connector is synced when it is not already sav
       },
     });
     assert.equal(result.registered[0].name, 'client-crm');
-    assert.equal(posts[0].url, 'https://crm.orosolu.example/mcp/solomon');
-    assert.equal(posts[0].tenantId, 'orosolu');
+    assert.equal(posts[0].url, 'https://crm.client.example/mcp/solomon');
+    assert.equal(posts[0].tenantId, 'client-tenant');
   } finally { p.done(); }
 });
