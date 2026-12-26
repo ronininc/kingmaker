@@ -5585,6 +5585,19 @@ func bundledNativeRuntimeProfile() throws -> NativeRuntimeProfile? {
 }
 // END NATIVE_RUNTIME_PROFILE
 
+// BEGIN LEGACY_LAUNCHER_ENGINE_FALLBACK
+// A signed older Launcher can be genuine while lacking the optional engine
+// bridge. Only its exact missing-resource startup failure permits one direct
+// retry. Never interpret a trust, authorization, or post-start error this way.
+func legacyLauncherEngineFallback(usedLauncher: Bool, alreadyRetried: Bool,
+                                  receivedOutput: Bool, exitStatus: Int32,
+                                  stderr: String) -> Bool {
+  return usedLauncher && !alreadyRetried && !receivedOutput && exitStatus == 1 &&
+    stderr.trimmingCharacters(in: .whitespacesAndNewlines) == "kingmaker-engine: embedded resource is omitted"
+}
+// END LEGACY_LAUNCHER_ENGINE_FALLBACK
+
+
 final class GhostApp: NSObject, NSApplicationDelegate {
   private struct ActiveProfile: Decodable {
     let schema: Int
@@ -5604,6 +5617,8 @@ final class GhostApp: NSObject, NSApplicationDelegate {
   private var textOnly = false                    // TEXT ONLY (Customize → Voice): the engine runs no voice at all
   private var restartAttempts = 0
   private var restartWork: DispatchWorkItem?
+  private var legacyLauncherEngineRetried = false
+  private var engineReceivedOutput = false
   /// A kingmaker://wake that arrived before voice was up (the link launched the app): sent once voice is ready.
   private var pendingWake = false
   /// A kingmaker://pair that arrived before the CLI was up: sent once it reports any state.
@@ -5913,6 +5928,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
 
   private func launch() {
     appliedPrefs = false // a fresh engine gets the owner's off/mute again
+    engineReceivedOutput = false
     let (binary, bundled) = runtimeBinary
     guard FileManager.default.isExecutableFile(atPath: binary), let resources = Bundle.main.resourceURL else {
       transportDidStop("The installed runtime is unavailable.")
@@ -5930,11 +5946,13 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     // Customize → Voice: auto (text only on an 8 GB Mac, voice above), voice or text. The engine decides (lib/ring.mjs).
     let voiceMode = UserDefaults.standard.string(forKey: "km.voiceMode") ?? "auto"
     let engineArguments = ["--voice-mode", ["auto", "voice", "text"].contains(voiceMode) ? voiceMode : "auto"] + extra
-    if bundled && FileManager.default.fileExists(atPath: resources.appendingPathComponent("sol-ghost/lib/resolver-window-driver.mjs").path) {
+    var usedLauncher = false
+    if bundled && !legacyLauncherEngineRetried && FileManager.default.fileExists(atPath: resources.appendingPathComponent("sol-ghost/lib/resolver-window-driver.mjs").path) {
       // Kingmaker stands alone. With a signed Ronin Launcher on this Mac the engine starts through it and can also watch
       // linked videos; without one it starts by itself.
       if let launcher = signedLauncherForEngine() {
         p.executableURL = launcher
+        usedLauncher = true
         p.arguments = ["--start-kingmaker-engine", Bundle.main.bundleURL.path] + engineArguments
       } else {
         log("No signed Ronin Launcher here: Kingmaker starts on its own. Watching linked videos needs the Launcher.")
@@ -5965,7 +5983,10 @@ final class GhostApp: NSObject, NSApplicationDelegate {
     try? FileManager.default.createDirectory(at: stateDir.appendingPathComponent("logs"), withIntermediateDirectories: true)
     let logURL = stateDir.appendingPathComponent("logs/app.log")
     FileManager.default.createFile(atPath: logURL.path, contents: nil)
-    p.standardError = (try? FileHandle(forWritingTo: logURL)) ?? FileHandle.nullDevice
+    let stderrFile = try? FileHandle(forWritingTo: logURL)
+    try? stderrFile?.truncate(atOffset: 0)
+    p.standardError = stderrFile ?? FileHandle.nullDevice
+    let launchedThroughOptionalLauncher = usedLauncher
     out.fileHandleForReading.readabilityHandler = { [weak self] handle in
       let chunk = handle.availableData
       // Empty = end of file (the CLI exited). Detach, or macOS calls this again at once, forever: measured
@@ -5977,6 +5998,24 @@ final class GhostApp: NSObject, NSApplicationDelegate {
       DispatchQueue.main.async {
         guard let self, self.claimTermination(generation, reason: "The engine stopped (exit \(proc.terminationStatus)).") else { return }
         if self.quitting { return }
+        // The just-ended process owns this generation. Read only its fresh
+        // stderr (bounded) and retry the signed bundled CLI, never the bridge.
+        if launchedThroughOptionalLauncher && !self.engineReceivedOutput,
+           let reader = try? FileHandle(forReadingFrom: logURL) {
+          defer { try? reader.close() }
+          let error = (try? reader.read(upToCount: 4096)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+          if legacyLauncherEngineFallback(usedLauncher: launchedThroughOptionalLauncher,
+                                          alreadyRetried: self.legacyLauncherEngineRetried,
+                                          receivedOutput: self.engineReceivedOutput,
+                                          exitStatus: proc.terminationStatus, stderr: error) {
+            self.legacyLauncherEngineRetried = true
+            self.log("Installed Launcher lacks its optional engine resource; starting Kingmaker directly.")
+            self.transition(to: "starting")
+            self.render()
+            self.launch()
+            return
+          }
+        }
         if self.lastLine.isEmpty || proc.terminationStatus != 0 { self.lastLine = "The engine stopped (exit \(proc.terminationStatus)). Log: ~/Library/Application Support/sol-ghost/logs" }
         self.log(self.lastLine)
         if self.headlessHostMode && self.restartAttempts < 3 {
@@ -6042,6 +6081,7 @@ final class GhostApp: NSObject, NSApplicationDelegate {
 
   private func consume(_ chunk: Data, generation: UUID? = nil) {
     if let generation, generation != transportGeneration { return }
+    if !chunk.isEmpty { engineReceivedOutput = true }
 
     buffer.append(chunk)
     while let nl = buffer.firstIndex(of: 0x0A) {
