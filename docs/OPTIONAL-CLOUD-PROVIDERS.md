@@ -11,3 +11,7 @@ This lane is separate from local models and the normal Kingmaker router. It is d
 Sources: https://uncensored.ai/api (OpenAI SDK sample), https://freebuff.com/terms-of-service (personal human-operated sessions). Both remain subject to vendor terms and changes. No privacy, zero-retention, access, subscription, free-usage or live readiness claims are made.
 
 Adding a new provider requires review of actual vendor docs and pricing and an explicit fixed HTTPS endpoint, model list and cost in the provider registry. The one-shot consent and transport are reused. The browser URL is separate from the API URL. Do not put keys in shell history, prompts, config, arguments, logs or source.
+
+## Existing K browser window
+
+The current Kingmaker source already includes a user-operated **K browser** output-pane toggle, an address field, and separate WebKit website-data stores for its windows (macOS 14+). A person may independently open a new K browser window, type the official HTTPS provider address, and operate that vendor's site if it supports the browser. Do not drag a provider page onto the pane, invoke its Watch flow, log its page content, or automate any provider session. For sensitive provider login, the separate official browser handoff above is the tested path only at the launch-contract level. The standalone app's K browser compatibility with these sites, provider login, remote display, ads, voice transfer and live membership have not been tested. No embedded or replayed session is part of the optional connector.
