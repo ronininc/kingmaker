@@ -14,6 +14,8 @@ import { createToolRunner, readToolRegistry } from '../lib/tool-runner.mjs';
 
 const ARMOR = discoverArmorToolkit();
 const installed = ARMOR.status === 'armor-installed';
+const macApp = installed && typeof ARMOR.app === 'string' && ARMOR.app.endsWith('Scripture Armor.app');
+const MAC_ARMOR_SKIP = !macApp && 'skipped: these toolkit checks need the installed macOS Scripture Armor.app';
 const kp = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const pub = kp.publicKey.export({ type: 'spki', format: 'pem' });
 const mint = (claims) => { const payload = JSON.stringify(claims); return { payload, sig: sign('sha256', Buffer.from(payload), { key: kp.privateKey, dsaEncoding: 'der' }).toString('base64'), alg: 'ES256' }; };
@@ -31,14 +33,14 @@ function profile({ ent = null, revoked = false, offline = false, cachedAgoMs = n
   return { state, work, run, done: () => rmSync(state, { recursive: true, force: true }) };
 }
 
-test('discovery finds the ONE installed Armor, verifies its tools in place against Armor\'s pins, and reports the missing Little Brother toolkit plainly', { skip: !installed && 'Scripture Armor not installed' }, () => {
+test('discovery finds the ONE installed Armor, verifies its tools in place against Armor\'s pins, and reports the missing Little Brother toolkit plainly', { skip: MAC_ARMOR_SKIP }, () => {
   assert.equal(ARMOR.app.endsWith('Scripture Armor.app'), true);
   for (const t of ARMOR.tools) { assert.equal(t.verified, true, `${t.name}: ${t.reason}`); assert(t.path.startsWith(ARMOR.root), 'points into Armor, not a copy'); }
   assert.equal(ARMOR.littleBrother.status, 'absent'); assert.match(ARMOR.littleBrother.detail, /ships no Little Brother toolkit/);
   assert.equal(discoverArmorToolkit({ candidates: ['/nonexistent/Scripture Armor.app'] }).status, 'armor-not-installed');
 });
 
-test('entitled profile: invokes Armor\'s REA from the installed Armor bundle; Armor\'s Ghidra is refused in place', { skip: !installed && 'Scripture Armor not installed' }, async () => {
+test('entitled profile: invokes Armor\'s REA from the installed Armor bundle; Armor\'s Ghidra is refused in place', { skip: MAC_ARMOR_SKIP }, async () => {
   const p = profile({ ent: mint(claims()) });
   try {
     const rea = await p.run({ tool: 'armor-rea', args: ['sample.sh'], readOnly: true, cwd: p.work });
@@ -49,7 +51,7 @@ test('entitled profile: invokes Armor\'s REA from the installed Armor bundle; Ar
   } finally { p.done(); }
 });
 
-test('free / expired / revoked / wrong-SKU / offline-beyond-grace profiles cannot invoke Armor tools; offline within grace can; reasons are plain', { skip: !installed && 'Scripture Armor not installed' }, async () => {
+test('free / expired / revoked / wrong-SKU / offline-beyond-grace profiles cannot invoke Armor tools; offline within grace can; reasons are plain', { skip: MAC_ARMOR_SKIP }, async () => {
   const cases = [
     ['free (no entitlement)', profile(), /paid individual membership/],
     ['expired', profile({ ent: mint(claims({ expiresAt: '2026-01-01T00:00:00Z' })) }), /could not be verified as current/],

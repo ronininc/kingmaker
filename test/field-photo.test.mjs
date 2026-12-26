@@ -332,7 +332,7 @@ test('the engine routes a photo turn to the photo desk before any lane that cann
   const desk = cli.indexOf('if (img && !skill) {');
   assert.ok(desk > 0, 'the photo desk branch');
   // It comes first in the turn's chain: before CRM skills, installs, the follow-up writer, jobs and the fast lanes.
-  for (const later of ["else if (skill) { log('crm_skill_turn'", 'else if (!programs.length && installRequest(text))', 'isEditFollowUp(text)', 'else if (!programs.length && crmJobs && cal().crmJobs.on && await crmJobs.handle(text))', 'await fastLane(text, framed, pin)']) {
+  for (const later of ["else if (skill) { log('crm_skill_turn'", 'else if (!programs.length && mayAct(intent) && installRequest(text))', 'isEditFollowUp(text)', 'else if (mayAct(intent) && !programs.length && crmJobs && cal().crmJobs.on && await crmJobs.handle(text))', 'await fastLane(text, framed, pin)']) {
     assert.ok(cli.indexOf(later) > desk, later);
   }
   const branch = cli.slice(desk, cli.indexOf("else if (skill) { log('crm_skill_turn'"));
