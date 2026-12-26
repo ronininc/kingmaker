@@ -6,20 +6,20 @@ Kingmaker on Hoid Dismas's Mac Studio keeps its own localhost ports (`:3413` eng
 
 With no client CRM configured, Kingmaker uses Ronin Inc's CRM (`https://www.ronininc.org`).
 
-To link a client CRM (OroSolu is Client #1):
+To link any external client CRM:
 
 ```sh
 # state file: <Kingmaker state>/crm-connector.json
 {
   "schema": "kingmaker.crm-connector/1",
-  "baseUrl": "https://crm.example",
-  "origin": "https://crm.example",
-  "tenantId": "client-1",
+  "baseUrl": "https://crm.client.example",
+  "origin": "https://crm.client.example",
+  "tenantId": "client-tenant",
   "tokenRef": { "keychain": { "service": "com.ronininc.kingmaker.crm", "account": "client-crm" } }
 }
 ```
 
-Or environment: `KINGMAKER_CRM_BASE_URL`, `KINGMAKER_CRM_ORIGIN`, `KINGMAKER_CRM_TENANT_ID`, and either `KINGMAKER_CRM_TOKEN_ENV` (the name of the secret env var) or the Keychain item above.
+Or environment: `KINGMAKER_CRM_BASE_URL`, `KINGMAKER_CRM_ORIGIN`, `KINGMAKER_CRM_TENANT_ID`, and either `KINGMAKER_CRM_TOKEN_ENV=CLIENT_CRM_TOKEN` (the name of the secret env var) or the Keychain item above.
 
 The bearer is never written to `connectors.json`, never logged, and never hardcoded. Requests go only to the explicit allowlisted origin.
 
