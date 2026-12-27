@@ -7,12 +7,16 @@ const profile=PROVIDERS[0], id=profile.id, model=profile.api.models[0], text='Wr
 const synthetic='fixture-key-do-not-use';
 const response=()=>new Response(JSON.stringify({choices:[{message:{content:'A blue notebook.',tool_calls:[]},finish_reason:'stop'}],usage:{prompt_tokens:8,completion_tokens:4}}));
 test('real CLI catalog is read-only; noninteractive ask/open fail without external requests',()=>{
- const list=execFileSync(process.execPath,['lib/cli.mjs','provider','list'],{encoding:'utf8'});assert.match(list,/uncensored-ai.*separate credits/);assert.match(list,/freebuff.*website only/);
+ const list=execFileSync(process.execPath,['lib/cli.mjs','provider','list'],{encoding:'utf8'});assert.match(list,/uncensored-ai.*separate credits/);assert.match(list,/freebuff.*Free API lane available/);assert.doesNotMatch(list,/freebuff.*website only/);
  for(const args of [['ask',id,model],['open','freebuff'],['ask','freebuff','some-model']]){
   const r=spawnSync(process.execPath,['lib/cli.mjs','provider',...args],{encoding:'utf8'});assert.equal(r.status,2);
  }
 });
-test('Freebuff has no machine API lane; invalid model/provider/control text denied',()=>{
+test('Freebuff entry offers its free API lane; invalid model/provider/control text denied',()=>{
+ const freePlan=prepareProviderRequest('freebuff','deepseek/deepseek-v4-flash-fast','hi');
+ assert.equal(freePlan.endpoint,'https://api.freebuff.page/v1/chat/completions');
+ assert.equal(freePlan.costCents,0);
+ assert.equal(freePlan.free,true);
  for(const a of [['freebuff','any','hi'],['bad','any','hi'],[id,'bad','hi'],[id,model,'hi\x1b'],[id,model,'x'.repeat(8001)]])assert.throws(()=>prepareProviderRequest(...a));
 });
 test('declined approval leaves key unread and transport uncalled',async()=>{
@@ -31,6 +35,11 @@ test('HTTP failure, network error and invalid credential never retry or expose p
   let calls=0;await assert.rejects(sendProviderRequest({id,model,text,approve:async()=>true,key:async()=>synthetic,fetchImpl:async()=>{calls++;return f();}}),e=>!e.message.includes('fixture secret body'));assert.equal(calls,1);
  }
  await assert.rejects(sendProviderRequest({id,model,text,approve:async()=>true,key:async()=>'',fetchImpl:async()=>{assert.fail('invalid key reaches network');}}),/No valid provider/);
+});
+test('Freebuff free lane errors never mention credits',async()=>{
+ for (const f of [async()=>new Response('secret',{status:402}),async()=>{throw new Error('secret')}]){
+  await assert.rejects(sendProviderRequest({id:'freebuff',model:'deepseek/deepseek-v4-flash-fast',text,approve:async()=>true,key:async()=>synthetic,fetchImpl:f}),e=>/Free API/.test(e.message)&&!/credits/i.test(e.message));
+ }
 });
 test('actual interactive command entry confirms exact prompt and never opens or submits implicitly',async()=>{
  for(const decision of ['NO','SEND']){

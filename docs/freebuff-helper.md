@@ -50,6 +50,10 @@ When `FREEBUFF_API_KEY` is not set (or is a Freebuff session token), `check` and
 - **Why not OpenCode here:** OpenCode is a coding agent with shell and file tools. The work being checked may be untrusted text, and in OpenCode 1.19.5 its own permission deny rules can be bypassed when it is spawned directly as a child process. So this helper does not auto-approve OpenCode tools on check text. OpenCode stays the free lane for code tasks through `catalog/methods/opencode-code-task.method.md`.
 - **No lane at all:** if Ollama is down too, the error names both fixes: set `FREEBUFF_API_KEY`, or start Ollama.
 
+## Follow-ups
+
+The remaining work is ranked and mapped in `docs/freebuff-helper-followups.md`.
+
 ## Other zero-cost lanes
 
 - Local model lane (default brain): the installed local model does turns, tool calls and Jev checking.

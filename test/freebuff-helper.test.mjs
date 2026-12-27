@@ -266,3 +266,17 @@ test('CLI helper status/models/usage without a key or network', async () => {
   assert.match(err.join(''), /Usage: kingmaker helper check/);
   assert.equal(await cmdHelper(['bogus'], io), 2);
 });
+
+test('free lane: errors for fb-free- keys do not mention credits', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  let calls = 0;
+  await assert.rejects(freebuffCheck({ question: 'q', work: 'w', key: FREE_KEY, fetchImpl: async () => { calls++; return new Response('secret body', { status: 402 }); } }),
+    (error) => /HTTP 402/.test(error.message) && /api\.freebuff\.page/.test(error.message) && !/credits/i.test(error.message));
+  assert.equal(calls, 1);
+  const said = [];
+  const brain = createFreebuffBrain({ paths: { state: mkdtempSync(join(tmpdir(), 'km-freebuff-')) }, port: 1, env: { FREEBUFF_API_KEY: FREE_KEY }, say: async (line) => said.push(line), fetchImpl: async () => new Response('secret body', { status: 429 }) });
+  const turn = await brain.runTurn('hello');
+  assert.equal(turn.ok, false);
+  assert.match(said.join(' '), /free API did not answer/);
+  assert.doesNotMatch(said.join(' '), /credits/i);
+});
