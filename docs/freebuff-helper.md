@@ -23,9 +23,11 @@ Both lanes are OpenAI-compatible and use the same bounded client. The key prefix
 
 ```
 kingmaker helper status                       is the key set, which model is the default
-kingmaker helper models                       public model list (no key needed)
+kingmaker helper models [--table]            model list for the key's lane (JSON default; --table is readable text)
 kingmaker helper check --question Q --work W  another model's verdict: pass / fail / unclear + issues
 kingmaker helper assist --task T [--context C] help with a harder task or plan
+kingmaker helper gate --question Q --work W [--report FILE]  zero-cost advisory check; adds `check` to a JSON report
+kingmaker job "TEXT" --check QUESTION [--check-report FILE]    after the job answer, run the gate; never blocks the job
 ```
 
 `--work -` and `--context -` read piped text from stdin. Output is one JSON object. `check` exits 0; the verdict is in the JSON.
@@ -35,6 +37,10 @@ kingmaker helper assist --task T [--context C] help with a harder task or plan
 Every MCP client of Kingmaker (and Kingmaker's own tool-calling agent) gets `kingmaker_helper` with `action`: `status`, `models`, `check`, or `assist`. For `check`, pass `question` and `work`; for `assist`, pass `task` and optional `context`; optional `model`.
 
 The result is marked `advisory: true`. It is another model's opinion. It is not proof, it runs no check and it cannot act on the Mac or the CRM. A `fail` verdict is not authority to loop or spend; a caller decides what to do.
+
+## Zero-cost check gate
+
+`kingmaker helper gate` and `kingmaker job --check` run `check` through the zero-cost lanes: the free API key lane when an `fb-free-` key is set, or local Ollama when no key is set. The gate never throws, never blocks the task, never retries and never acts on a `fail`. The result has `ran`, `advisory: true`, `verdict`, `issues`, `suggestions`, `model` and `lane` (or `ran: false` and `error`). With `--report FILE`, it merges a `check` field into that JSON report and keeps the report's other fields.
 
 ## Brain lane: `kingmaker brain freebuff`
 

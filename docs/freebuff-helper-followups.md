@@ -1,13 +1,13 @@
 # Freebuff helper and free API lane: follow-up map
 
-Current state: items 3, 5 and 9 are done (CLI/MCP free-lane test, free 429/5xx errors, provider and evidence docs synced). The rest are open. Each one names what proves it is done.
+Current state: items 3, 4, 5, 7, 8 and 9 are done (CLI/MCP free-lane test, zero-cost gate, 429/5xx errors, free-api meter check, readable models table, docs synced). Items 1 and 2 are blocked here: this VM has no Freebuff key, the free API returned HTTP 404, and Ollama is not installed. The rest are open. Each item names what proves it is done.
 
-## 1. Live-test the free lane with a real `fb-free-` key
+## 1. Live-test the free lane with a real `fb-free-` key (BLOCKED in this VM: no key, HTTP 404)
 - **Why:** the free API base (`https://api.freebuff.page/v1`) comes from the published quickstart. The address returned HTTP 404 from the build VM on 2026-12-27. A real key proves the base URL, model IDs, model list, and reply parsing.
 - **Step:** owner joins the waitlist, gets a key, saves `FREEBUFF_API_KEY` in project secrets. Run `kingmaker helper models` and one `kingmaker helper check`.
 - **Done when:** `kingmaker helper models` lists the free catalog, one `check` returns a JSON verdict with `lane: "freebuff"`, and the result is written to a small report file.
 
-## 2. Live-test the local Ollama fallback on the Mac
+## 2. Live-test the local Ollama fallback on the Mac (BLOCKED in this VM: no Ollama)
 - **Why:** no real Ollama model has been called through `free-helper-lane.mjs`. This is the lane that works today at zero cost.
 - **Step:** on the Mac with no `FREEBUFF_API_KEY`, run `kingmaker helper check --question ... --work ...` and `kingmaker helper assist --task ...`. Check the result has `lane: "local"`.
 - **Done when:** both calls answer from a local model and the output shows the chosen model tag and `advisory: true`.
@@ -17,7 +17,7 @@ Current state: items 3, 5 and 9 are done (CLI/MCP free-lane test, free 429/5xx e
 - **Step:** add cases to `test/freebuff-helper.test.mjs` with a `fb-free-` key and fake transport.
 - **Done when:** `node --test test/freebuff-helper.test.mjs` covers the free lane through CLI and MCP.
 
-## 4. Add a zero-cost check gate for Kingmaker tasks
+## 4. Add a zero-cost check gate for Kingmaker tasks (DONE)
 - **Why:** the helper is manual today. An optional step after a task asks the local or free lane to check the result and records the verdict as evidence. That turns the helper into real bill reduction.
 - **Step:** design the gate so it never blocks a task and never acts on a `fail`. Record the verdict, model, and lane in the task report.
 - **Done when:** one ran task has a saved check result and the report names the lane and zero cost.
@@ -32,12 +32,12 @@ Current state: items 3, 5 and 9 are done (CLI/MCP free-lane test, free 429/5xx e
 - **Step:** on `bad_model` or an HTTP 400 model error, read the model list once and show the IDs. Do not auto-retry the chat call.
 - **Done when:** one test shows a bad model ID produces the current ID list.
 
-## 7. Verify the billing meter and reports for `free-api`
+## 7. Verify the billing meter and reports for `free-api` (DONE)
 - **Why:** `meterCloud` now records `billing: "free-api"` for free keys. Ledger, reports, and CLI summaries must handle that value or cost reports will be wrong.
 - **Step:** search for `developer-api` and `billing` in the meter and report code. Add handling if any report assumes only paid billing.
 - **Done when:** a test or sample meter entry with `billing: "free-api"` appears correctly in the report.
 
-## 8. Make `kingmaker helper models` readable
+## 8. Make `kingmaker helper models` readable (DONE via `--table`)
 - **Why:** the command returns raw JSON. A short table of model IDs would make choosing a free model easier.
 - **Step:** add a `--table` option or a short plain-text layout that keeps JSON as the default.
 - **Done when:** the CLI prints the model list and default model for the key's lane in a readable form.
