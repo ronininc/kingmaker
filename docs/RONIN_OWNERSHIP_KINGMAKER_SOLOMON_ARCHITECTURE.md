@@ -5,11 +5,13 @@ Scope: Ronin Inc., Solomon, Kingmaker, Vault, customer enhancement requests, int
 
 ## Verdict
 
+> **Stack order (owner ruling, 2026-12-27).** Solomon is the optional, paid governance layer on top of the stack. Kingmaker is the orchestration layer under it and carries the skills, dispatch and brain pinning. A request enters at the top of what is installed: Solomon when present, Kingmaker when not. Results come back up the line and Solomon applies the final governance before the user sees them. Without Solomon, Kingmaker is the top and still does all the work. The same order is stated in `docs/kingmaker-solomon-split-architecture.md` and the TSS README. Where other wording in this file calls Solomon the top product and Kingmaker only internal, this order rules.
+
 Ronin Inc. owns the ecosystem.
 
-Solomon is Ronin Inc.'s flagship customer-facing orchestration product.
+Solomon is Ronin Inc.'s flagship customer-facing governance and orchestration layer, optional and paid.
 
-Kingmaker is Ronin Inc.'s internal administrative, executive, development, and capability-evolution system.
+Kingmaker is Ronin Inc.'s orchestration layer under Solomon, and Ronin Inc.'s internal administrative, executive, development, and capability-evolution system.
 
 The Vault is the accumulated capability store produced by validated Ronin and community contributions.
 

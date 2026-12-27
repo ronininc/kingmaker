@@ -12,7 +12,7 @@
       "files": [
         {
           "file": "lib/open-jev.mjs",
-          "sha256": "5b9b54980e23d77fb9f12b92501bfc45b9e520808efdecea21fd54b44715b0b1"
+          "sha256": "e609b9dd95607c9bb7386f0a7af1a5a17187134e0428969d18e9879a88efeb44"
         },
         {
           "file": "lib/open-jev-docks.mjs",
@@ -82,11 +82,11 @@
       "files": [
         {
           "file": "lib/studio-openbot-website-review.mjs",
-          "sha256": "767f71e455e53b1471d9c2091b8de240f72495caa8a125cd7deb8388ac9fb0c2"
+          "sha256": "9c0dec98e43e840f3dd655741ebc00d507eb2c32dbe6f6045b1de5da5b57586b"
         },
         {
           "file": "lib/twin-routing.mjs",
-          "sha256": "bbb00d3168bc50ff3a85262fc9864bab2d29badb3675fbe8dac5f3ff89914eaa"
+          "sha256": "868969c5156c3d0204897ca3071afffd2e2874b2473f34f06a9b3ac5d48719c2"
         }
       ],
       "installedApplication": {
@@ -106,11 +106,11 @@
         },
         {
           "file": "lib/method-cli.mjs",
-          "sha256": "8d6e6434b8f9cbfd032a263ae9b1b10ecaf7eedb1199ef0bbf0705784db825da"
+          "sha256": "56b4b874dafa31c3234495edaff54326cc0b9e1ab664e8e7e59475864843349d"
         },
         {
           "file": "lib/method-request.mjs",
-          "sha256": "46584ffe025f47fa3a64ed4dfbf427764d2517cdf6a90d1ace9a8c276e871083"
+          "sha256": "7a753fe3555b6588296796a5c1f78cda0cea3c9f4cc7b759d3e024162e57bc23"
         }
       ]
     }

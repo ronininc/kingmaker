@@ -6,12 +6,20 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { LIBRARY_SCHEMA } from '../lib/brain-library.mjs';
 import { createItemModeStore, itemModesPath } from '../lib/datasets.mjs';
 import { LIBRARY_COPY, LISTING_KINDS, LISTING_SCHEMA, buildListing, createLibraryView, modelName, readShipped } from '../lib/library-listing.mjs';
 import { createCompanion } from '../lib/phone-companion.mjs';
 
-const catalog = (p) => JSON.parse(readFileSync(new URL(`../catalog/${p}`, import.meta.url), 'utf8'));
+/** A catalog file, plain or gzipped (the Hugging Bay index ships as .json.gz). */
+const catalog = (p) => {
+  for (const url of [new URL(`../catalog/${p}`, import.meta.url), new URL(`../catalog/${p}.gz`, import.meta.url)]) {
+    let b; try { b = readFileSync(url); } catch (e) { if (e.code === 'ENOENT') continue; throw e; }
+    return JSON.parse((b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b) : b).toString('utf8'));
+  }
+  throw new Error(`catalog file not found: ${p}`);
+};
 const run = { file: 'm5-pro-24gb.json', context: 16384, tokS: 86.5, holdsGb: 9.4, why: 'holds 15.22 GB > 8.5 GB', tools: 89, route: 100, write: 100, host: 'Apple M5 Pro', ramGb: 24 };
 const model = (tag, more = {}) => ({ tag, slug: tag.toLowerCase().replace(/[^a-z0-9]+/g, '-'), from: tag, base: null, license: null, kind: 'abliterated', redistributable: false, note: null, capabilities: ['completion', 'tools'], picks: [], status: 'option', bench: [], weights: null, ...more });
 const JEV = 'zefancai/open-jev-2b:merged-abliterated', CODER = 'hf.co/mradermacher/Qwen3-Coder-30B-A3B-Instruct-Heretic-i1-GGUF:i1-IQ3_M', WRITER = 'huihui_ai/qwen3-abliterated:8b';
