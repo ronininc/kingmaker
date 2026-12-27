@@ -367,6 +367,24 @@ test('free lane: CLI and MCP use the free API base and default model with a fb-f
   assert.ok(seen.every((s) => s.url !== FREEBUFF_CHAT_ENDPOINT));
 });
 
+test('free lane: a missing model id shows valid ids from /models once and does not retry the chat call', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), method: init.method ?? 'GET' });
+    if (String(url).endsWith('/chat/completions')) return new Response('secret bad model body', { status: 400 });
+    if (String(url).endsWith('/models')) return new Response(JSON.stringify({ data: [{ id: 'deepseek/deepseek-v4-flash-fast' }, { id: 'claude/other-free-model' }] }), { status: 200 });
+    throw new Error('unexpected url ' + url);
+  };
+  await assert.rejects(
+    freebuffCheck({ question: 'q', work: 'w', key: FREE_KEY, model: 'missing/model', fetchImpl }),
+    (error) => error.status === 400 && /missing\/model/.test(error.message) && /deepseek\/deepseek-v4-flash-fast/.test(error.message) && /claude\/other-free-model/.test(error.message) && !/credits/i.test(error.message) && !/secret bad model body/.test(error.message),
+  );
+  assert.equal(calls.filter((c) => c.url.endsWith('/chat/completions')).length, 1, 'no chat retry');
+  assert.equal(calls.filter((c) => c.url.endsWith('/models')).length, 1, 'one model list read');
+  assert.equal(calls.length, 2);
+});
+
 test('free lane: 429 and 5xx give wait or local-model wording with no credits and no retry', async () => {
   const FREE_KEY = 'fb-free-0000000000000000';
   for (const status of [401, 429, 503]) {

@@ -1,6 +1,6 @@
 # Freebuff helper and free API lane: follow-up map
 
-Current state: items 3, 4, 5, 7, 8 and 9 are done (CLI/MCP free-lane test, zero-cost gate, 429/5xx errors, free-api meter check, readable models table, docs synced). Items 1 and 2 are blocked here: this VM has no Freebuff key, the free API returned HTTP 404, and Ollama is not installed. The rest are open. Each item names what proves it is done.
+Current state: items 3, 4, 5, 6, 7, 8 and 9 are done (CLI/MCP free-lane test, zero-cost gate, 429/5xx errors, missing-model list, free-api meter check, readable models table, docs synced). Items 1 and 2 are blocked here: this VM has no Freebuff key, the free API returned HTTP 404, and Ollama is not installed. The rest are open. Each item names what proves it is done.
 
 ## 1. Live-test the free lane with a real `fb-free-` key (BLOCKED in this VM: no key, HTTP 404)
 - **Why:** the free API base (`https://api.freebuff.page/v1`) comes from the published quickstart. The address returned HTTP 404 from the build VM on 2026-12-27. A real key proves the base URL, model IDs, model list, and reply parsing.
@@ -27,7 +27,7 @@ Current state: items 3, 4, 5, 7, 8 and 9 are done (CLI/MCP free-lane test, zero-
 - **Step:** keep one request and no retry. Map 401, 402, 429, and 5xx to clear free-lane wording in `lib/freebuff-helper.mjs` and `lib/freebuff-brain.mjs`.
 - **Done when:** tests show each status maps to a message with no "credits" word for `fb-free-` keys.
 
-## 6. Show valid models when a free model ID is missing
+## 6. Show valid models when a free model ID is missing (DONE)
 - **Why:** free model IDs can change (`deepseek/deepseek-v4-flash-fast` may not exist at invite time). A bad-model error should list valid IDs from `/models`.
 - **Step:** on `bad_model` or an HTTP 400 model error, read the model list once and show the IDs. Do not auto-retry the chat call.
 - **Done when:** one test shows a bad model ID produces the current ID list.
