@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../lib/freebuff-helper.mjs';
 import { createFreebuffBrain, freebuffBrainMessages } from '../lib/freebuff-brain.mjs';
 import { localHelperBase, pickLocalHelperModel } from '../lib/free-helper-lane.mjs';
+import { callsFile, recordTo, resetMeter } from '../lib/token-meter.mjs';
 import { resolveBrain } from '../lib/claude-brain.mjs';
 import { callTool, handleMessage } from '../lib/mcp.mjs';
 
@@ -255,6 +256,72 @@ test('MCP: kingmaker_helper check/assist use the local free lane when no Freebuf
   assert.equal(r.isError, undefined);
   const a = await callTool('kingmaker_helper', { action: 'assist', task: 'Say hi', model: 'claude-opus-5-5' }, { env: {}, fetchImpl: fakeOllama({ tags: [{ name: 'qwen3:1.7b', size: 1.1e9 }], content: 'Hi.' }).fetchImpl });
   assert.equal(JSON.parse(a.content[0].text).lane, 'local');
+});
+
+test('models --table prints a readable list for the lane', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  const out = [];
+  const rc = await cmdHelper(['models', '--table'], {
+    env: { FREEBUFF_API_KEY: FREE_KEY },
+    fetchImpl: async () => new Response(JSON.stringify({ data: [{ id: 'deepseek/deepseek-v4-flash-fast', capabilities: { streaming: true, toolCalls: true } }] }), { status: 200 }),
+    output: { write: (s) => out.push(s) }, error: { write: () => {} },
+  });
+  assert.equal(rc, 0);
+  const text = out.join('');
+  assert.match(text, /Freebuff free API models \(https:\/\/api\.freebuff\.page\/v1\/models\)/);
+  assert.match(text, /default: deepseek\/deepseek-v4-flash-fast/);
+  assert.match(text, /deepseek\/deepseek-v4-flash-fast  streaming=(yes|no)  toolCalls=(yes|no)/);
+  assert.doesNotMatch(text, /^\{/);
+});
+
+test('meter: a free-lane call records billing free-api, zero cost and tokens', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  const state = mkdtempSync(join(tmpdir(), 'km-free-meter-'));
+  recordTo(state);
+  try {
+    await freebuffChat({ messages: [{ role: 'user', content: 'Hi' }], key: FREE_KEY, env: {}, fetchImpl: async () => chatResponse('ok') });
+    const rec = JSON.parse(readFileSync(callsFile(state), 'utf8').trim().split('\n').at(-1));
+    assert.equal(rec.provider, 'freebuff');
+    assert.equal(rec.billing, 'free-api');
+    assert.equal(rec.costUsd, 0);
+    assert.equal(rec.prompt, 11);
+    assert.equal(rec.generated, 7);
+    assert.equal(rec.outcome, 'ok');
+  } finally { resetMeter(); }
+});
+
+test('gate: zero-cost check gate records verdict, model and lane in a report and never throws', async () => {
+  const state = mkdtempSync(join(tmpdir(), 'km-gate-'));
+  const report = join(state, 'kingmaker-report.json');
+  writeFileSync(report, JSON.stringify({ task: 'demo', outcome: 'done' }));
+  const o = fakeOllama({ tags: [{ name: 'qwen3:1.7b', size: 1.1e9 }] });
+  const out = [], err = [];
+  const rc = await cmdHelper(['gate', '--question', 'Is 2+2 4?', '--work', 'Yes.', '--report', report], {
+    env: {}, fetchImpl: o.fetchImpl, output: { write: (s) => out.push(s) }, error: { write: (s) => err.push(s) },
+  });
+  assert.equal(rc, 0);
+  const gate = JSON.parse(out.join(''));
+  assert.equal(gate.ran, true);
+  assert.equal(gate.advisory, true);
+  assert.equal(gate.verdict, 'pass');
+  assert.equal(gate.lane, 'local');
+  assert.equal(gate.model, 'qwen3:1.7b');
+  assert.equal(gate.reportWritten, true);
+  const saved = JSON.parse(readFileSync(report, 'utf8'));
+  assert.equal(saved.task, 'demo');
+  assert.equal(saved.check.verdict, 'pass');
+  assert.equal(saved.check.lane, 'local');
+
+  const down = fakeOllama({ fail: true });
+  const out2 = [];
+  const rc2 = await cmdHelper(['gate', '--question', 'q', '--work', 'w'], {
+    env: {}, fetchImpl: down.fetchImpl, output: { write: (s) => out2.push(s) }, error: { write: () => {} },
+  });
+  assert.equal(rc2, 0, 'a failed gate never blocks the task');
+  const gate2 = JSON.parse(out2.join(''));
+  assert.equal(gate2.ran, false);
+  assert.ok(gate2.error);
+  assert.equal(gate2.advisory, true);
 });
 
 test('CLI helper status/models/usage without a key or network', async () => {
