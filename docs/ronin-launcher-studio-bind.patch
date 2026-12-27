@@ -1,49 +1,93 @@
---- a/app/src-tauri/src/lib.rs
-+++ b/app/src-tauri/src/lib.rs
-@@ -590,6 +590,29 @@
+--- a/app/src-tauri/src/install_identity.rs
++++ b/app/src-tauri/src/install_identity.rs
+@@ -37,17 +37,88 @@
+ /// What the person reads when macOS 26 did not make the keys: the new copy is out again, and this is what helps.
+ pub const NOT_STORED: &str = "This Mac did not store Kingmaker's keys, so the new Kingmaker was taken out again. Restart this Mac, log in, then press Install again. The download is kept.";
+ 
+-/// The key step of an installation. `pair` proves the keys and gives the line for the log; when it fails the placement is
+-/// rolled back as before, the exact reason stands in the log and NOT_STORED is what the person reads.
++/// The post-placement steps of an installation. First the key step: `pair` proves the keys and gives the line for the
++/// log; when it fails the placement is rolled back as before, the exact reason stands in the log and NOT_STORED is
++/// what the person reads. Then the Studio bind on this Mac, on every Mac (also where the key step is left out):
++/// the placed app's own `kingmaker studio bind --json` (Kingmaker docs/STUDIO-BIND.md). Its lines go to the log, and
++/// a failure or a long wait is one warning line; it never fails the install.
+ pub fn step(version: &str, macos: Option<&str>, log: &dyn Fn(&str), pair: impl FnOnce() -> Result<&'static str, String>) -> Result<(), String> {
+     if required(version, macos) {
+         log(pair().map_err(|why| { log(&format!("✕ {why}\n")); NOT_STORED })?);
+     } else if required(version, None) {
+         log(&format!("This Mac has macOS {}. Kingmaker's device keys need macOS 26, so this step is left out. Everything else is installed.\n", macos.unwrap_or("?")));
      }
++    // Unit tests of this file must not run an installed Kingmaker; every real install and update does.
++    if !cfg!(test) {
++        log(&studio_bind_report());
++    }
+     Ok(())
  }
  
-+/// Bind the Studio stack on this Mac with the placed app's own command (`kingmaker studio bind --json`, see
-+/// Kingmaker docs/STUDIO-BIND.md). The owner key stays in this Mac's login Keychain. The wait is bounded to 30
-+/// seconds and a failure is never fatal: the caller shows the reason in the job popup and the install goes on.
-+async fn studio_bind_after_place(app_path: &std::path::Path) -> Result<String, String> {
-+    let cli = app_path.join(kingmaker::CLI_REL);
-+    if !cli.exists() {
-+        return Err(format!("{} is missing", cli.display()));
-+    }
-+    let mut cmd = tokio::process::Command::new(&cli);
-+    cmd.args(["studio", "bind", "--json"]).kill_on_drop(true);
-+    let out = match tokio::time::timeout(Duration::from_secs(30), cmd.output()).await {
-+        Err(_) => return Err("studio bind took longer than 30 seconds".into()),
-+        Ok(Err(e)) => return Err(e.to_string()),
-+        Ok(Ok(out)) => out,
++/// The Studio bind after placement: the placed app's own `kingmaker studio bind --json`. The owner key stays in
++/// this Mac's login Keychain. The wait is bounded to 30 seconds and the child is killed after that; the command's
++/// lines come back for the job popup, and a failure comes back as one warning line, never as an error.
++fn studio_bind_report() -> String {
++    use std::{
++        io::Read,
++        process::{Command, Stdio},
++        time::{Duration, Instant},
 +    };
-+    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-+    if !out.status.success() {
-+        let what = text.trim();
-+        return Err(if what.is_empty() { format!("studio bind exited with {}", out.status) } else { what.to_string() });
++    let Some(inst) = crate::kingmaker::installed() else {
++        return "⚠ Studio bind did not complete: Kingmaker isn't installed on this Mac\n".to_string();
++    };
++    let cli = std::path::Path::new(&inst.path).join(crate::kingmaker::CLI_REL);
++    if !cli.exists() {
++        return format!("⚠ Studio bind did not complete: {} is missing\n", cli.display());
 +    }
-+    Ok(text)
++    let mut child = match Command::new(&cli)
++        .args(["studio", "bind", "--json"])
++        .stdin(Stdio::null())
++        .stdout(Stdio::piped())
++        .stderr(Stdio::piped())
++        .spawn()
++    {
++        Ok(child) => child,
++        Err(e) => return format!("⚠ Studio bind did not complete: {e}\n"),
++    };
++    let start = Instant::now();
++    let status = loop {
++        match child.try_wait() {
++            Ok(Some(status)) => break status,
++            Ok(None) if start.elapsed() < Duration::from_secs(30) => std::thread::sleep(Duration::from_millis(25)),
++            _ => {
++                let _ = child.kill();
++                let _ = child.wait();
++                return "⚠ Studio bind took longer than 30 seconds\n".to_string();
++            }
++        }
++    };
++    let mut text = String::new();
++    if let Some(mut stdout) = child.stdout.take() {
++        let mut bytes = Vec::new();
++        let _ = stdout.take(64 * 1024).read_to_end(&mut bytes);
++        text.push_str(&String::from_utf8_lossy(&bytes));
++    }
++    if let Some(mut stderr) = child.stderr.take() {
++        let mut bytes = Vec::new();
++        let _ = stderr.take(8 * 1024).read_to_end(&mut bytes);
++        text.push_str(&String::from_utf8_lossy(&bytes));
++    }
++    if !status.success() {
++        let why = text.trim();
++        return format!("⚠ Studio bind did not complete: {}\n", if why.is_empty() { "studio bind exited with an error".to_string() } else { why.to_string() });
++    }
++    if text.trim().is_empty() {
++        return "⚠ Studio bind printed nothing\n".to_string();
++    }
++    let mut lines = String::new();
++    for line in text.lines().filter(|line| !line.trim().is_empty()) {
++        lines.push_str(line);
++        lines.push('\n');
++    }
++    lines
 +}
 +
- /// Install Kingmaker through its dedicated authenticated product lane (0.3.19).
- /// A mandatory RSA-signed manifest binds every archive byte; placement rechecks
- /// the established certificate, bundle identity and version before atomic swap
-@@ -626,6 +649,16 @@
-         if let Some(word) = &placed.cemented {
-             emit(&app, JobEvent::text(job, &format!("✓ wake word cemented: “Hey {word}” (change it only by reinstalling)\n")));
-         }
-+        // Bind the Studio stack on this Mac with the placed app's own command (Kingmaker docs/STUDIO-BIND.md).
-+        // A bind failure is reported in the job popup; it never undoes the install or the receipt below.
-+        match studio_bind_after_place(&placed.app_path).await {
-+            Ok(text) => {
-+                for line in text.lines().filter(|l| !l.trim().is_empty()) {
-+                    emit(&app, JobEvent::text(job, &format!("{line}\n")));
-+                }
-+            }
-+            Err(why) => emit(&app, JobEvent::text(job, &format!("⚠ Studio bind did not complete: {why}\n"))),
-+        }
-         let fields = genuine::manifest_fields(&staged.manifest);
-         if let (Some(bundle_id), Some(app_sha256)) = (fields.bundle_id, fields.app_sha256) {
-             let receipt = genuine::Receipt { schema:genuine::RECEIPT_SCHEMA.into(), app:"kingmaker".into(), tag:rel.tag.clone(), version:rel.version.clone(), bundle_id, app_sha256, signature_verified:true, at:chrono::Utc::now().to_rfc3339() };
+ fn decode(reply: &Value, field: &str, size: usize) -> Result<Vec<u8>, String> {
+     let input = reply[field]
+         .as_str()

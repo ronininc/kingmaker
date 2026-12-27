@@ -90,9 +90,10 @@ public role keys and capture helper pin).
 
 ## The launcher contract
 
-The Ronin Launcher runs this right after placement in its install job (`kingmaker_install` in `app/src-tauri/src/lib.rs`,
-through `studio_bind_after_place` in the same file); the hook is `docs/ronin-launcher-studio-bind.patch`, applied to
-`ronininc/ronin-launcher` `main` (`git apply docs/ronin-launcher-studio-bind.patch`). The command waits at most 30
+The Ronin Launcher runs this after placement, from its install and update flow: `kingmaker_install` in
+`app/src-tauri/src/lib.rs` calls `install_identity::step`, and `step` in `app/src-tauri/src/install_identity.rs` runs
+`studio_bind_report` on every Mac after the device-key step (also where that key step is left out). The hook is
+docs/ronin-launcher-studio-bind.patch, applied to `ronininc/ronin-launcher` `main`. The command waits at most 30
 seconds, and its lines go into the job popup. A bind failure or timeout only adds a warning line: it never undoes the
 install. The launcher calls one command:
 
