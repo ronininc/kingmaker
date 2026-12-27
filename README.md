@@ -4,6 +4,20 @@
 
 # Kingmaker
 
+## Evidence, verification, and release doctrine
+
+Ronin Inc applies this evidence standard across its products and libraries. It is a documentation and acceptance standard, not a claim that every component is production-qualified or that a feature is already available.
+
+- **Evidence before claims.** Distinguish observed facts, independently verified calculations, model drafts, proposed changes, and unknowns. Never invent source material, successful work, outputs, availability, permissions, or a result of checking. An absence claim requires evidence of the scope actually checked; missing evidence is not proof of absence. Confidence and correct formatting are not substitutes for factual verification.
+- **Traceable evidence.** Record the source revision or artifact version, stable evidence IDs, provenance and applicable license, exact test inputs and outputs, and hashes where meaningful. Preserve unsuccessful and inconclusive tests as historical findings. Corrections append a new record naming what is superseded; dependent claims must be rechecked and stale claims must not remain active. Only independently checked, approved passing evidence may serve as the active reference for a capability; a passing test proves only its stated scope.
+- **Benchmark discipline.** Freeze the candidate, dataset revision, sample IDs, rubric, held-out gold, and hardware/software profile before measuring. Record raw results, accuracy, latency, memory, context, failure cases, and whether inference was actually local. A restricted subset, fixture, static review, dry run, or emulator is not a full published leaderboard, physical-device proof, or production qualification. Report unverified, failed, partly supported, and verified claims distinctly; do not pool unlike measures into a misleading score.
+- **Acceptance and human review.** Verify individual components with reproducible isolated tests, then independently check the complete user-facing path with the actual candidate artifact. Keep exact failing cases, diagnose the cause, make a bounded correction, and rerun both the regression and held-out cases. Human review and applicable consent precede promotion or action. Do not claim a release until applicable CI, signature, update compatibility, packaging, and installation acceptance have passed for that exact artifact. A draft PR, local build, or signed test candidate is not a live release.
+- **Privacy and responsibility.** Default to private, owner-controlled data and local processing when feasible. External disclosure, data access, and side effects require appropriate authorization, consent, and least privilege. Keep secrets and private evidence out of public documentation. Do not execute untrusted material, weaken existing safeguards, or treat a model's output as authorization. Preserve the separation between businesses, tenants and test data.
+- **Separate scorecards.** Keep internal engineering qualification distinct from commercial readiness and marketing claims. Publish only supported, appropriately scoped evidence and limitations. User-facing uncertainty should be intelligible, not hidden behind a score or status label.
+
+For Kingmaker, component and interface evidence must be distinct from the behavior of the complete installed system; benchmark outcomes do not establish unrestricted reliability or operating permission.
+
+
 ## In action
 
 **On your laptop:** Kingmaker runs by itself. The pictures show it in Ronin Launcher, Ronin's private control panel, available by appointment at [ronininc.org/schedule](https://www.ronininc.org/schedule/).
