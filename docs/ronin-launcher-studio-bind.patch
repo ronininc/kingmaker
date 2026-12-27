@@ -1,22 +1,24 @@
---- a/app/src-tauri/src/kingmaker.rs
-+++ b/app/src-tauri/src/kingmaker.rs
-@@ -1550,6 +1550,27 @@
+--- a/app/src-tauri/src/lib.rs
++++ b/app/src-tauri/src/lib.rs
+@@ -590,6 +590,29 @@
      }
  }
  
-+/// Bind the Studio stack on this Mac with the placed app's own command: `kingmaker studio bind --json`.
-+/// The key lives in this Mac's login Keychain (see Kingmaker docs/STUDIO-BIND.md), so the receipt is signed
-+/// on this Mac and never copied. Runs right after placement; a failure here never undoes the install and
-+/// never stops Kingmaker from opening, so the caller reports it in the job popup and the owner can rebind.
-+pub fn studio_bind(app: &Path) -> Result<String, String> {
-+    let cli = app.join(CLI_REL);
++/// Bind the Studio stack on this Mac with the placed app's own command (`kingmaker studio bind --json`, see
++/// Kingmaker docs/STUDIO-BIND.md). The owner key stays in this Mac's login Keychain. The wait is bounded to 30
++/// seconds and a failure is never fatal: the caller shows the reason in the job popup and the install goes on.
++async fn studio_bind_after_place(app_path: &std::path::Path) -> Result<String, String> {
++    let cli = app_path.join(kingmaker::CLI_REL);
 +    if !cli.exists() {
 +        return Err(format!("{} is missing", cli.display()));
 +    }
-+    let out = std::process::Command::new(&cli)
-+        .args(["studio", "bind", "--json"])
-+        .output()
-+        .map_err(|e| e.to_string())?;
++    let mut cmd = tokio::process::Command::new(&cli);
++    cmd.args(["studio", "bind", "--json"]).kill_on_drop(true);
++    let out = match tokio::time::timeout(Duration::from_secs(30), cmd.output()).await {
++        Err(_) => return Err("studio bind took longer than 30 seconds".into()),
++        Ok(Err(e)) => return Err(e.to_string()),
++        Ok(Ok(out)) => out,
++    };
 +    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
 +    if !out.status.success() {
 +        let what = text.trim();
@@ -25,18 +27,16 @@
 +    Ok(text)
 +}
 +
- /// Launch the installed app bundle; its engine daemon comes up with it and rewrites daemon.json.
- pub fn launch_app(app: &Path) -> Result<(), String> {
-     #[cfg(target_os = "macos")]
---- a/app/src-tauri/src/lib.rs
-+++ b/app/src-tauri/src/lib.rs
-@@ -626,6 +626,16 @@
+ /// Install Kingmaker through its dedicated authenticated product lane (0.3.19).
+ /// A mandatory RSA-signed manifest binds every archive byte; placement rechecks
+ /// the established certificate, bundle identity and version before atomic swap
+@@ -626,6 +649,16 @@
          if let Some(word) = &placed.cemented {
              emit(&app, JobEvent::text(job, &format!("✓ wake word cemented: “Hey {word}” (change it only by reinstalling)\n")));
          }
-+        // Bind the Studio stack on this Mac with the placed app's own command (docs/STUDIO-BIND.md).
++        // Bind the Studio stack on this Mac with the placed app's own command (Kingmaker docs/STUDIO-BIND.md).
 +        // A bind failure is reported in the job popup; it never undoes the install or the receipt below.
-+        match kingmaker::studio_bind(&placed.app_path) {
++        match studio_bind_after_place(&placed.app_path).await {
 +            Ok(text) => {
 +                for line in text.lines().filter(|l| !l.trim().is_empty()) {
 +                    emit(&app, JobEvent::text(job, &format!("{line}\n")));
