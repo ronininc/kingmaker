@@ -81,9 +81,13 @@ bind ran; 1 when it threw (bad catalog, source mismatch, unusable seat key).
 
 The Ronin Launcher runs this after placement, from its install and update flow: `kingmaker_install` in
 `app/src-tauri/src/lib.rs` calls `install_identity::step`, and `step` in `app/src-tauri/src/install_identity.rs` runs
-`studio_bind_report` on every Mac after the device-key step (also where that key step is left out). The hook is
-docs/ronin-launcher-studio-bind.patch; PR ronininc/ronin-launcher#47 carries it. The command waits at most 30 seconds
-and its lines go into the job popup. A bind failure or timeout only adds a warning line: it never undoes the install.
+`studio_bind_report` on every Mac after the device-key step (also where that key step is left out). It binds the
+exact bundle the placement callback handed over: the key step records that path in `pair_placed_app`; when the key
+step is left out, it picks the candidate that reads as the version just placed (installer destination rule on a
+tie), never just the first candidate. Both child pipes are drained while it waits, so enough output cannot block
+the child. The hook is docs/ronin-launcher-studio-bind.patch; PR ronininc/ronin-launcher#47 carries it. The command
+waits at most 30 seconds and its lines go into the job popup. A bind failure or timeout only adds a warning line:
+it never undoes the install.
 
 ## The OpenBot broker
 
@@ -106,6 +110,12 @@ adapter and `lib/twin-routing.mjs` ship in the payload.
 - **review()**: builds the three leading trace events (Kingmaker issues to Hermes; Hermes returns incomplete;
   Kingmaker authorizes the OpenBot fallback), then runs the adapter, which checks the whole chain and returns
   `{ feedback, audit, productionWrite: false }`.
+- **Website flow wiring**: `createStudioWebsiteInbox(state, brokerOptions)` calls `review()` when the Hermes
+  website draft job ends `failed` and the caller passes an `openBotUiSession` (8–96 chars) with a still-valid owner
+  approval. It checks `openbot` is bound, reviews the owner-approved text on screen, and returns
+  `{ state: 'done', fallback: 'openbot', evidence: { kind: 'openbot-onscreen-review', reviewRequired: true,
+  outputSha256, audit, productionWrite: false }, feedback, audit, productionWrite }`. Without `openBotUiSession` the
+  failed Hermes result is returned unchanged. `/jobs/website-draft` passes an optional `openBotUiSession` through.
 
 ## What is proven where
 
@@ -120,6 +130,11 @@ For the broker (fake Peekaboo pipe and fake app check): a full fallback review t
 `see`/`type`/`press`, returns verified feedback and a 5-step audit; a changed app stops it before typing;
 `claimOnce` is single-use and survives a restart; a non-type-only scope, a wrong pin and an aborted signal are
 refused; wrong licences are refused.
+
+For the website flow wiring (`test/studio-openbot-fallback.test.mjs`, real seat bind and local sockets, fake pipe):
+a failed Hermes draft job falls back to the broker review and returns verified OpenBot feedback with a 5-step
+audit, one lease and only `see`/`type`/`press`; without an on-screen session the failed job returns unchanged and
+no broker state is made.
 
 Not proven here: a real `codesign` check of Hermes or OpenBot, a real Kev MLX run, a real Peekaboo run against a
 real OpenBot window (so the feedback extraction from the real accessibility tree is untested), and the capture
