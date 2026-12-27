@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   FREEBUFF_CHAT_ENDPOINT, FREEBUFF_MODELS_ENDPOINT, cmdHelper, freebuffAssist, freebuffCatalog, freebuffChat,
-  freebuffCheck, freebuffConfigured, freebuffKey, freebuffStatus, parseCheckReply,
+  freebuffCheck, freebuffConfigured, freebuffKey, freebuffLane, freebuffStatus, parseCheckReply,
 } from '../lib/freebuff-helper.mjs';
-import { createFreebuffBrain } from '../lib/freebuff-brain.mjs';
+import { createFreebuffBrain, freebuffBrainMessages } from '../lib/freebuff-brain.mjs';
 import { localHelperBase, pickLocalHelperModel } from '../lib/free-helper-lane.mjs';
 import { resolveBrain } from '../lib/claude-brain.mjs';
 import { callTool, handleMessage } from '../lib/mcp.mjs';
@@ -44,6 +44,40 @@ test('catalog: public GET to the fixed Developer API URL, mapped rows', async ()
   assert.equal(seen[0].init.method, 'GET');
   assert.equal(seen[0].init.redirect, 'error');
   assert.equal(seen[0].init.headers.authorization, undefined, 'the catalog is public; no key is sent');
+});
+
+test('free lane: fb-free- keys use the ad-funded API base and default model', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  assert.equal(freebuffLane(FREE_KEY).chat, 'https://api.freebuff.page/v1/chat/completions');
+  let seen = null;
+  const r = await freebuffChat({ messages: [{ role: 'user', content: 'Hi' }], key: FREE_KEY, env: {}, fetchImpl: async (url, init) => { seen = { url, body: JSON.parse(init.body) }; return chatResponse('Free hello.'); } });
+  assert.equal(seen.url, 'https://api.freebuff.page/v1/chat/completions');
+  assert.equal(seen.body.model, 'deepseek/deepseek-v4-flash-fast');
+  assert.equal(r.text, 'Free hello.');
+  const s = freebuffStatus({ FREEBUFF_API_KEY: FREE_KEY });
+  assert.equal(s.configured, true);
+  assert.equal(s.lane, 'free');
+  assert.equal(s.endpoint, 'https://api.freebuff.page/v1');
+  assert.equal(s.model, 'deepseek/deepseek-v4-flash-fast');
+  let catUrl = null;
+  const rows = await freebuffCatalog({ env: { FREEBUFF_API_KEY: FREE_KEY }, refresh: true, fetchImpl: async (url) => { catUrl = url; return new Response(JSON.stringify({ data: [{ id: 'deepseek/deepseek-v4-flash-fast' }] }), { status: 200 }); } });
+  assert.equal(catUrl, 'https://api.freebuff.page/v1/models');
+  assert.equal(rows[0].id, 'deepseek/deepseek-v4-flash-fast');
+});
+
+test('model: FREEBUFF_MODEL sets the request model when no explicit model is given', async () => {
+  let sent = null;
+  await freebuffChat({ messages: [{ role: 'user', content: 'Hi' }], key: KEY, env: { FREEBUFF_MODEL: 'claude-opus-5-5' }, fetchImpl: async (_url, init) => { sent = JSON.parse(init.body); return chatResponse('ok'); } });
+  assert.equal(sent.model, 'claude-opus-5-5');
+});
+
+test('brain: long history is trimmed to the transport byte budget', () => {
+  const big = Array.from({ length: 12 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(4000) }));
+  const rows = freebuffBrainMessages(big, 'short');
+  assert.ok(Buffer.byteLength(JSON.stringify(rows), 'utf8') <= 28000);
+  assert.equal(rows.at(-1).content, 'short');
+  assert.equal(rows[0].role, 'system');
+  assert.ok(rows.length < 14);
 });
 
 test('chat: fixed endpoint, bounded non-streamed request, no retry and no secret in errors', async () => {
