@@ -56,6 +56,7 @@ When `FREEBUFF_API_KEY` is not set (or is a Freebuff session token), `check` and
 - **Why not OpenCode here:** OpenCode is a coding agent with shell and file tools. The work being checked may be untrusted text, and in OpenCode 1.19.5 its own permission deny rules can be bypassed when it is spawned directly as a child process. So this helper does not auto-approve OpenCode tools on check text. OpenCode stays the free lane for code tasks through `catalog/methods/opencode-code-task.method.md`.
 - **No lane at all:** if Ollama is down too, the error names both fixes: set `FREEBUFF_API_KEY`, or start Ollama.
 - **Free API errors:** for `fb-free-` keys, 401/403 says the key is refused, 429 says the daily allowance is at its limit (wait or use local Ollama), and 5xx says the free API is unavailable (try later or use local Ollama). No message mentions credits, and no call retries.
+- **Missing free model ID:** if the free API answers HTTP 400 or 404 for the chosen model, the helper reads the model list from `/models` once and shows valid IDs in the error. It does not retry the chat call.
 
 ## Follow-ups
 
