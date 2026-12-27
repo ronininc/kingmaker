@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  INTIGRITI_API_BASE, cmdIntigriti, intigritiActivities, intigritiBest, intigritiConfigured, intigritiProgram,
-  intigritiPrograms, intigritiStatus, intigritiToken, rankIntigritiPrograms,
+  INTIGRITI_API_BASE, classifyPayouts, cmdIntigriti, intigritiActivities, intigritiBest, intigritiConfigured, intigritiProgram,
+  intigritiPrograms, intigritiPayoutSummary, intigritiStatus, intigritiToken, mapPayout, rankIntigritiPrograms,
 } from '../lib/intigriti.mjs';
 import { callTool, handleMessage } from '../lib/mcp.mjs';
 
@@ -29,6 +29,12 @@ function fakeApi() {
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url: String(url), method: init.method, headers: init.headers, init });
     const u = String(url);
+    if (u.includes('/v1/payouts')) return jsonResponse({ maxCount: 4, records: [
+      { id: 'pay-1', amount: money(250, 'USD'), status: { id: 1, value: 'Paid' }, createdAt: NOW - 20 * 86_400_000, paidAt: NOW - 15 * 86_400_000 },
+      { id: 'pay-2', amount: money(100, 'USD'), status: { id: 2, value: 'Pending' }, createdAt: NOW - 5 * 86_400_000, paidAt: null },
+      { id: 'pay-3', amount: money(500, 'EUR'), status: { id: 3, value: 'Approved' }, createdAt: NOW - 45 * 86_400_000, paidAt: null },
+      { id: 'pay-4', amount: money(50, 'USD'), status: { id: 4, value: 'Cancelled' }, createdAt: NOW - 10 * 86_400_000, paidAt: null },
+    ] });
     if (u.includes('/v1/programs/activities')) return jsonResponse({ maxCount: 2, records: [
       { programId: ID_A, activity: { message: 'New scope added' }, type: { id: 2, value: 'Scope' }, createdAt: NOW - 2 * 86_400_000, following: false },
       { programId: ID_B, activity: {}, type: { id: 3, value: 'Other' }, createdAt: NOW - 60 * 86_400_000, following: false },
@@ -124,6 +130,61 @@ test('rank: highest score first with concrete reasons; best pulls scope for the 
   assert.equal(ranked[0].handle, 'alpha');
 });
 
+test('payouts: paid, pending and overdue groups carry dates and amounts; totals by currency', async () => {
+  const p = mapPayout({ id: 'x', amount: money(12.5, 'USD'), status: { id: 1, value: 'Paid' }, createdAt: NOW - 86_400_000, paidAt: NOW });
+  assert.deepEqual(p, { id: 'x', amount: { value: 12.5, currency: 'USD' }, status: { id: 1, value: 'Paid' }, createdAt: NOW - 86_400_000, paidAt: NOW });
+
+  const { fetchImpl, calls } = fakeApi();
+  const r = await intigritiPayoutSummary({ env: { INTIGRITI_TOKEN: TOKEN }, fetchImpl, now: NOW });
+  assert.equal(r.readOnly, true);
+  assert.equal(r.maxCount, 4);
+  assert.equal(r.paid.length, 1);
+  assert.equal(r.pending.length, 1);
+  assert.equal(r.overdue.length, 1);
+  assert.equal(r.other.length, 1);
+  assert.equal(r.paid[0].amount.value, 250);
+  assert.equal(r.paid[0].paidIso, new Date(NOW - 15 * 86_400_000).toISOString());
+  assert.equal(r.pending[0].amount.value, 100);
+  assert.equal(r.pending[0].daysUnpaid, 5);
+  assert.equal(r.overdue[0].amount.value, 500);
+  assert.equal(r.overdue[0].amount.currency, 'EUR');
+  assert.equal(r.overdue[0].daysUnpaid, 45);
+  assert.deepEqual(r.totals, { USD: { paid: 250, pending: 100, overdue: 0 }, EUR: { paid: 0, pending: 0, overdue: 500 } });
+  assert.match(r.note, /not an Intigriti payment promise/);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.startsWith(INTIGRITI_API_BASE + '/v1/payouts'));
+  assert.equal(calls[0].method, 'GET');
+
+  const grouped = classifyPayouts([
+    { id: 'a', amount: money(10), status: { id: 1, value: 'Paid' }, createdAt: NOW, paidAt: NOW },
+    { id: 'b', amount: money(20), status: { id: 2, value: 'Pending' }, createdAt: NOW - 2 * 86_400_000, paidAt: null },
+  ], { now: NOW, overdueDays: 1 });
+  assert.equal(grouped.paid.length, 1);
+  assert.equal(grouped.overdue.length, 1, 'an unpaid row older than the local threshold is overdue');
+});
+
+test('payouts CLI and MCP show groups with dates and amounts, read-only', async () => {
+  const { fetchImpl, calls } = fakeApi();
+  const out = [];
+  const rc = await cmdIntigriti(['payouts'], { env: { INTIGRITI_TOKEN: TOKEN }, fetchImpl, output: { write: (s) => out.push(s) }, error: { write: () => {} } });
+  assert.equal(rc, 0);
+  const text = out.join('');
+  assert.match(text, /1 paid, 1 pending, 1 overdue/);
+  assert.match(text, /250 USD/);
+  assert.match(text, /100 USD/);
+  assert.match(text, /500 EUR/);
+  assert.match(text, /created 2026-12-07/);
+  assert.match(text, /paid 2026-12-12/);
+  assert.match(text, /OVERDUE:/);
+  assert.ok(calls.every((c) => c.method === 'GET'));
+
+  const mcp = await callTool('kingmaker_intigriti', { action: 'payouts' }, { env: { INTIGRITI_TOKEN: TOKEN }, fetchImpl });
+  const pay = JSON.parse(mcp.content[0].text);
+  assert.equal(pay.readOnly, true);
+  assert.equal(pay.paid.length, 1);
+  assert.equal(pay.overdue.length, 1);
+});
+
 test('CLI and MCP: status works offline; best uses the API read-only; bad action refused', async () => {
   const out = [], err = [];
   const io = { env: {}, output: { write: (s) => out.push(s) }, error: { write: (s) => err.push(s) }, fetchImpl: async () => assert.fail('status must not touch the network') };
@@ -145,7 +206,7 @@ test('CLI and MCP: status works offline; best uses the API read-only; bad action
   const tool = list.result.tools.find((t) => t.name === 'kingmaker_intigriti');
   assert.ok(tool);
   assert.equal(tool.annotations.readOnlyHint, true);
-  assert.deepEqual(tool.inputSchema.properties.action.enum, ['status', 'programs', 'show', 'activity', 'best']);
+  assert.deepEqual(tool.inputSchema.properties.action.enum, ['status', 'programs', 'show', 'activity', 'payouts', 'best']);
 
   const status = await callTool('kingmaker_intigriti', { action: 'status' }, { env: {}, fetchImpl: async () => assert.fail('status must not use the network') });
   assert.equal(JSON.parse(status.content[0].text).configured, false);
