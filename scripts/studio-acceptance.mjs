@@ -21,7 +21,7 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, statfsSync, writeFileSync } from 'node:fs';
-import { homedir, platform, arch, release, tmpdir } from 'node:os';
+import { homedir, platform, arch, release } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,7 +46,8 @@ const HELP = `Studio acceptance at the pinned commit (${PINNED_COMMIT})
   --help                 show this text
 `;
 
-function parseArgs(argv) {
+/** Reads the flags. Returns { help: true }, or { error } for an unknown flag or a flag with no value (exit 2). */
+export function parseArgs(argv = []) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
   const opts = {
     out: join(homedir(), 'kingmaker-studio-receipts', stamp),
@@ -61,22 +62,30 @@ function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--help' || a === '-h') { console.log(HELP); process.exit(0); }
+    if (a === '--help' || a === '-h') return { help: true };
     else if (a === '--quick') opts.quick = true;
     else if (a === '--run-soak') opts.runSoak = true;
     else if (a === '--job-smoke') opts.jobSmoke = true;
     else if (a === '--allow-other-platform') opts.allowOtherPlatform = true;
     else if (a === '--out' || a === '--pin' || a === '--installed' || a === '--soak-config' || a === '--min-free-gb') {
       const v = argv[++i];
-      if (!v) { console.error(`missing value for ${a}\n\n${HELP}`); process.exit(2); }
+      if (!v) return { error: `missing value for ${a}` };
       if (a === '--out') opts.out = resolve(v);
       if (a === '--pin') opts.pin = v;
       if (a === '--installed') opts.installed = resolve(v);
       if (a === '--soak-config') opts.soakConfig = resolve(v);
       if (a === '--min-free-gb') opts.minFreeGb = Number(v);
-    } else { console.error(`unknown option: ${a}\n\n${HELP}`); process.exit(2); }
+    } else return { error: `unknown option: ${a}` };
   }
   return opts;
+}
+
+/** Fail-closed verdict: pass only when every required receipt is a pass. A skipped, blocked or failed required
+ *  step fails the run, so `--quick` (its required full-suite step is skipped) and a missing installed app never pass. */
+export function summarizeReceipts(receipts = []) {
+  const failures = receipts.filter((r) => r.required && r.status !== 'pass').map((r) => ({ id: r.id, status: r.status }));
+  const verdict = failures.length === 0 ? 'pass' : 'fail';
+  return { verdict, complete: verdict === 'pass', failures };
 }
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
@@ -127,16 +136,13 @@ async function fetchJson(url, timeoutMs) {
 
 function doctorRows(text) {
   const lines = text.split('\n');
-  const ok = lines.filter((l) => l.startsWith('✓ ')).map((l) => l.slice(2).trim());
-  const bad = [];
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].startsWith('✗ ')) bad.push(lines[i].slice(2).trim());
-  }
-  return { ok: ok.length, bad };
+  return { ok: lines.filter((l) => l.startsWith('✓ ')).length, bad: lines.filter((l) => l.startsWith('✗ ')).map((l) => l.slice(2).trim()) };
 }
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+async function main(argv = process.argv.slice(2)) {
+  const opts = parseArgs(argv);
+  if (opts.help) { console.log(HELP); return 0; }
+  if (opts.error) { console.error(`${opts.error}\n\n${HELP}`); return 2; }
   const receiptsDir = opts.out;
   const logsDir = join(receiptsDir, 'logs');
   const artifactsDir = join(receiptsDir, 'artifacts');
@@ -167,7 +173,7 @@ async function main() {
   }
   const host = {
     platform: platform(), arch: arch(), osRelease: release(),
-    swVers, node: nodeVersion, npm: process.env.npm_config_user_agent ? undefined : undefined,
+    swVers, node: nodeVersion,
     memBytes, freeBytes, pinnedCommit: opts.pin, head: gitHead, headMatchesPin: gitHead === opts.pin,
     trackedChanges: gitTrackedDirty ? gitTrackedDirty.split('\n') : [], untrackedFiles: gitUntracked,
     version: pkg.version, cwd: ROOT, startedAt: new Date().toISOString(),
@@ -193,26 +199,24 @@ async function main() {
   });
 
   const finish = () => {
-    const failed = receipts.filter((r) => r.required && r.status !== 'pass');
-    const verdict = failed.length === 0 ? 'pass' : 'fail';
+    const { verdict, complete, failures } = summarizeReceipts(receipts);
     const manifest = {
-      schema: SCHEMA, runId: opts.out.split('/').pop(),
+      schema: SCHEMA, runId: receiptsDir.split(/[\\/]/).pop(),
       startedAt: host.startedAt, endedAt: new Date().toISOString(),
       pinnedCommit: opts.pin, version: pkg.version, host,
       options: { quick: opts.quick, runSoak: opts.runSoak, jobSmoke: opts.jobSmoke, allowOtherPlatform: opts.allowOtherPlatform, installed: opts.installed, soakConfig: opts.soakConfig },
-      verdict, complete: verdict === 'pass', failures: failed.map((r) => ({ id: r.id, status: r.status })),
-      receipts,
+      verdict, complete, failures, receipts,
     };
     writeFileSync(join(receiptsDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     console.log(`\n${verdict === 'pass' ? 'PASS' : 'FAIL'}  ${receiptsDir}/manifest.json`);
     for (const r of receipts) console.log(`  ${r.status.padEnd(7)} ${r.id}${r.required ? '' : ' (info)'}`);
-    if (failed.length) console.log(`  failed or not passed: ${failed.map((f) => f.id).join(', ')}`);
+    if (failures.length) console.log(`  failed or not passed: ${failures.map((f) => f.id).join(', ')}`);
     return verdict === 'pass' ? 0 : 1;
   };
 
   if (!preflightOk) {
     console.error('preflight failed; stopping before any build or test');
-    process.exit(finish());
+    return finish();
   }
 
   // ---------- 2. version ----------
@@ -256,7 +260,7 @@ async function main() {
       stdout: fileInfo(receiptsDir, 'logs/build-payload.stdout.txt'),
       stderr: fileInfo(receiptsDir, 'logs/build-payload.stderr.txt'),
     });
-    if (!ok) process.exit(finish());
+    if (!ok) return finish();
   }
 
   // ---------- 5. portable installers ----------
@@ -421,7 +425,7 @@ async function main() {
     }
   }
 
-  process.exit(finish());
+  return finish();
 }
 
-main().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main().then((code) => { process.exitCode = code; }).catch((e) => { console.error(e && e.stack || e); process.exitCode = 1; });
