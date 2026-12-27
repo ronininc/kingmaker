@@ -7,8 +7,8 @@
   "dependencies": [
     {
       "id": "open-jev",
-      "provenance": "existing Kingmaker source",
       "state": "admitted",
+      "provenance": "existing Kingmaker source",
       "files": [
         {
           "file": "lib/open-jev.mjs",
@@ -26,8 +26,8 @@
     },
     {
       "id": "kev",
-      "state": "pending",
-      "reason": "Owned worker source and local MLX inputs staged separately; release-specific owner key and pinned private runtime still need to be bound.",
+      "state": "admitted",
+      "provenance": "existing Kingmaker source; owner binds the local Kev runtime on the Mac with kingmaker studio bind",
       "files": [
         {
           "file": "lib/studio-components/website-kev-advisory.mjs",
@@ -45,8 +45,8 @@
     },
     {
       "id": "hermes",
-      "state": "pending",
-      "reason": "Existing installed app and owned Studio integration are pinned. The install has not been bound to an owner-established website authority.",
+      "state": "admitted",
+      "provenance": "existing Kingmaker source; owner binds the installed Hermes Agent app and website authority on the Mac with kingmaker studio bind",
       "files": [
         {
           "file": "vendor/studio-hermes/website_draft.py",
@@ -66,7 +66,7 @@
         },
         {
           "file": "lib/studio-website-lifecycle.mjs",
-          "sha256": "1507d1a4450c09be7c4c22fb4bfcc08990c0289eb5b781844f7db09b2bd9e879"
+          "sha256": "2458df9b351a1098b791112a2d6fa49457f8706cdb80da7078e1a3156b004efc"
         }
       ],
       "installedApplication": {
@@ -77,8 +77,8 @@
     },
     {
       "id": "openbot",
-      "state": "pending",
-      "reason": "Existing installed app and owned adapter are identified. The native Hands of Horus review bridge still requires binding; this does not copy or redistribute the installed app.",
+      "state": "excluded",
+      "reason": "No trusted native Hands of Horus broker (claimOnce, reviewOnScreen) exists in Kingmaker or any accessible repo. The adapter stays out of the payload until that broker exists.",
       "files": [
         {
           "file": "lib/studio-openbot-website-review.mjs",
@@ -97,12 +97,12 @@
     },
     {
       "id": "solomon-iteration",
-      "state": "pending",
-      "reason": "Kingmaker's owned local method iteration is included; an exact standalone Solomon iteration artifact separate from governance and UI is not pinned.",
+      "state": "admitted",
+      "provenance": "existing Kingmaker source; iteration runs only with the local solomon-iteration binding on the Mac",
       "files": [
         {
           "file": "lib/method-iteration.mjs",
-          "sha256": "0c67bf2849148d5b7418c31b28aa487d7e9c9624eac3dd8c5c9d9fe62372d103"
+          "sha256": "dbaba71980cce12c68b147362923d24e47878b11627aa6c2aab6a302bb13ce91"
         },
         {
           "file": "lib/method-cli.mjs",

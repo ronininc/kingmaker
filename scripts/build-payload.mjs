@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildManifest, checkPayload, PAYLOAD_FILE, PAYLOAD_PARTS, payloadFiles, payloadProblem } from '../lib/payload.mjs';
 
-import { checkStudioDependencies } from './check-studio-dependencies.mjs';
+import { checkStudioDependencies, excludedStudioFiles } from './check-studio-dependencies.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Bind only the named first-party modules from the private Studio
@@ -46,6 +46,8 @@ export function buildPayload({ root = ROOT, out = join(ROOT, 'dist', 'payload'),
   }
   const sources = new Map(payloadFiles(root).map(file => [file, join(root, file)]));
   if (requireStudioStack) {
+    // Excluded dependencies (no trusted external binding yet) are not carried by the payload at all.
+    for (const file of excludedStudioFiles(root)) sources.delete(file);
     addStudioControlSources(sources, root, controlInputs);
     // Carry these exact, opt-in video tools without enrolling a video worker or shipping machine config.
     for (const file of ['README.md','pipeline.py','drivers/finish.py','mac_preview.py']) {
