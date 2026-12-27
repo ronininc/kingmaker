@@ -12,7 +12,7 @@ So Kingmaker does not use a Freebuff session token, the `freebuff` CLI, the Desk
 
 - Endpoint: `https://freebuff.com/api/v1/paid` (OpenAI-compatible `chat/completions`; public model list at `/models`).
 - Key: create it at [freebuff.com/account/api](https://freebuff.com/account/api). It starts with `fb_` and is not a session token. The Developer API spends prepaid USD API credits, separate from plan hours and the free app pool.
-- Free-access route: [api.freebuff.page](https://api.freebuff.page/) is Freebuff's ad-funded API with a waitlist; a key granted there uses the same client.
+- Free API (not wired yet): Freebuff advertises an ad-funded free API with a waitlist at `https://api.freebuff.page/`. It uses a different base URL from the Developer API. Kingmaker does not call it yet and does not guess its URL. The base URL will be added when an invite shows it. That address returned HTTP 404 on 2026-12-27 from this VM.
 - Set the key in the environment: `FREEBUFF_API_KEY`. Kingmaker never writes the key to a file, a log, a command line or this repository. Do not paste it into chat.
 - Optional model: `FREEBUFF_MODEL=<id>`; `kingmaker helper models` lists the current ids. Default: `deepseek-v4.1-flash`.
 - Privacy: only the text you pass is sent, bounded (question 4000, work 12000, task 4000, context 12000 characters; output capped; one request, no retry). Freebuff's privacy policy applies to what you send; do not send secrets, keys or disallowed private data.
