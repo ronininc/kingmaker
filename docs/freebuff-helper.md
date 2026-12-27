@@ -8,13 +8,15 @@ Freebuff's free pool is for its own chat, CLI and Desktop apps, with a person st
 
 So Kingmaker does not use a Freebuff session token, the `freebuff` CLI, the Desktop app or the ad-funded window. A session token (a UUID) is refused with a clear message. This is the same line as `docs/OPTIONAL-CLOUD-PROVIDERS.md` and `docs/MODEL-EVIDENCE-OWNERSHIP.md`.
 
-## What is used: the Developer API
+## What is used: the two API lanes
 
-- Endpoint: `https://freebuff.com/api/v1/paid` (OpenAI-compatible `chat/completions`; public model list at `/models`).
-- Key: create it at [freebuff.com/account/api](https://freebuff.com/account/api). It starts with `fb_` and is not a session token. The Developer API spends prepaid USD API credits, separate from plan hours and the free app pool.
-- Free API (not wired yet): Freebuff advertises an ad-funded free API with a waitlist at `https://api.freebuff.page/`. It uses a different base URL from the Developer API. Kingmaker does not call it yet and does not guess its URL. The base URL will be added when an invite shows it. That address returned HTTP 404 on 2026-12-27 from this VM.
+Both lanes are OpenAI-compatible and use the same bounded client. The key prefix picks the lane.
+
+- **Paid Developer API:** base `https://freebuff.com/api/v1/paid` (`chat/completions`; public model list at `/models`). Key from [freebuff.com/account/api](https://freebuff.com/account/api). Any key that does not start with `fb-free-` uses this lane. It spends prepaid USD API credits, separate from plan hours and the free app pool. Default model: `deepseek-v4.1-flash`.
+- **Free ad-funded API:** base `https://api.freebuff.page/v1` (from its published quickstart; `chat/completions`; model list at `/models`). Keys start with `fb-free-`. You get one from the waitlist at `https://api.freebuff.page/`: no card, no credits to buy; free usage counts daily plan hours when the invite is granted. Default model: `deepseek/deepseek-v4-flash-fast`.
+- On 2026-12-27 the free API address returned HTTP 404 from this VM, so the free lane is wired from the published quickstart but live calls were not tested here.
 - Set the key in the environment: `FREEBUFF_API_KEY`. Kingmaker never writes the key to a file, a log, a command line or this repository. Do not paste it into chat.
-- Optional model: `FREEBUFF_MODEL=<id>`; `kingmaker helper models` lists the current ids. Default: `deepseek-v4.1-flash`.
+- Optional model: `FREEBUFF_MODEL=<id>`; `kingmaker helper models` lists the current ids for the lane of your key. Free model ids can contain `/`.
 - Privacy: only the text you pass is sent, bounded (question 4000, work 12000, task 4000, context 12000 characters; output capped; one request, no retry). Freebuff's privacy policy applies to what you send; do not send secrets, keys or disallowed private data.
 
 ## Commands
@@ -55,4 +57,4 @@ When `FREEBUFF_API_KEY` is not set (or is a Freebuff session token), `check` and
 
 ## Check
 
-`node --test test/freebuff-helper.test.mjs` — covers key refusal (missing, UUID session token), fixed endpoint and headers, bounded no-retry transport, verdict parsing, the MCP tool, and the brain lane with an injected transport.
+`node --test test/freebuff-helper.test.mjs` — covers key refusal (missing, UUID session token), fixed endpoints and headers for both lanes, the model id rules, bounded no-retry transport, verdict parsing, the MCP tool, and the brain lane with an injected transport.
