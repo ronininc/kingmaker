@@ -1,0 +1,49 @@
+--- a/app/src-tauri/src/kingmaker.rs
++++ b/app/src-tauri/src/kingmaker.rs
+@@ -1550,6 +1550,27 @@
+     }
+ }
+ 
++/// Bind the Studio stack on this Mac with the placed app's own command: `kingmaker studio bind --json`.
++/// The key lives in this Mac's login Keychain (see Kingmaker docs/STUDIO-BIND.md), so the receipt is signed
++/// on this Mac and never copied. Runs right after placement; a failure here never undoes the install and
++/// never stops Kingmaker from opening, so the caller reports it in the job popup and the owner can rebind.
++pub fn studio_bind(app: &Path) -> Result<String, String> {
++    let cli = app.join(CLI_REL);
++    if !cli.exists() {
++        return Err(format!("{} is missing", cli.display()));
++    }
++    let out = std::process::Command::new(&cli)
++        .args(["studio", "bind", "--json"])
++        .output()
++        .map_err(|e| e.to_string())?;
++    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
++    if !out.status.success() {
++        let what = text.trim();
++        return Err(if what.is_empty() { format!("studio bind exited with {}", out.status) } else { what.to_string() });
++    }
++    Ok(text)
++}
++
+ /// Launch the installed app bundle; its engine daemon comes up with it and rewrites daemon.json.
+ pub fn launch_app(app: &Path) -> Result<(), String> {
+     #[cfg(target_os = "macos")]
+--- a/app/src-tauri/src/lib.rs
++++ b/app/src-tauri/src/lib.rs
+@@ -626,6 +626,16 @@
+         if let Some(word) = &placed.cemented {
+             emit(&app, JobEvent::text(job, &format!("✓ wake word cemented: “Hey {word}” (change it only by reinstalling)\n")));
+         }
++        // Bind the Studio stack on this Mac with the placed app's own command (docs/STUDIO-BIND.md).
++        // A bind failure is reported in the job popup; it never undoes the install or the receipt below.
++        match kingmaker::studio_bind(&placed.app_path) {
++            Ok(text) => {
++                for line in text.lines().filter(|l| !l.trim().is_empty()) {
++                    emit(&app, JobEvent::text(job, &format!("{line}\n")));
++                }
++            }
++            Err(why) => emit(&app, JobEvent::text(job, &format!("⚠ Studio bind did not complete: {why}\n"))),
++        }
+         let fields = genuine::manifest_fields(&staged.manifest);
+         if let (Some(bundle_id), Some(app_sha256)) = (fields.bundle_id, fields.app_sha256) {
+             let receipt = genuine::Receipt { schema:genuine::RECEIPT_SCHEMA.into(), app:"kingmaker".into(), tag:rel.tag.clone(), version:rel.version.clone(), bundle_id, app_sha256, signature_verified:true, at:chrono::Utc::now().to_rfc3339() };
