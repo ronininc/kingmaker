@@ -1,6 +1,6 @@
-# Freebuff helper and brain lane (official Developer API)
+# Freebuff helper and brain lane (official APIs)
 
-Freebuff is usable in Kingmaker in two ways: as a **helper tool** the local agent can call to check work or take a harder task, and as an optional **brain lane** for text turns. Both use the official Freebuff Developer API only.
+Freebuff is usable in Kingmaker in two ways: as a **helper tool** the local agent can call to check work or take a harder task, and as an optional **brain lane** for text turns. Both use only the official Freebuff APIs: the paid Developer API, or the ad-funded free API with an `fb-free-` key.
 
 ## What is not possible: the free Freebuff app pool
 
@@ -38,7 +38,7 @@ The result is marked `advisory: true`. It is another model's opinion. It is not 
 
 ## Brain lane: `kingmaker brain freebuff`
 
-`kingmaker brain freebuff` (or `SOL_GHOST_BRAIN=freebuff`) sends voice/console text turns to the Developer API with `FREEBUFF_API_KEY`. It keeps the last 12 messages in memory only ("new conversation" clears them). It has **no tools**: it cannot open apps, read the CRM, approve or change anything, and it says so. The console handles actions through its own session as usual. `kingmaker brain local` switches back.
+`kingmaker brain freebuff` (or `SOL_GHOST_BRAIN=freebuff`) sends voice/console text turns to the paid or free API (the key prefix picks the lane) with `FREEBUFF_API_KEY`. It keeps the last 12 messages in memory only ("new conversation" clears them). It has **no tools**: it cannot open apps, read the CRM, approve or change anything, and it says so. The console handles actions through its own session as usual. `kingmaker brain local` switches back.
 
 ## Zero-cost fallback: no key needed
 
@@ -49,6 +49,7 @@ When `FREEBUFF_API_KEY` is not set (or is a Freebuff session token), `check` and
 - **Bounded:** one request, no retry, no tools, `think: false`, about 60 s/90 s timeout. Text is shortened for the local context (question/task to 1500 characters, work/context to 4000, head and tail kept).
 - **Why not OpenCode here:** OpenCode is a coding agent with shell and file tools. The work being checked may be untrusted text, and in OpenCode 1.19.5 its own permission deny rules can be bypassed when it is spawned directly as a child process. So this helper does not auto-approve OpenCode tools on check text. OpenCode stays the free lane for code tasks through `catalog/methods/opencode-code-task.method.md`.
 - **No lane at all:** if Ollama is down too, the error names both fixes: set `FREEBUFF_API_KEY`, or start Ollama.
+- **Free API errors:** for `fb-free-` keys, 401/403 says the key is refused, 429 says the daily allowance is at its limit (wait or use local Ollama), and 5xx says the free API is unavailable (try later or use local Ollama). No message mentions credits, and no call retries.
 
 ## Follow-ups
 

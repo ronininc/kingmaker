@@ -267,6 +267,59 @@ test('CLI helper status/models/usage without a key or network', async () => {
   assert.equal(await cmdHelper(['bogus'], io), 2);
 });
 
+test('free lane: CLI and MCP use the free API base and default model with a fb-free- key', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  const FREE_MODEL = 'deepseek/deepseek-v4-flash-fast';
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    seen.push({ url, body: JSON.parse(init.body) });
+    return chatResponse('{"verdict":"pass","issues":[],"suggestions":[]}', { model: FREE_MODEL });
+  };
+  const out = [];
+  const rc = await cmdHelper(['check', '--question', 'Is 2+2 4?', '--work', 'Yes.'], {
+    env: { FREEBUFF_API_KEY: FREE_KEY }, fetchImpl, output: { write: (s) => out.push(s) }, error: { write: () => {} },
+  });
+  assert.equal(rc, 0);
+  const cliResult = JSON.parse(out.join(''));
+  assert.equal(cliResult.lane, 'freebuff');
+  assert.equal(cliResult.model, FREE_MODEL);
+  assert.equal(cliResult.verdict, 'pass');
+
+  const mcp = await callTool('kingmaker_helper', { action: 'check', question: 'Is 2+2 4?', work: 'Yes.' }, { env: { FREEBUFF_API_KEY: FREE_KEY }, fetchImpl });
+  assert.equal(mcp.isError, undefined);
+  const mcpResult = JSON.parse(mcp.content[0].text);
+  assert.equal(mcpResult.lane, 'freebuff');
+  assert.equal(mcpResult.model, FREE_MODEL);
+  assert.equal(mcpResult.verdict, 'pass');
+
+  assert.deepEqual(seen.map((s) => s.url), [
+    'https://api.freebuff.page/v1/chat/completions',
+    'https://api.freebuff.page/v1/chat/completions',
+  ]);
+  assert.deepEqual(seen.map((s) => s.body.model), [FREE_MODEL, FREE_MODEL]);
+  assert.ok(seen.every((s) => s.url !== FREEBUFF_CHAT_ENDPOINT));
+});
+
+test('free lane: 429 and 5xx give wait or local-model wording with no credits and no retry', async () => {
+  const FREE_KEY = 'fb-free-0000000000000000';
+  for (const status of [401, 429, 503]) {
+    let calls = 0;
+    await assert.rejects(
+      freebuffCheck({ question: 'q', work: 'w', key: FREE_KEY, fetchImpl: async () => { calls++; return new Response('secret body', { status }); } }),
+      (error) => error.status === status && /free API/i.test(error.message) && !/credits/i.test(error.message),
+    );
+    assert.equal(calls, 1, 'no retry on ' + status);
+  }
+  await assert.rejects(
+    freebuffCheck({ question: 'q', work: 'w', key: FREE_KEY, fetchImpl: async () => new Response('secret body', { status: 429 }) }),
+    (error) => /daily allowance/.test(error.message) && /local Ollama/.test(error.message),
+  );
+  await assert.rejects(
+    freebuffCheck({ question: 'q', work: 'w', key: FREE_KEY, fetchImpl: async () => new Response('secret body', { status: 503 }) }),
+    (error) => /unavailable/.test(error.message) && /local Ollama/.test(error.message),
+  );
+});
+
 test('free lane: errors for fb-free- keys do not mention credits', async () => {
   const FREE_KEY = 'fb-free-0000000000000000';
   let calls = 0;

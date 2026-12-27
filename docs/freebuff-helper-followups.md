@@ -1,7 +1,6 @@
 # Freebuff helper and free API lane: follow-up map
 
-Current state: `main` after PR #78 merged. These are the remaining follow-ups, ranked by value.
-None of these is started yet. Each one names what proves it is done.
+Current state: items 3, 5 and 9 are done (CLI/MCP free-lane test, free 429/5xx errors, provider and evidence docs synced). The rest are open. Each one names what proves it is done.
 
 ## 1. Live-test the free lane with a real `fb-free-` key
 - **Why:** the free API base (`https://api.freebuff.page/v1`) comes from the published quickstart. The address returned HTTP 404 from the build VM on 2026-12-27. A real key proves the base URL, model IDs, model list, and reply parsing.
@@ -13,7 +12,7 @@ None of these is started yet. Each one names what proves it is done.
 - **Step:** on the Mac with no `FREEBUFF_API_KEY`, run `kingmaker helper check --question ... --work ...` and `kingmaker helper assist --task ...`. Check the result has `lane: "local"`.
 - **Done when:** both calls answer from a local model and the output shows the chosen model tag and `advisory: true`.
 
-## 3. Add one MCP and CLI test for the free lane
+## 3. Add one MCP and CLI test for the free lane (DONE)
 - **Why:** unit tests cover `freebuffChat` and catalog routing. They do not prove that `kingmaker helper check`, `kingmaker helper models`, and the `kingmaker_helper` MCP tool use the free endpoint and default model with a `fb-free-` key.
 - **Step:** add cases to `test/freebuff-helper.test.mjs` with a `fb-free-` key and fake transport.
 - **Done when:** `node --test test/freebuff-helper.test.mjs` covers the free lane through CLI and MCP.
@@ -23,7 +22,7 @@ None of these is started yet. Each one names what proves it is done.
 - **Step:** design the gate so it never blocks a task and never acts on a `fail`. Record the verdict, model, and lane in the task report.
 - **Done when:** one ran task has a saved check result and the report names the lane and zero cost.
 
-## 5. Add a 429 / allowance message for the free lane
+## 5. Add a 429 / allowance message for the free lane (DONE)
 - **Why:** the free API counts daily plan hours when an invite is granted. A 429 or allowance error should tell the caller to wait or use the local lane, not to check credits.
 - **Step:** keep one request and no retry. Map 401, 402, 429, and 5xx to clear free-lane wording in `lib/freebuff-helper.mjs` and `lib/freebuff-brain.mjs`.
 - **Done when:** tests show each status maps to a message with no "credits" word for `fb-free-` keys.
@@ -43,7 +42,7 @@ None of these is started yet. Each one names what proves it is done.
 - **Step:** add a `--table` option or a short plain-text layout that keeps JSON as the default.
 - **Done when:** the CLI prints the model list and default model for the key's lane in a readable form.
 
-## 9. Sync the provider doc and provider lane wording
+## 9. Sync the provider doc and provider lane wording (DONE)
 - **Why:** `docs/OPTIONAL-CLOUD-PROVIDERS.md` and `docs/MODEL-EVIDENCE-OWNERSHIP.md` still describe Freebuff as website-only. `lib/optional-cloud-provider.mjs` now has the free API lane.
 - **Step:** update both docs to name the two API lanes and the free app pool limit. Keep it short.
 - **Done when:** both docs match the code and the doc review has no stale "no API" line.
