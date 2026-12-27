@@ -17,10 +17,10 @@ independent of the machine:
   private key is never written into `<state>`, the receipt or the authority. Only its public key
   (`approvalPublicKey`) appears in `<state>/studio-website/authority.json`; only its SHA-256 fingerprint
   (`ownerKeySha256`) appears in the receipt.
-- **No machine pinning on dependencies**: every admitted dependency (`open-jev`, `kev`, `hermes`,
-  `solomon-iteration`) is `bound` by the seat key, whatever this node has installed. `openbot` is excluded from the
-  payload and always `off`. A missing or changed Hermes app, a missing capture helper or a missing or changed Kev
-  runtime does not turn an integration off.
+- **No machine pinning on dependencies**: every admitted dependency (`open-jev`, `kev`, `hermes`, `openbot`,
+  `solomon-iteration`) is `bound` by the seat key, whatever this node has installed. A missing or changed Hermes or
+  OpenBot app, a missing capture helper or a missing or changed Kev runtime does not turn an integration off. No
+  dependency is excluded from the payload any more.
 - **Run-time gate**: `requireStudioBinding(state, id)` refuses with `STUDIO_BINDING_REQUIRED:<id>` unless the seat
   receipt verifies and names that dependency `bound`. Wired into the website inbox, the website roles and local
   method iteration. The receipt is a seat licence: copying it (or the seat key) to another node still verifies there.
@@ -33,6 +33,7 @@ Bind records what this node has in `receipt.checks` (signed, informational):
 |---|---|
 | `captureHelperSha256` | hash of `KingmakerWebsiteCapture` next to the app, or `null` |
 | `hermesApp` | `ok`, or the app check's short reason (`APP_NOT_INSTALLED`, `APP_PIN_MISMATCH`, `NOT_MACOS`, `CAPTURE_HELPER_MISSING`) |
+| `openbotApp` | `ok`, or the OpenBot app check's short reason (`APP_NOT_INSTALLED`, `APP_PIN_MISMATCH`, `NOT_MACOS`) |
 | `kevRuntime` | `ok`, or the runtime check's short reason (`KEV_RUNTIME_NOT_STAGED`, `KEV_RUNTIME_PIN_MISMATCH`, `KEV_FACTS_REQUIRED`) |
 
 The website authority is written whenever hermes is bound. The local Kev preview (`authority.kevPreview`) is added
@@ -70,7 +71,7 @@ that a particular Mac still has Hermes or Kev installed.
 | `solomon-iteration` | admitted | bound |
 | `hermes` | admitted | bound (app check in `checks`) |
 | `kev` | admitted | bound (runtime check in `checks`; local preview only with matching pins) |
-| `openbot` | excluded | off (`OPENBOT_NATIVE_BROKER_MISSING`); adapter not in the payload |
+| `openbot` | admitted | bound; broker and adapter in the payload (see below) |
 
 ## The launcher contract
 
@@ -84,15 +85,42 @@ The Ronin Launcher runs this after placement, from its install and update flow: 
 docs/ronin-launcher-studio-bind.patch; PR ronininc/ronin-launcher#47 carries it. The command waits at most 30 seconds
 and its lines go into the job popup. A bind failure or timeout only adds a warning line: it never undoes the install.
 
+## The OpenBot broker
+
+`lib/studio-openbot-broker.mjs` is the trusted native Hands of Horus broker the OpenBot adapter
+(`lib/studio-openbot-website-review.mjs`) asks for. `createStudioOpenBotBroker({ state })` gives `claimOnce`,
+`reviewOnScreen`, `approveOpenBot`, `expected` and `review`. OpenBot is admitted in the catalog; the broker, the
+adapter and `lib/twin-routing.mjs` ship in the payload.
+
+- **Role keys**: four Ed25519 keys in `<state>/studio-openbot/keys/` (0700 dir, 0600 files): `kingmaker`,
+  `hermes` (outcome recorder), `hands-of-horus` (on-screen relay), `openbot`. All four differ. The openbot role's
+  runtimeSha is the pinned OpenBot CDHash, so the trace is tied to the pinned OpenBot build.
+- **claimOnce**: one file per lease in `<state>/studio-openbot/leases/` (create-if-absent, 0600). A lease can be
+  claimed once; a restart does not release it.
+- **reviewOnScreen**: accepts only `typeOnly: true, tools: false` and the exact pinned app identity. It runs the
+  codesign check again, then over Peekaboo's scan-only Hands of Horus pipe: `see` OpenBot, `type` the request
+  (clear), `see`, `press` Return, poll `see` until new text shows. It returns the two signed trace events
+  (hands-of-horus typed, openbot returned) and the feedback text: the snapshot text after the typed request.
+  Only `see`, `type` and `press` are ever called.
+- **approveOpenBot**: accepts only the fallback licence derived from tenant, order and request hash.
+- **review()**: builds the three leading trace events (Kingmaker issues to Hermes; Hermes returns incomplete;
+  Kingmaker authorizes the OpenBot fallback), then runs the adapter, which checks the whole chain and returns
+  `{ feedback, audit, productionWrite: false }`.
+
 ## What is proven where
 
-Proven in this sandbox (Linux, no Mac; `node --test test/studio-bind.test.mjs`, 12 tests pass): a node with no Studio
-app or runtime binds every admitted dependency with the facts recorded; changed or missing Hermes/Kev pins are
-advisory and never off; matching pins give the local Kev preview; the seat key and receipt verify after copying to
-another node while another key on that node or a missing key refuses; a swapped receipt or planted state key files do
-not verify; the seat key is never overwritten and never in state; tampered receipt/authority and older schema are
-refused; the three run-time gates open with a seat receipt even when the node lacks the app; the build gate is green
-and the payload leaves openbot out.
+Proven in this sandbox (Linux, no Mac; `node --test test/studio-openbot-broker.test.mjs test/studio-bind.test.mjs`,
+21 tests pass): a node with no Studio app or runtime binds every admitted dependency (OpenBot included) with the
+facts recorded; changed or missing Hermes/OpenBot/Kev pins are advisory and never off; matching pins give the local
+Kev preview; the seat key and receipt verify after copying to another node while another key on that node or a
+missing key refuses; a swapped receipt or planted state key files do not verify; the seat key is never overwritten
+and never in state; tampered receipt/authority and older schema are refused; the three run-time gates open with a
+seat receipt even when the node lacks the app; the build gate is green and nothing is excluded from the payload.
+For the broker (fake Peekaboo pipe and fake app check): a full fallback review types the request once, calls only
+`see`/`type`/`press`, returns verified feedback and a 5-step audit; a changed app stops it before typing;
+`claimOnce` is single-use and survives a restart; a non-type-only scope, a wrong pin and an aborted signal are
+refused; wrong licences are refused.
 
-Not proven here: a real `codesign` check of Hermes, a real Kev MLX run, and the capture helper hash from a signed
-`--studio-release` app. Those are shown per node by its bind's `checks`.
+Not proven here: a real `codesign` check of Hermes or OpenBot, a real Kev MLX run, a real Peekaboo run against a
+real OpenBot window (so the feedback extraction from the real accessibility tree is untested), and the capture
+helper hash from a signed `--studio-release` app. Those are shown per node by its bind's `checks` and by a real run.

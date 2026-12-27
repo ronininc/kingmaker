@@ -69,8 +69,8 @@ test('a node with no Studio app or runtime still binds every admitted dependency
   assert.deepEqual(dependencies['solomon-iteration'], { state: 'bound' });
   assert.deepEqual(dependencies.hermes, { state: 'bound' }, 'a missing Hermes app does not turn hermes off');
   assert.deepEqual(dependencies.kev, { state: 'bound' }, 'a missing Kev runtime does not turn kev off');
-  assert.deepEqual(dependencies.openbot, { state: 'off', reason: 'OPENBOT_NATIVE_BROKER_MISSING' });
-  assert.deepEqual(checks, { captureHelperSha256: null, hermesApp: 'CAPTURE_HELPER_MISSING', kevRuntime: 'KEV_RUNTIME_NOT_STAGED' });
+  assert.deepEqual(dependencies.openbot, { state: 'bound' }, 'OpenBot is admitted with its trusted native broker and bound by the seat');
+  assert.deepEqual(checks, { captureHelperSha256: null, hermesApp: 'CAPTURE_HELPER_MISSING', openbotApp: 'NOT_MACOS', kevRuntime: 'KEV_RUNTIME_NOT_STAGED' });
   assert.match(result.receipt.instanceId, /^seat-[a-f0-9]{16}$/);
   assert.equal(existsSync(seatFile), true, 'the seat key is created in the seat key file');
   assert.equal(statSync(seatFile).mode & 0o077, 0, 'the seat key file is private');
@@ -84,7 +84,7 @@ test('a node with no Studio app or runtime still binds every admitted dependency
   assert.deepEqual(readStudioBinding(state), { ok: true, receipt: result.receipt });
   assert.deepEqual(requireStudioBinding(state, 'hermes'), { state: 'bound' });
   assert.deepEqual(requireStudioBinding(state, 'kev'), { state: 'bound' });
-  assert.throws(() => requireStudioBinding(state, 'openbot'), /STUDIO_BINDING_REQUIRED:openbot/);
+  assert.deepEqual(requireStudioBinding(state, 'openbot'), { state: 'bound' });
 }));
 
 test('a changed or missing Hermes app is an advisory fact, never an off state', t => withSeat(t, async () => {
@@ -119,7 +119,7 @@ test('good bind: matching pins give the local Kev preview, private keys, and the
   const { receipt } = result;
   assert.equal(receipt.tenantId, 'owner-tenant');
   assert.equal(receipt.boundAt, '2026-12-27T10:00:00.000Z');
-  assert.deepEqual(receipt.checks, { captureHelperSha256: CAPTURE, hermesApp: 'ok', kevRuntime: 'ok' });
+  assert.deepEqual(receipt.checks, { captureHelperSha256: CAPTURE, hermesApp: 'ok', openbotApp: 'ok', kevRuntime: 'ok' });
   const website = join(state, 'studio-website');
   for (const key of ['authority.json', 'observer-signing-key.pem', 'renderer-signing-key.pem',
     'native-provider-signing-key.pem', 'kev-intake-signer.json']) {
@@ -186,7 +186,7 @@ test('swapping the receipt or planting key files inside the state folder does no
 
   // Changing a dependency state in the receipt breaks the signature.
   const edited = JSON.parse(original);
-  edited.dependencies.openbot = { state: 'bound' };
+  edited.dependencies['open-jev'] = { state: 'off', reason: 'FORGED' };
   writeFileSync(receiptPath, JSON.stringify(edited, null, 2));
   assert.deepEqual(readStudioBinding(state), { ok: false, reason: 'STUDIO_BIND_SIGNATURE_INVALID' });
 
@@ -197,7 +197,7 @@ test('swapping the receipt or planting key files inside the state folder does no
   writeFileSync(join(state, 'studio-bind', 'owner.pub'), attacker.publicKey.export({ type: 'spki', format: 'pem' }), { mode: 0o600 });
   writeFileSync(join(state, 'studio-bind', 'owner.key'), attacker.privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
   const { signature: _drop, ...base } = valid;
-  const forgedPayload = { ...base, ownerKeySha256: sha(attackerPubDer), dependencies: { ...base.dependencies, openbot: { state: 'bound' } } };
+  const forgedPayload = { ...base, ownerKeySha256: sha(attackerPubDer), dependencies: { ...base.dependencies, hermes: { state: 'off' } } };
   const forged = { ...forgedPayload, signature: sign(null, Buffer.from(JSON.stringify(forgedPayload)), attacker.privateKey).toString('base64url') };
   writeFileSync(receiptPath, JSON.stringify(forged, null, 2));
   assert.deepEqual(readStudioBinding(state), { ok: false, reason: 'STUDIO_BIND_SEAT_KEY_MISMATCH' });
@@ -326,12 +326,12 @@ test('local method iteration in Kingmaker state is refused until the seat is bou
   }
 }));
 
-test('the build gate is green, OpenBot is excluded from the payload, and the CLI prints the receipt', t => withSeat(t, async ({ seatFile }) => {
+test('the build gate is green, nothing is excluded from the payload, and the CLI prints the receipt', t => withSeat(t, async ({ seatFile }) => {
   const report = checkStudioDependencies();
   assert.equal(report.ok, true);
   assert.deepEqual(report.results.map(r => [r.id, r.ok, r.excluded === true]),
-    [['open-jev', true, false], ['kev', true, false], ['hermes', true, false], ['openbot', true, true], ['solomon-iteration', true, false]]);
-  assert.deepEqual(excludedStudioFiles().sort(), ['lib/studio-openbot-website-review.mjs', 'lib/twin-routing.mjs']);
+    [['open-jev', true, false], ['kev', true, false], ['hermes', true, false], ['openbot', true, false], ['solomon-iteration', true, false]]);
+  assert.deepEqual(excludedStudioFiles(), []);
 
   const state = temp(t);
   const lines = [];

@@ -77,23 +77,27 @@
     },
     {
       "id": "openbot",
-      "state": "excluded",
-      "reason": "No trusted native Hands of Horus broker (claimOnce, reviewOnScreen) exists in Kingmaker or any accessible repo. The adapter stays out of the payload until that broker exists.",
+      "state": "admitted",
       "files": [
         {
           "file": "lib/studio-openbot-website-review.mjs",
-          "sha256": "9c0dec98e43e840f3dd655741ebc00d507eb2c32dbe6f6045b1de5da5b57586b"
+          "sha256": "853ddf272a661ba08a8bb531219739b7e8fe7bda48b80fd6cbeb96a4a2887abe"
         },
         {
           "file": "lib/twin-routing.mjs",
           "sha256": "3637850dad8da21abadffa5230a0a432927915f6ba49d0b794e73f6841bcdfde"
+        },
+        {
+          "file": "lib/studio-openbot-broker.mjs",
+          "sha256": "6d5c04fa776d170c81773d168b2309972a39c903b286db0948cdebe45b283b26"
         }
       ],
       "installedApplication": {
         "bundleIdentifier": "app.openbot.desktop",
         "teamIdentifier": "ZTRDTUL87R",
         "cdhash": "bd71e450ea736a8ea85b2f780172e9feecd60e32"
-      }
+      },
+      "provenance": "existing Kingmaker source; Kingmaker carries the trusted native Hands of Horus broker (lib/studio-openbot-broker.mjs) that claims the lease once, re-checks the pinned OpenBot app and drives OpenBot on screen with tools off"
     },
     {
       "id": "solomon-iteration",
