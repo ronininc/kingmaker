@@ -110,12 +110,20 @@ adapter and `lib/twin-routing.mjs` ship in the payload.
 - **review()**: builds the three leading trace events (Kingmaker issues to Hermes; Hermes returns incomplete;
   Kingmaker authorizes the OpenBot fallback), then runs the adapter, which checks the whole chain and returns
   `{ feedback, audit, productionWrite: false }`.
-- **Website flow wiring**: `createStudioWebsiteInbox(state, brokerOptions)` calls `review()` when the Hermes
-  website draft job ends `failed` and the caller passes an `openBotUiSession` (8–96 chars) with a still-valid owner
-  approval. It checks `openbot` is bound, reviews the owner-approved text on screen, and returns
+- **Website flow wiring**: `createStudioWebsiteInbox(state, { broker, runNative, serial })` calls `review()` only when the
+  Hermes website draft job ends `failed` with a real Hermes draft failure (`HERMES_DRAFT_FAILED`,
+  `INVALID_HERMES_DRAFT`, `UNVERIFIED_HERMES_DRAFT`; the run-native error is wrapped with `HERMES_DRAFT_FAILED`),
+  the failed job id is the one the approval owns, the caller passes an `openBotUiSession` (8–96 chars) and the owner
+  approval is still valid. Issuer throws (busy, expired or invalid approval, lease held, serial check) and other
+  errors never fall back. It checks `openbot` is bound, reviews the owner-approved text on screen, and returns
   `{ state: 'done', fallback: 'openbot', evidence: { kind: 'openbot-onscreen-review', reviewRequired: true,
-  outputSha256, audit, productionWrite: false }, feedback, audit, productionWrite }`. Without `openBotUiSession` the
-  failed Hermes result is returned unchanged. `/jobs/website-draft` passes an optional `openBotUiSession` through.
+  instanceId, tenantId, orderId, jobId, hermesError, outputSha256, audit, productionWrite: false }, feedback, audit,
+  productionWrite }`, where `jobId` is the failed Hermes job. One durable claim file per approval order in
+  `<state>/studio-website/openbot-fallbacks/` (0600) is written before the review: a replay with the same approval
+  returns the stored result and does not type into OpenBot again; a failed review keeps the claim and a replay is
+  refused with `OPENBOT_FALLBACK_ALREADY_USED`. One on-screen review runs at a time per inbox; a second order
+  during a review is refused with `OPENBOT_REVIEW_BUSY`. Without `openBotUiSession` the failed Hermes result is
+  returned unchanged. `/jobs/website-draft` passes an optional `openBotUiSession` through.
 
 ## What is proven where
 
@@ -131,10 +139,13 @@ For the broker (fake Peekaboo pipe and fake app check): a full fallback review t
 `claimOnce` is single-use and survives a restart; a non-type-only scope, a wrong pin and an aborted signal are
 refused; wrong licences are refused.
 
-For the website flow wiring (`test/studio-openbot-fallback.test.mjs`, real seat bind and local sockets, fake pipe):
-a failed Hermes draft job falls back to the broker review and returns verified OpenBot feedback with a 5-step
-audit, one lease and only `see`/`type`/`press`; without an on-screen session the failed job returns unchanged and
-no broker state is made.
+For the website flow wiring (`test/studio-openbot-fallback.test.mjs`, real seat bind and local sockets, stub
+Hermes run, fake pipe): a failed Hermes draft job falls back to the broker review and returns verified OpenBot
+feedback with a 5-step audit, one lease, one durable claim, only `see`/`type`/`press`, and evidence tied to the
+failed Hermes `jobId`; a replay returns the stored result without a second lease or typing; two orders cannot
+overlap (the second is refused with `OPENBOT_REVIEW_BUSY`); a failed on-screen review keeps the claim and its
+replay is refused with `OPENBOT_FALLBACK_ALREADY_USED`; a non-Hermes failure (issuer busy) and an invalid approval
+never fall back; without an on-screen session the failed job returns unchanged and no broker state is made.
 
 Not proven here: a real `codesign` check of Hermes or OpenBot, a real Kev MLX run, a real Peekaboo run against a
 real OpenBot window (so the feedback extraction from the real accessibility tree is untested), and the capture
