@@ -145,6 +145,6 @@ These are short to do and close real gaps. Each names where the idea came from.
 - **olmo-core itself:** a PyTorch/CUDA training library, not a stock-Mac tool.
   - What Kingmaker keeps from it is a method: tests gated on what the machine has, and a saved config with every run.
   - Kingmaker already skips tests by capability (`{ skip: !tools.ffmpeg && … }`).
-  - **Its models:** the OLMo models it trains are already in the Hugging Bay catalog (`catalog/huggingbay.json`,
+  - **Its models:** the OLMo models it trains are already in the Hugging Bay catalog (`catalog/huggingbay.json.gz`,
     e.g. OLMo 3 7B Instruct). As fully open models (weights, data and code), they are candidates for a later bench
     round.

@@ -1,0 +1,169 @@
+--- a/app/src-tauri/src/install_identity.rs
++++ b/app/src-tauri/src/install_identity.rs
+@@ -9,6 +9,10 @@
+ 
+ const DOMAIN: &str = "ronin.kingmaker.install-identity/v1";
+ 
++/// The bundle the placement callback handed over on this install or update. The key step records it in
++/// `pair_placed_app`; the Studio bind then runs that exact bundle, not whichever copy `installed()` prefers.
++static PLACED_APP: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
++
+ fn digest(bytes: &[u8]) -> String {
+     hex::encode(Sha256::digest(bytes))
+ }
+@@ -37,17 +41,143 @@
+ /// What the person reads when macOS 26 did not make the keys: the new copy is out again, and this is what helps.
+ pub const NOT_STORED: &str = "This Mac did not store Kingmaker's keys, so the new Kingmaker was taken out again. Restart this Mac, log in, then press Install again. The download is kept.";
+ 
+-/// The key step of an installation. `pair` proves the keys and gives the line for the log; when it fails the placement is
+-/// rolled back as before, the exact reason stands in the log and NOT_STORED is what the person reads.
++/// The post-placement steps of an installation. First the key step: `pair` proves the keys and gives the line for the
++/// log; when it fails the placement is rolled back as before, the exact reason stands in the log and NOT_STORED is
++/// what the person reads. Then the Studio bind on this Mac, on every Mac (also where the key step is left out):
++/// the placed app's own `kingmaker studio bind --json` (Kingmaker docs/STUDIO-BIND.md). Its lines go to the log, and
++/// a failure or a long wait is one warning line; it never fails the install.
+ pub fn step(version: &str, macos: Option<&str>, log: &dyn Fn(&str), pair: impl FnOnce() -> Result<&'static str, String>) -> Result<(), String> {
+     if required(version, macos) {
+         log(pair().map_err(|why| { log(&format!("✕ {why}\n")); NOT_STORED })?);
+     } else if required(version, None) {
+         log(&format!("This Mac has macOS {}. Kingmaker's device keys need macOS 26, so this step is left out. Everything else is installed.\n", macos.unwrap_or("?")));
+     }
++    // Unit tests of this file must not run an installed Kingmaker; every real install and update does.
++    if !cfg!(test) {
++        log(&studio_bind_report(version));
++    }
+     Ok(())
+ }
+ 
++/// The bundle to bind: the exact one the placement callback passed in, recorded by the key step. When that step
++/// was left out (older macOS or an older Kingmaker), pick the candidate that reads as the version just placed;
++/// if both copies read the same version, follow the installer's destination rule (/Applications when writable,
++/// else ~/Applications). Never just the first candidate.
++fn placed_app_path(version: &str) -> Option<std::path::PathBuf> {
++    if let Some(path) = PLACED_APP.lock().ok().and_then(|placed| placed.clone()) {
++        return Some(path);
++    }
++    let candidates: Vec<_> = crate::kingmaker::app_candidates()
++        .iter()
++        .filter_map(|candidate| crate::kingmaker::installed_at(candidate))
++        .filter(|found| found.cli)
++        .collect();
++    let matching: Vec<_> = candidates
++        .iter()
++        .filter(|found| found.version.as_deref() == Some(version))
++        .collect();
++    if let Some(home) = dirs::home_dir() {
++        let preferred = crate::kingmaker::default_apps_dir(&home)
++            .join("Kingmaker.app")
++            .display()
++            .to_string();
++        if let Some(found) = matching.iter().find(|found| found.path == preferred) {
++            return Some(std::path::PathBuf::from(&found.path));
++        }
++    }
++    matching
++        .first()
++        .map(|found| std::path::PathBuf::from(&found.path))
++        .or_else(|| crate::kingmaker::installed().map(|found| std::path::PathBuf::from(&found.path)))
++}
++
++/// Read one child pipe on its own thread so the child never blocks on a full pipe while we wait for it.
++/// Keeps at most `limit` bytes; the rest is drained and dropped.
++fn drain_pipe<R: std::io::Read + Send + 'static>(mut pipe: R, limit: usize) -> std::thread::JoinHandle<Vec<u8>> {
++    std::thread::spawn(move || {
++        let mut kept = Vec::new();
++        let mut buf = [0u8; 4096];
++        loop {
++            match pipe.read(&mut buf) {
++                Ok(0) | Err(_) => break,
++                Ok(n) => {
++                    let room = limit.saturating_sub(kept.len());
++                    if room > 0 {
++                        kept.extend_from_slice(&buf[..n.min(room)]);
++                    }
++                }
++            }
++        }
++        kept
++    })
++}
++
++/// The Studio bind after placement: the placed bundle's own `kingmaker studio bind --json`. The owner's seat key
++/// is the portable key file (`~/.solomon-secure/studio-owner/owner.key`, or `KINGMAKER_STUDIO_OWNER_ANCHOR`), not
++/// this Mac's login Keychain; the command signs the seat receipt with it. The wait is bounded to 30 seconds and the
++/// child is killed after that; the command's lines come back for the job popup, and a failure comes back as one
++/// warning line, never as an error.
++fn studio_bind_report(placed_version: &str) -> String {
++    use std::{
++        process::{Command, Stdio},
++        time::{Duration, Instant},
++    };
++    let Some(app) = placed_app_path(placed_version) else {
++        return "⚠ Studio bind did not complete: Kingmaker isn't installed on this Mac\n".to_string();
++    };
++    let cli = app.join(crate::kingmaker::CLI_REL);
++    if !cli.exists() {
++        return format!("⚠ Studio bind did not complete: {} is missing\n", cli.display());
++    }
++    let mut child = match Command::new(&cli)
++        .args(["studio", "bind", "--json"])
++        .stdin(Stdio::null())
++        .stdout(Stdio::piped())
++        .stderr(Stdio::piped())
++        .spawn()
++    {
++        Ok(child) => child,
++        Err(e) => return format!("⚠ Studio bind did not complete: {e}\n"),
++    };
++    // Drain both pipes while waiting; otherwise enough output fills a pipe and the child blocks.
++    let out = child.stdout.take().map(|pipe| drain_pipe(pipe, 64 * 1024));
++    let err = child.stderr.take().map(|pipe| drain_pipe(pipe, 8 * 1024));
++    let collect = |out: Option<std::thread::JoinHandle<Vec<u8>>>, err: Option<std::thread::JoinHandle<Vec<u8>>>| {
++        let stdout = out.and_then(|handle| handle.join().ok()).unwrap_or_default();
++        let stderr = err.and_then(|handle| handle.join().ok()).unwrap_or_default();
++        let mut text = String::from_utf8_lossy(&stdout).into_owned();
++        text.push_str(&String::from_utf8_lossy(&stderr));
++        text
++    };
++    let start = Instant::now();
++    let status = loop {
++        match child.try_wait() {
++            Ok(Some(status)) => break status,
++            Ok(None) if start.elapsed() < Duration::from_secs(30) => std::thread::sleep(Duration::from_millis(25)),
++            _ => {
++                let _ = child.kill();
++                let _ = child.wait();
++                let _ = collect(out, err);
++                return "⚠ Studio bind took longer than 30 seconds\n".to_string();
++            }
++        }
++    };
++    let text = collect(out, err);
++    if !status.success() {
++        let why = text.trim();
++        return format!("⚠ Studio bind did not complete: {}\n", if why.is_empty() { "studio bind exited with an error".to_string() } else { why.to_string() });
++    }
++    if text.trim().is_empty() {
++        return "⚠ Studio bind printed nothing\n".to_string();
++    }
++    let mut lines = String::new();
++    for line in text.lines().filter(|line| !line.trim().is_empty()) {
++        lines.push_str(line);
++        lines.push('\n');
++    }
++    lines
++}
++
+ fn decode(reply: &Value, field: &str, size: usize) -> Result<Vec<u8>, String> {
+     let input = reply[field]
+         .as_str()
+@@ -169,6 +299,9 @@
+     };
+     let canonical =
+         fs::canonicalize(app).map_err(|_| "could not resolve installed app for device identity")?;
++    if let Ok(mut placed) = PLACED_APP.lock() {
++        *placed = Some(canonical.clone());
++    }
+     let id = digest(canonical.as_os_str().as_bytes());
+     let pin_path = state.join(format!("kingmaker-install-identity-{id}.json"));
+     let read_pin = || -> Result<Option<Value>, String> {
