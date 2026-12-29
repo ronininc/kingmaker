@@ -71,7 +71,7 @@ It matches the bar, because it reads the same settings:
 1. **On the Mac, once a day,** when sharing is on and the box has been shown: build the packet, sanitize it, validate it, log it, send it, then ask for the signed bundle and trial it locally.
 2. **The `kingmaker-fleet` Worker** (Cloudflare, beside `update-host`):
    - `POST /contribute` validates the packet, rate-limits per install, stores it and returns a signed receipt.
-   - A scheduled job runs the aggregator and writes per-install bundles to `bundles/<install>.json` in the `FLEET_BUNDLES` R2 bucket (planned; not in this repo yet).
+   - The scheduled handler (`scheduled` in `fleet-host/worker.js`, hourly cron in `wrangler.jsonc`) reads valid closed inputs from `incoming/<install>/<id>.json` in `FLEET_BUNDLES`, sums preference counts (cap 20 per kind and polarity), keeps other closed artifacts once, and writes `bundles/<install>.json`.
    - `POST /learning-bundle` in `fleet-host/worker.js` checks the same bound consent and one-use challenge as `/bundle`, reads `bundles/<install>.json`, refuses anything that is not a closed artifact shape, and returns the signed bundle (see below).
    - `POST /forget` erases this install's contributions.
 3. **Back on the Mac:** each Mac verifies a bundle (pinned key, addressed to it, fresh), trials it on its own records, and adopts it only if it helps there. Nothing from the collective can change governance, approvals, keys or code.
@@ -100,10 +100,15 @@ In `lib/fleet-transport.mjs` and `lib/sharing.mjs`:
   the sharing switch is on. It returns `{received: false, why}` otherwise.
 
 The route is wired on both sides: `POST /learning-bundle` in `fleet-host/worker.js` serves the signed bundle from the
-`FLEET_BUNDLES` R2 store (503 when the binding or the install's bundle is missing or invalid), and `pullLearning` is
-passed into `openSharing` in `lib/cli.mjs`; the daily run calls `sharing.receive` with `learning.kept()`
-(`dailyCommunity` in `lib/sharing.mjs`). Still needed before this path is live: the scheduled aggregation job that
-writes `bundles/<install>.json`, the R2 bucket and binding, and the deployment.
+`FLEET_BUNDLES` R2 store (503 when the binding or the install's bundle is missing or invalid), the scheduled handler
+runs the aggregation (see above), and `pullLearning` is passed into `openSharing` in `lib/cli.mjs`; the daily run
+calls `sharing.receive` with `learning.kept()` (`dailyCommunity` in `lib/sharing.mjs`). `forget` also deletes the
+install's `bundles/<install>.json` and `incoming/<install>/` objects. The `incoming/` prefix is written only on the operator side; the Worker's public routes never write it. Still needed
+before this path is live: a sender that writes closed artifact submissions to `incoming/<install>/<id>.json` (the
+Mac currently sends only reviewed skill packets), the R2 bucket and binding, and the deployment.
+
+The route and scheduled job run in real workerd with fixtures:
+`KINGMAKER_WORKER_TEST_DEPS=/path/to/package.json node test/fleet-learning-bundle-workerd.proof.mjs`.
 
 Federated LoRA, meaning on-device fine-tuning with differential privacy, is a later lane and needs its own approval.
 
@@ -124,7 +129,7 @@ Federated LoRA, meaning on-device fine-tuning with differential privacy, is a la
 | The daily packet, built and sent | `lib/cli.mjs` (once a day, never before the box, never with sharing off) | built |
 | The Mac's side of the connection (install proof, pinned-key receipts, erasure) | `lib/fleet-transport.mjs` | built, tested |
 | Incoming learning bundle: signed verify, trial on local records, preferences-only adopt | `lib/fleet-transport.mjs`, `lib/sharing.mjs` (+ `test/fleet-learning-receive.test.mjs`) | built, tested with fixtures |
-| Learning bundle route | `fleet-host/worker.js` `POST /learning-bundle` (+ `test/fleet-host.test.mjs`) | built, tested in memory; needs `FLEET_BUNDLES` R2 bucket and aggregation job |
+| Learning bundle route and scheduled aggregation | `fleet-host/worker.js` `POST /learning-bundle` + `scheduled` (+ `test/fleet-host.test.mjs`, `test/fleet-learning-bundle-workerd.proof.mjs`) | built, tested in memory and under workerd with fixtures; needs `FLEET_BUNDLES` R2 bucket, a closed-artifact sender, and deployment |
 | The collective's front door | `fleet-host/worker.js` (Cloudflare Worker `kingmaker-fleet`; + `test/fleet-host.test.mjs`) | built, tested in memory, dry-run builds (21 KB); **not deployed** |
 
 **Until the Worker is deployed and configured, nothing leaves any Mac.** The daily packet is logged locally as "not sent: no community server yet", and "what have you shared" shows it.
@@ -151,4 +156,4 @@ Federated LoRA, meaning on-device fine-tuning with differential privacy, is a la
    wrangler deploy
    ```
 4. Ship `fleet.json` (`{url, publicKeyPem}`) with Kingmaker. Its presence is what turns sending on; the public key in it is pinned.
-5. Aggregation runs on Ronin's side over `packets/`, using the engine's stand-in (quorum, trimmed FedAvg, validation). Its signed bundles go to `bundles/<install>.json`. The Mac side now fetches, verifies, trials and adopts (`pullLearning` in `lib/fleet-transport.mjs`, wired into `openSharing` in `lib/cli.mjs` and called by `receive` on the daily run in `lib/sharing.mjs`). The `/learning-bundle` route in `fleet-host/worker.js` now serves those bundles from the `FLEET_BUNDLES` R2 store. Still open: the scheduled aggregation job that writes them, the bucket and binding, and the deployment.
+5. Aggregation runs on Ronin's side over `packets/`, using the engine's stand-in (quorum, trimmed FedAvg, validation). Its signed bundles go to `bundles/<install>.json`. The Mac side now fetches, verifies, trials and adopts (`pullLearning` in `lib/fleet-transport.mjs`, wired into `openSharing` in `lib/cli.mjs` and called by `receive` on the daily run in `lib/sharing.mjs`). The `/learning-bundle` route in `fleet-host/worker.js` now serves those bundles from the `FLEET_BUNDLES` R2 store, and the scheduled handler aggregates `incoming/<install>/<id>.json` into `bundles/<install>.json`. Still open: a sender for those closed inputs, the bucket and binding, and the deployment.

@@ -64,3 +64,29 @@ test('learning-bundle route signs closed artifacts for the bound install only, a
  assert.equal(await fixture.fetch(req('/learning-bundle',{nonce,authorization}),{...base,FLEET_BUNDLES:store('x'.repeat(40000))}).then(r=>r.status),503);
  assert.equal(validLearningArtifacts(artifacts),true);assert.equal(validLearningArtifacts(Array(65).fill(artifacts[0])),false);
 });
+
+test('scheduled aggregation sums closed preference counts, keeps closed artifacts, skips bad input, and forget clears stored bundles',async()=>{
+ const {aggregateLearningArtifacts,runLearningAggregation,validLearningArtifacts}=await import('../fleet-host/worker.js');
+ const pref1=[{kind:'preference_stats',prefs:[{pref:'price_first',polarity:'always',n:5},{pref:'tone_warm',polarity:'always',n:3}]}];
+ const pref2=[{kind:'preference_stats',prefs:[{pref:'price_first',polarity:'always',n:19}]},{kind:'device_eval',suite:'boot-ready',passed:3,total:4,p50Ms:10,p95Ms:20}];
+ const agg=aggregateLearningArtifacts([pref1,pref2,[{kind:'lora_delta'}]]);
+ assert.equal(agg[0].kind,'preference_stats');
+ assert.deepEqual(agg[0].prefs,[{pref:'price_first',polarity:'always',n:20},{pref:'tone_warm',polarity:'always',n:3}]);
+ assert.equal(agg.some(a=>a.kind==='device_eval'),true);
+ assert.deepEqual(aggregateLearningArtifacts([[{kind:'lora_delta'}]]),[]);
+ const store=new Map([['incoming/'+id+'/a.json',JSON.stringify(pref1)],['incoming/'+id+'/b.json',JSON.stringify(pref2)],['incoming/'+id+'/bad.json','{"not":"artifacts"}'],['incoming/not-an-install/x.json',JSON.stringify(pref1)]]);
+ const puts=[];
+ const bucket={list:async({prefix=''})=>({objects:[...store.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key,size:store.get(key).length}))}),get:async key=>{const v=store.get(key);return v===undefined?null:{text:async()=>v};},put:async(key,value)=>{puts.push(key);store.set(key,value);},delete:async key=>{store.delete(key);}};
+ const r=await runLearningAggregation({FLEET_BUNDLES:bucket});
+ assert.deepEqual(r,{ok:true,incoming:4,bundles:1});
+ assert.deepEqual(puts,[`bundles/${id}.json`]);
+ const bundle=JSON.parse(store.get(`bundles/${id}.json`));
+ assert.equal(validLearningArtifacts(bundle),true);
+ assert.deepEqual(await runLearningAggregation({}),{ok:false,reason:'learning bundle store unavailable'});
+ assert.equal(typeof worker.scheduled,'function');
+ const envForget={...env,FLEET_COORDINATOR:{getByName:()=>({operate:async()=>({status:200,packets:0})})},FLEET_BUNDLES:bucket};
+ const fr=await worker.fetch(req('/forget',{}),envForget);
+ assert.equal(fr.status,200);
+ assert.equal(store.has(`bundles/${id}.json`),false);
+ assert.equal([...store.keys()].some(k=>k.startsWith(`incoming/${id}/`)),false);
+});

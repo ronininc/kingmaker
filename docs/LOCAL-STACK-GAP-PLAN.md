@@ -39,8 +39,9 @@ Done in the working tree:
   (signed `POST /learning-bundle`, one-use nonce, trial, preferences-only adopt), and `lib/cli.mjs` passes the
   transport's   `pullLearning` into `openSharing`. The daily run now calls `receive` with the kept preferences
   (`dailyCommunity` in `lib/sharing.mjs`). The Worker `POST /learning-bundle` route now serves the signed bundle from
-  the `FLEET_BUNDLES` R2 store (503 if the binding or bundle is missing or invalid). Still open: the aggregation job
-  that writes `bundles/<install>.json`, the bucket binding, and the deployment.
+  the `FLEET_BUNDLES` R2 store (503 if the binding or bundle is missing or invalid), and the scheduled handler
+  aggregates closed inputs from `incoming/<install>/<id>.json` into `bundles/<install>.json`. Still open: a sender
+  for those closed inputs, the bucket binding, and the deployment.
 
 Still open: the rest of the items below (skip-what-is-not-needed gate, live reflex path proof, local independent
 review receipt, capability-acquisition ownership split, spoken question cards, live voice proof, weight learning,

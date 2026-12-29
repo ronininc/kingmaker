@@ -133,8 +133,10 @@ Worker. Reality today:
   to `<state>/fleet/learning.json`. It stays off until sharing is on. `lib/cli.mjs` passes the transport's
   `pullLearning` into `openSharing` and the daily run calls `receive` with the kept preferences (done 2026-12-29).
   The Worker now serves signed bundles at `POST /learning-bundle` from the `FLEET_BUNDLES` R2 store (same bound
-  consent and one-use challenge as `/bundle`; 503 when the binding or bundle is missing or invalid). Open: no
-  aggregation job writes `bundles/<install>.json` yet, and the Worker is not deployed.
+  consent and one-use challenge as `/bundle`; 503 when the binding or bundle is missing or invalid), and the
+  scheduled handler aggregates closed inputs from `incoming/<install>/<id>.json` into `bundles/<install>.json`.
+  Open: no sender writes those closed inputs yet (the Mac sends only reviewed skill packets), and the Worker is not
+  deployed.
 - The Worker isn't deployed, so nothing leaves any Mac regardless; the packet is logged locally as "not sent".
 
 Full design: `docs/community-learning.md`.
@@ -234,9 +236,9 @@ which mechanism enforces what.
 
 Kingmaker runs on trained brains (Layer 1) and remembers how you like work done (Layer 2d/3), all governed. As of
 2026-12-29 candidate ordering and absorbed-run scoring are wired in `lib/cli.mjs`, and the incoming community bundle
-path is wired through `pullLearning`, `openSharing.receive` and the Worker `POST /learning-bundle` route (which reads
-`bundles/<install>.json` from `FLEET_BUNDLES`); free-form skill selection and the aggregation job that writes those
-bundles are still missing (Layer 2/3). On-device **weight** training (Layer 4) is scaffolded as a hardware-gated
+path is wired through `pullLearning`, `openSharing.receive`, the Worker `POST /learning-bundle` route and the
+scheduled aggregation handler (which reads `incoming/` and writes `bundles/<install>.json` in `FLEET_BUNDLES`);
+free-form skill selection and a sender for closed artifacts are still missing (Layer 2/3). On-device **weight** training (Layer 4) is scaffolded as a hardware-gated
 descriptor in `solomon/server/src/runtime/model-improvement-pipeline.ts` but does not execute. "No local model
 training" is true of Layer 4 only — and that is the layer this document specs out.
 

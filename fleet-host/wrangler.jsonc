@@ -8,8 +8,11 @@
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  // POST /learning-bundle reads signed inputs from the R2 bucket bound as FLEET_BUNDLES (`bundles/<install>.json`).
+  // POST /learning-bundle reads signed outputs from the R2 bucket bound as FLEET_BUNDLES (`bundles/<install>.json`).
+  // The scheduled aggregation job reads `incoming/<install>/<id>.json` in that bucket and writes `bundles/<install>.json`.
   // Add "r2_buckets": [{"binding":"FLEET_BUNDLES","bucket_name":"kingmaker-fleet-bundles"}] after the bucket exists.
+  // Hourly aggregation; enable with the bucket binding at deployment (not deployed now).
+  "triggers": {"crons": ["17 * * * *"]},
   // Review-only: activation requires separate approved deployment/migration.
   "durable_objects": {"bindings":[{"name":"FLEET_COORDINATOR","class_name":"FleetCoordinator"}]},
   // Twin retention additionally requires a trusted FLEET_MESH service exporting acceptTwinEgress.

@@ -4,6 +4,7 @@
 //   POST /contribute  {packet}         → a signed receipt (accepted or refused, with reasons; never the content)
 //   GET  /bundle?nonce=...              → signed exact reviewed catalog, never executable code
 //   POST /learning-bundle {nonce,authorization} → signed closed learning bundle for one install (store: FLEET_BUNDLES R2)
+//   scheduled aggregation: reads closed inputs from incoming/<install>/<id>.json in FLEET_BUNDLES and writes bundles/<install>.json
 //   POST /forget                       → atomically erases packets, retains revocation tombstone/proof hash
 //   GET  /key                          → the public key and keyId installs pin
 // One SQLite Durable Object owns each install's hashed proof, rate/replay and
@@ -36,6 +37,71 @@ export function validLearningArtifacts(artifacts) {
     day: '2026-01-01', runtimeVersion: '0.0.0', deviceClass: 'darwin-arm64-8gb', sanitized: true,
     sanitizerVersion: 'fleet-sanitizer-v1', artifacts: [artifact],
   }).ok);
+}
+
+/** Sum closed preference counts across valid submissions; keep other closed artifacts once. Output stays closed. */
+export function aggregateLearningArtifacts(submissions) {
+  const pref = new Map(), others = new Map();
+  for (const artifacts of Array.isArray(submissions) ? submissions : []) {
+    if (!validLearningArtifacts(artifacts)) continue;
+    for (const a of artifacts) {
+      if (a.kind === 'preference_stats') {
+        for (const p of a.prefs) {
+          const k = `${p.pref}:${p.polarity}`;
+          pref.set(k, Math.min(20, (pref.get(k) || 0) + p.n));
+        }
+      } else {
+        const k = canonicalJson(a);
+        if (!others.has(k)) others.set(k, a);
+      }
+    }
+  }
+  const prefs = [...pref.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).slice(0, 60)
+    .map(([k, n]) => { const i = k.lastIndexOf(':'); return { pref: k.slice(0, i), polarity: k.slice(i + 1), n }; });
+  const out = [];
+  if (prefs.length) out.push({ kind: 'preference_stats', prefs });
+  for (const a of others.values()) if (out.length < 64) out.push(a);
+  return validLearningArtifacts(out) ? out : [];
+}
+
+const INCOMING_KEY_RE = /^incoming\/(fi_[a-f0-9]{32})\/[a-z0-9_.-]{1,80}$/;
+
+/** Scheduled job: aggregate valid closed inputs from incoming/<install>/<id>.json into bundles/<install>.json. */
+export async function runLearningAggregation(env) {
+  const bucket = env?.FLEET_BUNDLES;
+  if (!bucket || typeof bucket.list !== 'function' || typeof bucket.put !== 'function') return { ok: false, reason: 'learning bundle store unavailable' };
+  const objects = []; let cursor;
+  for (let page = 0; page < 10; page++) {
+    const listed = await bucket.list({ prefix: 'incoming/', limit: 1000, ...(cursor ? { cursor } : {}) });
+    objects.push(...(Array.isArray(listed?.objects) ? listed.objects : []));
+    if (!listed?.truncated || !listed?.cursor) break;
+    cursor = listed.cursor;
+  }
+  objects.length = Math.min(objects.length, 1000);
+  const byInstall = new Map();
+  for (const obj of objects) {
+    const key = String(obj?.key || ''), m = INCOMING_KEY_RE.exec(key);
+    if (!m || Number(obj?.size || 0) > MAX_LEARNING_BUNDLE_BODY) continue;
+    if (!bucket.get) continue;
+    let artifacts;
+    try {
+      const stored = await bucket.get(key);
+      if (!stored || typeof stored.text !== 'function') continue;
+      const text = await stored.text();
+      if (typeof text !== 'string' || text.length > MAX_LEARNING_BUNDLE_BODY) continue;
+      artifacts = JSON.parse(text);
+    } catch { continue; }
+    if (!validLearningArtifacts(artifacts)) continue;
+    const list = byInstall.get(m[1]) || [];
+    if (list.length < 200) list.push(artifacts);
+    byInstall.set(m[1], list);
+  }
+  let written = 0;
+  for (const [install, submissions] of byInstall) {
+    await bucket.put(`bundles/${install}.json`, JSON.stringify(aggregateLearningArtifacts(submissions)));
+    written++;
+  }
+  return { ok: true, incoming: objects.length, bundles: written };
 }
 
 /** keyId exactly as the engine computes it (its keyIdOf): km_ + the first 16 hex of sha256(public key PEM). */
@@ -161,6 +227,7 @@ function makeWorker(authorize){return {
       }
       if(request.method==='POST'&&url.pathname==='/forget'){
         const decision=await coordinate(env,install,proof,'forget');
+        if(decision.status===200&&env.FLEET_BUNDLES){try{await env.FLEET_BUNDLES.delete(`bundles/${install}.json`);const list=await env.FLEET_BUNDLES.list?.({prefix:`incoming/${install}/`,limit:1000});for(const o of list?.objects||[])await env.FLEET_BUNDLES.delete(o.key);}catch{/* the coordinator erase already succeeded */}}
         return decision.status===200?json(200,{forgotten:true,packets:decision.packets}):json(decision.status,{error:decision.error});
       }
 
@@ -169,4 +236,5 @@ function makeWorker(authorize){return {
       return json(500, { error: 'server error' }); // never echo what was sent
     }
   },
+  async scheduled(event, env, ctx) { return runLearningAggregation(env); },
 };}
