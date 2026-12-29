@@ -17,6 +17,8 @@ Inside Ronin Inc, Kingmaker is also the founder operating system that governs Ro
 
 The systems interoperate, and neither is structurally required for the other's baseline operation. Removing or never installing a layer never disables another.
 
+**Where the code lives.** This repository holds Kingmaker. The Solomon server lives in `ronininc/TSS` (`server/`), not here. This checkout carries only Kingmaker's integration points: `lib/solomon-heartbeat.mjs` and the `SOLOMON_*` environment names in `lib/profile.mjs` and `lib/runtime.mjs`.
+
 ## Core Separation
 
 ### Solomon
@@ -51,13 +53,13 @@ Solomon excludes:
 
 Solomon must remain useful offline. Online access expands current information, but must not be required for baseline competence.
 
-Solomon is optional. It adds governance over Kingmaker's work; it does not replace Kingmaker.
+Solomon is optional and paid. When installed it sits on top of the stack and adds governance over Kingmaker's work; it does not replace Kingmaker. Without Solomon, Kingmaker is the top of the stack and does the same work alone, with the same gates.
 
 ### Kingmaker
 
 Kingmaker is the founder operating system.
 
-Kingmaker includes everything Solomon includes, plus:
+Kingmaker holds the orchestration and founder capabilities, plus the shared runtime parts it uses to do the work under Solomon:
 
 - Ronin Inc Operations Management System
 - Founder Executive OS
@@ -105,8 +107,8 @@ Result returns up the line → governance at the top → user
 
 - A request enters at the top of what is installed: Solomon when Solomon is present, Kingmaker when it is not.
 - Results come back up the line. Governance (the gates, the owner's approval, the checks) runs at the top before the user sees the result. With Solomon installed, the user never receives the pre-governance result.
-- Kingmaker can still do founder work that produces governed artifacts for Solomon (patches, capability manifests, release candidates). Kingmaker may govern Solomon; Solomon does not need Kingmaker to function.
-- The owner's installed stack on the Mac is one unit: `dev` starts the Solomon server as Kingmaker's backend, and `lib/solomon-heartbeat.mjs` reports Solomon liveness (`http://127.0.0.1:3301/api/health`) to the CRM.
+- Kingmaker can still do founder work that produces governed artifacts for Solomon (patches, capability manifests, release candidates). Solomon does not need Kingmaker to function for its own baseline.
+- The owner's installed stack on the Mac is one unit: Solomon sits on top when installed, `dev` starts the Solomon server as Kingmaker's backend, and `lib/solomon-heartbeat.mjs` reports Solomon liveness (`http://127.0.0.1:3301/api/health`) to the CRM.
 
 ## Relationship Model
 
@@ -259,17 +261,18 @@ Kingmaker may possess founder authority, but it must still record proof, policy,
 
 ## Repository Layout
 
-Recommended repositories:
+Recommended repositories (the Solomon server today lives in `ronininc/TSS`; `ronininc/solomon` is the customer product repo name if it is split out):
 
 ```text
-ronininc/solomon
+ronininc/TSS          (Solomon server lives here today)
+ronininc/solomon      (customer product repo, if split out)
 ronininc/kingmaker
 ronininc/solomon-patches
 ronininc/solomon-plugin-registry
 ronininc/ronin-infra
 ```
 
-### Solomon repo
+### Solomon repo (or `server/` in ronininc/TSS)
 
 Contains:
 

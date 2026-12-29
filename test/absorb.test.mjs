@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, mkdirSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { absorbConnector, absorbedView, isGatedTool, recordUse, scorecard, skillBrief, skillForTool, sweepIdle } from '../lib/absorb.mjs';
+import { absorbConnector, absorbedView, connectorResultOutcome, isGatedTool, orderConnectors, rankedSkills, recordUse, scorecard, skillBrief, skillForTool, sweepIdle } from '../lib/absorb.mjs';
 
 const tools = [
   { name: 'list_zones', description: 'List the DNS zones in the account', inputSchema: { properties: { page: { type: 'number', description: 'page' } } } },
@@ -61,6 +61,39 @@ test('the brief: proven skills first, the faster of two first, a few new ones to
   assert.match(brief, /b-peek .*new, worth trying/);
   assert.ok(brief.split('\n').length <= 12);
   assert.deepEqual(scorecard([{ ok: true, ms: 5 }, { ok: false }, { ok: true, ms: 7 }]).cleanStreak, 1);
+});
+
+test('chosen-first selection: graduated connectors lead in score/latency order, others keep their order, gates stay', () => {
+  const state = fresh();
+  seedExisting('a', [{ name: 'lookup', description: 'find a thing' }], { state, now: clock });
+  seedExisting('b', [{ name: 'lookup', description: 'find a thing' }], { state, now: clock });
+  seedExisting('c', [{ name: 'deploy', description: 'Deploy a thing' }], { state, now: clock });
+  for (let i = 0; i < 3; i++) { recordUse('a-lookup', { ok: true, ms: 900 }, { state, now: clock }); recordUse('b-lookup', { ok: true, ms: 200 }, { state, now: clock }); }
+  for (let i = 0; i < 5; i++) recordUse('c-deploy', { ok: false }, { state, now: clock });
+  const ranked = rankedSkills(state);
+  assert.deepEqual(ranked.graduated.map((s) => s.name), ['b-lookup', 'a-lookup'], 'faster graduated skill leads');
+  assert.equal(ranked.candidates.length, 0, 'retired skills are never offered');
+  const conns = [
+    { name: 'zeta', enabled: true },
+    { name: 'a', enabled: true },
+    { name: 'b', enabled: false, verdict: 'rejected' },
+  ];
+  const ordered = orderConnectors(state, conns);
+  assert.deepEqual(ordered.map((c) => c.name), ['b', 'a', 'zeta'], 'graduated connectors first, the rest in original order');
+  assert.equal(ordered[0].enabled, false, 'ordering never enables a rejected connector');
+  assert.equal(ordered[0].verdict, 'rejected');
+  assert.deepEqual(orderConnectors(state, null), []);
+});
+
+test('the real-outcome scorer never counts a held or failed run as success', () => {
+  assert.equal(connectorResultOutcome({ text: 'done', code: 0 }).ok, true);
+  assert.equal(connectorResultOutcome({ text: 'failed', code: 1 }).ok, false);
+  assert.equal(connectorResultOutcome({ text: 'Read back' , held: true }).ok, false);
+  assert.equal(connectorResultOutcome({ text: 'Read back', awaiting: true }).ok, false);
+  assert.equal(connectorResultOutcome({ error: 'boom' }).ok, false);
+  assert.equal(connectorResultOutcome({ text: 'prose only' }).ok, true, 'plain skill text still scores on non-empty text');
+  assert.equal(connectorResultOutcome(null).ok, false);
+  assert.equal(connectorResultOutcome({ code: 0 }, { ms: 12 }).ms, 12);
 });
 
 test('a candidate never used in 30 days is retired', () => {

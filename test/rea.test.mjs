@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { binaryStrings, codeStamp, folderLicense, inspect, readLicense, sandboxProfile, scanText, verdictFor } from '../lib/rea.mjs';
+import { binaryStrings, codeStamp, folderLicense, inspect, inspectRemoteUnread, readLicense, sandboxProfile, scanText, verdictFor } from '../lib/rea.mjs';
 
 function connector(files) {
   const dir = mkdtempSync(join(tmpdir(), 'rea-'));
@@ -201,6 +201,37 @@ test('a code file too big for REA to read downgrades the verdict and still re-ch
     writeFileSync(join(dir, 'tool', 'huge.py'), `y = 2  # ${'b'.repeat(1_600_000)}\n`);
     assert.notEqual(codeStamp(join(dir, 'tool')), stamp1, 'a same-size change still moves the stamp');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a file walk that hits the file cap is never clean: it is marked truncated and sandboxed', () => {
+  const files = {};
+  for (let i = 0; i < 6; i += 1) files[`tool/f${i}.py`] = 'print("hi")\n';
+  const dir = connector(files);
+  try {
+    const capped = inspect(join(dir, 'tool'), { maxFiles: 5 });
+    assert.equal(capped.truncated, true, 'the read is incomplete');
+    assert.equal(capped.verdict, 'sandboxed', 'unread files never get free rein and never report clean');
+    assert.ok(capped.findings.some((f) => f.rule === 'unscanned.truncated' && f.kind === 'unscanned'), 'the truncation is a named finding');
+    assert.ok(capped.notes.includes('scan_truncated'));
+    assert.ok(capped.notes.includes('unscanned_code'));
+    assert.match(capped.summary, /file limit 5/);
+    const whole = inspect(join(dir, 'tool'), { maxFiles: 6 });
+    assert.equal(whole.truncated, false, 'reading every file is not truncated');
+    assert.equal(whole.verdict, 'clean');
+    assert.equal(whole.findings.length, 0);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a remote MCP server with no local code fails closed, never clean', () => {
+  const r = inspectRemoteUnread();
+  assert.equal(r.verdict, 'rejected');
+  assert.equal(r.scanned, 0);
+  assert.equal(r.findings[0].rule, 'unscanned.remote');
+  assert.equal(r.findings[0].kind, 'unscanned');
+  assert.equal(verdictFor(r.findings), 'rejected');
+  assert.ok(r.notes.includes('remote_server_unread'));
+  assert.match(r.reason, /remote MCP server/);
+  assert.match(r.summary, /won’t connect it/);
 });
 
 test('the sandbox denies minting new hard links to secrets, and cuts network for a credential or environment reader', () => {

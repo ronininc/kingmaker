@@ -502,7 +502,7 @@ The engine's ArtCraft adapter drives seven open-source creative apps from `story
 - **The ledger calls spoken turns typed.** The engine records them as `operator_typed` because Kingmaker sends them with the console's nonce. An honest "spoken at the Kingmaker console" principal needs an engine change.
 - **Mic capture is not live-tested here.** The first `kingmaker start` in Terminal triggers macOS's microphone prompt for Terminal.
 - **The verified mode is proven on synthetic voices, not yet on your own.** The end-to-end proof (`npm run proof:owner-voice`) uses `say` voices as stand-ins for people; your first live run is `kingmaker enroll`.
-- **The engine's own Kokoro voice** isn't wired yet; `say` is the 0-MB default. Kokoro can be added when RAM allows.
+- **The reply voice is Kokoro when it is bundled.** English replies speak through the bundled Kokoro-on-Neural-Engine server (`voice-runtime/tts/kokoro-ane-server`, voice `af_heart`) by default. `SOL_GHOST_TTS=say` forces Apple's `say`. A missing server, a failed synthesis or a non-English reply uses the Mac voice for that language. The server ships inside the engine runtime, not this repo, and no weights-hash manifest for it is pinned here.
 - **The wake detector** runs whisper on every speech segment while asleep. The bundled KWS spotter would make sleep near-zero CPU.
 
 (yes the title is deliberate, share this by word of mouth not social media please.)

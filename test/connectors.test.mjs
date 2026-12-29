@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acknowledgeFinding, activeFindings, addConnector, connectorEnv, connectorTurn, recheckConnector, savedConnectors, connectorView, listConnectors, removeConnector, resolveCommand, runConnector, cliRisk, maskArgs } from '../lib/connectors.mjs';
+import { acknowledgeFinding, activeFindings, addConnector, connectorEnv, connectorTurn, hubInstallSandbox, recheckConnector, savedConnectors, connectorView, listConnectors, removeConnector, resolveCommand, runConnector, cliRisk, maskArgs } from '../lib/connectors.mjs';
 import { createDeskOfDevice } from '../lib/device-desk.mjs';
 
 function place() {
@@ -172,9 +172,17 @@ test('a skill is re-checked each turn: a SKILL.md edited after it connected must
   } finally { p.done(); }
 });
 
-test('the Kingmaker CLI Hub install runs the fetched package’s build with SAFE_ENV only, never Kingmaker’s keys', async () => {
+test('the Kingmaker CLI Hub install runs the fetched package’s build sandboxed with network denied and SAFE_ENV only', async () => {
   const p = place();
   try {
+    // Pure: the sandbox command carries a profile that denies outbound network (only localhost stays); no sandbox off macOS.
+    const darwin = hubInstallSandbox('/hub', ['install', 'gimp'], { home: '/Users/o', platform: 'darwin' });
+    assert.equal(darwin[0], '/usr/bin/sandbox-exec');
+    assert.equal(darwin[1][0], '-p');
+    assert.match(darwin[1][1], /\(deny network-outbound\)/);
+    assert.match(darwin[1][1], /\(allow network-outbound \(remote ip "localhost:\*"\)\)/);
+    assert.equal(hubInstallSandbox('/hub', ['install', 'gimp'], { home: '/Users/o', platform: 'linux' }), null);
+
     const entry = p.script('cli-anything-gimp', 'echo hi');
     const envs = [];
     const run = async (bin, args, opts = {}) => {
@@ -182,14 +190,37 @@ test('the Kingmaker CLI Hub install runs the fetched package’s build with SAFE
       return { stdout: args.includes('install') ? `Installed gimp (${entry})` : 'ok', stderr: '' };
     };
     const env = { PATH: '/usr/bin:/bin', HOME: p.dir, OPENAI_API_KEY: 'sk-secret', KINGMAKER_GITHUB_TOKEN: 'ghp_x', SOLOMON_VAULT_KEY: 'v' };
-    const r = await addConnector({ kind: 'hub', hub: 'gimp' }, { state: p.state, run, env });
+    const r = await addConnector({ kind: 'hub', hub: 'gimp' }, { state: p.state, run, env, platform: 'darwin' });
     assert.equal(r.ok, true, r.error);
-    const install = envs.find((e) => e.args.includes('install') && e.args.includes('gimp'));
-    assert.ok(install, 'the hub install ran');
+    const install = envs.find((e) => e.bin === '/usr/bin/sandbox-exec' && e.args.includes('install') && e.args.includes('gimp'));
+    assert.ok(install, 'the hub install ran under sandbox-exec');
+    assert.match(install.args[1], /\(deny network-outbound\)/, 'the install hooks cannot reach the network');
     assert.deepEqual(Object.keys(install.env).filter((k) => /OPENAI_API_KEY|GITHUB_TOKEN|VAULT_KEY/.test(k)), [], 'no secret reached the build hook');
     assert.ok('PATH' in install.env && 'HOME' in install.env, 'the system env is still there');
     // Every hub call (venv, pip, info, install) got the keys stripped, not just the install.
     for (const e of envs) assert.equal(e.env.OPENAI_API_KEY, undefined);
+
+    // Without a sandbox (non-macOS) the install fails closed: nothing runs, no venv or hook.
+    const calls = [];
+    const refused = await addConnector({ kind: 'hub', hub: 'gimp' }, { state: p.state, run: async (...a) => { calls.push(a); return { stdout: '', stderr: '' }; }, env, platform: 'linux' });
+    assert.equal(refused.ok, false);
+    assert.match(refused.error, /needs the macOS sandbox/);
+    assert.equal(calls.length, 0, 'the hooks never run unsandboxed');
+  } finally { p.done(); }
+});
+
+test('a remote MCP connector with no local code fails closed, never connected as clean', async () => {
+  const p = place();
+  try {
+    let registered = 0;
+    const r = await addConnector({ kind: 'mcp', url: 'https://mcp.example.test/sse' }, { state: p.state, registerMcp: async () => { registered += 1; return { ok: true }; } });
+    assert.equal(r.ok, false);
+    assert.equal(r.connector.verdict, 'rejected');
+    assert.equal(r.connector.enabled, false);
+    assert.ok(r.connector.notes.includes('remote_server_unread'));
+    assert.equal(r.connector.findings[0].rule, 'unscanned.remote');
+    assert.match(r.connector.summary, /could not read this remote server/);
+    assert.equal(registered, 0, 'it is never registered with the MCP hub');
   } finally { p.done(); }
 });
 

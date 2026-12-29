@@ -3,6 +3,7 @@
 // It never executes content; legacy telemetry and unreviewed redistribution are refused.
 //   POST /contribute  {packet}         → a signed receipt (accepted or refused, with reasons; never the content)
 //   GET  /bundle?nonce=...              → signed exact reviewed catalog, never executable code
+//   POST /learning-bundle {nonce,authorization} → signed closed learning bundle for one install (store: FLEET_BUNDLES R2)
 //   POST /forget                       → atomically erases packets, retains revocation tombstone/proof hash
 //   GET  /key                          → the public key and keyId installs pin
 // One SQLite Durable Object owns each install's hashed proof, rate/replay and
@@ -12,9 +13,11 @@
 import {createFleetConsentAuthority,createFleetConsentAuthorityForFixture} from './consent-authority.mjs';
 import {validateReusableSkillPacket} from '../lib/reusable-skill-catalog.mjs';
 import { TWIN_RETENTION_DOMAIN, validTwinReports, validTwinRetentionRecord } from '../lib/twin-retention-policy.mjs';
-import { canonicalJson } from '../vendor/fleet/fleet-packet.mjs';
+import { canonicalJson, validatePacket as validateClosedPacket } from '../vendor/fleet/fleet-packet.mjs';
 
 export const MAX_BODY = 256 * 1024;
+export const MAX_LEARNING_BUNDLE_BODY = 32768;
+export const LEARNING_BUNDLE_DOMAIN = 'kingmaker.fleet-learning/1';
 export const MAX_PACKETS_PER_DAY = 4;
 export const RECEIPT_DOMAIN = 'solomon.fleet-receipt.v1';
 const INSTALL_RE = /^fi_[a-f0-9]{32}$/;
@@ -25,6 +28,15 @@ const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart
 const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const pemBytes = (pem) => Uint8Array.from(atob(String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), (c) => c.charCodeAt(0));
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+
+/** Closed contribution shapes only: one artifact validated as a single-artifact packet (same rule as lib/fleet-transport.mjs). */
+export function validLearningArtifacts(artifacts) {
+  return Array.isArray(artifacts) && artifacts.length <= 64 && artifacts.every(artifact => validateClosedPacket({
+    schema: 'solomon.fleet-contribution.v1', packetId: 'fp_' + '0'.repeat(32), installationId: 'fi_' + '0'.repeat(32),
+    day: '2026-01-01', runtimeVersion: '0.0.0', deviceClass: 'darwin-arm64-8gb', sanitized: true,
+    sanitizerVersion: 'fleet-sanitizer-v1', artifacts: [artifact],
+  }).ok);
+}
 
 /** keyId exactly as the engine computes it (its keyIdOf): km_ + the first 16 hex of sha256(public key PEM). */
 export async function keyIdOf(publicKeyPem) { return `km_${(await sha256(String(publicKeyPem).trim())).slice(0, 16)}`; }
@@ -97,6 +109,18 @@ function makeWorker(authorize){return {
         const issuedAt=Date.now(),methods=decision.methods;
         const doc={schema:'kingmaker.fleet-bundle/1',installationId:install,nonce,issuedAt,expiresAt:issuedAt+60000,catalogHash:await sha256(canonicalJson(methods)),methods};
         return json(200,{doc,signature:await signFleet(env.FLEET_SIGNING_KEY,'kingmaker.fleet-bundle/1',doc)});
+      }
+      if(request.method==='POST'&&url.pathname==='/learning-bundle'){
+        if(!env.FLEET_BUNDLES)return json(503,{error:'learning bundle store unavailable'});
+        let body;try{body=await readBoundedJson(request,MAX_LEARNING_BUNDLE_BODY);}catch(e){return json(e.message==='too large'?413:400,{error:'invalid learning bundle body'});}
+        if(Object.keys(body||{}).sort().join(',')!=='authorization,nonce')return json(400,{error:'bad request'});
+        const nonce=body.nonce;if(!/^[a-f0-9]{64}$/.test(nonce||''))return json(400,{error:'fresh nonce required'});
+        let authority;try{authority=await authorize({env,authorization:body.authorization,fleetInstallId:install,proof});}catch{return json(403,{error:'current bound fleet consent required'});}
+        const decision=await coordinate(env,install,proof,'bundle',undefined,authority,{requestHash:await sha256(canonicalJson({nonce})),targetKey:await sha256(String(env.FLEET_PUBLIC_KEY).trim())});if(decision.status!==200)return json(decision.status,{error:decision.error});
+        let artifacts;try{const object=await env.FLEET_BUNDLES.get(`bundles/${install}.json`);if(!object||typeof object.text!=='function')return json(503,{error:'learning bundle unavailable'});const text=await object.text();if(typeof text!=='string'||text.length>MAX_LEARNING_BUNDLE_BODY)return json(503,{error:'learning bundle unavailable'});artifacts=JSON.parse(text);}catch{return json(503,{error:'learning bundle unavailable'});}
+        if(!validLearningArtifacts(artifacts))return json(503,{error:'learning bundle unavailable'});
+        const issuedAt=Date.now(),doc={schema:LEARNING_BUNDLE_DOMAIN,installationId:install,nonce,issuedAt,expiresAt:issuedAt+60000,bundleHash:await sha256(canonicalJson(artifacts)),artifacts};
+        return json(200,{doc,signature:await signFleet(env.FLEET_SIGNING_KEY,LEARNING_BUNDLE_DOMAIN,doc)});
       }
       if (request.method === 'POST' && ['/twin-retain', '/twin-readback'].includes(url.pathname)) {
         const operation = url.pathname.slice(1);

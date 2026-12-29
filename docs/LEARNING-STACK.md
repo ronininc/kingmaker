@@ -46,27 +46,30 @@ measured. Layer 4 is the only thing that would move these weights on-device.
 ## Layer 2 — Orchestration and skill learning — **Partial**
 
 This is the layer that turns "reading and driving things" into getting better. The **minting and scoring**
-machinery is built and runs when learning is on; the part that would make a graduated skill actually get
-*chosen first* is **not wired into runtime yet**. Stages: **read → map → absorb**.
+machinery is built and runs when learning is on. As of 2026-12-29 the CLI orders candidate connectors with
+`orderConnectors` and scores absorbed runs with `connectorResultOutcome`, but connector selection still needs an
+exact user-named program, so a graduated skill is not yet picked from a free-form request. Stages: **read →
+map → absorb**.
 
-### 2a. READ — REA (`lib/rea.mjs`) — Built, with two real limits
+### 2a. READ — REA (`lib/rea.mjs`) — Built, with real limits
 Before Kingmaker uses a connector whose code it can see, **REA — Reverse Engineer Anything** reads that code and
 finds what it would do *unprompted* (phone home, read credentials, persist at login, raise privilege, run
 fetched/hidden code), and returns **clean** / **sandboxed** (bad parts denied via `sandboxProfile`) /
 **rejected** (`curl | sh`, `eval` of base64 — never connected). Findings carry `rule:file:line`; REA never runs
 what it inspects and re-reads on a code-hash change.
 
-Two limits to be honest about:
-- **Remote MCP servers aren't read.** A URL-based MCP connector has no local `codePaths`, so `addConnector()`
-  records a synthetic `clean` without inspecting server code. REA's guarantee holds for CLIs, repo folders and
-  skills — not for a remote MCP server's tools.
-- **It fails open past 4,000 files.** `walk()` stops silently at `MAX_FILES` with no truncation recorded, so a
-  fetch-and-run path beyond that point in a large tree can still get a clean verdict.
-- **CLI-Hub install hooks run before inspection.** `addConnector()` runs a fetched package's own build/setup
-  hooks (`pip`/`npm`) *before* REA reads the installed target. That step is sandboxed and given only `SAFE_ENV`
-  (no credential read, login persistence or privilege), but the profile still **allows outbound network**, so a
-  package can phone home or fetch-and-run *during installation*. REA's pre-use guarantee covers execution of the
-  installed target, not the install step — so "fetch-and-run is stopped before it runs" is not absolute here.
+Limits to be honest about:
+- **Remote MCP servers are not read.** `lib/rea.mjs` exports `inspectRemoteUnread()` (verdict `rejected`, rule
+  `unscanned.remote`) and `lib/connectors.mjs` now uses it when a connector has no local `codePaths`. A remote MCP
+  connector is saved but disabled and never sent to the hub. REA's guarantee does not cover a remote server's code.
+- **File-cap truncation fails closed (fixed).** `walk()` hitting `MAX_FILES` (or the `maxFiles` option) now sets
+  `truncated: true`, adds the `unscanned.truncated` finding and note `scan_truncated`, and the verdict is
+  `sandboxed`, never `clean`.
+- **CLI-Hub install hooks still run before inspection, now without network.** `addConnector()` runs a fetched
+  package's own build/setup hooks (`pip`/`npm`) *before* REA reads the installed target. On macOS the step uses
+  `sandbox-explore` profile `sandboxProfile([{ fix: 'network' }])` (localhost allowed, outbound denied) and only
+  `SAFE_ENV`; on other platforms the hub install fails closed. REA's pre-use guarantee covers the installed
+  target, not the install step.
 
 ### 2b. MAP — the device scan (`lib/device-scan.mjs`) — Built
 `kingmaker scan` writes `<runtime home>/device-capabilities.json` (0600): every app and every way Kingmaker can
@@ -81,12 +84,15 @@ When learning is on, every tool a REA-cleared connector offers becomes a **candi
 / minScore 0.8`; `RETIRE = runs 5 / maxScore 0.4 / idleDays 30`). What's real today vs. not:
 
 - **Minting + scoring: built.** The ledger records runs, mean score and latency.
-- **Ranking: computed but not used.** `skillBrief()` is the only thing that sorts graduated skills by score and
-  latency, and it is **never called at runtime** (only in its unit test). Runtime connector selection still needs
-  an exact user-named program, so "reached for first / the faster one leads" is designed, not yet in effect.
+- **Ranking: partly wired (2026-12-29).** `lib/absorb.mjs` has `rankedSkills`, `orderConnectors` and
+  `connectorResultOutcome`, and `skillBrief` uses `rankedSkills`. `lib/cli.mjs` now orders enabled non-MCP
+  candidates with `orderConnectors` before matching the exact user-named program, and scores absorbed runs with
+  `connectorResultOutcome`. Because the exact program name decides the match, the order still matters only among
+  matching candidates; a free-form request cannot choose a learned skill by score yet.
 - **What a score measures.** For an absorbed connector, `connectorTurn()` runs the generated skill as a plain
-  prompt to a local model and `recordUse()` marks the run OK on non-empty text — it does **not** invoke the
-  underlying MCP tool. So the scorecard currently reflects model prose, not whether the tool actually worked.
+  prompt to a local model and returns model prose, not the underlying MCP tool result. `connectorResultOutcome`
+  now treats a held or failed run, or a non-zero exit code, as not OK, but the CLI passes that prose result, so
+  the scorecard still reflects model prose, not whether the tool worked.
 - **Idle retirement is narrower than it sounds.** `sweepIdle()` only retires candidates with no `lastUsed`, so
   the 30-day rule reaches *never-used* candidates. A skill used once and then abandoned stays active unless it
   accumulates failing runs.
@@ -122,8 +128,13 @@ Worker. Reality today:
 - The daily packet (`buildPacket` → `fleetDraft`) carries **only preference counts**; `fleetDraft()` does not yet
   accept skills or device/model evaluations, so the `skill_package` / `device_eval` / `model_trial` artifacts are
   **designed packet fields, not currently emitted**.
-- Sending uses `/contribute` and `/forget`. The **incoming** side — `GET /bundle`, verify, trial-on-local-records,
-  adopt — is **not implemented** in `lib/fleet-transport.mjs`; it's the next slice in `docs/community-learning.md`.
+- The **incoming** side is built (2026-12-29) in `lib/fleet-transport.mjs` and `lib/sharing.mjs`: signed
+  `POST /learning-bundle`, one-use nonce, pinned-key verify, trial on local records, and a preferences-only adopt
+  to `<state>/fleet/learning.json`. It stays off until sharing is on. `lib/cli.mjs` passes the transport's
+  `pullLearning` into `openSharing` and the daily run calls `receive` with the kept preferences (done 2026-12-29).
+  The Worker now serves signed bundles at `POST /learning-bundle` from the `FLEET_BUNDLES` R2 store (same bound
+  consent and one-use challenge as `/bundle`; 503 when the binding or bundle is missing or invalid). Open: no
+  aggregation job writes `bundles/<install>.json` yet, and the Worker is not deployed.
 - The Worker isn't deployed, so nothing leaves any Mac regardless; the packet is logged locally as "not sent".
 
 Full design: `docs/community-learning.md`.
@@ -217,15 +228,17 @@ which mechanism enforces what.
 
 | | Layer 1 Brains | Layer 2 Orchestration | Layer 3 Preferences | Layer 4 Weights |
 |---|---|---|---|---|
-| Adapts | which trained model | skills minted & scored (ranking not wired) | owner's style (local) | local weights |
+| Adapts | which trained model | skills minted & scored (ranking partly wired) | owner's style (local) | local weights |
 | Changes model weights? | no | no | no | **yes** |
 | Status | Built | **Partial** | Built (local); community **Partial** | **Planned** (gated descriptor exists) |
 
-Kingmaker runs on trained brains (Layer 1) and remembers how you like work done (Layer 2d/3), all governed. Its
-skill-ranking and community-adoption machinery is built but **not yet wired into runtime** (Layer 2/3), and
-on-device **weight** training (Layer 4) is scaffolded as a hardware-gated descriptor in
-`solomon/server/src/runtime/model-improvement-pipeline.ts` but does not execute. "No local model training" is
-true of Layer 4 only — and that is the layer this document specs out.
+Kingmaker runs on trained brains (Layer 1) and remembers how you like work done (Layer 2d/3), all governed. As of
+2026-12-29 candidate ordering and absorbed-run scoring are wired in `lib/cli.mjs`, and the incoming community bundle
+path is wired through `pullLearning`, `openSharing.receive` and the Worker `POST /learning-bundle` route (which reads
+`bundles/<install>.json` from `FLEET_BUNDLES`); free-form skill selection and the aggregation job that writes those
+bundles are still missing (Layer 2/3). On-device **weight** training (Layer 4) is scaffolded as a hardware-gated
+descriptor in `solomon/server/src/runtime/model-improvement-pipeline.ts` but does not execute. "No local model
+training" is true of Layer 4 only — and that is the layer this document specs out.
 
 ## See also
 - `solomon/server/src/runtime/model-improvement-pipeline.ts` — the existing Layer-4 descriptor + hardware gate

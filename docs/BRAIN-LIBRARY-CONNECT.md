@@ -87,6 +87,30 @@ and give Hermes the same number.
 - The bundled training text is small. Most of the written knowledge is in the large knowledge library, where that is installed.
 - A knowledge search that takes over 3 seconds is dropped and the question goes on without it.
 
+## 4. A local brain in the gateway seat (the brain slot)
+
+Any local OpenAI-compatible brain (Ollama, llama.cpp, MLX, LM Studio, vLLM, another loopback `/v1` server) can be
+registered and bound to the gateway seat (`kingmaker`). The record lives in `<state>/brain-slot.json` (0600). Only
+loopback addresses are accepted, and only the NAME of an environment variable that holds a key (`keyEnv`) is stored,
+never the key value.
+
+```bash
+kingmaker brain slot register local-llama --runtime llama.cpp --url http://127.0.0.1:8080 --model qwen3:8b --capabilities "can answer,can route"
+kingmaker brain slot list
+kingmaker brain slot check local-llama
+kingmaker brain slot bind local-llama
+kingmaker brain slot unbind
+kingmaker brain slot remove local-llama
+```
+
+Capability tags are `can answer`, `can route`, `can speak` and `can call tools`. Only a brain tagged `can answer` may
+be bound to the seat. `check` lists the brain's models and sends one 1-token completion to prove it loads; it can
+load the model into memory on most runtimes. Add `--json` to any command for machine-readable output, and
+`--no-probe` to `check` to skip the load probe. A gateway created with `state` sends requests for the `kingmaker` seat
+to the bound brain; other model names go to the upstream model server. `kingmaker library serve` passes the state, so
+the bound brain answers the `kingmaker` seat there. If no model server is found on this machine, `library serve`,
+`library ask` and `library chat` use the bound brain as the model server.
+
 To change a library model itself, see [the Bliterator](BLITERATOR.md).
 
 ## Licence

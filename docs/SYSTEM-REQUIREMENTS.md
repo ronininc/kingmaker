@@ -23,7 +23,7 @@ Kingmaker is a headless agent. On macOS it runs its engine's server with no wind
 | Component | Minimum | Source |
 |---|---|---|
 | Kingmaker.app, Kingmaker Installer | 14.0 | Kingmaker: `lib/release-manifest.mjs` `MIN_MACOS`, `app/Info.plist`, `installer/Info.plist` (`LSMinimumSystemVersion`), the preflight in `installer/engine.sh`, `scripts/build-installer.sh` (`-target arm64-apple-macos14.0`); all held equal by `test/macos-minimum.test.mjs` |
-| Kokoro-on-Neural-Engine voice server | 14.0 | the engine's voice server package (`.macOS(.v14)`) |
+| Kokoro-on-Neural-Engine voice server (default English reply voice; `say` fallback) | 14.0 | the engine's voice server package (`.macOS(.v14)`); used by `lib/voice.mjs` `speak()` |
 | Ollama (current releases) | 14.0 **(upstream**: 0.12.4 dropped 12 and 13) | Kingmaker: `scripts/release-parts.mjs` pins the latest `ollama/ollama` release |
 | Peekaboo, the "Hands of Horus" (clicks and typing) | 15.0 **(upstream)** | Kingmaker: `scripts/release-parts.mjs:33` |
 

@@ -5,7 +5,7 @@ Scope: Ronin Inc., Solomon, Kingmaker, Vault, customer enhancement requests, int
 
 ## Verdict
 
-> **Stack order (owner ruling, 2026-12-27).** Solomon is the optional, paid governance layer on top of the stack. Kingmaker is the orchestration layer under it and carries the skills, dispatch and brain pinning. A request enters at the top of what is installed: Solomon when present, Kingmaker when not. Results come back up the line and Solomon applies the final governance before the user sees them. Without Solomon, Kingmaker is the top and still does all the work. The same order is stated in `docs/kingmaker-solomon-split-architecture.md` and the TSS README. Where other wording in this file calls Solomon the top product and Kingmaker only internal, this order rules.
+> **Stack order (owner ruling, 2026-12-27).** Solomon is the optional, paid governance layer on top of the stack. Kingmaker is the orchestration layer under it and carries the skills, dispatch and brain pinning. A request enters at the top of what is installed: Solomon when present, Kingmaker when not. Results come back up the line and Solomon applies the final governance before the user sees them. Without Solomon, Kingmaker is the top and still does all the work. The same order is stated in `docs/kingmaker-solomon-split-architecture.md` and the TSS README. Where other wording in this file calls Solomon the top product and Kingmaker only internal, this order rules. The Solomon server code lives in `ronininc/TSS`, not in this repository.
 
 Ronin Inc. owns the ecosystem.
 
@@ -43,9 +43,9 @@ Future Ronin products
 
 Ronin Inc. is the legal and strategic owner of the ecosystem.
 
-Solomon is the public flagship.
+Solomon is the customer-facing product.
 
-Kingmaker is the internal command system.
+Kingmaker is the orchestration layer under Solomon at run time, and the internal command system for Ronin Inc.
 
 ---
 
@@ -79,6 +79,8 @@ Solomon may submit enhancement requests to Kingmaker.
 ### Kingmaker
 
 Kingmaker is internal to Ronin Inc.
+
+At run time, Kingmaker sits under Solomon when Solomon is installed, and is the top of the stack when Solomon is absent.
 
 Kingmaker exists to:
 
@@ -467,16 +469,34 @@ Founder absence must not mean Ronin absence.
 
 ## Final Architecture
 
+Runtime stack (one order):
+
+```text
+User request
+↓
+Solomon (optional, paid; top when installed: intake + final governance)
+↓
+Kingmaker (orchestration: skills, dispatch, brain pinning)
+↓
+Hermes agent / OpenBot / Vault capabilities
+↓
+Result returns up the line → governance at the top → user
+```
+
+Without Solomon, the request enters at Kingmaker and returns through Kingmaker.
+
+Creation and ownership flow (a different flow, same order at run time):
+
 ```text
 Constitution
 ↓
 Founder / Ronin Inc.
 ↓
-Kingmaker
+Kingmaker (creates capability)
 ↓
-Vault
+Vault (stores accumulated capability)
 ↓
-Solomon
+Solomon (consumes and deploys capability)
 ↓
 Customer Nodes
 ↓
@@ -502,6 +522,8 @@ Customers operate with Solomon.
 Solomon is the flagship operational exoskeleton for customers.
 
 Kingmaker is the internal executive exoskeleton for Ronin Inc.
+
+At run time, Solomon is on top when installed; without Solomon, Kingmaker is the top and still does all the work.
 
 Solomon runs the machine.
 

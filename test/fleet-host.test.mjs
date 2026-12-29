@@ -25,3 +25,42 @@ test('fleet verifier pin equals existing enrollment authority and fixture overri
  assert.equal(INSTALL_AUTHORITY_PUBLIC_KEY,readFileSync(new URL('../lib/ronin-install-cert-public.pem',import.meta.url),'utf8'));
  const old=process.env.NODE_ENV;delete process.env.NODE_ENV;try{assert.throws(()=>createFleetWorkerForFixture('fake'),/FIXTURE_TRUST_DISABLED/);}finally{if(old!==undefined)process.env.NODE_ENV=old;}
 });
+
+test('learning-bundle route signs closed artifacts for the bound install only, and fails closed',async()=>{
+ const {sign,createPublicKey,verify}=await import('node:crypto');
+ const {createFleetWorkerForFixture,validLearningArtifacts}=await import('../fleet-host/worker.js');
+ const certKeys=generateKeyPairSync('ec',{namedCurve:'prime256v1'}),certPub=certKeys.publicKey.export({type:'spki',format:'pem'});
+ const oldNode=process.env.NODE_ENV,oldGate=process.env.KINGMAKER_DOUBLE_FIXTURE_GATE;
+ process.env.NODE_ENV='test';process.env.KINGMAKER_DOUBLE_FIXTURE_GATE='1';
+ let fixture;try{fixture=createFleetWorkerForFixture(certPub);}finally{if(oldNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldNode;if(oldGate===undefined)delete process.env.KINGMAKER_DOUBLE_FIXTURE_GATE;else process.env.KINGMAKER_DOUBLE_FIXTURE_GATE=oldGate;}
+ const hex=x=>createHash('sha256').update(x).digest('hex');
+ const claims={schema:'ronin.install-cert/1',issuer:'ronin-update-host',installId:'12345678-1234-1234-1234-123456789abc',deviceSha256:'d'.repeat(64),keySha:'e'.repeat(64),bundleId:'com.ronininc.solghost',releaseTag:'v4.6.4',issuedAt:new Date().toISOString()};
+ const certPayload=JSON.stringify(claims),installCertificate={alg:'ES256',payload:certPayload,sig:sign('sha256',Buffer.from(certPayload),certKeys.privateKey).toString('base64')};
+ const sec=Math.floor(Date.now()/1000),statusPayload=JSON.stringify({schema:'ronin.install-cert-status/1',issuer:'ronin-update-host',bundleId:claims.bundleId,installId:claims.installId,deviceSha256:claims.deviceSha256,keySha:claims.keySha,releaseTag:claims.releaseTag,certDigest:Buffer.from(hex(canonicalJson(installCertificate)),'hex').toString('base64url'),nonce:'c'.repeat(64),complete:true,current:true,revoked:false,issuedAt:sec,expiresAt:sec+120});
+ const authorization={installCertificate,providerFingerprint:'a'.repeat(64),status:{alg:'ES256',payload:statusPayload,sig:sign('sha256',Buffer.from(statusPayload),certKeys.privateKey).toString('base64')}};
+ const artifacts=[{kind:'preference_stats',prefs:[{pref:'price_first',polarity:'always',n:5}]}];
+ const authority={evaluateFleetSharingEvidence:async({nonce})=>({current:true,nonce,verifiedAt:Date.now(),expiresAt:Date.now()+60000})};
+ const ops=[];
+ const coordinator={getByName:()=>({operate:async(input)=>{ops.push(input);return {status:200};}})};
+ const store=(value,key=`bundles/${id}.json`)=>({get:async k=>k===key?{text:async()=>typeof value==='string'?value:JSON.stringify(value)}:null});
+ const base={...env,FLEET_AUTHORITY:authority,FLEET_COORDINATOR:coordinator};
+ const nonce='f'.repeat(64);
+ const res=await fixture.fetch(req('/learning-bundle',{nonce,authorization}),{...base,FLEET_BUNDLES:store(artifacts)});
+ assert.equal(res.status,200);
+ const {doc,signature}=await res.json();
+ assert.equal(doc.schema,'kingmaker.fleet-learning/1');assert.equal(doc.installationId,id);assert.equal(doc.nonce,nonce);
+ assert.deepEqual(doc.artifacts,artifacts);assert.equal(doc.bundleHash,hex(canonicalJson(artifacts)));
+ assert.equal(doc.expiresAt,doc.issuedAt+60000);
+ assert.equal(verify(null,Buffer.from('kingmaker.fleet-learning/1:'+canonicalJson(doc)),createPublicKey(pub),Buffer.from(signature,'base64')),true);
+ assert.equal(ops.length,1);assert.equal(ops[0].operation,'bundle');assert.equal(ops[0].nonce,'c'.repeat(64));assert.equal(ops[0].requestHash,hex(canonicalJson({nonce})));assert.equal(ops[0].targetKey,hex(pub.trim()));
+ assert.equal((await fixture.fetch(req('/learning-bundle',{nonce,authorization}),base)).status,503);
+ const withStore=async(opts,body={nonce,authorization})=>(await fixture.fetch(req('/learning-bundle',body),{...base,FLEET_BUNDLES:store(artifacts),...opts})).status;
+ assert.equal(await withStore({}, {nonce,authorization:undefined}),400);
+ assert.equal(await withStore({}, {nonce:'short',authorization}),400);
+ assert.equal(await withStore({FLEET_AUTHORITY:undefined}),403);
+ assert.equal(await fixture.fetch(req('/learning-bundle',{nonce,authorization}),{...base,FLEET_BUNDLES:store(artifacts,'bundles/other.json')}).then(r=>r.status),503);
+ assert.equal(await fixture.fetch(req('/learning-bundle',{nonce,authorization}),{...base,FLEET_BUNDLES:store([{kind:'lora_delta',bytes:'x'}])}).then(r=>r.status),503);
+ assert.equal(await fixture.fetch(req('/learning-bundle',{nonce,authorization}),{...base,FLEET_BUNDLES:store('not json')}).then(r=>r.status),503);
+ assert.equal(await fixture.fetch(req('/learning-bundle',{nonce,authorization}),{...base,FLEET_BUNDLES:store('x'.repeat(40000))}).then(r=>r.status),503);
+ assert.equal(validLearningArtifacts(artifacts),true);assert.equal(validLearningArtifacts(Array(65).fill(artifacts[0])),false);
+});

@@ -3,6 +3,50 @@
 Date: 2026-12-27. Base: this checkout of `kingmaker` (`8dabbbda`), `ronininc/TSS` main tree, and the TSS README.
 Status: plan only. No code was changed for it. Each gap names the files it would touch.
 
+## Status update 2026-12-29
+
+Done in the working tree:
+- **CLI for the brain slot and ability forge.** `kingmaker brain slot list | register | remove | bind | unbind | check` (`lib/brain-cli.mjs`, wired in `lib/cli.mjs`) and `kingmaker ability forge | mint-skill | gap` (`lib/ability-cli.mjs`, wired in `lib/cli.mjs`) are in place. Tests: `test/brain-slot-cli.test.mjs`, `test/ability-cli.test.mjs`. The CLI never approves, accepts or graduates an ability; forge exits 0 only for `gated`.
+- **Lane ladder in the live turn (partial).** `lib/client.mjs` (`turn`) and `lib/execution-loop.mjs`
+  (`createExecutionLoop().run`) call `runLaneLadder`. Callers can pass cheap read-only lane handlers; the governed
+  engine turn is always the last lane. No default cheap lane is set in `client.turn()` yet. Method request already
+  used the ladder (`lib/method-request.mjs`).
+- **Ability forge.** `lib/ability-forge.mjs` runs requirement → draft → screens → Oracle → GATED proposal. It never
+  graduates, approves or accepts. See `docs/ABILITY-FORGE.md`. Local skill mint is still blocked without an
+  independent review (`INDEPENDENT_LOCAL_REVIEW_REQUIRED`).
+- **Chosen-first helpers (partial).** `lib/absorb.mjs` has `rankedSkills`, `orderConnectors` and
+  `connectorResultOutcome`; `skillBrief` uses `rankedSkills`. `lib/cli.mjs` now orders enabled non-MCP candidates
+  with `orderConnectors` before exact-name matching and scores absorbed runs with `connectorResultOutcome`. Still
+  open: selection needs an exact user-named program, and the absorbed score still measures model prose because
+  `connectorTurn` does not return the real MCP tool result.
+- **Brain slot.** `lib/brain-gateway.mjs` has `registerBrain`, `unregisterBrain`, `checkBrain`, `bindBrainToSeat`,
+  `unbindBrainSeat`, `readBrainSlot`, `createBrainSeat` and `createBrainGateway({ state })`. CLI: `kingmaker brain
+  slot list | register | remove | bind | unbind | check`. `kingmaker library serve` passes the state, so the bound brain
+  answers the `kingmaker` seat; with no other model server found, `library serve | ask | chat` use the bound brain.
+  The brain-neutral reply contract was already in `lib/open-jev.mjs`. The merged Open-Jev-2B GGUF is not pinned.
+- **Voice claim.** `README.md`, `lib/voice.mjs` (comment), `docs/SYSTEM-REQUIREMENTS.md` and the new
+  `test/voice-kokoro.test.mjs` now state one truth: Kokoro is the default English reply voice with a `say` fallback.
+  No weights-hash manifest is pinned in this repo.
+- **Ownership docs.** `docs/kingmaker-solomon-split-architecture.md` and
+  `docs/RONIN_OWNERSHIP_KINGMAKER_SOLOMON_ARCHITECTURE.md` now state the same order: Solomon is on top when
+  installed, Kingmaker runs under it, and Kingmaker runs alone when Solomon is absent. The Solomon server lives in
+  `ronininc/TSS`, not this repo.
+- **REA.** `lib/rea.mjs` fails closed on file-walk truncation (`unscanned.truncated`, verdict `sandboxed`, never
+  `clean`) and exports `inspectRemoteUnread()` (`rejected`, `unscanned.remote`). `lib/connectors.mjs` now uses it
+  for remote MCP servers (saved, disabled, never sent to the hub) and runs CLI-Hub install hooks under a network-deny
+  sandbox on macOS, failing closed elsewhere. Install hooks still run before REA reads the installed target.
+- **Community learning (Mac side).** `lib/fleet-transport.mjs` and `lib/sharing.mjs` have the incoming path
+  (signed `POST /learning-bundle`, one-use nonce, trial, preferences-only adopt), and `lib/cli.mjs` passes the
+  transport's   `pullLearning` into `openSharing`. The daily run now calls `receive` with the kept preferences
+  (`dailyCommunity` in `lib/sharing.mjs`). The Worker `POST /learning-bundle` route now serves the signed bundle from
+  the `FLEET_BUNDLES` R2 store (503 if the binding or bundle is missing or invalid). Still open: the aggregation job
+  that writes `bundles/<install>.json`, the bucket binding, and the deployment.
+
+Still open: the rest of the items below (skip-what-is-not-needed gate, live reflex path proof, local independent
+review receipt, capability-acquisition ownership split, spoken question cards, live voice proof, weight learning,
+shared Kingmaker/Solomon startup and gate contract, TSS legal and compliance files, install-location compliance
+profile). Release state is unchanged: PR #85 and launcher PR #47 open, no signed 4.6.4 build, no Mac proof.
+
 ## 1. Selective local stack use
 
 Goal: use the smallest lane that can do the task. Use the full stack (harness, Hermes, OpenBot, cloud) only when the small lane fails the Oracle.
@@ -17,7 +61,7 @@ What exists now:
 - `README.md` lines 141–155 (Seeker, Core Loop, Oracle, Metering, Weight Hunter) describe the design.
 
 Missing, ranked by value:
-1. **One task ladder.** A single router that tries lanes in order (reflex → small model → larger local model → harness/Solomon) and escalates only on a failed Oracle check. Today model choice comes from host memory (`lib/profile.mjs`), and `decision-router.mjs` only picks auto-proceed vs reasoning. No file names a lane ladder or a failure-triggered escalation. Touch: new `lib/lane-router.mjs`; callers `lib/client.mjs`, `lib/execution-loop.mjs`; feeds from `lib/request-intent.mjs`, `lib/open-jev.mjs`.
+1. **One task ladder.** A single router that tries lanes in order (reflex → small model → larger local model → harness/Solomon) and escalates only on a failed Oracle check. **Done 2026-12-29, partial:** `lib/lane-router.mjs` is wired into `lib/client.mjs` (`turn`) and `lib/execution-loop.mjs` (`run`). Callers supply the cheap read-only handlers; `client.turn()` sets no default cheap lane, and model choice still comes from host memory (`lib/profile.mjs`).
 2. **Skip-what-is-not-needed gate.** Before dispatch to Solomon/Hermes/OpenBot, check that the task needs that part. Not found in code. Touch: `lib/execution-loop.mjs`, `lib/twin-routing.mjs`, `lib/mcp.mjs`.
 3. **Use the reflex path in the live turn.** Confirm `reflex-layer.mjs` is called on each real turn (it is tested in `tests/reflex-seam.test.mjs`, but the live wiring is not proven here). Touch: `lib/client.mjs`.
 
@@ -34,8 +78,8 @@ What exists now:
 - `docs/LEARNING-STACK.md` — maps the four learning layers and states what is built and what is partial.
 
 Missing, ranked by value:
-1. **A runnable ability-authoring driver inside Kingmaker.** Join requirement → `method-from-source` draft → `method-conductor` isolated test → Oracle check → GATED proposal in `ability-pipeline.proposeAbility`. The parts exist; the loop that runs them does not. Touch: new `lib/ability-forge.mjs`; uses `lib/method-from-source.mjs`, `lib/method-conductor.mjs`, `lib/reusable-skill-policy.mjs`, `lib/ability-pipeline.mjs`, `lib/skill-create.mjs`.
-2. **Chosen-first wiring for abilities.** `docs/LEARNING-STACK.md` §2c: `skillBrief()` sorts graduated skills but is never called at runtime; absorbed-skill scores measure prose, not tool results. A new ability will not be picked first until this is wired. Touch: `lib/absorb.mjs`, `lib/tool-discovery.mjs`, `lib/client.mjs`.
+1. **A runnable ability-authoring driver inside Kingmaker.** **Done 2026-12-29:**   `lib/ability-forge.mjs` (`forgeAbility`) runs requirement → draft → screens → Oracle → GATED proposal via `ability-pipeline.proposeAbility`. It never approves, accepts or graduates. CLI: `kingmaker ability forge` (see `docs/ABILITY-FORGE.md`). No UI command calls it yet.
+2. **Chosen-first wiring for abilities.** **Partial 2026-12-29:** `lib/absorb.mjs` has `rankedSkills`, `orderConnectors` and `connectorResultOutcome`; `lib/cli.mjs` orders candidates with `orderConnectors` and scores absorbed runs with `connectorResultOutcome`. But selection still requires an exact user-named program and the score still comes from model prose, so a new ability is not picked first from a free-form request yet. Touch: `lib/tool-discovery.mjs`, `lib/client.mjs`, `lib/absorb.mjs`.
 3. **Local review receipt.** `reviewSkillMint` needs an independent review. Without Solomon running there is no local way to produce that receipt, so new skills stay blocked. Touch: `lib/reusable-skill-policy.mjs`.
 4. **Split ownership of the loop.** `create-skill-gen` points at Solomon server files that are not in this repo. Decide which repo owns the acquisition lifecycle and keep one copy. Touch: `core/skills/create-skill-gen/references/interfaces.md`, TSS `server/src`.
 
@@ -49,10 +93,10 @@ What exists now:
 - `light-runtime/voice/voice.mjs`, `light-runtime/voice/vendor/kokoro/kokoro.web.js` — browser-side Kokoro.
 - `lib/producers/produce-voice-synth.mjs` / `.py`, `core/skills/skill-kokoro-tts-tool/` — voice synthesis.
 - `lib/phone-voice.mjs`, `test/parakeet-runtime.test.mjs`, `test/voice-synth.test.mjs`, `app/Kingmaker.swift`.
-- TTS/STT claims and their conflicts: `README.md` line 505 says "the engine's own Kokoro voice isn't wired yet; `say` is the default"; `lib/voice.mjs` lines 376–391 say the bundled Kokoro ANE server speaks replies. `README.md` line 508 says mic capture and wake word are not live-tested.
+- TTS/STT claims: `README.md` and `lib/voice.mjs` now agree that Kokoro is the default English reply voice with a `say` fallback. `README.md` still says mic capture and wake word are not live-tested.
 
 Missing, ranked by value:
-1. **Settle the Kokoro claim and make 82M the default.** Put one pinned Kokoro-82M manifest (weights hash, voice file, fallback rule) and make README and `lib/voice.mjs` state the same thing. Touch: `lib/voice.mjs`, `lib/paths.mjs`, `README.md`, `installer/engine.sh`, `docs/SYSTEM-REQUIREMENTS.md`.
+1. **Settle the Kokoro claim and make 82M the default.** **Claim fixed 2026-12-29:** `README.md`, the `lib/voice.mjs` comment and `docs/SYSTEM-REQUIREMENTS.md` now agree that Kokoro is the default English reply voice with a `say` fallback. **Still open:** a pinned weights-hash manifest. The server ships in the engine runtime (TSS), not this repo.
 2. **Speak the structured questions.** The question card exists in the app, not as audio. Add: question text + options to speech, a short answer grammar ("one", "the first one", option words) mapped back to the option index by Parakeet text. Touch: `app/Kingmaker.swift`, `lib/voice.mjs`, `lib/parakeet-runtime.mjs`, the question/answer module behind the card.
 3. **Live proof on real hardware.** Run the full loop (mic → Parakeet → question card → Kokoro → answer) and record the evidence. Touch: `test/parakeet-runtime.test.mjs`, a new live proof script, `docs/VOICE-*`.
 
@@ -69,8 +113,8 @@ What exists now:
 - `docs/BRAIN-LIBRARY-CONNECT.md`, `docs/MODEL-EVIDENCE-OWNERSHIP.md`.
 
 Missing, ranked by value:
-1. **Brain-neutral router contract.** `openJevChoose` needs Ollama logprobs and one default model. Add a reply contract any brain can meet (letter only, grammar-constrained where the runtime allows, agreement check, confidence from a second sample or self-report when logprobs are absent). Touch: `lib/open-jev.mjs`, `lib/open-jev-working-set.mjs`.
-2. **User brain slot.** A user-facing way to register a brain (Ollama, llama.cpp, MLX, OpenAI-compatible local URL), check it loads, and bind it to the gateway seat. `brain-gateway.mjs` is the proxy; the registration and a capability tag ("can route", "can speak", "can call tools") are missing. Touch: `lib/brain-gateway.mjs`, `lib/profile.mjs`, `lib/seat`/`light-runtime/seat/seat.mjs`, `lib/mcp.mjs`, `app/Kingmaker.swift`.
+1. **Brain-neutral router contract.** Already in `lib/open-jev.mjs` (reply transport with two agreeing samples; tests in `test/open-jev-contract.test.mjs`). The Ollama logprobs path still works.
+2. **User brain slot.** **API and CLI done 2026-12-29:** `lib/brain-gateway.mjs` has `registerBrain`, `checkBrain`, `bindBrainToSeat`, `createBrainGateway({ state })` and capability tags (`can answer`, `can route`, `can speak`, `can call tools`). It stores only a `keyEnv` env-var name, and only loopback `/v1` addresses. CLI: `kingmaker brain slot list | register | remove | bind | unbind | check`. `kingmaker library serve | ask | chat` use the bound brain. Still open: `lib/profile.mjs` does not read the slot, and the merged Open-Jev-2B GGUF is not pinned.
 3. **Abilities that do not assume a model.** Each skill/method must state what it needs from the brain; a weak brain gets smaller tools and the Oracle still gates the result. Touch: `lib/tool-discovery.mjs`, `core/skills/*/SKILL.md` headers, `lib/ability-pipeline.mjs`.
 4. **Servable scorer.** Ship or pin the merged Open-Jev-2B GGUF so routing does not depend on Ollama logprobs. Touch: `jev-housing/jev-merged-entry.json`, `lib/open-jev-working-set.mjs`.
 
@@ -82,7 +126,7 @@ Observed facts:
 - Solomon's own code is in TSS: `server/`, `solomon`, `hermes-wrapper/`, `extensions/`, `contracts/`. TSS has a `contracts/` tree; this checkout has `contracts/` too. No shared versioned contract between the two repos was checked in this pass.
 
 Missing, ranked by value:
-1. **One ownership statement.** Fix `docs/kingmaker-solomon-split-architecture.md` (and `docs/RONIN_OWNERSHIP_KINGMAKER_SOLOMON_ARCHITECTURE.md`, `docs/kingmaker-solomon-split-architecture.md` are two files on this topic) so both repos state the same order: Solomon top, Kingmaker under it, Kingmaker alone when Solomon is absent.
+1. **One ownership statement.** **Done 2026-12-29 in this repo:** `docs/kingmaker-solomon-split-architecture.md` and `docs/RONIN_OWNERSHIP_KINGMAKER_SOLOMON_ARCHITECTURE.md` state one order (Solomon top when installed, Kingmaker under it, Kingmaker alone when Solomon is absent) and note that the Solomon server lives in `ronininc/TSS`. The TSS README was not changed here.
 2. **One startup and health contract.** Kingmaker starts and supervises the Solomon backend, checks `/api/health` before any job, and does not start a second model server. Today only the heartbeat probes liveness. Touch: `lib/runtime.mjs`, `lib/solomon-heartbeat.mjs`, TSS `server/src`.
 3. **One ability and gate source.** Solomon's capability acquisition and Kingmaker's `ability-pipeline` must read the same contracts and the same gates (money, outbound, connector writes, proposals). Touch: `contracts/`, TSS `contracts/`, `lib/ability-pipeline.mjs`.
 
@@ -115,7 +159,7 @@ Missing, ranked by value:
 Ideas beyond the gated gaps above. None is built yet.
 
 **Lane ladder (`lib/lane-router.mjs`)**
-- Wire `runLaneLadder` into the live turn (`lib/client.mjs`, `lib/execution-loop.mjs`) with a real Oracle per request type; today it is a module plus tests only.
+- Give `runLaneLadder` default cheap-lane handlers and a real Oracle per request type; it is wired into `lib/client.mjs` (`turn`) and `lib/execution-loop.mjs`, but callers still supply the cheap handlers.
 - Record lane cost (time, tokens, memory) on each attempt so the ladder can be tuned from evidence, not guesses.
 - Cache a reflex answer as a reusable method after N passes (ties to the ability forge and to chosen-first wiring).
 - A "why this lane" line in the reply, so the user can see that the small lane was used and why it escalated.
