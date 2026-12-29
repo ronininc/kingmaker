@@ -4,7 +4,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { request } from 'node:http';
-import { answerLines, createJobInbox, findInbox, inboxFile, jobConversation, jobRefusal, sendByLink, submitJob, waitJob } from '../lib/job-inbox.mjs';
+import { answerLines, createJobInbox, findInbox, inboxFile, jobConversation, jobRefusal, sendByLink, submitApprovedWebsiteJob, submitJob, waitJob } from '../lib/job-inbox.mjs';
 
 const KEY = 'a'.repeat(48);
 function fixture() {
@@ -133,6 +133,28 @@ test('no running inbox: submitJob says so; the link fallback carries the key and
   assert.deepEqual(r.answer, ['Kingmaker: The coffee cart opens at six.']);
   await assert.rejects(sendByLink({ state, text: 'go ahead', open: async () => {} }), /DECISION_NOT_ALLOWED/);
   rmSync(state, { recursive: true, force: true });
+});
+
+test('submitApprovedWebsiteJob passes an optional openBotUiSession through the inbox', async () => {
+  const state = fixture();
+  const received = [];
+  const inbox = createJobInbox({ state, submit: () => {}, submitWebsite: async (p) => { received.push(p); return { state: 'done' }; } });
+  const port = await inbox.start();
+  try {
+    const id = 'order-0001';
+    const text = 'Draft a one-page site for Riverside Bistro.';
+    const envelope = { text, approval: { instanceId: 'instance-1', tenantId: 'tenant-1', orderId: id,
+      textSha256: (await import('node:crypto')).createHash('sha256').update(text).digest('hex'),
+      expiresAt: Date.now() + 60_000, signature: 'a'.repeat(86) } };
+    const r = await submitApprovedWebsiteJob({ state, envelope, openBotUiSession: 'openbot-ui-0001' });
+    assert.equal(r.ok, true);
+    assert.equal(received[0].openBotUiSession, 'openbot-ui-0001');
+    await submitApprovedWebsiteJob({ state, envelope });
+    assert.equal(received[1].openBotUiSession, undefined);
+    await assert.rejects(submitApprovedWebsiteJob({ state, envelope, openBotUiSession: 'short' }), /OPENBOT_UI_SESSION_INVALID/);
+    const cli = readFileSync(new URL('../lib/cli.mjs', import.meta.url), 'utf8');
+    assert.match(cli, /--openbot-ui-session/);
+  } finally { await inbox.stop(); rmSync(state, { recursive: true, force: true }); }
 });
 
 test('the daemon wires the inbox to the same typed-turn path, and `kingmaker job` is a command', () => {

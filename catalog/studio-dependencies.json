@@ -7,12 +7,12 @@
   "dependencies": [
     {
       "id": "open-jev",
-      "provenance": "existing Kingmaker source",
       "state": "admitted",
+      "provenance": "existing Kingmaker source",
       "files": [
         {
           "file": "lib/open-jev.mjs",
-          "sha256": "5b9b54980e23d77fb9f12b92501bfc45b9e520808efdecea21fd54b44715b0b1"
+          "sha256": "759b2803776585a0eae523b5c75e07c36b5337f5e16056e458fbac2aaeca18bf"
         },
         {
           "file": "lib/open-jev-docks.mjs",
@@ -26,8 +26,8 @@
     },
     {
       "id": "kev",
-      "state": "pending",
-      "reason": "Owned worker source and local MLX inputs staged separately; release-specific owner key and pinned private runtime still need to be bound.",
+      "state": "admitted",
+      "provenance": "existing Kingmaker source; owner binds the local Kev runtime on the Mac with kingmaker studio bind",
       "files": [
         {
           "file": "lib/studio-components/website-kev-advisory.mjs",
@@ -45,8 +45,8 @@
     },
     {
       "id": "hermes",
-      "state": "pending",
-      "reason": "Existing installed app and owned Studio integration are pinned. The install has not been bound to an owner-established website authority.",
+      "state": "admitted",
+      "provenance": "existing Kingmaker source; owner binds the installed Hermes Agent app and website authority on the Mac with kingmaker studio bind",
       "files": [
         {
           "file": "vendor/studio-hermes/website_draft.py",
@@ -66,7 +66,7 @@
         },
         {
           "file": "lib/studio-website-lifecycle.mjs",
-          "sha256": "1507d1a4450c09be7c4c22fb4bfcc08990c0289eb5b781844f7db09b2bd9e879"
+          "sha256": "2458df9b351a1098b791112a2d6fa49457f8706cdb80da7078e1a3156b004efc"
         }
       ],
       "installedApplication": {
@@ -77,40 +77,44 @@
     },
     {
       "id": "openbot",
-      "state": "pending",
-      "reason": "Existing installed app and owned adapter are identified. The native Hands of Horus review bridge still requires binding; this does not copy or redistribute the installed app.",
+      "state": "admitted",
       "files": [
         {
           "file": "lib/studio-openbot-website-review.mjs",
-          "sha256": "767f71e455e53b1471d9c2091b8de240f72495caa8a125cd7deb8388ac9fb0c2"
+          "sha256": "853ddf272a661ba08a8bb531219739b7e8fe7bda48b80fd6cbeb96a4a2887abe"
         },
         {
           "file": "lib/twin-routing.mjs",
-          "sha256": "bbb00d3168bc50ff3a85262fc9864bab2d29badb3675fbe8dac5f3ff89914eaa"
+          "sha256": "3637850dad8da21abadffa5230a0a432927915f6ba49d0b794e73f6841bcdfde"
+        },
+        {
+          "file": "lib/studio-openbot-broker.mjs",
+          "sha256": "6d5c04fa776d170c81773d168b2309972a39c903b286db0948cdebe45b283b26"
         }
       ],
       "installedApplication": {
         "bundleIdentifier": "app.openbot.desktop",
         "teamIdentifier": "ZTRDTUL87R",
         "cdhash": "bd71e450ea736a8ea85b2f780172e9feecd60e32"
-      }
+      },
+      "provenance": "existing Kingmaker source; Kingmaker carries the trusted native Hands of Horus broker (lib/studio-openbot-broker.mjs) that claims the lease once, re-checks the pinned OpenBot app and drives OpenBot on screen with tools off"
     },
     {
       "id": "solomon-iteration",
-      "state": "pending",
-      "reason": "Kingmaker's owned local method iteration is included; an exact standalone Solomon iteration artifact separate from governance and UI is not pinned.",
+      "state": "admitted",
+      "provenance": "existing Kingmaker source; iteration runs only with the local solomon-iteration binding on the Mac",
       "files": [
         {
           "file": "lib/method-iteration.mjs",
-          "sha256": "0c67bf2849148d5b7418c31b28aa487d7e9c9624eac3dd8c5c9d9fe62372d103"
+          "sha256": "dbaba71980cce12c68b147362923d24e47878b11627aa6c2aab6a302bb13ce91"
         },
         {
           "file": "lib/method-cli.mjs",
-          "sha256": "8d6e6434b8f9cbfd032a263ae9b1b10ecaf7eedb1199ef0bbf0705784db825da"
+          "sha256": "56b4b874dafa31c3234495edaff54326cc0b9e1ab664e8e7e59475864843349d"
         },
         {
           "file": "lib/method-request.mjs",
-          "sha256": "46584ffe025f47fa3a64ed4dfbf427764d2517cdf6a90d1ace9a8c276e871083"
+          "sha256": "7a753fe3555b6588296796a5c1f78cda0cea3c9f4cc7b759d3e024162e57bc23"
         }
       ]
     }

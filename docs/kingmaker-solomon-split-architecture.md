@@ -2,13 +2,20 @@
 
 ## Verdict
 
-Kingmaker and Solomon must be separated into independent repos, independent release trains, and independent runtime identities.
+Kingmaker and Solomon are separate repos, separate release trains, and separate runtime identities.
 
-Solomon is the customer product.
+The stack order (owner ruling, 2026-12-27; same order as the TSS README, "The stack, top to bottom"):
 
-Kingmaker is the founder operating system that governs Ronin Inc, improves Solomon, builds patches, manages internal systems, and operates advanced founder-only capabilities.
+1. **Solomon** — the optional, paid layer on top of the stack. When installed, the user's request enters Solomon first, and Solomon applies the final governance to the result before the user sees it.
+2. **Kingmaker** — the orchestration layer under Solomon. It runs the work, carries the Ronin skills, sends specialty jobs to the Hermes agent and OpenBot, and pins the brains.
+3. **Hermes agent** and **OpenBot** — specialty levels under Kingmaker.
+4. **Hands of Horus** — Kingmaker's always-on maintenance.
 
-The systems may interoperate, but neither should be structurally dependent on the other for baseline operation.
+Solomon is the DLC governance on top of Kingmaker. Without Solomon, Kingmaker is the top of the stack and still does all the work, with the same gates: money, outbound messages, connector writes and proposals wait for the owner's word.
+
+Inside Ronin Inc, Kingmaker is also the founder operating system that governs Ronin Inc, improves Solomon, builds patches, manages internal systems, and operates advanced founder-only capabilities.
+
+The systems interoperate, and neither is structurally required for the other's baseline operation. Removing or never installing a layer never disables another.
 
 ## Core Separation
 
@@ -44,6 +51,8 @@ Solomon excludes:
 
 Solomon must remain useful offline. Online access expands current information, but must not be required for baseline competence.
 
+Solomon is optional. It adds governance over Kingmaker's work; it does not replace Kingmaker.
+
 ### Kingmaker
 
 Kingmaker is the founder operating system.
@@ -75,9 +84,29 @@ Kingmaker includes everything Solomon includes, plus:
 - Full Kingmaker Runtime
 - Advanced Plugin Runtime
 
-Kingmaker may govern Solomon.
+## Stack Order and Governance on Top
 
-Kingmaker must not be required for Solomon to function.
+```text
+User request
+    │
+    ▼
+Solomon (optional, paid layer; governance on top)   ← when installed
+    │
+    ▼
+Kingmaker (orchestration, skills, dispatch, brain pinning)
+    │
+    ├── Hermes agent (specialty)
+    ├── OpenBot (specialty)
+    └── Ronin skills + Brain Library
+    │
+    ▼
+Result returns up the line → governance at the top → user
+```
+
+- A request enters at the top of what is installed: Solomon when Solomon is present, Kingmaker when it is not.
+- Results come back up the line. Governance (the gates, the owner's approval, the checks) runs at the top before the user sees the result. With Solomon installed, the user never receives the pre-governance result.
+- Kingmaker can still do founder work that produces governed artifacts for Solomon (patches, capability manifests, release candidates). Kingmaker may govern Solomon; Solomon does not need Kingmaker to function.
+- The owner's installed stack on the Mac is one unit: `dev` starts the Solomon server as Kingmaker's backend, and `lib/solomon-heartbeat.mjs` reports Solomon liveness (`http://127.0.0.1:3301/api/health`) to the CRM.
 
 ## Relationship Model
 
