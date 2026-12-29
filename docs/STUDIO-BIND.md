@@ -124,7 +124,8 @@ adapter and `lib/twin-routing.mjs` ship in the payload.
   refused with `OPENBOT_FALLBACK_ALREADY_USED`. One on-screen review runs at a time per inbox; a second order
   during a review is refused with `OPENBOT_REVIEW_BUSY`. Without `openBotUiSession` the failed Hermes result is
   returned unchanged. `/jobs/website-draft` passes an optional `openBotUiSession` through; clients pass it
-  through `submitApprovedWebsiteJob` or `kingmaker job website-draft --stdin [--openbot-ui-session <id>]`.
+  through `submitApprovedWebsiteJob`, `kingmaker job website-draft --stdin [--openbot-ui-session <id>]`, or the
+  `{ openBotUiSession }` option of `dispatchPrivateWebsite` (the native private website dispatch path).
 
 ## What is proven where
 
