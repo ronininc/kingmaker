@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "legal_names": [],
+  "aliases": [],
+  "initials": [],
+  "handles": [],
+  "contact_identifiers": {
+    "emails": [],
+    "phones": []
+  },
+  "jurisdiction": {
+    "country": null,
+    "region": null
+  },
+  "public_brand": null,
+  "keep_accounts": [],
+  "privacy_objectives": []
+}

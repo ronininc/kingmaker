@@ -9,9 +9,7 @@ be erased.
 ## Guardrails
 
 - **Subject and authority:** work only for the person whose records are involved,
-  using their own authorization. For Robbie, the footprint-wipe owner-only rule
-  applies. Any future client use needs its own signed authorization, identity
-  verification, scope, and records-retention terms before work starts.
+  using their own verified authorization. The footprint-wipe owner-only rule applies to every installation; a private profile is not authorization to act on another person. Any separate client service requires its own legally appropriate authorization, identity verification, scope and retention terms.
 - **No legal representation:** the lane can organize facts, select standard
   instruments, prepare packets, calendar deadlines, and file administrative or
   platform requests where the subject's authorization permits it. It does not
@@ -31,7 +29,7 @@ be erased.
 
 ## Case intake
 
-Create one case record per person and jurisdiction:
+Create one restricted case record per verified owner and jurisdiction in the private directory defined by `SKILL.md` (never in the checkout):
 
 1. Legal name and every variant/handle to be reclaimed.
 2. Current and historical contact identifiers relevant to matching: emails,
@@ -62,10 +60,7 @@ Candidate regimes to test for eligibility at run time include California,
 Colorado, Connecticut, Delaware, Indiana, Iowa, Kentucky, Maryland, Minnesota,
 Montana, Nebraska, New Jersey, New Hampshire, Oregon, Rhode Island, Tennessee,
 Texas, Utah, and Virginia privacy laws; other state/sector laws may also apply.
-Arizona has no single comprehensive consumer-privacy statute assumed by this
-lane, so for an Arizona subject the workflow must identify another applicable
-law, a broker's national rights process, a voluntary suppression channel, or a
-sector-specific remedy instead of inventing a statutory basis.
+Where no applicable comprehensive consumer-privacy statute is verified, identify another applicable law, a broker's national rights process, a voluntary suppression channel or a sector-specific remedy instead of inventing a statutory basis.
 
 Also check official data-broker registries and centralized deletion/opt-out
 systems in every jurisdiction where the subject qualifies. Registry membership
@@ -156,7 +151,7 @@ classify the system using `GOVERNMENT-SYSTEMS.md`:
   not package it as an opt-out.
 - **UNKNOWN:** discover enrollment first from the subject's own accounts,
   documents, and confirmations. Never infer from veteran status, age, or a
-  public listing alone that he is in VA, benefits, trusted-traveler, or a state
+  public listing alone that the owner is in VA, benefits, trusted-traveler, or a state
   health registry.
 
 Every proposed government exit gets a one-line consequence statement before it
@@ -201,7 +196,7 @@ not support. If the basis is the holder's voluntary privacy process, say that.
 
 ## Case tracking fields
 
-Extend `footprint/wipe-log.md` or the case register with:
+Extend the private local `wipe-log.md` or the case register with:
 
 `case_id | holder | record/URL | jurisdiction | instrument | legal/policy basis | date filed | delivery proof | confirmation/reference | response due verified from | outcome | exception claimed | follow-up date | regulator/counsel escalation | recheck date`
 

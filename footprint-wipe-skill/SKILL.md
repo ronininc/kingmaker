@@ -7,13 +7,19 @@ description: Reduce and remove the owner's own digital footprint — data-broker
 
 1. **Owner-only.** The subject of every action is the owner, under the owner's own name and accounts. If a request names anyone else, refuse it — this skill never touches a third party's footprint, in either direction (no wiping someone else, no digging them up either; lookup of others belongs to a different, separately gated seat).
 2. **Filings are shown in the log; destruction is shown to the owner first.** Standard legal filings (opt-outs, deletion requests, takedowns, removal reports) auto-submit under the owner's standing authorization — but every one is logged with exactly what was sent, to whom, and why, and the owner sees the batch report. The retained tap-gate covers only the irreversible: account deletions and any filing demanding an ID upload — those are presented (payload + consequence) and wait for the owner's word.
-3. **Receipts or it didn't happen.** Every action is appended to the wipe log (`footprint/wipe-log.md`): date, target, what was sent, the channel, and the confirmation (screenshot path, email, or reference number) when it arrives. Brokers re-list people constantly, so the log is also the re-check list.
+3. **Receipts or it didn't happen.** Every action is appended to the wipe log (private local `wipe-log.md`): date, target, what was sent, the channel, and the confirmation (screenshot path, email, or reference number) when it arrives. Brokers re-list people constantly, so the log is also the re-check list.
 4. **Verify live before acting.** Opt-out pages move. At run time, open the broker's own privacy/opt-out page and confirm the current process before preparing a submission — never submit to a remembered URL blind.
 5. **Deleting is the owner's word alone.** Account deletions and deactivations are irreversible. They are prepared (what will be lost, what to export first) and executed only on the owner's explicit go, per account.
 
 ## The end state (what done looks like)
 
-The only public object is **faceless Ronin Inc** — the mask, the brand, the work. The owner's legal names and variants (Robert Glover, Robert Dillon Glover, Robbie G, Robbie Brown, RDG, and every handle derived from them) resolve to nothing a stranger can use: no broker listings, no people-search pages, no dead accounts, no searchable photos of the owner's face, no metadata trails. When the owner publishes in the mask, that's the only thing tethered to those names. The skill measures itself against this state, not against a number of forms filed.
+The owner defines the public identity and privacy objectives in a private local profile. Preserve the public brand or accounts the owner explicitly wants to keep; reduce unwanted exposure of the owner's verified names, handles, contact details, likeness and media metadata. Measure confirmed reductions against those chosen objectives, not against a number of forms filed. Never promise total erasure.
+
+## Private owner profile (required before discovery)
+
+This skill is reusable across installations. No owner's identity, location, aliases, private circumstances, or authorization is baked into this repository. Use the empty `OWNER-PROFILE.example.json` only as a field template. On the owner's machine, keep the completed `owner-profile.json`, receipts and reports in a private, non-synced directory outside the repository (default: `~/.kingmaker-private/footprint/`; owner-only directory permissions, files readable/writable by the owner only). On Windows use equivalent owner-only ACLs. Resolve and validate the location before use; refuse repository paths, shared/synced directories, symlinks into them, and another owner's profile. All relative `footprint/` report and log references in these documents mean this private directory, never the checkout.
+
+If the profile is absent, incomplete, or not explicitly confirmed by the owner, stop before lookup or filing; ask the owner to supply only the necessary details through the local session. Use the confirmed profile only for that owner's own records; verify jurisdiction and applicability at filing time. No credentials, ID documents, full government identifiers, sensitive case history, or standing approvals belong in the template or source. Store necessary evidence separately in a restricted local case packet. Do not echo personal values into generated public content, telemetry, job descriptions, Git changes, issue/PR text, or shared logs. The template is not consent; verify actual owner authorization separately. Preserve all existing approval and legal-obligation gates.
 
 ## Credentialed operator posture
 
@@ -33,11 +39,11 @@ Build the footprint report before removing anything:
 - **Breach presence:** check the owner's emails against public breach corpora (Have I Been Pwned and equivalent) and list which breaches they're in — this drives password actions, not wipe claims (breach data itself can't be unpublished).
 - **Published media:** inventory files the owner has published or is about to publish with embedded metadata (photos especially) — the scrub lane below handles these.
 
-Output: `footprint/report-<date>.md` — every finding with its source, ranked by exposure (public listing of phone/address first, stale accounts second, cosmetic mentions last). The owner reviews this report; Phase 2 works only from it.
+Output: private local `report-<date>.md` — every finding with its source, ranked by exposure (public listing of phone/address first, stale accounts second, cosmetic mentions last). The owner reviews this report; Phase 2 works only from it.
 
 ### Phase 2 — Remove (gated)
 Work the report in rank order:
-- **Broker opt-outs:** for each listing, prepare the broker's own opt-out (form, email, or rights-request under CCPA/state privacy law where the broker offers one — the owner is in Arizona, so use whichever channel the broker actually honors; some require a dedicated privacy-request form). Show the exact payload, get the tap, submit, log it, and record the broker's stated removal window.
+- **Broker opt-outs:** for each listing, prepare the broker's own opt-out (form, email, or rights-request under CCPA/state privacy law where the verified jurisdiction and broker process allow one; use whichever channel the broker actually honors, and note that some require a dedicated privacy-request form). Show the exact payload, get the tap, submit, log it, and record the broker's stated removal window.
 - **Account deletion:** for each account the owner marks dead — export anything worth keeping first, then delete or deactivate through the service's own flow. Never delete an account the owner hasn't individually approved.
 - **Search de-indexing:** for results exposing personal contact data, file the engine's own personal-information removal request (e.g. Google's "Results about you"); for pages the owner controls, remove the content at the source instead.
 - **Media scrub:** run outbound photos/files through the registered metadata scrubber (ExifCleaner seat) before anything is published; for already-published media, replace with scrubbed versions where the platform allows.
@@ -50,7 +56,7 @@ The owner hands the skill a photo; the skill returns a publish-safe copy:
 Batch mode works the same way over a folder or a whole published album; retroactive replacement on platforms that allow editing a post's media, and a takedown filing (visage lane) where they don't.
 
 ### The username lane — names and handles in public databases
-- Enumerate the owner's name variants and handles across public databases and platforms: legal names (see End State), initials, and every username the owner has used or that databases attach to those names.
+- Enumerate the owner's name variants and handles across public databases and platforms: confirmed names, initials and handles from the private owner profile, plus owner-verified matches found during discovery.
 - Classify each hit with the owner: **keep** (live brand assets — faceless ones), **unlink** (strip the real name/bio linkage, keep the account), **delete** (dead accounts and pure listings).
 - Execute unlink and delete; deletions ride the retained tap-gate, unlinks auto-run and log. Broker-style listings of usernames fold into the broker lane's filings.
 

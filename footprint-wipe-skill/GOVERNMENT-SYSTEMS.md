@@ -26,17 +26,17 @@ agency's official source at run time.
   compliance, correction, confidentiality where eligible, sealing/expungement
   where eligible, or ending the triggering activity/status properly.
 - **UNKNOWN — discover first:** candidate systems where the report has not yet
-  established whether Robbie is enrolled or what Arizona/federal rules allow.
+  established whether the owner is enrolled or what verified state/federal rules allow.
 
 ## A. Identity, access, and general government accounts
 
-Candidate accounts to discover in Robbie's own email, password manager, and
+Candidate accounts to discover in the owner's own email, password manager, and
 statements — never by requesting passwords in chat:
 
 - Login.gov, ID.me or another identity-proofing account used for agencies.
 - my Social Security and SSA online access.
 - IRS Online Account, IRS Identity Protection PIN, state tax account.
-- Arizona MVD/AZMVDNow and ServiceArizona successor accounts.
+- The applicable state motor-vehicle agency and any successor service accounts.
 - VA.gov, My HealtheVet, milConnect/DS Logon, eBenefits successor services.
 - USAJOBS, Grants.gov, SAM.gov, agency job/application accounts.
 - USPS.com and Informed Delivery.
@@ -52,21 +52,14 @@ benefit, military, court, or licensing records held behind it.
 ## B. Elections and civic registries
 
 - **Voter registration — EXIT/REDUCE:** cancel the registration or change party
-  affiliation through the county/state process if Robbie elects to do so. Check
+  affiliation through the county/state process if the owner elects to do so. Check
   deadlines and consequences first. Cancellation affects the active roll; it does
   not automatically erase historical registration data or every copy already
-  distributed. Ask separately what Arizona law makes public and whether a
+  distributed. Ask separately what the relevant jurisdiction makes public and whether a
   confidentiality protection applies.
-- **Organ donor registration — EXIT:** remove the registration from Arizona's
-  donor registry / Donate Life record and remove the donor designation at MVD if
-  present, if that is Robbie's choice.
-- **Selective Service — STAY for now:** registration information is not an
-  ordinary voluntary marketing database. Robbie was born in 2002 and is still
-  within the age band where the registration regime matters; his Marine service
-  may already have satisfied or documented the requirement. Obtain a status
-  information record if needed, but do not attempt to erase or evade registration
-  while the legal requirement may apply. Reassess after age 26.
-- **Jury-source lists — STAY/REDUCE:** a person generally cannot remove himself
+- **Organ donor registration — EXIT:** remove the registration from the applicable donor registry and remove the donor designation at the state motor-vehicle agency if present, if the owner elects to do so.
+- **Selective Service — STAY where applicable:** registration information is not an ordinary voluntary marketing database. Verify the owner's eligibility, obligations, existing status and any applicable exemptions against current official sources. Obtain a status information record if needed; do not attempt to erase or evade registration or any legal duty.
+- **Jury-source lists — STAY/REDUCE:** a person generally cannot remove themselves
   from the government's jury-eligibility universe in advance. Individual service
   is handled through summons, qualification, excuse, or deferral. Cancelling
   voter or driver records solely to avoid jury service has wider consequences
@@ -85,9 +78,9 @@ benefit, military, court, or licensing records held behind it.
   is chosen. It can expire or be surrendered through the State Department's
   process, but passport application records are retained. Do not surrender it as
   a footprint move without weighing identification and travel consequences.
-- **REAL ID / driver credential — REDUCE/STAY while driving:** Robbie cannot
+- **REAL ID / driver credential — REDUCE/STAY while driving:** the owner cannot
   delete the driver record and drive on it anyway. Options are limited to lawful
-  credential choices, MVD privacy/sharing controls actually offered in Arizona,
+  credential choices, privacy/sharing controls offered by the relevant agency,
   closing the online account, and correcting the record.
 - **Vehicle title and registration — STAY while the vehicle is owned/driven:**
   end only through sale, transfer, non-operation, or the state's proper process.
@@ -95,7 +88,7 @@ benefit, military, court, or licensing records held behind it.
 - **TSA screening databases encountered by flying — STAY if flying:** the
   practical election is not to fly. Secure Flight data for a booked flight is not
   a standing consumer opt-out.
-- **FBI Voluntary Appeal File / UPIN — EXIT if he created one:** this is an
+- **FBI Voluntary Appeal File / UPIN — EXIT if the owner created one:** this is an
   opt-in file for firearm-transfer delays/denials. If present, ask FBI NICS for
   the current withdrawal process. Absence of a VAF cannot be inferred from no
   memory of one; discover first.
@@ -107,8 +100,7 @@ benefit, military, court, or licensing records held behind it.
 Discover enrollment before advising exit. Disenrollment can create coverage,
 benefit, debt, or continuity consequences and must be a separate owner decision.
 
-- **VA health and benefits accounts — UNKNOWN/REDUCE:** Robbie is a former
-  Marine, but VA enrollment is not assumed. Inventory VA.gov, VA health care,
+- **VA health and benefits accounts — UNKNOWN/REDUCE:** VA eligibility and enrollment must not be assumed. Inventory VA.gov, VA health care,
   disability, education, home-loan, and My HealtheVet artifacts if present.
   Online accounts can be closed/reduced; service and claims records cannot be
   deleted. Any disenrollment from VA health care or benefits requires a
@@ -117,7 +109,7 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
   participation while working is not elective. Benefit enrollment changes are
   window- and fact-specific; dropping premium-free Medicare Part A can affect
   Social Security benefits, so never file a disenrollment as a routine wipe.
-- **Medicaid/AHCCCS, SNAP, cash assistance, unemployment, housing — EXIT/REDUCE
+- **Medicaid / applicable state program, SNAP, cash assistance, unemployment, housing — EXIT/REDUCE
   if currently receiving:** a recipient can generally report closure or withdraw
   from a benefit going forward, but agency case, payment, integrity, and debt
   records remain. Closing can trigger repayment or loss of eligibility; inventory
@@ -126,15 +118,14 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
   close unneeded online access and correct the record; loans and aid history do
   not disappear by account closure. If no aid history exists, an unused FSA ID
   account is a closure candidate after verification.
-- **Arizona immunization information system (ASIIS) — UNKNOWN:** determine
-  whether Robbie has a record and what Arizona's current opt-out, lock, or
-  access limitation is. Do not promise deletion of provider-reported records.
-- **Arizona health information exchange — UNKNOWN:** determine participation
-  through treating providers and the current Arizona HIE opt-out process. This
+- **State immunization information system — UNKNOWN:** determine
+  whether the owner has a record and what the applicable jurisdiction's current opt-out, lock, or access limitation is. Do not promise deletion of provider-reported records.
+- **State health information exchange — UNKNOWN:** determine participation
+  through treating providers and the applicable HIE opt-out process. This
   may limit future electronic sharing without erasing records already exchanged.
-- **Arizona Controlled Substances Prescription Monitoring Program — REDUCE:**
+- **State prescription monitoring program — REDUCE:**
   dispensing reports are provider/pharmacy driven, not a patient subscription.
-  The remedy is obtaining and correcting his own report where the process allows,
+  The remedy is obtaining and correcting the owner's own report where the process allows,
   not elective removal.
 - **State disease, trauma, cancer, and similar registries — REDUCE/STAY:**
   many are provider-mandated public-health registries. Seek access/correction;
@@ -149,7 +140,7 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
 
 ## E. Money, benefits integrity, and government payments
 
-- **IRS and Arizona Department of Revenue — STAY/REDUCE:** returns, payments,
+- **IRS and applicable state tax agency — STAY/REDUCE:** returns, payments,
   withholding, liens, and transcripts remain under tax retention law. Close
   online access if unwanted; keep a local copy of needed transcripts first.
   IP PIN participation has its own verified opt-out/retirement rules and is not
@@ -169,17 +160,16 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
 
 ## F. Property, licensing, and business systems
 
-- **Professional/occupational licenses — EXIT/REDUCE:** if Robbie holds a license
-  he no longer needs, compare non-renewal, inactive status, voluntary surrender,
+- **Professional/occupational licenses — EXIT/REDUCE:** if the owner holds a license
+  they no longer need, compare non-renewal, inactive status, voluntary surrender,
   and the public board record each leaves. While practicing the regulated work,
   licensing is **STAY**.
-- **Arizona trade names, LLC/corporation filings, tax licenses, permits —
+- **State trade names, LLC/corporation filings, tax licenses, permits —
   EXIT/REDUCE when genuinely ended:** cancel or dissolve through the proper
   agency and close final tax accounts. The historical public filing normally
-  remains archived; do not confuse dissolution with erasure. Confirm Ronin Inc's
-  actual formation/filing status from records before filing anything.
+  remains archived; do not confuse dissolution with erasure. Confirm the relevant business's actual formation/filing status from records before filing anything.
 - **Property assessor/recorder records — STAY/REDUCE:** ownership records are
-  public while he owns the property. Seek only corrections, statutory
+  public while the owner owns the property. Seek only corrections, statutory
   confidentiality if eligible, and removal from commercial republication through
   the broker lane.
 - **Building permits/code cases — STAY/REDUCE:** close open permits/cases properly;
@@ -187,11 +177,7 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
 
 ## G. Justice and supervision systems
 
-- **Probation and court supervision — STAY:** Robbie is on felony probation.
-  There is no elective exit from supervision, court conditions, fines/fees, or
-  case obligations except completion, court order, or another order from the
-  supervising court. Any footprint action touching court/probation records must
-  be checked against his conditions and counsel's advice.
+- **Probation and court supervision — STAY if applicable:** do not assume that any owner is subject to court supervision. Where supervision, court conditions, fines/fees or case obligations apply, there is no elective exit except lawful completion or a competent court's order. Any related footprint action must be checked against the applicable conditions and qualified counsel's advice.
 - **Court case and e-filing records — REDUCE:** correct errors through the clerk,
   seek sealing/set-aside/confidentiality only after eligibility review, and close
   an unneeded e-filing notification account. A public docket is not removed by a
@@ -201,8 +187,7 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
   these repositories are voluntary consumer databases.
 - **Inmate-communications and court-payment vendor accounts — EXIT/REDUCE:**
   Securus and similar accounts are private vendor systems used in government
-  settings. Close or reduce them if no longer needed, subject to Robbie's
-  probation conditions and the reason the account exists.
+  settings. Close or reduce them if no longer needed, subject to any applicable court conditions and the reason the account exists.
 - **Protective-order, warrant, and supervision alerts — STAY/REDUCE:** correct
   mistaken identity through the issuing agency/court; no privacy opt-out overrides
   an active legal instrument.
@@ -224,12 +209,12 @@ benefit, debt, or continuity consequences and must be a separate owner decision.
 
 ## Personal government census — Phase 1G
 
-Before filing any exit, build Robbie's government census from sources he controls:
+Before filing any exit, build the owner's government census from sources he controls:
 
-1. Search his own email and password-manager categories for agency names and
+1. Search the owner's own email and password-manager categories for agency names and
    account confirmations.
 2. Inventory physical cards, letters, benefit statements, tax transcripts,
-   vehicle/MVD documents, VA/military documents, and court/probation papers he
+   vehicle/MVD documents, VA/military documents, and court/probation papers the owner
    chooses to provide.
 3. List every candidate as EXIT, REDUCE, STAY, or UNKNOWN with source evidence.
 4. For each EXIT, state the consequence in one line before filing: loss of
@@ -240,6 +225,6 @@ Before filing any exit, build Robbie's government census from sources he control
 7. Report three buckets only: **left**, **reduced**, and **cannot elect to leave
    — real remedy named**.
 
-No Phase 1G discovery happens from passwords sent in chat. It runs in Robbie's
+No Phase 1G discovery happens from passwords sent in chat. It runs in the owner's
 own authenticated environment under the footprint-wipe credentialed-operator
-posture, or from documents he supplies.
+posture, or from documents the owner supplies.
