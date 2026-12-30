@@ -21,3 +21,8 @@ update-host/.wrangler/
 # Offline release-signing private key — must never be committed (lib/release-signing.mjs)
 *-release-private.pem
 kingmaker-release-private.pem
+
+# Footprint Wipe owner data and receipts are local-only; keep the real profile outside Git.
+/footprint/
+/footprint-wipe-skill/owner-profile.json
+/footprint-wipe-skill/owner-profile.local.json
