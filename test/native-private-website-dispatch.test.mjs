@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dispatchPrivateWebsite, privateWebsiteText } from '../lib/native-private-website-dispatch.mjs';
@@ -19,7 +19,7 @@ function keys(n) {
 
 /** A private state folder with the website authority and a live-looking inbox, with fetch stubbed. */
 function fixture(t, job = 'order-0001') {
-  const dir = mkdtempSync(join(tmpdir(), 'km-native-dispatch-'));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'km-native-dispatch-')));
   const state = join(dir, 'state');
   const website = join(state, 'studio-website');
   mkdirSync(website, { recursive: true, mode: 0o700 });
