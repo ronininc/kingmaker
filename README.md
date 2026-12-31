@@ -59,6 +59,8 @@ Which version is where: [docs/CURRENT-VERSION.md](docs/CURRENT-VERSION.md).
 
 Every public app works on its own. None of them needs the Launcher. Where an app has an account, it is your email address.
 
+Standalone verified-account inventory setup (candidate): [node status and enrollment](docs/STANDALONE-NODE-INVENTORY.md). This is independent of Launcher installation and grants no device control or home-node assignment.
+
 | App | What it does | How to get it |
 |---|---|---|
 | **Kingmaker** (this one) | A voice-driven agent that runs on your own computer | [Public repo](https://github.com/ronininc/kingmaker). Free for independent creators; companies need a paid licence |
