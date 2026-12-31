@@ -65,6 +65,25 @@ writeFileSync(join(root, 'commit.txt'), SEARXNG_PIN + '\\n');
 console.log('SearXNG native installed at ' + root);
 `;
 
+// A script's ad-hoc signature is stored in extended attributes, which the release
+// format deliberately excludes. Use real small Mach-O executables with embedded
+// signatures so strict verification after unpacking tests the same property as a
+// production bundle; never replace the installer's signature verification.
+function fixtureExecutable(target, node = false) {
+  const source = node
+    ? `#include <unistd.h>
+int main(int argc, char **argv) {
+  (void)argc;
+  argv[0] = ${JSON.stringify(process.execPath)};
+  execv(argv[0], argv);
+  return 127;
+}
+`
+    : 'int main(void) { return 0; }\n';
+  const built = spawnSync('/usr/bin/clang', ['-x', 'c', '-O0', '-', '-o', target], { input: source, encoding: 'utf8' });
+  if (built.status !== 0) throw new Error(`compile fixture executable ${target}: ${built.stderr || built.error}`);
+}
+
 /** A Kingmaker.app small enough for a test, signed ad hoc so codesign --verify --deep --strict passes. */
 export function makeFixtureApp(parent, { version = '0.2.0', padBytes = 300_000, executable = 'Kingmaker' } = {}) {
   const app = join(parent, 'Kingmaker.app');
@@ -94,11 +113,9 @@ export function makeFixtureApp(parent, { version = '0.2.0', padBytes = 300_000, 
 <key>KingmakerEngineBuild</key><string>fixture</string>
 </dict></plist>
 `);
-  writeFileSync(join(c, 'MacOS', executable), '#!/bin/sh\nexit 0\n');
-  // Electron-as-Node stand-in: the engine runs the bundled scripts with Contents/MacOS/KingmakerEngine + ELECTRON_RUN_AS_NODE=1.
-  writeFileSync(join(c, 'MacOS', 'KingmakerEngine'), `#!/bin/sh\nexec "${process.execPath}" "$@"\n`);
-  chmodSync(join(c, 'MacOS', executable), 0o755);
-  chmodSync(join(c, 'MacOS', 'KingmakerEngine'), 0o755);
+  fixtureExecutable(join(c, 'MacOS', executable));
+  // Electron-as-Node fixture: execute only the test process's exact Node executable.
+  fixtureExecutable(join(c, 'MacOS', 'KingmakerEngine'), true);
   writeFileSync(join(c, 'Resources', 'kingmaker-runtime', 'scripts', 'solomon-bootstrap-corpus.mjs'), CORPUS);
   writeFileSync(join(c, 'Resources', 'kingmaker-runtime', 'scripts', 'solomon-searxng-native-setup.mjs'), SEARXNG);
   // Incompressible padding, so the archive really splits into several parts.
@@ -134,7 +151,7 @@ export function makeFixtureLauncher(parent) {
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 </dict></plist>
 `);
-  writeFileSync(join(c, 'MacOS', 'ronin-launcher'), '#!/bin/sh\nexit 0\n'); chmodSync(join(c, 'MacOS', 'ronin-launcher'), 0o755);
+  fixtureExecutable(join(c, 'MacOS', 'ronin-launcher'));
   const signed = spawnSync('codesign', ['--force', '--sign', '-', app], { encoding: 'utf8' });
   if (signed.status !== 0) throw new Error(`codesign the fixture launcher: ${signed.stderr}`);
   const zip = join(parent, 'Ronin-Launcher-0.1.0-arm64.zip');
