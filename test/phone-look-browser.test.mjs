@@ -42,7 +42,13 @@ function numberedFilm(w = 640, h = 480) {
 function observer() {
   localStorage.km_tour = '1';                                                   // no first-open tour over the call screen
   window.notes = []; const cameras = window.opened = new Set();
-  window.numberOf = (picture) => { const c = document.createElement('canvas'); c.width = 8; c.height = 3; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(picture, 0, 0, 8, 3); const d = x.getImageData(0, 0, 8, 3).data; let n = 0; for (let b = 0; b < 8; b++) n = n * 2 + (d[b * 4] > d[(8 + b) * 4] ? 1 : 0); return n; };
+  // Decode the center of each swatch independently. Scaling the entire JPEG down to 8×3 let the checkerboard
+  // and neighboring bits bleed into the number after lossy compression (e.g. frame 9 decoded as 1).
+  window.numberOf = (picture) => { const c = document.createElement('canvas'); c.width = 8; c.height = 2; const x = c.getContext('2d');
+    const w = picture.videoWidth || picture.width, h = picture.videoHeight || picture.height, bit = w / 8, band = h / 3;
+    for (let b = 0; b < 8; b++) for (let row = 0; row < 2; row++) x.drawImage(picture, (b + .25) * bit, (row + .25) * band, bit / 2, band / 2, b, row, 1, 1);
+    const d = x.getImageData(0, 0, 8, 2).data; let n = 0; for (let b = 0; b < 8; b++) n = n * 2 + (d[b * 4] > d[(8 + b) * 4] ? 1 : 0); return n; };
+
   window.observe = () => {
     const ctx = new AudioContext(), ear = ctx.createAnalyser(), d = new Float32Array(ear.fftSize), v = document.getElementById('lookV');
     ctx.createMediaStreamSource(C.stream).connect(ear);
@@ -156,7 +162,9 @@ test('look and talk, in a real browser', { skip, timeout: 170_000 }, async (t) =
     await page.tap('#mode');
     await page.tap('#lookB'); await page.waitForFunction(() => L.on && L.frames.length);
     assert.deepEqual(await page.evaluate(clashes), [], 'the bigger button fits as well');
+    const flippedAt = await page.evaluate(() => performance.now());
     await page.tap('#flipB'); await page.waitForFunction(() => askedFor()[0] === 'user' && opened.size === 3);
+    assert.ok(await page.evaluate((at) => L.frames.every(f => f.at >= at), flippedAt), 'the previous camera has no frames left to send');
     assert.deepEqual(await page.evaluate(() => cameraStates()), ['ended', 'ended', 'live'], 'never two at once');
     await speaking(false);
     await page.dispatchEvent('#ptt', 'pointerdown'); await speaking(true); await speaking(false); await page.dispatchEvent('#ptt', 'pointerup');

@@ -112,7 +112,8 @@ for (const dmg of IMAGES) {
       const child = spawnSync(process.execPath, ['--input-type=module', '-e', `const { safeWriteFileSync } = await import(${JSON.stringify(LIB)}); safeWriteFileSync(${JSON.stringify(target)}, Buffer.alloc(1 << 20, 2), { root: ${JSON.stringify(root)}, fault: (s) => { if (s === 'before-rename') process.kill(process.pid, 'SIGKILL'); } });`]);
       assert.equal(child.signal, 'SIGKILL');
       assert.equal(readFileSync(target, 'utf8'), 'on the image', 'the previous version is intact');
-      assert.match(recoverDrive(root)[0].outcome, /rolled-back/); assert.deepEqual(readdirSync(join(root, JOURNAL_DIR)), []);
+      const recovered = recoverDrive(root);
+      assert.match(recovered.find((entry) => entry.dest === 'files/Documents/note.txt')?.outcome ?? '', /rolled-back/, JSON.stringify(recovered)); assert.deepEqual(readdirSync(join(root, JOURNAL_DIR)), []);
       const m3 = await engineRun(paths, env, storage);
       assert.deepEqual(m3.rows, [`remembered on ${v.fsName}`, 'after remount'], 'memory survived detach / read-only / re-attach');
     } finally {

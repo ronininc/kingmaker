@@ -119,7 +119,8 @@ export class FloorAudioBridge {
     let p = this.peers.get(peerId);
     if (p) return p;
     const { RTCPeerConnection, OpusScript, MediaStreamTrack } = await this.#libs();
-    const pc = new RTCPeerConnection({ iceServers: this.iceServers });
+    // The room bundles its fixed mic/camera/screen slots; keep a single ICE transport.
+    const pc = new RTCPeerConnection({ iceServers: this.iceServers, bundlePolicy: 'max-bundle' });
     p = { pc, codec: new OpusScript(48000, 1, OpusScript.Application.AUDIO, { wasm: false }), buf: [], ms: 0, gapTimer: null };
     p.decoder = p.codec; // one OpusScript instance both decodes inbound and encodes Mia's outbound audio
     if (this.talk) { p.outTrack = new MediaStreamTrack({ kind: 'audio' }); p.outSeq = 1; p.outTs = 0; p.outSsrc = (Math.random() * 0x7fffffff) | 0; p.outPt = null; }
@@ -220,7 +221,9 @@ export class FloorAudioBridge {
 
   async stop() {
     this.closed = true;
-    for (const peerId of [...this.peers.keys()]) { try { this.#flush(peerId); } catch { /* */ } try { this.peers.get(peerId)?.pc.close(); } catch { /* */ } }
+    const peers = [...this.peers.entries()];
+    for (const [peerId] of peers) { try { this.#flush(peerId); } catch { /* */ } }
+    await Promise.allSettled(peers.map(async ([, p]) => { await p.pc.close(); }));
     this.peers.clear();
   }
 }
