@@ -27,7 +27,11 @@ async function testFiles() {
   return [...root, ...addons].sort().filter((_, index) => index % shards === shard);
 }
 
-function runFile(file) {
+// The macOS method fixture runs hundreds of isolated sandbox-exec subprocesses. An actual Studio run took 297 seconds.
+// Keep the ordinary deadline unchanged and give only this measured lane a bounded ten-minute budget.
+const fileTimeout = (file) => process.platform === 'darwin' && file === 'test/method-decisions.test.mjs' ? Math.max(timeoutMs, 600_000) : timeoutMs;
+
+function runFile(file, budget) {
   return new Promise((resolve) => {
     const started = Date.now();
     const child = spawn(process.execPath, ['--test', file], { env: process.env, detached: process.platform !== 'win32' });
@@ -46,10 +50,10 @@ function runFile(file) {
       };
       signal('SIGTERM');
       setTimeout(() => signal('SIGKILL'), 5_000).unref();
-    }, timeoutMs);
+    }, budget);
     child.on('close', (code, signal) => {
       clearTimeout(timer);
-      resolve({ file, status: timedOut ? 'timeout' : code === 0 ? 'pass' : 'fail', code, signal, elapsedMs: Date.now() - started, output: Buffer.concat(chunks).toString('utf8') });
+      resolve({ file, status: timedOut ? 'timeout' : code === 0 ? 'pass' : 'fail', code, signal, timeoutMs: budget, elapsedMs: Date.now() - started, output: Buffer.concat(chunks).toString('utf8') });
     });
   });
 }
@@ -58,8 +62,9 @@ await mkdir(outputDir, { recursive: true });
 const files = await testFiles();
 const results = [];
 for (const file of files) {
-  console.log(`\n=== ${file} (timeout ${timeoutMs} ms) ===`);
-  const result = await runFile(file);
+  const budget = fileTimeout(file);
+  console.log(`\n=== ${file} (timeout ${budget} ms) ===`);
+  const result = await runFile(file, budget);
   results.push(result);
   await writeFile(join(outputDir, `${file.replaceAll('/', '__')}.log`), result.output);
   console.log(`=== ${result.status.toUpperCase()} ${file} in ${result.elapsedMs} ms ===`);

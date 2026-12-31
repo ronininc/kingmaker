@@ -13,7 +13,7 @@ const BLENDER = ['/opt/homebrew/bin/blender', '/Applications/Blender.app/Content
 const JQ = ['/opt/homebrew/bin/jq', '/usr/bin/jq', '/usr/local/bin/jq'].find(existsSync);
 const registry = { tools: { python3: { path: '/usr/bin/python3' }, jq: { path: JQ || '/usr/bin/jq' }, ...(BLENDER ? { blender: { path: BLENDER } } : {}) } };
 const dir = () => mkdtempSync(join(tmpdir(), 'km-sessions-'));
-const RENDER = (samples) => `import bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\ns=bpy.context.scene\nbpy.ops.mesh.primitive_monkey_add()\nbpy.ops.object.light_add(type='SUN',location=(3,-3,5))\nbpy.ops.object.camera_add(location=(0,-5,1),rotation=(1.45,0,0));s.camera=bpy.context.object\ns.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=${samples};s.cycles.use_denoising=False\ns.cycles.use_adaptive_sampling=False\ns.render.resolution_x,s.render.resolution_y=320,180;s.render.filepath='out.png'\nbpy.ops.render.render(write_still=True)\n`;
+const RENDER = (samples, outPath) => `import bpy\nbpy.ops.wm.read_factory_settings(use_empty=True)\ns=bpy.context.scene\nbpy.ops.mesh.primitive_monkey_add()\nbpy.ops.object.light_add(type='SUN',location=(3,-3,5))\nbpy.ops.object.camera_add(location=(0,-5,1),rotation=(1.45,0,0));s.camera=bpy.context.object\ns.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=${samples};s.cycles.use_denoising=False\ns.cycles.use_adaptive_sampling=False\ns.render.resolution_x,s.render.resolution_y=320,180;s.render.filepath=${JSON.stringify(outPath)}\nbpy.ops.render.render(write_still=True)\n`;
 
 test('completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none', async () => {
   const cwd = dir(); const events = [];
@@ -34,13 +34,13 @@ test('completion and failure are reported from the real exit, never assumed; no 
 test('real Blender render: live activity and progress from Blender\'s own sample counter, completed on exit', { skip: !BLENDER && 'Blender not installed' }, async () => {
   const cwd = dir();
   try {
-    writeFileSync(join(cwd, 'r.py'), RENDER(32));
+    writeFileSync(join(cwd, 'r.py'), RENDER(32, join(cwd, 'out.png')));
     const ts = createToolSessions({ registry });
-    const s = ts.start({ tool: 'blender', args: ['-b', '--factory-startup', '-noaudio', '--python', 'r.py'], cwd, progress: 'blender', label: 'Blender: monkey render' });
+    const s = ts.start({ tool: 'blender', args: ['-b', '--factory-startup', '-noaudio', '--log', 'render,cycles', '--log-level', '2', '--python-exit-code', '1', '--python', 'r.py'], cwd, progress: 'blender', label: 'Blender: monkey render' });
     const seen = []; ts.events.on('update', (k, v) => { if (v.progress != null) seen.push(v.progress); });
     const end = await ts.wait(s.id);
     assert.equal(end.state, 'completed', JSON.stringify(ts.get(s.id).output.slice(-5)));
-    assert(seen.length > 3 && seen.some((p) => p > 0 && p < 100), `progress came from Blender's own counter: ${seen.slice(0, 8)}`);
+    assert(seen.some((p) => p === 0) && seen.some((p) => p > 0 && p < 100) && seen.some((p) => p === 100), `progress came from Blender's own counter: ${seen.slice(0, 8)}`);
     assert(existsSync(join(cwd, 'out.png')), 'the render file exists');
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 });
@@ -48,11 +48,21 @@ test('real Blender render: live activity and progress from Blender\'s own sample
 test('two tools as a team: concurrent Blender + python sessions keep separate state and output; dismissing one mid-task cancels only it, verified gone, files kept', { skip: !BLENDER && 'Blender not installed' }, async () => {
   const cwd = dir();
   try {
-    writeFileSync(join(cwd, 'r.py'), RENDER(4000));
+    writeFileSync(join(cwd, 'r.py'), RENDER(4000, join(cwd, 'out.png')));
     const ts = createToolSessions({ registry });
-    const b = ts.start({ tool: 'blender', args: ['-b', '--factory-startup', '-noaudio', '--python', 'r.py'], cwd, progress: 'blender' });
+    const b = ts.start({ tool: 'blender', args: ['-b', '--factory-startup', '-noaudio', '--log', 'render,cycles', '--log-level', '2', '--python-exit-code', '1', '--python', 'r.py'], cwd, progress: 'blender' });
     const p = ts.start({ tool: 'python3', args: ['-u', '-c', 'import time\nfor i in range(1,6):\n  print(f"step {i}/5"); time.sleep(0.2)'], cwd });
-    await new Promise((r) => { const on = (k, v) => { if (v.id === b.id && v.progress != null && v.progress > 0) { ts.events.off('update', on); r(); } }; ts.events.on('update', on); });
+    await new Promise((resolve, reject) => {
+      const done = (err) => { clearTimeout(timer); ts.events.off('update', on); err ? reject(err) : resolve(); };
+      const on = (k, v) => {
+        if (v.id !== b.id) return;
+        if (v.progress != null && v.progress > 0) done();
+        else if (['completed', 'failed', 'cancelled'].includes(v.state)) done(new Error(`Blender ended without progress: ${v.state}`));
+      };
+      const timer = setTimeout(() => done(new Error('Blender did not report samples within 30 seconds')), 30_000);
+      ts.events.on('update', on);
+      const current = ts.get(b.id); if (current?.progress > 0) done();
+    });
     const pEnd = await ts.wait(p.id);
     assert.equal(pEnd.state, 'completed'); assert.equal(pEnd.progress, 100);
     assert.equal(ts.get(b.id).state, 'running', 'blender still running while python finished');
