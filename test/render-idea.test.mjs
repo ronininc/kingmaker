@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { evenLight, straighten, tileOf } from '../lib/photo-tile.mjs';
@@ -14,7 +14,7 @@ import { createShelf, kindOf, mapOf, partsOf, pictureFacts, rowsOf, unzipThing, 
 import { ideaStage } from '../lib/render-cli.mjs';
 
 const ffmpeg = spawnSync('sh', ['-c', 'command -v ffmpeg']).stdout.toString().trim(), noFfmpeg = ffmpeg ? false : 'ffmpeg is not here';
-const folder = (t) => { const d = mkdtempSync(join(tmpdir(), 'km-idea-')); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
+const folder = (t) => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'km-idea-'))); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
 const picture = (w, h, dot) => { const d = Buffer.alloc(w * h * 3); for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) d.set(dot(x, y).map((v) => Math.max(0, Math.min(255, Math.round(v)))), (y * w + x) * 3); return { w, h, d }; };
 const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }, soft = (x, y, s) => { const i = Math.floor(x / s), j = Math.floor(y / s), f = x / s - i, g = y / s - j; return (hash(i, j) * (1 - f) + hash(i + 1, j) * f) * (1 - g) + (hash(i, j + 1) * (1 - f) + hash(i + 1, j + 1) * f) * g; };
 /** Bricks in rows, each `W` wide and `H` high, with light mortar between them. */

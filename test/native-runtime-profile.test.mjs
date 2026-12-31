@@ -29,7 +29,14 @@ print("PASS native profile: valid isolation; \\(cases.count) malformed overrides
   execFileSync('swiftc',[path.join(root,'main.swift'),'-o',path.join(root,'proof')],{timeout:60000,stdio:'pipe'});
   const output=execFileSync(path.join(root,'proof'),{encoding:'utf8',timeout:5000});assert.match(output,/PASS native profile/);
   const start=source.indexOf('func applicationDidFinishLaunching');
-  const validation=source.indexOf('do { _ = try bundledNativeRuntimeProfile',start),firstStateAccess=source.indexOf('_ = barLinkKey()',start);
-  assert(start>=0&&validation>=0&&firstStateAccess>=0&&validation<firstStateAccess);
+  assert(start>=0, 'the native startup handler is present');
+  const startup=source.slice(start);
+  // Formatting is not an authorization boundary: match the call inside its do block,
+  // then require validation to precede the first saved-profile key access.
+  const validation=startup.search(/do\s*\{\s*_\s*=\s*try\s+bundledNativeRuntimeProfile\(\)/);
+  const firstStateAccess=startup.indexOf('_ = barLinkKey()');
+  assert(validation>=0&&firstStateAccess>=0&&validation<firstStateAccess);
+  assert.match(startup.slice(validation,firstStateAccess),/catch\s*\{[^}]*NSApp\.terminate\(nil\)\s*;\s*return[^}]*\}/,
+    'invalid profile terminates and returns before the saved-profile key is read');
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
