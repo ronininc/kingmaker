@@ -144,14 +144,15 @@ test('a part that does not match its sha256 fails the install: nothing is in pla
   try {
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], w.env);
     assert.equal(run.code, 1);
-    assert.match(run.failed.message, new RegExp(`Part ${bad.replace(/\./g, '\\.')} failed to download .*sha256 did not match`));
+    assert.match(run.failed.message, new RegExp(`External injection refused for ${bad.replace(/\./g, '\\.')}.*sha256 did not match`));
     assert.equal(run.failed.nothingInstalled, true);
     assert.equal(existsSync(appIn(w)), false, 'no Kingmaker.app');
     assert.equal(existsSync(join(dataIn(w), 'install.json')), false, 'no install.json');
     assert.equal(existsSync(join(w.prefix, 'Applications', '.kingmaker-install')), false, 'no staging');
     assert.ok(isFile(join(cacheIn(w), 'parts', r.manifest.parts[0].name)), 'the verified first part is kept for the next try');
     assert.equal(existsSync(join(cacheIn(w), 'parts', bad)), false, 'the bad part is not kept');
-    assert.equal(srv.seen.filter((s) => s.url.endsWith(bad)).length, 2, 'retried once from scratch before giving up');
+    assert.equal(srv.seen.filter((s) => s.url.endsWith(bad)).length, 1, 'integrity failure stops the release immediately; it is not retried');
+    assert.equal(existsSync(join(cacheIn(w), 'parts', bad + '.ok')), false, 'corrupted bytes never receive a verified marker');
   } finally { await srv.close(); }
 });
 
@@ -287,7 +288,8 @@ test('with a Kingmaker Release certificate pinned, an app signed by anything els
     // The fixture app is ad hoc signed: no pin accepts it. (An update brings the pin from the installed Kingmaker.)
     const run = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], { ...w.env, KINGMAKER_EXPECT_LEAF: 'A1B2C3D4E5F60718293A4B5C6D7E8F9012345678' });
     assert.notEqual(run.code, 0);
-    assert.match(run.out, /not signed by Ronin Inc\.'s Kingmaker Release certificate, so it was not installed/);
+    assert.match(run.out, /not signed by a pinned Ronin Inc\. signing certificate, so it was not installed/);
+    assert.equal(run.failed.nothingInstalled, true);
     assert.equal(isFile(join(appIn(w), 'Contents', 'Info.plist')), false, 'nothing landed');
     // A malformed pin is no pin: it can't be used to wedge an install either way.
     const bad = await runEngine(['--wake-word', 'Kingmaker', '--prefix', w.prefix, '--base-url', srv.url, '--manifest', r.manifestFile], { ...w.env, KINGMAKER_EXPECT_LEAF: 'not-a-hash' });

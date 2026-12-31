@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -8,7 +8,7 @@ import { buildPayload } from '../scripts/build-payload.mjs';
 import { buildPortableInstallers } from '../scripts/build-portable-installers.mjs';
 
 test('portable Linux and Windows bundles preserve one verified payload and platform launchers', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'kingmaker-portable-test-')); t.after(() => rmSync(root, { recursive: true, force: true }));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'kingmaker-portable-test-'))); t.after(() => rmSync(root, { recursive: true, force: true }));
   const payload = buildPayload({ out: join(root, 'payload') });
   const artifacts = buildPortableInstallers({ payload: payload.tar, out: join(root, 'out'), version: payload.version });
   assert.deepEqual(artifacts.map((x) => x.platform), ['linux', 'windows']);
