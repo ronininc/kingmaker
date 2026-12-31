@@ -60,7 +60,8 @@ function stateText(dir) {
 
 test('a node with no Studio app or runtime still binds every admitted dependency, with the facts recorded', t => withSeat(t, async ({ seatFile }) => {
   const state = temp(t);
-  const result = bindStudio({ state });
+  // This is the missing-app fixture on every host; do not inspect the actual Mac seat.
+  const result = bindStudio({ state, captureHelper: null, inspectApplication: () => ({ ok: false, reason: 'APP_NOT_INSTALLED' }) });
   assert.equal(result.ok, true);
   assert.equal(result.receipt.schema, STUDIO_BIND_SCHEMA);
   assert.equal(result.receipt.ownerKeyAnchor, 'seat-key-file');
@@ -70,7 +71,7 @@ test('a node with no Studio app or runtime still binds every admitted dependency
   assert.deepEqual(dependencies.hermes, { state: 'bound' }, 'a missing Hermes app does not turn hermes off');
   assert.deepEqual(dependencies.kev, { state: 'bound' }, 'a missing Kev runtime does not turn kev off');
   assert.deepEqual(dependencies.openbot, { state: 'bound' }, 'OpenBot is admitted with its trusted native broker and bound by the seat');
-  assert.deepEqual(checks, { captureHelperSha256: null, hermesApp: 'CAPTURE_HELPER_MISSING', openbotApp: 'NOT_MACOS', kevRuntime: 'KEV_RUNTIME_NOT_STAGED' });
+  assert.deepEqual(checks, { captureHelperSha256: null, hermesApp: 'CAPTURE_HELPER_MISSING', openbotApp: 'APP_NOT_INSTALLED', kevRuntime: 'KEV_RUNTIME_NOT_STAGED' });
   assert.match(result.receipt.instanceId, /^seat-[a-f0-9]{16}$/);
   assert.equal(existsSync(seatFile), true, 'the seat key is created in the seat key file');
   assert.equal(statSync(seatFile).mode & 0o077, 0, 'the seat key file is private');

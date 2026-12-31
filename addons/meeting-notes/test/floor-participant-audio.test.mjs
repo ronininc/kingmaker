@@ -22,14 +22,15 @@ const have = (bin) => { try { execFileSync('/usr/bin/which', [bin], { stdio: 'ig
 const ready = process.platform === 'darwin' && existsSync(VENDOR) && existsSync(WHISPER) && existsSync(MODEL) && have('say') && have('afconvert');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-test('talk-back: Mia speaks and the fake browser peer receives her audio', { skip: process.platform !== 'darwin' ? 'macOS audio/WebRTC acceptance lane' : existsSync(VENDOR) ? false : 'vendored webrtc not available' }, async () => {
+test('talk-back: Mia speaks and the fake browser peer receives her audio', { skip: process.platform !== 'darwin' ? 'macOS audio/WebRTC acceptance lane' : existsSync(VENDOR) ? false : 'vendored webrtc not available' }, async (t) => {
   const { RTCPeerConnection, MediaStreamTrack, OpusScript } = await loadWebrtc();
-  const browser = new RTCPeerConnection({ iceServers: [] });
+  const browser = new RTCPeerConnection({ iceServers: [], bundlePolicy: 'max-bundle' });
   const dec = new OpusScript(48000, 1, OpusScript.Application.AUDIO, { wasm: false });
   const captured = [];
   // Mia's synth: ~1s of a 48 kHz tone (deterministic, so this runs without whisper/TTS).
   const tone = () => { const n = 48000; const s = new Int16Array(n); for (let i = 0; i < n; i += 1) s[i] = Math.round(Math.sin(2 * Math.PI * 440 * i / 48000) * 9000); return s; };
   let bridge;
+  t.after(async () => { await bridge?.stop(); await browser.close(); });
   const onBrowserSignal = async (data) => { if (data.sdp) await browser.setRemoteDescription(data.sdp); else if (data.ice) await browser.addIceCandidate(data.ice); };
   const toMia = (data) => void bridge.onSignal('aa', data);
   // selfId 'mia' sorts after 'aa', so the browser offers and Mia ANSWERS sendrecv (she attaches her outbound track).
@@ -46,7 +47,7 @@ test('talk-back: Mia speaks and the fake browser peer receives her audio', { ski
   await bridge.stop();
   let peak = 0; for (const p of captured) for (let n = 0; n < p.length; n += 2) { const v = Math.abs(p.readInt16LE(n)); if (v > peak) peak = v; }
   assert.ok(captured.length > 5 && peak > 1000, `Mia's outbound audio did not reach the peer (frames=${captured.length}, peak=${peak})`);
-  browser.close();
+  await browser.close();
 });
 
 test('weOffer / downsample48to16 are correct', () => {
@@ -56,7 +57,7 @@ test('weOffer / downsample48to16 are correct', () => {
   assert.deepEqual([...d], [300, 900]);
 });
 
-test('a fake browser peer streams spoken Opus → the bridge decodes it → whisper reads it back', { skip: ready ? false : 'whisper runtime / say / afconvert / vendored webrtc not available here' }, async () => {
+test('a fake browser peer streams spoken Opus → the bridge decodes it → whisper reads it back', { skip: ready ? false : 'whisper runtime / say / afconvert / vendored webrtc not available here' }, async (t) => {
   const { RTCPeerConnection, MediaStreamTrack, RtpPacket, RtpHeader, OpusScript } = await loadWebrtc();
   const dir = mkdtempSync(join(tmpdir(), 'mia-audio-'));
   try {
@@ -68,9 +69,10 @@ test('a fake browser peer streams spoken Opus → the bridge decodes it → whis
 
     // Mia's real audio bridge. selfId 'mia' sorts AFTER the browser 'aa', so the browser offers and Mia answers.
     const captured = [];
-    const browser = new RTCPeerConnection({ iceServers: [] });
+    const browser = new RTCPeerConnection({ iceServers: [], bundlePolicy: 'max-bundle' });
     // Direct signalling relay between the two peers (stands in for the floor socket's {t:'signal'} relay).
     let bridge;
+    t.after(async () => { await bridge?.stop(); await browser.close(); });
     const onBrowserSignal = async (data) => { if (data.sdp) await browser.setRemoteDescription(data.sdp); else if (data.ice) await browser.addIceCandidate(data.ice); };
     const toMia = (data) => void bridge.onSignal('aa', data);
     bridge = new FloorAudioBridge({ selfId: 'mia', iceServers: [], gapMs: 600, minSegMs: 400,
@@ -109,6 +111,6 @@ test('a fake browser peer streams spoken Opus → the bridge decodes it → whis
     // The whole point: the installed whisper reads the streamed speech back out.
     const text = await transcribe(seg.samples16k, { whisper: WHISPER, model: MODEL, language: 'en', prompt: 'Riverside proposal Monday' });
     assert.match(text.toLowerCase(), /riverside|proposal|monday/, `whisper did not recover the spoken words: ${JSON.stringify(text)}`);
-    browser.close();
+    await browser.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

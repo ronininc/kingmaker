@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statfsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { approveDrive, discoverMac, recoverDrive, resolveStorage, safeWriteFile, userMethodsDestination, JOURNAL_DIR } from '../lib/external-storage.mjs';
@@ -97,10 +97,12 @@ for (const dmg of IMAGES) {
       assert.equal(child.signal, 'SIGKILL');
       assert.equal(sha(readFileSync(target)), before, 'the final file is the intact previous version');
       const rec = recoverDrive(root);
-      assert.match(rec[0].outcome, /rolled-back/); assert.deepEqual(readdirSync(join(root, JOURNAL_DIR)), []);
+      assert.match(rec.find((entry) => entry.dest === 'abilities/methods/big.bin')?.outcome ?? '', /rolled-back/, JSON.stringify(rec)); assert.deepEqual(readdirSync(join(root, JOURNAL_DIR)), []);
       assert(!readdirSync(join(root, 'abilities', 'methods')).some((n) => n.includes('.km-tmp-')));
       // capacity: larger than the whole image → refused by the real statfs before anything is written
-      await assert.rejects(safeWriteFile(join(root, 'models', 'too-big.gguf'), Buffer.alloc(48 << 20), { root }), /STORAGE_NO_SPACE/);
+      const stat = statfsSync(join(root, 'models')); const free = Number(stat.bavail) * Number(stat.bsize);
+      assert.ok(free < 256 * 1024 * 1024, 'only a small scratch image may run this capacity test');
+      await assert.rejects(safeWriteFile(join(root, 'models', 'too-big.gguf'), Buffer.alloc(free + (1 << 20)), { root }), /STORAGE_NO_SPACE/);
       assert.equal(existsSync(join(root, 'models', 'too-big.gguf')), false);
       assert.equal(sha(readFileSync(join(mp1, 'Photos', 'keep.jpg'))), keep, 'pre-existing data preserved');
     } finally {
