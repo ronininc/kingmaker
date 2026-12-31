@@ -1,7 +1,13 @@
 name: Test Kingmaker candidate
+run-name: Kingmaker candidate ${{ inputs.candidate_sha || github.sha }}
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: "Optional exact historical Kingmaker commit (40 hex characters)"
+        required: false
+        type: string
   push:
     branches:
       - candidate/8gb-integrated
@@ -18,7 +24,27 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3]
     steps:
+      - name: Select exact Kingmaker candidate
+        id: candidate
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Candidate must be a full Git commit SHA"; exit 1; }
+          printf 'sha=%s\n' "$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.candidate.outputs.sha }}
+          persist-credentials: false
+      - name: Verify checked-out candidate
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          echo "KINGMAKER_CANDIDATE_SHA=$CANDIDATE_SHA" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           # The CLI requires node:sqlite (>=22.13); SYSTEM-REQUIREMENTS.md
@@ -28,6 +54,59 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Install deterministic media test dependency
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      # This is the real, separately staged CI source bundle, not a mock or a
+      # production release. Pin both the immutable Armor source commit and the
+      # independently reproduced bundle manifest. No installer/daemon is run.
+      - name: Build and authenticate pinned Scripture Armor
+        shell: bash
+        env:
+          ARMOR_COMMIT: e46406c6ee467af7659d2d041a4afa55d5103369
+          ARMOR_BUNDLE_SHA256: a35b7795de977cb08440d7665951944411b715bb056c378d0c407351af967197
+        run: |
+          set -euo pipefail
+          umask 022
+          export LC_ALL=C
+          armor_src="$(mktemp -d "$RUNNER_TEMP/scripture-armor-src.XXXXXXXX")"
+          armor_home="$RUNNER_TEMP/scripture-armor-bundle"
+          git -C "$armor_src" init -q
+          git -C "$armor_src" remote add origin https://github.com/ronininc/scripture-armor.git
+          git -C "$armor_src" fetch --no-tags --depth=1 origin "$ARMOR_COMMIT"
+          git -C "$armor_src" checkout --detach FETCH_HEAD
+          test "$(git -C "$armor_src" rev-parse HEAD)" = "$ARMOR_COMMIT"
+          test -z "$(git -C "$armor_src" status --porcelain)"
+          node "$armor_src/scripture-armor/build-standalone.mjs" --flavor small --out "$armor_home"
+          actual="$(node --input-type=module -e 'import {createHash} from "node:crypto"; import {readFileSync} from "node:fs"; console.log(createHash("sha256").update(readFileSync(process.argv[1])).digest("hex"))' "$armor_home/BUNDLE.json")"
+          test "$actual" = "$ARMOR_BUNDLE_SHA256" || { echo "::error::Armor manifest SHA-256 mismatch: $actual"; exit 1; }
+          export KINGMAKER_ARMOR_HOME="$armor_home" KINGMAKER_ARMOR_PIN="$ARMOR_BUNDLE_SHA256"
+          mkdir -p test-results
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { writeFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import * as connection from './lib/armor-connection.mjs';
+          const { info, modules } = connection.connectArmor();
+          assert.equal(info.version, '1.4.4');
+          assert.equal(info.auth.method, 'owner-pin');
+          assert.equal(info.auth.bundleSha256, process.env.ARMOR_BUNDLE_SHA256);
+          const text = 'export const sample = 1;';
+          const sha = createHash('sha256').update(text).digest('hex');
+          const scan = modules['scan.mjs'].scanSourceText(text, 'ci-fixture.mjs', sha);
+          assert.equal(scan.target_sha256, sha);
+          assert.equal(scan.verdict, 'pass');
+          assert.equal(scan.target_class, 'source');
+          const pqcWrap = typeof connection.connectArmorPqcWrap === 'function';
+          if (pqcWrap) connection.connectArmorPqcWrap();
+          const provenance = { candidate: process.env.KINGMAKER_CANDIDATE_SHA,
+            armorCommit: process.env.ARMOR_COMMIT, armorVersion: info.version,
+            bundleSha256: info.auth.bundleSha256, authenticatedFiles: info.files.length,
+            scanner: scan.engine.name, pqcWrap, node: process.version, platform: process.platform };
+          writeFileSync('test-results/candidate-provenance.json', JSON.stringify(provenance, null, 2) + '\n');
+          console.log('AUTHENTICATED_ARMOR ' + JSON.stringify(provenance));
+          JS
+          printf 'KINGMAKER_ARMOR_HOME=%s\nKINGMAKER_ARMOR_PIN=%s\nARMOR_SRC=%s\n' \
+            "$armor_home" "$ARMOR_BUNDLE_SHA256" "$armor_src/scripture-armor" >> "$GITHUB_ENV"
+          printf 'Kingmaker candidate: `%s`\n\nScripture Armor source: `%s` (v1.4.4, manifest `%s`)\n' \
+            "$KINGMAKER_CANDIDATE_SHA" "$ARMOR_COMMIT" "$ARMOR_BUNDLE_SHA256" >> "$GITHUB_STEP_SUMMARY"
       - name: Run deterministic test shard
         env:
           KINGMAKER_TEST_SHARD: ${{ matrix.shard }}
