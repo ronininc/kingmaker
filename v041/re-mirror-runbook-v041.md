@@ -1,7 +1,7 @@
 # v0.4.1 re-mirror runbook — worker-read account (CORRECT profile)
 
 Written 2026-10-20 ~22:05 UTC, grounded by public URL checks run at that time
-(redirect chain + HEADs against kingmaker-updates.robbiebrown2026.workers.dev).
+(redirect chain + HEADs against kingmaker-updates.<your-account>.workers.dev).
 
 ## What the public checks established (22:05 UTC)
 
@@ -47,7 +47,7 @@ What happened since this was written (all in live chat):
   <PROFILE> below and we're done.
 - FALLBACK (if the id shows under NONE of them): the worker's account has no
   wrangler login on this Mac at all. Fix is one `wrangler login` in the browser
-  on the dashboard (robbiebrown2026) account, then mirror under the new
+  on the dashboard (<your-account>) account, then mirror under the new
   profile name that login creates.
 
 ## THE KEY CORRECTION the mirror prep got wrong
@@ -90,9 +90,9 @@ prints 'Resource location: remote').
 ## Verification (no Cloudflare access needed — anyone can run these)
 
 ```bash
-curl -sI https://kingmaker-updates.robbiebrown2026.workers.dev/download/Kingmaker-Installer.dmg | grep -i content-length
+curl -sI https://kingmaker-updates.<your-account>.workers.dev/download/Kingmaker-Installer.dmg | grep -i content-length
 # expect 2943609 (the 4.1 DMG), not 2929688 (the stale file)
-curl -s -o /dev/null -w "%{http_code}\n" https://kingmaker-updates.robbiebrown2026.workers.dev/download/Kingmaker-Installer-v0.4.1.dmg
+curl -s -o /dev/null -w "%{http_code}\n" https://kingmaker-updates.<your-account>.workers.dev/download/Kingmaker-Installer-v0.4.1.dmg
 # expect 200, not 404
 ```
 
