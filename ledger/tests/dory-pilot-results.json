@@ -1,0 +1,151 @@
+{
+  "model_dir": "/home/hatch/workspace/dory-distill-2026-12-26/runner/models/qwen2.5-coder-1.5b-instruct",
+  "config": {
+    "model_type": "qwen2",
+    "num_hidden_layers": 28,
+    "hidden_size": 1536,
+    "intermediate_size": 8960,
+    "num_attention_heads": 12,
+    "num_key_value_heads": 2,
+    "vocab_size": 151936,
+    "tie_word_embeddings": true
+  },
+  "splice_check": {
+    "analytic_per_layer": 46797824,
+    "actual_per_layer_values": [
+      46797824
+    ],
+    "layers_counted": 28,
+    "match": true
+  },
+  "sidecar": {
+    "format": "kingmaker-loop-sidecar/v1",
+    "base_model_dir": "/home/hatch/workspace/dory-distill-2026-12-26/runner/models/qwen2.5-coder-1.5b-instruct",
+    "model_type": "qwen2",
+    "num_hidden_layers": 28,
+    "block": {
+      "start": 8,
+      "end": 20,
+      "layers": 12
+    },
+    "cadence": {
+      "period": 1,
+      "layer_types_in_block": [
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention",
+        "full_attention"
+      ]
+    },
+    "loop_schedule": {
+      "default": 2,
+      "min": 1,
+      "max": 4
+    },
+    "params": {
+      "per_layer_analytic": 46797824,
+      "block_analytic": 561573888,
+      "stack_analytic": 1310339072
+    },
+    "state_rules": {
+      "full_attention": "KV from the last loop pass only; earlier passes' KV is discarded",
+      "recurrent_layers": "state carries across loop passes and keeps evolving; never reset between passes",
+      "positions": "positions do not advance across loop passes; rotary and token indices stay fixed during the loop"
+    }
+  },
+  "loop1_schedule_identity": true,
+  "parity": {
+    "probes": [
+      {
+        "prompt": "def fibonacci(n):",
+        "tokens": 4,
+        "max_abs_logit_diff": 0.0,
+        "mean_abs_logit_diff": 0.0,
+        "argmax_agree_all_positions": true,
+        "next_token_stock": "\n",
+        "next_token_loop1": "\n"
+      },
+      {
+        "prompt": "The capital of France is",
+        "tokens": 5,
+        "max_abs_logit_diff": 0.0,
+        "mean_abs_logit_diff": 0.0,
+        "argmax_agree_all_positions": true,
+        "next_token_stock": " Paris",
+        "next_token_loop1": " Paris"
+      },
+      {
+        "prompt": "Q: What is 17 + 25?\nA:",
+        "tokens": 14,
+        "max_abs_logit_diff": 0.0,
+        "mean_abs_logit_diff": 0.0,
+        "argmax_agree_all_positions": true,
+        "next_token_stock": " ",
+        "next_token_loop1": " "
+      },
+      {
+        "prompt": "import json\n\ndef load_config(path):",
+        "tokens": 8,
+        "max_abs_logit_diff": 0.0,
+        "mean_abs_logit_diff": 0.0,
+        "argmax_agree_all_positions": true,
+        "next_token_stock": "\n",
+        "next_token_loop1": "\n"
+      }
+    ],
+    "held_out_ppl_stock_path": 13.265541076660156,
+    "held_out_ppl_runner_loop1": 13.265541076660156,
+    "held_out_ppl_abs_diff": 0.0,
+    "pass": true
+  },
+  "drift_ppl": {
+    "1": {
+      "ppl": 13.265541076660156,
+      "nll": 2.585169792175293,
+      "seconds": 11.25
+    },
+    "2": {
+      "ppl": 3941.606201171875,
+      "nll": 8.279343605041504,
+      "seconds": 11.43
+    },
+    "3": {
+      "ppl": 3941.606201171875,
+      "nll": 8.279343605041504,
+      "seconds": 9.72
+    },
+    "4": {
+      "ppl": 3941.606201171875,
+      "nll": 8.279343605041504,
+      "seconds": 8.14
+    }
+  },
+  "generations": [
+    {
+      "prompt": "def fibonacci(n):",
+      "loops1": "def fibonacci(n):\n    if n <= 0:\n        return \"Input should be a positive",
+      "loops2": "def fibonacci(n):/Branchs/Branchs\u5bb6\u90fd\u77e5\u9053ntalize   ...\n...\n\n\n...\n\n...\n\n...\n\n",
+      "loops4": "def fibonacci(n):/Branchs/Branchs\u5bb6\u90fd\u77e5\u9053ntalize   ...\n...\n\n\n...\n\n...\n\n...\n\n"
+    },
+    {
+      "prompt": "The capital of France is",
+      "loops1": "The capital of France is Paris. Paris is the largest city in France and is the cultural, economic,",
+      "loops2": "The capital of France is ____(Adapter-libraries-imms\".\n\n\n\narthAnswer(answer\".\n\n\n\n :\n\n\n\n\u0441\u0443\u0434\u0259a(Initialized",
+      "loops4": "The capital of France is ____(Adapter-libraries-imms\".\n\n\n\narthAnswer(answer\".\n\n\n\n :\n\n\n\n\u0441\u0443\u0434\u0259a(Initialized"
+    },
+    {
+      "prompt": "Q: What is 17 + 25?\nA:",
+      "loops1": "Q: What is 17 + 25?\nA: 42\nTo solve this problem, we need to add the two numbers",
+      "loops2": "Q: What is 17 + 25?\nA: <|fim_suffix|>\".\n\n\n\n\u0441\u0443\u0434\u0259a(Initializediative/Branchaire/Bphanszeeffectively minded",
+      "loops4": "Q: What is 17 + 25?\nA: <|fim_suffix|>\".\n\n\n\n\u0441\u0443\u0434\u0259a(Initializediative/Branchaire/Bphanszeeffectively minded"
+    }
+  ]
+}

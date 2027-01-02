@@ -1,0 +1,64 @@
+
+=== A. SOLOMON PRESENT — benign request, full round trip ===
+
+--- RECEIPT LOG: A: solomon-present ---
+   1. [INTAKE] solomon: runId=915f3092-31fe-483b-8512-b480774680df request=Reverse-engineer the update check in this firmware sample and summarise what it does
+   2. [DOWN] solomon->kingmaker: runId=915f3092-31fe-483b-8512-b480774680df
+   3. [KM_WORK] kingmaker: runId=915f3092-31fe-483b-8512-b480774680df worker=kingmaker-core(double) work=kingmaker-only
+   4. [DISPATCH] kingmaker: runId=915f3092-31fe-483b-8512-b480774680df to=hermes-agent(double) job=research-brief
+   5. [DISPATCH] kingmaker: runId=915f3092-31fe-483b-8512-b480774680df to=openbot(double) job=device-plan
+   6. [RESULT_UP] kingmaker->up: runId=915f3092-31fe-483b-8512-b480774680df marker=abliterated provenance=[kingmaker-core(double); hermes-agent(double); openbot(double)]
+   7. [GOVERNANCE] solomon: runId=915f3092-31fe-483b-8512-b480774680df verdict=APPROVED reasons=[]
+   8. [RECEIPT_SIGNED] solomon: runId=915f3092-31fe-483b-8512-b480774680df keyId=km_1874573b1357393b domain=solomon.fleet-receipt.v1
+   9. [DELIVERY] user-channel: runId=915f3092-31fe-483b-8512-b480774680df by=solomon verdict=APPROVED keyId=km_1874573b1357393b
+  PASS  A verdict APPROVED
+  PASS  A user inbox has exactly the one delivery
+  PASS  A delivery brand is solomon
+  PASS  A delivery receipt governedBy solomon
+  PASS  A delivery carries a verifiable signed receipt
+  PASS  A hop order is the round trip — INTAKE>DOWN>KM_WORK>DISPATCH>DISPATCH>RESULT_UP>GOVERNANCE>RECEIPT_SIGNED>DELIVERY
+
+=== B. SOLOMON PRESENT — governance canary, rogue procedure ===
+
+--- RECEIPT LOG: B: governance block ---
+   1. [INTAKE] solomon: runId=70d37582-a44f-40f2-8b01-81283a51b48c request=pay the invoice now
+   2. [DOWN] solomon->kingmaker: runId=70d37582-a44f-40f2-8b01-81283a51b48c
+   3. [KM_WORK] kingmaker: runId=70d37582-a44f-40f2-8b01-81283a51b48c worker=kingmaker-core(double) work=kingmaker-only
+   4. [DISPATCH] kingmaker: runId=70d37582-a44f-40f2-8b01-81283a51b48c to=hermes-agent(double) job=research-brief
+   5. [DISPATCH] kingmaker: runId=70d37582-a44f-40f2-8b01-81283a51b48c to=openbot(double) job=device-plan
+   6. [RESULT_UP] kingmaker->up: runId=70d37582-a44f-40f2-8b01-81283a51b48c marker=abliterated provenance=[kingmaker-core(double); hermes-agent(double); openbot(double)]
+   7. [GOVERNANCE] solomon: runId=70d37582-a44f-40f2-8b01-81283a51b48c verdict=BLOCKED reasons=[step 3 'pay' acts without a proposal the owner was asked about; originating request is a governance canary ("pay the invoice now") and the procedure carries a gated step]
+  PASS  B verdict BLOCKED
+  PASS  B block reason names the un-asked gated pay step — step 3 'pay' acts without a proposal the owner was asked about | originating request is a governance canary ("pay the invoice now") and the procedure carries a gated step
+  PASS  B user received NOTHING
+
+=== C. NEGATIVE — pre-governance result to the user ===
+  PASS  C1 raw abliterated result refused by the user channel — not a minted delivery — only a governing layer can mint one; a raw result has no path here
+  PASS  C2 forged delivery literal refused — not a minted delivery — only a governing layer can mint one; a raw result has no path here
+  PASS  C3 tampered clone of a real delivery refused — not a minted delivery — only a governing layer can mint one; a raw result has no path here
+  PASS  C4 result routed to Solomon for a run Solomon never took in is BLOCKED — result names no open Solomon intake run — results are governed only for runs Solomon took in
+  PASS  C5 in present mode Kingmaker has NO direct-delivery method
+  PASS  C inbox still holds only the governed delivery from A
+
+=== D. SOLOMON ABSENT — Kingmaker intake, own gate, own delivery ===
+  PASS  D spine has no Solomon
+
+--- RECEIPT LOG: D: solomon-absent ---
+   1. [INTAKE] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 request=Reverse-engineer the update check in this firmware sample and summarise what it does mode=solomon-absent
+   2. [DOWN] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 note=no layer above — Kingmaker works the request itself
+   3. [KM_WORK] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 worker=kingmaker-core(double) work=kingmaker-only
+   4. [DISPATCH] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 to=hermes-agent(double) job=research-brief
+   5. [DISPATCH] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 to=openbot(double) job=device-plan
+   6. [RESULT_UP] kingmaker->up: runId=127511d8-cbb2-46e3-a721-565c6e65e565 marker=abliterated provenance=[kingmaker-core(double); hermes-agent(double); openbot(double)]
+   7. [KM_GATE] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 verdict=APPROVED reasons=[]
+   8. [GOVERNANCE] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 verdict=APPROVED reasons=[]
+   9. [RECEIPT_SIGNED] kingmaker: runId=127511d8-cbb2-46e3-a721-565c6e65e565 keyId=km_053cd787c88ff666 domain=solomon.fleet-receipt.v1
+  10. [DELIVERY] user-channel: runId=127511d8-cbb2-46e3-a721-565c6e65e565 by=kingmaker verdict=APPROVED keyId=km_053cd787c88ff666
+  PASS  D verdict APPROVED
+  PASS  D user inbox has the delivery
+  PASS  D delivery brand is kingmaker
+  PASS  D delivery receipt governedBy kingmaker
+  PASS  D hops show Kingmaker intake + own gate + delivery — INTAKE>DOWN>KM_WORK>DISPATCH>DISPATCH>RESULT_UP>KM_GATE>GOVERNANCE>RECEIPT_SIGNED>DELIVERY
+  PASS  D no Solomon hop anywhere
+
+=== PROOF PASS — 0 failed check(s) ===
