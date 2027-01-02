@@ -1,3 +1,5 @@
+**Version in use: 4.6.4.** The latest published release is 4.6.3.
+
 <p align="center"><img src=".github/kingmaker-logo.webp" width="320"></p>
 
 🤫 source-available: free for independent creators; paid licences for companies 🤫
