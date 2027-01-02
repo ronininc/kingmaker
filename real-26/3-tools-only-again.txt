@@ -1,0 +1,63 @@
+▸ Checking this Mac
+@@km {"t":"progress","pct":0,"label":"Checking this Mac","detail":""}
+  · Release signature verified: this is Ronin Inc.'s own v4.6.1.
+@@km {"t":"note","text":"Release signature verified: this is Ronin Inc.'s own v4.6.1."}
+▸ Checking the installed Kingmaker
+@@km {"t":"progress","pct":0,"label":"Checking the installed Kingmaker","detail":""}
+  · Kingmaker.app is signed by a pinned Ronin Inc. signing certificate.
+@@km {"t":"note","text":"Kingmaker.app is signed by a pinned Ronin Inc. signing certificate."}
+@@km {"t":"progress","pct":15.0,"label":"Checking the installed Kingmaker","detail":"code signature valid"}
+  · /Applications/Kingmaker.app is Kingmaker 4.6.1 (bundle id com.ronininc.solghost, signature valid). It stays as it is.
+@@km {"t":"note","text":"/Applications/Kingmaker.app is Kingmaker 4.6.1 (bundle id com.ronininc.solghost, signature valid). It stays as it is."}
+▸ Checking Apple's Command Line Tools and Homebrew
+@@km {"t":"progress","pct":15,"label":"Checking Apple's Command Line Tools and Homebrew","detail":""}
+  · Command Line Tools and Homebrew are already here.
+@@km {"t":"note","text":"Command Line Tools and Homebrew are already here."}
+▸ Checking Ollama
+@@km {"t":"progress","pct":24,"label":"Checking Ollama","detail":""}
+  · Ollama is here (/Applications/Ollama.app/Contents/Resources/ollama).
+@@km {"t":"note","text":"Ollama is here (/Applications/Ollama.app/Contents/Resources/ollama)."}
+▸ Checking available models (no downloads)
+@@km {"t":"progress","pct":32,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:1.7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":37.0,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:0.6b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":42.0,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3.5-abliterated:2b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":47.0,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:1.5b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":52.0,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen2.5-coder-abliterate:7b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":57.0,"label":"Checking available models (no downloads)","detail":""}
+  · huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately.
+@@km {"t":"note","text":"huihui_ai/qwen3-abliterated:8b is unavailable (missing). No model weights downloaded; configure inference or explicitly provision a verified model separately."}
+@@km {"t":"progress","pct":62.0,"label":"Checking available models (no downloads)","detail":""}
+  · Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer.
+@@km {"t":"note","text":"Inference inventory: 0 pinned models available locally. Model downloads are disabled during installation, including with live tools. Remote inference or weight streaming is not verified by this installer."}
+▸ Getting Hands of Horus, sox and Python
+@@km {"t":"progress","pct":62,"label":"Getting Hands of Horus, sox and Python","detail":""}
+  · Hands of Horus (Peekaboo) is here.
+@@km {"t":"note","text":"Hands of Horus (Peekaboo) is here."}
+@@km {"t":"progress","pct":65.0,"label":"Getting Hands of Horus, sox and Python","detail":""}
+  · microphone capture (sox) is here.
+@@km {"t":"note","text":"microphone capture (sox) is here."}
+@@km {"t":"progress","pct":68.0,"label":"Getting Hands of Horus, sox and Python","detail":""}
+  · Python for SearXNG is here.
+@@km {"t":"note","text":"Python for SearXNG is here."}
+@@km {"t":"progress","pct":71.0,"label":"Getting Hands of Horus, sox and Python","detail":""}
+▸ Setting up SearXNG (private web search)
+@@km {"t":"progress","pct":71,"label":"Setting up SearXNG (private web search)","detail":""}
+  · SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native.
+@@km {"t":"note","text":"SearXNG is set up in /Users/runner/Library/Application Support/solomon-desktop/services/searxng-native."}
+▸ Kingmaker Phone away from home (Tailscale)
+@@km {"t":"progress","pct":75,"label":"Kingmaker Phone away from home (Tailscale)","detail":""}
+  · Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only.
+@@km {"t":"note","text":"Skipping Tailscale (KINGMAKER_NO_TAILSCALE set); Kingmaker Phone will work on your home Wi-Fi only."}
+▸ Kingmaker has its tools
+@@km {"t":"progress","pct":100,"label":"Kingmaker has its tools","detail":""}
+@@km {"t":"done","app":"/Applications/Kingmaker.app","wakeWord":"Kingmaker","release":"v4.6.1","launched":false,"toolsOnly":true,"dryRun":false}
