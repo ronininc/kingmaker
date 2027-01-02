@@ -1,4 +1,4 @@
-✔ deterministic Blender readback isolates scratch, rejects unknown dials/stale bytes and never stages (19.597685ms)
+✔ deterministic Blender readback isolates scratch, rejects unknown dials/stale bytes and never stages (13.790953ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 81.44313
+ℹ duration_ms 60.878898

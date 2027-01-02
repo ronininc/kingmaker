@@ -12,623 +12,623 @@
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 76
+      "elapsedMs": 107
     },
     {
       "file": "addons/ronin/test/agent-offices.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 103
+      "elapsedMs": 150
     },
     {
       "file": "addons/ronin/test/crm-lock.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 121
+      "elapsedMs": 182
     },
     {
       "file": "addons/ronin/test/memory-retire.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 115
+      "elapsedMs": 169
     },
     {
       "file": "addons/ronin/test/package.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 145
+      "elapsedMs": 207
     },
     {
       "file": "addons/ronin/test/text-watch.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 106
+      "elapsedMs": 158
     },
     {
       "file": "test/ad-video.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 803
+      "elapsedMs": 849
     },
     {
       "file": "test/announcements.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 1088
+      "elapsedMs": 1132
     },
     {
       "file": "test/armor-lb-bridge.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 81
+      "elapsedMs": 132
     },
     {
       "file": "test/artifacts.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 71
+      "elapsedMs": 107
     },
     {
       "file": "test/bar-events.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 63
+      "elapsedMs": 96
     },
     {
       "file": "test/blender-workflow.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 83
+      "elapsedMs": 132
     },
     {
       "file": "test/brain-gateway.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 1419
+      "elapsedMs": 1751
     },
     {
       "file": "test/brain-library-fleet-churn.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 118
+      "elapsedMs": 178
     },
     {
       "file": "test/brain-library-list.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 141
+      "elapsedMs": 206
     },
     {
       "file": "test/brain-library.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 96
+      "elapsedMs": 150
     },
     {
       "file": "test/browse.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 80
+      "elapsedMs": 119
     },
     {
       "file": "test/capability-closure.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 80
+      "elapsedMs": 119
     },
     {
       "file": "test/code-translate-conduction.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 241
+      "elapsedMs": 362
     },
     {
       "file": "test/command-list.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 13610
+      "elapsedMs": 12593
     },
     {
       "file": "test/context-boundary.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 456
+      "elapsedMs": 531
     },
     {
       "file": "test/creative-motion-clips.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 77
+      "elapsedMs": 116
     },
     {
       "file": "test/deepseek-skills-control.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 671
+      "elapsedMs": 1022
     },
     {
       "file": "test/device-scan.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 204
+      "elapsedMs": 250
     },
     {
       "file": "test/durable-job-pool.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 205
+      "elapsedMs": 236
     },
     {
       "file": "test/engine-names.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 434
+      "elapsedMs": 305
     },
     {
       "file": "test/extensions.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 125
+      "elapsedMs": 134
     },
     {
       "file": "test/external-security-attempt-loader.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 78
+      "elapsedMs": 125
     },
     {
       "file": "test/external-security-inventory-runtime.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 81
+      "elapsedMs": 116
     },
     {
       "file": "test/external-storage-routes.test.mjs",
       "status": "fail",
       "code": 1,
       "signal": null,
-      "elapsedMs": 1766
+      "elapsedMs": 1675
     },
     {
       "file": "test/field-photo.test.mjs",
       "status": "fail",
       "code": 1,
       "signal": null,
-      "elapsedMs": 2642
+      "elapsedMs": 2879
     },
     {
       "file": "test/fleet-boundaries.test.mjs",
       "status": "fail",
       "code": 1,
       "signal": null,
-      "elapsedMs": 532
+      "elapsedMs": 733
     },
     {
       "file": "test/fleet-privacy-boundary.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 78
+      "elapsedMs": 113
     },
     {
       "file": "test/fleet-skills.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 1046
+      "elapsedMs": 1481
     },
     {
       "file": "test/follow-up.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 69
+      "elapsedMs": 105
     },
     {
       "file": "test/generative-capacity.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 117
+      "elapsedMs": 174
     },
     {
       "file": "test/github-release-asset.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 98
+      "elapsedMs": 141
     },
     {
       "file": "test/huggingbay.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 152
+      "elapsedMs": 231
     },
     {
       "file": "test/import.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 69
+      "elapsedMs": 98
     },
     {
       "file": "test/install-docking-runtime.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 80
+      "elapsedMs": 115
     },
     {
       "file": "test/installer.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 612
+      "elapsedMs": 543
     },
     {
       "file": "test/iphone-bridge.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 141
+      "elapsedMs": 187
     },
     {
       "file": "test/keys.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 2116
+      "elapsedMs": 2174
     },
     {
       "file": "test/lanes.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 90
+      "elapsedMs": 149
     },
     {
       "file": "test/lean-harness-heldout.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 67
+      "elapsedMs": 110
     },
     {
       "file": "test/learning-local-adapters.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 85
+      "elapsedMs": 133
     },
     {
       "file": "test/library-listing.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 763
+      "elapsedMs": 1939
     },
     {
       "file": "test/local-image-review.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 99
+      "elapsedMs": 146
     },
     {
       "file": "test/mac-release.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 410
+      "elapsedMs": 738
     },
     {
       "file": "test/meeting.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 76
+      "elapsedMs": 115
     },
     {
       "file": "test/method-decisions.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 80
+      "elapsedMs": 117
     },
     {
       "file": "test/method-inputs.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 89
+      "elapsedMs": 132
     },
     {
       "file": "test/metrics-history.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 500
+      "elapsedMs": 1656
     },
     {
       "file": "test/model-hosts.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 267
+      "elapsedMs": 414
     },
     {
       "file": "test/model-seat.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 194
+      "elapsedMs": 302
     },
     {
       "file": "test/native-asset-skills.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 114
+      "elapsedMs": 175
     },
     {
       "file": "test/native-cli.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 586
+      "elapsedMs": 914
     },
     {
       "file": "test/native-runtime-profile.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 65
+      "elapsedMs": 91
     },
     {
       "file": "test/next-suggest.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 80
+      "elapsedMs": 121
     },
     {
       "file": "test/open-jev-seats.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 73
+      "elapsedMs": 109
     },
     {
       "file": "test/owner-voice.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 232
+      "elapsedMs": 354
     },
     {
       "file": "test/pbr-material-job.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 78
+      "elapsedMs": 108
     },
     {
       "file": "test/permissions.test.mjs",
       "status": "fail",
       "code": 1,
       "signal": null,
-      "elapsedMs": 71
+      "elapsedMs": 101
     },
     {
       "file": "test/phone-companion.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 7672
+      "elapsedMs": 11202
     },
     {
       "file": "test/phone-ring.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 75
+      "elapsedMs": 111
     },
     {
       "file": "test/pilot-prompt.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 71
+      "elapsedMs": 105
     },
     {
       "file": "test/producers.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 96
+      "elapsedMs": 138
     },
     {
       "file": "test/protect-output-cli.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 97
+      "elapsedMs": 146
     },
     {
       "file": "test/rea.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 327
+      "elapsedMs": 503
     },
     {
       "file": "test/release-gate.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 86
+      "elapsedMs": 119
     },
     {
       "file": "test/release-signing.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 3110
+      "elapsedMs": 3346
     },
     {
       "file": "test/render-idea.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 10842
+      "elapsedMs": 16591
     },
     {
       "file": "test/repo-root-routing-regression.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 85
+      "elapsedMs": 149
     },
     {
       "file": "test/ronin-installer.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 95
+      "elapsedMs": 127
     },
     {
       "file": "test/sandbox-lane.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 129
+      "elapsedMs": 166
     },
     {
       "file": "test/self-check.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 101
+      "elapsedMs": 139
     },
     {
       "file": "test/skill-distill.test.mjs",
       "status": "fail",
       "code": 1,
       "signal": null,
-      "elapsedMs": 90
+      "elapsedMs": 123
     },
     {
       "file": "test/stage-payload-app.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 8089
+      "elapsedMs": 7534
     },
     {
       "file": "test/standalone-kingmaker.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 105
+      "elapsedMs": 141
     },
     {
       "file": "test/studio-gated-pieces.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 183
+      "elapsedMs": 213
     },
     {
       "file": "test/tool-discovery.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 439
+      "elapsedMs": 521
     },
     {
       "file": "test/trading-agents.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 666
+      "elapsedMs": 1008
     },
     {
       "file": "test/update-bundled-path.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 72
+      "elapsedMs": 107
     },
     {
       "file": "test/update-host-capability-authority.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 115
+      "elapsedMs": 172
     },
     {
       "file": "test/update-notify.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 55
+      "elapsedMs": 77
     },
     {
       "file": "test/update.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 516
+      "elapsedMs": 1250
     },
     {
       "file": "test/voice-authority.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 158
+      "elapsedMs": 240
     },
     {
       "file": "test/weight-hunter-references.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 79
+      "elapsedMs": 112
     },
     {
       "file": "test/workflow-planning.test.mjs",
       "status": "pass",
       "code": 0,
       "signal": null,
-      "elapsedMs": 71
+      "elapsedMs": 103
     }
   ]
 }

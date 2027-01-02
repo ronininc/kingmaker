@@ -11,7 +11,7 @@ ok 10 - aggregation is order-insensitive
 ok 11 - non-finite tok/s samples ignored
 
 11/11 fleet-learning tests pass
-✔ test/fleet-learning.test.mjs (47.493425ms)
+✔ test/fleet-learning.test.mjs (35.283131ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -19,4 +19,4 @@ ok 11 - non-finite tok/s samples ignored
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 54.674288
+ℹ duration_ms 40.707678

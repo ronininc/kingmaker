@@ -1,4 +1,4 @@
-✔ unsigned staging writes true archive pins and remains non-publishable (49.855457ms)
+✔ unsigned staging writes true archive pins and remains non-publishable (53.365665ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 118.082309
+ℹ duration_ms 113.516363

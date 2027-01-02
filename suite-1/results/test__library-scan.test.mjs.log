@@ -1,8 +1,8 @@
-✔ a real bench result passes, redacted or not (106.116203ms)
-✔ only new files in bench/: no catalog, weights, README, workflow or scan changes, no overwrites (18.045522ms)
-✔ fields the bench never writes, wrong types and impossible numbers fail (187.405331ms)
-✔ model tags: Ollama names and hf.co only, never another host (120.126871ms)
-✔ text a model wrote: links, keys, hidden characters and real contacts fail; redaction clears contacts (82.996396ms)
+✔ a real bench result passes, redacted or not (94.7706ms)
+✔ only new files in bench/: no catalog, weights, README, workflow or scan changes, no overwrites (14.268415ms)
+✔ fields the bench never writes, wrong types and impossible numbers fail (155.917416ms)
+✔ model tags: Ollama names and hf.co only, never another host (105.140864ms)
+✔ text a model wrote: links, keys, hidden characters and real contacts fail; redaction clears contacts (69.792127ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 586.062078
+ℹ duration_ms 505.102325

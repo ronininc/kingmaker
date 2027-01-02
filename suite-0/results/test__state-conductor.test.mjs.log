@@ -1,15 +1,15 @@
-✔ single scored attempt performs exactly one initialization, no scratch practice (2718.466429ms)
-✔ kit restrictions override owner request for iteration (158.827461ms)
-✔ impossible goal stops at attempt budget and reports failure (358.241426ms)
-✔ zero practice budget makes only one actual attempt (159.935855ms)
-✔ no-autopilot instructions use model values, not the matching fixed method (158.578151ms)
-✔ invalid model response fails without silently selecting zero controls (96.059647ms)
-✔ failed verification cannot report a successful task (161.086771ms)
-✔ a completion field first appearing at termination determines success or failure (315.92857ms)
-✔ the practice deadline includes initialization; a late step cannot complete after the shared budget (4166.729216ms)
-✔ step exhaustion is incomplete, not done (122.478169ms)
-✔ practice requires owner opt-in; documentation cannot grant it (0.244728ms)
-✔ authorized practice improves a failing method, retains trace and leaves one real attempt (355.034946ms)
+✔ single scored attempt performs exactly one initialization, no scratch practice (371.877058ms)
+✔ kit restrictions override owner request for iteration (140.817576ms)
+✔ impossible goal stops at attempt budget and reports failure (315.974111ms)
+✔ zero practice budget makes only one actual attempt (133.616208ms)
+✔ no-autopilot instructions use model values, not the matching fixed method (132.270794ms)
+✔ invalid model response fails without silently selecting zero controls (83.509323ms)
+✔ failed verification cannot report a successful task (135.397118ms)
+✔ a completion field first appearing at termination determines success or failure (265.633635ms)
+✔ the practice deadline includes initialization; a late step cannot complete after the shared budget (4141.929287ms)
+✔ step exhaustion is incomplete, not done (111.07006ms)
+✔ practice requires owner opt-in; documentation cannot grant it (0.223597ms)
+✔ authorized practice improves a failing method, retains trace and leaves one real attempt (298.294975ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -17,4 +17,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 8841.563686
+ℹ duration_ms 6185.279707

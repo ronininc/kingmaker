@@ -1,5 +1,5 @@
-✔ unavailable provider and unverified receipts never yield plaintext fallback (1.907678ms)
-✔ boundary binds input, package, recipient and language without returning core or keys (1.284729ms)
+✔ unavailable provider and unverified receipts never yield plaintext fallback (1.401638ms)
+✔ boundary binds input, package, recipient and language without returning core or keys (0.967535ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 67.591639
+ℹ duration_ms 44.976407

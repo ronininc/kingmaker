@@ -1,4 +1,4 @@
-✔ the version page agrees with package.json and the README (2.137534ms)
+✔ the version page agrees with package.json and the README (2.34787ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 58.33944
+ℹ duration_ms 61.746195

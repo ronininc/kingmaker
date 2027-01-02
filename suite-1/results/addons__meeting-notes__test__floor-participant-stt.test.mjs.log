@@ -1,4 +1,4 @@
-﹣ a spoken line → the installed whisper → the words back out (on-Mac STT) (0.726397ms) # whisper runtime / say / afconvert not available here
+﹣ a spoken line → the installed whisper → the words back out (on-Mac STT) (1.678254ms) # whisper runtime / say / afconvert not available here
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 68.755252
+ℹ duration_ms 66.597782

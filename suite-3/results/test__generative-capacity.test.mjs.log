@@ -1,20 +1,20 @@
-✔ the switch is off unless calibration turns it on (0.65654ms)
-✔ a request is classified by what it asks to be made (0.441255ms)
-✔ the render method is in the catalog under the render domain (0.117207ms)
-✔ a tool is located by override, then PATH, then known places — and never run (0.548327ms)
-✔ with the image weights ready, a picture stays on the image weights (0.168233ms)
-✔ without image weights, a picture or a render is planned as a method plus its tool (0.151418ms)
-✔ when nothing on the machine can make it, the plan says exactly what is missing (0.216957ms)
-✔ conducting the plan writes a real scene script and job record and declares the render (11.577343ms)
-✔ an observation becomes a draft method with its numbers clamped to sane ranges (0.712484ms)
-✔ hostile text in an observation cannot break out of the draft (2.376513ms)
-✔ a draft is checked before it is kept, and one using an unknown step is refused (4.131268ms)
-✔ drafts are written only while the owner is away, never into the catalog, with one note (4.824343ms)
-✔ a subject cannot put code into the generated scene script (4.838505ms)
-✔ a video request is not answered with a still-render method (0.151419ms)
-✔ picture words the router accepts are pictures here too (0.161834ms)
-✔ a partial observation keeps the base method's other dials (0.279381ms)
-✔ draft validation rejects a failed guard rather than treating all incomplete work as valid (2.086285ms)
+✔ the switch is off unless calibration turns it on (1.140796ms)
+✔ a request is classified by what it asks to be made (0.688282ms)
+✔ the render method is in the catalog under the render domain (0.196217ms)
+✔ a tool is located by override, then PATH, then known places — and never run (0.901469ms)
+✔ with the image weights ready, a picture stays on the image weights (0.312282ms)
+✔ without image weights, a picture or a render is planned as a method plus its tool (0.233906ms)
+✔ when nothing on the machine can make it, the plan says exactly what is missing (0.364834ms)
+✔ conducting the plan writes a real scene script and job record and declares the render (19.565395ms)
+✔ an observation becomes a draft method with its numbers clamped to sane ranges (1.136995ms)
+✔ hostile text in an observation cannot break out of the draft (3.577195ms)
+✔ a draft is checked before it is kept, and one using an unknown step is refused (5.93256ms)
+✔ drafts are written only while the owner is away, never into the catalog, with one note (6.37412ms)
+✔ a subject cannot put code into the generated scene script (10.215251ms)
+✔ a video request is not answered with a still-render method (0.225478ms)
+✔ picture words the router accepts are pictures here too (0.1992ms)
+✔ a partial observation keeps the base method's other dials (0.457385ms)
+✔ draft validation rejects a failed guard rather than treating all incomplete work as valid (3.159238ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -22,4 +22,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 91.248433
+ℹ duration_ms 137.082292

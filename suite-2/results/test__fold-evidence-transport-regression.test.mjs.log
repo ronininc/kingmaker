@@ -1,12 +1,12 @@
-✔ handshake, id matching, and stderr drain (3.71892ms)
-✔ exit during call rejects instead of silently resolving empty evidence; next call reinitializes (1.456295ms)
-✔ spawn error rejects and permits retry (0.791356ms)
-✔ silent initialize is bounded and killed (21.038603ms)
-✔ silent tool call is bounded (21.070425ms)
-✔ close rejects inflight request (0.681589ms)
-✔ async process and stdin errors reject (0.958422ms)
-✔ oversized complete and partial lines fail closed (0.794222ms)
-✔ JSON-RPC error and MCP tool error remain failures (0.839986ms)
+✔ handshake, id matching, and stderr drain (2.734753ms)
+✔ exit during call rejects instead of silently resolving empty evidence; next call reinitializes (1.083756ms)
+✔ spawn error rejects and permits retry (0.55092ms)
+✔ silent initialize is bounded and killed (19.830175ms)
+✔ silent tool call is bounded (20.828859ms)
+✔ close rejects inflight request (0.479955ms)
+✔ async process and stdin errors reject (0.662698ms)
+✔ oversized complete and partial lines fail closed (0.571942ms)
+✔ JSON-RPC error and MCP tool error remain failures (0.668793ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -14,4 +14,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 114.121117
+ℹ duration_ms 93.959547

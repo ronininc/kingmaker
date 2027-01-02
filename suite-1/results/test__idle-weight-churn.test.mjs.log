@@ -1,21 +1,21 @@
-✔ two hours actual OS idle, local only, one attempt per episode (4.45972ms)
-✔ user activity aborts running work and resets idle episode (1.055746ms)
-✔ battery blocks and cancels (0.814953ms)
-✔ unknown-power blocks and cancels (0.69652ms)
-✔ disk blocks and cancels (0.806317ms)
-✔ memory blocks and cancels (0.732489ms)
-✔ pressure blocks and cancels (0.800186ms)
-✔ unknown-activity blocks and cancels (1.382551ms)
-✔ sleep/clock jumps fail closed rather than treating missed time as observed idle (0.356521ms)
-✔ unknown observer cannot trigger; restart never trusts prior idle history (0.309863ms)
-✔ busy foreground blocks even if OS idle (0.585301ms)
-✔ stop cancels and prevents future work (0.46236ms)
-✔ worker failure is not retried repeatedly (0.476517ms)
-✔ HID parsing and unavailable platform/probe fail closed (0.778153ms)
-✔ run deadline cancels a bounded idle attempt (0.646266ms)
-✔ observer errors do not start jobs (0.945128ms)
-✔ headroom policy parses strictly, never claims normal pressure (1.231987ms)
-✔ observer requires two fresh stable swap samples; resets on failed reads and gaps (0.831454ms)
+✔ two hours actual OS idle, local only, one attempt per episode (3.759961ms)
+✔ user activity aborts running work and resets idle episode (0.803851ms)
+✔ battery blocks and cancels (0.651969ms)
+✔ unknown-power blocks and cancels (0.678121ms)
+✔ disk blocks and cancels (0.665612ms)
+✔ memory blocks and cancels (0.685699ms)
+✔ pressure blocks and cancels (0.83253ms)
+✔ unknown-activity blocks and cancels (1.412639ms)
+✔ sleep/clock jumps fail closed rather than treating missed time as observed idle (0.278817ms)
+✔ unknown observer cannot trigger; restart never trusts prior idle history (0.284674ms)
+✔ busy foreground blocks even if OS idle (0.599007ms)
+✔ stop cancels and prevents future work (0.518294ms)
+✔ worker failure is not retried repeatedly (0.500182ms)
+✔ HID parsing and unavailable platform/probe fail closed (0.737787ms)
+✔ run deadline cancels a bounded idle attempt (0.652335ms)
+✔ observer errors do not start jobs (0.899208ms)
+✔ headroom policy parses strictly, never claims normal pressure (1.259698ms)
+✔ observer requires two fresh stable swap samples; resets on failed reads and gaps (0.757488ms)
 ℹ tests 18
 ℹ suites 0
 ℹ pass 18
@@ -23,4 +23,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 87.562058
+ℹ duration_ms 80.172647

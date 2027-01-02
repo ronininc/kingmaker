@@ -1,4 +1,4 @@
-﹣ look and talk, in a real browser (0.832913ms) # Playwright is not installed here
+﹣ look and talk, in a real browser (0.717767ms) # Playwright is not installed here
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 120.915009
+ℹ duration_ms 113.5293

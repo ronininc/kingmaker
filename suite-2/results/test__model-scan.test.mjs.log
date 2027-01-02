@@ -19,7 +19,7 @@ ok 18 - identical runs are deeply equal
 ok 19 - healthy path has no errors
 
 19/19 model-scan tests pass
-✔ test/model-scan.test.mjs (51.124386ms)
+✔ test/model-scan.test.mjs (38.925256ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -27,4 +27,4 @@ ok 19 - healthy path has no errors
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 58.234813
+ℹ duration_ms 44.21732

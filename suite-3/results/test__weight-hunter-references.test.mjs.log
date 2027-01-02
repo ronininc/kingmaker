@@ -1,7 +1,7 @@
-✔ eight unique pinned sources are immutable with document hashes and no authority (0.92862ms)
-✔ task-specific selection does not activate irrelevant sources (1.649917ms)
-✔ random labels and deprecated evaluation never become acceptance evidence (0.280653ms)
-✔ forge and runtime builders bind task context without expanding capabilities (1.020539ms)
+✔ eight unique pinned sources are immutable with document hashes and no authority (1.373859ms)
+✔ task-specific selection does not activate irrelevant sources (3.244932ms)
+✔ random labels and deprecated evaluation never become acceptance evidence (0.534074ms)
+✔ forge and runtime builders bind task context without expanding capabilities (1.619644ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 52.36159
+ℹ duration_ms 75.457788

@@ -1,10 +1,10 @@
-✔ clean, verified, measured submission → accept-candidate; NOT publishable until the owner signs the exact bundle hash (15.217782ms)
-✔ unsafe submissions are rejected: Armor findings, private data / secrets, invalid provenance, missing consent (10.145518ms)
-✔ duplicates: exact and inferior duplicates are rejected; a measurably better one becomes a superseding candidate (7.77037ms)
-✔ uncertain submissions are HELD: no Armor, unverified submitter, no harness, too few samples, no measurable gain, rival in quarantine (10.562784ms)
-✔ a rejection leaves the user's own local skill in place and usable (134.516087ms)
-✔ a bundle changed after approval, a non-owner key, or an owner revocation is refused; fleet participation opens no gate (9.627594ms)
-✔ a quarantined item is never loaded by the method store, and the quarantine cannot be placed on a load path (89.301012ms)
+✔ clean, verified, measured submission → accept-candidate; NOT publishable until the owner signs the exact bundle hash (14.648914ms)
+✔ unsafe submissions are rejected: Armor findings, private data / secrets, invalid provenance, missing consent (9.783606ms)
+✔ duplicates: exact and inferior duplicates are rejected; a measurably better one becomes a superseding candidate (6.879108ms)
+✔ uncertain submissions are HELD: no Armor, unverified submitter, no harness, too few samples, no measurable gain, rival in quarantine (10.620346ms)
+✔ a rejection leaves the user's own local skill in place and usable (122.418157ms)
+✔ a bundle changed after approval, a non-owner key, or an owner revocation is refused; fleet participation opens no gate (9.438512ms)
+✔ a quarantined item is never loaded by the method store, and the quarantine cannot be placed on a load path (101.396803ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 384.600596
+ℹ duration_ms 378.328644

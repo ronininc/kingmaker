@@ -1,11 +1,11 @@
-✔ the portion manifest pins every portion and the whole item (1.560079ms)
-✔ a fleet source without a portion manifest refuses before any fetch (0.512801ms)
-✔ portions come from an advertising peer, pin-accepted, receipts naming the peer (36.241068ms)
-✔ a wrong-pin portion is refused and its bytes never returned (13.066737ms)
-✔ a peer dying mid-file fails over to the next peer inside one read (26.330872ms)
-✔ the door is the last resort and is pin-verified identically (0.7529ms)
-✔ a local held copy is served first and verified the same way (0.525972ms)
-✔ the eviction planner protects the floor and pinned rows (0.515305ms)
+✔ the portion manifest pins every portion and the whole item (1.111046ms)
+✔ a fleet source without a portion manifest refuses before any fetch (0.410849ms)
+✔ portions come from an advertising peer, pin-accepted, receipts naming the peer (25.04471ms)
+✔ a wrong-pin portion is refused and its bytes never returned (7.605833ms)
+✔ a peer dying mid-file fails over to the next peer inside one read (14.530471ms)
+✔ the door is the last resort and is pin-verified identically (0.428822ms)
+✔ a local held copy is served first and verified the same way (0.212957ms)
+✔ the eviction planner protects the floor and pinned rows (0.259141ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -13,4 +13,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 193.314837
+ℹ duration_ms 132.398847

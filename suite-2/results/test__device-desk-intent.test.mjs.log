@@ -1,5 +1,5 @@
-✔ capability questions are handled by the device desk before live web lookup (6.450373ms)
-✔ capability wording inside a work request is not intercepted as a tools listing (1.505123ms)
+✔ capability questions are handled by the device desk before live web lookup (4.922611ms)
+✔ capability wording inside a work request is not intercepted as a tools listing (1.085006ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 106.998932
+ℹ duration_ms 74.251611

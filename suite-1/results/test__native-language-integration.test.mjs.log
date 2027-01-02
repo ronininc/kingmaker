@@ -1,7 +1,7 @@
-✔ real colloquial native material and composed vase generate artifacts, no plugins/model fixtures (48.183264ms)
-✔ actual native execution preserves unsupported production target (4.718098ms)
-✔ actual timeline conduction retains source-range decisions without claiming verified media (5.356083ms)
-✔ explicit surface-control language preserves supplied values (1.072275ms)
+✔ real colloquial native material and composed vase generate artifacts, no plugins/model fixtures (44.890696ms)
+✔ actual native execution preserves unsupported production target (4.267163ms)
+✔ actual timeline conduction retains source-range decisions without claiming verified media (5.277774ms)
+✔ explicit surface-control language preserves supplied values (1.090638ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 140.470692
+ℹ duration_ms 134.143566

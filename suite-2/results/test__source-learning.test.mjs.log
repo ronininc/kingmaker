@@ -1,7 +1,7 @@
-✖ learning pipeline conducts original native artifacts then requires digest admission (7.133128ms)
-✔ missing adapters and executable remote reconstruction fail closed (2.726815ms)
-✖ method tampering invalidates review before admission (1.49687ms)
-✔ learning never downgrades requested photorealistic quality into a primitive proof (1.432416ms)
+✖ learning pipeline conducts original native artifacts then requires digest admission (5.276407ms)
+✔ missing adapters and executable remote reconstruction fail closed (1.813508ms)
+✖ method tampering invalidates review before admission (1.09905ms)
+✔ learning never downgrades requested photorealistic quality into a primitive proof (0.972317ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 2
@@ -9,12 +9,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 89.946383
+ℹ duration_ms 63.657508
 
 ✖ failing tests:
 
 test at test/source-learning.test.mjs:3:1
-✖ learning pipeline conducts original native artifacts then requires digest admission (7.133128ms)
+✖ learning pipeline conducts original native artifacts then requires digest admission (5.276407ms)
   Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
       at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
       at async Object.learn (file:///home/runner/work/kingmaker/kingmaker/lib/source-learning.mjs:30:22)
@@ -23,7 +23,7 @@ test at test/source-learning.test.mjs:3:1
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 
 test at test/source-learning.test.mjs:5:1
-✖ method tampering invalidates review before admission (1.49687ms)
+✖ method tampering invalidates review before admission (1.09905ms)
   Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
       at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
       at async Object.learn (file:///home/runner/work/kingmaker/kingmaker/lib/source-learning.mjs:30:22)

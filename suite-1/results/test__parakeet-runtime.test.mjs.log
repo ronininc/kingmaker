@@ -1,5 +1,5 @@
-✔ exact, local, declared Parakeet wins; missing or mismatched v3 fails closed instead of Whisper (1.662128ms)
-✔ mocked selector stays memory-only and clears copied bytes without launching a helper (2.427924ms)
+✔ exact, local, declared Parakeet wins; missing or mismatched v3 fails closed instead of Whisper (1.01926ms)
+✔ mocked selector stays memory-only and clears copied bytes without launching a helper (1.922222ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 71.079685
+ℹ duration_ms 67.770961

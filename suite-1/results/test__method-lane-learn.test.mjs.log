@@ -1,9 +1,9 @@
-✔ offer first; "no" writes nothing (20.460893ms)
-✔ "yes" writes a DRAFT with provenance that no method store loads (42.383414ms)
-✔ an attachment without an act command is rejected with problems; nothing usable saved (18.222005ms)
-✔ a message without attachments is not taken by the learn path (8.880404ms)
-✔ promoteDraft: refused without passing held-out checks; accepted ones are loaded by the conductor (30.104379ms)
-✔ multi-step conflict answers that lose the rollout check are rejected (draft not written) (16.010599ms)
+✔ offer first; "no" writes nothing (22.356294ms)
+✔ "yes" writes a DRAFT with provenance that no method store loads (38.78186ms)
+✔ an attachment without an act command is rejected with problems; nothing usable saved (16.738008ms)
+✔ a message without attachments is not taken by the learn path (7.694216ms)
+✔ promoteDraft: refused without passing held-out checks; accepted ones are loaded by the conductor (31.713331ms)
+✔ multi-step conflict answers that lose the rollout check are rejected (draft not written) (16.791434ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 238.87805
+ℹ duration_ms 229.235008

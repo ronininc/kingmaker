@@ -1,9 +1,9 @@
-✔ free report derives certificate and release fields from verified bytes (24.494375ms)
-✔ forged labels, certificates, digests, tags and app bytes cannot create verified input (51.071189ms)
-﹣ paid profile requires a genuine challenge-bound Armor proof (0.146094ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
-﹣ certificate and paid Armor revocation are derived from current providers (0.118924ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
-✔ signed certificate status is nonce, tuple, freshness and issuer bound (5.151753ms)
-✔ fixture trust and caller-selected Armor pins cannot enter production composition (0.486936ms)
+✔ free report derives certificate and release fields from verified bytes (22.762696ms)
+✔ forged labels, certificates, digests, tags and app bytes cannot create verified input (16.654537ms)
+﹣ paid profile requires a genuine challenge-bound Armor proof (0.12858ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ certificate and paid Armor revocation are derived from current providers (0.091261ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+✔ signed certificate status is nonce, tuple, freshness and issuer bound (5.112668ms)
+✔ fixture trust and caller-selected Armor pins cannot enter production composition (0.445967ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 4
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 2
 ℹ todo 0
-ℹ duration_ms 180.476981
+ℹ duration_ms 153.808198

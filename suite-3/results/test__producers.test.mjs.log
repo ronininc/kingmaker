@@ -1,10 +1,10 @@
-✔ registration: exactly the five producers, uniquely named, MCP-shaped (0.854177ms)
-✔ validation: required keys, unknown keys, types, the youtube one-of rule (0.560174ms)
-✔ runner: a call lands a job folder and a receipt whose hash is recomputed from disk (3.746669ms)
-✔ runner: the producer command lines carry the tool args as argv (2.575022ms)
-✔ runner: failures never resolve with a receipt (1.520462ms)
-✔ callProducerTool: MCP result shape; errors are isError, never thrown (0.270979ms)
-✔ registry: tools/list carries the five producers; tools/call routes to the runner (0.506324ms)
+✔ registration: exactly the five producers, uniquely named, MCP-shaped (1.5051ms)
+✔ validation: required keys, unknown keys, types, the youtube one-of rule (1.011585ms)
+✔ runner: a call lands a job folder and a receipt whose hash is recomputed from disk (7.326098ms)
+✔ runner: the producer command lines carry the tool args as argv (2.814255ms)
+✔ runner: failures never resolve with a receipt (2.501447ms)
+✔ callProducerTool: MCP result shape; errors are isError, never thrown (0.405419ms)
+✔ registry: tools/list carries the five producers; tools/call routes to the runner (0.886344ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 69.221118
+ℹ duration_ms 101.344468

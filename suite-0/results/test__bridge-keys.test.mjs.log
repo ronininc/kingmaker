@@ -1,5 +1,5 @@
 bridge-keys: 7/7 passed
-✔ test/bridge-keys.test.mjs (48.245373ms)
+✔ test/bridge-keys.test.mjs (41.977568ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ bridge-keys: 7/7 passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 56.769544
+ℹ duration_ms 48.008136

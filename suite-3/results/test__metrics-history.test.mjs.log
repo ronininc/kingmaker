@@ -1,10 +1,10 @@
-✔ recording: each call as one line, no text, cancelled vs error, cloud usage as the provider reported it (2.477115ms)
-✔ provider usage parsers read only what was printed (0.211008ms)
-✔ the query: defaults, limits and errors (0.254644ms)
-✔ history: per bucket per model, local vs cloud, datasets and who read them; unknown stays null; only the range (2.344475ms)
-✔ a dataset use is recorded with no content (0.793316ms)
-✔ GET /admin/metrics/history on the bridge: loopback only, 400 on a bad query (386.56416ms)
-✔ every model call site records itself (1.099577ms)
+✔ recording: each call as one line, no text, cancelled vs error, cloud usage as the provider reported it (3.869032ms)
+✔ provider usage parsers read only what was printed (0.39295ms)
+✔ the query: defaults, limits and errors (0.388287ms)
+✔ history: per bucket per model, local vs cloud, datasets and who read them; unknown stays null; only the range (3.487455ms)
+✔ a dataset use is recorded with no content (1.124295ms)
+✔ GET /admin/metrics/history on the bridge: loopback only, 400 on a bad query (1485.995456ms)
+✔ every model call site records itself (2.267629ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 474.963482
+ℹ duration_ms 1618.146559

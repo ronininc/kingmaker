@@ -1,9 +1,9 @@
-✔ ring app: an explicit SOL_GHOST_RING_APP is the only ring; else bundle, ~/Applications, /Applications, dev build (1.391478ms)
-✔ startRing: waits for "@@glow ready", then feeds it @@ghost lines; closing stdin ends it (6.373804ms)
-✔ startRing: no binary, a ring that never says ready, or one that dies first is NOT a ring (30.832111ms)
-✔ voice never runs without the ring outside the app (0.389289ms)
-✔ cli: the only way voice turns on is the ring plan, and the ring follows every state (2.259096ms)
-✔ a run with its own runtime home keeps its daemon file and logs there, never the operator's (1.222234ms)
+✔ ring app: an explicit SOL_GHOST_RING_APP is the only ring; else bundle, ~/Applications, /Applications, dev build (0.954061ms)
+✔ startRing: waits for "@@glow ready", then feeds it @@ghost lines; closing stdin ends it (4.554937ms)
+✔ startRing: no binary, a ring that never says ready, or one that dies first is NOT a ring (30.316813ms)
+✔ voice never runs without the ring outside the app (0.274783ms)
+✔ cli: the only way voice turns on is the ring plan, and the ring follows every state (1.214483ms)
+✔ a run with its own runtime home keeps its daemon file and logs there, never the operator's (0.872417ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 102.120605
+ℹ duration_ms 80.354465

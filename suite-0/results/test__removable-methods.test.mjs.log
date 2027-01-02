@@ -1,6 +1,6 @@
-✔ verified removable method runs from its file URL and reports its exact hash (10.072081ms)
-✔ missing and wrong removable cards fail closed without bundled fallback, then recover (1.474953ms)
-✔ Finder-launched app reads the persistent removable-method configuration (1.004512ms)
+✔ verified removable method runs from its file URL and reports its exact hash (8.070379ms)
+✔ missing and wrong removable cards fail closed without bundled fallback, then recover (1.188062ms)
+✔ Finder-launched app reads the persistent removable-method configuration (0.737923ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 96.320795
+ℹ duration_ms 80.806968

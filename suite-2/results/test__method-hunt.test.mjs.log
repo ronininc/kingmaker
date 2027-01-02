@@ -1,11 +1,11 @@
-✖ a missing method is hunted from the configured source once, verified, filed locally, then reused with no network (70.225738ms)
-✖ offline (remote off) with the method cached: runs; with it missing: refuses naming exactly what is missing (45.943011ms)
-✔ an unreachable source is reported as missing, never substituted (2.170641ms)
-✔ a method whose bytes do not match the sha256 pin is refused and not stored (8.643226ms)
-✔ a request below the coverage gate pulls nothing (6.091774ms)
-✖ two hunted methods chain: step 1 consumes step 0 output (29.823698ms)
-✖ KNOWN LIMIT: keyword coverage lets a near-miss local method satisfy the gate, so a better remote method is not hunted (24.217747ms)
-✖ Jev routing closes the near-miss: a confident "none" makes the loop hunt the right method; a confident pick counts as coverage (27.51516ms)
+✖ a missing method is hunted from the configured source once, verified, filed locally, then reused with no network (55.277988ms)
+✖ offline (remote off) with the method cached: runs; with it missing: refuses naming exactly what is missing (30.75333ms)
+✔ an unreachable source is reported as missing, never substituted (1.418535ms)
+✔ a method whose bytes do not match the sha256 pin is refused and not stored (7.319509ms)
+✔ a request below the coverage gate pulls nothing (4.593449ms)
+✖ two hunted methods chain: step 1 consumes step 0 output (16.042791ms)
+✖ KNOWN LIMIT: keyword coverage lets a near-miss local method satisfy the gate, so a better remote method is not hunted (19.48644ms)
+✖ Jev routing closes the near-miss: a confident "none" makes the loop hunt the right method; a confident pick counts as coverage (22.266364ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 3
@@ -13,12 +13,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 316.381033
+ℹ duration_ms 231.077942
 
 ✖ failing tests:
 
 test at test/method-hunt.test.mjs:57:1
-✖ a missing method is hunted from the configured source once, verified, filed locally, then reused with no network (70.225738ms)
+✖ a missing method is hunted from the configured source once, verified, filed locally, then reused with no network (55.277988ms)
   AssertionError [ERR_ASSERTION]: "no-method-coverage"
   
   true !== false
@@ -36,14 +36,14 @@ test at test/method-hunt.test.mjs:57:1
   }
 
 test at test/method-hunt.test.mjs:79:1
-✖ offline (remote off) with the method cached: runs; with it missing: refuses naming exactly what is missing (45.943011ms)
+✖ offline (remote off) with the method cached: runs; with it missing: refuses naming exactly what is missing (30.75333ms)
   TypeError [Error]: Cannot read properties of null (reading 'status')
       at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/method-hunt.test.mjs:87:32)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/method-hunt.test.mjs:123:1
-✖ two hunted methods chain: step 1 consumes step 0 output (29.823698ms)
+✖ two hunted methods chain: step 1 consumes step 0 output (16.042791ms)
   AssertionError [ERR_ASSERTION]: no-method-coverage
   + actual - expected
   
@@ -63,7 +63,7 @@ test at test/method-hunt.test.mjs:123:1
   }
 
 test at test/method-hunt.test.mjs:139:1
-✖ KNOWN LIMIT: keyword coverage lets a near-miss local method satisfy the gate, so a better remote method is not hunted (24.217747ms)
+✖ KNOWN LIMIT: keyword coverage lets a near-miss local method satisfy the gate, so a better remote method is not hunted (19.48644ms)
   TypeError [Error]: Cannot read properties of null (reading 'method')
       at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/method-hunt.test.mjs:146:31)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -71,7 +71,7 @@ test at test/method-hunt.test.mjs:139:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at test/method-hunt.test.mjs:150:1
-✖ Jev routing closes the near-miss: a confident "none" makes the loop hunt the right method; a confident pick counts as coverage (27.51516ms)
+✖ Jev routing closes the near-miss: a confident "none" makes the loop hunt the right method; a confident pick counts as coverage (22.266364ms)
   TypeError [Error]: Cannot read properties of null (reading 'method')
       at TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/method-hunt.test.mjs:159:31)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

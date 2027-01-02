@@ -1,4 +1,4 @@
-✔ Fleet Skills is beside My Tools and Add routes through the verified engine command (5.680915ms)
+✔ Fleet Skills is beside My Tools and Add routes through the verified engine command (3.373206ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 59.816516
+ℹ duration_ms 40.355953

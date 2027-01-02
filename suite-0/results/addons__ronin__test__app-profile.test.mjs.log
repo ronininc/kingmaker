@@ -1,7 +1,7 @@
-✔ installed app profile is private, bounded to Application Support, and round-trips (2.254013ms)
-✔ installed app profile refuses paths outside the owner Application Support directory (0.547827ms)
-✔ the macOS app loads the selected profile into its child environment (2.106616ms)
-✔ a terminal command runs the same profile the menu bar app launches, unless one is named (1.028387ms)
+✔ installed app profile is private, bounded to Application Support, and round-trips (1.769817ms)
+✔ installed app profile refuses paths outside the owner Application Support directory (0.399962ms)
+✔ the macOS app loads the selected profile into its child environment (1.669546ms)
+✔ a terminal command runs the same profile the menu bar app launches, unless one is named (0.706034ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 115.321972
+ℹ duration_ms 92.834212

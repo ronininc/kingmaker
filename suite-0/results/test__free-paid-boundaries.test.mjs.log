@@ -1,8 +1,8 @@
-✔ a fresh free install: own methods on; curated library and fleet abilities are shown NOT active; nothing is fetched (6.781826ms)
-✔ the policy flag defaults to false and only an exact, well-formed owner policy turns it on (1.645923ms)
-✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty (23.588023ms)
-✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install (9.231085ms)
-✔ the curated library is shown active only with a membership that verifies; forged, wrong-sku, expired or a stale cache are not (8.50251ms)
+✔ a fresh free install: own methods on; curated library and fleet abilities are shown NOT active; nothing is fetched (5.413088ms)
+✔ the policy flag defaults to false and only an exact, well-formed owner policy turns it on (2.271844ms)
+✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty (18.361856ms)
+✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install (7.19275ms)
+✔ the curated library is shown active only with a membership that verifies; forged, wrong-sku, expired or a stale cache are not (6.989614ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 3
@@ -10,12 +10,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 157.701469
+ℹ duration_ms 132.065716
 
 ✖ failing tests:
 
 test at test/free-paid-boundaries.test.mjs:83:1
-✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty (23.588023ms)
+✖ a free install receives a fleet ability ONLY with the flag AND an owner-signed approval; without either the store stays empty (18.361856ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   false !== true
@@ -33,7 +33,7 @@ test at test/free-paid-boundaries.test.mjs:83:1
   }
 
 test at test/free-paid-boundaries.test.mjs:110:1
-✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install (9.231085ms)
+✖ fleet abilities are shown active only for receipted, untampered, owner-approved items on an eligible install (7.19275ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   false !== true

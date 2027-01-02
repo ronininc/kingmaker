@@ -1,23 +1,23 @@
-✔ Mac code is told apart from everything else by its bytes (1.605661ms)
-✔ everything is signed once, inside out, frameworks included, the app last (2.88499ms)
-✔ every signature asks for the hardened runtime and Apple's timestamp (2.532809ms)
-✔ signing stops at the first refusal (2.822535ms)
-✔ only a pinned Developer ID certificate is used (0.858975ms)
-✔ the update script is signed with a pinned certificate this Mac has (0.749329ms)
-✔ the published app comes back whole, once, and a cut-off download carries on (73.266174ms)
-✔ a published app that is not exactly what Ronin signed is refused (108.313982ms)
-✔ the new app is this checkout's Kingmaker on the published engine (11.001506ms)
-✔ the app's fingerprint is taken, and notices a program that can no longer be started (5.225418ms)
-✔ new versions carry on the public keys of the last releases (0.075093ms)
-✔ the signed list names exactly the files in the release (48.741031ms)
-✔ check passes on a Mac that has everything (15.929915ms)
-✔ check names each missing thing, all at once (10.989998ms)
-✔ only the yes button is a yes (0.093732ms)
-✔ check says when this Mac cannot reach the update server, where installed copies look (26.241101ms)
-✔ a published release is sent to installed copies, and it is said only when the server really has it (1.320701ms)
-✔ releases are cut to what the update server can hold (0.235665ms)
-✔ nothing is accepted until this exact build is installed and open on this Mac (0.540104ms)
-✔ GitHub is asked as the signed-in person, and every lookup comes before the long wait for Apple (11.132112ms)
+✔ Mac code is told apart from everything else by its bytes (2.48545ms)
+✔ everything is signed once, inside out, frameworks included, the app last (3.523917ms)
+✔ every signature asks for the hardened runtime and Apple's timestamp (2.905212ms)
+✔ signing stops at the first refusal (3.330482ms)
+✔ only a pinned Developer ID certificate is used (1.442358ms)
+✔ the update script is signed with a pinned certificate this Mac has (1.103745ms)
+✔ the published app comes back whole, once, and a cut-off download carries on (58.24155ms)
+✔ a published app that is not exactly what Ronin signed is refused (278.648587ms)
+✔ the new app is this checkout's Kingmaker on the published engine (12.786646ms)
+✔ the app's fingerprint is taken, and notices a program that can no longer be started (6.494495ms)
+✔ new versions carry on the public keys of the last releases (0.124338ms)
+✔ the signed list names exactly the files in the release (83.848626ms)
+✔ check passes on a Mac that has everything (72.99277ms)
+✔ check names each missing thing, all at once (38.402062ms)
+✔ only the yes button is a yes (0.172005ms)
+✔ check says when this Mac cannot reach the update server, where installed copies look (22.521547ms)
+✔ a published release is sent to installed copies, and it is said only when the server really has it (1.589622ms)
+✔ releases are cut to what the update server can hold (0.394098ms)
+✔ nothing is accepted until this exact build is installed and open on this Mac (0.782104ms)
+✔ GitHub is asked as the signed-in person, and every lookup comes before the long wait for Apple (20.335103ms)
 ℹ tests 20
 ℹ suites 0
 ℹ pass 20
@@ -25,4 +25,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 385.430265
+ℹ duration_ms 703.187756

@@ -1,7 +1,7 @@
-✔ real host issued paid/fleet grants and current status accepted by actual consumer (29.063628ms)
-✔ missing service/signing config and wrong enrollment fail closed (2.063401ms)
-✔ client payment assertions, bare opt-in, wrong nonce and binding cannot mint grant (4.240153ms)
-✔ status rechecks evidence and rejects stale, changed, revoked or mismatched grants (3.465244ms)
+✔ real host issued paid/fleet grants and current status accepted by actual consumer (46.055417ms)
+✔ missing service/signing config and wrong enrollment fail closed (4.934424ms)
+✔ client payment assertions, bare opt-in, wrong nonce and binding cannot mint grant (6.775288ms)
+✔ status rechecks evidence and rejects stale, changed, revoked or mismatched grants (5.570609ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 88.926831
+ℹ duration_ms 135.424099

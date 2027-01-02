@@ -1,4 +1,4 @@
-﹣ installed Armor passes a benign method, rejects a hostile one, and holds on a hash mismatch (0.71546ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
+﹣ installed Armor passes a benign method, rejects a hostile one, and holds on a hash mismatch (0.485171ms) # skipped: no usable installed Scripture Armor (ARMOR_MISSING): no installed Scripture Armor found (looked in: /home/runner/scripture-armor)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 69.537835
+ℹ duration_ms 55.153918

@@ -1,8 +1,8 @@
-✔ a tool that acts on the world always carries the owner's OK; a reading tool just reads (1.672315ms)
-✔ unknown tool-source rights prevent minting; learning off also mints nothing (2.453123ms)
-✔ scored uses: a skill that keeps working graduates; one that keeps failing retires (moved aside, not deleted) (3.957231ms)
-✔ the brief: proven skills first, the faster of two first, a few new ones to try, and short (2.715446ms)
-✔ a candidate never used in 30 days is retired (0.985233ms)
+✔ a tool that acts on the world always carries the owner's OK; a reading tool just reads (1.623403ms)
+✔ unknown tool-source rights prevent minting; learning off also mints nothing (2.561072ms)
+✔ scored uses: a skill that keeps working graduates; one that keeps failing retires (moved aside, not deleted) (6.001053ms)
+✔ the brief: proven skills first, the faster of two first, a few new ones to try, and short (4.087307ms)
+✔ a candidate never used in 30 days is retired (0.941226ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 81.82404
+ℹ duration_ms 79.931405

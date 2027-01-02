@@ -1,5 +1,5 @@
 bridge-tripwire: 4/4 passed
-✔ test/bridge-tripwire.test.mjs (35.875041ms)
+✔ test/bridge-tripwire.test.mjs (24.017725ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ bridge-tripwire: 4/4 passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 43.430443
+ℹ duration_ms 29.413625

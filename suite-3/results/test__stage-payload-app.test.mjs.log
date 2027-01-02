@@ -1,20 +1,20 @@
-✔ free Kingmaker carries no Scripture Armor files at all (Armor is installed separately) (1604.092212ms)
-﹣ verified raw payload stages into the installer app layout (0.117798ms) # codesign acceptance is macOS-only
-✔ unlisted payload files are rejected before signing (2160.364848ms)
-✔ payload executables without execute mode are rejected (2104.866643ms)
-✔ link archive entries are rejected before extraction (15.016934ms)
-✔ external payload digest is required and enforced (1520.463655ms)
-✔ production payload pin is derived from a signature-verified release manifest (251.992054ms)
-✔ alternate manifest public keys are rejected outside the double fixture gate (310.99952ms)
-﹣ real compiled native wrapper and bundled engine complete a fixture handshake (0.095754ms) # SKIP
-✔ production staging rejects unverified direct digest and version pins (2.193319ms)
-✔ production staging fails closed without release identity (1.842569ms)
-✔ fixture ad-hoc mode cannot be enabled accidentally (1.778393ms)
-✔ a Node host without the packaged backend resource tree is rejected (0.483499ms)
-✔ runtime closure rejects every omitted mandatory engine component and empty placeholders (14.227753ms)
-✔ runtime closure requires actual voice, frontend and backend marker files (7.090296ms)
-✔ runtime closure permits only symlinks contained inside their component (2.258397ms)
-✔ runtime closure preserves legacy Whisper but fails closed on declared invalid Parakeet or malformed manifests (2.900035ms)
+✔ free Kingmaker carries no Scripture Armor files at all (Armor is installed separately) (1328.6864ms)
+﹣ verified raw payload stages into the installer app layout (0.539305ms) # codesign acceptance is macOS-only
+✔ unlisted payload files are rejected before signing (1896.547424ms)
+✔ payload executables without execute mode are rejected (1916.434588ms)
+✔ link archive entries are rejected before extraction (13.621757ms)
+✔ external payload digest is required and enforced (1360.447444ms)
+✔ production payload pin is derived from a signature-verified release manifest (638.103434ms)
+✔ alternate manifest public keys are rejected outside the double fixture gate (232.867583ms)
+﹣ real compiled native wrapper and bundled engine complete a fixture handshake (0.140792ms) # SKIP
+✔ production staging rejects unverified direct digest and version pins (1.915439ms)
+✔ production staging fails closed without release identity (1.521233ms)
+✔ fixture ad-hoc mode cannot be enabled accidentally (1.605047ms)
+✔ a Node host without the packaged backend resource tree is rejected (0.471345ms)
+✔ runtime closure rejects every omitted mandatory engine component and empty placeholders (11.68805ms)
+✔ runtime closure requires actual voice, frontend and backend marker files (5.648801ms)
+✔ runtime closure permits only symlinks contained inside their component (2.137655ms)
+✔ runtime closure preserves legacy Whisper but fails closed on declared invalid Parakeet or malformed manifests (2.765095ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 15
@@ -22,4 +22,4 @@
 ℹ cancelled 0
 ℹ skipped 2
 ℹ todo 0
-ℹ duration_ms 8061.165924
+ℹ duration_ms 7497.33721

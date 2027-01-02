@@ -1,10 +1,10 @@
-✔ ruleLines parses top rules and sub-rules (1.059277ms)
-✔ decompose: the model classifies from conditions only, then decides under the chosen rule; votes are majorities (1.30696ms)
-✔ no agreed rule falls back to the full method prompt (still a model decision) (0.241023ms)
-✔ a parent rule with sub-rules triggers a second model classification among its sub-rules (0.341304ms)
-✔ level words: the pilot answers a word for a one-sided field; the value is converted, never chosen by code (0.394956ms)
-✔ diff views describe a measured difference in words (state, not action) (0.599935ms)
-✔ relative level words convert from the observed current output; no current value → no decision (0.330188ms)
+✔ ruleLines parses top rules and sub-rules (1.704528ms)
+✔ decompose: the model classifies from conditions only, then decides under the chosen rule; votes are majorities (2.031661ms)
+✔ no agreed rule falls back to the full method prompt (still a model decision) (0.452866ms)
+✔ a parent rule with sub-rules triggers a second model classification among its sub-rules (0.615638ms)
+✔ level words: the pilot answers a word for a one-sided field; the value is converted, never chosen by code (0.612897ms)
+✔ diff views describe a measured difference in words (state, not action) (0.979532ms)
+✔ relative level words convert from the observed current output; no current value → no decision (0.61709ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 44.549923
+ℹ duration_ms 69.361423

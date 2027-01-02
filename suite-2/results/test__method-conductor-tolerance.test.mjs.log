@@ -1,10 +1,10 @@
-✔ mixed library loads: readable records are indexed and listed as skipped, never as methods (9.39092ms)
-✔ conduction over the mixed library completes and its report enumerates the skips with reasons (6.314788ms)
-✔ conducting a readable record by name refuses it by name, with its skip receipt (4.396996ms)
-✔ a block that is not valid JSON still hard-fails the load — tolerance never weakens parsing (1.60961ms)
-✔ a malformed block (step without a type) still hard-fails the load (1.640947ms)
-✔ parseMethodFile itself is unchanged: a block-less file still throws the named error (0.307986ms)
-✔ literal fenced pseudocode in a JSON preamble does not close the method block (0.164786ms)
+✔ mixed library loads: readable records are indexed and listed as skipped, never as methods (9.490253ms)
+✔ conduction over the mixed library completes and its report enumerates the skips with reasons (4.213849ms)
+✔ conducting a readable record by name refuses it by name, with its skip receipt (2.826044ms)
+✔ a block that is not valid JSON still hard-fails the load — tolerance never weakens parsing (1.004661ms)
+✔ a malformed block (step without a type) still hard-fails the load (1.055663ms)
+✔ parseMethodFile itself is unchanged: a block-less file still throws the named error (0.215824ms)
+✔ literal fenced pseudocode in a JSON preamble does not close the method block (0.157194ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 101.159063
+ℹ duration_ms 74.680993

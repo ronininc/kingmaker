@@ -1,9 +1,9 @@
-✔ only ChatGPT and Codex can own the external governed interaction (0.875186ms)
-✔ suppressed intent is private, bounded and isolated to this local profile (49.956223ms)
-✔ session narration is silent and routed while Codex owns the interaction (2.282933ms)
-✔ a leased voice command never reaches Kingmaker brain context (0.222008ms)
-✔ wake and microphone are suppressed during the lease, then restored after release (5.77416ms)
-✔ the app reports foreground ownership and never releases it on its own menu activation (2.937066ms)
+✔ only ChatGPT and Codex can own the external governed interaction (0.616578ms)
+✔ suppressed intent is private, bounded and isolated to this local profile (11.840474ms)
+✔ session narration is silent and routed while Codex owns the interaction (1.613207ms)
+✔ a leased voice command never reaches Kingmaker brain context (0.169389ms)
+✔ wake and microphone are suppressed during the lease, then restored after release (4.132528ms)
+✔ the app reports foreground ownership and never releases it on its own menu activation (1.711081ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 141.712952
+ℹ duration_ms 79.773947

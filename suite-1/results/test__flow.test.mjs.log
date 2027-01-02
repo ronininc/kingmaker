@@ -1,6 +1,6 @@
-✔ a key flow: page shown, paste active; only what the engine saw done is done (1.999081ms)
-✔ no key page: that step is skipped, not claimed (0.179879ms)
-✔ a failure marks the working step failed and the rest skipped (1.209275ms)
+✔ a key flow: page shown, paste active; only what the engine saw done is done (1.905284ms)
+✔ no key page: that step is skipped, not claimed (0.16692ms)
+✔ a failure marks the working step failed and the rest skipped (1.155756ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 63.003254
+ℹ duration_ms 56.931178

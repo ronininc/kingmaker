@@ -1,6 +1,6 @@
-✔ spoken proposal cannot execute through speech or remote text; local exact approval creates real asset (29.786614ms)
-✔ expired and canceled proposals cannot execute (5.894575ms)
-✔ session refuses production fidelity rather than silently selecting proof quality (3.615684ms)
+✔ spoken proposal cannot execute through speech or remote text; local exact approval creates real asset (21.888589ms)
+✔ expired and canceled proposals cannot execute (4.106018ms)
+✔ session refuses production fidelity rather than silently selecting proof quality (2.603434ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125.16324
+ℹ duration_ms 97.98095

@@ -1,6 +1,6 @@
-✔ raw private report and extra fields rejected despite false privacy flag (1.501604ms)
-✔ real sanitizer and outbound sink exclude private fixture fields; no permissive validator override (3.42279ms)
-✔ withdrawal while a packet is building prevents send (1.01441ms)
+✔ raw private report and extra fields rejected despite false privacy flag (2.374623ms)
+✔ real sanitizer and outbound sink exclude private fixture fields; no permissive validator override (5.358635ms)
+✔ withdrawal while a packet is building prevents send (1.407474ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 52.505952
+ℹ duration_ms 77.96541

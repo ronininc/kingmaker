@@ -1,5 +1,5 @@
-✔ a suggestion is one short command line, or nothing (0.961399ms)
-✔ the local router writes it; slow, down or unsure suggests nothing (0.618212ms)
+✔ a suggestion is one short command line, or nothing (1.488272ms)
+✔ the local router writes it; slow, down or unsure suggests nothing (1.682235ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 54.598542
+ℹ duration_ms 84.695116

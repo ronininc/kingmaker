@@ -1,8 +1,8 @@
-✔ the README's command list is the list (edit lib/command-list.mjs, then regenerate) (0.928631ms)
-✔ every / command the bar answers, and every console command, is on the list (1.640704ms)
-✔ the listed phrases are the ones the tools really answer (0.966608ms)
-✔ the bar gets the list at launch, and :nightly typed in the bar reaches the loop, not a brain (2.213548ms)
-✔ the controller icon opens the library: a search that keeps every word, across titles, details and categories (13522.88441ms)
+✔ the README's command list is the list (edit lib/command-list.mjs, then regenerate) (1.527821ms)
+✔ every / command the bar answers, and every console command, is on the list (2.46576ms)
+✔ the listed phrases are the ones the tools really answer (1.506645ms)
+✔ the bar gets the list at launch, and :nightly typed in the bar reaches the loop, not a brain (4.310031ms)
+✔ the controller icon opens the library: a search that keeps every word, across titles, details and categories (12460.367703ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 13584.662313
+ℹ duration_ms 12559.549323

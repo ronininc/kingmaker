@@ -1,10 +1,10 @@
-✔ work requests become jobs; quick actions, pictures and plain writing keep their own lanes (3.811787ms)
-✔ the lines: who has it, and the result when it lands (0.551266ms)
-✔ "make an ad about Kingmaker" opens a job, says who has it, then says the result when it lands (1.007225ms)
-✔ a job that never lands in time is left on the board, said once (0.320214ms)
-✔ no CRM connected (or one without job tools): Kingmaker does it right here; a refusal is said (0.353575ms)
-✔ only work about Kingmaker carries the Kingmaker facts (0.346946ms)
-✔ out of allocation: Kingmaker does the work here, quietly (no "needs you" about a stuck job) (0.522368ms)
+✔ work requests become jobs; quick actions, pictures and plain writing keep their own lanes (2.854137ms)
+✔ the lines: who has it, and the result when it lands (0.367909ms)
+✔ "make an ad about Kingmaker" opens a job, says who has it, then says the result when it lands (0.700633ms)
+✔ a job that never lands in time is left on the board, said once (0.237067ms)
+✔ no CRM connected (or one without job tools): Kingmaker does it right here; a refusal is said (0.281804ms)
+✔ only work about Kingmaker carries the Kingmaker facts (0.255782ms)
+✔ out of allocation: Kingmaker does the work here, quietly (no "needs you" about a stuck job) (0.361412ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 110.991408
+ℹ duration_ms 80.762635

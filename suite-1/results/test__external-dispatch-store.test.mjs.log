@@ -1,5 +1,5 @@
-✔ dispatch admission survives crash and exact retry recovers completed evidence (19.995216ms)
-✔ same authority nonce rejects changed attempt, job or receipt (3.837771ms)
+✔ dispatch admission survives crash and exact retry recovers completed evidence (117.862529ms)
+✔ same authority nonce rejects changed attempt, job or receipt (4.864143ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 83.914672
+ℹ duration_ms 178.756199

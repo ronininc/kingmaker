@@ -1,14 +1,14 @@
-✔ a photo of a wall taken at a slant is straightened, and meets itself at its edges (2496.249849ms)
-✔ what a file is: by its name, by the words about it, and by what the picture itself shows (340.827016ms)
-✔ the shelf keeps each thing with its source and licence, by name, and gives a scene names and files only (2934.234369ms)
-✔ a model brings the parts it names, from its own folder only (4.257382ms)
-✔ public data: one question per site, no yes means no request, and only the words asked for are sent (8.327281ms)
-✔ a real place: its hills and its picture from above, put together from tiles (864.739495ms)
-✔ the idea: everything given is looked at together, sorted, and written down as one direction (2093.450838ms)
-✔ what nobody gave is looked for in public data: the place, the surfaces, the sky (2.652671ms)
-✔ a link is fetched once its site has a yes, and a lesson is read from its words (1750.924248ms)
-✔ with no picture to match, a render is measured by its light, framing, detail and what it uses (149.725623ms)
-✔ what a wish names is looked for in the script (0.920849ms)
+✔ a photo of a wall taken at a slant is straightened, and meets itself at its edges (4370.986433ms)
+✔ what a file is: by its name, by the words about it, and by what the picture itself shows (616.783129ms)
+✔ the shelf keeps each thing with its source and licence, by name, and gives a scene names and files only (4265.137696ms)
+✔ a model brings the parts it names, from its own folder only (5.931998ms)
+✔ public data: one question per site, no yes means no request, and only the words asked for are sent (13.121337ms)
+✔ a real place: its hills and its picture from above, put together from tiles (1348.424885ms)
+✔ the idea: everything given is looked at together, sorted, and written down as one direction (2946.66092ms)
+✔ what nobody gave is looked for in public data: the place, the surfaces, the sky (3.638033ms)
+✔ a link is fetched once its site has a yes, and a lesson is read from its words (2527.373583ms)
+✔ with no picture to match, a render is measured by its light, framing, detail and what it uses (235.096014ms)
+✔ what a wish names is looked for in the script (1.163216ms)
 ℹ tests 11
 ℹ suites 0
 ℹ pass 11
@@ -16,4 +16,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 10813.723175
+ℹ duration_ms 16552.362224

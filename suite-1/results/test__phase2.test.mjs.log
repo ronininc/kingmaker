@@ -19,7 +19,7 @@
   ok - tampered engine.sh fails the plan check
   ok - unplanned extra file is reported
 phase2: 20 checks passed
-✔ test/phase2.test.mjs (84.819567ms)
+✔ test/phase2.test.mjs (77.759615ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -27,4 +27,4 @@ phase2: 20 checks passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 93.1151
+ℹ duration_ms 84.837303

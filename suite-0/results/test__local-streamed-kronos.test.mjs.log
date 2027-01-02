@@ -1,5 +1,5 @@
-✔ local runner rejects disabled admission before spawning (1.344789ms)
-✔ local runner cancellation refuses before filesystem or process (0.265097ms)
+✔ local runner rejects disabled admission before spawning (0.97552ms)
+✔ local runner cancellation refuses before filesystem or process (0.174783ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 65.991527
+ℹ duration_ms 54.052333

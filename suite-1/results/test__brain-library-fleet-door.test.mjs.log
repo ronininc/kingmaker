@@ -1,11 +1,11 @@
-✔ a range inside one part is answered byte-exact (24.160853ms)
-✔ a range spanning the part boundary is joined in order (0.920962ms)
-✔ the tail range ends at the model size, not the part size (0.512463ms)
-✔ a range-ignoring 200 is sliced to the ask (0.597965ms)
-✔ an HTML answer is refused, never returned as bytes (0.950748ms)
-✔ a dead door names its failure with the HTTP status (0.566946ms)
-✔ prefetch changes no byte and serves sequential reads identically (4.294216ms)
-✔ loadDoorModels separates weights-bearing models and names the rest (0.657766ms)
+✔ a range inside one part is answered byte-exact (25.122514ms)
+✔ a range spanning the part boundary is joined in order (0.904585ms)
+✔ the tail range ends at the model size, not the part size (0.515608ms)
+✔ a range-ignoring 200 is sliced to the ask (0.52126ms)
+✔ an HTML answer is refused, never returned as bytes (0.872393ms)
+✔ a dead door names its failure with the HTTP status (0.535845ms)
+✔ prefetch changes no byte and serves sequential reads identically (3.352601ms)
+✔ loadDoorModels separates weights-bearing models and names the rest (0.639153ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -13,4 +13,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125.663885
+ℹ duration_ms 112.460981

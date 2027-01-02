@@ -1,6 +1,6 @@
 UNIT.json/payload.json version or count mismatch
 UNIT.json/payload.json version or count mismatch
-✔ portable Linux and Windows bundles preserve one verified payload and platform launchers (7551.790964ms)
+✔ portable Linux and Windows bundles preserve one verified payload and platform launchers (5278.165671ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -8,4 +8,4 @@ UNIT.json/payload.json version or count mismatch
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 7619.656721
+ℹ duration_ms 5328.271122

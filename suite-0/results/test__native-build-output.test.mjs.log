@@ -1,4 +1,4 @@
-✔ native producer refuses invalid or existing candidate outputs before compiling or deleting anything (129.815482ms)
+✔ native producer refuses invalid or existing candidate outputs before compiling or deleting anything (111.000782ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 190.493446
+ℹ duration_ms 161.919362
