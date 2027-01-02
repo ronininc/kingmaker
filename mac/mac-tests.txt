@@ -1,0 +1,21 @@
+✔ email validation, 6-digit generation, and salted SHA-256 hashing (2.640709ms)
+✔ request-code stores only a hash, enforces cooldown, and never writes the live code (1.80825ms)
+✔ verify-code expires, locks after 5 misses, and issues a single-use setup token (4.3245ms)
+✔ password is stored with scrypt and verifies at login (220.379708ms)
+✔ welcome email has the subject, tutorial, diagrams, and screenshot attachments (4.52175ms)
+✔ mail transport prefers Resend, then SMTP, then the local outbox (5.774083ms)
+✔ the app-window page has the three onboarding steps, resend, and status feedback (0.423084ms)
+✔ HTTP flow: request, verify, set password, welcome mail, session cookie, no leaked code (92.644834ms)
+✔ the app window only asks for an account when this Mac can mail the code, and only until there is one (50.775416ms)
+✔ the CLI and app window are wired to the onboarding server (6.817417ms)
+✔ GET /onboarding serves the window UI (3.692542ms)
+✔ HTTP verify lockout and expired code (13.420333ms)
+✔ login after onboarding restores the session (106.147583ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 612.563416

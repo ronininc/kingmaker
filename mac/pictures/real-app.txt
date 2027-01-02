@@ -1,0 +1,22 @@
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-look-e6sV0H/Kingmaker.app: replacing existing signature
+ProductName:		macOS, ProductVersion:		26.7.3, BuildVersion:		25G342
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL updated from 4.6.3: the first sentence typed has its answer in the bar
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL fresh install: a sentence has its answer in the bar
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+with a mail service, before signing up, a sentence has its answer: false
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL without the mail service the window is free again
+3 did not hold

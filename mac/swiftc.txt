@@ -1,0 +1,127 @@
+app/Kingmaker.swift:3077:67: warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+1642 |   /// The bar's conversation, for its owner to look back at: ~/Library/Application Support/sol-ghost/logs/bar.log (0600).
+1643 |   private static let logURL: URL = nativeStateURL.appendingPathComponent("logs/bar.log")
+1644 |   private func record(_ who: String, _ text: String) {
+     |                |- note: calls to instance method 'record' from outside of its actor context are implicitly asynchronous
+     |                `- note: main actor isolation inferred from conformance to protocol 'WKNavigationDelegate'
+1645 |     let line = "\(ISO8601DateFormatter().string(from: Date())) \(who.isEmpty ? "note" : who): \(text.replacingOccurrences(of: "\n", with: " "))\n"
+1646 |     let url = KingmakerBar.logURL
+     :
+3075 |         if let blocker { receipt["blocker"] = blocker }
+3076 |         if let bytes = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]),
+3077 |            let line = String(data: bytes, encoding: .utf8) { self.record("K browser watch", line) }
+     |                                                                   `- warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+3078 |       }
+3079 |       func compact() -> Bool {
+
+app/Kingmaker.swift:3080:20: warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+3078 |       }
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+     |                    `- warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+3082 |       }
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h:435:45: note: property declared here
+ 433 | 
+ 434 | @property (getter=isDocumentEdited) BOOL documentEdited;
+ 435 | @property (getter=isVisible, readonly) BOOL visible;
+     |                                             `- note: property declared here
+ 436 | @property (getter=isKeyWindow, readonly) BOOL keyWindow;
+ 437 | @property (getter=isMainWindow, readonly) BOOL mainWindow;
+
+app/Kingmaker.swift:3080:45: warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+3078 |       }
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+     |                                             `- warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+3082 |       }
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSWindow.h:398:50: note: property declared here
+ 396 | @property (getter=isZoomed, readonly) BOOL zoomed;
+ 397 | - (void)zoom:(nullable id)sender;
+ 398 | @property (getter=isMiniaturized, readonly) BOOL miniaturized;
+     |                                                  `- note: property declared here
+ 399 | - (BOOL)tryToPerform:(SEL)action with:(nullable id)object;
+ 400 | - (nullable id)validRequestorForSendType:(nullable NSPasteboardType)sendType returnType:(nullable NSPasteboardType)returnType;
+
+app/Kingmaker.swift:3080:69: warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+ 701 |   }
+ 702 |   private var browserShown = KingmakerBar.d.object(forKey: "km.browserShown") as? Bool ?? true
+ 703 |   private var outputCollapsed = false
+     |               `- note: property declared here
+ 704 |   private let outputHeading = NSTextField(labelWithString: "Output")
+ 705 |   private let outputName = NSTextField(labelWithString: "Select a deliverable in chat")
+     :
+3078 |       }
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+     |                                                                     `- warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+3082 |       }
+
+app/Kingmaker.swift:3081:16: warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+ 697 |   private var browserViews: [WKWebView] = []
+ 698 |   private var browserSelection = 0
+ 699 |   private var browserView: WKWebView? {
+     |               `- note: property declared here
+ 700 |     browserViews.indices.contains(browserSelection) ? browserViews[browserSelection] : nil
+ 701 |   }
+     :
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                `- warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+app/Kingmaker.swift:3081:44: warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                                            `- warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:92:34: note: property declared here
+ 90 | - (nullable NSView *)ancestorSharedWithView:(NSView *)view;
+ 91 | @property (nullable, readonly, assign) NSView *opaqueAncestor;
+ 92 | @property (getter=isHidden) BOOL hidden;
+    |                                  `- note: property declared here
+ 93 | @property (getter=isHiddenOrHasHiddenAncestor, readonly) BOOL hiddenOrHasHiddenAncestor;
+ 94 | 
+
+app/Kingmaker.swift:3081:60: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                                                            `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+app/Kingmaker.swift:3081:84: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3079 |       func compact() -> Bool {
+3080 |         self.panel.isVisible && !self.panel.isMiniaturized && !self.outputCollapsed &&
+3081 |           self.browserView === web && !web.isHidden && web.bounds.width > 0 && web.bounds.width <= 270
+     |                                                                                    `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+3082 |       }
+3083 |       do {
+
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSView.h:139:18: note: property declared here
+137 | - (void)scaleUnitSquareToSize:(NSSize)newUnitSize;
+138 | - (void)rotateByAngle:(CGFloat)angle;
+139 | @property NSRect bounds;
+    |                  `- note: property declared here
+140 | 
+141 | @property (getter=isFlipped, readonly) BOOL flipped;
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
