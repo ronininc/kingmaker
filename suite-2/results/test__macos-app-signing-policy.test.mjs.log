@@ -1,7 +1,7 @@
-✔ there is no inferred lane, no wildcard team, and no OR requirement (4.241856ms)
-✔ Apple preflight asks the OS about exact selected identity, Gatekeeper and staple (0.971862ms)
-✔ fails closed for wrong signer/version/bundle/team or insufficient Apple proof (0.473166ms)
-✔ the explicit legacy lane still pins its own leaf; it never claims notarized status or falls back (0.237395ms)
+✔ there is no inferred lane, no wildcard team, and no OR requirement (4.650599ms)
+✔ Apple preflight asks the OS about exact selected identity, Gatekeeper and staple (1.169533ms)
+✔ fails closed for wrong signer/version/bundle/team or insufficient Apple proof (0.662412ms)
+✔ the explicit legacy lane still pins its own leaf; it never claims notarized status or falls back (0.321356ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 45.466539
+ℹ duration_ms 59.099389

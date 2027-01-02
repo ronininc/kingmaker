@@ -1,4 +1,4 @@
-﹣ signed local Kingmaker release refuses install when the pinned Launcher archive is missing (0.481706ms) # SKIP
+﹣ signed local Kingmaker release refuses install when the pinned Launcher archive is missing (0.617055ms) # SKIP
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 353.725959
+ℹ duration_ms 348.936165

@@ -5,7 +5,7 @@ ok 4 - incomplete identity refused
 ok 5 - canonical signing form is key-order stable
 
 5/5 ubi-grant tests pass
-✔ test/ubi-grant.test.mjs (23.661148ms)
+✔ test/ubi-grant.test.mjs (33.399089ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -13,4 +13,4 @@ ok 5 - canonical signing form is key-order stable
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 28.488437
+ℹ duration_ms 39.649125

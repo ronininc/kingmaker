@@ -1,5 +1,5 @@
 runtime-degrade: 6/6 passed
-✔ test/runtime-degrade.test.mjs (25.634335ms)
+✔ test/runtime-degrade.test.mjs (29.865627ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ runtime-degrade: 6/6 passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 30.369757
+ℹ duration_ms 35.977148

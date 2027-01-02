@@ -1,5 +1,5 @@
 kbucks-ledger: 7/7 passed
-✔ test/kbucks-ledger.test.mjs (26.361099ms)
+✔ test/kbucks-ledger.test.mjs (29.825917ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ kbucks-ledger: 7/7 passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 31.223963
+ℹ duration_ms 35.802504

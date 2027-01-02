@@ -1,6 +1,6 @@
-✖ each permission raises its own prompt (1.943245ms)
-✔ settings-only or denied: the exact pane, and a line saying what to switch on (0.29894ms)
-✔ Automation starts a closed app hidden, never in front, and the list refreshes itself (1.341789ms)
+✖ each permission raises its own prompt (1.328169ms)
+✔ settings-only or denied: the exact pane, and a line saying what to switch on (0.211238ms)
+✔ Automation starts a closed app hidden, never in front, and the list refreshes itself (0.994337ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 2
@@ -8,12 +8,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 67.425664
+ℹ duration_ms 46.351026
 
 ✖ failing tests:
 
 test at test/permissions.test.mjs:12:1
-✖ each permission raises its own prompt (1.943245ms)
+✖ each permission raises its own prompt (1.328169ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /CGRequestScreenCaptureAccess\(\)/. Input:
   
   '@objc fileprivate func openPermission(_ b: NSButton) {\n' +

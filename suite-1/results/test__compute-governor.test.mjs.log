@@ -1,5 +1,5 @@
 compute-governor: 11/11 passed
-✔ test/compute-governor.test.mjs (75.476316ms)
+✔ test/compute-governor.test.mjs (76.577997ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ compute-governor: 11/11 passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 84.14363
+ℹ duration_ms 85.347416

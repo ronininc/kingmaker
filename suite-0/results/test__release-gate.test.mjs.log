@@ -10,7 +10,7 @@
   ok - wrong signer refused at the gate
   ok - corrupted part refused by verifyParts
 release-gate: 11 checks passed
-✔ test/release-gate.test.mjs (83.073572ms)
+✔ test/release-gate.test.mjs (56.741472ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -18,4 +18,4 @@ release-gate: 11 checks passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 91.644606
+ℹ duration_ms 61.780067

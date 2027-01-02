@@ -1,15 +1,15 @@
-✔ email validation, 6-digit generation, and salted SHA-256 hashing (1.555883ms)
-✔ request-code stores only a hash, enforces cooldown, and never writes the live code (1.323833ms)
-✔ verify-code expires, locks after 5 misses, and issues a single-use setup token (3.033869ms)
-✔ password is stored with scrypt and verifies at login (151.346138ms)
-✔ welcome email has the subject, tutorial, diagrams, and screenshot attachments (1.220518ms)
-✔ mail transport prefers Resend, then SMTP, then the local outbox (0.985244ms)
-✔ the app-window page has the three onboarding steps, resend, and status feedback (0.259842ms)
-✔ HTTP flow: request, verify, set password, welcome mail, session cookie, no leaked code (64.72411ms)
-✔ the CLI and app window are wired to the onboarding server (2.601107ms)
-✔ GET /onboarding serves the window UI (7.084089ms)
-✔ HTTP verify lockout and expired code (15.370417ms)
-✔ login after onboarding restores the session (74.640318ms)
+✔ email validation, 6-digit generation, and salted SHA-256 hashing (1.762801ms)
+✔ request-code stores only a hash, enforces cooldown, and never writes the live code (1.316934ms)
+✔ verify-code expires, locks after 5 misses, and issues a single-use setup token (12.728533ms)
+✔ password is stored with scrypt and verifies at login (217.068231ms)
+✔ welcome email has the subject, tutorial, diagrams, and screenshot attachments (1.44132ms)
+✔ mail transport prefers Resend, then SMTP, then the local outbox (1.148431ms)
+✔ the app-window page has the three onboarding steps, resend, and status feedback (0.293119ms)
+✔ HTTP flow: request, verify, set password, welcome mail, session cookie, no leaked code (113.183663ms)
+✔ the CLI and app window are wired to the onboarding server (2.384793ms)
+✔ GET /onboarding serves the window UI (6.404707ms)
+✔ HTTP verify lockout and expired code (13.365148ms)
+✔ login after onboarding restores the session (103.243278ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -17,4 +17,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 391.637897
+ℹ duration_ms 551.945717

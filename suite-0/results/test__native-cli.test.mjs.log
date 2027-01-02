@@ -1,4 +1,4 @@
-✔ real Kingmaker entry proposes then executes original native generation with exact review (868.833369ms)
+✔ real Kingmaker entry proposes then executes original native generation with exact review (599.344539ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 928.39912
+ℹ duration_ms 640.983338

@@ -1,4 +1,4 @@
-✔ production module default resolves bundled app path without trailing slash (11.84611ms)
+✔ production module default resolves bundled app path without trailing slash (8.351133ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 73.728463
+ℹ duration_ms 50.852409

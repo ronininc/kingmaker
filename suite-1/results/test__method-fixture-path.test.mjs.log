@@ -1,4 +1,4 @@
-﹣ a relative workDir still gives a working sandboxed fixture (0.746118ms) # needs macOS sandbox-exec and python3
+﹣ a relative workDir still gives a working sandboxed fixture (0.724266ms) # needs macOS sandbox-exec and python3
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 63.534933
+ℹ duration_ms 69.341792

@@ -1,5 +1,5 @@
-﹣ first install refuses a release with no detached manifest signature (0.404759ms) # SKIP
-✔ raw installer CLI cannot override the embedded release public key (5.220552ms)
+﹣ first install refuses a release with no detached manifest signature (0.572788ms) # SKIP
+✔ raw installer CLI cannot override the embedded release public key (5.805881ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 49.74763
+ℹ duration_ms 57.244959

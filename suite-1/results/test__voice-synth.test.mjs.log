@@ -1,10 +1,10 @@
-✔ registration: voice-synthesize is the fifth producer, MCP-shaped, in the registry (1.049412ms)
-✔ validation: exactly one of text/lines, char cap, speed and pause ranges (1.080861ms)
-✔ wavSampleRate: reads the header, refuses non-WAV bytes (0.21485ms)
-✔ runner: a synthesis lands a job folder and an audio receipt verified from disk (9.488631ms)
-✔ runner: the synthesis command line carries lines, voice and speed as argv (1.835083ms)
-✔ runner: audio failure shapes never resolve with a receipt (3.013626ms)
-✔ registry: tools/call routes voice-synthesize to the producer runner (1.190605ms)
+✔ registration: voice-synthesize is the fifth producer, MCP-shaped, in the registry (1.040384ms)
+✔ validation: exactly one of text/lines, char cap, speed and pause ranges (1.118319ms)
+✔ wavSampleRate: reads the header, refuses non-WAV bytes (0.210091ms)
+✔ runner: a synthesis lands a job folder and an audio receipt verified from disk (8.825734ms)
+✔ runner: the synthesis command line carries lines, voice and speed as argv (1.786009ms)
+✔ runner: audio failure shapes never resolve with a receipt (3.056379ms)
+✔ registry: tools/call routes voice-synthesize to the producer runner (1.197365ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 7
@@ -12,4 +12,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 107.969065
+ℹ duration_ms 107.951084

@@ -1,4 +1,4 @@
-✖ real distillate passes Armor, test collective, fresh peer use and revocation (3.345567ms)
+✖ real distillate passes Armor, test collective, fresh peer use and revocation (4.275642ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,12 +6,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 52.11912
+ℹ duration_ms 61.601513
 
 ✖ failing tests:
 
 test at test/skill-collective-integration.test.mjs:33:1
-✖ real distillate passes Armor, test collective, fresh peer use and revocation (3.345567ms)
+✖ real distillate passes Armor, test collective, fresh peer use and revocation (4.275642ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   false !== true

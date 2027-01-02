@@ -1,7 +1,7 @@
-✔ image bytes actually sent locally, digest evidence retained, no quality certification (34.824146ms)
-✔ nonvision model cannot silently become image reviewer (6.733146ms)
-✔ valid JSON from truncated generation is not accepted as completed review (6.561044ms)
-✔ oversized streamed responses fail before complete buffering (4.087347ms)
+✔ image bytes actually sent locally, digest evidence retained, no quality certification (21.294547ms)
+✔ nonvision model cannot silently become image reviewer (4.632209ms)
+✔ valid JSON from truncated generation is not accepted as completed review (3.426528ms)
+✔ oversized streamed responses fail before complete buffering (2.59066ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125.821527
+ℹ duration_ms 86.961748

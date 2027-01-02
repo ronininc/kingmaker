@@ -1,7 +1,7 @@
-✔ detects the language of an answer (4.049481ms)
-✔ a short line follows the conversation: the language last heard, for 30 minutes (0.307713ms)
-✔ picks the best installed voice: Premium, then Enhanced, the Mac region first, never a novelty voice (14.932942ms)
-✔ transcribe asks whisper to detect the language and reports what it heard (11.600855ms)
+✔ detects the language of an answer (4.038596ms)
+✔ a short line follows the conversation: the language last heard, for 30 minutes (0.369036ms)
+✔ picks the best installed voice: Premium, then Enhanced, the Mac region first, never a novelty voice (14.773569ms)
+✔ transcribe asks whisper to detect the language and reports what it heard (11.272151ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 97.091288
+ℹ duration_ms 97.059379

@@ -1,5 +1,5 @@
-✔ OpenMontage size exemptions are constrained to the reviewed path and hash (3.993075ms)
-✔ reviewed provider exemptions pin a path, digest and explicit rules (3.090015ms)
+✔ OpenMontage size exemptions are constrained to the reviewed path and hash (5.255337ms)
+✔ reviewed provider exemptions pin a path, digest and explicit rules (4.160555ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 50.648138
+ℹ duration_ms 65.670168

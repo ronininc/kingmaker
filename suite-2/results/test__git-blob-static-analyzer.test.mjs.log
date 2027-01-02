@@ -1,8 +1,8 @@
-✔ inventory reads verified commit blobs and ignores working tree and untracked files (60.69913ms)
-✔ snapshot rejects committed symlinks, submodules and sensitive tracked paths (81.142832ms)
-✔ snapshot requires exact commit and enforces abort (11.288488ms)
-✔ snapshot accepts only a verified commit object and its declared root tree (53.730573ms)
-✔ snapshot verifies every nested tree before following its entries (50.192019ms)
+✔ inventory reads verified commit blobs and ignores working tree and untracked files (71.087053ms)
+✔ snapshot rejects committed symlinks, submodules and sensitive tracked paths (91.715596ms)
+✔ snapshot requires exact commit and enforces abort (12.801929ms)
+✔ snapshot accepts only a verified commit object and its declared root tree (56.489038ms)
+✔ snapshot verifies every nested tree before following its entries (37.652544ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 304.516416
+ℹ duration_ms 335.529413

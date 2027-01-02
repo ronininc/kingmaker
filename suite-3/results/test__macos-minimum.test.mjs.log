@@ -1,5 +1,5 @@
-✔ every declared macOS minimum is the same one (1.209101ms)
-✔ Hands of Horus needs macOS 15: it is the only tool with its own floor, and the installer leaves it out below (0.598ms)
+✔ every declared macOS minimum is the same one (1.555701ms)
+✔ Hands of Horus needs macOS 15: it is the only tool with its own floor, and the installer leaves it out below (0.789083ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 52.570451
+ℹ duration_ms 67.886496

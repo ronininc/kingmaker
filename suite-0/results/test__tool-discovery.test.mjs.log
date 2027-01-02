@@ -1,9 +1,9 @@
-✔ scan lists installed tools on PATH and executes none of them (2.161334ms)
-✔ adopt: read-only probe → sourced draft → validated version check → stored in the user library; rescan reuses; a changed binary keeps the prior version; a user edit is never overwritten (169.098861ms)
-✔ a tool whose version check fails is stored as an UNVERIFIED draft, not tested (32.632435ms)
-✔ plain-language request → tool method → approval → real execution with ordered live output and exit code → reuse; unapproved run stops clearly; secrets redacted (301.322608ms)
-✔ the runner refuses tools the user did not select, and never uses a shell (2.532508ms)
-✔ capabilities are parsed from real help text (0.378247ms)
+✔ scan lists installed tools on PATH and executes none of them (1.584187ms)
+✔ adopt: read-only probe → sourced draft → validated version check → stored in the user library; rescan reuses; a changed binary keeps the prior version; a user edit is never overwritten (127.946491ms)
+✔ a tool whose version check fails is stored as an UNVERIFIED draft, not tested (28.861125ms)
+✔ plain-language request → tool method → approval → real execution with ordered live output and exit code → reuse; unapproved run stops clearly; secrets redacted (246.866093ms)
+✔ the runner refuses tools the user did not select, and never uses a shell (2.812227ms)
+✔ capabilities are parsed from real help text (0.355345ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 622.777335
+ℹ duration_ms 494.012399

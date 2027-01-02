@@ -1,5 +1,5 @@
 titan-adapt: 5/5 passed
-✔ test/titan-adapt.test.mjs (25.093757ms)
+✔ test/titan-adapt.test.mjs (30.604532ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ titan-adapt: 5/5 passed
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 29.854758
+ℹ duration_ms 36.554773

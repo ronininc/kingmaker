@@ -1,5 +1,5 @@
-﹣ actual pinned MIT model is staged in its runtime path without a network or app install (0.815727ms) # SKIP
-﹣ same-length changed source and a redirected destination fail without installing (0.183632ms) # SKIP
+﹣ actual pinned MIT model is staged in its runtime path without a network or app install (0.764931ms) # SKIP
+﹣ same-length changed source and a redirected destination fail without installing (0.141463ms) # SKIP
 ℹ tests 2
 ℹ suites 0
 ℹ pass 0
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 2
 ℹ todo 0
-ℹ duration_ms 69.502255
+ℹ duration_ms 69.772544

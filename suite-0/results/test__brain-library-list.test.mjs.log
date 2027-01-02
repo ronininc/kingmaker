@@ -1,7 +1,7 @@
-✔ the shipped library list prints the floor role picks from the public catalog (21.34443ms)
-✔ an unknown library verb is refused (0.702735ms)
-✔ a library with picks per Mac size lists this Mac's, Jev among them, and says it isn't for chatting (8.038422ms)
-✔ list all prints the whole library, the list the launcher shows (52.91743ms)
+✔ the shipped library list prints the floor role picks from the public catalog (14.947756ms)
+✔ an unknown library verb is refused (0.505631ms)
+✔ a library with picks per Mac size lists this Mac's, Jev among them, and says it isn't for chatting (6.010864ms)
+✔ list all prints the whole library, the list the launcher shows (41.496918ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 188.538105
+ℹ duration_ms 134.804492

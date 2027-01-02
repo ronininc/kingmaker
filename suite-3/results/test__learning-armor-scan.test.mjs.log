@@ -1,6 +1,6 @@
-✖ actual Armor scanner inspects generated declarative method bytes as source (2.911024ms)
-✖ Armor refuses risky source patterns even inside Markdown (0.619863ms)
-✔ missing Armor scanner fails closed rather than certifying a candidate (8.421693ms)
+✖ actual Armor scanner inspects generated declarative method bytes as source (3.67668ms)
+✖ Armor refuses risky source patterns even inside Markdown (0.769062ms)
+✔ missing Armor scanner fails closed rather than certifying a candidate (10.57651ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 1
@@ -8,12 +8,12 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 51.05229
+ℹ duration_ms 64.688193
 
 ✖ failing tests:
 
 test at test/learning-armor-scan.test.mjs:5:1
-✖ actual Armor scanner inspects generated declarative method bytes as source (2.911024ms)
+✖ actual Armor scanner inspects generated declarative method bytes as source (3.67668ms)
   Error: LEARNING_ARMOR_SCAN_UNAVAILABLE
       at scanLearningMethod (file:///home/runner/work/kingmaker/kingmaker/lib/learning-armor-scan.mjs:12:19)
       at async TestContext.<anonymous> (file:///home/runner/work/kingmaker/kingmaker/test/learning-armor-scan.test.mjs:7:20)
@@ -21,7 +21,7 @@ test at test/learning-armor-scan.test.mjs:5:1
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
 
 test at test/learning-armor-scan.test.mjs:13:1
-✖ Armor refuses risky source patterns even inside Markdown (0.619863ms)
+✖ Armor refuses risky source patterns even inside Markdown (0.769062ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /LEARNING_ARMOR_SCAN_REJECTED/. Input:
   
   'Error: LEARNING_ARMOR_SCAN_UNAVAILABLE'

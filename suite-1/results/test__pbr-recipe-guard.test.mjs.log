@@ -1,5 +1,5 @@
-✔ reviewed semantics yield reusable exact native PBR recipe (1.633308ms)
-✔ actual observed model errors and changed semantic bytes fail before import (0.683571ms)
+✔ reviewed semantics yield reusable exact native PBR recipe (1.675504ms)
+✔ actual observed model errors and changed semantic bytes fail before import (0.759021ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 73.398376
+ℹ duration_ms 71.275206

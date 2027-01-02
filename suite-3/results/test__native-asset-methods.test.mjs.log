@@ -1,8 +1,8 @@
-✔ catalog covers14sources with35unique parseable staged definitions (7.400034ms)
-✔ every capability method remains incomplete without native adapters (13.58813ms)
-✔ supported method prepares bytes but never claims execution (3.343265ms)
-✔ unsupported operation reports missing adapter and unknown method rejects (0.650119ms)
-✔ staged files do not appear in default admitted index (0.408826ms)
+✔ catalog covers14sources with35unique parseable staged definitions (9.982979ms)
+✔ every capability method remains incomplete without native adapters (18.014995ms)
+✔ supported method prepares bytes but never claims execution (4.224901ms)
+✔ unsupported operation reports missing adapter and unknown method rejects (0.94113ms)
+✔ staged files do not appear in default admitted index (0.53365ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 80.446372
+ℹ duration_ms 107.717242

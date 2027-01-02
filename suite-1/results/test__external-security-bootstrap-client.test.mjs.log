@@ -1,6 +1,6 @@
-✔ authenticated bootstrap binds lease, manifest, receipt, independently pinned authority and executor (34.267139ms)
-✔ bootstrap refuses changed manifest, executor, schema, signature, stale nonce or current revocation (6.394653ms)
-✔ attacker-signed bootstrap cannot replace the independently pinned authority (1.312391ms)
+✔ authenticated bootstrap binds lease, manifest, receipt, independently pinned authority and executor (33.587876ms)
+✔ bootstrap refuses changed manifest, executor, schema, signature, stale nonce or current revocation (6.475836ms)
+✔ attacker-signed bootstrap cannot replace the independently pinned authority (1.333389ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 121.900739
+ℹ duration_ms 120.051526

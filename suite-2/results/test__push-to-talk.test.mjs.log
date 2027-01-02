@@ -1,6 +1,6 @@
-✔ a hold with a pause in the middle is one utterance (3.256043ms)
-✔ a tap, a silent hold, or a cancelled hold sends nothing (0.54234ms)
-✔ a hold can be read so far without ending it (live dictation) (0.346337ms)
+✔ a hold with a pause in the middle is one utterance (4.902964ms)
+✔ a tap, a silent hold, or a cancelled hold sends nothing (0.691895ms)
+✔ a hold can be read so far without ending it (live dictation) (0.544988ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 58.441213
+ℹ duration_ms 67.333458

@@ -1,6 +1,6 @@
-✔ the new names first, the older ones still run (an app built before 0.3.0) (3.295756ms)
-✔ the SearXNG pin is read from the setup script, plain or minified (0.445333ms)
-﹣ a release refuses older names, missing frontend and source maps inside the app; node_modules maps are fine (0.251881ms) # signed app fixture requires macOS codesign
+✔ the new names first, the older ones still run (an app built before 0.3.0) (1.124724ms)
+✔ the SearXNG pin is read from the setup script, plain or minified (0.381154ms)
+﹣ a release refuses older names, missing frontend and source maps inside the app; node_modules maps are fine (0.170526ms) # signed app fixture requires macOS codesign
 ℹ tests 3
 ℹ suites 0
 ℹ pass 2
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 256.437645
+ℹ duration_ms 324.134647

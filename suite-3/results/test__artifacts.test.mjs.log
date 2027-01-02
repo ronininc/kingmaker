@@ -1,5 +1,5 @@
-✔ only Kingmaker's own folders are listed, newest first; the Desktop gives only its ads (2.341046ms)
-✔ a delete can only reach those files (1.005535ms)
+✔ only Kingmaker's own folders are listed, newest first; the Desktop gives only its ads (2.791524ms)
+✔ a delete can only reach those files (1.092467ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 49.742129
+ℹ duration_ms 60.960316

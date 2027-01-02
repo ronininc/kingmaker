@@ -1,5 +1,5 @@
-✔ original building is deterministic, bounded and independent of camera input (1.205661ms)
-✔ Western and cyber components compose into original bounded bar (0.981706ms)
+✔ original building is deterministic, bounded and independent of camera input (1.509306ms)
+✔ Western and cyber components compose into original bounded bar (4.111351ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 40.884897
+ℹ duration_ms 55.697513

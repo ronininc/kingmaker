@@ -1,8 +1,8 @@
-✔ fabricateTurnText: a fabrication verb leads; empty is an error (0.917171ms)
-✔ execution / real-machine asks are refused before they can become a turn (0.18085ms)
-✔ MCP: kingmaker_fabricate plans only, reaches just the turn, and there is NO execute/dispatch tool (1.394123ms)
-✔ the codebase exposes no fabrication execute/dispatch call from lib/ (2.682328ms)
-✔ the fabricate handle is on the command list (0.123224ms)
+✔ fabricateTurnText: a fabrication verb leads; empty is an error (1.218615ms)
+✔ execution / real-machine asks are refused before they can become a turn (0.203421ms)
+✔ MCP: kingmaker_fabricate plans only, reaches just the turn, and there is NO execute/dispatch tool (1.820326ms)
+✔ the codebase exposes no fabrication execute/dispatch call from lib/ (3.826859ms)
+✔ the fabricate handle is on the command list (0.179977ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 67.196387
+ℹ duration_ms 88.295669

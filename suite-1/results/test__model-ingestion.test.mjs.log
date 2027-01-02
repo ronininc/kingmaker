@@ -14,7 +14,7 @@ ok 13 - ingestion plan is deterministic
 ok 14 - empty measurements render honestly, nothing invented
 
 14/14 model-ingestion tests pass
-✔ test/model-ingestion.test.mjs (55.960635ms)
+✔ test/model-ingestion.test.mjs (55.655784ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -22,4 +22,4 @@ ok 14 - empty measurements render honestly, nothing invented
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 65.10366
+ℹ duration_ms 64.058852

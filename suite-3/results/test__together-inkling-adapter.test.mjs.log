@@ -1,9 +1,9 @@
-✔ default is disabled and never discovers credentials or sends data (0.873606ms)
-✔ explicit mock provider returns scoped receipt without exposing credential (12.433285ms)
-✔ privacy, cost, output limits and wrong payload approval block before credential/network (0.351981ms)
-✔ concurrent reservations cannot overspend session cap (0.469588ms)
-✔ network failure retains reservation, never retries/falls back or leaks error secrets (0.312951ms)
-✔ usage/model violations freeze adapter (0.37162ms)
+✔ default is disabled and never discovers credentials or sends data (1.206809ms)
+✔ explicit mock provider returns scoped receipt without exposing credential (16.457051ms)
+✔ privacy, cost, output limits and wrong payload approval block before credential/network (0.566559ms)
+✔ concurrent reservations cannot overspend session cap (0.544496ms)
+✔ network failure retains reservation, never retries/falls back or leaks error secrets (0.47418ms)
+✔ usage/model violations freeze adapter (0.475843ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 60.388045
+ℹ duration_ms 77.790861

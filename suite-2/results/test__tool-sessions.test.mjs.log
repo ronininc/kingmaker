@@ -1,10 +1,10 @@
-✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none (4.33257ms)
-﹣ real Blender render: live activity and progress from Blender's own sample counter, completed on exit (0.093249ms) # Blender not installed
-﹣ two tools as a team: concurrent Blender + python sessions keep separate state and output; dismissing one mid-task cancels only it, verified gone, files kept (0.055803ms) # Blender not installed
-✔ an unresponsive process (ignores SIGTERM) is escalated to SIGKILL and only reported cancelled once verified gone; a user-started process is untouched (583.305415ms)
-✔ typed/spoken input is routed to the right interactive tool; non-interactive tools refuse it (418.432127ms)
-✔ the panel follows the user's look, accent, size and font; dismissed panels disappear (0.746234ms)
-✔ voice/text routing: "tell python3 to …" reaches that tool; ambiguity is refused; the panel reads the bar's real look (719.768392ms)
+✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none (5.13864ms)
+﹣ real Blender render: live activity and progress from Blender's own sample counter, completed on exit (0.123543ms) # Blender not installed
+﹣ two tools as a team: concurrent Blender + python sessions keep separate state and output; dismissing one mid-task cancels only it, verified gone, files kept (0.086578ms) # Blender not installed
+✔ an unresponsive process (ignores SIGTERM) is escalated to SIGKILL and only reported cancelled once verified gone; a user-started process is untouched (587.968821ms)
+✔ typed/spoken input is routed to the right interactive tool; non-interactive tools refuse it (420.448383ms)
+✔ the panel follows the user's look, accent, size and font; dismissed panels disappear (0.736581ms)
+✔ voice/text routing: "tell python3 to …" reaches that tool; ambiguity is refused; the panel reads the bar's real look (722.951421ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 4
@@ -12,12 +12,12 @@
 ℹ cancelled 0
 ℹ skipped 2
 ℹ todo 0
-ℹ duration_ms 1769.385903
+ℹ duration_ms 1787.775992
 
 ✖ failing tests:
 
 test at test/tool-sessions.test.mjs:17:1
-✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none (4.33257ms)
+✖ completion and failure are reported from the real exit, never assumed; no percentage when the tool gives none (5.13864ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
   

@@ -1,4 +1,4 @@
-﹣ BSD mtree normalization preserves special names, links, modes and source metadata (0.419406ms) # SKIP
+﹣ BSD mtree normalization preserves special names, links, modes and source metadata (1.565109ms) # SKIP
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 50.299462
+ℹ duration_ms 63.780124

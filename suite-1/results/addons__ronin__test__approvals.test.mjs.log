@@ -1,9 +1,9 @@
-✔ the kill switch words (1.889384ms)
-✔ :approvals on / off / status (0.345984ms)
-✔ status lines say why it is off (0.346986ms)
-✔ alerts: printed always, said only when awake, texted, each once, old snapshot not replayed (1.237962ms)
-✔ textOwner texts only the saved owner number, through Twilio Messages (22.590416ms)
-✔ cli wiring: kill switch first, enable typed only, Seeker undocks on stop, alert stream followed (1.814515ms)
+✔ the kill switch words (1.901085ms)
+✔ :approvals on / off / status (0.324163ms)
+✔ status lines say why it is off (0.349691ms)
+✔ alerts: printed always, said only when awake, texted, each once, old snapshot not replayed (1.157563ms)
+✔ textOwner texts only the saved owner number, through Twilio Messages (22.461823ms)
+✔ cli wiring: kill switch first, enable typed only, Seeker undocks on stop, alert stream followed (1.778096ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 6
@@ -11,4 +11,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 157.069128
+ℹ duration_ms 152.909482

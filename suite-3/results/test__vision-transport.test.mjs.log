@@ -1,7 +1,7 @@
-✔ PNG fixtures decode to distinct complete red and blue RGB images (8.483647ms)
-✔ chat preserves raw PNG base64 and isolated prompts (13.417497ms)
-✔ chat preserves raw PNG base64 and isolated prompts through thinking fallback (1.498737ms)
-✔ constant red response never validates the blue fixture (0.111428ms)
+✔ PNG fixtures decode to distinct complete red and blue RGB images (14.763043ms)
+✔ chat preserves raw PNG base64 and isolated prompts (17.785501ms)
+✔ chat preserves raw PNG base64 and isolated prompts through thinking fallback (1.943652ms)
+✔ constant red response never validates the blue fixture (0.121332ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 74.187723
+ℹ duration_ms 92.588245

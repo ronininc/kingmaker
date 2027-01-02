@@ -1,4 +1,4 @@
-✔ 30 frozen held-out outcomes preserve completion and correct refusals (5.898794ms)
+✔ 30 frozen held-out outcomes preserve completion and correct refusals (3.341876ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 77.358375
+ℹ duration_ms 49.940716

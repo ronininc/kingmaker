@@ -1,16 +1,16 @@
-✔ new authenticated same-version revision (7.626581ms)
-✔ identical no-op (5.085616ms)
-✔ same-version rollback (4.992687ms)
-✔ semver rollback (4.886899ms)
-✔ semver upgrade (4.842071ms)
-✔ ambiguous ordering (4.798927ms)
-✔ missing ordering (5.018906ms)
-✔ unknown or locally changed build is not overwritten, including semver upgrade (6.87641ms)
-✔ invalid signature and unsigned pointer substitution fail (5.37002ms)
-✔ apply rechecks authenticated identity, bytes, and local provenance without advancing receipt (19.563718ms)
-✔ payload edit without updating its manifest also invalidates local provenance (4.745407ms)
-✔ invalid installed seal is unknown even when receipt and payload match (4.456596ms)
-✔ local rebuild during engine download aborts before spawn (7.616345ms)
+✔ new authenticated same-version revision (9.408112ms)
+✔ identical no-op (6.442811ms)
+✔ same-version rollback (6.324966ms)
+✔ semver rollback (6.183447ms)
+✔ semver upgrade (6.213491ms)
+✔ ambiguous ordering (6.251157ms)
+✔ missing ordering (6.497242ms)
+✔ unknown or locally changed build is not overwritten, including semver upgrade (8.813932ms)
+✔ invalid signature and unsigned pointer substitution fail (6.654174ms)
+✔ apply rechecks authenticated identity, bytes, and local provenance without advancing receipt (25.339083ms)
+✔ payload edit without updating its manifest also invalidates local provenance (6.148745ms)
+✔ invalid installed seal is unknown even when receipt and payload match (5.845696ms)
+✔ local rebuild during engine download aborts before spawn (10.186695ms)
 ℹ tests 13
 ℹ suites 0
 ℹ pass 13
@@ -18,4 +18,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 622.452977
+ℹ duration_ms 471.688476

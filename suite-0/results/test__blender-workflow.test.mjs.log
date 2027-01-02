@@ -1,8 +1,8 @@
-✔ bounded declarative operations reject code and excessive input (1.562694ms)
-✔ demo requires attested source and preserves exact source digest (1.035897ms)
-✔ tampered compiled recipe fails before Blender (0.909301ms)
-✔ subdivision and shading validate as bounded declarative operations (0.980484ms)
-✔ replication requires equality on recorded topology and zero remaining modifiers (18.543889ms)
+✔ bounded declarative operations reject code and excessive input (0.973688ms)
+✔ demo requires attested source and preserves exact source digest (0.723033ms)
+✔ tampered compiled recipe fails before Blender (0.595092ms)
+✔ subdivision and shading validate as bounded declarative operations (0.833748ms)
+✔ replication requires equality on recorded topology and zero remaining modifiers (11.234466ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 95.225704
+ℹ duration_ms 70.585703

@@ -1,5 +1,5 @@
-✔ presentation verifies artifacts and preserves incomplete workflow nodes (6.395912ms)
-✔ presentation refuses symlink escape (1.599489ms)
+✔ presentation verifies artifacts and preserves incomplete workflow nodes (8.431255ms)
+✔ presentation refuses symlink escape (2.100839ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 48.846874
+ℹ duration_ms 66.489462

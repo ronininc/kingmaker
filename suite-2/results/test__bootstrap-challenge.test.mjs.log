@@ -1,4 +1,4 @@
-✔ challenge proves possession locally and confers no admission (7.983904ms)
+✔ challenge proves possession locally and confers no admission (7.591526ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 51.538397
+ℹ duration_ms 62.383517

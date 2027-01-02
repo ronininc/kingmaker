@@ -1,6 +1,6 @@
-✔ a CRM message call on the phone: it rings, the message is spoken, the reply goes back as information (19.468759ms)
-✔ declined on the phone: a missed call, nothing reported as a reply (400.650066ms)
-✔ the loop rings the phone first; with no phone it needs the FaceTime handle (16.885316ms)
+✔ a CRM message call on the phone: it rings, the message is spoken, the reply goes back as information (18.756681ms)
+✔ declined on the phone: a missed call, nothing reported as a reply (405.517603ms)
+✔ the loop rings the phone first; with no phone it needs the FaceTime handle (15.902927ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 3
@@ -8,4 +8,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 561.714541
+ℹ duration_ms 529.545804

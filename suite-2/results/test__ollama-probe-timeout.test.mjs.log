@@ -1,5 +1,5 @@
-✔ the doctor waits long enough for Ollama on a swapping 8 GB Mac, and no longer than 30 s (0.484023ms)
-✔ both Ollama probes use the named timeout (1.125651ms)
+✔ the doctor waits long enough for Ollama on a swapping 8 GB Mac, and no longer than 30 s (0.619057ms)
+✔ both Ollama probes use the named timeout (1.387165ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 189.762038
+ℹ duration_ms 240.245621

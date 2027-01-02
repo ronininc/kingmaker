@@ -1,8 +1,8 @@
-✔ actual host signs bound fresh status; actual client verifies roundtrip (20.551573ms)
-✔ revoked or superseded enrollment never reports current (3.884961ms)
-✔ forged certificate, wrong bearer/device, unknown record refused (2.691253ms)
-✔ missing signer/latest and oversized or invalid request fail closed (1.827513ms)
-✔ production provider allows only committed destination and no injected transport or trust (0.453573ms)
+✔ actual host signs bound fresh status; actual client verifies roundtrip (27.897395ms)
+✔ revoked or superseded enrollment never reports current (4.84506ms)
+✔ forged certificate, wrong bearer/device, unknown record refused (3.854015ms)
+✔ missing signer/latest and oversized or invalid request fail closed (2.306837ms)
+✔ production provider allows only committed destination and no injected transport or trust (0.582342ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 78.017912
+ℹ duration_ms 103.367026

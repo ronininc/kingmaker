@@ -1,4 +1,4 @@
-✔ encrypted bootstrap survives restart and exact retry without plaintext storage (17.046013ms)
+✔ encrypted bootstrap survives restart and exact retry without plaintext storage (19.833632ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 88.695141
+ℹ duration_ms 89.211886

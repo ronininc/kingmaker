@@ -1,13 +1,13 @@
-✔ repo supplier builds the bundled ids and kinds, plus the skills lane, pins intact (14.295921ms)
-✔ payloads are lazy: building fetches indexes only, and a range read fetches only the members it overlaps (1.330547ms)
-✔ a payload that arrives at a different size than its pin is refused, never served (1.126443ms)
-✔ the skills lane is optional: a repo without one builds without skill sources (0.573356ms)
-✔ skills index validation: schema and pins are required (0.216794ms)
-✔ readText: https through fetch, 404 fails closed by name, file:// passes through to disk (3.683662ms)
-✔ readText offline floor: a failed repo read retries the bundled catalog, and a floor miss rethrows the repo error (1.016027ms)
-✔ the conductor conducts a repo-fetched method through the repo readText seam (2.295038ms)
-✔ download mode: a right pin is accepted as a verified resident; a wrong pin is refused and deleted (3.745995ms)
-✔ access merge: repo wins per id, the bundled floor stands for the rest, offline leaves the floor alone (3.031477ms)
+✔ repo supplier builds the bundled ids and kinds, plus the skills lane, pins intact (19.814324ms)
+✔ payloads are lazy: building fetches indexes only, and a range read fetches only the members it overlaps (1.923099ms)
+✔ a payload that arrives at a different size than its pin is refused, never served (1.523006ms)
+✔ the skills lane is optional: a repo without one builds without skill sources (0.687238ms)
+✔ skills index validation: schema and pins are required (0.29709ms)
+✔ readText: https through fetch, 404 fails closed by name, file:// passes through to disk (5.113706ms)
+✔ readText offline floor: a failed repo read retries the bundled catalog, and a floor miss rethrows the repo error (1.460925ms)
+✔ the conductor conducts a repo-fetched method through the repo readText seam (3.264386ms)
+✔ download mode: a right pin is accepted as a verified resident; a wrong pin is refused and deleted (5.226824ms)
+✔ access merge: repo wins per id, the bundled floor stands for the rest, offline leaves the floor alone (4.357155ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -15,4 +15,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 95.15431
+ℹ duration_ms 123.254649

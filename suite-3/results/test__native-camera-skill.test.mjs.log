@@ -1,7 +1,7 @@
-✔ target projects to center for every orbit; orthonormal right-handed frame (1.097102ms)
-✔ right/down projection and behind-camera rejection (0.156255ms)
-✔ bounds and deterministic output (0.764671ms)
-✔ built-in writes real receipt and calibration artifact (4.557554ms)
+✔ target projects to center for every orbit; orthonormal right-handed frame (1.37494ms)
+✔ right/down projection and behind-camera rejection (0.219699ms)
+✔ bounds and deterministic output (1.002602ms)
+✔ built-in writes real receipt and calibration artifact (5.987332ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 49.270261
+ℹ duration_ms 62.114186

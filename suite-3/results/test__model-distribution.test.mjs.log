@@ -17,7 +17,7 @@ ok 16 - pin comparison is case/whitespace-insensitive
 ok 17 - consent is checked before the pin lookup
 
 17/17 model-distribution tests pass
-✔ test/model-distribution.test.mjs (33.801796ms)
+✔ test/model-distribution.test.mjs (38.365199ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -25,4 +25,4 @@ ok 17 - consent is checked before the pin lookup
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 38.517458
+ℹ duration_ms 44.395986

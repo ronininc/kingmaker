@@ -1,8 +1,8 @@
-✔ planChunks covers the range in order, no overlaps, ragged tail kept (1.050199ms)
-✔ pngDimensions reads IHDR and rejects non-PNG bytes (2.334447ms)
-✔ stripPngMetadata drops metadata chunks and keeps the pixel chunks verbatim (5.451923ms)
-✔ fetchVerifiedItem pulls pin-verified portions and refuses tampered serving (55.29596ms)
-✔ conductor accepts creations on issuance, refuses post-issuance tampering by name, and accepts a wholly different re-creation (184.469042ms)
+✔ planChunks covers the range in order, no overlaps, ragged tail kept (1.402719ms)
+✔ pngDimensions reads IHDR and rejects non-PNG bytes (3.338826ms)
+✔ stripPngMetadata drops metadata chunks and keeps the pixel chunks verbatim (7.383954ms)
+✔ fetchVerifiedItem pulls pin-verified portions and refuses tampered serving (71.45582ms)
+✔ conductor accepts creations on issuance, refuses post-issuance tampering by name, and accepts a wholly different re-creation (248.475885ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 323.008075
+ℹ duration_ms 436.021941
