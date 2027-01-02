@@ -1,0 +1,54 @@
+✔ in the bar, a finished picture goes into the chat; only a terminal opens Preview (10.369542ms)
+✔ inlineImage: fits the chat, never grows, links its file, refuses what is not a picture (10842.35575ms)
+✔ a lone apostrophe is not a request for lettering; a quoted phrase is (56.390083ms)
+✖ native state overrides are complete, absolute, distinct and fail closed before opening a saved profile (3325.072417ms)
+✔ email validation, 6-digit generation, and salted SHA-256 hashing (2.654708ms)
+✔ request-code stores only a hash, enforces cooldown, and never writes the live code (19.302875ms)
+✔ verify-code expires, locks after 5 misses, and issues a single-use setup token (96.154541ms)
+✔ password is stored with scrypt and verifies at login (304.452458ms)
+✔ welcome email has the subject, tutorial, diagrams, and screenshot attachments (33.328625ms)
+✔ mail transport prefers Resend, then SMTP, then the local outbox (2.80075ms)
+✔ a mail service works when it answers and lets us in: asked without sending a mail (205.875416ms)
+✔ the app-window page has the three onboarding steps, resend, and status feedback (0.448334ms)
+✔ HTTP flow: request, verify, set password, welcome mail, session cookie, no leaked code (210.753792ms)
+✔ without a mail service no code is made, and the answer says so in plain words (15.388541ms)
+✔ the CLI and app window are wired to the onboarding server (3.656167ms)
+✔ GET /onboarding serves the window UI (16.006291ms)
+✔ HTTP verify lockout and expired code (38.924584ms)
+✔ login after onboarding restores the session (160.737416ms)
+✔ an installed 4.6.3 that updates itself is not covered: the first sentence typed gets its answer (15149.525334ms)
+✔ nor with a mail service set up: whoever worked here without a sign-in finds it in Customize (30966.074834ms)
+✔ a fresh install without a mail service is not covered: the tour starts once, a sentence gets its answer (23203.971375ms)
+✔ with a mail service it comes up once; “Not now” holds for good, and Customize can still start it (22689.784041ms)
+✔ a finished account never comes back: not after a restart, not when the session has run out; the tour starts once (22584.103583ms)
+✔ a mail service that is set up but does not work covers nothing (21941.847417ms)
+✔ the sign-in window covers only for a message it knows; every step has “Not now”, by click and by Esc (7887.319042ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141612.241792
+
+✖ failing tests:
+
+test at test/native-runtime-profile.test.mjs:7:1
+✖ native state overrides are complete, absolute, distinct and fail closed before opening a saved profile (3325.072417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(start>=0&&validation>=0&&firstStateAccess>=0&&validation<firstStateAccess)
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/native-runtime-profile.test.mjs:33:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

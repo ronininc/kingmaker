@@ -1,0 +1,162 @@
+swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+   1 app/Kingmaker.swift:3087:84: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3087:60: warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3087:44: warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3087:16: warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3086:69: warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3086:45: warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+   1 app/Kingmaker.swift:3086:20: warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+   1 app/Kingmaker.swift:3083:67: warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+   1      |                `- warning: main actor-isolated property 'browserView' can not be referenced from a nonisolated autoclosure
+   1      |                    `- warning: main actor-isolated property 'isVisible' can not be referenced from a nonisolated context
+   1      |                                            `- warning: main actor-isolated property 'isHidden' can not be referenced from a nonisolated autoclosure
+   1      |                                             `- warning: main actor-isolated property 'isMiniaturized' can not be referenced from a nonisolated autoclosure
+   1      |                                                            `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+   1      |                                                                   `- warning: call to main actor-isolated instance method 'record' in a synchronous nonisolated context [#ActorIsolatedCall]
+   1      |                                                                     `- warning: main actor-isolated property 'outputCollapsed' can not be referenced from a nonisolated autoclosure
+   1      |                                                                                    `- warning: main actor-isolated property 'bounds' can not be referenced from a nonisolated autoclosure
+swiftc exit 0
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/km-look-sDUemS/Kingmaker.app: replacing existing signature
+ProductName:		macOS, ProductVersion:		26.7.3, BuildVersion:		25G342
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL updated from 4.6.3: the first sentence typed has its answer in the bar
+FAIL updated from 4.6.3: the sign-in stays away for good
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL fresh install: a sentence has its answer in the bar
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+FAIL nobody has said “Not now” yet
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL “Not now” is in the data folder
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+the app stopped: 0 Invalid native runtime profile override; refusing startup
+
+keys: 40:92: execution error: System Events got an error: Can’t get process 1 whose name = "Kingmaker". Invalid index. (-1719)
+FAIL the next start: the sentence has its answer in the bar
+6 did not hold
+the engine says: {"cover":true,"mail":true,"complete":false,"step":"email","url":"http://127.0.0.1:49187/onboarding"}
+ok   a bare message covers nothing
+ok   the message of an older engine covers nothing
+ok   the message of a newer engine covers nothing
+ok   without a mail service nothing covers the bar
+ok   it does not cut into a sentence being typed
+ok   with a mail service it comes up
+ok   the keyboard is in its box, not in the bar under it
+ok   email step with “Not now”
+ok   03-email: nothing cut off or overlapping []
+ok   an approval waits while it is up
+ok   a wrong address is refused in words
+ok   still at the email
+ok   04-email-refused: nothing cut off or overlapping []
+ok   the code step
+ok   code step with “Not now”
+ok   05-code: nothing cut off or overlapping []
+ok   a wrong code is refused in words
+ok   06-code-refused: nothing cut off or overlapping []
+ok   a second code at once is refused in words
+ok   07-code-resend: nothing cut off or overlapping []
+ok   the password step
+ok   password step with “Not now”
+ok   08-password: nothing cut off or overlapping []
+ok   a short password is refused in words
+ok   09-password-refused: nothing cut off or overlapping []
+ok   the welcome step
+ok   nothing left to put off
+ok   10-welcome: nothing cut off or overlapping []
+ok   Return finishes it: ["onboarding-done"]
+ok   a second person's Mac
+ok   Esc = “Not now”, and the bar stays: ["onboarding-later"]
+ok   said while the engine was away: it is told again, and nothing covers the bar
+ok   the approval comes when the sign-in is gone
+ok   Customize asks what to write in the row: ["calibration", "onboarding-status"]
+ok   no button before the engine has answered
+ok   the row: Confirms your email and sets a password for your Kingmaker account. You can use Kingmaker without it. It can’t be used right now: there is no working mail service to send your code.
+ok   the row: Confirms your email and sets a password for your Kingmaker account. You can use Kingmaker without it.
+ok   its button asks for it once: ["onboarding-start"]
+ok   asked for, it comes up again, in front
+ok   the keyboard is in its box
+FAIL a mail that cannot be sent is said in words
+ok   15-mail-fails: nothing cut off or overlapping []
+ok   “Not now” by click: ["onboarding-later"]
+ok   the row: Done: your email is confirmed and your password is set.
+ok   at the other size, (938.0, 555.0)
+ok   17-other-size-window: nothing cut off or overlapping []
+1 did not hold
+steps exit 1
+real app exit 1, steps exit 1
+total 3592
+drwxr-xr-x  30 runner  staff    960 Jan  2 01:58 .
+drwxr-xr-x   5 runner  staff    160 Jan  2 01:49 ..
+-rw-r--r--@  1 runner  staff  49003 Jan  2 01:57 01-bar-older-engine.png
+-rw-r--r--@  1 runner  staff  48940 Jan  2 01:57 02-bar-no-mail-service.png
+-rw-r--r--@  1 runner  staff  61668 Jan  2 01:57 03-email.png
+-rw-r--r--@  1 runner  staff  63007 Jan  2 01:57 04-email-refused.png
+-rw-r--r--@  1 runner  staff  63836 Jan  2 01:57 05-code.png
+-rw-r--r--@  1 runner  staff  63498 Jan  2 01:57 06-code-refused.png
+-rw-r--r--@  1 runner  staff  64953 Jan  2 01:57 07-code-resend.png
+-rw-r--r--@  1 runner  staff  61436 Jan  2 01:57 08-password.png
+-rw-r--r--@  1 runner  staff  61765 Jan  2 01:57 09-password-refused.png
+-rw-r--r--@  1 runner  staff  55595 Jan  2 01:57 10-welcome.png
+-rw-r--r--@  1 runner  staff  49007 Jan  2 01:57 11-bar-after.png
+-rw-r--r--@  1 runner  staff  63478 Jan  2 01:58 12-approval-after.png
+-rw-r--r--@  1 runner  staff  80299 Jan  2 01:58 13-customize-no-mail-service.png
+-rw-r--r--@  1 runner  staff  78264 Jan  2 01:58 14-customize-can-start.png
+-rw-r--r--@  1 runner  staff  62965 Jan  2 01:58 15-mail-fails.png
+-rw-r--r--@  1 runner  staff  73668 Jan  2 01:58 16-customize-done.png
+-rw-r--r--@  1 runner  staff  61677 Jan  2 01:58 17-other-size-window.png
+-rw-r--r--@  1 runner  staff  80470 Jan  2 01:58 18-other-size-customize.png
+-rw-r--r--@  1 runner  staff  80581 Jan  2 01:50 a1-updated-from-4.6.3.png
+-rw-r--r--@  1 runner  staff  80477 Jan  2 01:51 a2-updated-first-sentence.png
+-rw-r--r--@  1 runner  staff  80570 Jan  2 01:52 b1-fresh-tour.png
+-rw-r--r--@  1 runner  staff  80590 Jan  2 01:53 b2-fresh-first-sentence.png
+-rw-r--r--@  1 runner  staff  80496 Jan  2 01:55 c1-mail-service-window.png
+-rw-r--r--@  1 runner  staff  80496 Jan  2 01:55 c2-after-esc-the-tour.png
+-rw-r--r--@  1 runner  staff  80527 Jan  2 01:57 c3-next-start.png
+-rw-r--r--@  1 runner  staff  80527 Jan  2 01:57 c4-next-start-sentence.png
+-rw-r--r--   1 runner  staff   1607 Jan  2 01:57 real-app.txt
+-rw-r--r--   1 runner  staff   2500 Jan  2 01:58 steps.txt
+✔ the CLI and app window are wired to the onboarding server (3.656167ms)
+✔ GET /onboarding serves the window UI (16.006291ms)
+✔ HTTP verify lockout and expired code (38.924584ms)
+✔ login after onboarding restores the session (160.737416ms)
+✔ an installed 4.6.3 that updates itself is not covered: the first sentence typed gets its answer (15149.525334ms)
+✔ nor with a mail service set up: whoever worked here without a sign-in finds it in Customize (30966.074834ms)
+✔ a fresh install without a mail service is not covered: the tour starts once, a sentence gets its answer (23203.971375ms)
+✔ with a mail service it comes up once; “Not now” holds for good, and Customize can still start it (22689.784041ms)
+✔ a finished account never comes back: not after a restart, not when the session has run out; the tour starts once (22584.103583ms)
+✔ a mail service that is set up but does not work covers nothing (21941.847417ms)
+✔ the sign-in window covers only for a message it knows; every step has “Not now”, by click and by Esc (7887.319042ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 24
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141612.241792
+
+✖ failing tests:
+
+test at test/native-runtime-profile.test.mjs:7:1
+✖ native state overrides are complete, absolute, distinct and fail closed before opening a saved profile (3325.072417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(start>=0&&validation>=0&&firstStateAccess>=0&&validation<firstStateAccess)
+  
+      at TestContext.<anonymous> (file:///Users/runner/work/kingmaker/kingmaker/test/native-runtime-profile.test.mjs:33:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.start (node:internal/test_runner/test:1292:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,49 @@
+the engine says: {"cover":true,"mail":true,"complete":false,"step":"email","url":"http://127.0.0.1:49187/onboarding"}
+ok   a bare message covers nothing
+ok   the message of an older engine covers nothing
+ok   the message of a newer engine covers nothing
+ok   without a mail service nothing covers the bar
+ok   it does not cut into a sentence being typed
+ok   with a mail service it comes up
+ok   the keyboard is in its box, not in the bar under it
+ok   email step with “Not now”
+ok   03-email: nothing cut off or overlapping []
+ok   an approval waits while it is up
+ok   a wrong address is refused in words
+ok   still at the email
+ok   04-email-refused: nothing cut off or overlapping []
+ok   the code step
+ok   code step with “Not now”
+ok   05-code: nothing cut off or overlapping []
+ok   a wrong code is refused in words
+ok   06-code-refused: nothing cut off or overlapping []
+ok   a second code at once is refused in words
+ok   07-code-resend: nothing cut off or overlapping []
+ok   the password step
+ok   password step with “Not now”
+ok   08-password: nothing cut off or overlapping []
+ok   a short password is refused in words
+ok   09-password-refused: nothing cut off or overlapping []
+ok   the welcome step
+ok   nothing left to put off
+ok   10-welcome: nothing cut off or overlapping []
+ok   Return finishes it: ["onboarding-done"]
+ok   a second person's Mac
+ok   Esc = “Not now”, and the bar stays: ["onboarding-later"]
+ok   said while the engine was away: it is told again, and nothing covers the bar
+ok   the approval comes when the sign-in is gone
+ok   Customize asks what to write in the row: ["calibration", "onboarding-status"]
+ok   no button before the engine has answered
+ok   the row: Confirms your email and sets a password for your Kingmaker account. You can use Kingmaker without it. It can’t be used right now: there is no working mail service to send your code.
+ok   the row: Confirms your email and sets a password for your Kingmaker account. You can use Kingmaker without it.
+ok   its button asks for it once: ["onboarding-start"]
+ok   asked for, it comes up again, in front
+ok   the keyboard is in its box
+FAIL a mail that cannot be sent is said in words
+ok   15-mail-fails: nothing cut off or overlapping []
+ok   “Not now” by click: ["onboarding-later"]
+ok   the row: Done: your email is confirmed and your password is set.
+ok   at the other size, (938.0, 555.0)
+ok   17-other-size-window: nothing cut off or overlapping []
+1 did not hold
+steps exit 1
